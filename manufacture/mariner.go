@@ -75,7 +75,9 @@ func marinerWings(a *instrumentAssembly) {
 func marinerEquipment(a *instrumentAssembly) {
 	// Off-axis reflector, feed and feed tripod.
 	pose := maths.NewSubspace(maths.V(.34, .77, 1.08), maths.About(maths.XAxis, .48), 1)
-	a.add(mirrorDish{radius: .685, depth: .213}, pose, spaceMirror)
+	a.fine.around = 64
+	a.add(marinerReflector(), pose, spaceMirror)
+	a.fine.around = 24
 	a.rod(maths.V(.35, .21, .50), maths.V(.34, .77, 1.08), .043, spaceStructure)
 	a.rod(maths.V(.34, .78, 1.08), maths.V(.34, 1.21, 1.34), .024, spaceFoil)
 	for arm := range 3 {
@@ -121,4 +123,21 @@ func marinerEquipment(a *instrumentAssembly) {
 			a.boxAt(.03, .032, .018, maths.V(x, .314, .071), frame, spaceStructure)
 		}
 	}
+}
+
+// The 0.55 m focal length and 1.37 m diameter describe the NASA
+// reflector. The thickness is chosen for the display model.
+func marinerReflector() roundProfile {
+	const radius, focalLength, thickness = .685, .55, .018
+	const rings = 12
+	profile := make([][2]float64, 0, 2*(rings+1))
+	for ring := 0; ring <= rings; ring++ {
+		r := radius * float64(ring) / rings
+		profile = append(profile, [2]float64{r, r*r/(4*focalLength) - thickness})
+	}
+	for ring := rings; ring >= 0; ring-- {
+		r := radius * float64(ring) / rings
+		profile = append(profile, [2]float64{r, r * r / (4 * focalLength)})
+	}
+	return roundProfile{turnedProfile{profile}}
 }
