@@ -31,14 +31,14 @@ func TestNewHorizonsVTADIsRegistered(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(made.parts) != 5 {
+	if len(made.parts) != 12 {
 		t.Fatalf("%d parts", len(made.parts))
 	}
 	total := 0
 	for _, p := range made.parts {
 		total += len(p.skin())
 	}
-	if total < 8000 {
+	if total != 8260 {
 		t.Fatalf("%d faces", total)
 	}
 }
