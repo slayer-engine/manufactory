@@ -30,6 +30,8 @@ const (
 	spaceStructure      = spaceMirror + spaceOne
 	spaceFoil           = spaceStructure + spaceOne
 	spaceSecondary      = spaceFoil + spaceOne
+	spacePanel     slot = spaceSecondary + spaceOne
+	spaceGold           = spacePanel + spaceOne
 )
 
 // centimetresPerMetre is defined by the SI centi prefix.
