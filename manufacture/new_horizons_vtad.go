@@ -6,6 +6,7 @@ import (
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/thing"
 	"math"
+	"strings"
 )
 
 // NASA VTAD model, with transforms baked, eight non-manifold faces removed,
@@ -13,6 +14,13 @@ import (
 //
 //go:embed new-horizons-vtad/*.stl
 var newHorizonsVTADData embed.FS
+
+const (
+	vtadDark   slot = spaceSecondary + 1
+	vtadSilver      = vtadDark + 1
+	vtadWhite       = vtadSilver + 1
+	vtadWarm        = vtadWhite + 1
+)
 
 type newHorizonsVTAD struct{}
 type newHorizonsVTADPart struct{ data []byte }
@@ -40,7 +48,11 @@ func (newHorizonsVTAD) made(from seed) (good, error) {
 	a := &instrumentAssembly{object: good{dressed: looks{
 		body:           thing.Polished("gold blanket", maths.RGB(.5, .3, .07), .2, 1.7),
 		spaceStructure: thing.Diffuse("dish", maths.Grey(.68)),
-		spaceFoil:      thing.Diffuse("instruments and generator", maths.Grey(.09)),
+		spaceFoil:      thing.Diffuse("dark apertures", maths.Grey(.025)),
+		vtadDark:       thing.Diffuse("graphite instruments", maths.Grey(.09)),
+		vtadSilver:     thing.Polished("instrument metal", maths.Grey(.25), .12, 1.6),
+		vtadWhite:      thing.Diffuse("light instrument panels", maths.Grey(.58)),
+		vtadWarm:       thing.Polished("warm instrument insulation", maths.RGB(.31, .23, .11), .16, 1.6),
 	}}}
 	entries, err := newHorizonsVTADData.ReadDir("new-horizons-vtad")
 	if err != nil {
@@ -52,6 +64,16 @@ func (newHorizonsVTAD) made(from seed) (good, error) {
 			return good{}, e
 		}
 		m := spaceFoil
+		switch {
+		case strings.Contains(entry.Name(), "-dark.stl"):
+			m = vtadDark
+		case strings.Contains(entry.Name(), "-silver.stl"):
+			m = vtadSilver
+		case strings.Contains(entry.Name(), "-white.stl"):
+			m = vtadWhite
+		case strings.Contains(entry.Name(), "-warm.stl"):
+			m = vtadWarm
+		}
 		if entry.Name() == "foil_gold-0.stl" {
 			m = body
 		}
