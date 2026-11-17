@@ -101,6 +101,9 @@ func table() map[string]maker {
 		"bonfire": pyreRow(), "spotlight": spotRow(), "maser": maserRow(),
 		"home": homeRow()}
 	rows["guide-star-launcher"] = guideLauncher{}
+	rows["cassini"] = cassiniHuygens{}
+	rows["huygens"] = cassiniHuygens{probe: true}
+	rows["cassini-huygens"] = cassiniHuygens{attached: true}
 	rows["saguaro"] = saguaro{}
 	rows["human-scale-2m"] = scaleHuman{}
 	rows["optical-observatory"] = optical{Optical{
