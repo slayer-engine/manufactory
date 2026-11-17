@@ -74,6 +74,16 @@ profiles:
       - material: secondary mirror
         ray: {at: {x: -3, y: 6.5, z: -7.59}, dir: {x: 1, y: 0, z: 0}}
         hit: false
+  - design: prima
+    aperture: 1.8
+    primary-axis: x
+    probes:
+      - material: primary mirror
+        ray: {at: {x: 0, y: 0, z: 5}, dir: {x: 0, y: 0, z: -1}}
+        hit: true
+      - material: thermal shield
+        ray: {at: {x: 2, y: 1, z: 2}, dir: {x: 0, y: 0, z: -1}}
+        hit: true
 invalid-apertures:
   - {value: 0, message: "invalid spacecraft"}
   - {value: -1, message: "invalid spacecraft"}

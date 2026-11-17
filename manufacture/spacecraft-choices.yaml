@@ -477,3 +477,128 @@ numbers:
   says: separation of meeting end caps per member radius
   kind: picked
   by: heard. spacecraft scenery study, 2026-11-15
+- name: prima-tube-length
+  value: 2.35
+  says: optical tube length per 1.8 m primary; chosen to match the NASA/JPL concept silhouette
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-tube-height
+  value: 2.82
+  says: full height from the bus bottom to open tube rim, per primary diameter
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-tube-radius
+  value: 0.38
+  says: open baffle outer radius per primary diameter, picked from NASA/JPL concept
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-shield-span
+  value: 4.6
+  says: broad dark shield full-width share of the primary diameter, picked from concept
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-shield-length
+  value: 5.5
+  says: broad dark shield length share of the primary diameter, picked from concept
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-bus-height
+  value: 0.42
+  says: service bus height share of primary diameter, picked from concept
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-bus-width
+  value: 1.35
+  says: service bus width share of primary diameter, picked from concept
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-bus-depth
+  value: 1.55
+  says: service bus depth share of primary diameter, picked from concept
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-tube-wall
+  value: 0.055
+  says: optical baffle wall thickness per primary diameter, picked for readable open tube
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-mirror-depth
+  value: 0.022
+  says: shallow primary dish sag per diameter, display geometry only
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-shield-layers
+  value: 4
+  says: dark folded-looking shield plates; visual simplification, not a published layer count
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-shield-contraction
+  value: 0.045
+  says: inset share between dark shield outlines
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-shield-thickness
+  value: 0.032
+  says: plate thickness per primary diameter
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-shield-layer-gap
+  value: 0.22
+  says: separation between dark shield plates per primary diameter
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-strut-radius
+  value: 0.014
+  says: support truss radius per primary diameter
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-truss-inset
+  value: 0.92
+  says: attachment point share toward the dark shield's corners
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-antenna-radius
+  value: 0.10
+  says: communications dish radius per primary diameter
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-antenna-depth
+  value: 0.022
+  says: communications dish depth per primary diameter
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-antenna-x
+  value: 0.9
+  says: dish lateral position per primary diameter
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-antenna-y
+  value: 0.72
+  says: dish height as a share of bus height
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-antenna-z
+  value: 0.34
+  says: dish position as a share of shield half-length
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-mirror-look
+  value: 0.48
+  says: authored display reflectance for the primary
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-body-look
+  value: 0.055
+  says: authored dark reflective optical baffle appearance
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-structure-look
+  value: 0.16
+  says: authored dark structure reflectance
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-shield-look
+  value: 0.028
+  says: authored near-black shield reflectance
+  kind: picked
+  by: Tinker, PRIMA visual concept, 2026-11-17
