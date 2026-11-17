@@ -20,6 +20,18 @@ func spacecraftLooks(design string) looks {
 		spacecraftValue("solar-green"), spacecraftValue("solar-blue"))
 	structure := maths.Grey(spacecraftValue("structure"))
 	foil := maths.Grey(spacecraftValue("foil"))
+	if design == "roman" {
+		white = maths.RGB(spacecraftValue("roman-housing-red"),
+			spacecraftValue("roman-housing-green"),
+			spacecraftValue("roman-housing-blue"))
+		solar = maths.RGB(spacecraftValue("roman-solar-red"),
+			spacecraftValue("roman-solar-green"),
+			spacecraftValue("roman-solar-blue"))
+		structure = maths.Grey(spacecraftValue("roman-structure-reflectance"))
+		foil = maths.RGB(spacecraftValue("roman-foil-red"),
+			spacecraftValue("roman-foil-green"),
+			spacecraftValue("roman-foil-blue"))
+	}
 	return looks{
 		body: thing.Polished("telescope housing",
 			white, spacecraftValue("gloss"),

@@ -37,7 +37,7 @@ const centimetresPerMetre = 100
 
 // SpacecraftDesigns names the supported visual construction templates.
 func SpacecraftDesigns() []string {
-	return []string{"spitzer", "hubble", "webb"}
+	return []string{"spitzer", "hubble", "webb", "roman"}
 }
 
 // Spacecraft scales a visual telescope template to an explicit aperture.
@@ -72,6 +72,12 @@ type spacecraftSize struct {
 // dimensions combines the declared aperture with its template proportions.
 func (row spacecraft) dimensions() spacecraftSize {
 	aperture := row.aperture.InMetres()
+	if row.design == "roman" {
+		return spacecraftSize{aperture: aperture,
+			length: research.Value("roman-deployed-length-metres"),
+			radius: research.Value("roman-deployed-width-metres") * spaceHalf,
+			span:   research.Value("roman-deployed-width-metres")}
+	}
 	if row.design == "webb" {
 		reference := research.Value("webb-primary-diameter-metres")
 		scale := aperture / reference
@@ -104,6 +110,10 @@ func spacecraftRows() map[string]maker {
 			return spacecraft{design: "webb", aperture: measure.Metres(
 				research.Value("webb-primary-diameter-metres"))}
 		}, "webb"),
+		"roman": rowOf(func() spacecraft {
+			return spacecraft{design: "roman", aperture: measure.Metres(
+				research.Value("roman-primary-diameter-metres"))}
+		}, "roman"),
 	}
 }
 
@@ -129,6 +139,8 @@ func (row spacecraft) madeAt(from seed, detail string) (good, error) {
 			return good{}, err
 		}
 		row.exposed(assembly, size)
+	} else if row.design == "roman" {
+		row.roman(assembly, size)
 	} else {
 		row.enclosed(assembly, size)
 	}
@@ -143,6 +155,15 @@ func (row spacecraft) madeAt(from seed, detail string) (good, error) {
 // extent uses structural dimensions, independently of tessellation.
 func (row spacecraft) extent(size spacecraftSize) maths.Box {
 	aperture := size.aperture
+	if row.design == "roman" {
+		return maths.SegmentBox(
+			maths.V(-size.span*spaceHalf,
+				-aperture*spacecraftValue("roman-envelope-below"),
+				-size.length*spaceHalf),
+			maths.V(size.span*spaceHalf,
+				aperture*spacecraftValue("roman-envelope-above"),
+				size.length*spaceHalf), spaceZero)
+	}
 	if row.design == "webb" {
 		// above the shield: the tower's rise and the telescope on it.
 		// below it, on the sun's side: the gap, the bus, and the antenna

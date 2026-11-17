@@ -26,7 +26,7 @@ func TestSpacecraftFacesCapture(t *testing.T) {
 	}
 	var rows strings.Builder
 	for _, name := range []string{"hubble", "space-observatory",
-		"spitzer", "webb"} {
+		"spitzer", "webb", "roman"} {
 		row, err := KindNamed(name)
 		if err != nil {
 			t.Fatal(err)
