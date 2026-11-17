@@ -32,7 +32,7 @@ func spacecraftLooks(design string) looks {
 			spacecraftValue("roman-foil-green"),
 			spacecraftValue("roman-foil-blue"))
 	}
-	return looks{
+	made := looks{
 		body: thing.Polished("telescope housing",
 			white, spacecraftValue("gloss"),
 			spacecraftValue("index")),
@@ -48,4 +48,11 @@ func spacecraftLooks(design string) looks {
 			foil, spacecraftValue("gloss"),
 			spacecraftValue("index")),
 	}
+	if design == "roman" {
+		made[romanShade] = thing.Polished("black aperture shade fabric",
+			maths.RGB(.024, .023, .028), .22, 1.55)
+		made[romanSolarString] = thing.Diffuse("second solar cell string",
+			solar.Scale(.93))
+	}
+	return made
 }

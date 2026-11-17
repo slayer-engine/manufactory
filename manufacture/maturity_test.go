@@ -77,10 +77,14 @@ func TestMaturityCountsTheTelescopesGeometry(t *testing.T) {
 		{"spitzer", 831, [3]float64{4.08, 4.90, 2.59}},
 		{"hubble", 55, [3]float64{12.00, 16.06, 3.69}},
 		{"webb", 90, [3]float64{14.16, 11.64, 21.20}},
-		{"roman", 73, [3]float64{4.40, 5.50, 12.70}},
+		{"roman", 1215, [3]float64{4.40, 5.50, 12.70}},
 	} {
 		got := rows[want.name]
-		if got.Parts != want.parts || got.Looks != 6 || got.Lights != 0 ||
+		looks := 6
+		if want.name == "roman" {
+			looks += 2
+		}
+		if got.Parts != want.parts || got.Looks != looks || got.Lights != 0 ||
 			got.MeshMembers != 0 || got.MeshFaces != 0 {
 			t.Errorf("%s: parts %d looks %d lights %d meshes %d faces %d",
 				want.name, got.Parts, got.Looks, got.Lights, got.MeshMembers, got.MeshFaces)

@@ -10,6 +10,9 @@ import (
 // deployable: https://science.nasa.gov/missions/roman-space-telescope/building-roman/.
 const romanSolarPanels = 6
 
+const romanShade slot = spaceSecondary + 1
+const romanSolarString slot = romanShade + 1
+
 // roman builds the observatory around its published aperture and deployed
 // envelope. Internal dimensions and component spacing are authored choices.
 func (row spacecraft) roman(assembly *instrumentAssembly,
@@ -43,7 +46,7 @@ func (row spacecraft) romanOpticalAssembly(a *instrumentAssembly,
 	a.add(barrel, pose, body)
 
 	// The baffles and the central secondary supports are dark structural parts.
-	for _, fraction := range []float64{0.24, 0.49, 0.74} {
+	for _, fraction := range []float64{.035, .08, .125, .17, .215, .26, .32, .40, .49, .60, .74} {
 		at := front + length*fraction
 		clearance := wall * 0.05
 		ring := turnedProfile{points: [][coordinatePair]float64{
@@ -53,7 +56,7 @@ func (row spacecraft) romanOpticalAssembly(a *instrumentAssembly,
 			{radius - wall - clearance, spaceZero},
 		}}
 		a.add(ring, maths.NewSubspace(maths.V(spaceZero, spaceZero, at),
-			axis, spaceOne), spaceStructure)
+			axis, spaceOne), romanShade)
 	}
 
 	primaryAt := maths.V(spaceZero, spaceZero,
@@ -85,27 +88,62 @@ func (row spacecraft) romanOpticalAssembly(a *instrumentAssembly,
 	row.romanApertureCover(a, size, front, radius)
 }
 
-// romanApertureCover frames the deployed aperture with the dark visor panels.
+// romanApertureCover approximates the deployed fabric canopy and side
+// curtains seen in NASA's imagery. Panel proportions are visual estimates.
 func (row spacecraft) romanApertureCover(a *instrumentAssembly,
 	size spacecraftSize, front, radius float64,
 ) {
 	aperture := size.aperture
-	depth := aperture * spacecraftValue("roman-cover-depth")
-	thick := aperture * spacecraftValue("roman-cover-thickness")
-	wide := radius * spacecraftValue("roman-cover-width")
-	// A sun-facing hood runs aft from the upper rim without closing the pupil.
-	a.box(wide, thick, depth,
-		maths.V(-wide*spaceHalf, radius*spacecraftValue("roman-cover-rise"),
-			front+aperture*spacecraftValue("roman-cover-setback")), spaceStructure)
-	// The two side cheeks protect the entrance while leaving its centre open.
-	cheek := aperture * spacecraftValue("roman-cover-cheek")
+	thick := aperture * .009
+	lip := front - aperture*.48
+	aft := front + aperture*.69
+	tipWidth, rootWidth := radius*1.33, radius*1.04
+	tipY, rootY := radius*1.27, radius*1.07
+	romanShadePanel(a, [4]maths.Vec{
+		maths.V(-tipWidth, tipY, lip), maths.V(tipWidth, tipY, lip),
+		maths.V(rootWidth, rootY, aft), maths.V(-rootWidth, rootY, aft),
+	}, maths.V(0, thick, 0))
 	for _, side := range []float64{-spaceOne, spaceOne} {
-		x := side * (radius - cheek)
-		a.box(cheek, radius*spacecraftValue("roman-cover-cheek-height"), depth,
-			maths.V(x-cheek*spaceHalf, -radius*spaceHalf,
-				front+aperture*spacecraftValue("roman-cover-setback")),
-			spaceStructure)
+		tip := maths.V(side*tipWidth, tipY, lip)
+		root := maths.V(side*rootWidth, rootY, aft)
+		lowerTip := maths.V(side*tipWidth, radius*.55, lip)
+		lowerRoot := maths.V(side*rootWidth, -radius*.72, aft)
+		seam := maths.V(0, -thick*.25, 0)
+		romanShadePanel(a, [4]maths.Vec{tip.Add(seam), root.Add(seam), lowerRoot, lowerTip},
+			maths.V(side*thick, 0, 0))
+		a.rod(tip, root, thick*.50, romanShade)
+		a.rod(lowerTip, lowerRoot, thick*.50, romanShade)
+		// The folded skirts continue back along the sides of the barrel.
+		skirtStart := maths.V(0, 0, thick*.65)
+		skirtEnd := aft + aperture*.67
+		romanShadePanel(a, [4]maths.Vec{
+			root.Add(skirtStart), maths.V(side*radius*.94, radius*.93, skirtEnd),
+			maths.V(side*radius*.94, -radius*.79, skirtEnd), lowerRoot.Add(skirtStart),
+		}, maths.V(side*thick, 0, 0))
 	}
+}
+
+func romanShadePanel(a *instrumentAssembly, rim [4]maths.Vec, offset maths.Vec) {
+	var outer [4]maths.Vec
+	centre := offset.Scale(.5)
+	for i, corner := range rim {
+		outer[i] = corner.Add(offset)
+		centre = centre.Add(corner.Scale(.25))
+	}
+	var mesh surface
+	mesh = quad(mesh, rim[0], rim[1], rim[2], rim[3])
+	mesh = quad(mesh, outer[0], outer[1], outer[2], outer[3])
+	for i := range rim {
+		j := (i + 1) % len(rim)
+		mesh = quad(mesh, rim[i], rim[j], outer[j], outer[i])
+	}
+	for i, face := range mesh {
+		normal := face[1].Sub(face[0]).Cross(face[2].Sub(face[0]))
+		if normal.Dot(centre.Sub(face[0])) > 0 {
+			mesh[i][1], mesh[i][2] = mesh[i][2], mesh[i][1]
+		}
+	}
+	a.add(fixedSurface(mesh), maths.Local(), romanShade)
 }
 
 // romanBus models the avionics bus, instrument carrier, thermal blankets,
@@ -210,7 +248,7 @@ func (row spacecraft) romanSolarArray(a *instrumentAssembly,
 		x := baseX + float64(rowIndex)*(width+gap)
 		z := baseZ + float64(column)*(depth+gap)
 		at := maths.V(x, height, z)
-		a.box(width, thick, depth, at, leaf)
+		a.box(width, thick, depth, at, romanShade)
 		row.romanSolarGrid(a, x, height+thick, z, width, depth, aperture)
 	}
 
@@ -224,15 +262,24 @@ func (row spacecraft) romanSolarArray(a *instrumentAssembly,
 	}
 }
 
-// romanSolarGrid adds the silver cell dividers visible on the dark panels.
+// romanSolarGrid gives each panel separate photovoltaic tiles. The tile
+// subdivisions represent the reference appearance, not a flight inventory.
 func (row spacecraft) romanSolarGrid(a *instrumentAssembly,
 	x, y, z, width, depth, aperture float64,
 ) {
-	bar := aperture * spacecraftValue("roman-panel-grid-width")
-	columns := int(spacecraftValue("roman-panel-grid-columns"))
-	for column := 1; column < columns; column++ {
-		atX := x + width*float64(column)/float64(columns) - bar*spaceHalf
-		a.box(bar, bar, depth, maths.V(atX, y, z), spaceStructure)
+	const columns, rows = 16, 12
+	pitchX, pitchZ := width/columns, depth/rows
+	gap := aperture * .0015
+	for column := range columns {
+		slot := leaf
+		if column >= columns/2 {
+			slot = romanSolarString
+		}
+		for row := range rows {
+			at := maths.V(x+float64(column)*pitchX+gap, y+.001,
+				z+float64(row)*pitchZ+gap)
+			a.box(pitchX-2*gap, .004, pitchZ-2*gap, at, slot)
+		}
 	}
 }
 

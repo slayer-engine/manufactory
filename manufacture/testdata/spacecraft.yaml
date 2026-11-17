@@ -78,6 +78,12 @@ profiles:
     aperture: 2.4
     primary-axis: x
     probes:
+      - material: black aperture shade fabric
+        ray: {at: {x: 0, y: 5, z: -6}, dir: {x: 0, y: -1, z: 0}}
+        hit: true
+      - material: black aperture shade fabric
+        ray: {at: {x: 0, y: 0, z: -7}, dir: {x: 0, y: 0, z: 1}}
+        hit: false
       - material: primary mirror
         ray: {at: {x: 0, y: 0, z: -2}, dir: {x: 0, y: 0, z: 1}}
         hit: true
@@ -85,7 +91,7 @@ profiles:
         ray: {at: {x: 0, y: 0, z: -5}, dir: {x: 0, y: 0, z: 1}}
         hit: true
       - material: solar array
-        ray: {at: {x: 0.8, y: 5, z: 0}, dir: {x: 0, y: -1, z: 0}}
+        ray: {at: {x: 0.4, y: 5, z: 0}, dir: {x: 0, y: -1, z: 0}}
         hit: true
       - material: solar array
         ray: {at: {x: 0, y: 5, z: 0}, dir: {x: 0, y: -1, z: 0}}
