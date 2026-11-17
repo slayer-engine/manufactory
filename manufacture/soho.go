@@ -107,6 +107,12 @@ func (soho) made(from seed) (good, error) {
 	// Communications dish and support. Its pointing is a visual choice.
 	a.rod(maths.V(0, -.65, 0), maths.V(0, -1.17, 0), .05, spaceStructure)
 	a.add(mirrorDish{radius: .44, depth: .12}, maths.NewSubspace(maths.V(0, -1.18, 0), maths.About(maths.XAxis, math.Pi), 1), spaceFoil)
+	a.rod(maths.V(0, -1.31, 0), maths.V(0, -1.55, 0), .052, spaceStructure)
+	for arm := range 3 {
+		angle := float64(arm) * 2 * math.Pi / 3
+		rim := maths.V(.36*math.Cos(angle), -1.27, .36*math.Sin(angle))
+		a.rod(rim, maths.V(0, -1.53, 0), .012, spaceStructure)
+	}
 	bounds := maths.SegmentBox(maths.V(-4.75, -1.8, -2.15), maths.V(4.75, 2.9, 2.15), 0)
 	object, err := a.finish(bounds)
 	if err != nil {
