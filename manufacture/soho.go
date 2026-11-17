@@ -32,7 +32,7 @@ func (soho) made(from seed) (good, error) {
 		spaceStructure: thing.Polished("structural rails", maths.Grey(.56), .3, 2),
 		spaceFoil:      thing.Diffuse("dark payload blanket", maths.RGB(.055, .045, .04)),
 		sohoAperture:   thing.Diffuse("instrument apertures", maths.Grey(.035)),
-		sohoGold:       &thing.Material{Name: "gold thermal foil", Colour: maths.Grey(.55), Gloss: .64, Metal: thing.Gold()},
+		sohoGold:       thing.Polished("gold thermal foil", maths.RGB(.57, .37, .083), .52, 1.9),
 	}}}
 	// Service module and payload module, both closed bodies.
 	a.box(2.05, 1.0, 1.9, maths.V(-1.025, -.65, -.95), body)
@@ -142,17 +142,28 @@ func sohoFlightFittings(a *instrumentAssembly) {
 	for i := range 5 {
 		y := .47 + float64(i)*.33
 		x := -.64 + float64(i%2)*.21
-		a.box(.48, .16, .14, maths.V(x, y, -.929), spaceStructure)
-		a.box(.33, .105, .025, maths.V(x+.065, y+.027, -.954), body)
-		for port := range 3 {
+		widths := [...]float64{.48, .36, .53, .41, .48}
+		width := widths[i]
+		a.box(width, .16, .14, maths.V(x, y, -.929), spaceStructure)
+		a.box(width-.13, .105, .025, maths.V(x+.060, y+.027, -.954), body)
+		for port := range 2 + i%2 {
 			px := x + .092 + float64(port)*.111
 			a.rod(maths.V(px, y+.08, -.944), maths.V(px, y+.08, -.978), .024, sohoGold)
 		}
-		a.rod(maths.V(x+.452, y+.10, -.97), maths.V(.40, y+.19, -.97), .012, body)
+		a.rod(maths.V(x+width-.028, y+.10, -.97), maths.V(.40, y+.19, -.97), .012, body)
 	}
 	for i := range 4 {
 		x := .46 + float64(i)*.062
 		a.rod(maths.V(x, .47, -.994), maths.V(x, 2.20-float64(i)*.12, -.994), .010, body)
+	}
+	a.box(.22, .61, .13, maths.V(.55, .64, -.946), sohoGold)
+	a.box(.19, .38, .11, maths.V(.58, 1.43, -.932), spaceStructure)
+	for rib := range 12 {
+		y := .665 + float64(rib)*.047
+		a.box(.195, .012, .016, maths.V(.563, y, -.958), body)
+	}
+	for _, y := range []float64{.72, 1.18, 1.58} {
+		a.rod(maths.V(.77, y, -.906), maths.V(.89, y+.12, -.73), .017, sohoGold)
 	}
 	for _, head := range []struct{ x, z, radius, height float64 }{
 		{-.40, .44, .14, .17}, {.37, .35, .20, .25}, {.51, -.40, .105, .11},
