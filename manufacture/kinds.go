@@ -105,6 +105,7 @@ func table() map[string]maker {
 	rows["cassini"] = cassiniHuygens{}
 	rows["huygens"] = cassiniHuygens{probe: true}
 	rows["cassini-huygens"] = cassiniHuygens{attached: true}
+	rows["new-horizons"] = newHorizons{}
 	rows["saguaro"] = saguaro{}
 	rows["human-scale-2m"] = scaleHuman{}
 	rows["mariner-10"] = mariner10{}
