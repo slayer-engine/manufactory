@@ -82,7 +82,7 @@ profiles:
         ray: {at: {x: 0, y: 0, z: 5}, dir: {x: 0, y: 0, z: -1}}
         hit: true
       - material: thermal shield
-        ray: {at: {x: 2, y: 1, z: 2}, dir: {x: 0, y: 0, z: -1}}
+        ray: {at: {x: 1.5, y: 2.14, z: 5}, dir: {x: 0, y: 0, z: -1}}
         hit: true
 invalid-apertures:
   - {value: 0, message: "invalid spacecraft"}

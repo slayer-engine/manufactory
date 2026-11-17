@@ -17,26 +17,45 @@ func spacecraftLooks(design string) looks {
 	}
 	white := maths.Grey(spacecraftValue("white"))
 	if design == "prima" {
-		white = maths.Grey(primaValue("body-look"))
+		white = maths.RGB(primaValue("hull-red"), primaValue("hull-green"),
+			primaValue("hull-blue"))
 	}
 	solar := maths.RGB(spacecraftValue("solar-red"),
 		spacecraftValue("solar-green"), spacecraftValue("solar-blue"))
 	structure := maths.Grey(spacecraftValue("structure"))
 	foil := maths.Grey(spacecraftValue("foil"))
+	panelColour := structure
+	goldColour := maths.Grey(spacecraftValue("white"))
 	if design == "prima" {
-		mirror = maths.Grey(primaValue("mirror-look"))
-		structure = maths.Grey(primaValue("structure-look"))
-		foil = maths.Grey(primaValue("shield-look"))
+		mirror = maths.RGB(primaValue("mirror-red"), primaValue("mirror-green"),
+			primaValue("mirror-blue"))
+		structure = maths.RGB(primaValue("truss-red"), primaValue("truss-green"),
+			primaValue("truss-blue"))
+		foil = maths.RGB(primaValue("canopy-red"), primaValue("canopy-green"),
+			primaValue("canopy-blue"))
+		panelColour = maths.RGB(primaValue("panel-red"),
+			primaValue("panel-green"), primaValue("panel-blue"))
+		goldColour = maths.RGB(primaValue("gold-red"),
+			primaValue("gold-green"), primaValue("gold-blue"))
 	}
 	bodyLook := thing.Polished("telescope housing",
 		white, spacecraftValue("gloss"), spacecraftValue("index"))
 	foilLook := thing.Polished("thermal shield", foil,
 		spacecraftValue("gloss"), spacecraftValue("index"))
 	if design == "prima" {
-		// PRIMA's dark, layered sunshade is a matte concept surface. A bright
-		// specular foil response erased its folds under the authored sun.
 		bodyLook = thing.Diffuse("telescope housing", white)
 		foilLook = thing.Diffuse("thermal shield", foil)
+	}
+	panelLook := thing.Diffuse("radiator panel", panelColour)
+	goldLook := thing.Diffuse("gold instrument hardware", goldColour)
+	trussLook := thing.Diffuse("spacecraft structure", structure)
+	if design == "prima" {
+		panelLook = thing.Polished("silver radiator panel", panelColour,
+			0.38, 2.4)
+		goldLook = thing.Polished("gold instrument hardware", goldColour,
+			0.52, 2.2)
+		trussLook = thing.Polished("silver telescope truss", structure,
+			0.33, 2.1)
 	}
 	return looks{
 		body: bodyLook,
@@ -46,8 +65,9 @@ func spacecraftLooks(design string) looks {
 			spacecraftValue("gloss"), spacecraftValue("index")),
 		spaceSecondary: thing.Polished("secondary mirror", mirror,
 			spacecraftValue("gloss"), spacecraftValue("index")),
-		spaceStructure: thing.Diffuse("spacecraft structure",
-			structure),
-		spaceFoil: foilLook,
+		spaceStructure: trussLook,
+		spaceFoil:      foilLook,
+		spacePanel:     panelLook,
+		spaceGold:      goldLook,
 	}
 }

@@ -30,6 +30,8 @@ const (
 	spaceStructure      = spaceMirror + spaceOne
 	spaceFoil           = spaceStructure + spaceOne
 	spaceSecondary      = spaceFoil + spaceOne
+	spacePanel          = spaceSecondary + spaceOne
+	spaceGold           = spacePanel + spaceOne
 )
 
 // centimetresPerMetre is defined by the SI centi prefix.
@@ -83,8 +85,8 @@ func (row spacecraft) dimensions() spacecraftSize {
 	}
 	if row.design == "prima" {
 		return spacecraftSize{aperture: aperture, length: aperture * primaValue("tube-length"),
-			radius: aperture * primaValue("tube-radius"),
-			span: aperture * primaValue("shield-span"),
+			radius:       aperture * primaValue("tube-radius"),
+			span:         aperture * primaValue("shield-span"),
 			shieldLength: aperture * primaValue("shield-length")}
 	}
 	return spacecraftSize{aperture: aperture,
@@ -172,11 +174,11 @@ func (row spacecraft) extent(size spacecraftSize) maths.Box {
 				size.shieldLength*spaceHalf), spaceZero)
 	}
 	if row.design == "prima" {
-		busDepth := aperture * primaValue("bus-depth")
 		return maths.SegmentBox(
-			maths.V(-size.span*spaceHalf, -size.shieldLength*spaceHalf, -busDepth),
+			maths.V(-size.span*spaceHalf, -size.shieldLength*spaceHalf,
+				-size.shieldLength*spaceHalf),
 			maths.V(size.span*spaceHalf, size.shieldLength*spaceHalf,
-				size.length+aperture*primaValue("mirror-depth")), spaceZero)
+				size.shieldLength*spaceHalf), spaceZero)
 	}
 	bus := aperture * spacecraftValue("bus-height")
 	width := math.Max(size.radius+aperture*spacecraftValue("detail-relief"), size.span*spaceHalf)

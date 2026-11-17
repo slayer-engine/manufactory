@@ -488,8 +488,8 @@ numbers:
   kind: picked
   by: Tinker, PRIMA visual concept, 2026-11-17
 - name: prima-tube-radius
-  value: 0.38
-  says: open baffle outer radius per primary diameter, picked from NASA/JPL concept
+  value: 0.56
+  says: open baffle radius per primary diameter, sized to clear the 1.8 m primary and match NASA/JPL concept
   kind: picked
   by: Tinker, PRIMA visual concept, 2026-11-17
 - name: prima-shield-span
@@ -557,31 +557,6 @@ numbers:
   says: attachment point share toward the dark shield's corners
   kind: picked
   by: Tinker, PRIMA visual concept, 2026-11-17
-- name: prima-antenna-radius
-  value: 0.10
-  says: communications dish radius per primary diameter
-  kind: picked
-  by: Tinker, PRIMA visual concept, 2026-11-17
-- name: prima-antenna-depth
-  value: 0.022
-  says: communications dish depth per primary diameter
-  kind: picked
-  by: Tinker, PRIMA visual concept, 2026-11-17
-- name: prima-antenna-x
-  value: 0.9
-  says: dish lateral position per primary diameter
-  kind: picked
-  by: Tinker, PRIMA visual concept, 2026-11-17
-- name: prima-antenna-y
-  value: 0.72
-  says: dish height as a share of bus height
-  kind: picked
-  by: Tinker, PRIMA visual concept, 2026-11-17
-- name: prima-antenna-z
-  value: 0.34
-  says: dish position as a share of shield half-length
-  kind: picked
-  by: Tinker, PRIMA visual concept, 2026-11-17
 - name: prima-mirror-look
   value: 0.48
   says: authored display reflectance for the primary
@@ -602,3 +577,488 @@ numbers:
   says: authored near-black shield reflectance
   kind: picked
   by: Tinker, PRIMA visual concept, 2026-11-17
+- name: prima-hull-back-z
+  value: -2.38
+  says: aft body station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-back-width
+  value: 1.00
+  says: aft body half-width in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-back-top
+  value: 0.20
+  says: aft upper shell height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-back-bottom
+  value: -0.72
+  says: aft lower shell height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-back-bevel
+  value: 0.14
+  says: aft shell corner bevel in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-aft-z
+  value: -1.78
+  says: aft-bus cross-section station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-aft-width
+  value: 1.62
+  says: aft-bus half-width in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-aft-top
+  value: 0.34
+  says: aft-bus upper shell height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-aft-bottom
+  value: -0.78
+  says: aft-bus lower shell height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-aft-bevel
+  value: 0.20
+  says: aft-bus corner bevel in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-mid-z
+  value: -0.55
+  says: mid-body cross-section station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-mid-width
+  value: 1.53
+  says: mid-body half-width in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-mid-top
+  value: 0.48
+  says: mid-body upper shell height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-mid-bottom
+  value: -0.74
+  says: mid-body lower shell height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-mid-bevel
+  value: 0.18
+  says: mid-body corner bevel in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-fore-z
+  value: 0.78
+  says: forward equipment bay station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-fore-width
+  value: 1.17
+  says: forward equipment bay half-width in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-fore-top
+  value: 0.44
+  says: forward equipment bay upper height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-fore-bottom
+  value: -0.56
+  says: forward equipment bay lower height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-fore-bevel
+  value: 0.15
+  says: forward equipment bay corner bevel in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-nose-z
+  value: 1.32
+  says: nose cross-section station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-nose-width
+  value: 0.87
+  says: nose half-width in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-nose-top
+  value: 0.26
+  says: nose upper shell height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-nose-bottom
+  value: -0.40
+  says: nose lower shell height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-nose-bevel
+  value: 0.11
+  says: nose corner bevel in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-spine-width
+  value: 0.54
+  says: top equipment spine width in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-spine-height
+  value: 0.09
+  says: top equipment spine height in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-spine-length
+  value: 3.18
+  says: top equipment spine length in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-front-z
+  value: 2.12
+  says: forward canopy station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-aft-z
+  value: -2.50
+  says: aft canopy station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-front-outer
+  value: 1.24
+  says: forward outer half-span in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-aft-outer
+  value: 2.13
+  says: aft outer half-span in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-front-inner
+  value: 0.52
+  says: forward inner edge in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-aft-inner
+  value: 0.43
+  says: aft inner edge in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-layer-shrink
+  value: 0.035
+  says: outline contraction between stacked canopy layers
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-thickness
+  value: 0.060
+  says: canopy skin thickness in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-layer-gap
+  value: 0.13
+  says: vertical layer spacing in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-upper
+  value: 1.14
+  says: height of upper canopy surface in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-dish
+  value: -0.080
+  says: upward crown of each canopy membrane in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-rib-radius
+  value: 0.020
+  says: edge frame and transverse rib radius in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-rib-one-z
+  value: -1.55
+  says: first canopy transverse rib station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-rib-two-z
+  value: -0.45
+  says: second canopy transverse rib station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-rib-three-z
+  value: 0.68
+  says: third canopy transverse rib station in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-stanchion-radius
+  value: 0.034
+  says: short canopy-to-hull support radius in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-radiator-thickness
+  value: 0.075
+  says: side radiator panel thickness in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-radiator-height
+  value: 1.06
+  says: side radiator panel height in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-radiator-length
+  value: 3.05
+  says: side radiator panel length in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-radiator-centre-x
+  value: 1.68
+  says: radiator centre distance from the hull in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-radiator-centre-y
+  value: -0.05
+  says: radiator centre height in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-radiator-centre-z
+  value: -1.13
+  says: radiator centre fore-aft station in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-optical-height
+  value: -0.20
+  says: telescope axis lowered under the canopy in primary-aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-optical-start-z
+  value: 0.00
+  says: aft optical baffle station in aperture shares, moving its mouth ahead of the canopy edge
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-optical-wall
+  value: 0.060
+  says: open baffle wall thickness in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-primary-station-z
+  value: 0.20
+  says: primary mirror station relative to the tube aft in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-primary-sag
+  value: 0.055
+  says: display-only primary dish sag in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-secondary-radius
+  value: 0.20
+  says: secondary mirror radius relative to the primary aperture
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-secondary-sag
+  value: 0.035
+  says: display-only secondary mirror sag in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-secondary-station-share
+  value: 0.83
+  says: secondary mirror station as a share of baffle length
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-truss-frame-x
+  value: 0.76
+  says: optical truss half-width in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-truss-frame-y
+  value: 0.66
+  says: optical truss half-height in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-truss-frame-radius
+  value: 0.042
+  says: optical truss member radius in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-spider-radius
+  value: 0.020
+  says: secondary spider vane radius in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-antenna-radius
+  value: 0.17
+  says: small top antenna reflector radius in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-antenna-x
+  value: 1.38
+  says: top antenna lateral position in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-antenna-y
+  value: 1.20
+  says: top antenna pedestal height in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-antenna-z
+  value: -1.20
+  says: top antenna fore-aft position in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-antenna-depth
+  value: 0.025
+  says: top antenna dish depth in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-antenna-feed-height
+  value: 0.28
+  says: top antenna feed height above the dish in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-port-width
+  value: 0.09
+  says: gold equipment port width in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-port-height
+  value: 0.075
+  says: gold equipment port height in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-port-depth
+  value: 0.12
+  says: gold equipment port depth in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-red
+  value: 0.055
+  says: picked display-space red channel for the graphite bus
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-green
+  value: 0.063
+  says: picked display-space green channel for the graphite bus
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-hull-blue
+  value: 0.080
+  says: picked display-space blue channel for the graphite bus
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-red
+  value: 0.12
+  says: picked display-space red channel for dark canopy fabric
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-green
+  value: 0.14
+  says: picked display-space green channel for dark canopy fabric
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-canopy-blue
+  value: 0.18
+  says: picked display-space blue channel for dark canopy fabric
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-panel-red
+  value: 0.42
+  says: picked display-space red channel for silver radiator surfaces
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-panel-green
+  value: 0.48
+  says: picked display-space green channel for silver radiator surfaces
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-panel-blue
+  value: 0.55
+  says: picked display-space blue channel for silver radiator surfaces
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-gold-red
+  value: 0.86
+  says: picked display-space red channel for gold ports and feed
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-gold-green
+  value: 0.50
+  says: picked display-space green channel for gold ports and feed
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-gold-blue
+  value: 0.12
+  says: picked display-space blue channel for gold ports and feed
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-mirror-red
+  value: 0.62
+  says: picked display-space red channel for cool silver mirrors
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-mirror-green
+  value: 0.72
+  says: picked display-space green channel for cool silver mirrors
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-mirror-blue
+  value: 0.82
+  says: picked display-space blue channel for cool silver mirrors
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-truss-red
+  value: 0.28
+  says: picked display-space red channel for silver structural members
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-truss-green
+  value: 0.33
+  says: picked display-space green channel for silver structural members
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-truss-blue
+  value: 0.40
+  says: picked display-space blue channel for silver structural members
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-antenna-feed-radius
+  value: 0.012
+  says: top antenna feed support radius in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-antenna-feed-width
+  value: 0.075
+  says: top antenna feed housing width in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-port-count
+  value: 6
+  says: visible equipment ports on each bus flank
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-port-start-z
+  value: -1.75
+  says: first equipment port station in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-port-z-step
+  value: 0.34
+  says: equipment port spacing along the bus in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-port-height-y
+  value: -0.38
+  says: lower gold equipment port row height in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-port-row-gap
+  value: 0.16
+  says: vertical separation between alternating port rows in aperture shares
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: prima-structure-sides
+  value: 24
+  says: cross-section sides for long structural members
+  kind: picked
+  by: Tinker, NASA-JPL concept study, 2026-11-17
