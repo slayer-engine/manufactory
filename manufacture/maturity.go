@@ -195,7 +195,8 @@ func rowOf[row maker](build func() row, kinds ...string) row {
 // familyOf is the family a maker's kinds belong to.
 func familyOf(how maker) string {
 	switch how.(type) {
-	case spacecraft, lunarModule, saucer, veneraLander:
+	case spacecraft, lunarModule, saucer, veneraLander,
+		soho, mariner10, jimo, cassiniHuygens, newHorizons, newHorizonsVTAD, voyagerMaker:
 		return "spacecraft"
 	case alfaBoat:
 		return "submarine"
