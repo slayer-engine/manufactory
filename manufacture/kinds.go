@@ -102,6 +102,9 @@ func table() map[string]maker {
 		"home": homeRow()}
 	rows["guide-star-launcher"] = guideLauncher{}
 	rows["soho"] = soho{}
+	rows["cassini"] = cassiniHuygens{}
+	rows["huygens"] = cassiniHuygens{probe: true}
+	rows["cassini-huygens"] = cassiniHuygens{attached: true}
 	rows["saguaro"] = saguaro{}
 	rows["human-scale-2m"] = scaleHuman{}
 	rows["mariner-10"] = mariner10{}
