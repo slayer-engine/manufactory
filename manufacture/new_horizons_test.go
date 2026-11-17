@@ -21,3 +21,24 @@ func TestNewHorizonsRegisteredAndHasThreeSourcedParts(t *testing.T) {
 		}
 	}
 }
+
+func TestNewHorizonsVTADIsRegistered(t *testing.T) {
+	row, err := kindNamed("new-horizons-vtad")
+	if err != nil {
+		t.Fatal(err)
+	}
+	made, err := makeOf(row, sow(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(made.parts) != 5 {
+		t.Fatalf("%d parts", len(made.parts))
+	}
+	total := 0
+	for _, p := range made.parts {
+		total += len(p.skin())
+	}
+	if total < 8000 {
+		t.Fatalf("%d faces", total)
+	}
+}
