@@ -26,13 +26,13 @@ func (soho) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	a := &instrumentAssembly{fine: cut{around: 16}, object: good{dressed: looks{
+	a := &instrumentAssembly{fine: cut{around: 28}, object: good{dressed: looks{
 		body:           thing.Polished("black thermal blanket", maths.RGB(.035, .03, .028), .15, 1.7),
-		leaf:           thing.Diffuse("solar cells", maths.RGB(.09, .075, .08)),
+		leaf:           thing.Polished("blue-black solar cells", maths.RGB(.018, .026, .062), .36, 1.8),
 		spaceStructure: thing.Polished("structural rails", maths.Grey(.56), .3, 2),
 		spaceFoil:      thing.Diffuse("dark payload blanket", maths.RGB(.055, .045, .04)),
 		sohoAperture:   thing.Diffuse("instrument apertures", maths.Grey(.035)),
-		sohoGold:       thing.Polished("gold housings", maths.RGB(.72, .49, .13), .4, 2),
+		sohoGold:       &thing.Material{Name: "gold thermal foil", Colour: maths.Grey(.55), Gloss: .64, Metal: thing.Gold()},
 	}}}
 	// Service module and payload module, both closed bodies.
 	a.box(2.05, 1.0, 1.9, maths.V(-1.025, -.65, -.95), body)
@@ -41,16 +41,16 @@ func (soho) made(from seed) (good, error) {
 	for _, side := range []float64{-1, 1} {
 		start := 1.15
 		a.rod(maths.V(side*1.0, 0, 0), maths.V(side*1.2, 0, 0), .045, spaceStructure)
-		for section := 0; section < 3; section++ {
-			x := start + float64(section)*1.2
+		for section := 0; section < 2; section++ {
+			x := start + float64(section)*1.82
 			left := x
 			if side < 0 {
-				left = -x - 1.18
+				left = -x - 1.78
 			}
-			a.box(1.18, .07, 1.65, maths.V(left, -.035, -.825), spaceStructure)
-			for col := 0; col < 6; col++ {
+			a.box(1.78, .07, 1.65, maths.V(left, -.035, -.825), spaceStructure)
+			for col := 0; col < 10; col++ {
 				for row := 0; row < 9; row++ {
-					a.box(.185, .012, .171, maths.V(left+.014+float64(col)*.195, .036, -.795+float64(row)*.175), leaf)
+					a.box(.164, .012, .165, maths.V(left+.018+float64(col)*.175, .036, -.795+float64(row)*.175), leaf)
 				}
 			}
 		}
@@ -103,6 +103,7 @@ func (soho) made(from seed) (good, error) {
 			}
 		}
 	}
+	sohoFlightFittings(a)
 	// Communications dish and support. Its pointing is a visual choice.
 	a.rod(maths.V(0, -.65, 0), maths.V(0, -1.17, 0), .05, spaceStructure)
 	a.add(mirrorDish{radius: .44, depth: .12}, maths.NewSubspace(maths.V(0, -1.18, 0), maths.About(maths.XAxis, math.Pi), 1), spaceFoil)
@@ -112,4 +113,47 @@ func (soho) made(from seed) (good, error) {
 		return good{}, err
 	}
 	return *object, nil
+}
+
+// SOHO assembly photos inform these fittings. Their dimensions and routing
+// are visual estimates.
+func sohoFlightFittings(a *instrumentAssembly) {
+	for row := range 3 {
+		for col := range 4 {
+			x := -.92 + float64(col)*.46
+			z := -.86 + float64(row)*.57
+			a.box(.448, .035, .558, maths.V(x, -.683, z), sohoGold)
+			a.box(.032, .032, .038, maths.V(x+.017, -.714, z+.017), spaceStructure)
+			a.box(.032, .032, .038, maths.V(x+.399, -.714, z+.506), spaceStructure)
+		}
+	}
+	for _, side := range []float64{-1, 1} {
+		for _, z := range []float64{-.62, .62} {
+			a.rod(maths.V(side*.88, -.31, z), maths.V(side*1.20, -.055, z), .033, sohoGold)
+			a.rod(maths.V(side*2.88, -.045, z), maths.V(side*3.02, -.045, z), .027, spaceStructure)
+		}
+	}
+	for i := range 5 {
+		y := .47 + float64(i)*.33
+		x := -.64 + float64(i%2)*.21
+		a.box(.48, .16, .14, maths.V(x, y, -.929), spaceStructure)
+		a.box(.33, .105, .025, maths.V(x+.065, y+.027, -.954), body)
+		for port := range 3 {
+			px := x + .092 + float64(port)*.111
+			a.rod(maths.V(px, y+.08, -.944), maths.V(px, y+.08, -.978), .024, sohoGold)
+		}
+		a.rod(maths.V(x+.452, y+.10, -.97), maths.V(.40, y+.19, -.97), .012, body)
+	}
+	for i := range 4 {
+		x := .46 + float64(i)*.062
+		a.rod(maths.V(x, .47, -.994), maths.V(x, 2.20-float64(i)*.12, -.994), .010, body)
+	}
+	for _, head := range []struct{ x, z, radius, height float64 }{
+		{-.40, .44, .14, .17}, {.37, .35, .20, .25}, {.51, -.40, .105, .11},
+	} {
+		top := 2.43 + head.height
+		a.rod(maths.V(head.x, 2.429, head.z), maths.V(head.x, top, head.z), head.radius, body)
+		a.rod(maths.V(head.x, top, head.z), maths.V(head.x, top+.024, head.z), head.radius*1.06, spaceStructure)
+		a.rod(maths.V(head.x, top+.024, head.z), maths.V(head.x, top+.026, head.z), head.radius*.83, sohoAperture)
+	}
 }
