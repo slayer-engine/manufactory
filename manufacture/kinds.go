@@ -110,6 +110,7 @@ func table() map[string]maker {
 	rows["saguaro"] = saguaro{}
 	rows["human-scale-2m"] = scaleHuman{}
 	rows["mariner-10"] = mariner10{}
+	rows["jimo"] = jimo{}
 	rows["optical-observatory"] = optical{Optical{
 		Diameter: measure.Metres(24), Aperture: measure.Metres(8),
 		Opening: measure.Degrees(35), Azimuth: measure.Degrees(180),
