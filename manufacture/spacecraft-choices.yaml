@@ -933,72 +933,72 @@ numbers:
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-hull-red
-  value: 0.055
+  value: 0.035
   says: picked display-space red channel for the graphite bus
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-hull-green
-  value: 0.063
+  value: 0.043
   says: picked display-space green channel for the graphite bus
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-hull-blue
-  value: 0.080
+  value: 0.060
   says: picked display-space blue channel for the graphite bus
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-canopy-red
-  value: 0.12
+  value: 0.018
   says: picked display-space red channel for dark canopy fabric
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-canopy-green
-  value: 0.14
+  value: 0.028
   says: picked display-space green channel for dark canopy fabric
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-canopy-blue
-  value: 0.18
+  value: 0.055
   says: picked display-space blue channel for dark canopy fabric
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-panel-red
-  value: 0.42
+  value: 0.25
   says: picked display-space red channel for silver radiator surfaces
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-panel-green
-  value: 0.48
+  value: 0.38
   says: picked display-space green channel for silver radiator surfaces
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-panel-blue
-  value: 0.55
+  value: 0.56
   says: picked display-space blue channel for silver radiator surfaces
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-gold-red
-  value: 0.86
+  value: 0.88
   says: picked display-space red channel for gold ports and feed
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-gold-green
-  value: 0.50
+  value: 0.36
   says: picked display-space green channel for gold ports and feed
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-gold-blue
-  value: 0.12
+  value: 0.10
   says: picked display-space blue channel for gold ports and feed
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-mirror-red
-  value: 0.62
+  value: 0.54
   says: picked display-space red channel for cool silver mirrors
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-mirror-green
-  value: 0.72
+  value: 0.68
   says: picked display-space green channel for cool silver mirrors
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
@@ -1013,12 +1013,12 @@ numbers:
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-truss-green
-  value: 0.33
+  value: 0.38
   says: picked display-space green channel for silver structural members
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
 - name: prima-truss-blue
-  value: 0.40
+  value: 0.55
   says: picked display-space blue channel for silver structural members
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17

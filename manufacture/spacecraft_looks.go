@@ -49,22 +49,32 @@ func spacecraftLooks(design string) looks {
 	panelLook := thing.Diffuse("radiator panel", panelColour)
 	goldLook := thing.Diffuse("gold instrument hardware", goldColour)
 	trussLook := thing.Diffuse("spacecraft structure", structure)
+	primaryLook := thing.Polished("primary mirror", mirror,
+		spacecraftValue("gloss"), spacecraftValue("index"))
+	secondaryLook := thing.Polished("secondary mirror", mirror,
+		spacecraftValue("gloss"), spacecraftValue("index"))
 	if design == "prima" {
-		panelLook = thing.Polished("silver radiator panel", panelColour,
-			0.38, 2.4)
-		goldLook = thing.Polished("gold instrument hardware", goldColour,
-			0.52, 2.2)
-		trussLook = thing.Polished("silver telescope truss", structure,
-			0.33, 2.1)
+		// Conductor constants below are visual analogues for silver,
+		// aluminium and gold. PRIMA's actual coating stack is unspecified.
+		panelLook = &thing.Material{Name: "silver radiator panel",
+			Colour: panelColour, Gloss: 0.88, Metal: thing.Silver()}
+		goldLook = &thing.Material{Name: "gold instrument hardware",
+			Colour: goldColour, Gloss: 0.88, Metal: thing.Gold()}
+		trussLook = &thing.Material{Name: "silver telescope truss",
+			Colour: structure, Gloss: 0.72, Metal: thing.Aluminium()}
+		foilLook = thing.Polished("thermal shield", foil,
+			0.13, 1.7)
+		primaryLook = &thing.Material{Name: "primary mirror",
+			Colour: mirror, Gloss: 0.95, Metal: thing.Silver()}
+		secondaryLook = &thing.Material{Name: "secondary mirror",
+			Colour: mirror, Gloss: 0.95, Metal: thing.Silver()}
 	}
 	return looks{
 		body: bodyLook,
 		leaf: thing.Diffuse("solar array",
 			solar),
-		spaceMirror: thing.Polished("primary mirror", mirror,
-			spacecraftValue("gloss"), spacecraftValue("index")),
-		spaceSecondary: thing.Polished("secondary mirror", mirror,
-			spacecraftValue("gloss"), spacecraftValue("index")),
+		spaceMirror:    primaryLook,
+		spaceSecondary: secondaryLook,
 		spaceStructure: trussLook,
 		spaceFoil:      foilLook,
 		spacePanel:     panelLook,
