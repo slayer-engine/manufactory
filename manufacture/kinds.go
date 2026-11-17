@@ -128,6 +128,9 @@ func table() map[string]maker {
 	for name, row := range spacecraftRows() {
 		rows[name] = row
 	}
+	for name, row := range voyagerRows() {
+		rows[name] = row
+	}
 	for name, row := range personalRows() {
 		rows[name] = row
 	}
