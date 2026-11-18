@@ -44,20 +44,21 @@ func TestSealRigPreservesOneClosedSkinAcrossPoseSweep(t *testing.T) {
 }
 
 func TestSealRigKeepsSpineLengthAtNinetyDegrees(t *testing.T) {
+	rig := NewSealRig()
 	const samples = 192
 	var length float64
 	pose := SealRigPose{Yaw: math.Pi / 2}
-	previous := pose.frame(sealShoulder).Origin
+	previous := rig.frame(pose, sealShoulder).Origin
 	for index := 1; index <= samples; index++ {
 		station := sealShoulder + (sealHip-sealShoulder)*float64(index)/samples
-		at := pose.frame(station).Origin
+		at := rig.frame(pose, station).Origin
 		length += at.Sub(previous).Len()
 		previous = at
 	}
 	if math.Abs(length-(sealShoulder-sealHip)) > .001 {
 		t.Fatalf("spine arc %.6f m, rest %.6f m", length, sealShoulder-sealHip)
 	}
-	tangent := pose.frame(sealHip).Out(maths.V(1, 0, 0)).Sub(previous).Unit()
+	tangent := rig.frame(pose, sealHip).Out(maths.V(1, 0, 0)).Sub(previous).Unit()
 	if math.Abs(tangent.Dot(maths.V(1, 0, 0))) > 1e-10 {
 		t.Fatalf("tail tangent was not at a right angle to the head: %v", tangent)
 	}
@@ -94,4 +95,44 @@ func sealSkinConnected(skin *mesh.Mesh) bool {
 		}
 	}
 	return len(seen) == len(adjacent)
+}
+
+func TestSealRigMovesFlexStartWithoutChangingTheRestSkin(t *testing.T) {
+	neutral := NewSealRig()
+	base, err := neutral.Skin(SealRigPose{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bent := SealRigPose{Yaw: math.Pi / 2, Fore: [2]float64{.58, -.24}}
+	basePoints := base.Points()
+	var tails []maths.Vec
+	for _, start := range []float64{-.16, .30, .52} {
+		rig, err := NewSealRigWithFlex(start)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rest, err := rig.Skin(SealRigPose{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for index, point := range rest.Points() {
+			if point.Sub(basePoints[index]).Len() > 1e-10 {
+				t.Fatalf("flex start %g changed the rest at vertex %d", start, index)
+			}
+		}
+		posed, err := rig.Skin(bent)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !posed.Closed() || !slices.Equal(posed.Faces(), base.Faces()) {
+			t.Fatalf("flex start %g changed the skin topology", start)
+		}
+		tail := rig.frame(bent, sealHip).Origin
+		tails = append(tails, tail)
+		t.Logf("flex begins at %.2f m, 90° tail offset %.3f m, signed volume drift %+.3f%%",
+			start, tail.Z, (sealSkinVolume(posed)/sealSkinVolume(base)-1)*100)
+	}
+	if tails[2].Z-tails[0].Z < .18 {
+		t.Fatalf("flex starts did not vary the body arc appreciably: %v", tails)
+	}
 }

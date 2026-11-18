@@ -1,6 +1,11 @@
 package manufacture
 
-import "github.com/janearc/slayer/maths"
+import (
+	"fmt"
+	"math"
+
+	"github.com/janearc/slayer/maths"
+)
 
 // An opening replaces a rectangle in the body grid with a flipper
 // whose first ring shares the opening's exact vertex indices.
@@ -21,7 +26,20 @@ var sealOpenings = [...]sealOpening{
 // NewSealRig builds the rest skin once. Both foreflippers and both hind
 // flippers grow out of the same indexed shell as the trunk and head.
 func NewSealRig() *SealRig {
-	rig := &SealRig{}
+	return newSealRig(sealShoulder)
+}
+
+// NewSealRigWithFlex uses the same rest skin with a different spine
+// articulation. The start is an X coordinate in metres on the rest body.
+func NewSealRigWithFlex(start float64) (*SealRig, error) {
+	if math.IsNaN(start) || start < -.16 || start > .52 {
+		return nil, fmt.Errorf("seal rig: flex start outside [-0.16, 0.52] m")
+	}
+	return newSealRig(start), nil
+}
+
+func newSealRig(start float64) *SealRig {
+	rig := &SealRig{flexStart: start}
 	rings := (HarborSealPose{}).body()
 	for _, ring := range rings {
 		for _, point := range ring {

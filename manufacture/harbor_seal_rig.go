@@ -18,9 +18,10 @@ type SealRigPose struct {
 // SealRig retains the rest vertices, triangle connectivity and flipper
 // influences of one continuous skin, in metres with +X toward the muzzle.
 type SealRig struct {
-	vertices []sealVertex
-	faces    [][3]int
-	limbs    [4]sealLimb
+	vertices  []sealVertex
+	faces     [][3]int
+	limbs     [4]sealLimb
+	flexStart float64
 }
 
 type sealVertex struct {
@@ -53,7 +54,7 @@ func (rig *SealRig) Skin(pose SealRigPose) (*mesh.Mesh, error) {
 	for index, vertex := range rig.vertices {
 		frame, found := frames[vertex.station]
 		if !found {
-			frame = pose.frame(vertex.station)
+			frame = rig.frame(pose, vertex.station)
 			frames[vertex.station] = frame
 		}
 		local := vertex.point.Sub(maths.V(vertex.station, 0, 0))
@@ -83,25 +84,25 @@ func (pose SealRigPose) check() error {
 // frame follows a length-preserving spine. Integrating a unit tangent
 // places its centre, and each ring stays square to that tangent. The
 // head and shoulders are held still in the animal's local space.
-func (pose SealRigPose) frame(station float64) maths.Subspace {
-	if station >= sealShoulder {
+func (rig *SealRig) frame(pose SealRigPose, station float64) maths.Subspace {
+	if station >= rig.flexStart {
 		return maths.NewSubspace(maths.V(station, 0, 0), maths.Identity, 1)
 	}
 	const substeps = 24
 	stop := math.Max(station, sealHip)
-	step := (sealShoulder - stop) / substeps
-	centre := maths.V(sealShoulder, 0, 0)
+	step := (rig.flexStart - stop) / substeps
+	centre := maths.V(rig.flexStart, 0, 0)
 	for slice := range substeps {
-		middle := sealShoulder - (float64(slice)+.5)*step
-		centre = centre.Add(pose.orientation(middle).Out(maths.V(-step, 0, 0)))
+		middle := rig.flexStart - (float64(slice)+.5)*step
+		centre = centre.Add(rig.orientation(pose, middle).Out(maths.V(-step, 0, 0)))
 	}
-	turn := pose.orientation(stop)
+	turn := rig.orientation(pose, stop)
 	return maths.NewSubspace(
 		centre.Add(turn.Out(maths.V(station-stop, 0, 0))), turn, 1)
 }
 
-func (pose SealRigPose) orientation(station float64) maths.Orientation {
-	share := (sealShoulder - station) / (sealShoulder - sealHip)
+func (rig *SealRig) orientation(pose SealRigPose, station float64) maths.Orientation {
+	share := (rig.flexStart - station) / (rig.flexStart - sealHip)
 	weight := sealEase(share)
 	return maths.Rotation(maths.V(0, 0, 1), pose.Pitch*weight).
 		Then(maths.Rotation(maths.Up, pose.Yaw*weight))
@@ -132,11 +133,11 @@ func (rig *SealRig) Skeleton(pose SealRigPose) ([][]maths.Vec, error) {
 	spine := make([]maths.Vec, 13)
 	for index := range spine {
 		station := .73 + (sealHip-.73)*float64(index)/float64(len(spine)-1)
-		spine[index] = pose.frame(station).Origin
+		spine[index] = rig.frame(pose, station).Origin
 	}
 	chains := [][]maths.Vec{spine}
 	for index, limb := range rig.limbs {
-		frame := pose.frame(limb.root.X)
+		frame := rig.frame(pose, limb.root.X)
 		base := maths.V(limb.root.X, 0, 0)
 		chains = append(chains, []maths.Vec{frame.Origin,
 			frame.Out(limb.root.Sub(base)),
