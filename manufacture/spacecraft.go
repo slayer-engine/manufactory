@@ -30,6 +30,8 @@ const (
 	spaceStructure      = spaceMirror + spaceOne
 	spaceFoil           = spaceStructure + spaceOne
 	spaceSecondary      = spaceFoil + spaceOne
+	spacePanel     slot = spaceSecondary + spaceOne
+	spaceGold           = spacePanel + spaceOne
 )
 
 // centimetresPerMetre is defined by the SI centi prefix.
@@ -37,7 +39,7 @@ const centimetresPerMetre = 100
 
 // SpacecraftDesigns names the supported visual construction templates.
 func SpacecraftDesigns() []string {
-	return []string{"spitzer", "hubble", "webb"}
+	return []string{"spitzer", "hubble", "webb", "prima"}
 }
 
 // Spacecraft scales a visual telescope template to an explicit aperture.
@@ -81,6 +83,12 @@ func (row spacecraft) dimensions() spacecraftSize {
 		return spacecraftSize{aperture: aperture, length: aperture,
 			radius: radius, span: width, shieldLength: length}
 	}
+	if row.design == "prima" {
+		return spacecraftSize{aperture: aperture, length: aperture * primaValue("tube-length"),
+			radius:       aperture * primaValue("tube-radius"),
+			span:         aperture * primaValue("shield-span"),
+			shieldLength: aperture * primaValue("shield-length")}
+	}
 	return spacecraftSize{aperture: aperture,
 		length: aperture * spacecraftValue(row.design+"-length"),
 		radius: aperture * spacecraftValue(row.design+"-radius"),
@@ -104,6 +112,10 @@ func spacecraftRows() map[string]maker {
 			return spacecraft{design: "webb", aperture: measure.Metres(
 				research.Value("webb-primary-diameter-metres"))}
 		}, "webb"),
+		"prima": rowOf(func() spacecraft {
+			return spacecraft{design: "prima", aperture: measure.Metres(
+				research.Value("prima-primary-diameter-metres"))}
+		}, "prima"),
 	}
 }
 
@@ -129,6 +141,8 @@ func (row spacecraft) madeAt(from seed, detail string) (good, error) {
 			return good{}, err
 		}
 		row.exposed(assembly, size)
+	} else if row.design == "prima" {
+		row.prima(assembly, size)
 	} else {
 		row.enclosed(assembly, size)
 	}
@@ -157,6 +171,13 @@ func (row spacecraft) extent(size spacecraftSize) maths.Box {
 			maths.V(-size.span*spaceHalf, under,
 				-size.shieldLength*spaceHalf),
 			maths.V(size.span*spaceHalf, top,
+				size.shieldLength*spaceHalf), spaceZero)
+	}
+	if row.design == "prima" {
+		return maths.SegmentBox(
+			maths.V(-size.span*spaceHalf, -size.shieldLength*spaceHalf,
+				-size.shieldLength*spaceHalf),
+			maths.V(size.span*spaceHalf, size.shieldLength*spaceHalf,
 				size.shieldLength*spaceHalf), spaceZero)
 	}
 	bus := aperture * spacecraftValue("bus-height")

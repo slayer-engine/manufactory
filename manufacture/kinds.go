@@ -101,8 +101,16 @@ func table() map[string]maker {
 		"bonfire": pyreRow(), "spotlight": spotRow(), "maser": maserRow(),
 		"home": homeRow()}
 	rows["guide-star-launcher"] = guideLauncher{}
+	rows["soho"] = soho{}
+	rows["cassini"] = cassiniHuygens{}
+	rows["huygens"] = cassiniHuygens{probe: true}
+	rows["cassini-huygens"] = cassiniHuygens{attached: true}
+	rows["new-horizons"] = newHorizons{}
+	rows["new-horizons-vtad"] = newHorizonsVTAD{}
 	rows["saguaro"] = saguaro{}
 	rows["human-scale-2m"] = scaleHuman{}
+	rows["mariner-10"] = mariner10{}
+	rows["jimo"] = jimo{}
 	rows["optical-observatory"] = optical{Optical{
 		Diameter: measure.Metres(24), Aperture: measure.Metres(8),
 		Opening: measure.Degrees(35), Azimuth: measure.Degrees(180),
@@ -118,6 +126,9 @@ func table() map[string]maker {
 		rows[name] = row
 	}
 	for name, row := range spacecraftRows() {
+		rows[name] = row
+	}
+	for name, row := range voyagerRows() {
 		rows[name] = row
 	}
 	for name, row := range personalRows() {

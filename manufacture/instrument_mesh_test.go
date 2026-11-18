@@ -20,10 +20,13 @@ func (contract meshContract) assertMeshes(test *testing.T,
 	test.Helper()
 	for _, object := range things {
 		polygon, ok := object.Shape.(*mesh.Mesh)
-		if !ok || !polygon.Closed() ||
-			polygon.FaceCount() > contract.MaximumFaces {
-			test.Fatal("unbounded, open or unexpected instrument mesh",
-				object.Material, object.Shape)
+		if !ok {
+			test.Fatal("unexpected instrument mesh type", object.Material.Name)
+		}
+		if !polygon.Closed() || polygon.FaceCount() > contract.MaximumFaces {
+			test.Fatalf("unbounded or open instrument mesh: material %q faces %d closed %t (limit %d)",
+				object.Material.Name, polygon.FaceCount(), polygon.Closed(),
+				contract.MaximumFaces)
 		}
 		for _, point := range polygon.Points() {
 			contract.assertPoint(test, point, bounds)
