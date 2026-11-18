@@ -1,0 +1,164 @@
+package manufacture
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/mesh"
+)
+
+// SealRigPose describes a continuous harbor seal's spine and flipper pose.
+// Angles are signed radians. The skin is evaluated from rest at every pose.
+type SealRigPose struct {
+	Yaw, Pitch float64
+	Fore, Hind [2]float64
+}
+
+// SealRig retains the rest vertices, triangle connectivity and flipper
+// influences of one continuous skin, in metres with +X toward the muzzle.
+type SealRig struct {
+	vertices []sealVertex
+	faces    [][3]int
+	limbs    [4]sealLimb
+}
+
+type sealVertex struct {
+	point   maths.Vec
+	station float64
+	limb    int
+	weight  float64
+}
+
+type sealLimb struct {
+	root, tip maths.Vec
+	side      float64
+	hind      bool
+}
+
+const (
+	sealShoulder = .30
+	sealHip      = -.84
+	sealSections = 24
+)
+
+// Skin deforms each rest vertex once, then gives Slayer the deformed
+// triangles and area-weighted normals. The rest skin can be reused.
+func (rig *SealRig) Skin(pose SealRigPose) (*mesh.Mesh, error) {
+	if err := pose.check(); err != nil {
+		return nil, err
+	}
+	points := make([]maths.Vec, len(rig.vertices))
+	frames := make(map[float64]maths.Subspace)
+	for index, vertex := range rig.vertices {
+		frame, found := frames[vertex.station]
+		if !found {
+			frame = pose.frame(vertex.station)
+			frames[vertex.station] = frame
+		}
+		local := vertex.point.Sub(maths.V(vertex.station, 0, 0))
+		if vertex.weight > 0 {
+			limb := rig.limbs[vertex.limb]
+			shifted := limb.posed(vertex.point, pose.angle(vertex.limb))
+			local = local.Add(shifted.Sub(vertex.point).Scale(vertex.weight))
+		}
+		points[index] = frame.Out(local)
+	}
+	return mesh.New(points, rig.faces, sealSmoothNormals(points, rig.faces), true)
+}
+
+func (pose SealRigPose) check() error {
+	limits := [6]float64{math.Pi / 2, .65, 1.15, 1.15, .8, .8}
+	angles := [6]float64{pose.Yaw, pose.Pitch, pose.Fore[0], pose.Fore[1],
+		pose.Hind[0], pose.Hind[1]}
+	for index, angle := range angles {
+		if math.IsNaN(angle) || math.Abs(angle) > limits[index] {
+			return fmt.Errorf("seal rig: angle %d outside its %.3g radian bound",
+				index, limits[index])
+		}
+	}
+	return nil
+}
+
+// frame follows a length-preserving spine. Integrating a unit tangent
+// places its centre, and each ring stays square to that tangent. The
+// head and shoulders are held still in the animal's local space.
+func (pose SealRigPose) frame(station float64) maths.Subspace {
+	if station >= sealShoulder {
+		return maths.NewSubspace(maths.V(station, 0, 0), maths.Identity, 1)
+	}
+	const substeps = 24
+	stop := math.Max(station, sealHip)
+	step := (sealShoulder - stop) / substeps
+	centre := maths.V(sealShoulder, 0, 0)
+	for slice := range substeps {
+		middle := sealShoulder - (float64(slice)+.5)*step
+		centre = centre.Add(pose.orientation(middle).Out(maths.V(-step, 0, 0)))
+	}
+	turn := pose.orientation(stop)
+	return maths.NewSubspace(
+		centre.Add(turn.Out(maths.V(station-stop, 0, 0))), turn, 1)
+}
+
+func (pose SealRigPose) orientation(station float64) maths.Orientation {
+	share := (sealShoulder - station) / (sealShoulder - sealHip)
+	weight := sealEase(share)
+	return maths.Rotation(maths.V(0, 0, 1), pose.Pitch*weight).
+		Then(maths.Rotation(maths.Up, pose.Yaw*weight))
+}
+
+func (pose SealRigPose) angle(limb int) float64 {
+	if limb < len(pose.Fore) {
+		return pose.Fore[limb]
+	}
+	return pose.Hind[limb-len(pose.Fore)]
+}
+
+func (limb sealLimb) posed(point maths.Vec, angle float64) maths.Vec {
+	axis := maths.Up
+	if limb.hind {
+		axis = maths.V(1, 0, 0)
+	}
+	return limb.root.Add(maths.Rotation(axis, limb.side*angle).
+		Out(point.Sub(limb.root)))
+}
+
+// Skeleton returns the spine and four flipper chains in the same posed
+// coordinates used by Skin. The chains are visualization guides.
+func (rig *SealRig) Skeleton(pose SealRigPose) ([][]maths.Vec, error) {
+	if err := pose.check(); err != nil {
+		return nil, err
+	}
+	spine := make([]maths.Vec, 13)
+	for index := range spine {
+		station := .73 + (sealHip-.73)*float64(index)/float64(len(spine)-1)
+		spine[index] = pose.frame(station).Origin
+	}
+	chains := [][]maths.Vec{spine}
+	for index, limb := range rig.limbs {
+		frame := pose.frame(limb.root.X)
+		base := maths.V(limb.root.X, 0, 0)
+		chains = append(chains, []maths.Vec{frame.Origin,
+			frame.Out(limb.root.Sub(base)),
+			frame.Out(limb.posed(limb.tip, pose.angle(index)).Sub(base))})
+	}
+	return chains, nil
+}
+
+func sealSmoothNormals(points []maths.Vec, faces [][3]int) []maths.Vec {
+	normals := make([]maths.Vec, len(points))
+	for _, face := range faces {
+		origin := points[face[0]]
+		area := points[face[1]].Sub(origin).Cross(points[face[2]].Sub(origin))
+		for _, index := range face {
+			normals[index] = normals[index].Add(area)
+		}
+	}
+	for index, normal := range normals {
+		// Opening interiors leave a few unreferenced grid vertices.
+		if normal == (maths.Vec{}) {
+			normals[index] = maths.Up
+		}
+	}
+	return normals
+}

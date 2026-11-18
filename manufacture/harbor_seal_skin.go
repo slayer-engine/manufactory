@@ -1,0 +1,188 @@
+package manufacture
+
+import "github.com/janearc/slayer/maths"
+
+// An opening replaces a rectangle in the body grid with a flipper
+// whose first ring shares the opening's exact vertex indices.
+type sealOpening struct {
+	start, end  int
+	first, last int
+	side        float64
+	hind        bool
+}
+
+var sealOpenings = [...]sealOpening{
+	{22, 26, 6, 10, 1, false},
+	{22, 26, 14, 18, -1, false},
+	{2, 6, 4, 9, 1, true},
+	{2, 6, 15, 20, -1, true},
+}
+
+// NewSealRig builds the rest skin once. Both foreflippers and both hind
+// flippers grow out of the same indexed shell as the trunk and head.
+func NewSealRig() *SealRig {
+	rig := &SealRig{}
+	rings := (HarborSealPose{}).body()
+	for _, ring := range rings {
+		for _, point := range ring {
+			rig.add(point, point.X, 0, 0)
+		}
+	}
+	for row := 0; row+1 < len(rings); row++ {
+		for column := range sealSections {
+			if !sealHole(row, column) {
+				next := (column + 1) % sealSections
+				rig.join(sealIndex(row, column), sealIndex(row, next),
+					sealIndex(row+1, next), sealIndex(row+1, column))
+			}
+		}
+	}
+	rig.cap(sealBodyLoop(0), alfaMiddle(rings[0]), true, 0, 0)
+	last := len(rings) - 1
+	rig.cap(sealBodyLoop(last), alfaMiddle(rings[last]), false, 0, 0)
+	for limb, opening := range sealOpenings {
+		rig.branch(limb, opening)
+	}
+	rig.orient()
+	return rig
+}
+
+func sealHole(row, column int) bool {
+	for _, hole := range sealOpenings {
+		if row >= hole.start && row < hole.end &&
+			column >= hole.first && column < hole.last {
+			return true
+		}
+	}
+	return false
+}
+
+func sealIndex(row, column int) int { return row*sealSections + column }
+
+func sealBodyLoop(row int) []int {
+	loop := make([]int, sealSections)
+	for column := range loop {
+		loop[column] = sealIndex(row, column)
+	}
+	return loop
+}
+
+func (hole sealOpening) boundary() []int {
+	loop := make([]int, 0, 2*(hole.end-hole.start+hole.last-hole.first))
+	for column := hole.first; column < hole.last; column++ {
+		loop = append(loop, sealIndex(hole.start, column))
+	}
+	for row := hole.start; row < hole.end; row++ {
+		loop = append(loop, sealIndex(row, hole.last))
+	}
+	for column := hole.last; column > hole.first; column-- {
+		loop = append(loop, sealIndex(hole.end, column))
+	}
+	for row := hole.end; row > hole.start; row-- {
+		loop = append(loop, sealIndex(row, hole.first))
+	}
+	return loop
+}
+
+func (rig *SealRig) add(point maths.Vec, station float64, limb int, weight float64) int {
+	index := len(rig.vertices)
+	rig.vertices = append(rig.vertices, sealVertex{point, station, limb, weight})
+	return index
+}
+
+func (rig *SealRig) join(first, second, third, fourth int) {
+	rig.faces = append(rig.faces, [3]int{first, second, third},
+		[3]int{first, third, fourth})
+}
+
+func (rig *SealRig) cap(loop []int, centre maths.Vec, reverse bool, limb int, weight float64) {
+	station := centre.X
+	if weight > 0 {
+		station = rig.limbs[limb].root.X
+	}
+	pole := rig.add(centre, station, limb, weight)
+	for index, first := range loop {
+		second := loop[(index+1)%len(loop)]
+		if reverse {
+			first, second = second, first
+		}
+		rig.faces = append(rig.faces, [3]int{pole, first, second})
+	}
+}
+
+type sealBranchRing struct {
+	dx, dy, dz, width, height, turn, influence float64
+}
+
+var foreBranch = []sealBranchRing{
+	{-.013, -.015, .037, .94, .86, .08, .20},
+	{-.043, -.038, .085, 1.04, .57, .26, .59},
+	{-.087, -.063, .130, .98, .40, .53, .87},
+	{-.136, -.083, .156, .71, .29, .70, 1},
+	{-.189, -.089, .176, .37, .16, .77, 1},
+	{-.211, -.089, .178, .12, .08, .77, 1},
+}
+
+var hindBranch = []sealBranchRing{
+	{-.018, -.007, .040, .87, .84, .35, .18},
+	{-.065, -.015, .066, .88, .70, .74, .53},
+	{-.127, -.024, .091, 1.16, .55, 1.05, .85},
+	{-.198, -.027, .110, 1.37, .38, 1.26, 1},
+	{-.253, -.025, .120, 1.20, .24, 1.38, 1},
+	{-.282, -.019, .126, .63, .14, 1.38, 1},
+	{-.294, -.017, .128, .23, .09, 1.38, 1},
+}
+
+func (rig *SealRig) branch(limb int, hole sealOpening) {
+	boundary := hole.boundary()
+	root := maths.Vec{}
+	for _, index := range boundary {
+		root = root.Add(rig.vertices[index].point.Scale(1 / float64(len(boundary))))
+	}
+	profile := foreBranch
+	if hole.hind {
+		profile = hindBranch
+	}
+	rig.limbs[limb] = sealLimb{root: root, side: hole.side, hind: hole.hind}
+	previous := boundary
+	for _, section := range profile {
+		ring, centre := rig.branchRing(limb, boundary, section)
+		for index, first := range previous {
+			next := (index + 1) % len(previous)
+			rig.join(first, previous[next], ring[next], ring[index])
+		}
+		previous = ring
+		rig.limbs[limb].tip = centre
+	}
+	rig.cap(previous, rig.limbs[limb].tip, false, limb, 1)
+}
+
+func (rig *SealRig) branchRing(limb int, boundary []int, section sealBranchRing) ([]int, maths.Vec) {
+	joint := rig.limbs[limb]
+	to := joint.root.Add(maths.V(section.dx, section.dy, joint.side*section.dz))
+	turn := maths.Rotation(maths.Up, -joint.side*section.turn)
+	ring := make([]int, 0, len(boundary))
+	for _, index := range boundary {
+		base := rig.vertices[index].point
+		offset := base.Sub(joint.root)
+		shaped := maths.V(offset.X*section.width, offset.Y*section.height,
+			offset.Z*(1-section.influence))
+		station := base.X + section.influence*(joint.root.X-base.X)
+		ring = append(ring, rig.add(to.Add(turn.Out(shaped)), station, limb, section.influence))
+	}
+	return ring, to
+}
+
+func (rig *SealRig) orient() {
+	var signedVolume float64
+	for _, face := range rig.faces {
+		a, b, c := rig.vertices[face[0]].point, rig.vertices[face[1]].point, rig.vertices[face[2]].point
+		signedVolume += a.Dot(b.Cross(c))
+	}
+	if signedVolume < 0 {
+		for index := range rig.faces {
+			face := &rig.faces[index]
+			face[1], face[2] = face[2], face[1]
+		}
+	}
+}
