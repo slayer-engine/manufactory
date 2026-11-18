@@ -19,6 +19,7 @@ type SealRigPose struct {
 // influences of one continuous skin, in metres with +X toward the muzzle.
 type SealRig struct {
 	vertices  []sealVertex
+	rest      []maths.Vec
 	faces     [][3]int
 	limbs     [4]sealLimb
 	flexStart float64
@@ -65,7 +66,8 @@ func (rig *SealRig) Skin(pose SealRigPose) (*mesh.Mesh, error) {
 		}
 		points[index] = frame.Out(local)
 	}
-	return mesh.New(points, rig.faces, sealSmoothNormals(points, rig.faces), true)
+	return mesh.NewWithRestPoints(points, rig.rest, rig.faces,
+		sealSmoothNormals(points, rig.faces), true)
 }
 
 func (pose SealRigPose) check() error {

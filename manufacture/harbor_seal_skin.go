@@ -62,6 +62,10 @@ func newSealRig(start float64) *SealRig {
 		rig.branch(limb, opening)
 	}
 	rig.orient()
+	rig.rest = make([]maths.Vec, len(rig.vertices))
+	for index, vertex := range rig.vertices {
+		rig.rest[index] = vertex.point
+	}
 	return rig
 }
 
