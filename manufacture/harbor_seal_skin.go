@@ -73,15 +73,16 @@ func newSealRig(start float64) *SealRig {
 // The two whisker pads swell out of the same skin as the bridge and jaw.
 // Keep the centre of the upper muzzle clear for the shallow nose break.
 func sealMuzzle(point maths.Vec) maths.Vec {
-	if point.X < .70 {
-		return point
-	}
 	along := 1 - maths.Smooth(0, 1, math.Abs(point.X-.772)/.072)
 	pad := 1 - maths.Smooth(0, 1, math.Abs(point.Y-.047)/.042)
 	point.Z *= 1 + .23*along*pad
 	bridge := 1 - maths.Smooth(0, 1, math.Abs(point.Z)/.060)
 	upper := maths.Smooth(.077, .121, point.Y)
 	point.Y -= .012 * along * bridge * upper
+	// The outer forehead gives the eye an upper rim continuous with the skull.
+	brow := 1 - maths.Smooth(0, 1, math.Abs(point.X-.660)/.068)
+	corner := 1 - maths.Smooth(0, 1, math.Abs(math.Abs(point.Z)-.075)/.045)
+	point.Y += .021 * brow * corner * maths.Smooth(.103, .146, point.Y)
 	return point
 }
 
