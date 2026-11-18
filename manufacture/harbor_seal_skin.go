@@ -43,6 +43,7 @@ func newSealRig(start float64) *SealRig {
 	rings := (HarborSealPose{}).body()
 	for _, ring := range rings {
 		for _, point := range ring {
+			point = sealMuzzle(point)
 			rig.add(point, point.X, 0, 0)
 		}
 	}
@@ -67,6 +68,21 @@ func newSealRig(start float64) *SealRig {
 		rig.rest[index] = vertex.point
 	}
 	return rig
+}
+
+// The two whisker pads swell out of the same skin as the bridge and jaw.
+// Keep the centre of the upper muzzle clear for the shallow nose break.
+func sealMuzzle(point maths.Vec) maths.Vec {
+	if point.X < .70 {
+		return point
+	}
+	along := 1 - maths.Smooth(0, 1, math.Abs(point.X-.772)/.072)
+	pad := 1 - maths.Smooth(0, 1, math.Abs(point.Y-.047)/.042)
+	point.Z *= 1 + .23*along*pad
+	bridge := 1 - maths.Smooth(0, 1, math.Abs(point.Z)/.060)
+	upper := maths.Smooth(.077, .121, point.Y)
+	point.Y -= .012 * along * bridge * upper
+	return point
 }
 
 func sealHole(row, column int) bool {
