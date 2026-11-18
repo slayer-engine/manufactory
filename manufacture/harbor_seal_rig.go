@@ -11,8 +11,8 @@ import (
 // SealRigPose describes a continuous harbor seal's spine and flipper pose.
 // Angles are signed radians. The skin is evaluated from rest at every pose.
 type SealRigPose struct {
-	Yaw, Pitch float64
-	Fore, Hind [2]float64
+	Yaw, Pitch, HeadPitch float64
+	Fore, Hind            [2]float64
 }
 
 // SealRig retains the rest vertices, triangle connectivity and flipper
@@ -59,6 +59,7 @@ func (rig *SealRig) Skin(pose SealRigPose) (*mesh.Mesh, error) {
 			frames[vertex.station] = frame
 		}
 		local := vertex.point.Sub(maths.V(vertex.station, 0, 0))
+		local = local.Add(pose.nod(vertex.point).Sub(vertex.point))
 		if vertex.weight > 0 {
 			limb := rig.limbs[vertex.limb]
 			shifted := limb.posed(vertex.point, pose.angle(vertex.limb))
@@ -71,9 +72,9 @@ func (rig *SealRig) Skin(pose SealRigPose) (*mesh.Mesh, error) {
 }
 
 func (pose SealRigPose) check() error {
-	limits := [6]float64{math.Pi / 2, .65, 1.15, 1.15, .8, .8}
-	angles := [6]float64{pose.Yaw, pose.Pitch, pose.Fore[0], pose.Fore[1],
-		pose.Hind[0], pose.Hind[1]}
+	limits := [7]float64{math.Pi / 2, .65, 1.15, 1.15, .8, .8, .92}
+	angles := [7]float64{pose.Yaw, pose.Pitch, pose.Fore[0], pose.Fore[1],
+		pose.Hind[0], pose.Hind[1], pose.HeadPitch}
 	for index, angle := range angles {
 		if math.IsNaN(angle) || math.Abs(angle) > limits[index] {
 			return fmt.Errorf("seal rig: angle %d outside its %.3g radian bound",
@@ -81,6 +82,23 @@ func (pose SealRigPose) check() error {
 		}
 	}
 	return nil
+}
+
+func (pose SealRigPose) nod(point maths.Vec) maths.Vec {
+	const base, whole = .39, .62
+	if point.X <= base || pose.HeadPitch == 0 {
+		return point
+	}
+	joint := maths.V(.44, .060, 0)
+	share := sealEase((point.X - base) / (whole - base))
+	turn := maths.Rotation(maths.V(0, 0, 1), pose.HeadPitch*share)
+	return joint.Add(turn.Out(point.Sub(joint)))
+}
+
+// HeadPoint poses a head landmark in the same space as the skin. Eyes
+// and whisker roots share the nod instead of staying in the rest frame.
+func (rig *SealRig) HeadPoint(pose SealRigPose, rest maths.Vec) maths.Vec {
+	return rig.frame(pose, rest.X).Out(pose.nod(rest).Sub(maths.V(rest.X, 0, 0)))
 }
 
 // frame follows a length-preserving spine. Integrating a unit tangent
