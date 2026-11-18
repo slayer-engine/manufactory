@@ -24,6 +24,18 @@ func spacecraftLooks(design string) looks {
 		spacecraftValue("solar-green"), spacecraftValue("solar-blue"))
 	structure := maths.Grey(spacecraftValue("structure"))
 	foil := maths.Grey(spacecraftValue("foil"))
+	if design == "roman" {
+		white = maths.RGB(spacecraftValue("roman-housing-red"),
+			spacecraftValue("roman-housing-green"),
+			spacecraftValue("roman-housing-blue"))
+		solar = maths.RGB(spacecraftValue("roman-solar-red"),
+			spacecraftValue("roman-solar-green"),
+			spacecraftValue("roman-solar-blue"))
+		structure = maths.Grey(spacecraftValue("roman-structure-reflectance"))
+		foil = maths.RGB(spacecraftValue("roman-foil-red"),
+			spacecraftValue("roman-foil-green"),
+			spacecraftValue("roman-foil-blue"))
+	}
 	panelColour := structure
 	goldColour := maths.Grey(spacecraftValue("white"))
 	if design == "prima" {
@@ -69,7 +81,7 @@ func spacecraftLooks(design string) looks {
 		secondaryLook = &thing.Material{Name: "secondary mirror",
 			Colour: mirror, Gloss: 0.95, Metal: thing.Silver()}
 	}
-	return looks{
+	made := looks{
 		body: bodyLook,
 		leaf: thing.Diffuse("solar array",
 			solar),
@@ -80,4 +92,15 @@ func spacecraftLooks(design string) looks {
 		spacePanel:     panelLook,
 		spaceGold:      goldLook,
 	}
+	if design == "roman" {
+		made[romanShade] = thing.Polished("black aperture shade fabric",
+			maths.RGB(.024, .023, .028), .22, 1.55)
+		made[romanSolarString] = thing.Diffuse("second solar cell string",
+			solar.Scale(.93))
+		made[romanSilverBlanket] = &thing.Material{Name: "silver thermal blanket",
+			Colour: maths.Grey(.65), Gloss: .43, Metal: thing.Aluminium()}
+		made[romanGoldBlanket] = &thing.Material{Name: "gold thermal blanket",
+			Colour: maths.RGB(.77, .51, .12), Gloss: .58, Metal: thing.Gold()}
+	}
+	return made
 }

@@ -84,6 +84,34 @@ profiles:
       - material: thermal shield
         ray: {at: {x: 1.5, y: 2.14, z: 5}, dir: {x: 0, y: 0, z: -1}}
         hit: true
+  - design: roman
+    aperture: 2.4
+    primary-axis: x
+    probes:
+      - material: black aperture shade fabric
+        ray: {at: {x: 0.2, y: 5, z: -5.5}, dir: {x: 0, y: -1, z: 0}}
+        hit: true
+      - material: black aperture shade fabric
+        ray: {at: {x: 0, y: 0, z: -7}, dir: {x: 0, y: 0, z: 1}}
+        hit: false
+      - material: gold thermal blanket
+        ray: {at: {x: 2.5, y: 0, z: 5.5}, dir: {x: -1, y: 0, z: 0}}
+        hit: true
+      - material: primary mirror
+        ray: {at: {x: 0, y: 0, z: -2}, dir: {x: 0, y: 0, z: 1}}
+        hit: true
+      - material: secondary mirror
+        ray: {at: {x: 0, y: 0, z: -5}, dir: {x: 0, y: 0, z: 1}}
+        hit: true
+      - material: solar array
+        ray: {at: {x: 0.4, y: 5, z: 0}, dir: {x: 0, y: -1, z: 0}}
+        hit: true
+      - material: solar array
+        ray: {at: {x: 0, y: 5, z: 0}, dir: {x: 0, y: -1, z: 0}}
+        hit: false
+      - material: thermal shield
+        ray: {at: {x: 2.4, y: 0, z: 0}, dir: {x: -1, y: 0, z: 0}}
+        hit: true
 invalid-apertures:
   - {value: 0, message: "invalid spacecraft"}
   - {value: -1, message: "invalid spacecraft"}

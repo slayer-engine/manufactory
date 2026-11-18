@@ -1062,3 +1062,408 @@ numbers:
   says: cross-section sides for long structural members
   kind: picked
   by: Tinker, NASA-JPL concept study, 2026-11-17
+- name: roman-bus-width
+  value: 1.5
+  says: spacecraft bus width per 2.4 metre primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bus-height
+  value: 0.68
+  says: spacecraft bus height per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bus-length
+  value: 2.1
+  says: spacecraft bus length per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bus-center-z
+  value: 0.46
+  says: bus centre aft of the primary axis per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-barrel-radius
+  value: 0.58
+  says: optical barrel outside radius per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-barrel-length
+  value: 1.95
+  says: outer barrel length per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-barrel-wall
+  value: 0.055
+  says: barrel wall width per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-width
+  value: 0.72
+  says: one of two solar-panel rows width per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-depth
+  value: 0.60
+  says: one of three solar-panel columns depth per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-thickness
+  value: 0.025
+  says: solar-panel layer thickness per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-gap
+  value: 0.035
+  says: spacing between adjoining solar panels per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-grid-width
+  value: 0.014
+  says: visible solar-cell grid rib width per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-grid-columns
+  value: 5
+  says: visible solar-cell divisions across each panel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-array-y
+  value: 0.77
+  says: array deck height above spacecraft origin per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-radius
+  value: 0.21
+  says: high-gain antenna radius per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-depth
+  value: 0.035
+  says: high-gain antenna dish depth per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-envelope-below
+  value: 0.64
+  says: authored model envelope below the spacecraft origin per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-envelope-above
+  value: 1.65
+  says: authored model envelope above the spacecraft origin per primary mirror
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-barrel-shoulder
+  value: 0.12
+  says: outer-barrel shoulder start as a fraction of barrel length
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-barrel-rear-taper
+  value: 0.86
+  says: rear-barrel radius share after the outer taper
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-baffle-opening
+  value: 0.35
+  says: inner baffle opening share of the barrel wall
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-mirror-depth
+  value: 0.045
+  says: shallow mirror figure depth per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-primary-depth
+  value: 0.84
+  says: primary mirror depth as barrel-length fraction
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-secondary-position
+  value: 0.23
+  says: secondary mirror position as barrel-length fraction from the aperture
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-secondary-radius
+  value: 0.09
+  says: secondary mirror radius per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-spider-radius
+  value: 0.012
+  says: secondary mirror support radius per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-cover-depth
+  value: 0.62
+  says: upper aperture-cover depth per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-cover-thickness
+  value: 0.045
+  says: aperture-cover panel thickness per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-cover-width
+  value: 1.06
+  says: aperture-cover width as a share of barrel diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-cover-rise
+  value: 1.04
+  says: aperture-cover height as a share of barrel radius
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-cover-setback
+  value: 0.12
+  says: aperture-cover distance aft of the outer-barrel lip per aperture
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-cover-cheek
+  value: 0.045
+  says: aperture-cover side-cheek thickness per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-cover-cheek-height
+  value: 1.2
+  says: side-cheek height as a share of barrel radius
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bay-width
+  value: 0.23
+  says: avionics bay width per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bay-height
+  value: 0.22
+  says: avionics bay height per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bay-depth
+  value: 0.035
+  says: avionics bay side relief per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bay-first-z
+  value: 0.14
+  says: first avionics bay position from the bus front per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bay-step
+  value: 0.54
+  says: spacing between avionics bays per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bay-y
+  value: -0.30
+  says: avionics bay height below the bus centre per bus height
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-bay-rail
+  value: 0.12
+  says: avionics bay rail size per bay dimension
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-instrument-width
+  value: 0.43
+  says: one of the Wide Field and Coronagraph module widths per primary
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-instrument-height
+  value: 0.29
+  says: instrument module height per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-instrument-depth
+  value: 0.58
+  says: instrument module depth per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-instrument-gap
+  value: 0.10
+  says: gap between the two instrument modules per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-instrument-setback
+  value: 0.16
+  says: instrument-module centre offset aft of bus centre per primary
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-instrument-face
+  value: 0.83
+  says: instrument face width and height share
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-instrument-face-depth
+  value: 0.045
+  says: instrument face relief per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-instrument-face-inset
+  value: 0.085
+  says: instrument face inset as a share of its module dimensions
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-blanket-height
+  value: 0.94
+  says: side blanket height as a share of bus height
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-blanket-depth
+  value: 0.72
+  says: side blanket length as a share of bus length
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-blanket-thickness
+  value: 0.025
+  says: thermal-blanket side relief per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-lower-shield-width
+  value: 0.72
+  says: one lower instrument shield panel width per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-lower-shield-gap
+  value: 0.04
+  says: clearance between lower thermal shield panels per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-lower-shield-depth
+  value: 0.82
+  says: lower instrument shield panel depth per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-lower-shield-thickness
+  value: 0.018
+  says: lower instrument shield panel thickness per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-lower-shield-drop
+  value: 0.00
+  says: lower shield drop below the instrument modules per primary
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-columns
+  value: 3
+  says: authored SASS arrangement columns along the observatory
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-rows
+  value: 2
+  says: authored SASS arrangement rows across the observatory
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-first-z
+  value: -0.82
+  says: first SASS panel start along the observatory per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-array-rail-radius
+  value: 0.018
+  says: SASS support rail radius per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-rail-aft
+  value: 0.16
+  says: SASS aft rail extension per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-panel-rail-forward
+  value: 0.16
+  says: SASS forward rail extension per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-x
+  value: 0.61
+  says: high-gain antenna lateral offset per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-base-y
+  value: 0.31
+  says: high-gain antenna mast base height per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-base-z
+  value: 1.45
+  says: high-gain antenna mast base position aft per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-height
+  value: 1.38
+  says: high-gain antenna centre height per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-z
+  value: 2.12
+  says: high-gain antenna centre position aft per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-mast-radius
+  value: 0.018
+  says: high-gain antenna mast radius per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-spokes
+  value: 6
+  says: authored high-gain dish support spoke count
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-spoke-radius
+  value: 0.008
+  says: high-gain dish spoke radius per primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-antenna-spoke-inner
+  value: 0.10
+  says: authored inner hub clearance fraction of antenna primary diameter
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-housing-red
+  value: 0.43
+  says: authored warm-white housing reflectance red channel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-housing-green
+  value: 0.46
+  says: authored warm-white housing reflectance green channel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-housing-blue
+  value: 0.49
+  says: authored warm-white housing reflectance blue channel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-structure-reflectance
+  value: 0.22
+  says: authored graphite structure diffuse reflectance
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-solar-red
+  value: 0.025
+  says: authored solar-cell blue-black reflectance red channel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-solar-green
+  value: 0.055
+  says: authored solar-cell blue-black reflectance green channel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-solar-blue
+  value: 0.16
+  says: authored solar-cell blue-black reflectance blue channel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-foil-red
+  value: 0.62
+  says: authored silver-gold blanket reflectance red channel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-foil-green
+  value: 0.58
+  says: authored silver-gold blanket reflectance green channel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17
+- name: roman-foil-blue
+  value: 0.48
+  says: authored silver-gold blanket reflectance blue channel
+  kind: picked
+  by: Roman manufactory model, 2026-11-17

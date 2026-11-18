@@ -65,7 +65,7 @@ func TestMaturityListsEveryKindOnceInOrder(t *testing.T) {
 }
 
 // TestMaturityCountsTheTelescopesGeometry pins the part counts, looks and
-// sizes of the three space telescopes, which were counted by hand from a
+// sizes of the space telescopes, which were counted by hand from a
 // separate probe on 15 November 2026.
 func TestMaturityCountsTheTelescopesGeometry(t *testing.T) {
 	rows := reportByName(t)
@@ -77,9 +77,14 @@ func TestMaturityCountsTheTelescopesGeometry(t *testing.T) {
 		{"spitzer", 831, [3]float64{4.08, 4.90, 2.59}},
 		{"hubble", 55, [3]float64{12.00, 16.06, 3.69}},
 		{"webb", 90, [3]float64{14.16, 11.64, 21.20}},
+		{"roman", 1240, [3]float64{4.40, 5.50, 12.70}},
 	} {
 		got := rows[want.name]
-		if got.Parts != want.parts || got.Looks != 6 || got.Lights != 0 ||
+		looks := 6
+		if want.name == "roman" {
+			looks += 4
+		}
+		if got.Parts != want.parts || got.Looks != looks || got.Lights != 0 ||
 			got.MeshMembers != 0 || got.MeshFaces != 0 {
 			t.Errorf("%s: parts %d looks %d lights %d meshes %d faces %d",
 				want.name, got.Parts, got.Looks, got.Lights, got.MeshMembers, got.MeshFaces)
@@ -136,6 +141,8 @@ func TestMaturityGivesEachRowItsOwnMeasuredNumbers(t *testing.T) {
 		"webb": {"webb-primary-diameter-metres", "webb-primary-segments",
 			"webb-secondary-diameter-millimetres", "webb-secondary-vertex-millimetres",
 			"webb-shield-layers", "webb-shield-length-metres", "webb-shield-width-metres"},
+		"roman": {"roman-deployed-length-metres", "roman-deployed-width-metres",
+			"roman-primary-diameter-metres"},
 		"mcrn-larson": nil,
 	} {
 		if got := rows[name].Measured; !slices.Equal(got, want) {

@@ -13,7 +13,7 @@ import (
 // their authored records. Explicit capture writes a separate file for review.
 func TestSpacecraftAppearance(t *testing.T) {
 	var rows strings.Builder
-	for _, name := range []string{"hubble", "space-observatory", "spitzer", "webb"} {
+	for _, name := range []string{"hubble", "space-observatory", "spitzer", "webb", "roman"} {
 		row, err := KindNamed(name)
 		if err != nil {
 			t.Fatal(err)
