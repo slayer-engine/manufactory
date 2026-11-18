@@ -12,9 +12,16 @@ const romanSolarPanels = 6
 
 const romanShade slot = spaceSecondary + 1
 const romanSolarString slot = romanShade + 1
+const romanSilverBlanket slot = romanSolarString + 1
+const romanGoldBlanket slot = romanSilverBlanket + 1
 
-// roman builds the observatory around its published aperture and deployed
-// envelope. Internal dimensions and component spacing are authored choices.
+// roman builds the observatory around its published aperture and envelope.
+// Source roman-deployed-reference-glb guides the silhouette and finish.
+// Source roman-optical-system-spie-2024, slides 8 and 9, distinguishes the
+// forward fabric cover from the round baffle vanes inside the outer barrel.
+// Source roman-support-systems identifies the six-sided aft bus.
+// The eight exterior faces and six fabric bays approximate visible folds;
+// NASA's written description does not specify those exact panel counts.
 func (row spacecraft) roman(assembly *instrumentAssembly,
 	size spacecraftSize,
 ) {
@@ -32,8 +39,9 @@ func (row spacecraft) romanOpticalAssembly(a *instrumentAssembly,
 	aperture := size.aperture
 	radius := aperture * spacecraftValue("roman-barrel-radius")
 	wall := aperture * spacecraftValue("roman-barrel-wall")
-	length := aperture * spacecraftValue("roman-barrel-length")
-	front := -size.length*spaceHalf + aperture*spaceHalf
+	length := aperture * 1.53
+	// The source model projects its cover far ahead of the baffle rim.
+	front := -size.length*spaceHalf + aperture*1.52
 	axis := maths.About(maths.XAxis, math.Pi*spaceHalf)
 	pose := maths.NewSubspace(maths.V(spaceZero, spaceZero, front), axis, spaceOne)
 	barrel := turnedProfile{points: [][coordinatePair]float64{
@@ -43,9 +51,12 @@ func (row spacecraft) romanOpticalAssembly(a *instrumentAssembly,
 		{radius*spacecraftValue("roman-barrel-rear-taper") - wall, length},
 		{radius - wall, length * spacecraftValue("roman-barrel-shoulder")},
 	}}
-	a.add(barrel, pose, body)
+	a.add(barrel, pose, romanShade)
+	romanFacetedHousing(a, front, radius, aperture)
 
 	// The baffles and the central secondary supports are dark structural parts.
+	previous := a.fine
+	a.fine.around = min(a.fine.around, 48)
 	for _, fraction := range []float64{.035, .08, .125, .17, .215, .26, .32, .40, .49, .60, .74} {
 		at := front + length*fraction
 		clearance := wall * 0.05
@@ -56,8 +67,9 @@ func (row spacecraft) romanOpticalAssembly(a *instrumentAssembly,
 			{radius - wall - clearance, spaceZero},
 		}}
 		a.add(ring, maths.NewSubspace(maths.V(spaceZero, spaceZero, at),
-			axis, spaceOne), romanShade)
+			axis, spaceOne), spaceStructure)
 	}
+	a.fine = previous
 
 	primaryAt := maths.V(spaceZero, spaceZero,
 		front+length*spacecraftValue("roman-primary-depth"))
@@ -85,65 +97,95 @@ func (row spacecraft) romanOpticalAssembly(a *instrumentAssembly,
 		depth: aperture * spacecraftValue("roman-mirror-depth")},
 		secondaryPose, spaceSecondary)
 
-	row.romanApertureCover(a, size, front, radius)
+	row.romanApertureCover(a, size, front)
 }
 
 // romanApertureCover approximates the deployed fabric canopy and side
 // curtains seen in NASA's imagery. Panel proportions are visual estimates.
 func (row spacecraft) romanApertureCover(a *instrumentAssembly,
-	size spacecraftSize, front, radius float64,
+	size spacecraftSize, front float64,
 ) {
 	aperture := size.aperture
-	thick := aperture * .009
-	lip := front - aperture*.48
-	aft := front + aperture*.69
-	tipWidth, rootWidth := radius*1.33, radius*1.04
-	tipY, rootY := radius*1.27, radius*1.07
-	romanShadePanel(a, [4]maths.Vec{
-		maths.V(-tipWidth, tipY, lip), maths.V(tipWidth, tipY, lip),
-		maths.V(rootWidth, rootY, aft), maths.V(-rootWidth, rootY, aft),
-	}, maths.V(0, thick, 0))
-	for _, side := range []float64{-spaceOne, spaceOne} {
-		tip := maths.V(side*tipWidth, tipY, lip)
-		root := maths.V(side*rootWidth, rootY, aft)
-		lowerTip := maths.V(side*tipWidth, radius*.55, lip)
-		lowerRoot := maths.V(side*rootWidth, -radius*.72, aft)
-		seam := maths.V(0, -thick*.25, 0)
-		romanShadePanel(a, [4]maths.Vec{tip.Add(seam), root.Add(seam), lowerRoot, lowerTip},
-			maths.V(side*thick, 0, 0))
-		a.rod(tip, root, thick*.50, romanShade)
-		a.rod(lowerTip, lowerRoot, thick*.50, romanShade)
-		// The folded skirts continue back along the sides of the barrel.
-		skirtStart := maths.V(0, 0, thick*.65)
-		skirtEnd := aft + aperture*.67
-		romanShadePanel(a, [4]maths.Vec{
-			root.Add(skirtStart), maths.V(side*radius*.94, radius*.93, skirtEnd),
-			maths.V(side*radius*.94, -radius*.79, skirtEnd), lowerRoot.Add(skirtStart),
-		}, maths.V(side*thick, 0, 0))
+	thick := aperture * .008
+	// Six fabric bays follow the raised crown and swept sides visible in
+	// NASA's deployed model. The bottom and line of sight are open.
+	lip := [7]maths.Vec{
+		maths.V(-1.57, .04, front-.12), maths.V(-1.46, 1.09, front-2.65),
+		maths.V(-.73, 1.56, front-3.30), maths.V(0, 1.83, front-3.54),
+		maths.V(.73, 1.55, front-3.26), maths.V(1.43, 1.07, front-2.65),
+		maths.V(1.58, .04, front-.12),
+	}
+	root := [7]maths.Vec{
+		maths.V(-1.57, -.20, front+.16), maths.V(-1.50, .95, front+.16),
+		maths.V(-.78, 1.42, front+.16), maths.V(0, 1.65, front+.16),
+		maths.V(.78, 1.42, front+.16), maths.V(1.50, .95, front+.16),
+		maths.V(1.57, -.20, front+.16),
+	}
+	for bay := range 6 {
+		next := bay + 1
+		tipRun := lip[next].Sub(lip[bay])
+		rootRun := root[next].Sub(root[bay])
+		tipStart := lip[bay].Add(tipRun.Scale(.004))
+		tipEnd := lip[next].Sub(tipRun.Scale(.004))
+		rootStart := root[bay].Add(rootRun.Scale(.004))
+		rootEnd := root[next].Sub(rootRun.Scale(.004))
+		outward := maths.V((tipStart.X+tipEnd.X)*.5, 1, 0).Unit()
+		romanSheet(a, [4]maths.Vec{tipStart, tipEnd, rootEnd, rootStart},
+			outward.Scale(thick), romanShade)
+	}
+	for _, joint := range []int{1, 3, 5} {
+		a.rod(lip[joint], root[joint], thick*.72, spaceStructure)
 	}
 }
 
-func romanShadePanel(a *instrumentAssembly, rim [4]maths.Vec, offset maths.Vec) {
+// romanFacetedHousing wraps the circular baffles in a clipped-corner shell.
+func romanFacetedHousing(a *instrumentAssembly, front, radius, aperture float64) {
+	x, y := radius*1.19, radius*1.02
+	const corner = .56
+	outline := [8]maths.Vec{
+		maths.V(-x*corner, y, 0), maths.V(x*corner, y, 0),
+		maths.V(x, y*corner, 0), maths.V(x, -y*corner, 0),
+		maths.V(x*corner, -y, 0), maths.V(-x*corner, -y, 0),
+		maths.V(-x, -y*corner, 0), maths.V(-x, y*corner, 0),
+	}
+	start, split, end := front+.04, front+aperture*.62, front+aperture*1.21
+	for i, left := range outline {
+		right := outline[(i+1)%len(outline)]
+		edge := right.Sub(left)
+		left, right = left.Add(edge.Scale(.006)), right.Sub(edge.Scale(.006))
+		offset := left.Add(right).Unit().Scale(aperture * .014)
+		romanSheet(a, [4]maths.Vec{left.Add(maths.V(0, 0, start)), right.Add(maths.V(0, 0, start)),
+			right.Add(maths.V(0, 0, split-.014)), left.Add(maths.V(0, 0, split-.014))}, offset, romanSilverBlanket)
+		romanSheet(a, [4]maths.Vec{left.Add(maths.V(0, 0, split)), right.Add(maths.V(0, 0, split)),
+			right.Add(maths.V(0, 0, end)), left.Add(maths.V(0, 0, end))}, offset, spaceFoil)
+	}
+}
+
+func romanSheet(a *instrumentAssembly, rim [4]maths.Vec, offset maths.Vec, material slot) {
 	var outer [4]maths.Vec
-	centre := offset.Scale(.5)
 	for i, corner := range rim {
 		outer[i] = corner.Add(offset)
-		centre = centre.Add(corner.Scale(.25))
 	}
 	var mesh surface
 	mesh = quad(mesh, rim[0], rim[1], rim[2], rim[3])
-	mesh = quad(mesh, outer[0], outer[1], outer[2], outer[3])
+	mesh = quad(mesh, outer[0], outer[3], outer[2], outer[1])
 	for i := range rim {
 		j := (i + 1) % len(rim)
-		mesh = quad(mesh, rim[i], rim[j], outer[j], outer[i])
+		mesh = quad(mesh, rim[j], rim[i], outer[i], outer[j])
 	}
-	for i, face := range mesh {
-		normal := face[1].Sub(face[0]).Cross(face[2].Sub(face[0]))
-		if normal.Dot(centre.Sub(face[0])) > 0 {
+	// A bay may be slightly twisted. Orient the whole closed sheet by
+	// signed volume so neighbouring triangles keep opposite edge directions.
+	var volume float64
+	for _, face := range mesh {
+		a, b, c := face[0].Sub(rim[0]), face[1].Sub(rim[0]), face[2].Sub(rim[0])
+		volume += a.Dot(b.Cross(c))
+	}
+	if volume < 0 {
+		for i := range mesh {
 			mesh[i][1], mesh[i][2] = mesh[i][2], mesh[i][1]
 		}
 	}
-	a.add(fixedSurface(mesh), maths.Local(), romanShade)
+	a.add(fixedSurface(mesh), maths.Local(), material)
 }
 
 // romanBus models the avionics bus, instrument carrier, thermal blankets,
@@ -155,8 +197,22 @@ func (row spacecraft) romanBus(a *instrumentAssembly, size spacecraftSize) {
 	length := aperture * spacecraftValue("roman-bus-length")
 	centre := aperture * spacecraftValue("roman-bus-center-z")
 	front := centre - length*spaceHalf
-	a.box(width, height, length,
-		maths.V(-width*spaceHalf, -height*spaceHalf, front), body)
+	axis := maths.About(maths.XAxis, math.Pi*spaceHalf)
+	pose := maths.NewSubspace(maths.V(0, 0, centre+aperture*.03), axis, spaceOne)
+	previous := a.fine
+	a.fine.around = 6
+	// A shallow gold blanket band wraps the six-sided aft bus.
+	const busRadius = 1.7
+	base := turnedProfile{points: [][2]float64{
+		{0, 0}, {busRadius, 0}, {busRadius, length}, {0, length},
+	}}
+	a.add(base, pose, body)
+	gold := turnedProfile{points: [][2]float64{
+		{busRadius + .004, length * .78}, {busRadius + .042, length * .78},
+		{busRadius + .042, length - .02}, {busRadius + .004, length - .02},
+	}}
+	a.add(gold, pose, romanGoldBlanket)
+	a.fine = previous
 
 	// Six avionics units stand in for the visible module panels and
 	// instrument-carrier faces. Their order is an authored layout.
@@ -205,14 +261,23 @@ func (row spacecraft) romanBus(a *instrumentAssembly, size spacecraftSize) {
 
 	// Pale and warm reflective blankets wrap the two long bus sides.
 	blanketHeight := height * spacecraftValue("roman-blanket-height")
-	blanketDepth := length * spacecraftValue("roman-blanket-depth")
+	blanketDepth := length * spacecraftValue("roman-blanket-depth") * .52
 	blanketThick := aperture * spacecraftValue("roman-blanket-thickness")
 	for _, side := range []float64{-spaceOne, spaceOne} {
 		x := side * (width*spaceHalf + blanketThick*spaceHalf)
 		a.box(blanketThick, blanketHeight, blanketDepth,
 			maths.V(x-blanketThick*spaceHalf,
 				-blanketHeight*spaceHalf,
-				centre-blanketDepth*spaceHalf), spaceFoil)
+				centre-blanketDepth*.77), romanSilverBlanket)
+		// The carrier bay in NASA's model exposes its diagonal bracing.
+		railX := side * width * .46
+		a.fine.around = min(previous.around, 12)
+		for _, y := range []float64{-.52, .52} {
+			a.rod(maths.V(railX, y, 2.36), maths.V(railX, y, 4.96), .036, spaceStructure)
+		}
+		a.rod(maths.V(railX, -.49, 2.39), maths.V(railX, .49, 4.91), .031, spaceStructure)
+		a.rod(maths.V(railX, .49, 2.39), maths.V(railX, -.49, 4.91), .031, spaceStructure)
+		a.fine = previous
 	}
 
 	// Lower sunshades make two separate silver planes below the instruments.

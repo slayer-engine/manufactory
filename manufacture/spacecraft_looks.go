@@ -53,6 +53,10 @@ func spacecraftLooks(design string) looks {
 			maths.RGB(.024, .023, .028), .22, 1.55)
 		made[romanSolarString] = thing.Diffuse("second solar cell string",
 			solar.Scale(.93))
+		made[romanSilverBlanket] = &thing.Material{Name: "silver thermal blanket",
+			Colour: maths.Grey(.65), Gloss: .43, Metal: thing.Aluminium()}
+		made[romanGoldBlanket] = &thing.Material{Name: "gold thermal blanket",
+			Colour: maths.RGB(.77, .51, .12), Gloss: .58, Metal: thing.Gold()}
 	}
 	return made
 }
