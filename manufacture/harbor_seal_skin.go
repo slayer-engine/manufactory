@@ -133,8 +133,8 @@ type sealBranchRing struct {
 }
 
 var foreBranch = []sealBranchRing{
-	{-.013, -.015, .037, .94, .86, .08, .20},
-	{-.043, -.038, .085, 1.04, .57, .26, .59},
+	{-.011, -.019, .047, .99, .86, .08, .44},
+	{-.043, -.042, .092, 1.03, .63, .26, .66},
 	{-.087, -.063, .130, .98, .40, .53, .87},
 	{-.136, -.083, .156, .71, .29, .70, 1},
 	{-.189, -.089, .176, .37, .16, .77, 1},
@@ -162,6 +162,9 @@ func (rig *SealRig) branch(limb int, hole sealOpening) {
 		profile = hindBranch
 	}
 	rig.limbs[limb] = sealLimb{root: root, side: hole.side, hind: hole.hind}
+	if !hole.hind {
+		rig.shoulder(limb, hole)
+	}
 	previous := boundary
 	for _, section := range profile {
 		ring, centre := rig.branchRing(limb, boundary, section)
@@ -173,6 +176,25 @@ func (rig *SealRig) branch(limb int, hole sealOpening) {
 		rig.limbs[limb].tip = centre
 	}
 	rig.cap(previous, rig.limbs[limb].tip, false, limb, 1)
+}
+
+// shoulder carries the foreflipper's movement into the surrounding trunk
+// skin, with an influence that falls off away from the shared root.
+func (rig *SealRig) shoulder(limb int, hole sealOpening) {
+	const rows, columns = 4, 2
+	const rootInfluence = .27
+	for row := hole.start - rows; row <= hole.end+rows; row++ {
+		for column := hole.first - columns; column <= hole.last+columns; column++ {
+			long := max(0, max(hole.start-row, row-hole.end))
+			across := max(0, max(hole.first-column, column-hole.last))
+			reach := math.Hypot(float64(long)/rows, float64(across)/columns)
+			if reach < 1 {
+				point := &rig.vertices[sealIndex(row, column)]
+				point.limb = limb
+				point.weight = rootInfluence * (1 - sealEase(reach))
+			}
+		}
+	}
 }
 
 func (rig *SealRig) branchRing(limb int, boundary []int, section sealBranchRing) ([]int, maths.Vec) {

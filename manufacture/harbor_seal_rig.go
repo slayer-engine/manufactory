@@ -120,8 +120,15 @@ func (limb sealLimb) posed(point maths.Vec, angle float64) maths.Vec {
 	if limb.hind {
 		axis = maths.V(1, 0, 0)
 	}
-	return limb.root.Add(maths.Rotation(axis, limb.side*angle).
-		Out(point.Sub(limb.root)))
+	offset := point.Sub(limb.root)
+	turned := maths.Rotation(axis, limb.side*angle).Out(offset)
+	if !limb.hind && angle < 0 {
+		// Keep an aft-sweeping flipper out of the flank. The offset grows
+		// from the joint towards the distal skin and vanishes at rest.
+		const tuckClearance = 1.72
+		turned.Z += tuckClearance * math.Sin(-angle) * offset.Z
+	}
+	return limb.root.Add(turned)
 }
 
 // Skeleton returns the spine and four flipper chains in the same posed
