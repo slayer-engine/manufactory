@@ -101,6 +101,21 @@ func (rig *SealRig) HeadPoint(pose SealRigPose, rest maths.Vec) maths.Vec {
 	return rig.frame(pose, rest.X).Out(pose.nod(rest).Sub(maths.V(rest.X, 0, 0)))
 }
 
+// SealCornea builds a shallow eye surface, with its viewing axis along -Z.
+// The globe behind that surface is enclosed by the posed head.
+func SealCornea() (*mesh.Mesh, error) {
+	const wide, tall, depth = .022, .017, .010
+	skin := ball(cut{around: 20})
+	normals := make([][3]maths.Vec, len(skin))
+	for i, face := range skin {
+		for j, point := range face {
+			skin[i][j] = maths.V(point.X*wide, point.Y*tall, point.Z*depth)
+			normals[i][j] = maths.V(point.X/wide, point.Y/tall, point.Z/depth).Unit()
+		}
+	}
+	return skin.shaded(normals)
+}
+
 // frame follows a length-preserving spine. Integrating a unit tangent
 // places its centre, and each ring stays square to that tangent. The
 // head and shoulders are held still in the animal's local space.
