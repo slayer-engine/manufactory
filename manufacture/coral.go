@@ -15,6 +15,8 @@ import (
 type CoralSpec struct {
 	Height, Radius measure.Length
 	Levels         int
+	Corallites     bool // authored skeletal cups; not animated living polyps
+	FineSurface    bool // use the same finer mesh for matched plain controls
 }
 
 // DefaultCoral gives a small branching colony for close review.
@@ -60,7 +62,14 @@ func (maker coralMaker) grow(colony *good, from seed, start, direction maths.Vec
 	if err != nil {
 		return err
 	}
-	branch := coralBranch{length: length, radius: radius, seed: from.number + uint64(index)}
+	sample := .0012
+	if maker.spec.Levels >= 3 {
+		// An entire colony shares the mesh face budget. Close studies use
+		// fewer generations and can spend those faces on the surface.
+		sample = .0045
+	}
+	branch := coralBranch{length: length, radius: radius, seed: from.number + uint64(index),
+		corallites: maker.spec.Corallites, fine: maker.spec.FineSurface || maker.spec.Corallites, sample: sample}
 	colony.parts = append(colony.parts, part{shape: branch, space: placement, fine: cut{around: 20}, of: body})
 	if level == maker.spec.Levels {
 		return nil
@@ -83,24 +92,44 @@ func (maker coralMaker) grow(colony *good, from seed, start, direction maths.Vec
 type coralBranch struct {
 	length, radius float64
 	seed           uint64
+	corallites     bool
+	fine           bool
+	sample         float64
 }
 
 // skin closes one curved, tapered branch. Intersecting branches are separate
 // closed pieces, so the joining region is an approximation.
 func (branch coralBranch) skin(_ cut) surface {
-	const rows, sides = 12, 20
+	rows, sides := 12, 20
+	if branch.fine || branch.corallites {
+		// Sample the small cups on the actual branch surface. A fixed upper
+		// bound keeps densely branched colonies practical to construct.
+		sample := branch.sample
+		if sample == 0 {
+			sample = .0012
+		}
+		rows = max(rows, min(108, int(math.Ceil(branch.length/sample))))
+		sides = max(sides, min(108, int(math.Ceil(2*math.Pi*branch.radius/sample))))
+	}
 	rings := make([][]maths.Vec, rows+1)
 	for row := range rings {
-		t := float64(row) / rows
+		t := float64(row) / float64(rows)
 		r := branch.radius * (1 - .48*t)
 		if row == rows {
 			r *= .16
 		}
 		rings[row] = make([]maths.Vec, sides)
 		for side := range rings[row] {
-			a := 2 * math.Pi * float64(side) / sides
+			a := 2 * math.Pi * float64(side) / float64(sides)
 			rough := noise.Gradient(branch.seed, 4*math.Cos(a), 7*t, 4*math.Sin(a))
-			w := r * (1 + .13*rough)
+			roughness := .13
+			if branch.fine || branch.corallites {
+				roughness = .035
+			}
+			w := r * (1 + roughness*rough)
+			if branch.corallites {
+				w += coralliteRelief(a, t*branch.length, branch.radius) * (1 - maths.Smooth(.88, .98, t))
+			}
 			bend := .055 * branch.length * t * t
 			rings[row][side] = maths.V(bend+w*math.Cos(a), branch.length*t, -w*math.Sin(a))
 		}
@@ -108,8 +137,46 @@ func (branch coralBranch) skin(_ cut) surface {
 	return (alfaLoft{rings: rings}).skin(cut{})
 }
 
+// coralliteRelief gives a repeating, staggered field of small raised rims and
+// central depressions. The 8 mm spacing and 1.2 mm relief are authored for
+// inspection, not measured species-specific anatomy or a living polyp model.
+// An integer number of cups wraps each ring, avoiding a seam at ±π.
+func coralliteRelief(angle, height, radius float64) float64 {
+	const spacing = .008
+	around := max(3, int(math.Round(2*math.Pi*radius/spacing)))
+	row := int(math.Round(height / spacing))
+	distance := 10.0
+	for y := row - 1; y <= row+1; y++ {
+		shift := .5 * float64(y&1)
+		x := math.Remainder(angle*float64(around)/(2*math.Pi)-shift, 1)
+		dy := height/spacing - float64(y)
+		distance = math.Min(distance, math.Hypot(x, dy))
+	}
+	rim := math.Exp(-math.Pow((distance-.31)/.16, 2))
+	centre := math.Exp(-math.Pow(distance/.20, 2))
+	return math.Min(.0012, radius*.10) * (rim - .7*centre)
+}
+
 func (branch coralBranch) normals(skin surface) [][3]maths.Vec {
-	return creased(skin)
+	if !branch.fine && !branch.corallites {
+		return creased(skin)
+	}
+	// Average the adjacent face normals at each shared vertex so the
+	// sampled relief reads as a continuous surface rather than triangles.
+	shared := make(map[maths.Vec]maths.Vec)
+	for _, face := range skin {
+		normal := face.normal()
+		for _, point := range face {
+			shared[point] = shared[point].Add(normal)
+		}
+	}
+	normals := make([][3]maths.Vec, len(skin))
+	for i, face := range skin {
+		for corner, point := range face {
+			normals[i][corner] = shared[point].Unit()
+		}
+	}
+	return normals
 }
 
 // coralTexture suggests small corallite-scale mottling without claiming
