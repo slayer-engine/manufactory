@@ -166,3 +166,46 @@ func TestFourthMetricsAndAttachment(t *testing.T) {
 		t.Fatal("landmark detached")
 	}
 }
+func TestFifthMetricsAndAttachment(t *testing.T) {
+	a, e := Fifth(0, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := Fifth(1.2, .4)
+	if e != nil {
+		t.Fatal(e)
+	}
+	report(t, a, b)
+	pa, pb := a.Points(), b.Points()
+	i := len(pa) / 2
+	if !FifthLandmark(pa[i], 1.2, .4).Near(pb[i], 1e-10) {
+		t.Fatal("landmark detached")
+	}
+	for _, s := range []float64{-1, 1} {
+		p := FifthFaceSurface(3.2, .16, s)
+		if math.Abs(fifthField(p)) > .01 {
+			t.Fatalf("eye root not on skin: %v", p)
+		}
+	}
+}
+func TestFifthBoundingAndTailPlane(t *testing.T) {
+	m, e := Fifth(0, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b := m.Bounds()
+	t.Logf("rest bounds: %+v, x length %.3f m", b, b.Max.X-b.Min.X)
+	low, high, zmin, zmax := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
+	for _, p := range m.Points() {
+		if p.X < -5.7 {
+			low = math.Min(low, p.Y)
+			high = math.Max(high, p.Y)
+			zmin = math.Min(zmin, p.Z)
+			zmax = math.Max(zmax, p.Z)
+		}
+	}
+	if high-low < 2 || zmax-zmin > .7 {
+		t.Fatalf("caudal fin not predominantly vertical: y span %.3f z span %.3f", high-low, zmax-zmin)
+	}
+	t.Logf("distal tail y span %.3f m, z span %.3f m", high-low, zmax-zmin)
+}
