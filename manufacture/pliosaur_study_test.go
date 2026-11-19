@@ -43,3 +43,27 @@ func TestPliosaurBaseline(t *testing.T) {
 	}
 	t.Logf("five separate closed skin components; max stroke displacement %.3f m; loop error %.3g m", maxmove, loop)
 }
+
+func TestPliosaurBaselineHeadAndVolume(t *testing.T) {
+	parts, e := PliosaurStudy(0, maths.NewSubspace(maths.Vec{}, maths.Identity, 1))
+	if e != nil {
+		t.Fatal(e)
+	}
+	m := parts[0].Shape.(*mesh.Mesh)
+	points := m.Points()
+	xmin, xmax, zmin, zmax := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
+	for _, p := range points {
+		if p.X >= 2 {
+			xmin = math.Min(xmin, p.X)
+			xmax = math.Max(xmax, p.X)
+			zmin = math.Min(zmin, p.Z)
+			zmax = math.Max(zmax, p.Z)
+		}
+	}
+	vol := 0.
+	for _, f := range m.Faces() {
+		a, b, c := points[f[0]], points[f[1]], points[f[2]]
+		vol += a.Dot(b.Cross(c)) / 6
+	}
+	t.Logf("head-region surface bbox %.3f x %.3f m (x>=2; not fossil landmarks), trunk volume %.3f m3", xmax-xmin, zmax-zmin, math.Abs(vol))
+}
