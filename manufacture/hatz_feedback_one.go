@@ -92,10 +92,10 @@ func hatzOneMembrane(joints []maths.Vec, side float64) (*shape.Mesh, error) {
 	hip := maths.V(-1.05, -.20, side*.22)
 	for i := 0; i <= n; i++ {
 		for j := 0; j <= n-i; j++ {
-			t := float64(i) / n
-			r := float64(j) / float64(n-i)
-			if i == n {
-				r = 0
+			r := float64(j) / n
+			t := 0.
+			if j < n {
+				t = float64(i) / float64(n-j)
 			}
 			p := lead(t).Scale(1 - r).Add(hip.Scale(r))
 			idx[[2]int{i, j}] = len(pts)
