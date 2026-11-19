@@ -202,6 +202,35 @@ numbers:
   says: ground one pitch takes in a motorhome park, the vehicle and its clearance
   kind: picked
   by: "winnebago study, 2026-11-19, picked, an RV park site"
+# The footprint a habit lays the vehicle out by. A pitch is the ground one
+# vehicle has, 8 m across and 15 m along, which is the pitch-area above;
+# the vehicle stands along its lane, and a lane of 6 m runs between every
+# pair of rows. The lanes run east and west, so the vehicles face east and
+# every door, on the kerb side, is on the south side.
+- name: winnebago-pitch-width
+  value: 8
+  unit: m
+  says: width of a pitch across its lane, room for the vehicle, an awning and a table
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked, an RV park site"
+- name: winnebago-pitch-depth
+  value: 15
+  unit: m
+  says: length of a pitch along its lane, room for the vehicle and a car
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked, an RV park site"
+- name: winnebago-lane-width
+  value: 6
+  unit: m
+  says: width of the lane between two rows of pitches
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked, an RV park lane"
+- name: winnebago-lane-heading
+  value: 90
+  unit: deg
+  says: bearing the lanes run along, clockwise from north, so east and west, and the way each vehicle faces
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked"
 - name: body-red
   value: 0.8
   says: red of the body, white gelcoat

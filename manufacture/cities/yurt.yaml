@@ -90,6 +90,21 @@ numbers:
   says: turn of the door about the vertical from the south, the way a ger's door faces
   kind: picked
   by: "yurt study, 2026-11-19"
+# Gers are traditionally set with the door to the south, which is the warm
+# side and out of the wind. A habit turns each ger within a spread of it.
+# The bearing is the way the door looks, clockwise from north.
+- name: yurt-facing-heading
+  value: 180
+  unit: deg
+  says: bearing the door of a ger looks along, south, in a camp of gers
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: yurt-facing-spread
+  value: 15
+  unit: deg
+  says: how far either side of south the door of a ger may look
+  kind: picked
+  by: "yurt study, 2026-11-19"
 - name: cover-red
   value: 0.52
   says: red of the felt cover, undyed wool
