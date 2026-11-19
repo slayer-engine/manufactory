@@ -59,12 +59,12 @@ func TestHatzMembraneAreaDiagnostic(t *testing.T) {
 		}
 		p := m.Points()
 		area := 0.0
-		for i := 0; i < 18; i++ {
-			for j := 0; j < 6; j++ {
-				a := p[i*7+j]
-				b := p[(i+1)*7+j]
-				c := p[(i+1)*7+j+1]
-				d := p[i*7+j+1]
+		for i := 0; i < hatzSpan; i++ {
+			for j := 0; j < hatzChord; j++ {
+				a := p[i*(hatzChord+1)+j]
+				b := p[(i+1)*(hatzChord+1)+j]
+				c := p[(i+1)*(hatzChord+1)+j+1]
+				d := p[i*(hatzChord+1)+j+1]
 				area += .5*b.Sub(a).Cross(c.Sub(a)).Len() + .5*c.Sub(a).Cross(d.Sub(a)).Len()
 			}
 		}
