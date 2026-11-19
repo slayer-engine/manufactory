@@ -1,0 +1,176 @@
+# The condominium, 2026-11-19. Two to four buildings of four or five
+# storeys of stacked flats, drawn together round a shared paved court,
+# each with a stair core standing a little proud of its front. Flat
+# roofs with a parapet. No number is measured; each says whether it was
+# picked as a figure or set by eye.
+culture: condominium
+says: blocks of stacked flats round one shared court
+elements:
+- element: buildings
+  says: buildings round the court
+  scope: district
+  draw: range
+  unit: buildings
+  whole: true
+  least: 2
+  most: 4
+  kind: picked
+  by: "condominium study, 2026-11-19, picked from the brief"
+- element: court-width
+  says: width of the court, east to west, which is the length of the north and south buildings
+  scope: district
+  draw: range
+  unit: m
+  least: 28
+  most: 34
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: court-depth
+  says: depth of the court, north to south, which is the length of the east and west buildings
+  scope: district
+  draw: range
+  unit: m
+  least: 24
+  most: 28
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: building-depth
+  says: depth of a building from its back to its front
+  scope: bay
+  draw: range
+  unit: m
+  least: 11
+  most: 12
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: storeys
+  says: storeys of a building
+  scope: bay
+  draw: range
+  unit: storeys
+  whole: true
+  least: 4
+  most: 5
+  kind: picked
+  by: "condominium study, 2026-11-19, picked from the brief"
+- element: storey-height
+  says: height of a storey, floor to floor
+  scope: bay
+  draw: range
+  unit: m
+  least: 2.8
+  most: 3
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: roof-form
+  says: the form of every roof
+  scope: row
+  draw: options
+  unit: weight
+  options:
+  - {name: flat, weight: 1}
+  kind: picked
+  by: "condominium study, 2026-11-19, picked"
+- element: roof-colour
+  says: the colour of the roofs and parapets
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: tar, weight: 1, colour: [0.07, 0.07, 0.075], gloss: 0.1}
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: palette
+  says: the colours of the buildings
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: cream, weight: 1, colour: [0.6, 0.55, 0.43]}
+  - {name: brick, weight: 1, colour: [0.3, 0.1, 0.06]}
+  - {name: stone-grey, weight: 1, colour: [0.28, 0.29, 0.3]}
+  - {name: white, weight: 1, colour: [0.62, 0.62, 0.6]}
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: palette-spread
+  says: how many of the palette's colours the district uses
+  scope: district
+  draw: range
+  unit: colours
+  whole: true
+  least: 4
+  most: 4
+  kind: picked
+  by: "condominium study, 2026-11-19, picked"
+- element: distinct-neighbours
+  says: no two buildings in a row of them share a colour
+  scope: district
+  draw: share
+  unit: chance
+  share: 1
+  kind: picked
+  by: "condominium study, 2026-11-19, picked"
+- element: cladding
+  says: render; the colour is a tint on the building's colour and the gloss is the plaster's
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: render, weight: 3, colour: [1, 1, 1], gloss: 0.1}
+  - {name: brick-slips, weight: 1, colour: [1, 1, 1], gloss: 0.18}
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: window-count
+  says: windows in each storey of a building's front
+  scope: storey
+  draw: range
+  unit: windows
+  whole: true
+  least: 5
+  most: 6
+  kind: picked
+  by: "condominium study, 2026-11-19, picked"
+- element: window-width
+  says: width of a window
+  scope: storey
+  draw: range
+  unit: m
+  least: 1.3
+  most: 1.5
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: window-height
+  says: height of a window
+  scope: storey
+  draw: range
+  unit: m
+  least: 1.5
+  most: 1.7
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: window-sill
+  says: height of a window's foot over the floor
+  scope: district
+  draw: range
+  unit: m
+  least: 0.9
+  most: 0.9
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: lit-share
+  says: share of windows with a light on at dusk
+  scope: opening
+  draw: share
+  unit: chance
+  share: 0.4
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"
+- element: paving-colour
+  says: the paving of the court
+  scope: district
+  draw: options
+  unit: share of light
+  options:
+  - {name: paving, weight: 1, colour: [0.11, 0.11, 0.115], gloss: 0.1}
+  kind: picked
+  by: "condominium study, 2026-11-19, by eye"

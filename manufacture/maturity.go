@@ -232,7 +232,7 @@ func familyOf(how maker) string {
 		return "city building"
 	case cityMaker, clusteredCityMaker:
 		return "city"
-	case home, yurtRow, winnebagoRow:
+	case home, yurtRow, winnebagoRow, terraceRow, condominiumRow:
 		return "home"
 	}
 	return "other"

@@ -1,0 +1,454 @@
+# The elements every culture starts from, 2026-11-19: sizes of the small
+# parts that no culture differs on, and the defaults for an element a
+# culture says nothing of, such as a tower that is not there. A culture's
+# own file says an element again to change it. Nothing here is measured.
+# Each element says its distribution (draw), the scope it is drawn at,
+# and a unit that holds for every number it has. A range whose two ends
+# are the same is a fixed size. Lengths are metres; colours are shares of
+# light, each channel from zero to one; a gloss is how much of a mirror a
+# surface is.
+culture: common
+says: the elements no culture differs on
+elements:
+- element: rows-per-district
+  says: how many seeds make one district, so the rows whose seeds agree but for the last digits draw the same district
+  scope: district
+  draw: range
+  unit: seeds
+  least: 256
+  most: 256
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: recess
+  says: how deep a window or door stands back in the wall
+  scope: district
+  draw: range
+  unit: m
+  least: 0.15
+  most: 0.15
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: glass-thickness
+  says: thickness of a pane, and of a door's panel
+  scope: district
+  draw: range
+  unit: m
+  least: 0.04
+  most: 0.04
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: frame-width
+  says: width of the bars of a window frame
+  scope: district
+  draw: range
+  unit: m
+  least: 0.07
+  most: 0.07
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: shutter-thickness
+  says: thickness of a shutter panel standing on the wall
+  scope: district
+  draw: range
+  unit: m
+  least: 0.04
+  most: 0.04
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: shutter-width
+  says: width of each shutter panel beside a window
+  scope: district
+  draw: range
+  unit: m
+  least: 0.32
+  most: 0.32
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: shutters
+  says: whether the windows of a bay have shutters beside them
+  scope: bay
+  draw: share
+  unit: chance
+  share: 0
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: shutter-colour
+  says: the paint of shutters
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: green, weight: 1, colour: [0.035, 0.17, 0.07], gloss: 0.3}
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: slab-thickness
+  says: thickness of a roof's sloped slabs and of a flat roof's slab
+  scope: district
+  draw: range
+  unit: m
+  least: 0.12
+  most: 0.12
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: parapet-height
+  says: height of a flat roof's parapet over its slab
+  scope: district
+  draw: range
+  unit: m
+  least: 0.5
+  most: 0.5
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: parapet-wall
+  says: thickness of a parapet
+  scope: district
+  draw: range
+  unit: m
+  least: 0.2
+  most: 0.2
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: eave-depth
+  says: how far a sloped roof overhangs the wall, where a culture says nothing
+  scope: row
+  draw: range
+  unit: m
+  least: 0.3
+  most: 0.3
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: hip-point
+  says: how far a hip's top outline is drawn in toward a point, as a share of the way from the eave to the middle
+  scope: row
+  draw: range
+  unit: share of the half width
+  least: 0.8
+  most: 0.8
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: min-gap
+  says: the least gap between two openings, and between an opening and the edge of its face
+  scope: district
+  draw: range
+  unit: m
+  least: 0.3
+  most: 0.3
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: door-width
+  says: width of a house door
+  scope: district
+  draw: range
+  unit: m
+  least: 1
+  most: 1
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: door-height
+  says: height of a house door
+  scope: district
+  draw: range
+  unit: m
+  least: 2.1
+  most: 2.1
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: light-heat
+  says: colour temperature of the light in a lit window
+  scope: opening
+  draw: range
+  unit: K
+  least: 2200
+  most: 6500
+  kind: picked
+  by: "terraces study, 2026-11-19, picked from the brief"
+- element: light-heat-step
+  says: the steps a window light's temperature is held to, so windows come in a few materials
+  scope: district
+  draw: range
+  unit: K
+  least: 100
+  most: 100
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: window-glow
+  says: how brightly a lit window glows, a scale on the light of its colour temperature
+  scope: district
+  draw: range
+  unit: scale
+  least: 0.9
+  most: 0.9
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye, the shoebox's lit glass is 0.9"
+- element: chimney
+  says: whether a bay with a party wall has a chimney on it
+  scope: bay
+  draw: share
+  unit: chance
+  share: 0
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: chimney-width
+  says: width of a chimney stack
+  scope: district
+  draw: range
+  unit: m
+  least: 0.7
+  most: 0.7
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: chimney-depth
+  says: depth of a chimney stack
+  scope: district
+  draw: range
+  unit: m
+  least: 0.5
+  most: 0.5
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: chimney-proud
+  says: how far a chimney stands above the ridge
+  scope: district
+  draw: range
+  unit: m
+  least: 0.9
+  most: 0.9
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: bay-window
+  says: whether the ground storey of a bay has a bay window in place of its windows
+  scope: bay
+  draw: share
+  unit: chance
+  share: 0
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: bay-window-width
+  says: width of a bay window
+  scope: district
+  draw: range
+  unit: m
+  least: 2.2
+  most: 2.2
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: bay-window-proud
+  says: how far a bay window stands out of the wall
+  scope: district
+  draw: range
+  unit: m
+  least: 0.6
+  most: 0.6
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: handing
+  says: whether every other bay is mirrored, so doors and party walls come in pairs
+  scope: row
+  draw: share
+  unit: chance
+  share: 0
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: tower
+  says: whether the row has a tower at one end
+  scope: row
+  draw: share
+  unit: chance
+  share: 0
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: tower-first
+  says: whether a tower is at the first end of the row and not the last
+  scope: row
+  draw: share
+  unit: chance
+  share: 0.5
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: tower-storeys
+  says: storeys of a tower
+  scope: row
+  draw: range
+  unit: storeys
+  whole: true
+  least: 5
+  most: 5
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: tower-window-count
+  says: windows in each storey of a tower
+  scope: storey
+  draw: range
+  unit: windows
+  whole: true
+  least: 1
+  most: 1
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: tower-point
+  says: how far a tower's roof is drawn in toward a point, as a share of its half width
+  scope: row
+  draw: range
+  unit: share of the half width
+  least: 0.9
+  most: 0.9
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: tower-roof-rise
+  says: how high a tower's roof rises
+  scope: row
+  draw: range
+  unit: m
+  least: 3.5
+  most: 3.5
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: garage
+  says: whether a bay has a garage beside it, where the culture leaves room
+  scope: bay
+  draw: share
+  unit: chance
+  share: 0
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: garage-width
+  says: width of the space left for a garage beside each house, nought for none
+  scope: row
+  draw: range
+  unit: m
+  least: 0
+  most: 0
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: garage-height
+  says: height of a garage
+  scope: district
+  draw: range
+  unit: m
+  least: 2.7
+  most: 2.7
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: garage-door-width
+  says: width of a garage door
+  scope: district
+  draw: range
+  unit: m
+  least: 2.6
+  most: 2.6
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: garage-door-height
+  says: height of a garage door
+  scope: district
+  draw: range
+  unit: m
+  least: 2.1
+  most: 2.1
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: yard
+  says: width of the side yard on the outer side of each house's space, nought for none
+  scope: row
+  draw: range
+  unit: m
+  least: 0
+  most: 0
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: door-front
+  says: whether a house has its door in its front and not in its side
+  scope: bay
+  draw: share
+  unit: chance
+  share: 1
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: distinct-neighbours
+  says: whether no two adjacent bays may share a colour; one is always, nought never
+  scope: district
+  draw: share
+  unit: chance
+  share: 0
+  kind: picked
+  by: "terraces study, 2026-11-19, picked"
+- element: frame-colour
+  says: the paint of window frames
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: white, weight: 1, colour: [0.62, 0.62, 0.6], gloss: 0.4}
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: door-colour
+  says: the paint of doors
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: oak, weight: 1, colour: [0.1, 0.05, 0.025], gloss: 0.35}
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: lit-share
+  says: share of windows with a light on, where a culture says nothing
+  scope: opening
+  draw: share
+  unit: chance
+  share: 0.3
+  kind: picked
+  by: "terraces study, 2026-11-19, picked, dusk"
+- element: paving-thickness
+  says: thickness of a court's paving
+  scope: district
+  draw: range
+  unit: m
+  least: 0.06
+  most: 0.06
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: core-width
+  says: width of a stair core
+  scope: district
+  draw: range
+  unit: m
+  least: 3
+  most: 3
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: core-proud
+  says: how far a stair core stands out of the front it serves
+  scope: district
+  draw: range
+  unit: m
+  least: 0.9
+  most: 0.9
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: core-sunk
+  says: how far a stair core reaches back into the building
+  scope: district
+  draw: range
+  unit: m
+  least: 1
+  most: 1
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: core-offset
+  says: how far along its front a stair core stands from the left end
+  scope: district
+  draw: range
+  unit: m
+  least: 1.5
+  most: 1.5
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
+- element: landing-window-width
+  says: width of the narrow window at each landing of a stair core
+  scope: district
+  draw: range
+  unit: m
+  least: 0.6
+  most: 0.6
+  kind: picked
+  by: "terraces study, 2026-11-19, by eye"
