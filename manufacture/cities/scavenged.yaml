@@ -4,8 +4,9 @@
 # value is picked, not measured. Dimensions are metres, shares are from zero
 # to one, colours are shares of light, each channel from zero to one, and
 # gloss is how much of a mirror a surface is. Which kinds the parts are
-# drawn from, when they are not any kind that fits the size range, is in
-# scavenged-parts.yaml.
+# drawn from is the set's to say; a set that says none gets any kind that
+# fits the size range here, and the count and band spacing here are what a
+# set that says none gets.
 numbers:
 - name: scavenged-part-count
   value: 12
@@ -34,16 +35,22 @@ numbers:
   says: how many directions are drawn for one part to dock from before it is said that none meets the cluster
   kind: picked
   by: "scavenged orbit, 2026-11-19"
-- name: scavenged-lashing-gap
-  value: 0.5
+- name: scavenged-band-width
+  value: 0.3
   unit: m
-  says: the slack between two lashed parts, which the tether spans from face to face
+  says: how wide a band is, along the axis it wraps about
   kind: picked
   by: "scavenged orbit, 2026-11-19"
-- name: scavenged-lashing-diameter
-  value: 0.15
+- name: scavenged-band-thickness
+  value: 0.05
   unit: m
-  says: diameter of a tether, a thin bar of rope or cable
+  says: how thick a band is, outward from the parts it wraps
+  kind: picked
+  by: "scavenged orbit, 2026-11-19"
+- name: scavenged-band-spacing
+  value: 10
+  unit: m
+  says: the distance between bands along the shorter part, unless the set says another
   kind: picked
   by: "scavenged orbit, 2026-11-19"
 - name: scavenged-usable-share

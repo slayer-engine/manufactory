@@ -2,6 +2,7 @@ package cities
 
 import (
 	"math"
+	"math/rand/v2"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
@@ -10,35 +11,69 @@ import (
 // clusterSeeds are the seeds each cluster test is tried with.
 var clusterSeeds = []Seed{1, 2, 3, 17, 99}
 
-// piecesOfBoxes is a dozen pieces of boxes of different sizes, centred on
-// their own origins, each of the volume of its box.
-func piecesOfBoxes() []Piece {
+// turnedBox is the piece of a box of a size, centred on its own origin and
+// turned, with its long axis turned with it.
+func turnedBox(t *testing.T, size maths.Vec, turn maths.Orientation) Piece {
+	t.Helper()
+	mesh, err := Box{size.X, size.Y, size.Z}.Mesh("quick")
+	if err != nil {
+		t.Fatal(err)
+	}
+	middle := size.Scale(0.5)
+	faces := make([]Triangle, len(mesh.Triangles))
+	for index, triangle := range mesh.Triangles {
+		for corner := range triangle {
+			faces[index][corner] = turn.Out(triangle[corner].Sub(middle))
+		}
+	}
+	long, length := maths.XAxis, size.X
+	if size.Y > length {
+		long, length = maths.YAxis, size.Y
+	}
+	if size.Z > length {
+		long, length = maths.ZAxis, size.Z
+	}
+	piece, err := NewPiece("box", faces, turn.Out(long), length)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return piece
+}
+
+// piecesOfBoxes is a dozen pieces of boxes of different sizes, each turned
+// a different way, each of the volume of its box.
+func piecesOfBoxes(t *testing.T) []Piece {
 	var pieces []Piece
 	for index := range 12 {
-		width, height := 3+float64(index%4), 2+float64(index%3)
-		depth := 4 + float64(index%5)
-		pieces = append(pieces, Piece{Name: "box",
-			Box: maths.Box{Min: maths.V(-width/2, -height/2, -depth/2),
-				Max: maths.V(width/2, height/2, depth/2)},
-			Volume: width * height * depth})
+		size := maths.V(3+float64(index%4), 2+float64(index%3),
+			4+float64(index%5))
+		turn := maths.Rotation(maths.V(1, float64(index%3),
+			float64(index%5)-1), 0.3+float64(index))
+		pieces = append(pieces, turnedBox(t, size, turn))
 	}
 	return pieces
 }
 
-// theCluster is the dozen boxes docked from a seed, with the plan the data
-// gives, or the test's end.
-func theCluster(t *testing.T, seed Seed) (Plan, []Piece, Cluster) {
+// theCluster is the dozen boxes docked from a seed, with a plan, or the
+// test's end.
+func theCluster(t *testing.T, plan Plan, seed Seed) ([]Piece, Cluster) {
+	t.Helper()
+	pieces := piecesOfBoxes(t)
+	cluster, err := Accrete(plan, pieces, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return pieces, cluster
+}
+
+// thePlan is the plan the data gives, or the test's end.
+func thePlan(t *testing.T) Plan {
 	t.Helper()
 	plan, err := Scavenged()
 	if err != nil {
 		t.Fatal(err)
 	}
-	pieces := piecesOfBoxes()
-	cluster, err := Accrete(plan, pieces, seed, "quick")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return plan, pieces, cluster
+	return plan
 }
 
 // separation is how far apart two boxes are, nought if they touch or
@@ -54,19 +89,26 @@ func separation(first, second maths.Box) float64 {
 	return math.Sqrt(squares)
 }
 
-// boxOfPart is the box of a rendered part after it is placed.
-func boxOfPart(one Rendered) maths.Box {
-	low, high := reach(one)
-	return maths.Box{Min: low, Max: high}
+// inside is whether a point lies in or on a convex outline, counter-
+// clockwise about an axis, to a tolerance.
+func inside(outline []maths.Vec, axis, point maths.Vec) bool {
+	for index, corner := range outline {
+		next := outline[(index+1)%len(outline)]
+		edge := next.Sub(corner)
+		if edge.Cross(point.Sub(corner)).Dot(axis)/edge.Len() < -1e-6 {
+			return false
+		}
+	}
+	return true
 }
 
 func TestNoTwoPartsOfAClusterOverlap(t *testing.T) {
 	for _, seed := range clusterSeeds {
-		_, pieces, cluster := theCluster(t, seed)
+		pieces, cluster := theCluster(t, thePlan(t), seed)
 		for first, one := range cluster.Joins {
 			for _, other := range cluster.Joins[first+1:] {
 				if Overlap(pieces[one.Piece].At(one.Offset),
-					pieces[other.Piece].At(other.Offset), tolerance) {
+					pieces[other.Piece].At(other.Offset), 1e-6) {
 					t.Fatalf("seed %d: parts %d and %d overlap", seed,
 						one.Piece, other.Piece)
 				}
@@ -75,9 +117,9 @@ func TestNoTwoPartsOfAClusterOverlap(t *testing.T) {
 	}
 }
 
-func TestEveryPartAfterTheCoreTouchesAnEarlierPart(t *testing.T) {
+func TestEveryPartAfterTheCoreTouchesAnEarlierPartWithNoGap(t *testing.T) {
 	for _, seed := range clusterSeeds {
-		plan, pieces, cluster := theCluster(t, seed)
+		pieces, cluster := theCluster(t, thePlan(t), seed)
 		boxes := map[int]maths.Box{}
 		for place, join := range cluster.Joins {
 			box := pieces[join.Piece].At(join.Offset)
@@ -90,46 +132,153 @@ func TestEveryPartAfterTheCoreTouchesAnEarlierPart(t *testing.T) {
 				t.Fatalf("seed %d: part %d touches %d, which is not "+
 					"earlier", seed, join.Piece, join.To)
 			}
-			if got := separation(box, met); math.Abs(got-plan.Lashing.Gap) >
-				1e-6 {
-				t.Errorf("seed %d: part %d is %v from the part it touches, "+
-					"want the tether's %v", seed, join.Piece, got,
-					plan.Lashing.Gap)
+			if got := separation(box, met); got > 1e-6 {
+				t.Errorf("seed %d: part %d is %v from the part it touches",
+					seed, join.Piece, got)
 			}
 		}
 	}
 }
 
-func TestEveryPartAfterTheCoreHasATetherBetweenTheFacesItJoins(t *testing.T) {
+func TestEveryPartAfterTheCoreHasAtLeastOneBand(t *testing.T) {
 	for _, seed := range clusterSeeds {
-		_, pieces, cluster := theCluster(t, seed)
-		if got := len(cluster.Lashings()); got != len(pieces)-1 {
-			t.Fatalf("seed %d: %d tethers for %d parts", seed, got,
-				len(pieces))
-		}
-		boxes := map[int]maths.Box{}
+		pieces, cluster := theCluster(t, thePlan(t), seed)
+		bands := 0
 		for place, join := range cluster.Joins {
-			boxes[join.Piece] = pieces[join.Piece].At(join.Offset)
-			if place == 0 {
-				continue
+			if place > 0 && len(join.Bands) == 0 {
+				t.Errorf("seed %d: part %d has no band", seed, join.Piece)
 			}
-			tie := boxOfPart(join.Tie)
-			if separation(tie, boxes[join.Piece]) > 1e-6 ||
-				separation(tie, boxes[join.To]) > 1e-6 {
-				t.Errorf("seed %d: the tether of part %d does not reach "+
-					"both faces", seed, join.Piece)
+			bands += len(join.Bands)
+		}
+		if got := len(cluster.Lashings()); got != bands || got < len(pieces)-1 {
+			t.Errorf("seed %d: %d lashings for %d bands and %d parts", seed,
+				got, bands, len(pieces))
+		}
+	}
+}
+
+func TestABandEnclosesBothPartsCrossSectionsAtItsStation(t *testing.T) {
+	for _, seed := range clusterSeeds {
+		pieces, cluster := theCluster(t, thePlan(t), seed)
+		offsets := map[int]maths.Vec{}
+		for _, join := range cluster.Joins {
+			offsets[join.Piece] = join.Offset
+		}
+		for _, join := range cluster.Joins {
+			for _, band := range join.Bands {
+				at := band.Station.Dot(band.Axis)
+				for _, piece := range []int{join.Piece, join.To} {
+					for _, point := range Slice(pieces[piece],
+						offsets[piece], band.Axis, at) {
+						if !inside(band.Hull, band.Axis, point) {
+							t.Fatalf("seed %d: a band of part %d leaves "+
+								"out %v of part %d", seed, join.Piece,
+								point, piece)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestABandIsAThinClosedStripWoundOutward(t *testing.T) {
+	plan := thePlan(t)
+	_, cluster := theCluster(t, plan, 1)
+	for _, join := range cluster.Joins {
+		for _, band := range join.Bands {
+			mesh := band.Rendered.Mesh
+			if !closed(mesh) || volume(mesh) <= 0 {
+				t.Fatalf("a band of part %d is not a closed solid wound "+
+					"outward", join.Piece)
+			}
+			low, high := math.Inf(1), math.Inf(-1)
+			for _, triangle := range mesh.Triangles {
+				for _, corner := range triangle {
+					low = math.Min(low, corner.Dot(band.Axis))
+					high = math.Max(high, corner.Dot(band.Axis))
+				}
+			}
+			if math.Abs(high-low-plan.Band.Width) > 1e-6 {
+				t.Errorf("a band is %v wide, want %v", high-low,
+					plan.Band.Width)
+			}
+		}
+	}
+}
+
+func TestACloserSpacingMakesMoreBands(t *testing.T) {
+	count := func(spacing float64) int {
+		plan := thePlan(t)
+		plan.Band.Spacing = spacing
+		_, cluster := theCluster(t, plan, 1)
+		return len(cluster.Lashings())
+	}
+	if near, far := count(1), count(1000); near <= far {
+		t.Errorf("%d bands at a metre apart, %d at a kilometre", near, far)
+	}
+}
+
+func TestTheHullOfTwoSeparateSquaresIsTheRectangleAroundThem(t *testing.T) {
+	var points []maths.Vec
+	for _, across := range []float64{0, 1, 2, 3} {
+		for _, up := range []float64{0, 1} {
+			points = append(points, maths.V(across, up, 5))
+		}
+	}
+	points = append(points, maths.V(0.5, 0.5, 5), maths.V(2.5, 0.5, 5))
+	outline := Hull(points, maths.ZAxis, 5)
+	if len(outline) != 4 {
+		t.Fatalf("the hull has %d corners, want 4: %v", len(outline), outline)
+	}
+	var area float64
+	for index, corner := range outline {
+		next := outline[(index+1)%len(outline)]
+		area += corner.X*next.Y - next.X*corner.Y
+	}
+	if math.Abs(area/2-3) > 1e-9 {
+		t.Errorf("the hull has an area of %v counter-clockwise, want 3",
+			area/2)
+	}
+}
+
+func TestTheHullOfManyPointsHoldsThemAllAndTurnsOneWay(t *testing.T) {
+	rng := rand.New(rand.NewPCG(4, 4))
+	axis := maths.V(0.8865784263355807, 0.2509924623654698,
+		-0.3885633510665199).Unit()
+	across, up := plane(axis)
+	for round := range 200 {
+		var points []maths.Vec
+		for range 300 {
+			angle := fullTurn * rng.Float64()
+			radius := 5 + 0.01*float64(round%7)*rng.Float64()
+			points = append(points, across.Scale(radius*math.Cos(angle)).
+				Add(up.Scale(radius*math.Sin(angle))).Add(axis.Scale(3)))
+		}
+		outline := Hull(points, axis, 3)
+		for index, corner := range outline {
+			next := outline[(index+1)%len(outline)]
+			after := outline[(index+2)%len(outline)]
+			if next.Sub(corner).Cross(after.Sub(next)).Dot(axis) <= 0 {
+				t.Fatalf("round %d: the hull turns the wrong way at %d",
+					round, index)
+			}
+		}
+		for _, point := range points {
+			if !inside(outline, axis, point) {
+				t.Fatalf("round %d: the hull leaves out %v", round, point)
 			}
 		}
 	}
 }
 
 func TestTheCoreIsTheLargestPartAndStandsAtTheOrigin(t *testing.T) {
-	_, pieces, cluster := theCluster(t, 1)
+	pieces, cluster := theCluster(t, thePlan(t), 1)
 	core := cluster.Joins[0]
 	for _, piece := range pieces {
 		if piece.Volume > pieces[core.Piece].Volume {
-			t.Errorf("the core is %v and a part is %v", pieces[core.Piece].Volume,
-				piece.Volume)
+			t.Errorf("the core is %v and a part is %v",
+				pieces[core.Piece].Volume, piece.Volume)
 		}
 	}
 	if core.Offset != (maths.Vec{}) || core.To != -1 {
@@ -138,7 +287,7 @@ func TestTheCoreIsTheLargestPartAndStandsAtTheOrigin(t *testing.T) {
 }
 
 func TestTheCentreOfMassIsTheVolumeWeightedMiddle(t *testing.T) {
-	_, pieces, cluster := theCluster(t, 1)
+	pieces, cluster := theCluster(t, thePlan(t), 1)
 	var sum maths.Vec
 	var volume float64
 	for _, join := range cluster.Joins {
@@ -157,9 +306,10 @@ func TestTheCentreOfMassIsTheVolumeWeightedMiddle(t *testing.T) {
 }
 
 func TestTheSameSeedMakesTheSameCluster(t *testing.T) {
-	_, _, first := theCluster(t, 5)
-	_, _, again := theCluster(t, 5)
-	_, _, other := theCluster(t, 6)
+	plan := thePlan(t)
+	_, first := theCluster(t, plan, 5)
+	_, again := theCluster(t, plan, 5)
+	_, other := theCluster(t, plan, 6)
 	same, differs := true, false
 	for index := range first.Joins {
 		same = same && first.Joins[index].Offset == again.Joins[index].Offset &&
@@ -195,7 +345,7 @@ func TestTheVolumeOfAPrismIsItsAreaOverItsHeight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sides := float64(mustChoose(t, "circle-sides-demo"))
+	sides := mustChoose(t, "circle-sides-demo")
 	area := sides * math.Sin(fullTurn/sides) / 2 * 4
 	if got, _ := EnclosedVolume(mesh); math.Abs(got-area*3) > tolerance {
 		t.Errorf("the prism encloses %v, want %v", got, area*3)
@@ -216,16 +366,16 @@ func TestAnInwardMeshHasANegativeVolumeAndIsRefused(t *testing.T) {
 	if _, err := EnclosedVolume(mesh); err == nil {
 		t.Error("a mesh wound inward was taken as enclosing a volume")
 	}
+	if _, err := NewPiece("inward", mesh.Triangles, maths.XAxis, 1); err == nil {
+		t.Error("a part wound inward was taken as a piece")
+	}
 	if _, err := EnclosedVolume(&Mesh{}); err == nil {
 		t.Error("a mesh of no faces was taken as enclosing a volume")
 	}
 }
 
 func TestAnInteriorTurnsVolumeIntoFloorAndPeople(t *testing.T) {
-	plan, err := Scavenged()
-	if err != nil {
-		t.Fatal(err)
-	}
+	plan := thePlan(t)
 	have := plan.Interior.Occupancy(1000)
 	floor := 1000 * plan.Interior.Share / plan.Interior.Storey
 	if math.Abs(have.FloorArea-floor) > tolerance ||
@@ -240,76 +390,44 @@ func TestAnInteriorTurnsVolumeIntoFloorAndPeople(t *testing.T) {
 	}
 }
 
-func TestThePlanIsTheDatasAndItsListIsMostlyTanks(t *testing.T) {
-	plan, err := Scavenged()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if plan.Count != 12 {
-		t.Fatalf("the plan is %+v", plan)
-	}
-	have := map[string]int{}
-	for _, kind := range plan.Kinds {
-		have[kind]++
-	}
-	if len(have) != 3 || have["sls-core-tank"]*2 <= len(plan.Kinds) ||
-		have["alfa-hero"] == 0 || have["winnebago"] == 0 {
-		t.Errorf("the list is %v, want mostly tanks, a few boats and a "+
-			"few motorhomes", have)
+func TestThePlanIsTheDatas(t *testing.T) {
+	plan := thePlan(t)
+	if plan.Count != 12 || plan.Band.Width != 0.3 ||
+		plan.Band.Thickness != 0.05 || plan.Band.Spacing <= 0 {
+		t.Errorf("the plan is %+v", plan)
 	}
 }
 
-func TestYToTurnsUpAlongEachAxisEitherWay(t *testing.T) {
-	_, _, cluster := theCluster(t, 1)
-	if len(cluster.Joins) != 12 {
-		t.Fatalf("%d parts, want a dozen", len(cluster.Joins))
-	}
-	for axis, along := range []maths.Vec{maths.XAxis, maths.YAxis,
-		maths.ZAxis} {
-		for _, sign := range []float64{-1, 1} {
-			got := yTo(axis, sign).Out(maths.YAxis)
-			if got.Sub(along.Scale(sign)).Len() > 1e-9 {
-				t.Errorf("axis %d sign %v takes up to %v", axis, sign, got)
-			}
-		}
-	}
-}
-
-func TestAClusterOfNothingOrOfAPartWithNoVolumeIsRefused(t *testing.T) {
-	plan, _ := Scavenged()
-	if _, err := Accrete(plan, nil, 1, "quick"); err == nil {
+func TestAClusterOfNothingOrOfAPartWithNoFacesIsRefused(t *testing.T) {
+	plan := thePlan(t)
+	if _, err := Accrete(plan, nil, 1); err == nil {
 		t.Error("a cluster of no pieces was made")
 	}
-	pieces := piecesOfBoxes()
-	pieces[3].Volume = 0
-	if _, err := Accrete(plan, pieces, 1, "quick"); err == nil {
-		t.Error("a part with no volume was docked")
+	if _, err := NewPiece("bare", nil, maths.XAxis, 1); err == nil {
+		t.Error("a part with no faces was taken as a piece")
 	}
-	pieces = piecesOfBoxes()
-	pieces[2].Box = maths.Box{}
-	if _, err := Accrete(plan, pieces, 1, "quick"); err == nil {
-		t.Error("a part with no box was docked")
+	mesh, _ := Box{1, 1, 1}.Mesh("quick")
+	if _, err := NewPiece("short", mesh.Triangles, maths.XAxis, 0); err == nil {
+		t.Error("a part with no length was taken as a piece")
 	}
-	if _, err := Accrete(plan, piecesOfBoxes(), 1, "no such level"); err == nil {
-		t.Error("a cluster was tethered at a level no data names")
+	if _, err := NewPiece("aimless", mesh.Triangles, maths.Vec{}, 1); err == nil {
+		t.Error("a part with no axis was taken as a piece")
 	}
 }
 
 func TestAPlanThatCannotMakeAClusterIsRefused(t *testing.T) {
-	good, err := Scavenged()
-	if err != nil {
-		t.Fatal(err)
-	}
+	good := thePlan(t)
 	for name, change := range map[string]func(*Plan){
 		"no parts":         func(plan *Plan) { plan.Count = 0 },
 		"a size backwards": func(plan *Plan) { plan.SizeMost = plan.SizeLeast / 2 },
-		"no tether":        func(plan *Plan) { plan.Lashing.Gap = 0 },
+		"no band":          func(plan *Plan) { plan.Band.Width = 0 },
+		"no spacing":       func(plan *Plan) { plan.Band.Spacing = 0 },
 		"too much usable":  func(plan *Plan) { plan.Interior.Share = 1.5 },
 		"no floor":         func(plan *Plan) { plan.Interior.PerPerson = 0 },
 	} {
 		plan := good
 		change(&plan)
-		if plan.sound() == nil {
+		if plan.Sound() == nil {
 			t.Errorf("a plan with %s was taken", name)
 		}
 	}

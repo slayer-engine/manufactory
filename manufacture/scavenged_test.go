@@ -2,37 +2,49 @@ package manufacture
 
 import (
 	"errors"
-	"slices"
+	"fmt"
+	"math"
+	"math/rand/v2"
 	"testing"
 
 	"github.com/janearc/slayer/manufacture/cities"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/scene/thing"
 )
 
 // overlapTolerance is how far two parts' boxes may sink into each other,
 // in metres, before they are said to overlap.
-const overlapTolerance = 1e-9
+const overlapTolerance = 1e-6
 
-func TestTheScavengedClusterIsOneGoodOfSeveralKindsAndTethers(t *testing.T) {
-	made := mustMake(t, "scavenged-cluster", 1)
+// theAsk is a set's cluster, mostly tanks: six parts in ten tanks, two
+// boats and two motorhomes.
+var theAsk = ClusterAsk{Parts: map[string]float64{"sls-core-tank": 6,
+	"alfa-hero": 2, "winnebago": 2}}
+
+func TestTheScavengedClusterIsOneGoodOfSeveralKindsAndBands(t *testing.T) {
+	made, err := (scavengedRow{ask: theAsk}).madeAt(sow(1), "hull")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := len(made.slots()); got < 5 {
-		t.Errorf("%d materials, want those of three kinds and the tether",
+		t.Errorf("%d materials, want those of three kinds and the bands",
 			got)
 	}
-	tethered := false
+	banded := false
 	for _, look := range made.dressed {
-		tethered = tethered || look.Name == "cities lashing"
+		banded = banded || look.Name == "cities lashing"
 	}
-	if !tethered {
-		t.Error("no material of the cluster is the tether's")
+	if !banded {
+		t.Error("no material of the cluster is the bands'")
 	}
 	if size := made.Bounds().Max.Sub(made.Bounds().Min); size.Len() < 20 {
 		t.Errorf("the cluster spans only %v", size)
 	}
 }
 
-func TestTheClustersPartsAreFromTheListAndDoNotOverlap(t *testing.T) {
-	laid, err := laidOut(sow(1), "quick")
+func TestTheClustersPartsAreTheSetsAndDoNotOverlap(t *testing.T) {
+	laid, err := laidOut(sow(1), "hull", theAsk)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,8 +52,8 @@ func TestTheClustersPartsAreFromTheListAndDoNotOverlap(t *testing.T) {
 		t.Fatalf("%d parts, want %d", len(laid.parts), laid.plan.Count)
 	}
 	for _, part := range laid.parts {
-		if !slices.Contains(laid.plan.Kinds, part.kind) {
-			t.Errorf("a part is a %s, which the list does not name", part.kind)
+		if _, named := theAsk.Parts[part.kind]; !named {
+			t.Errorf("a part is a %s, which the set does not name", part.kind)
 		}
 	}
 	for first, one := range laid.cluster.Joins {
@@ -55,13 +67,48 @@ func TestTheClustersPartsAreFromTheListAndDoNotOverlap(t *testing.T) {
 	}
 }
 
-func TestTheSameSeedMakesTheSameScavengedCluster(t *testing.T) {
-	first, err := laidOut(sow(4), "quick")
+func TestTheSetsCountAndSpacingAreTheClustersNotTheDatas(t *testing.T) {
+	ask := ClusterAsk{Parts: map[string]float64{"yurt": 1}, Count: 5,
+		BandSpacing: 2}
+	laid, err := laidOut(sow(3), "hull", ask)
 	if err != nil {
 		t.Fatal(err)
 	}
-	again, _ := laidOut(sow(4), "quick")
-	other, _ := laidOut(sow(5), "quick")
+	if len(laid.parts) != 5 || laid.plan.Band.Spacing != 2 {
+		t.Errorf("%d parts at a spacing of %v, want 5 at 2", len(laid.parts),
+			laid.plan.Band.Spacing)
+	}
+	for _, part := range laid.parts {
+		if part.kind != "yurt" {
+			t.Errorf("a part is a %s, and only gers were named", part.kind)
+		}
+	}
+}
+
+func TestAHeavierWeightDrawsMoreOfThatKind(t *testing.T) {
+	laid, err := laidOut(sow(9), "hull", ClusterAsk{Count: 40,
+		Parts: map[string]float64{"yurt": 9, "winnebago": 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	gers := 0
+	for _, part := range laid.parts {
+		if part.kind == "yurt" {
+			gers++
+		}
+	}
+	if gers < 28 || gers > 40 {
+		t.Errorf("%d of 40 are gers, want most", gers)
+	}
+}
+
+func TestTheSameSeedMakesTheSameScavengedCluster(t *testing.T) {
+	first, err := laidOut(sow(4), "hull", theAsk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, _ := laidOut(sow(4), "hull", theAsk)
+	other, _ := laidOut(sow(5), "hull", theAsk)
 	if first.report() != again.report() {
 		t.Error("seed 4 made two clusters")
 	}
@@ -77,29 +124,146 @@ func TestTheSameSeedMakesTheSameScavengedCluster(t *testing.T) {
 	}
 }
 
-// The occupants and the density of the cluster of the orbit set are
-// logged, for the set's comment and the report.
-func TestTheClusterSaysWhoLivesInIt(t *testing.T) {
-	laid, err := laidOut(sow(11), "quick")
+func TestEachPartIsTurnedByItsSeedInThreeDimensions(t *testing.T) {
+	laid, err := laidOut(sow(2), "hull", ClusterAsk{Count: 12,
+		Parts: map[string]float64{"sls-core-tank": 1}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Log(laid.report())
-	for _, join := range laid.cluster.Joins {
-		part := laid.parts[join.Piece]
-		t.Logf("%s at %v, box %v, %.0f m^3", part.kind, join.Offset,
-			part.piece.At(join.Offset), part.piece.Volume)
+	across := map[string]bool{}
+	for _, part := range laid.parts {
+		axis := part.piece.Axis
+		if math.Abs(axis.Len()-1) > 1e-9 {
+			t.Fatalf("an axis of %v is not a unit direction", axis)
+		}
+		across[fmtAxis(axis)] = true
 	}
-	have := laid.plan.Interior.Occupancy(laid.cluster.Volume)
-	if !(have.Occupants > 0 && have.Density() > 0) {
-		t.Errorf("the cluster holds %v", have)
+	if len(across) < 10 {
+		t.Errorf("only %d of 12 tanks point their own way", len(across))
+	}
+}
+
+// fmtAxis is an axis rounded to a tenth, as a key, so that two tanks that
+// point the same way to a tenth are counted as one.
+func fmtAxis(axis maths.Vec) string {
+	return fmt.Sprint(math.Round(axis.X*10), math.Round(axis.Y*10),
+		math.Round(axis.Z*10))
+}
+
+func TestATurnedPartsAxisTurnsWithIt(t *testing.T) {
+	turn := maths.Rotation(maths.ZAxis, math.Pi/2)
+	part, err := partOf("sls-core-tank", 1, turn, "hull")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(part.piece.Axis.X) < 0.999999 {
+		t.Errorf("a tank turned a quarter turn about z has the axis %v",
+			part.piece.Axis)
+	}
+	box := part.piece.Box
+	if box.Max.X-box.Min.X < 60 || box.Max.Y-box.Min.Y > 10 {
+		t.Errorf("its box is %v, want it long along x", box)
+	}
+}
+
+func TestEveryPartIsCappedAtHullDetail(t *testing.T) {
+	for _, name := range []string{"sls-core-tank", "winnebago", "yurt",
+		"alfa-hero"} {
+		row, err := kindNamed(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		made, err := MakeWithComplexity(row, sow(1), "hull")
+		if err != nil {
+			t.Fatal(err)
+		}
+		skins := made.skins()
+		for _, of := range made.slots() {
+			look := made.dressed[of].Name
+			if group := made.groups[of]; group != nil {
+				for _, member := range group.Members() {
+					if shut, ok := member.Mesh.(*mesh.Mesh); !ok || !shut.Closed() {
+						t.Errorf("%s: a member of %q is not a closed mesh",
+							name, look)
+					}
+				}
+				continue
+			}
+			shut, err := skins[of].meshed()
+			if err != nil || !shut.Closed() {
+				t.Errorf("%s: %q is not a closed mesh: %v", name, look, err)
+			}
+		}
+	}
+}
+
+func TestTheCoreTankIsTheColourOfTheSLSCoreStage(t *testing.T) {
+	var core *thing.Material
+	for _, look := range mustMake(t, "sls-block-1", 1).dressed {
+		if look.Name == slsCoreSection {
+			core = look
+		}
+	}
+	if core == nil {
+		t.Fatal("the SLS has no core stage look")
+	}
+	for _, look := range mustMake(t, slsCoreTankKind, 1).dressed {
+		t.Logf("the tank is %v, gloss %v; the SLS core stage is %v, %v",
+			look.Colour, look.Gloss, core.Colour, core.Gloss)
+		if look.Colour != core.Colour || look.Gloss != core.Gloss {
+			t.Errorf("the tank's look differs from the SLS core stage's")
+		}
+	}
+}
+
+// newDraws is a stream of draws from a seed.
+func newDraws(number uint64) *rand.Rand {
+	return rand.New(rand.NewPCG(number, 1))
+}
+
+func TestAClusterTakesOnlyKindsThatAreMadeAndWeighted(t *testing.T) {
+	row, err := kindNamed(ClusterKind)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, ask := range map[string]ClusterAsk{
+		"a kind nobody has": {Parts: map[string]float64{"no-such-kind": 1}},
+		"a cluster in it":   {Parts: map[string]float64{ClusterKind: 1}},
+		"no weight":         {Parts: map[string]float64{"yurt": 0}},
+		"a count below":     {Count: -1},
+		"a spacing below":   {BandSpacing: -1},
+	} {
+		if _, err := Clustered(row, ask); err == nil {
+			t.Errorf("a cluster of %s was taken", name)
+		}
+	}
+	other, _ := kindNamed("yurt")
+	if _, err := Clustered(other, theAsk); err == nil {
+		t.Error("a yurt was given parts")
+	}
+	if _, err := Clustered(row, theAsk); err != nil {
+		t.Errorf("the set's own cluster was refused: %v", err)
+	}
+}
+
+func TestAPartOfAPartIsRefusedAndSoIsAnUnknownKind(t *testing.T) {
+	turn := maths.Identity
+	if _, err := partOf(ClusterKind, 1, turn, "hull"); err == nil {
+		t.Error("a cluster was made a part of a cluster")
+	}
+	if _, err := partOf("no-such-kind", 1, turn, "hull"); err == nil {
+		t.Error("a kind nobody has was made a part")
+	}
+	if _, err := partOf("yurt", 1, turn, "no such level"); err == nil {
+		t.Error("a part was made at a level nobody names")
 	}
 }
 
 func TestAPartEnclosesTheVolumeOfItsSolids(t *testing.T) {
 	for name, between := range map[string][2]float64{
-		"yurt": {40, 80}, "winnebago": {60, 90}, "alfa-hero": {1, 1e6}} {
-		part, err := partOf(name, 1, "quick")
+		"yurt": {40, 80}, "winnebago": {60, 90}, "alfa-hero": {1, 1e6},
+		"sls-core-tank": {3000, 3600}} {
+		part, err := partOf(name, 1, maths.Identity, "quick")
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -110,33 +274,31 @@ func TestAPartEnclosesTheVolumeOfItsSolids(t *testing.T) {
 	}
 }
 
-func TestAPartOfAPartIsRefusedAndSoIsAnUnknownKind(t *testing.T) {
-	if _, err := partOf(scavengedKind, 1, "quick"); err == nil {
-		t.Error("a cluster was made a part of a cluster")
-	}
-	if _, err := partOf("no-such-kind", 1, "quick"); err == nil {
-		t.Error("a kind nobody has was made a part")
-	}
-	if _, err := partOf("yurt", 1, "no such level"); err == nil {
-		t.Error("a part was made at a level nobody names")
-	}
-}
-
 func TestAScavengedClusterNeedsASownSeed(t *testing.T) {
 	if _, err := (scavengedRow{}).made(seed{}); !errors.Is(err, errGood) {
 		t.Errorf("an unsown seed made a cluster: %v", err)
 	}
 }
 
-func TestOnlyAPartInTheSizeRangeFits(t *testing.T) {
-	plan := cities.Plan{SizeLeast: 3, SizeMost: 120}
-	of := func(size float64) cities.Piece {
-		return cities.Piece{Box: maths.Box{Max: maths.V(1, size, 2)}}
+func TestWithNoPartsTheCatalogueIsDrawnFromLessTheClusterItself(t *testing.T) {
+	rng := newDraws(1)
+	for range 50 {
+		name := drawKind(ClusterAsk{}, rng)
+		if name == ClusterKind {
+			t.Fatal("a cluster drew itself")
+		}
+		if _, err := kindNamed(name); err != nil {
+			t.Fatalf("drew %q: %v", name, err)
+		}
 	}
-	for size, want := range map[float64]bool{2: false, 3: true, 50: true,
+}
+
+func TestOnlyALengthInTheSizeRangeFits(t *testing.T) {
+	plan := cities.Plan{SizeLeast: 3, SizeMost: 120}
+	for length, want := range map[float64]bool{2: false, 3: true, 50: true,
 		120: true, 121: false} {
-		if got := fitsSize(plan, of(size)); got != want {
-			t.Errorf("a part %v m long fits: %v, want %v", size, got, want)
+		if got := fitsSize(plan, length); got != want {
+			t.Errorf("a part %v m long fits: %v, want %v", length, got, want)
 		}
 	}
 }

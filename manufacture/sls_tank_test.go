@@ -3,6 +3,8 @@ package manufacture
 import (
 	"math"
 	"testing"
+
+	"github.com/janearc/slayer/maths"
 )
 
 // tankNear is how near a measure of the tank is to the data's, in metres.
@@ -42,7 +44,7 @@ func TestTheCoreTankIsTheCoreStageOfTheSLSAlone(t *testing.T) {
 }
 
 func TestTheCoreTankEnclosesAboutThePiRSquaredHOfItsSection(t *testing.T) {
-	part, err := partOf(slsCoreTankKind, 1, "quick")
+	part, err := partOf(slsCoreTankKind, 1, maths.Identity, "quick")
 	if err != nil {
 		t.Fatal(err)
 	}
