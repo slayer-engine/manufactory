@@ -1,0 +1,180 @@
+# Towers, 2026-11-19. Every distribution and threshold the tower
+# generator draws from. A tower is drawn from a seed at an irregularity
+# from nought to one: a feature that has a share here comes with that
+# share at an irregularity of one, taken down by the irregularity raised to
+# gate-power; a count that has a range reaches from its least toward its
+# most as far as the irregularity takes it. At nought a tower is a plain
+# block. Scopes here: a row is the whole tower, a bay is one shaft of it, a
+# storey is one segment of a shaft, and an opening is one window or panel.
+# No number is measured. Each says whether it was picked as a figure or
+# set by eye. Lengths are metres; colours are shares of light, each channel
+# from zero to one.
+culture: tower
+says: the draws of the tower generator, gated by irregularity
+elements:
+# how irregularity gates and is drawn
+- {element: gate-power, says: "the power the irregularity is raised to when it gates a feature, so features come late and then fast", scope: row, draw: range, unit: power, least: 1.5, most: 1.5, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: skyline-draw, says: "the irregularity of a tower of a skyline, drawn; its power below makes most of them low", scope: row, draw: range, unit: irregularity, least: 0, most: 1, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: skyline-power, says: "the power the skyline's draw is raised to; the higher, the more towers are plain and the fewer strange", scope: row, draw: range, unit: power, least: 4, most: 4, kind: picked, by: "tower study, 2026-11-19, by eye"}
+# plan
+- {element: plan-irregular, says: "whether a tower has a plan that is not a rectangle", scope: row, draw: share, unit: chance, share: 0.95, kind: picked, by: "tower study, 2026-11-19, picked"}
+- element: plan
+  says: the plans a tower may have, other than the rectangle
+  scope: row
+  draw: options
+  unit: weight
+  options:
+  - {name: rounded, weight: 2}
+  - {name: polygon, weight: 2}
+  - {name: star, weight: 2}
+  - {name: "y", weight: 2}
+  - {name: sail, weight: 1.5}
+  kind: picked
+  by: "tower study, 2026-11-19, picked"
+- {element: plan-width, says: "width of a plan across its widest, in metres", scope: row, draw: range, unit: m, least: 36, most: 56, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: plan-aspect, says: "depth of a plan as a share of its width", scope: row, draw: range, unit: share, least: 0.65, most: 1, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: arc-steps, says: "flat pieces a rounded corner or a sail's bow is cut into", scope: row, draw: range, unit: pieces, least: 3, most: 3, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: round-share, says: "radius of a rounded plan's corners as a share of its shorter side", scope: row, draw: range, unit: share, least: 0.15, most: 0.3, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: polygon-sides, says: "sides of a polygonal plan", scope: row, draw: range, unit: sides, whole: true, least: 5, most: 8, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: sail-bow-share, says: "how far a sail's face bows out, as a share of the plan's width", scope: row, draw: range, unit: share, least: 0.08, most: 0.18, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: star-share, says: "side of each square of a star as a share of the plan's width", scope: row, draw: range, unit: share, least: 0.62, most: 0.72, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: wing-share, says: "length of a Y's wings from its middle as a share of the plan's width", scope: row, draw: range, unit: share, least: 0.5, most: 0.62, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: wing-width-share, says: "width of a Y's wings as a share of the plan's width", scope: row, draw: range, unit: share, least: 0.26, most: 0.34, kind: picked, by: "tower study, 2026-11-19, by eye"}
+# shafts and segments
+- {element: shafts, says: "shafts on one base, from one up to as far as the irregularity reaches", scope: row, draw: range, unit: shafts, whole: true, least: 1, most: 4, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: most-shafts, says: "the most shafts a tower may have, pinned or drawn", scope: row, draw: range, unit: shafts, least: 4, most: 4, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: shaft-gap, says: "gap between the circles round two neighbouring shafts", scope: bay, draw: range, unit: m, least: 20, most: 60, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: shaft-height-share, says: "height of a shaft after the first as a share of the first's, so shafts end at their own heights", scope: bay, draw: range, unit: share, least: 0.75, most: 1, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: base-storeys, says: "storeys of a plain block", scope: row, draw: range, unit: storeys, whole: true, least: 30, most: 45, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: extra-storeys, says: "storeys added to a block as far as the irregularity reaches", scope: row, draw: range, unit: storeys, whole: true, least: 0, most: 120, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: segments, says: "segments of a shaft, from one up to as far as the irregularity reaches", scope: bay, draw: range, unit: segments, whole: true, least: 1, most: 8, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: least-segment-storeys, says: "the fewest storeys a segment may have", scope: row, draw: range, unit: storeys, least: 4, most: 4, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: least-plan-share, says: "the least a plan may shrink to by tapers and setbacks, as a share of the radius of the plan at the foot", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: crown-panel-least, says: "the least width of a crown panel, in gaps, so a small crown has fewer panels", scope: row, draw: range, unit: gaps, least: 2, most: 2, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: segment-weight, says: "how much of a shaft's storeys a segment takes, against the others", scope: storey, draw: range, unit: weight, least: 0.6, most: 1.4, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: taper, says: "whether a segment's top is smaller than its bottom", scope: storey, draw: share, unit: chance, share: 0.7, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: taper-scale, says: "a tapered segment's top as a share of its bottom", scope: storey, draw: range, unit: share, least: 0.25, most: 0.8, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: setback, says: "whether the segment above a segment steps back from it", scope: storey, draw: share, unit: chance, share: 0.8, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: setback-scale, says: "a setback segment's bottom as a share of the top below", scope: storey, draw: range, unit: share, least: 0.72, most: 0.9, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: wing-step, says: "how much of its length a Y's wing keeps when it steps back", scope: storey, draw: range, unit: share, least: 0.72, most: 0.88, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: twist, says: "whether a segment is turned on the one below", scope: storey, draw: share, unit: chance, share: 0.5, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: twist-angle, says: "how far a turned segment is turned from the one below", scope: storey, draw: range, unit: deg, least: 8, most: 30, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: span, says: "whether the shafts of a tower of several are joined", scope: row, draw: share, unit: chance, share: 0.9, kind: picked, by: "tower study, 2026-11-19, picked"}
+- element: span-kind
+  says: what joins shafts, a skybridge between two or a deck across the tops
+  scope: row
+  draw: options
+  unit: weight
+  options:
+  - {name: skybridge, weight: 0.6}
+  - {name: deck, weight: 0.4}
+  kind: picked
+  by: "tower study, 2026-11-19, picked"
+- {element: span-height, says: "the storey of a skybridge as a share of the lowest shaft's storeys", scope: row, draw: range, unit: share, least: 0.35, most: 0.6, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: bridge-lap, says: "how far a skybridge laps into each shaft it joins", scope: row, draw: range, unit: m, least: 1.5, most: 1.5, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: bridge-depth, says: "depth of a skybridge", scope: row, draw: range, unit: m, least: 9, most: 9, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: bridge-storeys, says: "storeys tall a skybridge is", scope: row, draw: range, unit: storeys, least: 2, most: 2, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: bridge-plate, says: "thickness of the plates over and under a skybridge", scope: row, draw: range, unit: m, least: 0.4, most: 0.4, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: deck-overhang, says: "how far a deck reaches past the outer faces of the end shafts", scope: row, draw: range, unit: m, least: 25, most: 25, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: deck-thickness, says: "thickness of a deck across the tops", scope: row, draw: range, unit: m, least: 7, most: 7, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: podium-height, says: "height of the base several shafts stand on", scope: row, draw: range, unit: m, least: 10, most: 10, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: podium-margin, says: "how far the base reaches past the shafts", scope: row, draw: range, unit: m, least: 12, most: 12, kind: picked, by: "tower study, 2026-11-19, by eye"}
+# derived: storeys, windows, plant floors, the core
+- {element: storey-height, says: "height of a storey, floor to floor", scope: row, draw: range, unit: m, least: 3.8, most: 4.2, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: window-module, says: "width of one window with the bar beside it, the module windows are laid out by across a face", scope: row, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: mullion-width, says: "width of a vertical bar of the grid", scope: row, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: spandrel-height, says: "height of the band of wall at the foot of a storey", scope: row, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: edge-margin, says: "how far a run of windows keeps from the end of a face", scope: row, draw: range, unit: m, least: 0.5, most: 0.5, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: mechanical-every, says: "a plant floor every so many storeys, drawn as louvres and never lit", scope: row, draw: range, unit: storeys, whole: true, least: 10, most: 14, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: plant-proud, says: "how far a plant floor's slab stands out of the face", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: louvre-count, says: "louvre slats on a plant floor's face", scope: row, draw: range, unit: slats, least: 6, most: 6, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: louvre-height, says: "height of a louvre slat", scope: row, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: louvre-proud, says: "how far a louvre slat stands out of the plant slab", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: lift-storeys, says: "storeys one lift serves before the wait is too long, so a taller tower needs more lifts", scope: row, draw: range, unit: storeys, least: 8, most: 8, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: lift-area, says: "floor area of one lift with its shaft walls and machinery", scope: row, draw: range, unit: m2, least: 7, most: 7, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: stair-area, says: "floor area of the stairs and risers of a core", scope: row, draw: range, unit: m2, least: 40, most: 40, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: core-overrun, says: "how far a core's lift overrun stands over the roof", scope: row, draw: range, unit: m, least: 5, most: 5, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: lit-share, says: "share of windows with a light on at night", scope: opening, draw: share, unit: chance, share: 0.35, kind: picked, by: "tower study, 2026-11-19, by eye"}
+# the top
+- {element: penthouse, says: "whether a shaft has a set-back penthouse with terraces in place of a crown", scope: bay, draw: share, unit: chance, share: 0.35, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: observation-deck, says: "whether a shaft has an observation deck on its top", scope: bay, draw: share, unit: chance, share: 0.4, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: spire, says: "whether a shaft has a spire", scope: bay, draw: share, unit: chance, share: 0.8, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: crown-lit, says: "whether a crown's panels are lit in a travelling band", scope: bay, draw: share, unit: chance, share: 0.85, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: crown-fill, says: "the half width of a crown as a share of the room the plan has", scope: bay, draw: range, unit: share, least: 0.8, most: 0.85, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: crown-height, says: "height of a crown", scope: bay, draw: range, unit: m, least: 6, most: 12, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: crown-panels, says: "panels along each face of a crown", scope: bay, draw: range, unit: panels, whole: true, least: 6, most: 8, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: crown-gap, says: "gap between crown panels, and round them", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: crown-panel-thickness, says: "how far a crown panel stands out of the crown", scope: row, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: crown-period, says: "seconds for the band of light to go once round the crown", scope: row, draw: range, unit: s, least: 24, most: 24, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: crown-band, says: "how wide the band of light is, in panels, to dark either side", scope: row, draw: range, unit: panels, least: 3, most: 3, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: crown-steps, says: "the steps a panel's brightness is held to, so a crown has a few materials", scope: row, draw: range, unit: steps, least: 4, most: 4, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: crown-glow, says: "how brightly a panel at full brightness glows, a scale on its colour", scope: row, draw: range, unit: scale, least: 1.6, most: 1.6, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: observation-overhang, says: "how far an observation deck reaches past the crown", scope: row, draw: range, unit: m, least: 4, most: 4, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: observation-thickness, says: "thickness of an observation deck", scope: row, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: terrace-thickness, says: "thickness of a penthouse's terrace slab", scope: row, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: penthouse-fill, says: "the penthouse's half width as a share of the terrace's", scope: bay, draw: range, unit: share, least: 0.65, most: 0.75, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: penthouse-storeys, says: "storeys of a penthouse", scope: bay, draw: range, unit: storeys, whole: true, least: 2, most: 3, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: spire-base-share, says: "half the width of a spire's base as a share of the room the plan has", scope: bay, draw: range, unit: share, least: 0.12, most: 0.2, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: spire-tip, says: "half the width of a spire's tip", scope: row, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: spire-share, says: "height of a spire as a share of its shaft's height", scope: bay, draw: range, unit: share, least: 0.08, most: 0.3, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: beacon-height, says: "the height over which a tower carries red aircraft-warning beacons", scope: row, draw: range, unit: m, least: 120, most: 120, kind: picked, by: "tower study, 2026-11-19, picked"}
+- {element: beacon-size, says: "side of a beacon", scope: row, draw: range, unit: m, least: 0.8, most: 0.8, kind: picked, by: "tower study, 2026-11-19, by eye"}
+- {element: beacon-glow, says: "how brightly a beacon glows, a scale on its colour", scope: row, draw: range, unit: scale, least: 8, most: 8, kind: picked, by: "tower study, 2026-11-19, by eye"}
+# looks
+- element: grid-colour
+  says: the colour of the grid on a tower's glass
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: steel, weight: 3, colour: [0.2, 0.22, 0.25], gloss: 0.4}
+  - {name: bronze, weight: 1, colour: [0.2, 0.12, 0.07], gloss: 0.4}
+  - {name: white, weight: 1, colour: [0.5, 0.5, 0.5], gloss: 0.3}
+  - {name: charcoal, weight: 2, colour: [0.07, 0.07, 0.08], gloss: 0.4}
+  kind: picked
+  by: "tower study, 2026-11-19, by eye"
+- element: plant-colour
+  says: the dark colour of plant floors and cores
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: plant, weight: 1, colour: [0.03, 0.03, 0.035], gloss: 0.3}
+  kind: picked
+  by: "tower study, 2026-11-19, by eye"
+- element: podium-colour
+  says: the colour of the base several shafts stand on
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: concrete, weight: 1, colour: [0.2, 0.2, 0.2], gloss: 0.1}
+  kind: picked
+  by: "tower study, 2026-11-19, by eye"
+- element: crown-panel-colour
+  says: the colour of a crown's panels when dark
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: dark-panel, weight: 1, colour: [0.1, 0.12, 0.16], gloss: 0.5}
+  kind: picked
+  by: "tower study, 2026-11-19, by eye"
+- element: crown-glow-colour
+  says: the colour a crown's panels glow
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: warm-white, weight: 1, colour: [0.9, 0.82, 0.55]}
+  kind: picked
+  by: "tower study, 2026-11-19, by eye"
+- element: beacon-colour
+  says: the colour of an aircraft-warning beacon
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: warning-red, weight: 1, colour: [1, 0.05, 0.03]}
+  kind: picked
+  by: "tower study, 2026-11-19, picked"

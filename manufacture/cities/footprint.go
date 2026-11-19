@@ -1,0 +1,294 @@
+package cities
+
+import (
+	"fmt"
+	"math"
+	"slices"
+)
+
+// Plan is the shape of a tower's plan, the outline of a floor.
+type Plan string
+
+// The plans a tower may have. Each is a set of convex parts, because a
+// prism's caps are fans: a star is two squares, one turned an eighth of a
+// turn, and a Y is three wings.
+const (
+	// PlanRectangle is a rectangle.
+	PlanRectangle Plan = "rectangle"
+	// PlanRounded is a rectangle with its corners rounded.
+	PlanRounded Plan = "rounded"
+	// PlanPolygon is a regular polygon.
+	PlanPolygon Plan = "polygon"
+	// PlanStar is an eight-pointed star: two squares, one turned.
+	PlanStar Plan = "star"
+	// PlanY is three wings round a core, a hundred and twenty degrees
+	// apart.
+	PlanY Plan = "y"
+	// PlanSail is a rectangle with one face bowed out, like a sail.
+	PlanSail Plan = "sail"
+)
+
+// PlanNames are the plans there are.
+func PlanNames() []Plan {
+	return []Plan{PlanRectangle, PlanRounded, PlanPolygon, PlanStar, PlanY,
+		PlanSail}
+}
+
+// wingCount is how many wings a Y has.
+const wingCount = 3
+
+// starTurn is how far the second square of a star is turned, in degrees:
+// an eighth of a turn, so that the eight points are evenly spaced.
+const starTurn = 45
+
+// Shape is a plan with its measures. Which measures it uses depends on
+// the plan: a rectangle uses Width and Depth; a star's Width is the side
+// of each of its squares; a polygon's Width is across its corners.
+type Shape struct {
+	Plan Plan
+	// Width and Depth are the size across and along, in metres.
+	Width, Depth float64
+	// Round is a rounded plan's corner radius, and Bow how far a sail's
+	// face stands out of its chord, in metres.
+	Round, Bow float64
+	// Sides is a polygon's side count, and Steps the flat pieces a
+	// rounded corner or a sail's bow is cut into.
+	Sides, Steps int
+	// Wings are the lengths of a Y's wings from its middle, and
+	// WingWidth how wide each is.
+	Wings     [wingCount]float64
+	WingWidth float64
+}
+
+// scaled is the shape with every measure of size multiplied.
+func (shape Shape) scaled(by float64) Shape {
+	shape.Width *= by
+	shape.Depth *= by
+	shape.Round *= by
+	shape.Bow *= by
+	shape.WingWidth *= by
+	for index := range shape.Wings {
+		shape.Wings[index] *= by
+	}
+	return shape
+}
+
+// Parts are the convex parts of the plan, each a list of corners on the
+// ground, centred on the origin, wound so that the outward side of each
+// edge is the side a face looks out of. Every part of a shape and of a
+// scaling of it has the same number of corners, corner for corner.
+func (shape Shape) Parts() ([][]Corner, error) {
+	if !(shape.Width > 0) || (!(shape.Depth > 0) &&
+		shape.Plan != PlanPolygon && shape.Plan != PlanStar &&
+		shape.Plan != PlanY) {
+		return nil, fmt.Errorf("cities: a plan needs a positive width and, "+
+			"unless it is round or a star, depth, not %v by %v",
+			shape.Width, shape.Depth)
+	}
+	switch shape.Plan {
+	case PlanRectangle:
+		return [][]Corner{boxCorners(shape.Width, shape.Depth)}, nil
+	case PlanRounded:
+		return [][]Corner{shape.rounded()}, nil
+	case PlanPolygon:
+		return [][]Corner{shape.polygon()}, nil
+	case PlanStar:
+		square := boxCorners(shape.Width, shape.Width)
+		return [][]Corner{square, turned(square, starTurn)}, nil
+	case PlanY:
+		return shape.wings(), nil
+	case PlanSail:
+		return [][]Corner{shape.sail()}, nil
+	}
+	return nil, fmt.Errorf("cities: no plan %q, only %v", shape.Plan,
+		PlanNames())
+}
+
+// boxCorners is a rectangle's corners about the origin, wound so that
+// each edge's outward side is on its left as an edge is walked from above
+// with z toward the viewer.
+func boxCorners(width, depth float64) []Corner {
+	return []Corner{{-width / 2, -depth / 2}, {-width / 2, depth / 2},
+		{width / 2, depth / 2}, {width / 2, -depth / 2}}
+}
+
+// rounded is the rectangle with each corner cut into Steps flat pieces
+// of a quarter circle of the shape's radius.
+func (shape Shape) rounded() []Corner {
+	halfWide, halfDeep := shape.Width/2, shape.Depth/2
+	centres := []Corner{{-halfWide + shape.Round, -halfDeep + shape.Round},
+		{-halfWide + shape.Round, halfDeep - shape.Round},
+		{halfWide - shape.Round, halfDeep - shape.Round},
+		{halfWide - shape.Round, -halfDeep + shape.Round}}
+	var corners []Corner
+	for index, centre := range centres {
+		start := -math.Pi/2 - float64(index)*math.Pi/2
+		for step := 0; step <= shape.Steps; step++ {
+			angle := start - float64(step)*math.Pi/2/float64(shape.Steps)
+			corners = append(corners, Corner{
+				centre.X + shape.Round*math.Cos(angle),
+				centre.Z + shape.Round*math.Sin(angle)})
+		}
+	}
+	return corners
+}
+
+// polygon is a regular polygon of the shape's sides, across its corners
+// the shape's width.
+func (shape Shape) polygon() []Corner {
+	corners := make([]Corner, shape.Sides)
+	for index := range corners {
+		angle := math.Pi + fullTurn*float64(index)/float64(shape.Sides)
+		corners[index] = Corner{shape.Width / 2 * math.Sin(angle),
+			shape.Width / 2 * math.Cos(angle)}
+	}
+	return corners
+}
+
+// wings are the three rectangles of a Y, each from a little behind the
+// middle out to the wing's length, turned a third of a turn from the last.
+func (shape Shape) wings() [][]Corner {
+	parts := make([][]Corner, wingCount)
+	for index, length := range shape.Wings {
+		behind := shape.WingWidth / 2
+		wing := []Corner{{-behind, -shape.WingWidth / 2},
+			{-behind, shape.WingWidth / 2},
+			{length, shape.WingWidth / 2}, {length, -shape.WingWidth / 2}}
+		parts[index] = turned(wing, float64(index)*360/wingCount)
+	}
+	return parts
+}
+
+// sail is a rectangle whose front face is bowed outward in Steps flat
+// pieces, by the shape's bow at its middle.
+func (shape Shape) sail() []Corner {
+	corners := []Corner{{-shape.Width / 2, -shape.Depth / 2},
+		{-shape.Width / 2, shape.Depth / 2}}
+	for step := 1; step < shape.Steps; step++ {
+		across := float64(step)/float64(shape.Steps)*2 - 1
+		corners = append(corners, Corner{across * shape.Width / 2,
+			shape.Depth/2 + shape.Bow*(1-across*across)})
+	}
+	return append(corners, Corner{shape.Width / 2, shape.Depth / 2},
+		Corner{shape.Width / 2, -shape.Depth / 2})
+}
+
+// turned is the corners turned about the origin by an angle in degrees,
+// counterclockwise looking down from above.
+func turned(corners []Corner, degrees float64) []Corner {
+	angle := degrees * math.Pi / halfTurn
+	sin, cos := math.Sin(angle), math.Cos(angle)
+	out := make([]Corner, len(corners))
+	for index, corner := range corners {
+		out[index] = Corner{corner.X*cos + corner.Z*sin,
+			corner.Z*cos - corner.X*sin}
+	}
+	return out
+}
+
+// moved is the corners shifted along x and z.
+func moved(corners []Corner, along Corner) []Corner {
+	out := make([]Corner, len(corners))
+	for index, corner := range corners {
+		out[index] = Corner{corner.X + along.X, corner.Z + along.Z}
+	}
+	return out
+}
+
+// signedArea is the shoelace sum of the corners: negative for the
+// winding the plans are made in.
+func signedArea(corners []Corner) float64 {
+	var sum float64
+	for index, corner := range corners {
+		next := corners[(index+1)%len(corners)]
+		sum += corner.X*next.Z - next.X*corner.Z
+	}
+	return sum
+}
+
+// inset is a convex polygon drawn in by a distance on every side: each
+// edge moved inward, and the corners found where the moved edges meet. It
+// refuses a polygon with no room left.
+func inset(corners []Corner, by float64) ([]Corner, error) {
+	sign := math.Copysign(1, signedArea(corners))
+	lines := make([][3]float64, len(corners))
+	for index, corner := range corners {
+		next := corners[(index+1)%len(corners)]
+		run := math.Hypot(next.X-corner.X, next.Z-corner.Z)
+		normalX, normalZ := sign*(next.Z-corner.Z)/run,
+			-sign*(next.X-corner.X)/run
+		lines[index] = [3]float64{normalX, normalZ,
+			normalX*corner.X + normalZ*corner.Z - by}
+	}
+	out := make([]Corner, len(corners))
+	for index := range corners {
+		before := lines[(index+len(corners)-1)%len(corners)]
+		after := lines[index]
+		det := before[0]*after[1] - before[1]*after[0]
+		if math.Abs(det) < parallelLimit {
+			return nil, fmt.Errorf("cities: cannot draw in an edge that "+
+				"runs on from the one before it, at corner %d", index)
+		}
+		out[index] = Corner{(before[2]*after[1] - before[1]*after[2]) / det,
+			(before[0]*after[2] - before[2]*after[0]) / det}
+	}
+	if math.Signbit(signedArea(out)) != math.Signbit(signedArea(corners)) {
+		return nil, fmt.Errorf("cities: no room to draw a plan in by %v",
+			by)
+	}
+	return out, nil
+}
+
+// parallelLimit is how near zero a determinant is to be no determinant:
+// two edges that run on from each other.
+const parallelLimit = 1e-9
+
+// spans are the stretches of an edge, as shares from nought to one along
+// it, that no part of the others covers, given the others as polygons at
+// the height the edge is seen at.
+func spans(from, to Corner, others [][]Corner) [][2]float64 {
+	free := [][2]float64{{0, 1}}
+	for _, other := range others {
+		low, high, covered := coverage(from, to, other)
+		if !covered {
+			continue
+		}
+		var left [][2]float64
+		for _, piece := range free {
+			if piece[0] < low {
+				left = append(left, [2]float64{piece[0],
+					math.Min(piece[1], low)})
+			}
+			if piece[1] > high {
+				left = append(left, [2]float64{math.Max(piece[0], high),
+					piece[1]})
+			}
+		}
+		free = left
+	}
+	return slices.DeleteFunc(free, func(piece [2]float64) bool {
+		return !(piece[1] > piece[0])
+	})
+}
+
+// coverage is the stretch of the edge from one corner to another that
+// lies inside a convex polygon, as shares along it, and whether any does.
+func coverage(from, to Corner, polygon []Corner) (low, high float64, ok bool) {
+	sign := math.Copysign(1, signedArea(polygon))
+	low, high = 0, 1
+	for index, corner := range polygon {
+		next := polygon[(index+1)%len(polygon)]
+		edgeX, edgeZ := next.X-corner.X, next.Z-corner.Z
+		start := sign * (edgeX*(from.Z-corner.Z) - edgeZ*(from.X-corner.X))
+		end := sign * (edgeX*(to.Z-corner.Z) - edgeZ*(to.X-corner.X))
+		switch {
+		case start <= 0 && end <= 0:
+			return 0, 0, false
+		case start < 0:
+			low = math.Max(low, start/(start-end))
+		case end < 0:
+			high = math.Min(high, start/(start-end))
+		}
+	}
+	return low, high, high > low
+}

@@ -17,6 +17,9 @@ var yurtChoices []byte
 //go:embed winnebago.yaml
 var winnebagoChoices []byte
 
+//go:embed towerlattice.yaml
+var towerLatticeChoices []byte
+
 // choiceFile is one design's data file: its name, for the messages that
 // refuse it, and what it holds.
 type choiceFile struct {
@@ -30,7 +33,8 @@ type choiceFile struct {
 // yurt's file.
 var choiceBook, choiceBookError = readBook(
 	choiceFile{"yurt.yaml", yurtChoices},
-	choiceFile{"winnebago.yaml", winnebagoChoices})
+	choiceFile{"winnebago.yaml", winnebagoChoices},
+	choiceFile{"towerlattice.yaml", towerLatticeChoices})
 
 // roleLooks is the material of each role the book colours.
 var roleLooks, roleLooksError = readMaterials(choiceBook)

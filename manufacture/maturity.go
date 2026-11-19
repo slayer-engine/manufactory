@@ -234,6 +234,8 @@ func familyOf(how maker) string {
 		return "city"
 	case home, yurtRow, winnebagoRow, terraceRow, condominiumRow:
 		return "home"
+	case towerRow:
+		return "city building"
 	}
 	return "other"
 }
