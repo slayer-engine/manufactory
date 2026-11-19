@@ -105,10 +105,10 @@ func bioformFieldMesh(field func(maths.Vec) float64, warp func(maths.Vec) maths.
 	}
 	skin, e := shape.NewMesh(verts, faces, normals, true)
 	if e != nil {
-		return nil, fmt.Errorf("implicit walrus skin: %w", e)
+		return nil, fmt.Errorf("implicit bioform skin: %w", e)
 	}
 	if !skin.Closed() {
-		return nil, fmt.Errorf("implicit walrus skin is open")
+		return nil, fmt.Errorf("implicit bioform skin is open")
 	}
 	return skin, nil
 }
