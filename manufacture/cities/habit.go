@@ -11,8 +11,9 @@ import (
 // of arranging, not a random distribution: a motorhome park is rows of
 // pitches with a lane between each pair of rows, every vehicle standing
 // along its lane with its door to the same side; gers are scattered
-// about the steppe, and each turns its door to the south. The same
-// number of the same thing can be laid out as a park or as a camp, and
+// about the steppe, and each turns its door to the south.
+//
+// The same number of the same thing can be laid out as a park or as a camp, and
 // the two look nothing alike.
 //
 // A habit is given the ground a stand may use, the facts of the item from

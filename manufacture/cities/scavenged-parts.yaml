@@ -1,0 +1,21 @@
+# The kinds a scavenged cluster's parts are drawn from. When this list has
+# any, a part is one of them, drawn by the seed from the list as it is
+# written, so a kind written twice is twice as likely, and the size range in
+# scavenged.yaml is not asked of it. When it has none, a part is drawn from
+# every kind the manufactory makes that fits the size range. These are the
+# names the manufactory's catalogue gives.
+#
+# The cluster is mostly tanks: six of ten places in this list are the
+# Space Launch System's core stage tank, and two each are a boat and a
+# motorhome.
+kinds:
+- sls-core-tank
+- sls-core-tank
+- sls-core-tank
+- sls-core-tank
+- sls-core-tank
+- sls-core-tank
+- alfa-hero
+- alfa-hero
+- winnebago
+- winnebago

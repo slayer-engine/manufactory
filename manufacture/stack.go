@@ -176,6 +176,11 @@ func stackRows() map[string]maker {
 	for _, row := range stacksRead {
 		rows[row.Name] = stack{row: row}
 	}
+	tank, err := coreTankOf(stacksRead)
+	if err != nil {
+		panic(err)
+	}
+	rows[tank.Name] = stack{row: tank}
 	return rows
 }
 
