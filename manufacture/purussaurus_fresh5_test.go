@@ -176,3 +176,30 @@ func TestPurussaurusFresh5ToothAttachments(t *testing.T) {
 		t.Fatalf("teeth detached or unexpectedly deformed")
 	}
 }
+
+func TestPurussaurusFresh5BoundsAndGround(t *testing.T) {
+	a, e := PurussaurusFresh5(0, 0, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	g, e := PurussaurusFresh5(0, 0, 1)
+	if e != nil {
+		t.Fatal(e)
+	}
+	m := a[0].Shape.(*shape.Mesh)
+	n := g[0].Shape.(*shape.Mesh)
+	xmin, xmax, ymin, ymax, zmin, zmax := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
+	for _, p := range m.Vertices {
+		xmin = math.Min(xmin, p.X)
+		xmax = math.Max(xmax, p.X)
+		ymin = math.Min(ymin, p.Y)
+		ymax = math.Max(ymax, p.Y)
+		zmin = math.Min(zmin, p.Z)
+		zmax = math.Max(zmax, p.Z)
+	}
+	groundMin := math.Inf(1)
+	for _, p := range n.Vertices {
+		groundMin = math.Min(groundMin, p.Y*2.8)
+	}
+	t.Logf("rest skin bounds x %.3f..%.3f m (length %.3f), y %.3f..%.3f m, z %.3f..%.3f m; ground skin min y %.3f m, plane y -0.820 m, signed clearance %.3f m", xmin*2.8, xmax*2.8, (xmax-xmin)*2.8, ymin*2.8, ymax*2.8, zmin*2.8, zmax*2.8, groundMin, groundMin+.82)
+}
