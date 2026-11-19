@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"math"
 	"testing"
@@ -88,4 +89,40 @@ func TestWalrusFresh5ConnectedAndMotion(t *testing.T) {
 		t.Fatalf("movement %f loop error %g", maxMove, loopErr)
 	}
 	t.Logf("one connected closed skin: %d vertices, %d faces, volume rest %.6f m3 and turn %.6f m3 (change %.2f%%), max swim displacement %.3f m, loop error %.3g m", len(a.Vertices), len(a.Faces), v0, v1, 100*(v1-v0)/v0, maxMove, loopErr)
+}
+
+func TestWalrusFresh5Attachments(t *testing.T) {
+	rest, e := WalrusFresh5(0, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	turn, e := WalrusFresh5(.8, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	body0 := rest[0].Shape.(*shape.Mesh)
+	body1 := turn[0].Shape.(*shape.Mesh)
+	nearest := func(body *shape.Mesh, p maths.Vec) float64 {
+		best := math.Inf(1)
+		for _, v := range body.Vertices {
+			best = math.Min(best, v.Sub(p).Len())
+		}
+		return best
+	}
+	eye0 := rest[1].Motion.At(0).Origin
+	eye1 := turn[1].Motion.At(0).Origin
+	d0, d1 := nearest(body0, eye0), nearest(body1, eye1)
+	if d0 > .08 || d1 > .08 {
+		t.Fatalf("eye too far from skin: %.4f %.4f", d0, d1)
+	}
+	tusk0 := rest[3].Shape.(*shape.Mesh)
+	tusk1 := turn[3].Shape.(*shape.Mesh)
+	l0 := tusk0.Vertices[len(tusk0.Vertices)-1].Sub(tusk0.Vertices[len(tusk0.Vertices)-2]).Len()
+	l1 := tusk1.Vertices[len(tusk1.Vertices)-1].Sub(tusk1.Vertices[len(tusk1.Vertices)-2]).Len()
+	err := math.Abs(l1-l0) / l0
+	if err > .02 {
+		t.Fatalf("tusk length changes %.2f%%", err*100)
+	}
+	t.Logf("nearest skin vertex to eye %.4f m at rest / %.4f m at yaw .8; tusk endpoint length %.4f / %.4f m (%.3f%% change)", d0, d1, l0, l1, err*100)
+	t.Log("Tusk is bent by a spatial warp, not an exactly rigid frame; nearest vertex is a coarse attachment check, not a surface distance proof.")
 }
