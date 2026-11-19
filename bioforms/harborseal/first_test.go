@@ -196,3 +196,67 @@ func TestFourthDeformationMetrics(t *testing.T) {
 	}
 	t.Logf("%d points %d faces; volume rest %.6f bent %.6f ratio %.5f; edge ratio range %.3f–%.3f", len(a), len(faces), vol(a), vol(b), vol(b)/vol(a), lo, hi)
 }
+
+func TestFifthClosedAndHeadAttached(t *testing.T) {
+	for i := 0; i <= 16; i++ {
+		phase := 2 * math.Pi * float64(i) / 16
+		yaw := math.Pi / 2 * math.Sin(phase)
+		feather := .25 * math.Cos(phase)
+		skin, err := Fifth(yaw, feather)
+		if err != nil {
+			t.Fatal(i, err)
+		}
+		if !skin.Closed() {
+			t.Fatalf("pose %d open", i)
+		}
+	}
+	rest, err := Fifth(0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	posed, err := Fifth(.8, .2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b := rest.Points(), posed.Points()
+	idx := len(a) / 2
+	if !FifthLandmark(a[idx], .8, .2).Near(b[idx], 1e-10) {
+		t.Fatal("landmark detached")
+	}
+}
+
+func TestFifthDeformationMetrics(t *testing.T) {
+	rest, err := Fifth(0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bent, err := Fifth(math.Pi/2, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b := rest.Points(), bent.Points()
+	faces := rest.Faces()
+	vol := func(p []maths.Vec) float64 {
+		v := 0.
+		for _, f := range faces {
+			v += p[f[0]].Dot(p[f[1]].Cross(p[f[2]])) / 6
+		}
+		return v
+	}
+	lo, hi := math.Inf(1), 0.
+	for _, f := range faces {
+		for i := 0; i < 3; i++ {
+			x, y := f[i], f[(i+1)%3]
+			ratio := b[x].Sub(b[y]).Len() / a[x].Sub(a[y]).Len()
+			lo = math.Min(lo, ratio)
+			hi = math.Max(hi, ratio)
+		}
+	}
+	t.Logf("%d points %d faces; volume rest %.6f bent %.6f ratio %.5f; edge ratio range %.3f–%.3f", len(a), len(faces), vol(a), vol(b), vol(b)/vol(a), lo, hi)
+	for _, side := range []float64{-1, 1} {
+		p, n := FifthEye(side)
+		if math.IsNaN(n.X) || math.Abs(n.Len()-1) > 1e-9 || math.Abs(fifthField(p)) > .01 {
+			t.Fatalf("invalid eye %v %v", p, n)
+		}
+	}
+}
