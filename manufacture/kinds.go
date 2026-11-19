@@ -109,6 +109,7 @@ func table() map[string]maker {
 	rows["new-horizons-vtad"] = newHorizonsVTAD{}
 	rows["saguaro"] = saguaro{}
 	rows["human-scale-2m"] = scaleHuman{}
+	rows["yurt"] = yurtRow{}
 	rows["mariner-10"] = mariner10{}
 	rows["jimo"] = jimo{}
 	rows["optical-observatory"] = optical{Optical{

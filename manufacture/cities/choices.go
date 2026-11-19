@@ -1,0 +1,155 @@
+package cities
+
+import (
+	_ "embed"
+	"fmt"
+	"math"
+	"strings"
+
+	"github.com/janearc/puzzlemouth/numbers"
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/thing"
+)
+
+//go:embed yurt.yaml
+var yurtChoices []byte
+
+var yurtBook, yurtBookError = readChoices("yurt.yaml", yurtChoices)
+
+var yurtMaterials, yurtMaterialsError = readMaterials(yurtBook)
+
+// sidesPrefix begins the name of each circle's side count: the rest of
+// the name is the detail level it is cut at.
+const sidesPrefix = "circle-sides-"
+
+// leastSides is the fewest flat sides that close a ring.
+const leastSides = 3
+
+// The ends of the names of a role's colour and gloss. A role is whatever
+// data gives a red to: the code names the roles a design uses, and data
+// says what each is made of.
+const (
+	redSuffix   = "-red"
+	greenSuffix = "-green"
+	blueSuffix  = "-blue"
+	glossSuffix = "-gloss"
+)
+
+// readChoices is the named numbers of a data file, by name. Each must
+// have the provenance numbers asks for, and a side count must be a whole
+// number that closes a ring.
+func readChoices(file string, raw []byte) (map[string]numbers.Number, error) {
+	book, err := numbers.Read(file, raw)
+	if err != nil {
+		return nil, err
+	}
+	named := map[string]numbers.Number{}
+	for _, number := range book {
+		sides := strings.HasPrefix(number.Name, sidesPrefix)
+		if sides && (number.Value != math.Trunc(number.Value) ||
+			number.Value < leastSides) {
+			return nil, fmt.Errorf("cities: %s is %v, and a ring has a "+
+				"whole number of sides, at least %d", number.Name,
+				number.Value, leastSides)
+		}
+		named[number.Name] = number
+	}
+	return named, nil
+}
+
+// choice is the value of a named number in the yurt's data, or why there
+// is none.
+func choice(name string) (float64, error) {
+	if yurtBookError != nil {
+		return 0, yurtBookError
+	}
+	number, known := yurtBook[name]
+	if !known {
+		return 0, fmt.Errorf("cities: no choice named %q", name)
+	}
+	return number.Value, nil
+}
+
+// sidesAt is how many flat sides a circle is cut into at a level.
+func sidesAt(level Detail) (int, error) {
+	sides, err := choice(sidesPrefix + string(level))
+	if err != nil {
+		return 0, fmt.Errorf("cities: no circle at detail %q: %w", level, err)
+	}
+	return int(sides), nil
+}
+
+// readMaterials is a look for each role the book colours, shared: every
+// ask for a role's look gets the same one, so the manufactory can tell
+// two things of one material.
+func readMaterials(book map[string]numbers.Number) (map[Role]*thing.Material,
+	error,
+) {
+	looks := map[Role]*thing.Material{}
+	for name := range book {
+		role, coloured := strings.CutSuffix(name, redSuffix)
+		if !coloured {
+			continue
+		}
+		look, err := lookOf(book, role)
+		if err != nil {
+			return nil, err
+		}
+		looks[Role(role)] = look
+	}
+	return looks, nil
+}
+
+// lookOf is one role's material, from its channels and its gloss. Each
+// is a share of the light, from zero to one.
+func lookOf(book map[string]numbers.Number, role string) (*thing.Material,
+	error,
+) {
+	reader := &shareReader{book: book}
+	colour := maths.RGB(reader.of(role+redSuffix),
+		reader.of(role+greenSuffix), reader.of(role+blueSuffix))
+	gloss := reader.of(role + glossSuffix)
+	if reader.trouble != nil {
+		return nil, reader.trouble
+	}
+	return &thing.Material{Name: "yurt " + role, Colour: colour,
+		Gloss: gloss}, nil
+}
+
+// shareReader reads named shares of the light from a book, and keeps the
+// first it could not read.
+type shareReader struct {
+	book    map[string]numbers.Number
+	trouble error
+}
+
+// of is a named number that is a share, from zero to one. After a
+// refusal it reads nothing more and gives nought.
+func (reader *shareReader) of(name string) float64 {
+	number, known := reader.book[name]
+	if reader.trouble != nil {
+		return 0
+	}
+	if !known || !(number.Value >= 0 && number.Value <= 1) {
+		reader.trouble = fmt.Errorf("cities: %s is missing, or not a share "+
+			"of the light from zero to one", name)
+		return 0
+	}
+	return number.Value
+}
+
+// Material is what a role is made of, as the data says, or why there is
+// no such role. Asking again for a role gives the same material.
+func Material(role Role) (*thing.Material, error) {
+	if yurtBookError != nil {
+		return nil, yurtBookError
+	}
+	if yurtMaterialsError != nil {
+		return nil, yurtMaterialsError
+	}
+	look, known := yurtMaterials[role]
+	if !known {
+		return nil, fmt.Errorf("cities: nothing is made of the role %q", role)
+	}
+	return look, nil
+}
