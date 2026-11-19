@@ -1,0 +1,59 @@
+package manufacture
+
+import "github.com/janearc/slayer/manufacture/cities"
+
+// terraceRow is a kind of row of houses: a terrace drawn by package
+// cities from one culture, and made a good here, which is where a
+// material becomes a slot. A set names the culture by the kind it asks
+// for, terrace-groningen, terrace-portofino or terrace-midwest, because
+// the kind and the seed are all a set hands the manufactory.
+type terraceRow struct{ culture string }
+
+// made is the terrace at the quick detail level.
+func (row terraceRow) made(from seed) (good, error) {
+	return row.madeAt(from, "quick")
+}
+
+// madeAt is the terrace at the named detail level. It returns errGood
+// when the seed is not made.
+func (row terraceRow) madeAt(from seed, detail string) (good, error) {
+	if !from.made() {
+		return good{}, errGood
+	}
+	design, err := cities.Terrace(row.culture, cities.Seed(from.number))
+	if err != nil {
+		return good{}, err
+	}
+	drawn, err := design.Rendered(cities.Detail(detail))
+	if err != nil {
+		return good{}, err
+	}
+	return goodOfRendered(drawn)
+}
+
+// condominiumRow is the kind condominium: two to four buildings of
+// stacked flats round a shared court, drawn by package cities and made a
+// good here as the terraces are.
+type condominiumRow struct{}
+
+// made is the condominium at the quick detail level.
+func (row condominiumRow) made(from seed) (good, error) {
+	return row.madeAt(from, "quick")
+}
+
+// madeAt is the condominium at the named detail level. It returns
+// errGood when the seed is not made.
+func (condominiumRow) madeAt(from seed, detail string) (good, error) {
+	if !from.made() {
+		return good{}, errGood
+	}
+	design, err := cities.Condominium(cities.Seed(from.number))
+	if err != nil {
+		return good{}, err
+	}
+	drawn, err := design.Rendered(cities.Detail(detail))
+	if err != nil {
+		return good{}, err
+	}
+	return goodOfRendered(drawn)
+}

@@ -1,0 +1,487 @@
+package cities
+
+import (
+	"bytes"
+	"embed"
+	"fmt"
+	"hash/fnv"
+	"math"
+	"math/rand/v2"
+	"slices"
+	"strings"
+
+	"github.com/janearc/libtheme-css/primitives/swatch"
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/swatches"
+	"github.com/janearc/slayer/scene/thing"
+	yaml "gopkg.in/yaml.v3"
+)
+
+//go:embed cultures/*.yaml
+var cultureFiles embed.FS
+
+// commonCulture is the name of the file every culture starts from: the
+// elements a culture need not say, because no culture differs on them.
+const commonCulture = "common"
+
+// Scope is how often a design element is drawn anew. A district is
+// everything whose seeds agree but for the last digits; a row is one
+// run of bays; a bay is one house, or one unit of a building; a storey
+// is one floor of a bay; an opening is one window or one door.
+type Scope string
+
+// The scopes, coarsest first.
+const (
+	ScopeDistrict Scope = "district"
+	ScopeRow      Scope = "row"
+	ScopeBay      Scope = "bay"
+	ScopeStorey   Scope = "storey"
+	ScopeOpening  Scope = "opening"
+)
+
+// scopes are the scopes in order, coarsest first. An index in the list is
+// how many of a place's counters a draw at that scope depends on.
+var scopes = []Scope{ScopeDistrict, ScopeRow, ScopeBay, ScopeStorey,
+	ScopeOpening}
+
+// Draw is how an element is chosen: a number between two, a chance, or
+// one of some named options by weight.
+type Draw string
+
+// The ways an element is drawn.
+const (
+	// DrawRange is a number from Least to Most, each as likely as the
+	// next; whole numbers, with both ends included, if Whole.
+	DrawRange Draw = "range"
+	// DrawShare is a chance, from nought to one, that the element is so.
+	DrawShare Draw = "share"
+	// DrawOptions is one of the named options, by weight.
+	DrawOptions Draw = "options"
+)
+
+// pickedKind is the only kind of number a culture's data holds. Nothing
+// in a culture is measured.
+const pickedKind = "picked"
+
+// option is one choice of an element drawn from options: a name, its
+// weight against the others, and what a look needs of it.
+type option struct {
+	Name   string    `yaml:"name"`
+	Weight float64   `yaml:"weight"`
+	Colour []float64 `yaml:"colour"`
+	Gloss  float64   `yaml:"gloss"`
+}
+
+// element is one design element as a culture's data says it: its
+// distribution, the scope it is drawn at, and where the numbers came
+// from. The unit, kind and by are for every number the element holds.
+type element struct {
+	Name    string   `yaml:"element"`
+	Says    string   `yaml:"says"`
+	Scope   Scope    `yaml:"scope"`
+	Draw    Draw     `yaml:"draw"`
+	Unit    string   `yaml:"unit"`
+	Least   float64  `yaml:"least"`
+	Most    float64  `yaml:"most"`
+	Whole   bool     `yaml:"whole"`
+	Share   float64  `yaml:"share"`
+	Options []option `yaml:"options"`
+	Kind    string   `yaml:"kind"`
+	By      string   `yaml:"by"`
+}
+
+// cultureFile is one data file: a culture's name, a line on it, and its
+// elements.
+type cultureFile struct {
+	Culture  string    `yaml:"culture"`
+	Says     string    `yaml:"says"`
+	Elements []element `yaml:"elements"`
+}
+
+// Culture is a people's way of building houses, as separable design
+// elements, each with a distribution and the scope it is drawn at. It
+// holds no geometry. A drawer asks it for elements by name, so a culture
+// that does not say an element a design needs is refused when asked.
+type Culture struct {
+	Name     string
+	elements map[string]element
+}
+
+// CultureNames are the cultures there is data for.
+func CultureNames() []string {
+	entries, err := cultureFiles.ReadDir("cultures")
+	if err != nil {
+		return nil
+	}
+	var names []string
+	for _, entry := range entries {
+		name := strings.TrimSuffix(entry.Name(), ".yaml")
+		if name != commonCulture {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// readCultureFile is a data file by name, or why it cannot be read. A
+// key that nobody knows is refused, at its line.
+func readCultureFile(name string) (cultureFile, error) {
+	raw, err := cultureFiles.ReadFile("cultures/" + name + ".yaml")
+	if err != nil {
+		return cultureFile{}, fmt.Errorf("cities: no culture named %q, "+
+			"only %v", name, CultureNames())
+	}
+	var file cultureFile
+	decoder := yaml.NewDecoder(bytes.NewReader(raw))
+	decoder.KnownFields(true)
+	if err := decoder.Decode(&file); err != nil {
+		return cultureFile{}, fmt.Errorf("cities: %s.yaml: %w", name, err)
+	}
+	for _, each := range file.Elements {
+		if err := each.check(); err != nil {
+			return cultureFile{}, fmt.Errorf("cities: %s.yaml: %w", name,
+				err)
+		}
+	}
+	return file, nil
+}
+
+// LoadCulture is the culture of a name: the common elements, and over
+// them the culture's own. It refuses the common file as a culture, a
+// name there is no data for, and an element written twice in a file.
+func LoadCulture(name string) (*Culture, error) {
+	if name == commonCulture {
+		return nil, fmt.Errorf("cities: %q is the elements every culture "+
+			"starts from, not a culture", name)
+	}
+	culture := &Culture{Name: name, elements: map[string]element{}}
+	for _, from := range []string{commonCulture, name} {
+		file, err := readCultureFile(from)
+		if err != nil {
+			return nil, err
+		}
+		seen := map[string]bool{}
+		for _, each := range file.Elements {
+			if seen[each.Name] {
+				return nil, fmt.Errorf("cities: %s.yaml says %s twice",
+					from, each.Name)
+			}
+			seen[each.Name], culture.elements[each.Name] = true, each
+		}
+	}
+	return culture, nil
+}
+
+// check refuses an element with no name, a scope or draw that is
+// not one there is, no unit, no line on what it is, a kind that is not
+// picked, or no word on who picked it.
+func (each element) check() error {
+	if each.Name == "" || each.Says == "" || each.Unit == "" ||
+		each.By == "" || each.Kind != pickedKind {
+		return fmt.Errorf("element %q needs a name, what it says, a unit, "+
+			"kind %s and who picked it", each.Name, pickedKind)
+	}
+	if !slices.Contains(scopes, each.Scope) {
+		return fmt.Errorf("element %s has scope %q, and the scopes are %v",
+			each.Name, each.Scope, scopes)
+	}
+	switch each.Draw {
+	case DrawRange:
+		if each.Least > each.Most {
+			return fmt.Errorf("element %s ranges from %v to %v",
+				each.Name, each.Least, each.Most)
+		}
+	case DrawShare:
+		if each.Share < 0 || each.Share > 1 {
+			return fmt.Errorf("element %s is a chance of %v, not from "+
+				"nought to one", each.Name, each.Share)
+		}
+	case DrawOptions:
+		return each.checkOptions()
+	default:
+		return fmt.Errorf("element %s is drawn %q, and the ways are %v",
+			each.Name, each.Draw, []Draw{DrawRange, DrawShare, DrawOptions})
+	}
+	return nil
+}
+
+// checkOptions refuses options of none, of no weight, or whose colour
+// is not three shares of the light.
+func (each element) checkOptions() error {
+	if len(each.Options) == 0 {
+		return fmt.Errorf("element %s has no options", each.Name)
+	}
+	for _, one := range each.Options {
+		if !(one.Weight > 0) || one.Name == "" {
+			return fmt.Errorf("element %s: option %q needs a name and a "+
+				"weight above nought", each.Name, one.Name)
+		}
+		if len(one.Colour) != 0 && !colourShares(one.Colour) {
+			return fmt.Errorf("element %s: option %s has a colour that is "+
+				"not three shares of the light", each.Name, one.Name)
+		}
+	}
+	return nil
+}
+
+// colourShares is whether a colour is three channels, each a share of
+// the light from nought to one.
+func colourShares(colour []float64) bool {
+	const channels = 3
+	if len(colour) != channels {
+		return false
+	}
+	for _, channel := range colour {
+		if !(channel >= 0 && channel <= 1) {
+			return false
+		}
+	}
+	return true
+}
+
+// Place says which bay, storey and opening a draw is for. An element is
+// drawn from the part of the place its scope reaches: a bay's element
+// the same for every storey of the bay.
+type Place struct {
+	Row, Bay, Storey, Opening int
+}
+
+// counters are the place's counters from the coarsest to the finest.
+func (at Place) counters() []int {
+	return []int{at.Row, at.Bay, at.Storey, at.Opening}
+}
+
+// drawer draws a culture's elements for one seed, and keeps the first
+// thing that went wrong. After that it draws nothing and gives nought,
+// so a run of draws is checked once at the end.
+type drawer struct {
+	culture  *Culture
+	seed     Seed
+	district uint64
+	trouble  error
+}
+
+// newDrawer is a drawer of the culture of a name, for a seed.
+func newDrawer(name string, seed Seed) (*drawer, error) {
+	culture, err := LoadCulture(name)
+	if err != nil {
+		return nil, err
+	}
+	drawing := &drawer{culture: culture, seed: seed}
+	drawing.district = uint64(drawing.fixed("rows-per-district"))
+	if drawing.trouble == nil && drawing.district < 1 {
+		drawing.trouble = fmt.Errorf("cities: a district holds at least " +
+			"one row")
+	}
+	return drawing, drawing.trouble
+}
+
+// found is the element of a name drawn the way given, or nothing and a
+// note of why.
+func (drawing *drawer) found(name string, how Draw) (element, bool) {
+	if drawing.trouble != nil {
+		return element{}, false
+	}
+	each, known := drawing.culture.elements[name]
+	if !known || each.Draw != how {
+		drawing.trouble = fmt.Errorf("cities: culture %s has no element "+
+			"%s drawn as a %s", drawing.culture.Name, name, how)
+		return element{}, false
+	}
+	return each, true
+}
+
+// share is the next share from nought up to but not one, from the stream
+// of an element at a place. Draws are the same for the same seed, element
+// and place, and the same across the places a scope does not tell apart.
+//
+// A draw can be made at a coarser scope than the element's own, and
+// with a salt that makes its stream another's: a district draws the
+// palette it uses from the palette's options, once per colour.
+func (drawing *drawer) share(each element, scope Scope, salt string,
+	at Place) float64 {
+	hash := fnv.New64a()
+	hash.Write([]byte(each.Name + salt))
+	depth := slices.Index(scopes, scope)
+	for _, counter := range at.counters()[:depth] {
+		fmt.Fprint(hash, ",", counter)
+	}
+	seed := uint64(drawing.seed)
+	if scope == ScopeDistrict {
+		seed /= max(drawing.district, 1)
+	}
+	return rand.New(rand.NewPCG(seed, hash.Sum64())).Float64()
+}
+
+// fixed is the value of an element that is one number, which is a range
+// whose ends are the same. It is how a culture says a size that does not
+// vary.
+func (drawing *drawer) fixed(name string) float64 {
+	each, found := drawing.found(name, DrawRange)
+	if found && each.Least != each.Most {
+		drawing.trouble = fmt.Errorf("cities: %s is asked for as a fixed "+
+			"number, and it ranges from %v to %v", name, each.Least,
+			each.Most)
+	}
+	return each.Least
+}
+
+// number is an element drawn as a range, at a place.
+func (drawing *drawer) number(name string, at Place) float64 {
+	each, found := drawing.found(name, DrawRange)
+	if !found {
+		return 0
+	}
+	return each.Least + (each.Most-each.Least)*
+		drawing.share(each, each.Scope, "", at)
+}
+
+// count is an element drawn as a range of whole numbers, at a place,
+// each from the least to the most as likely as the next.
+func (drawing *drawer) count(name string, at Place) int {
+	each, found := drawing.found(name, DrawRange)
+	if !found {
+		return 0
+	}
+	if !each.Whole || each.Least != math.Trunc(each.Least) ||
+		each.Most != math.Trunc(each.Most) {
+		drawing.trouble = fmt.Errorf("cities: %s is asked for as a count, "+
+			"and is not a range of whole numbers", name)
+		return 0
+	}
+	wide := each.Most - each.Least + 1
+	return int(each.Least + math.Min(math.Floor(
+		drawing.share(each, each.Scope, "", at)*wide), wide-1))
+}
+
+// chance is whether an element drawn as a share is so, at a place.
+func (drawing *drawer) chance(name string, at Place) bool {
+	each, found := drawing.found(name, DrawShare)
+	return found && drawing.share(each, each.Scope, "", at) < each.Share
+}
+
+// options are the options of an element, in the order written.
+func (drawing *drawer) options(name string) []option {
+	each, _ := drawing.found(name, DrawOptions)
+	return each.Options
+}
+
+// pick is one of the options given, by weight, from the stream of the
+// element of a name at a place. An option named in skip is not chosen
+// unless every option is skipped.
+func (drawing *drawer) pick(name string, from []option, at Place,
+	skip ...string) option {
+	return drawing.choose(name, "", "", from, at, skip)
+}
+
+// choose is pick at a scope and with a salt that are not the element's,
+// where the scope is given. It gives nothing if there are no options.
+func (drawing *drawer) choose(name string, scope Scope, salt string,
+	from []option, at Place, skip []string) option {
+	each, found := drawing.found(name, DrawOptions)
+	if scope == "" {
+		scope = each.Scope
+	}
+	if !found || len(from) == 0 {
+		return option{}
+	}
+	var total float64
+	for _, one := range from {
+		if !slices.Contains(skip, one.Name) {
+			total += one.Weight
+		}
+	}
+	if total == 0 {
+		skip = nil
+		total = weightOf(from)
+	}
+	left := drawing.share(each, scope, salt, at) * total
+	for _, one := range from {
+		if slices.Contains(skip, one.Name) {
+			continue
+		}
+		if left -= one.Weight; left < 0 {
+			return one
+		}
+	}
+	return from[len(from)-1]
+}
+
+// weightOf is the weight of all the options together.
+func weightOf(from []option) float64 {
+	var total float64
+	for _, one := range from {
+		total += one.Weight
+	}
+	return total
+}
+
+// subset is that many of the element's options, drawn by weight without
+// putting one back, at a place. It is how a district uses some of a
+// palette and not all.
+func (drawing *drawer) subset(name string, size int, at Place) []option {
+	left := slices.Clone(drawing.options(name))
+	var chosen []option
+	for len(chosen) < size && len(left) > 0 {
+		one := drawing.choose(name, ScopeDistrict,
+			fmt.Sprint(len(chosen)), left, at, nil)
+		chosen = append(chosen, one)
+		left = slices.DeleteFunc(left, func(other option) bool {
+			return other.Name == one.Name
+		})
+	}
+	return chosen
+}
+
+// namesOf are the names of some options.
+func namesOf(options []option) []string {
+	names := make([]string, len(options))
+	for index, one := range options {
+		names[index] = one.Name
+	}
+	return names
+}
+
+// colourOf is an option's colour, as the light it reflects.
+func colourOf(one option) maths.Light {
+	return maths.RGB(one.Colour[0], one.Colour[1], one.Colour[2])
+}
+
+// paint is a material of a role in the colour and gloss of an option,
+// named so that every ask for the same gets the same material.
+func paint(role string, one option) *thing.Material {
+	return &thing.Material{Name: fmt.Sprintf("cities %s %s", role, one.Name),
+		Colour: colourOf(one), Gloss: one.Gloss}
+}
+
+// wall is the material of a wall: the colour of a palette option, as
+// the cladding's tint takes it, in the cladding's gloss.
+func wall(palette, cladding option) *thing.Material {
+	tint := cladding.Colour
+	return &thing.Material{Name: fmt.Sprintf("cities wall %s %s",
+		palette.Name, cladding.Name),
+		Colour: maths.RGB(palette.Colour[0]*tint[0],
+			palette.Colour[1]*tint[1], palette.Colour[2]*tint[2]),
+		Gloss: cladding.Gloss}
+}
+
+// glass is the glass of a window at a place: dark, or alight. The share
+// of windows alight, and the colour temperature of each one's light,
+// are the culture's, and the temperature is held to steps so that the
+// windows come in a few materials and not a thousand.
+func (drawing *drawer) glass(at Place) (*thing.Material, error) {
+	dark, err := Material(RoleGlazing)
+	if err != nil {
+		return nil, err
+	}
+	if !drawing.chance("lit-share", at) {
+		return dark, drawing.trouble
+	}
+	step := drawing.fixed("light-heat-step")
+	heat := math.Round(drawing.number("light-heat", at)/step) * step
+	lit := *dark
+	lit.Name = fmt.Sprintf("cities lit window %.0fK", heat)
+	lit.Glow = swatches.Light(swatch.Planckian(heat)).Scale(
+		drawing.fixed("window-glow"))
+	return &lit, drawing.trouble
+}

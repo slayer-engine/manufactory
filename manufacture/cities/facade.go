@@ -1,0 +1,214 @@
+package cities
+
+import (
+	"fmt"
+
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/thing"
+)
+
+// Opening is a window or a door in one face of a mass, as one storey of
+// the face holds it. It is recessed: the wall is cut away round it and
+// its glass or panel stands back in the cut, so that it casts a little
+// shadow and is not stuck on.
+type Opening struct {
+	// Left is how far along the face its left edge is, in metres.
+	Left float64
+	// Sill is how high its foot stands over the floor of its storey.
+	Sill float64
+	// Width and Height are the size of the opening, frame and all.
+	Width, Height float64
+	// Pane is what fills the frame: glass, lit or dark, or a door.
+	Pane *thing.Material
+	// Frame is what the frame round the pane is made of.
+	Frame *thing.Material
+	// Shutter is what the panels beside the opening are made of, and
+	// ShutterWidth how wide each is. Nought is no shutters.
+	Shutter      *thing.Material
+	ShutterWidth float64
+	// Proud is how far the opening stands out of the wall, as a bay
+	// window does. Nought is an opening recessed as the facade says.
+	Proud float64
+}
+
+// Facade is one face of a mass: its width and height, how deep the cuts
+// for the openings are, the measures of its frames and glass, and the
+// openings of each storey from the ground up. It stands with its origin
+// at the foot of its left edge, on the plane of the wall, facing along
+// positive z, and the wall is behind it.
+type Facade struct {
+	Width, Height, Recess float64
+	// FrameWidth is the width of the bars of a frame, GlassThickness
+	// the thickness of the pane, and ShutterThickness of a shutter.
+	FrameWidth, GlassThickness, ShutterThickness float64
+	Wall                                         *thing.Material
+	// Storeys are the openings of each storey, the lowest first, each
+	// in order along the face and apart from the next.
+	Storeys [][]Opening
+}
+
+// check refuses a facade with no storeys, a face of no size, and an
+// opening that is off the face or lies over the next.
+func (facade Facade) check() error {
+	if len(facade.Storeys) == 0 || !(facade.Width > 0 &&
+		facade.Height > 0 && facade.Recess > 0) {
+		return fmt.Errorf("cities: a facade needs a size, a recess and a "+
+			"storey, not %+v", facade.Width)
+	}
+	storey := facade.Height / float64(len(facade.Storeys))
+	for _, openings := range facade.Storeys {
+		right := 0.0
+		for _, opening := range openings {
+			if opening.Left < right || opening.Left+opening.Width >
+				facade.Width || opening.Sill+opening.Height > storey {
+				return fmt.Errorf("cities: an opening at %v of width %v "+
+					"is off the face or over its neighbour",
+					opening.Left, opening.Width)
+			}
+			right = opening.Left + opening.Width
+		}
+	}
+	return nil
+}
+
+// Parts is the facade drawn: the wall's skin cut round the openings,
+// then the openings, one storey a unit of a run up the face.
+func (facade Facade) Parts() ([]Placed, error) {
+	if err := facade.check(); err != nil {
+		return nil, err
+	}
+	count := len(facade.Storeys)
+	storey := facade.Height / float64(count)
+	skin := Repeat{Count: count, Spacing: storey, Axis: maths.YAxis,
+		Unit: func(index int) ([]Placed, error) {
+			return facade.skin(facade.Storeys[index], storey), nil
+		}}
+	openings := Repeat{Count: count, Spacing: storey, Axis: maths.YAxis,
+		Unit: func(index int) ([]Placed, error) {
+			return facade.fill(facade.Storeys[index]), nil
+		}}
+	wall, err := skin.Parts()
+	if err != nil {
+		return nil, err
+	}
+	filled, err := openings.Parts()
+	return append(wall, filled...), err
+}
+
+// skin is the wall of one storey, in boxes as deep as the recess: the
+// full height between the openings and at the edges, and over and under
+// each opening what it leaves.
+func (facade Facade) skin(openings []Opening, storey float64) []Placed {
+	var boxes []Placed
+	back := -facade.Recess
+	right := 0.0
+	for _, opening := range openings {
+		boxes = append(boxes, facade.column(right, opening.Left, storey)...)
+		if opening.Sill > 0 {
+			boxes = append(boxes, put("wall", Box{opening.Width, opening.Sill,
+				facade.Recess}, facade.Wall, maths.V(opening.Left, 0, back)))
+		}
+		head := opening.Sill + opening.Height
+		if above := storey - head; above > 0 {
+			boxes = append(boxes, put("wall", Box{opening.Width, above,
+				facade.Recess}, facade.Wall, maths.V(opening.Left, head, back)))
+		}
+		right = opening.Left + opening.Width
+	}
+	return append(boxes, facade.column(right, facade.Width, storey)...)
+}
+
+// column is a full storey of wall between two places along the face,
+// or nothing if they are the same.
+func (facade Facade) column(from, to, storey float64) []Placed {
+	if !(to > from) {
+		return nil
+	}
+	return []Placed{put("wall", Box{to - from, storey, facade.Recess},
+		facade.Wall, maths.V(from, 0, -facade.Recess))}
+}
+
+// fill is the openings of one storey drawn: each one's frame, pane and
+// shutters, or its projecting box.
+func (facade Facade) fill(openings []Opening) []Placed {
+	var parts []Placed
+	for _, opening := range openings {
+		if opening.Proud > 0 {
+			parts = append(parts, facade.projecting(opening)...)
+		} else {
+			parts = append(parts, facade.recessed(opening)...)
+		}
+		parts = append(parts, facade.shutters(opening)...)
+	}
+	return parts
+}
+
+// recessed is an opening cut into the wall: four bars of frame as deep
+// as the cut, and the pane standing on the back of it.
+func (facade Facade) recessed(opening Opening) []Placed {
+	bar, recess := facade.FrameWidth, facade.Recess
+	left, foot := opening.Left, opening.Sill
+	inner := opening.Height - 2*bar
+	back := -recess
+	return []Placed{
+		put("frame", Box{opening.Width, bar, recess}, opening.Frame,
+			maths.V(left, foot, back)),
+		put("frame", Box{opening.Width, bar, recess}, opening.Frame,
+			maths.V(left, foot+opening.Height-bar, back)),
+		put("frame", Box{bar, inner, recess}, opening.Frame,
+			maths.V(left, foot+bar, back)),
+		put("frame", Box{bar, inner, recess}, opening.Frame,
+			maths.V(left+opening.Width-bar, foot+bar, back)),
+		put("pane", Box{opening.Width - 2*bar, inner,
+			facade.GlassThickness}, opening.Pane,
+			maths.V(left+bar, foot+bar, back)),
+	}
+}
+
+// projecting is a bay window: a box in the frame's material standing out
+// of the wall by the opening's proud, with the pane on its front face.
+func (facade Facade) projecting(opening Opening) []Placed {
+	bar := facade.FrameWidth
+	return []Placed{
+		put("bay", Box{opening.Width, opening.Height,
+			opening.Proud + facade.Recess}, opening.Frame,
+			maths.V(opening.Left, opening.Sill, -facade.Recess)),
+		put("pane", Box{opening.Width - 2*bar, opening.Height - 2*bar,
+			facade.GlassThickness}, opening.Pane,
+			maths.V(opening.Left+bar, opening.Sill+bar, opening.Proud)),
+	}
+}
+
+// shutters are the two panels beside an opening, standing on the wall,
+// as tall as the opening. An opening with none has none.
+func (facade Facade) shutters(opening Opening) []Placed {
+	if !(opening.ShutterWidth > 0) {
+		return nil
+	}
+	panel := Box{opening.ShutterWidth, opening.Height,
+		facade.ShutterThickness}
+	return []Placed{
+		put("shutter", panel, opening.Shutter, maths.V(
+			opening.Left-opening.ShutterWidth, opening.Sill, 0)),
+		put("shutter", panel, opening.Shutter, maths.V(
+			opening.Left+opening.Width, opening.Sill, 0)),
+	}
+}
+
+// spread is the places along a face, between two, that a run of things
+// of the widths given stand at, with the same gap before the first, after
+// the last and between each; and that gap.
+func spread(from, to float64, widths []float64) (lefts []float64,
+	gap float64) {
+	room := to - from
+	for _, width := range widths {
+		room -= width
+	}
+	gap = room / float64(len(widths)+1)
+	next := from + gap
+	for _, width := range widths {
+		lefts = append(lefts, next)
+		next += width + gap
+	}
+	return lefts, gap
+}
