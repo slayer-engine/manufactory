@@ -171,3 +171,43 @@ func TestPliosaurFresh5AttachmentsAndSeam(t *testing.T) {
 		t.Fatal("unexpected tooth deformation")
 	}
 }
+
+func TestPliosaurFresh5BoundsAndFourPaddles(t *testing.T) {
+	a, e := PliosaurFresh5(0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := PliosaurFresh5(math.Pi / 2)
+	if e != nil {
+		t.Fatal(e)
+	}
+	m, n := a[0].Shape.(*shape.Mesh), b[0].Shape.(*shape.Mesh)
+	xmin, xmax, ymin, ymax, zmin, zmax := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
+	moves := [4]float64{}
+	counts := [4]int{}
+	for i, p := range m.Vertices {
+		xmin = math.Min(xmin, p.X)
+		xmax = math.Max(xmax, p.X)
+		ymin = math.Min(ymin, p.Y)
+		ymax = math.Max(ymax, p.Y)
+		zmin = math.Min(zmin, p.Z)
+		zmax = math.Max(zmax, p.Z)
+		if math.Abs(p.Z) > .40 {
+			idx := 0
+			if p.X < -.27 {
+				idx += 2
+			}
+			if p.Z < 0 {
+				idx++
+			}
+			counts[idx]++
+			moves[idx] = math.Max(moves[idx], n.Vertices[i].Sub(p).Len()*3)
+		}
+	}
+	for i := range moves {
+		if counts[i] == 0 || moves[i] < .05 {
+			t.Fatalf("quadrant %d count %d movement %.3f m", i, counts[i], moves[i])
+		}
+	}
+	t.Logf("rest skin bounds x %.3f..%.3f m length %.3f; y %.3f..%.3f; z %.3f..%.3f; paddle quadrant samples %v max displacements %v m", xmin*3, xmax*3, (xmax-xmin)*3, ymin*3, ymax*3, zmin*3, zmax*3, counts, moves)
+}
