@@ -260,3 +260,11 @@ func TestFifthDeformationMetrics(t *testing.T) {
 		}
 	}
 }
+
+func TestFifthFeatherIsContinuousAcrossMidline(t *testing.T) {
+	a := FifthLandmark(maths.V(-.8, .04, -1e-8), 0, .3)
+	b := FifthLandmark(maths.V(-.8, .04, 1e-8), 0, .3)
+	if a.Sub(b).Len() > 1e-6 {
+		t.Fatalf("feather jumps across midline: %v, %v", a, b)
+	}
+}

@@ -62,10 +62,8 @@ func fifthDeform(p maths.Vec, yaw, feather float64) maths.Vec {
 	// A posterior feather is an authored rig control, not measured kinematics.
 	f := math.Max(0, math.Min(1, (-p.X-.55)/.25))
 	f = f * f * (3 - 2*f)
-	side := 1.
-	if p.Z < 0 {
-		side = -1
-	}
+	// A smooth transition avoids a discontinuity at the body's midline.
+	side := math.Tanh(p.Z / .04)
 	twist := feather * side * f
 	y, z := p.Y*math.Cos(twist)-p.Z*math.Sin(twist), p.Y*math.Sin(twist)+p.Z*math.Cos(twist)
 	// Spread the rotation over as much of the spine as possible to lower local stretch.
