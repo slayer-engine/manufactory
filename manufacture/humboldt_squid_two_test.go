@@ -99,3 +99,47 @@ func TestHumboldtSquidTwoRestTopology(t *testing.T) {
 		t.Fatalf("got %d disconnected components", components)
 	}
 }
+
+func TestHumboldtSquidTwoRestRelativeEdgeRange(t *testing.T) {
+	raw, err := squidTwoRest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[[2]int]bool{}
+	edges := [][2]int{}
+	for _, f := range raw.Faces {
+		for k := 0; k < 3; k++ {
+			a, b := f[k], f[(k+1)%3]
+			if a > b {
+				a, b = b, a
+			}
+			e := [2]int{a, b}
+			if !seen[e] {
+				seen[e] = true
+				edges = append(edges, e)
+			}
+		}
+	}
+	lo, hi := math.Inf(1), 0.
+	for k := 0; k < 8; k++ {
+		v, e := HumboldtSquidTwo(2 * math.Pi * float64(k) / 8)
+		if e != nil {
+			t.Fatal(e)
+		}
+		p := v[0].Shape.(*mesh.Mesh).Points()
+		for _, edge := range edges {
+			a, b := edge[0], edge[1]
+			d := raw.Vertices[a].Sub(raw.Vertices[b]).Len() * .5
+			if d < 1e-9 {
+				continue
+			}
+			q := p[a].Sub(p[b]).Len() / d
+			lo = math.Min(lo, q)
+			hi = math.Max(hi, q)
+		}
+	}
+	t.Logf("8 phases, %d mesh edges, min/max rest-relative edge ratio %.5f / %.5f", len(edges), lo, hi)
+	if math.IsNaN(lo) || math.IsInf(lo, 0) || math.IsNaN(hi) || math.IsInf(hi, 0) {
+		t.Fatal("nonfinite deformation")
+	}
+}
