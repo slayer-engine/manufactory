@@ -3,11 +3,13 @@ package mosasaurus
 import "github.com/janearc/slayer/maths"
 
 // polygonizeMosasaurField is generic marching-tetrahedra infrastructure, adapted for a 12 m domain.
-func polygonizeMosasaurField(field func(maths.Vec) float64) implicitSurface {
-	const step = .15
-	const nx, ny, nz = 85, 39, 35
+func polygonizeMosasaurField(field func(maths.Vec) float64, step float64, nx, ny, nz int) implicitSurface {
 	coord := func(i, j, k int) maths.Vec {
-		return maths.V(-7.4+float64(i)*step, -2.85+float64(j)*step, -2.55+float64(k)*step)
+		z0 := -2.55
+		if step == .10 {
+			z0 = -2.5
+		}
+		return maths.V(-7.4+float64(i)*step, -2.85+float64(j)*step, z0+float64(k)*step)
 	}
 	id := func(i, j, k int) int { return i + nx*(j+ny*k) }
 	vals := make([]float64, nx*ny*nz)

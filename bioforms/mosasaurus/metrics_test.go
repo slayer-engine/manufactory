@@ -92,3 +92,77 @@ func TestFirstAndSecondAreConnected(t *testing.T) {
 	}
 	requireConnected(t, b)
 }
+func TestThirdMetricsAndAttachment(t *testing.T) {
+	a, e := Third(0, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := Third(1.2, .4)
+	if e != nil {
+		t.Fatal(e)
+	}
+	report(t, a, b)
+	pa, pb := a.Points(), b.Points()
+	i := len(pa) / 2
+	if !ThirdLandmark(pa[i], 1.2, .4).Near(pb[i], 1e-10) {
+		t.Fatal("head or skin landmark detached")
+	}
+}
+func TestThirdComponentReport(t *testing.T) {
+	m, e := Third(0, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	p := m.Points()
+	parent := make([]int, len(p))
+	for i := range parent {
+		parent[i] = i
+	}
+	var root func(int) int
+	root = func(i int) int {
+		if parent[i] != i {
+			parent[i] = root(parent[i])
+		}
+		return parent[i]
+	}
+	for _, f := range m.Faces() {
+		parent[root(f[1])] = root(f[0])
+		parent[root(f[2])] = root(f[0])
+	}
+	type bounds struct {
+		min, max maths.Vec
+		n        int
+	}
+	out := map[int]bounds{}
+	for i, v := range p {
+		k := root(i)
+		b := out[k]
+		if b.n == 0 {
+			b.min, b.max = v, v
+		} else {
+			b.min = maths.V(math.Min(b.min.X, v.X), math.Min(b.min.Y, v.Y), math.Min(b.min.Z, v.Z))
+			b.max = maths.V(math.Max(b.max.X, v.X), math.Max(b.max.Y, v.Y), math.Max(b.max.Z, v.Z))
+		}
+		b.n++
+		out[k] = b
+	}
+	for _, b := range out {
+		t.Logf("points %d min %v max %v", b.n, b.min, b.max)
+	}
+}
+func TestFourthMetricsAndAttachment(t *testing.T) {
+	a, e := Fourth(0, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := Fourth(1.2, .4)
+	if e != nil {
+		t.Fatal(e)
+	}
+	report(t, a, b)
+	pa, pb := a.Points(), b.Points()
+	i := len(pa) / 2
+	if !FourthLandmark(pa[i], 1.2, .4).Near(pb[i], 1e-10) {
+		t.Fatal("landmark detached")
+	}
+}

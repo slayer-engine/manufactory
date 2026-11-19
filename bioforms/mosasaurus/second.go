@@ -13,7 +13,7 @@ type implicitSurface struct {
 	faces  [][3]int
 }
 
-var secondRest = sync.OnceValue(func() implicitSurface { return polygonizeMosasaurField(secondField) })
+var secondRest = sync.OnceValue(func() implicitSurface { return polygonizeMosasaurField(secondField, .15, 85, 39, 35) })
 
 // Second creates a new implicit field; no previous candidate mesh is reused.
 func secondField(p maths.Vec) float64 {
