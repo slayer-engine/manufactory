@@ -14,9 +14,47 @@ import (
 //go:embed yurt.yaml
 var yurtChoices []byte
 
-var yurtBook, yurtBookError = readChoices("yurt.yaml", yurtChoices)
+//go:embed winnebago.yaml
+var winnebagoChoices []byte
 
-var yurtMaterials, yurtMaterialsError = readMaterials(yurtBook)
+// choiceFile is one design's data file: its name, for the messages that
+// refuse it, and what it holds.
+type choiceFile struct {
+	name string
+	raw  []byte
+}
+
+// choiceBook is the named numbers of every design's data, read once. The
+// designs share one book, so a name is one design's alone: the circle
+// side counts are the only names that are everyone's, and are in the
+// yurt's file.
+var choiceBook, choiceBookError = readBook(
+	choiceFile{"yurt.yaml", yurtChoices},
+	choiceFile{"winnebago.yaml", winnebagoChoices})
+
+// roleLooks is the material of each role the book colours.
+var roleLooks, roleLooksError = readMaterials(choiceBook)
+
+// readBook is the named numbers of several data files as one book. A name
+// that two files give is refused, naming the second file, since a design
+// would then be reading another's choice.
+func readBook(files ...choiceFile) (map[string]numbers.Number, error) {
+	merged := map[string]numbers.Number{}
+	for _, file := range files {
+		book, err := readChoices(file.name, file.raw)
+		if err != nil {
+			return nil, err
+		}
+		for name, number := range book {
+			if _, twice := merged[name]; twice {
+				return nil, fmt.Errorf("cities: %s names %s, which "+
+					"another design's data already names", file.name, name)
+			}
+			merged[name] = number
+		}
+	}
+	return merged, nil
+}
 
 // sidesPrefix begins the name of each circle's side count: the rest of
 // the name is the detail level it is cut at.
@@ -57,13 +95,13 @@ func readChoices(file string, raw []byte) (map[string]numbers.Number, error) {
 	return named, nil
 }
 
-// choice is the value of a named number in the yurt's data, or why there
-// is none.
+// choice is the value of a named number in the designs' data, or why
+// there is none.
 func choice(name string) (float64, error) {
-	if yurtBookError != nil {
-		return 0, yurtBookError
+	if choiceBookError != nil {
+		return 0, choiceBookError
 	}
-	number, known := yurtBook[name]
+	number, known := choiceBook[name]
 	if !known {
 		return 0, fmt.Errorf("cities: no choice named %q", name)
 	}
@@ -112,7 +150,7 @@ func lookOf(book map[string]numbers.Number, role string) (*thing.Material,
 	if reader.trouble != nil {
 		return nil, reader.trouble
 	}
-	return &thing.Material{Name: "yurt " + role, Colour: colour,
+	return &thing.Material{Name: "cities " + role, Colour: colour,
 		Gloss: gloss}, nil
 }
 
@@ -141,13 +179,13 @@ func (reader *shareReader) of(name string) float64 {
 // Material is what a role is made of, as the data says, or why there is
 // no such role. Asking again for a role gives the same material.
 func Material(role Role) (*thing.Material, error) {
-	if yurtBookError != nil {
-		return nil, yurtBookError
+	if choiceBookError != nil {
+		return nil, choiceBookError
 	}
-	if yurtMaterialsError != nil {
-		return nil, yurtMaterialsError
+	if roleLooksError != nil {
+		return nil, roleLooksError
 	}
-	look, known := yurtMaterials[role]
+	look, known := roleLooks[role]
 	if !known {
 		return nil, fmt.Errorf("cities: nothing is made of the role %q", role)
 	}

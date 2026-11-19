@@ -27,20 +27,10 @@ const halfTurn = 180
 type Door struct{ Width, Height, Thickness float64 }
 
 // Rendered is the door's box, with its place in its own space and the
-// look of the door role.
+// look of the door role: a pane, of the door role.
 func (door Door) Rendered(level Detail) (Rendered, error) {
-	mesh, err := Box{door.Width, door.Height, door.Thickness}.Mesh(level)
-	if err != nil {
-		return Rendered{}, err
-	}
-	material, err := Material(RoleDoor)
-	if err != nil {
-		return Rendered{}, err
-	}
-	mesh.Name = string(RoleDoor)
-	centred := maths.V(-door.Width/2, 0, -door.Thickness/2)
-	return Rendered{Mesh: mesh, Material: material,
-		Place: maths.NewSubspace(centred, maths.Identity, 0)}, nil
+	return Pane{Width: door.Width, Height: door.Height,
+		Thickness: door.Thickness, Role: RoleDoor}.Rendered(level)
 }
 
 // yurtSizes are the named dimensions of a yurt, in metres, but the

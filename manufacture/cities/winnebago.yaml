@@ -1,0 +1,304 @@
+# The winnebago, 2026-11-19. A motorhome of the common American kind: a
+# tall box body, a lower box cab at its front, six wheels (one front axle
+# and a rear pair), a windscreen, side windows and an entry door on the kerb
+# side. No dimension is measured. Each says in its "by" whether it was picked
+# as a round figure or set by eye against what such a vehicle looks like.
+# Dimensions are metres, except where a unit says otherwise; counts have no
+# unit; colours are shares of light, each channel from zero to one, and
+# gloss is how much of a mirror a surface is. The circle side counts, for
+# the wheels, are in yurt.yaml: the designs share them.
+#
+# The vehicle faces along z, front toward positive z. Its kerb side, the
+# side of the road the vehicle stops at in traffic that keeps right, is the
+# negative x side, and the entry door is there. Places along its length are
+# metres from the middle of the body, forward positive.
+numbers:
+- name: body-length
+  value: 9
+  unit: m
+  says: length of the body box, from its rear to the cab's back
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked"
+- name: body-width
+  value: 2.5
+  unit: m
+  says: width of the body box, the most a road vehicle may be in most countries
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked"
+- name: roof-height
+  value: 3.3
+  unit: m
+  says: height of the body's roof above the ground
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked"
+- name: ground-clearance
+  value: 0.5
+  unit: m
+  says: height of the underside of the body and the cab above the ground
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: cab-length
+  value: 1.8
+  unit: m
+  says: length of the cab box, standing in front of the body
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: cab-width
+  value: 2.4
+  unit: m
+  says: width of the cab box, a little narrower than the body
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: cab-roof
+  value: 2.3
+  unit: m
+  says: height of the cab's roof above the ground, lower than the body's
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: tyre-radius
+  value: 0.5
+  unit: m
+  says: radius of a tyre, so a metre tall
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: tyre-width
+  value: 0.3
+  unit: m
+  says: how wide a tyre is, along its axle
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: wheel-track
+  value: 2
+  unit: m
+  says: distance between the inner faces of the two tyres of an axle
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: front-axle-setback
+  value: 0.8
+  unit: m
+  says: how far behind the cab's nose the front axle stands
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: rear-axle-setback
+  value: 2
+  unit: m
+  says: how far in from the body's rear the first rear axle stands
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: rear-axles
+  value: 2
+  says: how many axles the rear has, side by side along the length; two makes six wheels
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked"
+- name: rear-axle-gap
+  value: 1.3
+  unit: m
+  says: distance between one rear axle and the next
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: window-count
+  value: 3
+  says: how many windows each side of the body has
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked"
+- name: window-width
+  value: 1
+  unit: m
+  says: width of a side window
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: window-height
+  value: 0.8
+  unit: m
+  says: height of a side window
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: window-thickness
+  value: 0.06
+  unit: m
+  says: thickness of a pane, half of it standing out of the wall
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: window-sill
+  value: 1.4
+  unit: m
+  says: height of the lower edge of a side window above the ground
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: window-first
+  value: -3.2
+  unit: m
+  says: place along the length of the rearmost side window, from the body's middle
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: window-gap
+  value: 2.2
+  unit: m
+  says: distance along the length between the middles of two side windows
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: screen-width
+  value: 2.1
+  unit: m
+  says: width of the windscreen, a little under the cab's
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: screen-height
+  value: 0.85
+  unit: m
+  says: height of the windscreen
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: screen-sill
+  value: 1.25
+  unit: m
+  says: height of the lower edge of the windscreen above the ground
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: entry-width
+  value: 0.7
+  unit: m
+  says: width of the entry door
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: entry-height
+  value: 1.9
+  unit: m
+  says: height of the entry door
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: entry-thickness
+  value: 0.06
+  unit: m
+  says: thickness of the entry door, half of it standing out of the wall
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: entry-sill
+  value: 0.5
+  unit: m
+  says: height of the entry door's foot above the ground, the first step
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: entry-place
+  value: 3.2
+  unit: m
+  says: place along the length of the entry door, from the body's middle
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: sleeps
+  value: 4
+  says: how many people it sleeps, a double bed and a dinette that makes up
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked"
+- name: floor-area
+  value: 20
+  unit: m^2
+  says: floor area inside, a little under the body's footprint for its walls
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked"
+- name: pitch-area
+  value: 120
+  unit: m^2
+  says: ground one pitch takes in a motorhome park, the vehicle and its clearance
+  kind: picked
+  by: "winnebago study, 2026-11-19, picked, an RV park site"
+- name: body-red
+  value: 0.8
+  says: red of the body, white gelcoat
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: body-green
+  value: 0.78
+  says: green of the body, white gelcoat
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: body-blue
+  value: 0.72
+  says: blue of the body, white gelcoat
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: body-gloss
+  value: 0.25
+  says: how much of a mirror the body is
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: cab-red
+  value: 0.55
+  says: red of the cab, painted a warm grey
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: cab-green
+  value: 0.53
+  says: green of the cab, painted a warm grey
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: cab-blue
+  value: 0.5
+  says: blue of the cab, painted a warm grey
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: cab-gloss
+  value: 0.3
+  says: how much of a mirror the cab's paint is
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: glazing-red
+  value: 0.04
+  says: red of the glazing, dark tinted glass
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: glazing-green
+  value: 0.05
+  says: green of the glazing, dark tinted glass
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: glazing-blue
+  value: 0.07
+  says: blue of the glazing, dark tinted glass
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: glazing-gloss
+  value: 0.9
+  says: how much of a mirror the glazing is, nearly all
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: tyre-red
+  value: 0.03
+  says: red of the tyres, black rubber
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: tyre-green
+  value: 0.03
+  says: green of the tyres, black rubber
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: tyre-blue
+  value: 0.03
+  says: blue of the tyres, black rubber
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: tyre-gloss
+  value: 0.05
+  says: how much of a mirror the tyres are
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: entry-red
+  value: 0.72
+  says: red of the entry door, the body's white a little dulled by its trim
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: entry-green
+  value: 0.7
+  says: green of the entry door, the body's white a little dulled by its trim
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: entry-blue
+  value: 0.64
+  says: blue of the entry door, the body's white a little dulled by its trim
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"
+- name: entry-gloss
+  value: 0.3
+  says: how much of a mirror the entry door is
+  kind: picked
+  by: "winnebago study, 2026-11-19, by eye"

@@ -110,6 +110,7 @@ func table() map[string]maker {
 	rows["saguaro"] = saguaro{}
 	rows["human-scale-2m"] = scaleHuman{}
 	rows["yurt"] = yurtRow{}
+	rows["winnebago"] = winnebagoRow{}
 	rows["mariner-10"] = mariner10{}
 	rows["jimo"] = jimo{}
 	rows["optical-observatory"] = optical{Optical{
