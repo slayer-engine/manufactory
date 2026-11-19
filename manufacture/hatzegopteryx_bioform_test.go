@@ -71,3 +71,70 @@ func TestHatzMembraneAreaDiagnostic(t *testing.T) {
 		t.Logf("fold %.1f single-side tessellated area %.6f m²", fold, area)
 	}
 }
+
+// Diagnostic only: tests non-coplanar proper edge/triangle crossings on one
+// membrane surface, skipping faces sharing vertices. It misses coplanar and
+// edge-touching contacts and does not test against other animal pieces.
+func TestHatzMembraneCrossingDiagnostic(t *testing.T) {
+	segmentCross := func(p, q, a, b, c maths.Vec) bool {
+		const eps = 1e-8
+		dir := q.Sub(p)
+		e1, e2 := b.Sub(a), c.Sub(a)
+		h := dir.Cross(e2)
+		det := e1.Dot(h)
+		if math.Abs(det) < eps {
+			return false
+		}
+		inv := 1 / det
+		s := p.Sub(a)
+		u := inv * s.Dot(h)
+		if u <= eps || u >= 1-eps {
+			return false
+		}
+		v := inv * dir.Dot(s.Cross(e1))
+		if v <= eps || u+v >= 1-eps {
+			return false
+		}
+		dist := inv * e2.Dot(s.Cross(e1))
+		return dist > eps && dist < 1-eps
+	}
+	for _, fold := range []float64{0, .5, 1} {
+		s, e, w, tip, inner := hatzWingControls(fold, 0, 1)
+		m, err := hatzWingSurface(s, e, w, tip, inner, fold, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := m.Points()
+		all := m.Faces()
+		var faces [][3]int
+		for i := 0; i < hatzSpan*hatzChord*4; i++ {
+			if i%4 < 2 {
+				faces = append(faces, all[i])
+			}
+		}
+		hits := 0
+		for i, a := range faces {
+			for _, b := range faces[i+1:] {
+				shared := false
+				for _, x := range a {
+					for _, y := range b {
+						if x == y {
+							shared = true
+						}
+					}
+				}
+				if shared {
+					continue
+				}
+				hit := false
+				for j := 0; j < 3 && !hit; j++ {
+					hit = segmentCross(p[a[j]], p[a[(j+1)%3]], p[b[0]], p[b[1]], p[b[2]]) || segmentCross(p[b[j]], p[b[(j+1)%3]], p[a[0]], p[a[1]], p[a[2]])
+				}
+				if hit {
+					hits++
+				}
+			}
+		}
+		t.Logf("fold %.1f: %d non-adjacent proper triangle crossings detected", fold, hits)
+	}
+}
