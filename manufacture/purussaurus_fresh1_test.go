@@ -75,3 +75,37 @@ func TestPurussaurusFresh1(t *testing.T) {
 	}
 	t.Logf("skin vertices=%d faces=%d; volume rest %.4f m3 posed %.4f m3; pose max %.4f m loop %.3g m", len(m.Vertices), len(m.Faces), volume(m), volume(n), 2.8*delta, 2.8*loopErr)
 }
+
+func TestPurussaurusFresh1ShapeAndStrain(t *testing.T) {
+	a, e := PurussaurusFresh1(0, 0, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := PurussaurusFresh1(math.Pi/2, .3, 1)
+	if e != nil {
+		t.Fatal(e)
+	}
+	m := a[0].Shape.(*shape.Mesh)
+	n := b[0].Shape.(*shape.Mesh)
+	xmin, xmax, zmin, zmax := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
+	for _, p := range m.Vertices {
+		if p.X >= .9 {
+			xmin = math.Min(xmin, p.X)
+			xmax = math.Max(xmax, p.X)
+			zmin = math.Min(zmin, p.Z)
+			zmax = math.Max(zmax, p.Z)
+		}
+	}
+	minStretch, maxStretch := math.Inf(1), 0.
+	for _, f := range m.Faces {
+		for i := 0; i < 3; i++ {
+			u, v := f[i], f[(i+1)%3]
+			l := m.Vertices[u].Sub(m.Vertices[v]).Len()
+			r := n.Vertices[u].Sub(n.Vertices[v]).Len() / l
+			minStretch = math.Min(minStretch, r)
+			maxStretch = math.Max(maxStretch, r)
+		}
+	}
+	t.Logf("authored cranial surface x>=.9 bounding length %.3f m and width %.3f m; reference max skull 1.400 x .820 m; not matching the same anatomical landmarks", (xmax-xmin)*2.8, (zmax-zmin)*2.8)
+	t.Logf("posed/rest edge length range %.5f..%.5f; extrema alone do not prove absence of folds or collisions", minStretch, maxStretch)
+}
