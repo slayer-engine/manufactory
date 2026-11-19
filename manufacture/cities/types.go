@@ -1,0 +1,79 @@
+package cities
+
+import (
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/thing"
+)
+
+// Detail is how much of an element is drawn: a hull from far away, the
+// street's detail up close. Its names and their order are data.
+type Detail string
+
+// Triangle is one face of a mesh, wound outward.
+type Triangle [3]maths.Vec
+
+// Mesh is a closed set of triangles in its own space. Meshes are shared
+// by pointer: two elements with the same *Mesh are the same geometry.
+type Mesh struct {
+	Name      string
+	Triangles []Triangle
+}
+
+// Rendered is all a renderer needs for one element: its mesh, where this
+// instance of the mesh sits, and its material, resolved.
+type Rendered struct {
+	Mesh     *Mesh
+	Place    maths.Subspace
+	Material *thing.Material
+}
+
+// Element is the irreducible thing in a city.
+type Element interface {
+	Rendered(level Detail) (Rendered, error)
+}
+
+// Role is what a part of a building is for: wall, glazing, trim, roof.
+// A role chooses a material from data; it is never a number.
+type Role string
+
+// Mass is one closed volume of a building: a podium, a storey, a crown.
+type Mass struct {
+	Name  string
+	Form  Form
+	Place maths.Subspace
+	Role  Role
+}
+
+// Form is a closed solid that can mesh itself at a detail level.
+type Form interface {
+	Mesh(level Detail) (*Mesh, error)
+}
+
+// Placed is one design element at one place on a building.
+type Placed struct {
+	Element Element
+	Place   maths.Subspace
+}
+
+// Design is a building as separable design elements, not yet geometry.
+type Design struct {
+	Name     string
+	Massing  []Mass
+	Elements []Placed
+}
+
+// Lot is the ground a drawn building stands on.
+type Lot struct {
+	Place        maths.Subspace
+	Width, Depth float64
+}
+
+// District is the distributions a drawn building is chosen from: the
+// masses, elements and materials it may have, and how likely each is.
+type District struct {
+	Name string
+}
+
+// Seed decides every draw a building's design makes, so the same seed at
+// the same place always makes the same building.
+type Seed uint64
