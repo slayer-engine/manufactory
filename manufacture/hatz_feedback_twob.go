@@ -59,9 +59,28 @@ func hatz2BWing(phase, side float64) (*shape.Mesh, error) {
 			z = math.Sin(k*s) / k
 		}
 		a := k * s
-		return maths.V(.10+2*p.X, y+2*p.Y*math.Cos(a), side*(.30+z-2*p.Y*math.Sin(a)))
+		return maths.V(.10+2*p.X, y+2*p.Y*math.Cos(a), (.30 + z - 2*p.Y*math.Sin(a)))
 	}
-	return bioformFieldMesh(field, warp)
+	m, err := bioformFieldMesh(field, warp)
+	if err != nil || side > 0 {
+		return m, err
+	}
+	v := append([]maths.Vec{}, m.Vertices...)
+	f := append([][3]int{}, m.Faces...)
+	for i := range v {
+		v[i].Z = -v[i].Z
+	}
+	for i := range f {
+		f[i][1], f[i][2] = f[i][2], f[i][1]
+	}
+	n := make([]maths.Vec, len(v))
+	for _, t := range f {
+		q := v[t[1]].Sub(v[t[0]]).Cross(v[t[2]].Sub(v[t[0]]))
+		for _, i := range t {
+			n[i] = n[i].Add(q)
+		}
+	}
+	return shape.NewMesh(v, f, n, true)
 }
 func HatzFeedback2B(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
