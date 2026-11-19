@@ -137,10 +137,12 @@ func TestACondominiumStandsRoundACourtItShares(t *testing.T) {
 }
 
 func TestACondominiumIsTheSameForTheSameSeed(t *testing.T) {
-	if digest(drawnCondominium(t, 6)) != digest(drawnCondominium(t, 6)) {
+	first := digest(drawnCondominium(t, 6))
+	again := digest(drawnCondominium(t, 6))
+	if first != again {
 		t.Error("one seed made two condominiums")
 	}
-	if digest(drawnCondominium(t, 6)) == digest(drawnCondominium(t, 7)) {
+	if first == digest(drawnCondominium(t, 7)) {
 		t.Error("two seeds made the same condominium")
 	}
 }
