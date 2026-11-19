@@ -136,18 +136,32 @@ func HumboldtSquidThreeB(phase float64) ([]thing.Thing, error) {
 		return nil, err
 	}
 	rest, posed := make([]maths.Vec, len(raw.Vertices)), make([]maths.Vec, len(raw.Vertices))
+	// Independently specified lattice nodes. These controls are a visual
+	// deformation experiment, not a model of mantle or fin tissue mechanics.
+	type control struct {
+		at, size, delta maths.Vec
+		lag             float64
+	}
+	controls := []control{
+		{maths.V(-.65, .19, 0), maths.V(.70, .24, .42), maths.V(0, .045, 0), 0},
+		{maths.V(-.65, -.19, 0), maths.V(.70, .24, .42), maths.V(0, -.045, 0), 0},
+		{maths.V(-.65, 0, .20), maths.V(.70, .40, .22), maths.V(0, 0, .045), 0},
+		{maths.V(-.65, 0, -.20), maths.V(.70, .40, .22), maths.V(0, 0, -.045), 0},
+		{maths.V(-1.23, 0, .39), maths.V(.42, .30, .27), maths.V(0, .19, 0), .4},
+		{maths.V(-1.23, 0, -.39), maths.V(.42, .30, .27), maths.V(0, .19, 0), .4},
+		{maths.V(.92, .18, .18), maths.V(.80, .24, .24), maths.V(0, .18, .06), .3},
+		{maths.V(.92, -.18, -.18), maths.V(.80, .24, .24), maths.V(0, -.18, -.06), .9},
+		{maths.V(.92, .18, -.18), maths.V(.80, .24, .24), maths.V(0, .13, -.08), 1.5},
+		{maths.V(.92, -.18, .18), maths.V(.80, .24, .24), maths.V(0, -.13, .08), 2.1},
+	}
+	weight := func(x float64) float64 { t := math.Max(0, 1-math.Abs(x)); return t * t * (3 - 2*t) }
 	for i, p := range raw.Vertices {
 		rest[i] = p.Scale(.5)
 		q := p
-		// Smooth compact spatial controls, with separate body and distal response.
-		body := math.Exp(-math.Pow((p.X+.72)/.62, 4))
-		q.Y *= 1 + .06*body*math.Sin(phase)
-		q.Z *= 1 + .06*body*math.Sin(phase)
-		fin := math.Exp(-math.Pow((p.X+1.20)/.38, 4)) * math.Max(0, math.Min(1, (math.Abs(p.Z)-.15)/.30))
-		q.Y += .14 * fin * math.Sin(phase+.5)
-		distal := math.Max(0, math.Min(1, (p.X-.18)/1.1))
-		q.Y += .13 * distal * math.Sin(phase+p.Z*4)
-		q.Z += .06 * distal * math.Cos(phase+p.Y*5)
+		for _, c := range controls {
+			w := weight((p.X-c.at.X)/c.size.X) * weight((p.Y-c.at.Y)/c.size.Y) * weight((p.Z-c.at.Z)/c.size.Z)
+			q = q.Add(c.delta.Scale(.35 * w * math.Sin(phase+c.lag)))
+		}
 		posed[i] = q.Scale(.5)
 	}
 	skin, err := mesh.NewWithRestPoints(posed, rest, raw.Faces, sealSmoothNormals(posed, raw.Faces), true)
