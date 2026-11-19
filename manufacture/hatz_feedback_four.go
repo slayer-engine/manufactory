@@ -16,6 +16,9 @@ type hatzFourMass struct {
 // HatzFeedbackFour is an original density sculpture and qualitative wing
 // deformation. Appearance, tissue and motion are not fossil measurements.
 func HatzFeedbackFour(phase float64, at maths.Subspace) ([]thing.Thing, error) {
+	return hatzFeedbackFour(phase, true, at)
+}
+func hatzFeedbackFour(phase float64, animated bool, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
 		return nil, fmt.Errorf("hatz 04: nonfinite phase")
 	}
@@ -65,7 +68,9 @@ func HatzFeedbackFour(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 		span := math.Abs(p.Z)
 		t := math.Max(0, math.Min(1, (span-.12)/.20))
 		root := t * t * (3 - 2*t)
-		q.Y += root * (.25*cubic((span-.30)/.30)*math.Sin(phase+.35) + .85*cubic((span-.58)/.30)*math.Sin(phase-.22) + 1.30*cubic((span-.82)/.30)*math.Sin(phase-.55))
+		if animated {
+			q.Y += root * (.25*cubic((span-.30)/.30)*math.Sin(phase+.35) + .85*cubic((span-.58)/.30)*math.Sin(phase-.22) + 1.30*cubic((span-.82)/.30)*math.Sin(phase-.55))
+		}
 		posed[i] = q
 	}
 	normals := make([]maths.Vec, len(posed))
