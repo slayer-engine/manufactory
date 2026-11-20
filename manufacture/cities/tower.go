@@ -49,6 +49,30 @@ type Pins struct {
 	// tower stands in. Shafts are drawn narrower, or fewer, so that the
 	// tower, its gaps and its base fit in it.
 	Room float64
+	// Skin is what the faces are made of, one of SkinNames, and Style
+	// how a granite skin is windowed, punched or ribbon, in every
+	// segment; Colour is the name of the colour option the skin takes
+	// from the data, for the skins that have several. Use is office or
+	// home for every segment. Each is empty if not pinned.
+	Skin  Skin
+	Style string
+	// Colour names the stone, the tint or the pastel the skin wears.
+	Colour string
+	// Use is what every segment is used for, office or home.
+	Use Use
+	// Cyber and Planted, when given, say that the cyberpunk layer is on
+	// every face, or that terraces and balconies hold trees on every
+	// face, or that neither is.
+	Cyber, Planted *bool
+	// Spiral, when given, says that the tower is blocks of a few storeys,
+	// each turned on the one below, so that its floors rotate as it rises.
+	Spiral *bool
+	// Storeys, if over nought, is how many storeys each shaft has, and
+	// Segments how many segments a shaft is cut into.
+	Storeys, Segments int
+	// Width, if over nought, is the width in metres of the plan at its
+	// foot, in place of the draw.
+	Width float64
 }
 
 // SpanKind is what joins the shafts of a tower.
@@ -75,6 +99,10 @@ type Segment struct {
 	// Turn is how many degrees about the vertical axis the segment's
 	// plan is turned from that of the segment below.
 	Turn float64
+	// Use is what the segment is for, which lights its windows by night,
+	// and Style how a granite segment is windowed.
+	Use   Use
+	Style string
 }
 
 // Shaft is one stack of segments on a base, standing on its own centre
@@ -118,8 +146,15 @@ type Tower struct {
 	// SpanStorey is the storey of the skybridges, counted from the
 	// shaft's own first floor.
 	SpanStorey int
-	seed       Seed
-	drawing    *drawer
+	// Skin is what the faces are made of, Cyber says the cyberpunk layer
+	// is over it, and Planted that terraces and balconies hold trees.
+	Skin           Skin
+	Cyber, Planted bool
+	seed           Seed
+	drawing        *drawer
+	colour, style  string
+	trees          []Tree
+	width          float64
 	// scale is how much narrower than drawn the plans are made to fit
 	// the room, and room the width of the block, or nought.
 	scale, room float64
@@ -207,6 +242,9 @@ func (tower *Tower) draw(pins Pins) error {
 		return fmt.Errorf("cities: no plan %q, only %v", pins.Plan,
 			PlanNames())
 	}
+	if err := tower.dressed(pins); err != nil {
+		return err
+	}
 	count := drawing.reach("shafts", Place{}, reach)
 	if pins.Shafts != 0 {
 		count = pins.Shafts
@@ -284,6 +322,9 @@ func (tower *Tower) stack(pins Pins, count int) error {
 	drawing, reach := tower.drawing, tower.Irregularity
 	total := drawing.count("base-storeys", Place{}) +
 		drawing.reach("extra-storeys", Place{}, reach)
+	if pins.Storeys > 0 {
+		total = pins.Storeys
+	}
 	for index := range count {
 		at := Place{Bay: index}
 		storeys := total
