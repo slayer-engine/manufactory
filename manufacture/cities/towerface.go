@@ -129,6 +129,18 @@ type faceJob struct {
 	storeys, firstStorey, shaftStoreys, mechEvery int
 	module, mullion, spandrel                     float64
 	recess, margin, pane                          float64
+	// skin is what the face is made of, segment the segment of the shaft
+	// it is on, and use and style what that segment is for and how a
+	// granite one is windowed.
+	skin    Skin
+	segment int
+	use     Use
+	style   string
+	// last says the segment is the top of the shaft, ledge how far its
+	// plan steps in from the one below, nought if it does not, and
+	// seconds is the time the signs are drawn at.
+	last           bool
+	ledge, seconds float64
 }
 
 // mechanical is whether a storey of the shaft, counted from nought, is a
@@ -147,16 +159,51 @@ func (job faceJob) dress() []Placed {
 	var parts []Placed
 	for _, span := range job.frame.spans {
 		low, high := span[0]+job.margin, span[1]-job.margin
-		if !(high-low >= job.module) {
+		if !(high-low >= job.least()) {
 			continue
 		}
-		columns := int(math.Floor((high - low) / job.module))
+		columns := max(1, int(math.Floor((high-low)/job.module)))
 		pitch := (high - low) / float64(columns)
-		parts = append(parts, job.mullions(low, pitch, columns)...)
-		parts = append(parts, job.floors(low, high)...)
-		parts = append(parts, job.panes(low, pitch, columns)...)
+		parts = append(parts, job.span(low, high, pitch, columns)...)
 	}
 	return parts
+}
+
+// least is the least a run of face may be to be dressed: a window module,
+// but for a ribbon of glass, which needs only the width of a bar, so that
+// the narrow faces of an ellipse or an arc are dressed too.
+func (job faceJob) least() float64 {
+	if job.skin == SkinStainless ||
+		job.skin == SkinGranite && job.style == StyleRibbon {
+		return job.mullion
+	}
+	return job.module
+}
+
+// span is one run of a face dressed in the face's skin.
+func (job faceJob) span(low, high, pitch float64, columns int) []Placed {
+	switch job.skin {
+	case SkinMirror:
+		return job.mirrorSpan(low, high, pitch, columns)
+	case SkinGranite:
+		if job.style == StyleRibbon {
+			return job.ribbonSpan(low, high, pitch, columns)
+		}
+		return job.punchedSpan(low, high, pitch, columns)
+	case SkinStainless:
+		return job.ribbonSpan(low, high, pitch, columns)
+	case SkinConcrete:
+		return job.concreteSpan(low, high, pitch, columns)
+	case SkinGothic:
+		return job.gothicSpan(low, high, pitch, columns)
+	case SkinCantilever:
+		return job.cantileverSpan(low, high, pitch, columns)
+	case SkinVaporwave:
+		return job.vaporSpan(low, high, pitch, columns)
+	}
+	parts := job.mullions(low, pitch, columns)
+	parts = append(parts, job.floors(low, high)...)
+	return append(parts, job.panes(low, pitch, columns)...)
 }
 
 // mullions are the vertical bars between the windows of a span, one at
@@ -244,15 +291,9 @@ func (job faceJob) panes(low, pitch float64, columns int) []Placed {
 			if right > frame.half(top) || left < -frame.half(top) {
 				continue
 			}
-			at := Place{Bay: job.shaft, Storey: global,
-				Opening: job.face*faceStride + column}
-			look, on := job.drawing.lit(at)
-			if !on {
-				continue
-			}
-			lit = append(lit, frame.onFace("pane", Box{right - left,
-				storey - job.spandrel, job.pane}, look, left,
-				float64(index)*storey+job.spandrel, -job.recess))
+			lit = append(lit, job.lit(index, column, left, right-left,
+				float64(index)*storey+job.spandrel, storey-job.spandrel,
+				-job.recess)...)
 		}
 	}
 	return lit
