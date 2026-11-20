@@ -42,6 +42,13 @@ type Ground struct {
 	// Box is a rectangle of the map in place of the wedge, for the
 	// habits that fill one; the grid is one.
 	Box *Quarter
+	// Height is the height of the ground at a place on the map, for the
+	// habits that follow it; the contour is one. Beyond the ground it
+	// gives the height of the nearest ground there is.
+	Height func(east, north float64) float64
+	// Climb is how many rows of terraces climb a slope and how they
+	// stand, for the contour.
+	Climb *Climb
 }
 
 // Pitch is the ground one item takes in a layout in lanes, and which way
@@ -81,6 +88,10 @@ type Item struct {
 	// Facing is the way it is preferred to face, if Faced.
 	Facing Facing
 	Faced  bool
+	// Run is the room the item numbered from nought takes, for the habits
+	// that lay items end to end; a row of terraces is one. It is nothing
+	// for an item that is not drawn in a row.
+	Run func(index int) (Run, error)
 }
 
 // Site is one place for one item, and the way it faces.
@@ -116,11 +127,14 @@ const (
 	HabitGrid = "grid"
 	// HabitScatter is the habit of places spread evenly over the ground.
 	HabitScatter = "scatter"
+	// HabitContour is the habit of rows of terraces climbing a slope
+	// along its contours.
+	HabitContour = "contour"
 )
 
 // HabitNames are the names a stand may give its habit.
 func HabitNames() []string {
-	return []string{HabitLattice, HabitGrid, HabitScatter}
+	return []string{HabitLattice, HabitGrid, HabitScatter, HabitContour}
 }
 
 // HabitNamed is the habit of a name, or why there is none.
@@ -132,6 +146,8 @@ func HabitNamed(name string) (Habit, error) {
 		return Grid{}, nil
 	case HabitScatter:
 		return Scatter{}, nil
+	case HabitContour:
+		return Contour{}, nil
 	}
 	return nil, fmt.Errorf("cities: no habit named %q, only %v", name,
 		HabitNames())
