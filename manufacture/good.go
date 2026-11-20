@@ -253,6 +253,8 @@ func (made good) faces() int {
 		switch solid := one.Shape.(type) {
 		case *shape.Mesh:
 			faces += len(solid.Faces)
+		case *shape.MeshGroup:
+			faces += solid.StoredFaces()
 		case interface{ FaceCount() int }:
 			faces += solid.FaceCount()
 		}
