@@ -24,7 +24,7 @@ func (yurtRow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	design, err := cities.Yurt()
+	design, err := cities.YurtAt(cities.Detail(detail))
 	if err != nil {
 		return good{}, err
 	}
