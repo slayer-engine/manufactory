@@ -66,9 +66,13 @@ const (
 	DrawOptions Draw = "options"
 )
 
-// pickedKind is the only kind of number a culture's data holds. Nothing
-// in a culture is measured.
-const pickedKind = "picked"
+// pickedKind and recalledKind are the kinds of number a culture's data
+// holds: one chosen, and one remembered from a place and not looked up.
+// Nothing in a culture is measured.
+const (
+	pickedKind   = "picked"
+	recalledKind = "recalled"
+)
 
 // option is one choice of an element drawn from options: a name, its
 // weight against the others, and what a look needs of it.
@@ -97,11 +101,12 @@ type element struct {
 	By      string   `yaml:"by"`
 }
 
-// cultureFile is one data file: a culture's name, a line on it, and its
-// elements.
+// cultureFile is one data file: a culture's name, a line on it, the
+// culture it starts from, if it is a variant of one, and its elements.
 type cultureFile struct {
 	Culture  string    `yaml:"culture"`
 	Says     string    `yaml:"says"`
+	From     string    `yaml:"from"`
 	Elements []element `yaml:"elements"`
 }
 
@@ -153,40 +158,65 @@ func readCultureFile(name string) (cultureFile, error) {
 	return file, nil
 }
 
-// LoadCulture is the culture of a name: the common elements, and over
-// them the culture's own. It refuses the common file as a culture, a
-// name there is no data for, and an element written twice in a file.
+// LoadCulture is the culture of a name: the common elements, over them
+// those of the culture it starts from if it says one, and over those its
+// own. It refuses the common file as a culture, a name there is no data
+// for, a culture that starts from a variant, and an element written twice.
 func LoadCulture(name string) (*Culture, error) {
 	if name == commonCulture {
 		return nil, fmt.Errorf("cities: %q is the elements every culture "+
 			"starts from, not a culture", name)
 	}
+	own, err := readCultureFile(name)
+	if err != nil {
+		return nil, err
+	}
+	files := []string{commonCulture, name}
+	if own.From != "" {
+		files = []string{commonCulture, own.From, name}
+	}
 	culture := &Culture{Name: name, elements: map[string]element{}}
-	for _, from := range []string{commonCulture, name} {
-		file, err := readCultureFile(from)
-		if err != nil {
+	for _, from := range files {
+		if err := culture.layer(from, name); err != nil {
 			return nil, err
-		}
-		seen := map[string]bool{}
-		for _, each := range file.Elements {
-			if seen[each.Name] {
-				return nil, fmt.Errorf("cities: %s.yaml says %s twice",
-					from, each.Name)
-			}
-			seen[each.Name], culture.elements[each.Name] = true, each
 		}
 	}
 	return culture, nil
 }
 
+// layer lays the elements of one file over the culture's, refusing an
+// element written twice in it, and a file a culture starts from that
+// itself starts from another, which is a chain nobody can read.
+func (culture *Culture) layer(from, name string) error {
+	file, err := readCultureFile(from)
+	if err != nil {
+		return err
+	}
+	if from != name && file.From != "" {
+		return fmt.Errorf("cities: %s starts from %s, which starts from %s",
+			name, from, file.From)
+	}
+	seen := map[string]bool{}
+	for _, each := range file.Elements {
+		if seen[each.Name] {
+			return fmt.Errorf("cities: %s.yaml says %s twice", from,
+				each.Name)
+		}
+		seen[each.Name], culture.elements[each.Name] = true, each
+	}
+	return nil
+}
+
 // check refuses an element with no name, a scope or draw that is
 // not one there is, no unit, no line on what it is, a kind that is not
-// picked, or no word on who picked it.
+// picked or recalled, or no word on who picked or recalled it.
 func (each element) check() error {
 	if each.Name == "" || each.Says == "" || each.Unit == "" ||
-		each.By == "" || each.Kind != pickedKind {
+		each.By == "" ||
+		(each.Kind != pickedKind && each.Kind != recalledKind) {
 		return fmt.Errorf("element %q needs a name, what it says, a unit, "+
-			"kind %s and who picked it", each.Name, pickedKind)
+			"kind %s or %s and who chose it", each.Name, pickedKind,
+			recalledKind)
 	}
 	if !slices.Contains(scopes, each.Scope) {
 		return fmt.Errorf("element %s has scope %q, and the scopes are %v",
@@ -531,10 +561,17 @@ func (drawing *drawer) glass(at Place) (*thing.Material, error) {
 	if !alight {
 		return dark, drawing.trouble
 	}
+	return drawing.litGlass(dark, at), drawing.trouble
+}
+
+// litGlass is glass alight at a place: the dark glass given, glowing at
+// the heat the culture draws for the place.
+func (drawing *drawer) litGlass(dark *thing.Material,
+	at Place) *thing.Material {
 	heat := drawing.heat(at)
 	lit := *dark
 	lit.Name = fmt.Sprintf("cities lit window %.0fK", heat)
 	lit.Glow = swatches.Light(swatch.Planckian(heat)).Scale(
 		drawing.fixed("window-glow"))
-	return &lit, drawing.trouble
+	return &lit
 }

@@ -1,6 +1,7 @@
 package cities
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"slices"
@@ -57,11 +58,14 @@ func Styles() []string { return []string{StyleFestival, StyleLanternRows} }
 // it is hung, from nought to one, the name of the kind that stands in
 // each sign's slot, or nothing for plain glowing panels, and the style,
 // or nothing for the festival. Lantern rows are hung by their own numbers
-// in the culture and not by density, which they do not read.
+// in the culture and not by density, which they do not read. Culture is
+// the culture they are drawn from, a variant of the lashings culture for
+// narrower gaps, or nothing for the lashings culture itself.
 type LashingsAsk struct {
 	Density float64
 	Sign    string
 	Style   string
+	Culture string
 }
 
 // Slot is a place for a sign hung from a cable: its middle in the group's
@@ -100,7 +104,7 @@ func NewLashings(ask LashingsAsk, group []Volume,
 		return nil, fmt.Errorf("cities: lashings are hung in one of %v, "+
 			"not %q", Styles(), ask.Style)
 	}
-	drawing, err := newDrawer(lashingsCulture, seed)
+	drawing, err := newDrawer(cmp.Or(ask.Culture, lashingsCulture), seed)
 	if err != nil {
 		return nil, err
 	}
