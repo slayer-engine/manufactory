@@ -1,10 +1,11 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
 	"math"
 	"testing"
+
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/shape"
 )
 
 func TestWalrusFresh5Construction(t *testing.T) {
@@ -14,6 +15,7 @@ func TestWalrusFresh5Construction(t *testing.T) {
 		}
 	}
 }
+
 func TestWalrusFresh5ConnectedAndMotion(t *testing.T) {
 	rest, e := WalrusFresh5(0, 0)
 	if e != nil {
