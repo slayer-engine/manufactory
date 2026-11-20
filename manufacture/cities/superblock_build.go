@@ -49,12 +49,12 @@ func covers(neighbour, lot Rect, side int) bool {
 	return same(neighbour.X1, lot.X0) && spansZ
 }
 
-// faceFrame is where one wall of a lot's building stands: its own frame,
+// wallFrame is where one wall of a lot's building stands: its own frame,
 // with the origin at the foot of its left edge as the outside sees it and
 // its face looking out along z, set in the parcel's; and the wall's
 // length. The front and back walls run the whole width, and the side
 // walls stand between them, so that no corner is drawn twice.
-func faceFrame(lot Rect, side int, recess float64) (maths.Subspace, float64) {
+func wallFrame(lot Rect, side int, recess float64) (maths.Subspace, float64) {
 	width, depth := lot.Width(), lot.Depth()-2*recess
 	switch side {
 	case frontSide:
@@ -70,8 +70,8 @@ func faceFrame(lot Rect, side int, recess float64) (maths.Subspace, float64) {
 		maths.Rotation(maths.YAxis, -quarterTurn), 0), depth
 }
 
-// boxCorners is how many corners a box has.
-const boxCorners = 8
+// cornersOfBox is how many corners a box has.
+const cornersOfBox = 8
 
 // volumeOf is the box of air a box takes when it stands at a point of a
 // frame, and the frame stands in the parcel: the least and greatest of
@@ -82,7 +82,7 @@ func volumeOf(kind string, plot int, frame maths.Subspace, size Box,
 	volume := Volume{Kind: kind, Plot: plot,
 		Low:  [3]float64{math.Inf(1), math.Inf(1), math.Inf(1)},
 		High: [3]float64{math.Inf(-1), math.Inf(-1), math.Inf(-1)}}
-	for corner := range boxCorners {
+	for corner := range cornersOfBox {
 		point := frame.Out(at.Add(maths.V(
 			size.Width*float64(corner&1), size.Height*float64(corner>>1&1),
 			size.Depth*float64(corner>>2&1))))
@@ -229,7 +229,7 @@ func (growing *accretion) face(index, side int) {
 	}
 	drawing := growing.drawing
 	plot := growing.out.Plots[index]
-	frame, width := faceFrame(plot.Lot, side, drawing.fixed("recess"))
+	frame, width := wallFrame(plot.Lot, side, drawing.fixed("recess"))
 	front := Facade{Width: width, Height: plot.Height,
 		Recess:           drawing.fixed("recess"),
 		FrameWidth:       drawing.fixed("frame-width"),

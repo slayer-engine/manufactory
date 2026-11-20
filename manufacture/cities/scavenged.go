@@ -123,10 +123,10 @@ type Straps struct{ Width, Thickness, Spacing float64 }
 // person has.
 type Interior struct{ Share, Storey, PerPerson float64 }
 
-// Plan is everything a scavenged cluster takes from data: how many parts
+// ClusterPlan is everything a scavenged cluster takes from data: how many parts
 // by default, the size range of a part drawn from any kind, how many tries
 // a draw has, the bands and the interior.
-type Plan struct {
+type ClusterPlan struct {
 	Count                     int
 	SizeLeast, SizeMost       float64
 	DrawTries, DirectionTries int
@@ -215,9 +215,9 @@ func (interior Interior) Occupancy(volume float64) Occupancy {
 }
 
 // Scavenged is the plan the data gives, or why it does not.
-func Scavenged() (Plan, error) {
+func Scavenged() (ClusterPlan, error) {
 	reader := &choiceReader{}
-	plan := Plan{Count: reader.whole("scavenged-part-count"),
+	plan := ClusterPlan{Count: reader.whole("scavenged-part-count"),
 		SizeLeast:      reader.of("scavenged-size-least"),
 		SizeMost:       reader.of("scavenged-size-most"),
 		DrawTries:      reader.whole("scavenged-draw-tries"),
@@ -229,14 +229,14 @@ func Scavenged() (Plan, error) {
 			Storey:    reader.of("scavenged-storey-height"),
 			PerPerson: reader.of("scavenged-floor-per-person")}}
 	if reader.trouble != nil {
-		return Plan{}, reader.trouble
+		return ClusterPlan{}, reader.trouble
 	}
 	return plan, plan.Sound()
 }
 
 // Sound refuses a plan that cannot make a cluster: no parts, a size range
 // that is not one, a band or an interior of no size.
-func (plan Plan) Sound() error {
+func (plan ClusterPlan) Sound() error {
 	switch {
 	case plan.Count < 1 || plan.DrawTries < 1 || plan.DirectionTries < 1:
 		return fmt.Errorf("cities: a cluster needs a part and a try at "+
@@ -293,7 +293,7 @@ func Overlap(first, second maths.Box, tolerance float64) bool {
 // placed, whose they are and where, the centre of mass and the mass so
 // far, and the draws that choose directions.
 type docking struct {
-	plan    Plan
+	plan    ClusterPlan
 	pieces  []Piece
 	rng     *rand.Rand
 	boxes   []maths.Box
@@ -454,7 +454,7 @@ func order(pieces []Piece) []int {
 // touching the cluster and overlapping no part, from a direction the seed
 // draws, as near the centre of mass as it fits, and banded to the part it
 // touches. It refuses an empty list of pieces.
-func Accrete(plan Plan, pieces []Piece, seed Seed) (Cluster, error) {
+func Accrete(plan ClusterPlan, pieces []Piece, seed Seed) (Cluster, error) {
 	if len(pieces) == 0 {
 		return Cluster{}, fmt.Errorf("cities: a cluster needs a piece")
 	}

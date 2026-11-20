@@ -75,7 +75,7 @@ type scavengedPart struct {
 // scavenged is a cluster laid out: the plan it was drawn by, its parts as
 // drawn, and where each docks.
 type scavenged struct {
-	plan    cities.Plan
+	plan    cities.ClusterPlan
 	parts   []scavengedPart
 	cluster cities.Cluster
 }
@@ -164,7 +164,7 @@ func (laid scavenged) report() string {
 // catalogue is tried again if it cannot be made or does not fit the size
 // range; one the set names must be made. It says so if no kind fits in the
 // tries the plan allows.
-func drawPart(plan cities.Plan, ask ClusterAsk, rng *rand.Rand,
+func drawPart(plan cities.ClusterPlan, ask ClusterAsk, rng *rand.Rand,
 	detail string,
 ) (scavengedPart, error) {
 	for range plan.DrawTries {
@@ -228,7 +228,7 @@ func randomTurn(rng *rand.Rand) maths.Orientation {
 }
 
 // fitsSize is whether a length is in the plan's size range.
-func fitsSize(plan cities.Plan, length float64) bool {
+func fitsSize(plan cities.ClusterPlan, length float64) bool {
 	return length >= plan.SizeLeast && length <= plan.SizeMost
 }
 

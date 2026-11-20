@@ -294,7 +294,7 @@ func TestWithNoPartsTheCatalogueIsDrawnFromLessTheClusterItself(t *testing.T) {
 }
 
 func TestOnlyALengthInTheSizeRangeFits(t *testing.T) {
-	plan := cities.Plan{SizeLeast: 3, SizeMost: 120}
+	plan := cities.ClusterPlan{SizeLeast: 3, SizeMost: 120}
 	for length, want := range map[float64]bool{2: false, 3: true, 50: true,
 		120: true, 121: false} {
 		if got := fitsSize(plan, length); got != want {

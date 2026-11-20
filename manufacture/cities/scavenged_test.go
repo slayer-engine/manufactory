@@ -56,7 +56,7 @@ func piecesOfBoxes(t *testing.T) []Piece {
 
 // theCluster is the dozen boxes docked from a seed, with a plan, or the
 // test's end.
-func theCluster(t *testing.T, plan Plan, seed Seed) ([]Piece, Cluster) {
+func theCluster(t *testing.T, plan ClusterPlan, seed Seed) ([]Piece, Cluster) {
 	t.Helper()
 	pieces := piecesOfBoxes(t)
 	cluster, err := Accrete(plan, pieces, seed)
@@ -67,7 +67,7 @@ func theCluster(t *testing.T, plan Plan, seed Seed) ([]Piece, Cluster) {
 }
 
 // thePlan is the plan the data gives, or the test's end.
-func thePlan(t *testing.T) Plan {
+func thePlan(t *testing.T) ClusterPlan {
 	t.Helper()
 	plan, err := Scavenged()
 	if err != nil {
@@ -89,9 +89,9 @@ func separation(first, second maths.Box) float64 {
 	return math.Sqrt(squares)
 }
 
-// inside is whether a point lies in or on a convex outline, counter-
+// insideOutline is whether a point lies in or on a convex outline, counter-
 // clockwise about an axis, to a tolerance.
-func inside(outline []maths.Vec, axis, point maths.Vec) bool {
+func insideOutline(outline []maths.Vec, axis, point maths.Vec) bool {
 	for index, corner := range outline {
 		next := outline[(index+1)%len(outline)]
 		edge := next.Sub(corner)
@@ -170,7 +170,7 @@ func TestABandEnclosesBothPartsCrossSectionsAtItsStation(t *testing.T) {
 				for _, piece := range []int{join.Piece, join.To} {
 					for _, point := range Slice(pieces[piece],
 						offsets[piece], band.Axis, at) {
-						if !inside(band.Hull, band.Axis, point) {
+						if !insideOutline(band.Hull, band.Axis, point) {
 							t.Fatalf("seed %d: a band of part %d leaves "+
 								"out %v of part %d", seed, join.Piece,
 								point, piece)
@@ -265,7 +265,7 @@ func TestTheHullOfManyPointsHoldsThemAllAndTurnsOneWay(t *testing.T) {
 			}
 		}
 		for _, point := range points {
-			if !inside(outline, axis, point) {
+			if !insideOutline(outline, axis, point) {
 				t.Fatalf("round %d: the hull leaves out %v", round, point)
 			}
 		}
@@ -417,13 +417,13 @@ func TestAClusterOfNothingOrOfAPartWithNoFacesIsRefused(t *testing.T) {
 
 func TestAPlanThatCannotMakeAClusterIsRefused(t *testing.T) {
 	good := thePlan(t)
-	for name, change := range map[string]func(*Plan){
-		"no parts":         func(plan *Plan) { plan.Count = 0 },
-		"a size backwards": func(plan *Plan) { plan.SizeMost = plan.SizeLeast / 2 },
-		"no band":          func(plan *Plan) { plan.Band.Width = 0 },
-		"no spacing":       func(plan *Plan) { plan.Band.Spacing = 0 },
-		"too much usable":  func(plan *Plan) { plan.Interior.Share = 1.5 },
-		"no floor":         func(plan *Plan) { plan.Interior.PerPerson = 0 },
+	for name, change := range map[string]func(*ClusterPlan){
+		"no parts":         func(plan *ClusterPlan) { plan.Count = 0 },
+		"a size backwards": func(plan *ClusterPlan) { plan.SizeMost = plan.SizeLeast / 2 },
+		"no band":          func(plan *ClusterPlan) { plan.Band.Width = 0 },
+		"no spacing":       func(plan *ClusterPlan) { plan.Band.Spacing = 0 },
+		"too much usable":  func(plan *ClusterPlan) { plan.Interior.Share = 1.5 },
+		"no floor":         func(plan *ClusterPlan) { plan.Interior.PerPerson = 0 },
 	} {
 		plan := good
 		change(&plan)

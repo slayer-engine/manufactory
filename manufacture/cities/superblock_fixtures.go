@@ -118,7 +118,7 @@ func (growing *accretion) span(at Place, alley Rect, axis int, floor,
 // above the ground, a cage or a box by the draw, and a sign by another.
 func (growing *accretion) hangings(index, side int) {
 	plot := growing.out.Plots[index]
-	frame, length := faceFrame(plot.Lot, side,
+	frame, length := wallFrame(plot.Lot, side,
 		growing.drawing.fixed("recess"))
 	for storey := 1; storey < plot.Storeys; storey++ {
 		at := Place{Row: side, Bay: index, Storey: storey}
