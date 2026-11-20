@@ -92,7 +92,7 @@ func parkGroveWeight(park CityPark, at maths.Vec, from seed) float64 {
 func (city ClusteredCityLayout) vacantLandscape(batch *cityBatch, from seed) error {
 	vacant := city.vacant
 	if !city.vacantIndexed {
-		all, err := PlanCity(city.base.grid, from)
+		all, err := planCity(city.base.grid, from)
 		if err != nil {
 			return err
 		}

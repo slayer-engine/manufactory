@@ -210,24 +210,8 @@ func TestMacrostructureLoftVolumeAndArchFormula(t *testing.T) {
 	}
 }
 
-func TestLandformElevationUsesTypedMetresAndStableSeeds(t *testing.T) {
+func TestLandformSeedsVaryTheSkin(t *testing.T) {
 	spec := DefaultLandform(MountainMassif)
-	height, err := LandformElevation(spec, Sow(2), measure.Metres(0), measure.Metres(0))
-	if err != nil || height != spec.Height {
-		t.Fatal("typed mountain summit", height, err)
-	}
-	outside, err := LandformElevation(spec, Sow(2), measure.Metres(6000), measure.Metres(0))
-	if err != nil || outside.InMetres() != 0 {
-		t.Fatal("outside landform")
-	}
-	if _, err := LandformElevation(spec, seed{}, measure.Metres(0),
-		measure.Metres(0)); err == nil {
-		t.Fatal("unsown landform sample")
-	}
-	if _, err := LandformElevation(spec, Sow(2), measure.Metres(math.Inf(1)),
-		measure.Metres(0)); err == nil {
-		t.Fatal("infinite landform sample")
-	}
 	row, _ := Landform(spec)
 	first, _ := Make(row, Sow(2))
 	same, _ := Make(row, Sow(2))

@@ -170,7 +170,7 @@ func parkTerrain(batch *cityBatch, park CityPark) {
 
 // parkUrbanTerrain keeps the same triangulated relief and every tree and path,
 // but finishes clear portions as city service surfaces around the new infill.
-func parkUrbanTerrain(batch *cityBatch, park CityPark, trees []CityTree) {
+func parkUrbanTerrain(batch *cityBatch, park CityPark, trees []cityTree) {
 	parkTerrainWithTrees(batch, park, trees, true)
 }
 
@@ -193,7 +193,7 @@ func parkUrbanTerrainRole(park CityPark, paths [][]maths.Vec, buckets map[[2]int
 
 // parkTerrainWithTrees adds the park ground to batch as a mesh with one cell
 // per grid square. Urban parks take their roles from the urban rules.
-func parkTerrainWithTrees(batch *cityBatch, park CityPark, trees []CityTree, urban bool) {
+func parkTerrainWithTrees(batch *cityBatch, park CityPark, trees []cityTree, urban bool) {
 	nx, nz, sx, sz := parkTerrainGrid(park)
 	x0, z0 := park.At.X-park.Width.InMetres()/2, park.At.Z-park.Depth.InMetres()/2
 	paths := parkPaths(park)

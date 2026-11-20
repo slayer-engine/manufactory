@@ -15,45 +15,45 @@ func TestNeymanScottUsesPoissonParentsAndCorrectOffspringDispersions(t *testing.
 	spec.Width, spec.Depth = measure.Metres(4000), measure.Metres(4000)
 	spec.ParentSpacing, spec.Spread = measure.Metres(500), measure.Metres(100)
 	spec.MeanOffspring = 120
-	for _, pattern := range []ClusterPattern{ThomasGaussian, NeymanScottDisk} {
+	for _, pattern := range []clusterPattern{thomasGaussian, neymanScottDisk} {
 		spec.Pattern = pattern
-		sample, err := SampleNeymanScott(spec, Sow(17))
+		sample, err := sampleNeymanScott(spec, Sow(17))
 		if err != nil {
 			t.Fatal(err)
 		}
 		parents := map[uint64]maths.Vec{}
-		for _, parent := range sample.Parents() {
+		for _, parent := range sample.ownedParents() {
 			parents[parent.Seed] = parent.At
 		}
 		radial2 := 0.0
 		seen := map[uint64]bool{}
-		for _, child := range sample.Offspring() {
+		for _, child := range sample.offspring {
 			if seen[child.Seed] {
 				t.Fatal("duplicate child seed")
 			}
 			seen[child.Seed] = true
 			distance := child.At.Sub(parents[child.Parent]).Len()
 			radial2 += distance * distance
-			if pattern == NeymanScottDisk && distance > 100.0000001 {
+			if pattern == neymanScottDisk && distance > 100.0000001 {
 				t.Fatal("disk offspring outside radius")
 			}
 		}
 		radial2 /= float64(len(sample.offspring))
 		expected := 20000.0
-		if pattern == NeymanScottDisk {
+		if pattern == neymanScottDisk {
 			expected = 5000
 		}
 		if math.Abs(radial2/expected-1) > .08 {
 			t.Fatalf("%s radial second moment %v, expected %v", pattern, radial2, expected)
 		}
-		same, _ := SampleNeymanScott(spec, Sow(17))
+		same, _ := sampleNeymanScott(spec, Sow(17))
 		if !reflect.DeepEqual(sample, same) {
 			t.Fatal("unstable process")
 		}
 	}
 	parentCounts := map[int]bool{}
 	for seed := uint64(0); seed < 8; seed++ {
-		sample, _ := SampleNeymanScott(spec, Sow(seed))
+		sample, _ := sampleNeymanScott(spec, Sow(seed))
 		parentCounts[len(sample.parents)] = true
 	}
 	if len(parentCounts) < 3 {
@@ -67,7 +67,7 @@ func TestClusteredCityKeepsExactlyTenThousandBuildingsClearOfReservedLand(t *tes
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(layout.Buildings()) != 10000 || len(layout.Parks()) != 2 || len(layout.Ramps()) != 4 {
+	if len(layout.Buildings()) != 10000 || len(layout.parks) != 2 || len(layout.ramps) != 4 {
 		t.Fatal("population or reserved infrastructure")
 	}
 	seen := map[uint64]bool{}
@@ -84,7 +84,7 @@ func TestClusteredCityKeepsExactlyTenThousandBuildingsClearOfReservedLand(t *tes
 	if !reflect.DeepEqual(layout.Buildings(), same.Buildings()) {
 		t.Fatal("city changed for identical inputs")
 	}
-	t.Logf("%d buildings, %d Poisson district centres, %d parks, %d ground ramps", len(layout.Buildings()), len(layout.Parents()), len(layout.Parks()), len(layout.Ramps()))
+	t.Logf("%d buildings, %d Poisson district centres, %d parks, %d ground ramps", len(layout.Buildings()), len(layout.parents), len(layout.parks), len(layout.ramps))
 	row, err := ClusteredCity(spec)
 	if err != nil {
 		t.Fatal(err)
@@ -128,7 +128,7 @@ func TestClusteredHighwayRampsJoinDecksAndActualGroundStreets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, ramp := range layout.Ramps() {
+	for _, ramp := range layout.ramps {
 		if ramp.at(0) != ramp.Points[0] || ramp.at(1) != ramp.Points[3] || ramp.at(0).Y != 8 || ramp.at(1).Y != .04 {
 			t.Fatal("disconnected ramp elevations")
 		}
@@ -147,7 +147,7 @@ func TestClusteredNativeTreesAndNightWindowsStayBatchedAndVaried(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	trees := layout.Trees()
+	trees := layout.trees
 	if len(trees) < 1000 {
 		t.Fatal("missing street rows and park groves", len(trees))
 	}

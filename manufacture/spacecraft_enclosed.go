@@ -11,13 +11,13 @@ func (row spacecraft) enclosed(assembly *instrumentAssembly,
 ) {
 	aperture := size.aperture
 	bus := aperture * spacecraftValue("bus-height")
-	busProfile := []ComponentProfilePoint{
+	busProfile := []componentProfilePoint{
 		{Radius: measure.Metres(spaceZero), Height: measure.Metres(spaceZero)},
 		{Radius: measure.Metres(size.radius), Height: measure.Metres(spaceZero)},
 		{Radius: measure.Metres(size.radius), Height: measure.Metres(bus)},
 		{Radius: measure.Metres(spaceZero), Height: measure.Metres(bus)},
 	}
-	ComponentSpec{Form: ComponentDrum, Radius: measure.Metres(size.radius),
+	componentSpec{Form: componentDrum, Radius: measure.Metres(size.radius),
 		Height: measure.Metres(bus), Cuts: octagonSides, Profile: busProfile,
 		exact: &componentMetrics{radius: size.radius, height: bus,
 			profile: [][coordinatePair]float64{{spaceZero, spaceZero}, {size.radius, spaceZero},
@@ -29,13 +29,13 @@ func (row spacecraft) enclosed(assembly *instrumentAssembly,
 	// own angle, and draws a sawtooth inside the tube
 	tubeStart := maths.V(spaceZero, bus, spaceZero)
 	tubePose := maths.NewSubspace(tubeStart, maths.Identity, spaceOne)
-	tubeProfile := []ComponentProfilePoint{
+	tubeProfile := []componentProfilePoint{
 		{Radius: measure.Metres(size.radius), Height: measure.Metres(spaceZero)},
 		{Radius: measure.Metres(size.radius), Height: measure.Metres(size.length)},
 		{Radius: measure.Metres(size.radius - wall), Height: measure.Metres(size.length)},
 		{Radius: measure.Metres(size.radius - wall), Height: measure.Metres(spaceZero)},
 	}
-	ComponentSpec{Form: ComponentDrum, Frame: tubePose,
+	componentSpec{Form: componentDrum, Frame: tubePose,
 		Radius: measure.Metres(size.radius), Height: measure.Metres(size.length),
 		Smooth: true, Profile: tubeProfile,
 		exact: &componentMetrics{radius: size.radius, height: size.length,
@@ -46,7 +46,7 @@ func (row spacecraft) enclosed(assembly *instrumentAssembly,
 	// for, and is shaded as one, as the tube is
 	lift := bus + aperture*spacecraftValue("mirror-lift")
 	mirrorAt := maths.V(spaceZero, lift, spaceZero)
-	ComponentSpec{Form: ComponentDish, Position: mirrorAt,
+	componentSpec{Form: componentDish, Position: mirrorAt,
 		Radius: measure.Metres(aperture * spaceHalf),
 		Depth:  measure.Metres(aperture * spacecraftValue("mirror-depth")),
 		Smooth: true, exact: &componentMetrics{radius: aperture * spaceHalf,

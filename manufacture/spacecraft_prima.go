@@ -242,14 +242,14 @@ func (row spacecraft) primaOptics(assembly *instrumentAssembly, size spacecraftS
 	startZ := primaValue("optical-start-z") * a
 	length := size.length
 	outer, wall := size.radius, primaValue("optical-wall")*a
-	profile := []ComponentProfilePoint{
+	profile := []componentProfilePoint{
 		{Radius: measure.Metres(outer), Height: measure.Metres(spaceZero)},
 		{Radius: measure.Metres(outer), Height: measure.Metres(length)},
 		{Radius: measure.Metres(outer - wall), Height: measure.Metres(length)},
 		{Radius: measure.Metres(outer - wall), Height: measure.Metres(spaceZero)},
 	}
 	tubePose := maths.NewSubspace(maths.V(spaceZero, centreY, startZ), axis, spaceOne)
-	ComponentSpec{Form: ComponentDrum, Frame: tubePose,
+	componentSpec{Form: componentDrum, Frame: tubePose,
 		Radius: measure.Metres(outer), Height: measure.Metres(length),
 		Smooth: true, Profile: profile}.appendTo(assembly, body)
 
@@ -319,13 +319,13 @@ func (row spacecraft) primaAnnulus(assembly *instrumentAssembly, at maths.Vec,
 ) {
 	axis := maths.About(maths.XAxis, math.Pi*spaceHalf)
 	pose := maths.NewSubspace(at, axis, spaceOne)
-	profile := []ComponentProfilePoint{
+	profile := []componentProfilePoint{
 		{Radius: measure.Metres(outer), Height: measure.Metres(spaceZero)},
 		{Radius: measure.Metres(outer), Height: measure.Metres(width)},
 		{Radius: measure.Metres(inner), Height: measure.Metres(width)},
 		{Radius: measure.Metres(inner), Height: measure.Metres(spaceZero)},
 	}
-	ComponentSpec{Form: ComponentDrum, Frame: pose,
+	componentSpec{Form: componentDrum, Frame: pose,
 		Radius: measure.Metres(outer), Height: measure.Metres(width),
 		Smooth: true, Profile: profile}.appendTo(assembly, material)
 }

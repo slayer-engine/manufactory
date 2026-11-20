@@ -24,13 +24,13 @@ func TestTheLarsonCarriesARedCabinLightInsideItsDome(t *testing.T) {
 		t.Fatal(err)
 	}
 	made := mustMake(t, "mcrn-larson", 5)
-	lights, err := made.Lights(maths.Local())
+	lights, err := PlaceLights(made.lights, maths.Local())
 	if err != nil {
 		t.Fatal(err)
 	}
 	var cabin *lit
 	for index := range lights {
-		if lights[index].Name() == want.Name {
+		if lights[index].name == want.Name {
 			cabin = &lights[index]
 		}
 	}
@@ -57,11 +57,11 @@ func TestTheLarsonCarriesARedCabinLightInsideItsDome(t *testing.T) {
 // a light with no name is still a light, and says it has none.
 func TestALightWithNoNameSaysSo(t *testing.T) {
 	made := mustMake(t, "campfire", 5)
-	lights, err := made.Lights(maths.Local())
+	lights, err := PlaceLights(made.lights, maths.Local())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(lights) == 0 || lights[0].Name() != "" {
-		t.Errorf("a campfire's light is named %q", lights[0].Name())
+	if len(lights) == 0 || lights[0].name != "" {
+		t.Errorf("a campfire's light is named %q", lights[0].name)
 	}
 }

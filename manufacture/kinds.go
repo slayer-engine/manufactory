@@ -126,10 +126,10 @@ func table() map[string]maker {
 	rows[VillageKind] = villageRow{}
 	rows[SuperblockKind] = superblockRow{}
 	rows[LashedStreetKind] = lashedStreetRow{}
-	rows[PierKind] = pierRow{}
+	rows[pierKind] = pierRow{}
 	rows["tower"] = towerRow{}
 	rows["bridge"] = bridgeRow{}
-	rows[StreetKind] = streetRow{}
+	rows[streetKind] = streetRow{}
 	rows["mariner-10"] = mariner10{}
 	rows["jimo"] = jimo{}
 	rows["optical-observatory"] = optical{Optical{

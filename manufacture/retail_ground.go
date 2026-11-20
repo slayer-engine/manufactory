@@ -60,7 +60,7 @@ type retailPrototype struct {
 	width  float64
 	meshes map[string]*mesh.Mesh
 	lamps  []retailLamp
-	slots  []FrontageSlot
+	slots  []frontageSlot
 }
 
 // retailPrototypes are the units drawn so far, by key. A unit is drawn the

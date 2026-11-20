@@ -2,10 +2,10 @@ package manufacture
 
 import "github.com/janearc/slayer/manufacture/cities"
 
-// PierKind is the name of the kind pier: a wharf pier, a deck on rows of
+// pierKind is the name of the kind pier: a wharf pier, a deck on rows of
 // piles with a shed on it, drawn by package cities and made a good here.
 // Its origin stands at the sea, so a set stands it by an absolute position.
-const PierKind = "pier"
+const pierKind = "pier"
 
 // pierRow is the kind pier.
 type pierRow struct{}

@@ -48,11 +48,11 @@ type retailLamp struct {
 	heat, luminance float64
 }
 
-// FrontageSlot is a named place on a frontage's wall plane that another
+// frontageSlot is a named place on a frontage's wall plane that another
 // kind may fill: a lettered sign over a door. The frontage draws nothing
 // in it. Place stands at the slot's lower corner nearest the frontage's
 // left end, in the frontage's frame, facing out into the street.
-type FrontageSlot struct {
+type frontageSlot struct {
 	Unit          string
 	Name          string
 	Place         maths.Subspace
@@ -71,7 +71,7 @@ type retailBuilder struct {
 	level  int
 	skins  map[string]surface
 	lamps  []retailLamp
-	slots  []FrontageSlot
+	slots  []frontageSlot
 	left   float64
 	width  float64
 	extra  float64

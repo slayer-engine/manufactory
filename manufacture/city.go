@@ -10,11 +10,11 @@ import (
 	"github.com/janearc/slayer/maths/noise"
 )
 
-// CityGrid describes authored, flat, metre-scale scenery, not a traffic or
+// cityGrid describes authored, flat, metre-scale scenery, not a traffic or
 // planning simulation. Blocks are bounded by streets and crossed by alleys.
 // Two or four lots across each block leave every building an alley or street
 // frontage. Setback is reserved beside streets, alleys and traffic circles.
-type CityGrid struct {
+type cityGrid struct {
 	BlocksX, BlocksZ, LotsAcross       int
 	BlockLength, RoadWidth, AlleyWidth measure.Length
 	Setback, RoundaboutRadius          measure.Length
@@ -76,11 +76,11 @@ func WithCityBatchPlacement(row Kind, mode CityBatchPlacementMode) (Kind, error)
 	}
 }
 
-// DefaultCityGrid has exactly 10,000 buildings: 25 by 25 blocks, each with
+// defaultCityGrid has exactly 10,000 buildings: 25 by 25 blocks, each with
 // sixteen lots. Dimensions, districts and junction spacing are authored
 // visual choices, not measured city data or road engineering standards.
-func DefaultCityGrid() CityGrid {
-	return CityGrid{
+func defaultCityGrid() cityGrid {
+	return cityGrid{
 		BlocksX:          int(cityValue("blocks-across")),
 		BlocksZ:          int(cityValue("blocks-across")),
 		LotsAcross:       int(cityValue("lots-across")),
@@ -91,15 +91,6 @@ func DefaultCityGrid() CityGrid {
 		RoundaboutRadius: measure.Metres(cityValue("roundabout-radius")),
 		RoundaboutEvery:  int(cityValue("junction-interval")),
 	}
-}
-
-// City makes a reusable factory recipe from checked layout dimensions.
-// Make and MakeWithComplexity use the ordinary specimen/material pipeline.
-func City(grid CityGrid) (Kind, error) {
-	if err := grid.check(); err != nil {
-		return kind{}, err
-	}
-	return kind{name: "city-grid", how: cityMaker{grid}}, nil
 }
 
 // CityBuilding records one independently seeded lot and its actual envelope.
@@ -113,30 +104,27 @@ type CityBuilding struct {
 	Lot, Bounds maths.Box
 }
 
-// CityRoundabout is a junction's centre and outside carriageway radius.
+// cityRoundabout is a junction's centre and outside carriageway radius.
 // Its raised island occupies the inner half of the radius.
-type CityRoundabout struct {
+type cityRoundabout struct {
 	At     maths.Vec
 	Radius measure.Length
 }
 
-// CityLayout retains a checked plan without allocating building geometry.
+// cityLayout retains a checked plan without allocating building geometry.
 // Its accessors return owned slices; a city's seed and lot addresses are
 // independent of traversal order and extending the grid's far edges.
-type CityLayout struct {
-	grid      CityGrid
+type cityLayout struct {
+	grid      cityGrid
 	buildings []CityBuilding
-	circles   []CityRoundabout
+	circles   []cityRoundabout
 }
 
-// Buildings returns the individual, reproducible placements in lot order.
-func (city CityLayout) Buildings() []CityBuilding { return slices.Clone(city.buildings) }
-
-// Roundabouts returns the traffic circles on interior street junctions.
-func (city CityLayout) Roundabouts() []CityRoundabout { return slices.Clone(city.circles) }
+// ownedBuildings returns the individual, reproducible placements in lot order.
+func (city cityLayout) ownedBuildings() []CityBuilding { return slices.Clone(city.buildings) }
 
 // check bounds population and rejects dimensions before allocating a plan.
-func (grid CityGrid) check() error {
+func (grid cityGrid) check() error {
 	if grid.BatchPlacement != "" && grid.BatchPlacement != CityBatchFused &&
 		grid.BatchPlacement != CityBatchNested {
 		return fmt.Errorf("manufacture: unknown city batch placement mode %q", grid.BatchPlacement)
@@ -171,39 +159,39 @@ func (grid CityGrid) check() error {
 
 // margin conservatively reserves a traffic circle's diagonal corners in
 // every block, so an extension need not move previously addressed buildings.
-func (grid CityGrid) margin() float64 {
+func (grid cityGrid) margin() float64 {
 	return math.Max(grid.RoadWidth.InMetres()/2,
 		grid.RoundaboutRadius.InMetres()/math.Sqrt2) + grid.Setback.InMetres()
 }
 
 // lotWidth divides the buildable area around the central alley cross.
-func (grid CityGrid) lotWidth() float64 {
+func (grid cityGrid) lotWidth() float64 {
 	return (grid.BlockLength.InMetres() - 2*grid.margin() -
 		grid.AlleyWidth.InMetres() - 2*grid.Setback.InMetres()) / float64(grid.LotsAcross)
 }
 
 // circle identifies interior grid junctions, never adjacent circles.
-func (grid CityGrid) circle(x, z int) bool {
+func (grid cityGrid) circle(x, z int) bool {
 	return grid.RoundaboutEvery > 1 && x > 0 && z > 0 &&
 		x < grid.BlocksX && z < grid.BlocksZ &&
 		x%grid.RoundaboutEvery == 0 && z%grid.RoundaboutEvery == 0
 }
 
-// PlanCity constructs actual placements and envelopes without tessellating.
-func PlanCity(grid CityGrid, from seed) (CityLayout, error) {
+// planCity constructs actual placements and envelopes without tessellating.
+func planCity(grid cityGrid, from seed) (cityLayout, error) {
 	if err := grid.check(); err != nil {
-		return CityLayout{}, err
+		return cityLayout{}, err
 	}
 	if !from.made() {
-		return CityLayout{}, errGood
+		return cityLayout{}, errGood
 	}
-	city := CityLayout{grid: grid}
+	city := cityLayout{grid: grid}
 	pitch := grid.BlockLength.InMetres()
 	startX, startZ := -float64(grid.BlocksX)*pitch/2, -float64(grid.BlocksZ)*pitch/2
 	for z := 0; z <= grid.BlocksZ; z++ {
 		for x := 0; x <= grid.BlocksX; x++ {
 			if grid.circle(x, z) {
-				city.circles = append(city.circles, CityRoundabout{
+				city.circles = append(city.circles, cityRoundabout{
 					At:     maths.V(startX+float64(x)*pitch, 0, startZ+float64(z)*pitch),
 					Radius: grid.RoundaboutRadius})
 			}
@@ -222,7 +210,7 @@ func PlanCity(grid CityGrid, from seed) (CityLayout, error) {
 }
 
 // building gives each lot a stable address, family, dimensions and frontage.
-func (grid CityGrid) building(x, z, lot int, startX, startZ float64, from seed) CityBuilding {
+func (grid cityGrid) building(x, z, lot int, startX, startZ float64, from seed) CityBuilding {
 	address := uint64(z)<<32 | uint64(x)<<8 | uint64(lot)
 	// SplitMix's invertible permutation keeps distinct lot addresses distinct.
 	number := citySeed(from.number ^ address)
@@ -267,10 +255,10 @@ func citySeed(number uint64) uint64 {
 func cityRows() map[string]maker {
 	return map[string]maker{"city-rowhouse": cityFamily{"city-rowhouse"},
 		"city-apartment": cityFamily{"city-apartment"}, "city-tower": cityFamily{"city-tower"},
-		"city-grid-10000": cityMaker{DefaultCityGrid()}}
+		"city-grid-10000": cityMaker{defaultCityGrid()}}
 }
 
-type cityMaker struct{ grid CityGrid }
+type cityMaker struct{ grid cityGrid }
 
 // made bakes this city at its default architectural representation.
 func (row cityMaker) made(from seed) (good, error) { return row.madeAt(from, "quick") }
@@ -280,7 +268,7 @@ func (row cityMaker) madeAt(from seed, detail string) (good, error) {
 	if !cityLevel(detail) {
 		return good{}, fmt.Errorf("manufacture: city has no %s representation", detail)
 	}
-	layout, err := PlanCity(row.grid, from)
+	layout, err := planCity(row.grid, from)
 	if err != nil {
 		return good{}, err
 	}

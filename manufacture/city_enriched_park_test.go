@@ -20,10 +20,10 @@ func TestParkEnrichmentKeepsBaselinePlantingAndAddsWalkableDiverseGrove(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(grown.Buildings()) != len(baseline.Buildings()) || len(grown.Trees()) <= len(baseline.Trees()) {
-		t.Fatalf("lost city or failed to add grove: buildings %d/%d trees %d/%d", len(grown.Buildings()), len(baseline.Buildings()), len(grown.Trees()), len(baseline.Trees()))
+	if len(grown.Buildings()) != len(baseline.Buildings()) || len(grown.trees) <= len(baseline.trees) {
+		t.Fatalf("lost city or failed to add grove: buildings %d/%d trees %d/%d", len(grown.Buildings()), len(baseline.Buildings()), len(grown.trees), len(baseline.trees))
 	}
-	old := make(map[uint64]CityTree, len(baseline.trees))
+	old := make(map[uint64]cityTree, len(baseline.trees))
 	for _, tree := range baseline.trees {
 		old[tree.Seed] = tree
 	}
@@ -101,7 +101,7 @@ func TestEnrichedParkUsesSharedDetailedNativeFoliageAndDistinctLooks(t *testing.
 	}
 	// A small sample tests real quick foliage without building a whole extra
 	// city acceleration hierarchy while production rendering is active.
-	var sample []CityTree
+	var sample []cityTree
 	families := map[string]bool{}
 	for _, tree := range city.trees {
 		if !families[tree.Kind] {

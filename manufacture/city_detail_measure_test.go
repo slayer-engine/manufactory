@@ -137,7 +137,7 @@ func TestCityDetailMeasures(t *testing.T) {
 	night := DefaultClusteredCity()
 	night.Night = true
 	for _, detail := range cityLevels() {
-		measureCity(t, "grid "+detail, cityMaker{DefaultCityGrid()}, detail)
+		measureCity(t, "grid "+detail, cityMaker{defaultCityGrid()}, detail)
 		measureCity(t, "clustered day "+detail,
 			clusteredCityMaker{DefaultClusteredCity()}, detail)
 		measureCity(t, "clustered night "+detail,

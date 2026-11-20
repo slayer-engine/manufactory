@@ -17,16 +17,16 @@ type CityPark struct {
 	Width, Depth measure.Length
 }
 
-// CityHighway has separated elevated carriageways and ground connections.
+// cityHighway has separated elevated carriageways and ground connections.
 // Width includes the median gap. Clearance reserves land beside its decks.
-type CityHighway struct {
+type cityHighway struct {
 	From, To                            maths.Vec
 	Width, Median, Clearance, Elevation measure.Length
 }
 
-// CityRamp is a cubic elevated-to-ground connection to a local grid street.
+// cityRamp is a cubic elevated-to-ground connection to a local grid street.
 // Controls are physical metre positions; Width is its carriageway width.
-type CityRamp struct {
+type cityRamp struct {
 	Points [4]maths.Vec
 	Width  measure.Length
 }
@@ -35,11 +35,11 @@ type CityRamp struct {
 // highways. Count is exact; this weighted fixed-count realization is not the
 // unconstrained Thomas/Neyman–Scott offspring process returned by its sampler.
 type ClusteredCitySpec struct {
-	Grid     CityGrid
+	Grid     cityGrid
 	Count    int
-	Process  NeymanScottSpec
+	Process  neymanScottSpec
 	Parks    []CityPark
-	Highways []CityHighway
+	Highways []cityHighway
 	Trees    *CityTreeSpec
 	// ParkRelief adds shaped, planted terrain within park reservations.
 	ParkRelief bool
@@ -53,22 +53,22 @@ type ClusteredCitySpec struct {
 	Night          bool
 	// DetailView optionally simplifies small night buildings before batching.
 	// Its eye and building bounds must be in the same city coordinate space.
-	DetailView *CityDetailView
+	DetailView *cityDetailView
 }
 
 // DefaultClusteredCity reserves large parks and a diagonal freeway while
 // leaving room for exactly ten thousand clustered, individually seeded lots.
 func DefaultClusteredCity() ClusteredCitySpec {
-	grid := DefaultCityGrid()
+	grid := defaultCityGrid()
 	grid.BlocksX, grid.BlocksZ = int(districtValue("blocks-across")), int(districtValue("blocks-across"))
 	extent := grid.BlockLength.Times(float64(grid.BlocksX))
 	return ClusteredCitySpec{Grid: grid, Count: int(districtValue("building-count")),
-		Process: NeymanScottSpec{Pattern: ThomasGaussian, Width: extent, Depth: extent,
+		Process: neymanScottSpec{Pattern: thomasGaussian, Width: extent, Depth: extent,
 			ParentSpacing: measure.Metres(districtValue("parent-spacing")), Spread: measure.Metres(districtValue("cluster-spread")), MeanOffspring: districtValue("mean-offspring")},
 		Parks: []CityPark{
 			{Name: "long central park", At: maths.V(-900, 0, 200), Width: measure.Metres(districtValue("long-park-width")), Depth: measure.Metres(districtValue("long-park-depth"))},
 			{Name: "western landscape park", At: maths.V(850, 0, -1500), Width: measure.Metres(districtValue("wide-park-width")), Depth: measure.Metres(districtValue("wide-park-depth"))},
-		}, Highways: []CityHighway{{From: maths.V(-2600, 0, -2200), To: maths.V(2600, 0, 800),
+		}, Highways: []cityHighway{{From: maths.V(-2600, 0, -2200), To: maths.V(2600, 0, 800),
 			Width: measure.Metres(districtValue("highway-width")), Median: measure.Metres(districtValue("highway-median")), Clearance: measure.Metres(districtValue("highway-clearance")), Elevation: measure.Metres(districtValue("highway-elevation"))}},
 	}
 }
@@ -93,16 +93,16 @@ func ClusteredCity(spec ClusteredCitySpec) (Kind, error) {
 
 // ClusteredCityLayout owns selected lots and reserved features for inspection.
 type ClusteredCityLayout struct {
-	base          CityLayout
+	base          cityLayout
 	vacant        []cityVacantLot
 	vacantIndexed bool
 	parks         []CityPark
 	parkRelief    bool
 	parkPathWidth measure.Length
-	highways      []CityHighway
-	ramps         []CityRamp
-	parents       []ClusterPoint
-	trees         []CityTree
+	highways      []cityHighway
+	ramps         []cityRamp
+	parents       []clusterPoint
+	trees         []cityTree
 }
 
 type cityVacantLot struct {
@@ -111,19 +111,7 @@ type cityVacantLot struct {
 }
 
 // Buildings returns exactly the admitted population in stable seed order.
-func (city ClusteredCityLayout) Buildings() []CityBuilding { return city.base.Buildings() }
-
-// Parks returns owned landscape reservations.
-func (city ClusteredCityLayout) Parks() []CityPark { return slices.Clone(city.parks) }
-
-// Highways returns owned elevated highway corridors.
-func (city ClusteredCityLayout) Highways() []CityHighway { return slices.Clone(city.highways) }
-
-// Ramps returns actual highway-to-local-street connections.
-func (city ClusteredCityLayout) Ramps() []CityRamp { return slices.Clone(city.ramps) }
-
-// Parents returns the Poisson centres used by the conditioned district field.
-func (city ClusteredCityLayout) Parents() []ClusterPoint { return slices.Clone(city.parents) }
+func (city ClusteredCityLayout) Buildings() []CityBuilding { return city.base.ownedBuildings() }
 
 // check validates feature dimensions before sampling or geometry allocation.
 func (spec ClusteredCitySpec) check() error {
@@ -178,15 +166,15 @@ func PlanClusteredCity(spec ClusteredCitySpec, from seed) (ClusteredCityLayout, 
 	if err := spec.check(); err != nil {
 		return ClusteredCityLayout{}, err
 	}
-	base, err := PlanCity(spec.Grid, from)
+	base, err := planCity(spec.Grid, from)
 	if err != nil {
 		return ClusteredCityLayout{}, err
 	}
-	process, err := SampleNeymanScott(spec.Process, from)
+	process, err := sampleNeymanScott(spec.Process, from)
 	if err != nil {
 		return ClusteredCityLayout{}, err
 	}
-	city := ClusteredCityLayout{base: base, parks: slices.Clone(spec.Parks), parkRelief: spec.ParkRelief, parkPathWidth: spec.ParkPathWidth, highways: slices.Clone(spec.Highways), parents: process.Parents(),
+	city := ClusteredCityLayout{base: base, parks: slices.Clone(spec.Parks), parkRelief: spec.ParkRelief, parkPathWidth: spec.ParkPathWidth, highways: slices.Clone(spec.Highways), parents: process.ownedParents(),
 		vacantIndexed: spec.VacantLotIndex != CityVacantLotIndexOff}
 	for _, road := range city.highways {
 		city.ramps = append(city.ramps, city.highwayRamps(road)...)
@@ -205,7 +193,7 @@ func PlanClusteredCity(spec ClusteredCitySpec, from seed) (ClusteredCityLayout, 
 		for _, parent := range city.parents {
 			distance := building.Place.Origin.Sub(parent.At).Len()
 			nearest = math.Min(nearest, distance)
-			if spec.Process.Pattern == ThomasGaussian {
+			if spec.Process.Pattern == thomasGaussian {
 				weight += math.Exp(-.5 * distance * distance / (spread * spread))
 			} else if distance < spread {
 				weight++

@@ -10,46 +10,43 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// ComponentForm names one reusable closed shape shared by building and
+// componentForm names one reusable closed shape shared by building and
 // spacecraft recipes.
-type ComponentForm string
+type componentForm string
 
 const (
-	ComponentBox      ComponentForm = "box"
-	ComponentDrum     ComponentForm = "drum"
-	ComponentDome     ComponentForm = "dome"
-	ComponentSlitDome ComponentForm = "slit-dome"
-	ComponentRod      ComponentForm = "rod"
-	ComponentDish     ComponentForm = "dish"
+	componentBox      componentForm = "box"
+	componentDrum     componentForm = "drum"
+	componentDome     componentForm = "dome"
+	componentSlitDome componentForm = "slit-dome"
+	componentRod      componentForm = "rod"
+	componentDish     componentForm = "dish"
 )
-
-// BuildingForm is retained as the architectural name for ComponentForm.
-type BuildingForm = ComponentForm
 
 const (
-	BuildingBox      = ComponentBox
-	BuildingDrum     = ComponentDrum
-	BuildingDome     = ComponentDome
-	BuildingSlitDome = ComponentSlitDome
+	buildingBox      = componentBox
+	buildingDrum     = componentDrum
+	buildingDomeForm = componentDome
+	buildingSlitDome = componentSlitDome
 )
 
-// ComponentSurface is a named material role local to a recipe. Buildings use
+// componentSurface is a named material role local to a recipe. Buildings use
 // walls/roof/accent; spacecraft can name housing/optics/solar/foil roles.
-type ComponentSurface string
+type componentSurface string
 
-// BuildingSurface is retained as the architectural name for ComponentSurface.
-type BuildingSurface = ComponentSurface
+// buildingSurface is retained as the architectural name for ComponentSurface.
+type buildingSurface = componentSurface
 
 const (
-	BuildingWalls  BuildingSurface = "walls"
-	BuildingRoof   BuildingSurface = "roof"
-	BuildingAccent BuildingSurface = "accent"
+	buildingWalls  buildingSurface = "walls"
+	buildingRoof   buildingSurface = "roof"
+	buildingAccent buildingSurface = "accent"
 )
 
-// ComponentMaterial gives one named role its response. Look optionally keeps
+// componentMaterial gives one named role its response. Look optionally keeps
 // the complete scene material; otherwise the plain colour/finish fields apply.
-type ComponentMaterial struct {
-	Surface ComponentSurface
+type componentMaterial struct {
+	Surface componentSurface
 	Name    string
 	Colour  maths.Light
 	Gloss   float64
@@ -57,16 +54,16 @@ type ComponentMaterial struct {
 	Look    *thing.Material
 }
 
-// BuildingMaterial retains the architectural name for ComponentMaterial.
-type BuildingMaterial = ComponentMaterial
+// buildingMaterial retains the architectural name for ComponentMaterial.
+type buildingMaterial = componentMaterial
 
-// ComponentProfilePoint is a radius and height in a revolved component
+// componentProfilePoint is a radius and height in a revolved component
 // profile, measured from its local Y axis and bottom.
-type ComponentProfilePoint struct {
+type componentProfilePoint struct {
 	Radius, Height measure.Length
 }
 
-// ComponentSpec is one ordered closed component. Box position is its minimum
+// componentSpec is one ordered closed component. Box position is its minimum
 // corner; upright round shapes use a bottom centre. Frame places the local
 // component in a parent space (zero is identity).
 //
@@ -75,8 +72,8 @@ type ComponentProfilePoint struct {
 // part; DomeCutsPerLevel refines a dome profile. Rod endpoints are in local
 // coordinates. Required fields and form-specific restrictions are documented
 // in [building.md].
-type ComponentSpec struct {
-	Form             ComponentForm
+type componentSpec struct {
+	Form             componentForm
 	Position         maths.Vec
 	Frame            maths.Subspace
 	Width            measure.Length
@@ -88,11 +85,11 @@ type ComponentSpec struct {
 	Opening          measure.Angle
 	DomeCutsPerLevel int
 	Cuts             int
-	Profile          []ComponentProfilePoint
+	Profile          []componentProfilePoint
 	From, To         maths.Vec
 	Smooth           bool
 	Segmented        bool
-	Surface          ComponentSurface
+	Surface          componentSurface
 	exact            *componentMetrics
 }
 
@@ -103,27 +100,17 @@ type componentMetrics struct {
 	profile                                              [][coordinatePair]float64
 }
 
-// BuildingPart retains the architectural name for ComponentSpec.
-type BuildingPart = ComponentSpec
+// buildingPart retains the architectural name for ComponentSpec.
+type buildingPart = componentSpec
 
-// BuildingSpec describes a finite, upright building in metres. Bounds are
+// buildingSpec describes a finite, upright building in metres. Bounds are
 // centered on the X/Z origin, extend from ground level to Height, and must
 // contain every listed component. Parts are emitted in slice order.
-type BuildingSpec struct {
+type buildingSpec struct {
 	Name                 string
 	Width, Depth, Height measure.Length
-	Materials            []BuildingMaterial
-	Parts                []ComponentSpec
-}
-
-// SpacecraftSpec assembles a bounded spacecraft from the same components as
-// BuildingSpec. It has no randomized choices; its seed only satisfies the
-// ordinary factory interface.
-type SpacecraftSpec struct {
-	Name                 string
-	Width, Depth, Height measure.Length
-	Materials            []ComponentMaterial
-	Parts                []ComponentSpec
+	Materials            []buildingMaterial
+	Parts                []componentSpec
 }
 
 const maximumBuildingParts = 512
@@ -135,10 +122,10 @@ const (
 	buildingAccentSlot
 )
 
-// Building checks a reusable component description and returns an ordinary
+// building checks a reusable component description and returns an ordinary
 // factory kind. Its seed is accepted for factory compatibility; this explicit
 // spec has no random choices. The input slices are copied before retention.
-func Building(spec BuildingSpec) (Kind, error) {
+func building(spec buildingSpec) (Kind, error) {
 	if err := spec.check(); err != nil {
 		return kind{}, err
 	}
@@ -149,7 +136,7 @@ func Building(spec BuildingSpec) (Kind, error) {
 
 // check reports an error when the building materials, envelope or parts
 // are invalid.
-func (spec BuildingSpec) check() error {
+func (spec buildingSpec) check() error {
 	materials, err := checkComponentMaterials(spec.Materials, true)
 	if err != nil {
 		return err
@@ -158,26 +145,10 @@ func (spec BuildingSpec) check() error {
 		spec.Parts, materials, true)
 }
 
-// SpacecraftFrom checks a user-composed spacecraft and returns an ordinary
-// factory kind. Existing named spacecraft remain available through Spacecraft.
-func SpacecraftFrom(spec SpacecraftSpec) (*Kind, error) {
-	materials, err := checkComponentMaterials(spec.Materials, false)
-	if err != nil {
-		return nil, err
-	}
-	if err := checkComponentEnvelope(spec.Name, spec.Width, spec.Depth,
-		spec.Height, spec.Parts, materials, false); err != nil {
-		return nil, err
-	}
-	spec.Materials = cloneComponentMaterials(spec.Materials)
-	spec.Parts = cloneComponentParts(spec.Parts)
-	return &kind{name: spec.Name, how: spacecraftSpecMaker{spec}}, nil
-}
-
 // cloneComponentMaterials copies the materials and their looks, so the copy
 // shares no look with the caller.
-func cloneComponentMaterials(materials []ComponentMaterial) []ComponentMaterial {
-	cloned := append([]ComponentMaterial(nil), materials...)
+func cloneComponentMaterials(materials []componentMaterial) []componentMaterial {
+	cloned := append([]componentMaterial(nil), materials...)
 	for index := range cloned {
 		if cloned[index].Look != nil {
 			look := *cloned[index].Look
@@ -189,10 +160,10 @@ func cloneComponentMaterials(materials []ComponentMaterial) []ComponentMaterial 
 
 // cloneComponentParts copies the parts and their profiles, so the copy shares
 // no profile with the caller.
-func cloneComponentParts(parts []ComponentSpec) []ComponentSpec {
-	cloned := append([]ComponentSpec(nil), parts...)
+func cloneComponentParts(parts []componentSpec) []componentSpec {
+	cloned := append([]componentSpec(nil), parts...)
 	for index := range cloned {
-		cloned[index].Profile = append([]ComponentProfilePoint(nil), parts[index].Profile...)
+		cloned[index].Profile = append([]componentProfilePoint(nil), parts[index].Profile...)
 		if parts[index].exact != nil {
 			exact := *parts[index].exact
 			exact.profile = append([][coordinatePair]float64(nil), parts[index].exact.profile...)
@@ -204,15 +175,15 @@ func cloneComponentParts(parts []ComponentSpec) []ComponentSpec {
 
 // checkComponentMaterials checks the count, surface and response of each
 // material, and returns the surfaces they declare.
-func checkComponentMaterials(materials []ComponentMaterial, building bool) (map[ComponentSurface]bool, error) {
+func checkComponentMaterials(materials []componentMaterial, building bool) (map[componentSurface]bool, error) {
 	if len(materials) == 0 || len(materials) > maximumBuildingParts {
 		return nil, fmt.Errorf("manufacture: component recipe needs between one and %d materials", maximumBuildingParts)
 	}
-	known := make(map[ComponentSurface]bool, len(materials))
+	known := make(map[componentSurface]bool, len(materials))
 	for _, material := range materials {
 		valid := material.Surface != ""
 		if building {
-			valid = material.Surface == BuildingWalls || material.Surface == BuildingRoof || material.Surface == BuildingAccent
+			valid = material.Surface == buildingWalls || material.Surface == buildingRoof || material.Surface == buildingAccent
 		}
 		if !valid || known[material.Surface] {
 			return nil, fmt.Errorf("manufacture: component recipe has an unknown or repeated material role %q", material.Surface)
@@ -241,7 +212,7 @@ func checkComponentMaterials(materials []ComponentMaterial, building bool) (map[
 // declared material and must lie inside the envelope. A building part must be
 // upright in the building frame.
 func checkComponentEnvelope(name string, widthMeasure, depthMeasure, heightMeasure measure.Length,
-	parts []ComponentSpec, materials map[ComponentSurface]bool, building bool,
+	parts []componentSpec, materials map[componentSurface]bool, building bool,
 ) error {
 	if name == "" {
 		return fmt.Errorf("manufacture: component recipe needs a name")
@@ -278,7 +249,7 @@ func checkComponentEnvelope(name string, widthMeasure, depthMeasure, heightMeasu
 
 // bounds returns the box a part occupies in its parent space. It rejects an
 // invalid placement, dimension or profile.
-func (part ComponentSpec) bounds() (maths.Box, error) {
+func (part componentSpec) bounds() (maths.Box, error) {
 	zeroField := func(value measure.Length) bool { return value.InMetres() == 0 }
 	if !shape.ValidPlacement(part.Frame) || !finite(part.Position.X) || !finite(part.Position.Y) || !finite(part.Position.Z) {
 		return maths.Box{}, fmt.Errorf("manufacture: component placement must be finite and valid")
@@ -288,7 +259,7 @@ func (part ComponentSpec) bounds() (maths.Box, error) {
 	}
 	var local maths.Box
 	switch part.Form {
-	case ComponentBox:
+	case componentBox:
 		w, wok := part.widthMetres(), positive(part.widthMetres()) && part.widthMetres() <= maximumBuildingMetres
 		h, hok := part.heightMetres(), positive(part.heightMetres()) && part.heightMetres() <= maximumBuildingMetres
 		d, dok := part.depthMetres(), positive(part.depthMetres()) && part.depthMetres() <= maximumBuildingMetres
@@ -296,7 +267,7 @@ func (part ComponentSpec) bounds() (maths.Box, error) {
 			return maths.Box{}, fmt.Errorf("manufacture: component box needs only positive width, height and depth")
 		}
 		local = maths.Box{Min: maths.Vec{}, Max: maths.V(w, h, d)}
-	case ComponentDrum:
+	case componentDrum:
 		r, rok := part.radiusMetres(), positive(part.radiusMetres()) && part.radiusMetres() <= maximumBuildingMetres
 		i := part.innerRadiusMetres()
 		iok := finite(i) && i >= 0 && i <= maximumBuildingMetres
@@ -321,14 +292,14 @@ func (part ComponentSpec) bounds() (maths.Box, error) {
 				return maths.Box{}, fmt.Errorf("manufacture: drum profile needs three points spanning its height")
 			}
 		}
-	case ComponentDome:
+	case componentDome:
 		r, rok := part.radiusMetres(), positive(part.radiusMetres()) && part.radiusMetres() <= maximumBuildingMetres
 		h, hok := part.heightMetres(), positive(part.heightMetres()) && part.heightMetres() <= maximumBuildingMetres
 		if !rok || !hok || part.DomeCutsPerLevel < 1 || part.DomeCutsPerLevel > 512 || !zeroField(part.Width) || !zeroField(part.Depth) || !zeroField(part.InnerRadius) || !zeroField(part.Thickness) || part.Opening.InRadians() != 0 || part.Smooth || part.Segmented || len(part.Profile) != 0 || !zeroVec(part.From) || !zeroVec(part.To) {
 			return maths.Box{}, fmt.Errorf("manufacture: component dome needs positive radius, height and cut spacing")
 		}
 		local = maths.Box{Min: maths.V(-r, 0, -r), Max: maths.V(r, h, r)}
-	case ComponentSlitDome:
+	case componentSlitDome:
 		r, rok := part.radiusMetres(), positive(part.radiusMetres()) && part.radiusMetres() <= maximumBuildingMetres
 		t, tok := part.thicknessMetres(), positive(part.thicknessMetres()) && part.thicknessMetres() <= maximumBuildingMetres
 		opening := part.Opening.InRadians()
@@ -337,7 +308,7 @@ func (part ComponentSpec) bounds() (maths.Box, error) {
 			return maths.Box{}, fmt.Errorf("manufacture: slit dome needs a positive radius, thinner wall and opening below a full turn")
 		}
 		local = maths.Box{Min: maths.V(-r, 0, -r), Max: maths.V(r, r, r)}
-	case ComponentRod:
+	case componentRod:
 		r, rok := part.radiusMetres(), positive(part.radiusMetres()) && part.radiusMetres() <= maximumBuildingMetres
 		if !rok || !zeroField(part.Width) || !zeroField(part.Height) || !zeroField(part.Depth) || !zeroField(part.InnerRadius) || !zeroField(part.Thickness) || part.Opening.InRadians() != 0 || part.DomeCutsPerLevel != 0 || part.Smooth || part.Segmented || len(part.Profile) != 0 || part.From == part.To {
 			return maths.Box{}, fmt.Errorf("manufacture: component rod needs distinct endpoints and a positive radius")
@@ -347,7 +318,7 @@ func (part ComponentSpec) bounds() (maths.Box, error) {
 		}
 		local = maths.Box{Min: maths.V(min(part.From.X, part.To.X)-r, min(part.From.Y, part.To.Y)-r, min(part.From.Z, part.To.Z)-r),
 			Max: maths.V(math.Max(part.From.X, part.To.X)+r, math.Max(part.From.Y, part.To.Y)+r, math.Max(part.From.Z, part.To.Z)+r)}
-	case ComponentDish:
+	case componentDish:
 		r, rok := part.radiusMetres(), positive(part.radiusMetres()) && part.radiusMetres() <= maximumBuildingMetres
 		d, dok := part.depthMetres(), positive(part.depthMetres()) && part.depthMetres() <= maximumBuildingMetres
 		if !rok || !dok || !zeroField(part.Width) || !zeroField(part.Height) || !zeroField(part.InnerRadius) || !zeroField(part.Thickness) || part.Opening.InRadians() != 0 || part.DomeCutsPerLevel != 0 || len(part.Profile) != 0 || !zeroVec(part.From) || !zeroVec(part.To) || part.Smooth && part.Segmented {
@@ -385,7 +356,7 @@ func zeroVec(value maths.Vec) bool { return value == maths.Vec{} }
 
 // widthMetres returns the width in metres, from the exact value when one is
 // set.
-func (part ComponentSpec) widthMetres() float64 {
+func (part componentSpec) widthMetres() float64 {
 	if part.exact != nil {
 		return part.exact.width
 	}
@@ -394,7 +365,7 @@ func (part ComponentSpec) widthMetres() float64 {
 
 // heightMetres returns the height in metres, from the exact value when one is
 // set.
-func (part ComponentSpec) heightMetres() float64 {
+func (part componentSpec) heightMetres() float64 {
 	if part.exact != nil {
 		return part.exact.height
 	}
@@ -403,7 +374,7 @@ func (part ComponentSpec) heightMetres() float64 {
 
 // depthMetres returns the depth in metres, from the exact value when one is
 // set.
-func (part ComponentSpec) depthMetres() float64 {
+func (part componentSpec) depthMetres() float64 {
 	if part.exact != nil {
 		return part.exact.depth
 	}
@@ -412,7 +383,7 @@ func (part ComponentSpec) depthMetres() float64 {
 
 // radiusMetres returns the radius in metres, from the exact value when one is
 // set.
-func (part ComponentSpec) radiusMetres() float64 {
+func (part componentSpec) radiusMetres() float64 {
 	if part.exact != nil {
 		return part.exact.radius
 	}
@@ -421,7 +392,7 @@ func (part ComponentSpec) radiusMetres() float64 {
 
 // innerRadiusMetres returns the inner radius in metres, from the exact value
 // when one is set.
-func (part ComponentSpec) innerRadiusMetres() float64 {
+func (part componentSpec) innerRadiusMetres() float64 {
 	if part.exact != nil {
 		return part.exact.innerRadius
 	}
@@ -430,7 +401,7 @@ func (part ComponentSpec) innerRadiusMetres() float64 {
 
 // thicknessMetres returns the wall thickness in metres, from the exact value
 // when one is set.
-func (part ComponentSpec) thicknessMetres() float64 {
+func (part componentSpec) thicknessMetres() float64 {
 	if part.exact != nil {
 		return part.exact.thickness
 	}
@@ -439,7 +410,7 @@ func (part ComponentSpec) thicknessMetres() float64 {
 
 // profileMetres returns the drum profile in metres, from the exact profile
 // when one is set.
-func (part ComponentSpec) profileMetres() [][coordinatePair]float64 {
+func (part componentSpec) profileMetres() [][coordinatePair]float64 {
 	if part.exact != nil && len(part.exact.profile) > 0 {
 		return part.exact.profile
 	}
@@ -450,7 +421,7 @@ func (part ComponentSpec) profileMetres() [][coordinatePair]float64 {
 	return profile
 }
 
-type buildingMaker struct{ spec BuildingSpec }
+type buildingMaker struct{ spec buildingSpec }
 
 // buildingDome closes a revolved elliptical cap with an exact axial pole.
 type buildingDome struct {
@@ -502,11 +473,11 @@ func (row buildingMaker) looks() looks {
 	for _, material := range row.spec.Materials {
 		var role slot
 		switch material.Surface {
-		case BuildingWalls:
+		case buildingWalls:
 			role = buildingWallSlot
-		case BuildingRoof:
+		case buildingRoof:
 			role = buildingRoofSlot
-		case BuildingAccent:
+		case buildingAccent:
 			role = buildingAccentSlot
 		}
 		palette[role] = componentLook(material)
@@ -514,49 +485,10 @@ func (row buildingMaker) looks() looks {
 	return palette
 }
 
-type spacecraftSpecMaker struct{ spec SpacecraftSpec }
-
-// made returns the spacecraft at the quick detail level.
-func (row spacecraftSpecMaker) made(from seed) (good, error) { return row.madeAt(from, "quick") }
-
-// madeAt returns the spacecraft at the named detail level. It returns errGood
-// when the seed is not made.
-func (row spacecraftSpecMaker) madeAt(from seed, detail string) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
-	assembly := &instrumentAssembly{fine: cut{around: int(spacecraftValue("sides-" + detail))}}
-	materials, roles := componentLooks(row.spec.Materials)
-	assembly.object.dressed = materials
-	for _, part := range row.spec.Parts {
-		part.appendTo(assembly, roles[part.Surface])
-	}
-	width, depth, height := row.spec.Width.InMetres(), row.spec.Depth.InMetres(), row.spec.Height.InMetres()
-	bounds := maths.SegmentBox(maths.V(-width/2, 0, -depth/2), maths.V(width/2, height, depth/2), 0)
-	made, err := assembly.finish(bounds)
-	if err != nil {
-		return good{}, err
-	}
-	return *made, nil
-}
-
-// componentLooks gives each material its own slot. It returns the looks by
-// slot and the slot of each surface role.
-func componentLooks(materials []ComponentMaterial) (looks, map[ComponentSurface]slot) {
-	dressed := make(looks, len(materials))
-	roles := make(map[ComponentSurface]slot, len(materials))
-	for index, material := range materials {
-		role := slot(index)
-		roles[material.Surface] = role
-		dressed[role] = componentLook(material)
-	}
-	return dressed, roles
-}
-
 // componentLook returns a copy of a material's look. The copy takes the
 // material's name when the look has none. A material with no look is built
 // from its own colour, gloss and index.
-func componentLook(material ComponentMaterial) *thing.Material {
+func componentLook(material componentMaterial) *thing.Material {
 	if material.Look != nil {
 		look := *material.Look
 		if look.Name == "" {
@@ -569,14 +501,14 @@ func componentLook(material ComponentMaterial) *thing.Material {
 }
 
 // buildingSurfaceSlots maps each building surface role to its slot.
-func buildingSurfaceSlots() map[BuildingSurface]slot {
-	return map[BuildingSurface]slot{BuildingWalls: buildingWallSlot,
-		BuildingRoof: buildingRoofSlot, BuildingAccent: buildingAccentSlot}
+func buildingSurfaceSlots() map[buildingSurface]slot {
+	return map[buildingSurface]slot{buildingWalls: buildingWallSlot,
+		buildingRoof: buildingRoofSlot, buildingAccent: buildingAccentSlot}
 }
 
 // appendTo adds every part of the building to the assembly, each with the slot
 // of its surface role.
-func (row buildingMaker) appendTo(assembly *instrumentAssembly, surfaces map[BuildingSurface]slot) {
+func (row buildingMaker) appendTo(assembly *instrumentAssembly, surfaces map[buildingSurface]slot) {
 	for _, part := range row.spec.Parts {
 		part.appendTo(assembly, surfaces[part.Surface])
 	}
@@ -584,7 +516,7 @@ func (row buildingMaker) appendTo(assembly *instrumentAssembly, surfaces map[Bui
 
 // appendTo adds the part to the assembly with its material slot. A cut
 // override applies only to this part.
-func (part ComponentSpec) appendTo(assembly *instrumentAssembly, material slot) {
+func (part componentSpec) appendTo(assembly *instrumentAssembly, material slot) {
 	previous := assembly.fine
 	if part.Cuts > 0 {
 		assembly.fine = cut{around: part.Cuts}
@@ -593,13 +525,13 @@ func (part ComponentSpec) appendTo(assembly *instrumentAssembly, material slot) 
 	position := part.Position
 	space := maths.NewSubspace(position, maths.Identity, spaceOne).Within(part.Frame)
 	switch part.Form {
-	case ComponentBox:
+	case componentBox:
 		centre := position.Add(maths.V(part.widthMetres()*spaceHalf,
 			spaceZero, part.depthMetres()*spaceHalf))
 		local := maths.NewSubspace(centre, maths.Identity, spaceOne)
 		assembly.add(boxShape(part.widthMetres(), part.heightMetres(),
 			part.depthMetres()), local.Within(part.Frame), material)
-	case ComponentDrum:
+	case componentDrum:
 		var shape form = groundDrum(part.radiusMetres(), part.innerRadiusMetres(), part.heightMetres())
 		if profileValues := part.profileMetres(); len(profileValues) != 0 {
 			profile := append([][coordinatePair]float64(nil), profileValues...)
@@ -613,18 +545,18 @@ func (part ComponentSpec) appendTo(assembly *instrumentAssembly, material slot) 
 			shape = roundProfile{turnedProfile: profile}
 		}
 		assembly.add(shape, space, material)
-	case ComponentDome:
+	case componentDome:
 		assembly.add(buildingDome{radius: part.radiusMetres(), height: part.heightMetres(),
 			cutsPerLevel: part.DomeCutsPerLevel}, space, material)
-	case ComponentSlitDome:
+	case componentSlitDome:
 		assembly.add(domeShell{radius: part.radiusMetres(), thick: part.thicknessMetres(),
 			opening: part.Opening.InRadians()}, space, material)
-	case ComponentRod:
+	case componentRod:
 		from := part.Frame.Out(position.Add(part.From))
 		to := part.Frame.Out(position.Add(part.To))
 		assembly.rodAlong(from, to.Sub(from),
 			part.radiusMetres()*scaleOf(part.Frame), material)
-	case ComponentDish:
+	case componentDish:
 		dish := mirrorDish{radius: part.radiusMetres(), depth: part.depthMetres(), segmented: part.Segmented}
 		if part.Smooth {
 			assembly.add(roundDish{mirrorDish: dish}, space, material)

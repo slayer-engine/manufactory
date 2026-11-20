@@ -67,25 +67,6 @@ func Landform(spec LandformSpec) (Kind, error) {
 	return kind{name: "landform-" + string(spec.Style), how: landformMaker{spec}}, nil
 }
 
-// LandformElevation evaluates the same seeded analytic profile as geometry.
-// Signed east/south coordinates are metre offsets; outside the radius is zero.
-func LandformElevation(spec LandformSpec, from seed, east,
-	south measure.Length) (measure.Length, error) {
-	if _, err := Landform(spec); err != nil {
-		return measure.Length{}, err
-	}
-	if !from.made() {
-		return measure.Length{}, errGood
-	}
-	x, z := east.InMetres(), south.InMetres()
-	if math.IsNaN(x) || math.IsNaN(z) || math.IsInf(x, 0) || math.IsInf(z, 0) {
-		return measure.Length{},
-			fmt.Errorf("manufacture: landform sample needs finite metre offsets")
-	}
-	height := (landformMaker{spec}).elevation(math.Hypot(x, z), math.Atan2(z, x), from)
-	return measure.Metres(height), nil
-}
-
 type landformMaker struct{ spec LandformSpec }
 
 // made constructs the normal terrain representation.

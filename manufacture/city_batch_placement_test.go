@@ -101,17 +101,13 @@ func TestCityBatchAddRetainsMeshFailure(test *testing.T) {
 }
 
 func TestCityAndClusteredCityHonorBatchPlacement(test *testing.T) {
-	grid := DefaultCityGrid()
+	grid := defaultCityGrid()
 	grid.BlocksX, grid.BlocksZ, grid.RoundaboutEvery = 1, 1, 0
 	seed := Sow(73)
 	var cityOutputs []good
 	for _, mode := range []CityBatchPlacementMode{"", CityBatchFused, CityBatchNested} {
 		grid.BatchPlacement = mode
-		recipe, err := City(grid)
-		if err != nil {
-			test.Fatal(err)
-		}
-		made, err := recipe.how.(cityMaker).made(seed)
+		made, err := cityMaker{grid}.made(seed)
 		if err != nil {
 			test.Fatal(err)
 		}
@@ -144,10 +140,10 @@ func TestCityAndClusteredCityHonorBatchPlacement(test *testing.T) {
 }
 
 func TestCityConstructorsRejectUnknownBatchPlacement(test *testing.T) {
-	grid := DefaultCityGrid()
+	grid := defaultCityGrid()
 	grid.BatchPlacement = "almost-fused"
-	if _, err := City(grid); err == nil {
-		test.Fatal("City accepted an unknown batch placement")
+	if err := grid.check(); err == nil {
+		test.Fatal("a city grid accepted an unknown batch placement")
 	}
 	spec := DefaultClusteredCity()
 	spec.Grid.BatchPlacement = "almost-fused"

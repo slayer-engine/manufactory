@@ -12,9 +12,9 @@ func testInfillCity() ClusteredCityLayout {
 	spec := DefaultClusteredCity()
 	p := spec.Parks[0]
 	treeAt := p.At.Add(maths.V(92, 0, 306))
-	return ClusteredCityLayout{base: CityLayout{grid: spec.Grid, buildings: []CityBuilding{{Seed: 42, Kind: "city-tower"}}},
+	return ClusteredCityLayout{base: cityLayout{grid: spec.Grid, buildings: []CityBuilding{{Seed: 42, Kind: "city-tower"}}},
 		parks: []CityPark{p}, parkRelief: true,
-		trees: []CityTree{{Bounds: maths.Box{Min: treeAt.Add(maths.V(-5, 0, -5)), Max: treeAt.Add(maths.V(5, 20, 5))}}}}
+		trees: []cityTree{{Bounds: maths.Box{Min: treeAt.Add(maths.V(-5, 0, -5)), Max: treeAt.Add(maths.V(5, 20, 5))}}}}
 }
 
 func TestParkInfillIsDenseSeededAndDoesNotAlterCity(t *testing.T) {
@@ -176,7 +176,7 @@ func TestParkInfillServiceTilesAvoidTreesAndBuiltLots(t *testing.T) {
 	}
 	for _, lot := range lots {
 		if !selected[lot.seed] {
-			city.trees = []CityTree{{Bounds: maths.Box{Min: lot.lot.Min.Add(maths.V(.2, 0, .2)), Max: lot.lot.Min.Add(maths.V(1.2, 2, 1.2))}}}
+			city.trees = []cityTree{{Bounds: maths.Box{Min: lot.lot.Min.Add(maths.V(.2, 0, .2)), Max: lot.lot.Min.Add(maths.V(1.2, 2, 1.2))}}}
 			break
 		}
 	}
@@ -197,8 +197,8 @@ func TestParkInfillServiceTilesAvoidTreesAndBuiltLots(t *testing.T) {
 func TestParkInfillTerracesAvoidBuildingsAndTreeHulls(t *testing.T) {
 	lot := maths.Box{Min: maths.V(0, 0, 0), Max: maths.V(20, 20, 20)}
 	building := CityBuilding{Seed: 32, Lot: lot, Bounds: maths.Box{Min: maths.V(6, 0, 6), Max: maths.V(14, 10, 14)}}
-	tree := CityTree{Bounds: maths.Box{Min: maths.V(1, 0, 1), Max: maths.V(2, 4, 2)}}
-	city := ClusteredCityLayout{base: CityLayout{buildings: []CityBuilding{building}}, trees: []CityTree{tree}}
+	tree := cityTree{Bounds: maths.Box{Min: maths.V(1, 0, 1), Max: maths.V(2, 4, 2)}}
+	city := ClusteredCityLayout{base: cityLayout{buildings: []CityBuilding{building}}, trees: []cityTree{tree}}
 	terraces := city.urbanTerracePlan(nil)
 	if len(terraces) == 0 || len(terraces) >= 4 {
 		t.Fatalf("expected only tree-clear strips; got %d", len(terraces))

@@ -103,11 +103,6 @@ func (made good) Things(at maths.Subspace) ([]thing.Thing, error) {
 	return made.things(at)
 }
 
-// Lights returns attached lights transformed to the object's scene placement.
-func (made good) Lights(at maths.Subspace) ([]lit, error) {
-	return PlaceLights(made.lights, at)
-}
-
 // Descriptions returns an owned copy of the local light descriptions. It
 // allows placement caches to release the specimen's construction geometry.
 func (made good) Descriptions() []AttachedLight {
@@ -141,10 +136,6 @@ func (one lit) Toward() maths.Vec { return one.toward }
 // Beyond returns the source exclusion distance from At, preventing the light's
 // own housing from shadowing its illumination.
 func (one lit) Beyond() measure.Length { return one.beyond }
-
-// Name returns the name a scene addresses the light by to program it,
-// or nothing for a light that has none.
-func (one lit) Name() string { return one.name }
 
 // Light returns the attached light's emission description.
 func (one lit) Light() light { return one.made }

@@ -11,7 +11,7 @@ import (
 func TestCityViewChoosesBeforeBuildingAndFailsClosed(t *testing.T) {
 	near := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, 0, -11), Max: maths.V(1, 4, -10)}}
 	far := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, 0, -101), Max: maths.V(1, 4, -100)}}
-	view := CityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 25}
+	view := cityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 25}
 	if got := view.detail(near, "quick", true); got != "quick" {
 		t.Fatalf("near = %s", got)
 	}
@@ -91,7 +91,7 @@ func TestCityViewOptInMakesLessGeometryWithoutLosingLights(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	view := CityDetailView{Eye: maths.NewSubspace(maths.V(0, 0, 10000), maths.Identity, 1), Width: 1000, Wide: math.Pi / 2, SmallPixels: 20}
+	view := cityDetailView{Eye: maths.NewSubspace(maths.V(0, 0, 10000), maths.Identity, 1), Width: 1000, Wide: math.Pi / 2, SmallPixels: 20}
 	spec.DetailView = &view
 	kind, err := ClusteredCity(spec)
 	if err != nil {
@@ -121,7 +121,7 @@ func TestCityViewOptInMakesLessGeometryWithoutLosingLights(t *testing.T) {
 
 func TestCityViewUsesShotResolutionAndLens(t *testing.T) {
 	b := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, -1, -101), Max: maths.V(1, 1, -100)}}
-	view := CityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 12}
+	view := cityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 12}
 	if got := view.detail(b, "quick", true); got != cityDistantLit {
 		t.Fatalf("wide 1000px = %s", got)
 	}
@@ -142,7 +142,7 @@ func TestCityViewUsesShotResolutionAndLens(t *testing.T) {
 }
 
 func TestCityViewUnknownBoundsNeverReduceDetail(t *testing.T) {
-	view := CityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 20}
+	view := cityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 20}
 	boxes := []maths.Box{
 		{Min: maths.V(-1, -1, -11), Max: maths.V(1, 1, 1)},
 		{Min: maths.V(-1, -1, 1), Max: maths.V(1, 1, 11)},
@@ -161,7 +161,7 @@ func TestCityViewUnknownBoundsNeverReduceDetail(t *testing.T) {
 
 func TestCityViewRefusesInvalidFrames(t *testing.T) {
 	box := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, -1, -101), Max: maths.V(1, 1, -100)}}
-	view := CityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 20}
+	view := cityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 20}
 	for _, turn := range []maths.Orientation{
 		{X: maths.XAxis, Y: maths.YAxis},
 		{X: maths.XAxis, Y: maths.XAxis, Z: maths.ZAxis},
@@ -180,7 +180,7 @@ func TestCityViewRefusesInvalidFrames(t *testing.T) {
 }
 
 func TestCityViewRefusesUnrepresentableProjection(t *testing.T) {
-	view := CityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.SmallestNonzeroFloat64, SmallPixels: 20}
+	view := cityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.SmallestNonzeroFloat64, SmallPixels: 20}
 	box := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, -1, -11), Max: maths.V(1, 1, -10)}}
 	if got := view.detail(box, "quick", true); got != "quick" {
 		t.Fatalf("overflow projection changed detail to %s", got)

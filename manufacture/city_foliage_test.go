@@ -60,7 +60,7 @@ func TestCityFoliageKeepsPlantingAndSharesRealLeaves(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(before.Trees(), after.Trees()) {
+	if !reflect.DeepEqual(before.trees, after.trees) {
 		t.Fatal("foliage detail moved trees or changed their seeds")
 	}
 	prototypes, err := treePrototypesAt(*spec.Trees, from, "quick")
