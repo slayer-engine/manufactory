@@ -30,12 +30,12 @@ creatures:
   study: allosaurus
   scale: 2.2
   roll: 0
-  pitch: -14
-  yaw: -90
+  pitch: -20
+  yaw: -50
   lean: 0
   held: [1.3, 1.65, 0]
-  up: -0.2
-  out: 0
+  up: 0.2
+  out: 0.2
   mouth: [3.1, 2.14, 0]
   kind: picked
   by: "gargoyle study, 2026-11-19, by eye against a render"
@@ -44,12 +44,12 @@ creatures:
   study: orca
   scale: 2.2
   roll: 0
-  pitch: -22
-  yaw: -90
+  pitch: -30
+  yaw: -130
   lean: 0
   held: [1.4, -0.56, 0]
-  up: -0.2
-  out: 0
+  up: 0.5
+  out: 0.2
   mouth: [2.95, -0.25, 0]
   kind: picked
   by: "gargoyle study, 2026-11-19, by eye against a render"
@@ -58,12 +58,12 @@ creatures:
   study: pliosaur
   scale: 1.6
   roll: 0
-  pitch: -12
-  yaw: -90
+  pitch: -35
+  yaw: -50
   lean: 0
   held: [1.7, 0, 0]
-  up: 0.5
-  out: 0
+  up: 1.4
+  out: 0.3
   mouth: [4.0, 0.02, 0]
   kind: picked
   by: "gargoyle study, 2026-11-19, by eye against a render"

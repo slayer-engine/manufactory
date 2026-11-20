@@ -17,6 +17,19 @@ import (
 // the creature comes through a thin wall at the back.
 const clipDepth = 0.1
 
+// the numbers a gargoyle's small features are carved coarse by
+const (
+	// smallFeature is how long, in metres of the creature's own frame, the
+	// diagonal of the box of a piece that is not a mesh may be for it to
+	// be a feature: an eye, a tooth, a sucker. picked: under the width of
+	// a head and over the largest eye.
+	smallFeature = 0.3
+	// coarseGrowth is how many times larger a feature is carved than the
+	// creature has it, about its own middle, so that it is seen from the
+	// street: a mason cuts an eye deeper than an animal has it. picked.
+	coarseGrowth = 2.5
+)
+
 // soup is a surface as bare triangles: corners, the faces that join them,
 // and a normal at each corner if the surface has them.
 type soup struct {
@@ -124,6 +137,22 @@ func carvedPiece(piece thing.Thing, place maths.Subspace,
 			kept.normals, kept.smooth)
 		return piece, err == nil, err
 	}
-	piece.Motion = thing.Still(place)
-	return piece, place.Out(maths.Vec{}).Z > -clipDepth, nil
+	middle := place.Out(maths.Vec{}).Z > -clipDepth
+	piece.Motion = thing.Still(coarsened(piece.Shape, place))
+	return piece, middle, nil
+}
+
+// coarsened is the place of a piece that is not a mesh, with a small
+// feature made larger about its own middle by coarseGrowth, and any other
+// piece where it was.
+func coarsened(shaped shape.Shape, place maths.Subspace) maths.Subspace {
+	box := shaped.Bounds()
+	if box.Max.Sub(box.Min).Len() > smallFeature {
+		return place
+	}
+	if place.Scale == 0 {
+		place.Scale = 1
+	}
+	place.Scale *= coarseGrowth
+	return place
 }

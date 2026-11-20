@@ -143,6 +143,25 @@ func TestAFoldedSurfaceGetsAUnitNormalAtEveryCorner(t *testing.T) {
 	}
 }
 
+func TestASmallFeatureIsCarvedLargerAboutItsMiddleAndALargePieceIsNot(t *testing.T) {
+	place := maths.NewSubspace(maths.V(1, 2, 3), maths.Identity, 2)
+	eye := coarsened(shape.Sphere{Radius: 0.05}, place)
+	if math.Abs(eye.Scale-2*coarseGrowth) > gargoyleTol || eye.Origin != place.Origin {
+		t.Errorf("an eye is at %v, scale %v", eye.Origin, eye.Scale)
+	}
+	body := coarsened(shape.Sphere{Radius: 1}, place)
+	if body != place {
+		t.Errorf("a body was changed to %+v", body)
+	}
+}
+
+func TestAFeatureOfAPlaceWithNoScaleIsGrownFromOne(t *testing.T) {
+	eye := coarsened(shape.Sphere{Radius: 0.05}, maths.Local())
+	if math.Abs(eye.Scale-coarseGrowth) > gargoyleTol {
+		t.Errorf("scale %v, want %v", eye.Scale, coarseGrowth)
+	}
+}
+
 func TestTheSpoutMarkerIsASphereNotAMesh(t *testing.T) {
 	marker := gargoyleCreature{}.marker(maths.Local())
 	if _, is := marker.Shape.(shape.Sphere); !is {
