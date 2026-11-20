@@ -123,9 +123,11 @@ kinds:
     deck: deck steel
 # what a boat is fitted out in, shared: reflectance in linear light, a
 # glow where it shines on its own, and how much of a mirror it is. a
-# lens's glow is picked at thirty times a window's: a lamp's lens is far
-# brighter than a lit window, and a lens a hand across must still read as a
-# point of light from a kilometre off.
+# lens's glow is picked several times a window's, and a white one thirty:
+# a lamp's lens is far brighter than a lit window, and a lens a hand across
+# must still read as a point of light from a kilometre off. the red and the
+# green keep their other channels low, so that a print that clips a bright
+# channel does not clip them to white.
 looks:
   rubber: {colour: [0.025, 0.025, 0.027], gloss: 0.05, basis: picked}
   steel: {colour: [0.06, 0.06, 0.065], gloss: 0.3, basis: picked}
@@ -139,10 +141,10 @@ looks:
   net: {colour: [0.12, 0.14, 0.1], gloss: 0.02, basis: picked}
   rust: {colour: [0.25, 0.08, 0.03], gloss: 0.05, basis: picked}
   lit window: {colour: [0.03, 0.03, 0.03], glow: [0.85, 0.62, 0.35], gloss: 0.15, basis: picked}
-  red lens: {colour: [0.05, 0.005, 0.005], glow: [30, 0.6, 0.3], gloss: 0.3, basis: picked}
-  green lens: {colour: [0.005, 0.05, 0.015], glow: [0.9, 30, 6], gloss: 0.3, basis: picked}
+  red lens: {colour: [0.05, 0.005, 0.005], glow: [2, 0.005, 0.002], gloss: 0.3, basis: picked}
+  green lens: {colour: [0.005, 0.05, 0.015], glow: [0.005, 2, 0.05], gloss: 0.3, basis: picked}
   white lens: {colour: [0.05, 0.05, 0.05], glow: [30, 28.5, 25.5], gloss: 0.3, basis: picked}
-  warm lens: {colour: [0.05, 0.03, 0.01], glow: [30, 18, 7.5], gloss: 0.3, basis: picked}
+  warm lens: {colour: [0.05, 0.03, 0.01], glow: [6, 2.4, 0.6], gloss: 0.3, basis: picked}
 # the lamps. a boat under way shows a red light on its port side, a green
 # one to starboard and a white one at its stern, and a power vessel a
 # white one at its masthead, forward and higher than the rest. a boat at
