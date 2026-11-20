@@ -17,7 +17,10 @@ func (facade Facade) added(opening Opening) []Placed {
 	extra := opening.Extra
 	switch {
 	case opening.Door:
-		return append(facade.awning(opening), facade.wallLamp(opening)...)
+		parts := append(facade.awning(opening), facade.wallLamp(opening)...)
+		return append(parts, facade.portal(opening)...)
+	case extra.Under == guardUnder:
+		return facade.guard(opening)
 	case extra.Under == "flower-box":
 		return facade.flowerBox(opening)
 	case extra.Under == "balcony":

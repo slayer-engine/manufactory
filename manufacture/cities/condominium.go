@@ -163,6 +163,7 @@ func (shared court) landings(drawing *drawer, at Place,
 	storeys := make([][]Opening, shape.storeys)
 	door := drawing.door(at)
 	door.Left = (shape.width - door.Width) / half
+	door.Extra.Portal = true
 	storeys[0] = []Opening{door}
 	for index := 1; index < shape.storeys-1; index++ {
 		here := at
@@ -170,6 +171,7 @@ func (shared court) landings(drawing *drawer, at Place,
 		slit := drawing.window(here)
 		slit.Width = drawing.fixed("landing-window-width")
 		slit.Left = (shape.width - slit.Width) / half
+		slit.Extra = Extra{Under: guardUnder}
 		storeys[index] = []Opening{slit}
 	}
 	return storeys

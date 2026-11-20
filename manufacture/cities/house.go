@@ -220,6 +220,10 @@ func (drawing *drawer) facade(at Place, shape massShape,
 		at.Storey = index
 		storeys[index] = drawing.storey(at, shape)
 	}
+	var system System
+	if drawing.homes {
+		system = drawing.system(at, wall)
+	}
 	wall = drawing.plastered(wall)
 	var ground float64
 	if drawing.level == demoLevel {
@@ -237,7 +241,7 @@ func (drawing *drawer) facade(at Place, shape massShape,
 	}
 	return Facade{Width: shape.width, Height: height, Level: drawing.level,
 		Finish: finish, Rooms: rooms, Fixtures: fixtures, Iron: iron,
-		Ground:           ground,
+		Ground: ground, System: system,
 		Measure:          drawing.fixed,
 		Recess:           drawing.recess(),
 		FrameWidth:       drawing.fixed("frame-width"),

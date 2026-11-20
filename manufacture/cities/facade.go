@@ -83,7 +83,10 @@ type Facade struct {
 	// culture's data has for it. All are drawn at the demo level.
 	Fixtures Fixtures
 	Iron     *thing.Material
-	Measure  func(name string) float64
+	// System is the method the face is built by, and what shows of it, at
+	// the demo level. Its zero value shows nothing.
+	System  System
+	Measure func(name string) float64
 	// Storeys are the openings of each storey, the lowest first, each
 	// in order along the face and apart from the next.
 	Storeys [][]Opening
@@ -128,6 +131,8 @@ func (facade Facade) Parts() ([]Placed, error) {
 		stand := standingAt(maths.V(0, facade.floorAt(index), 0))
 		wall = append(wall, within(facade.skin(openings, storey), stand)...)
 		filled = append(filled, within(facade.fill(openings, storey),
+			stand)...)
+		filled = append(filled, within(facade.system(openings, storey),
 			stand)...)
 	}
 	if facade.Level == demoLevel {

@@ -286,3 +286,62 @@ elements:
 - {element: chair-leg, says: "thickness of a balcony chair's legs and seat", scope: district, draw: range, unit: m, least: 0.04, most: 0.04, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
 - {element: rack-length, says: "length of a drying rack", scope: district, draw: range, unit: m, least: 1, most: 1, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
 - {element: rack-height, says: "height of a drying rack's bar", scope: district, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+# Facade systems and structure, 2026-11-19: a building is built by one
+# method, and the method shows on its face. A stair core has a guard rail
+# at each landing window and a stone portal at its entrance.
+- element: facade-system
+  says: the method a building's face is built by, which shows on it; brick buildings show their courses and take none
+  scope: bay
+  draw: options
+  unit: weight
+  options:
+  - {name: stucco, weight: 3}
+  - {name: precast, weight: 3}
+  - {name: curtain-wall, weight: 2}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- element: joint-colour
+  says: the seam between precast panels
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: seam, weight: 1, colour: [0.04, 0.04, 0.04], gloss: 0}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- element: spandrel-colour
+  says: the opaque panel of a curtain wall between its ribbons of glass
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: blue-glass, weight: 2, colour: [0.04, 0.07, 0.1], gloss: 0.8}
+  - {name: green-glass, weight: 1, colour: [0.04, 0.09, 0.07], gloss: 0.8}
+  - {name: charcoal, weight: 1, colour: [0.05, 0.05, 0.055], gloss: 0.7}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- element: mullion-colour
+  says: the frame that holds the glass of a curtain wall
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: anodised, weight: 2, colour: [0.4, 0.4, 0.42], gloss: 0.6}
+  - {name: dark-bronze, weight: 1, colour: [0.07, 0.06, 0.05], gloss: 0.5}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- {element: panel-width, says: "width of a precast concrete panel, from joint to joint", scope: district, draw: range, unit: m, least: 2.4, most: 2.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: joint-width, says: "width of the seam between precast panels", scope: district, draw: range, unit: m, least: 0.025, most: 0.025, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: joint-proud, says: "how far the seam of a precast joint stands out of the wall", scope: district, draw: range, unit: m, least: 0.012, most: 0.012, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: spandrel-proud, says: "how far a spandrel panel of a curtain wall stands out of the wall", scope: district, draw: range, unit: m, least: 0.04, most: 0.04, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: mullion-width, says: "width of a curtain wall's mullion", scope: district, draw: range, unit: m, least: 0.07, most: 0.07, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: mullion-proud, says: "how far a curtain wall's mullion stands out of the wall", scope: district, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: guard-side, says: "how far a landing window's guard rail reaches past each side of the window", scope: district, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: guard-depth, says: "how far a landing window's guard rail stands out of the wall", scope: district, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: guard-height, says: "height of a landing window's guard rail over its sill", scope: district, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "condominium detail study, 2026-11-19, a guard's usual height"}
+- {element: portal-jamb, says: "width of the stone jamb and lintel round a stair core's entrance", scope: district, draw: range, unit: m, least: 0.18, most: 0.18, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: portal-proud, says: "how far a portal's stone stands out of the wall", scope: district, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: entry-panel-width, says: "width of the buttons and speaker panel beside an entrance", scope: district, draw: range, unit: m, least: 0.16, most: 0.16, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: entry-panel-height, says: "height of the panel beside an entrance", scope: district, draw: range, unit: m, least: 0.28, most: 0.28, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: entry-panel-proud, says: "how far the panel beside an entrance stands out of the wall", scope: district, draw: range, unit: m, least: 0.04, most: 0.04, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: entry-panel-rise, says: "height of the foot of the panel beside an entrance over the ground", scope: district, draw: range, unit: m, least: 1.2, most: 1.2, kind: picked, by: "condominium detail study, 2026-11-19, a hand's height"}
