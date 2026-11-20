@@ -19,7 +19,7 @@ func (winnebagoRow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	design, err := cities.Winnebago()
+	design, err := cities.WinnebagoAt(cities.Detail(detail))
 	if err != nil {
 		return good{}, err
 	}
