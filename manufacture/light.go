@@ -152,6 +152,8 @@ type light struct {
 	// relative light, and power only a stand-in.
 	luminance float64
 	part      signal
+	// tint, if given, is a colour the light has that is no black body's.
+	tint *tinted
 }
 
 // signal is a light's part in a programme that a set of lights keeps
@@ -242,7 +244,8 @@ func newRelativeLight(heat measure.Temperature, luminance float64) (light,
 // Relative is the heat of the light in kelvin and its luminance at a
 // metre, if its strength is given in the kit's relative light.
 func (made light) Relative() (kelvin, luminance float64, relative bool) {
-	return made.colour.heat.InKelvin(), made.luminance, made.luminance > 0
+	return made.colour.heat.InKelvin(), made.luminance,
+		made.luminance > 0 && made.tint == nil
 }
 
 // flickering is the light flickering by a seed: down to as little as
@@ -256,7 +259,12 @@ func (made light) flickering(from seed, depth float64) (light, error) {
 }
 
 // bands is the light's spectrum, as Celestial carries light.
-func (made light) bands() bands.Light { return made.colour.bands() }
+func (made light) bands() bands.Light {
+	if made.tint != nil {
+		return made.tint.spectrum
+	}
+	return made.colour.bands()
+}
 
 // angles is the half angle of the light's beam at full strength and how much
 // further it fades: half a turn and zero for every way.

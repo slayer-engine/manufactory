@@ -19,8 +19,7 @@ const lampBeyond = 0.3
 // part's mesh.
 func lamped(made good, lamps []cities.Rendered) (good, error) {
 	for _, one := range lamps {
-		shining, err := newRelativeLight(measure.Kelvin(one.Lamp.Heat),
-			one.Lamp.Luminance)
+		shining, err := lampLight(one.Lamp)
 		if err != nil {
 			return good{}, err
 		}
