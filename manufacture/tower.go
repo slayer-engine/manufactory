@@ -42,6 +42,9 @@ type TowerSpec struct {
 	// Signs pins the signs a tower carries on, glowing words on its roofs
 	// and walls; a tower is given none unless it is pinned on.
 	Signs *bool
+	// Retail pins shops at the foot of the tower on or off: a podium of
+	// units from the retail data on each wall that fronts open ground.
+	Retail *bool
 	// Storeys and Segments pin how many storeys a shaft has and how many
 	// segments it is cut into; Width is the width of the plan at its
 	// foot in metres. Each is nought if not pinned.
@@ -156,6 +159,10 @@ func (row towerRow) madeLevelled(from seed, pass cities.Pass,
 		return good{}, err
 	}
 	made, err = signed(made, row.spec, tower, from, string(pass.Finest))
+	if err != nil {
+		return good{}, err
+	}
+	made, err = retailed(made, row.spec, tower, from, string(pass.Finest))
 	if err != nil {
 		return good{}, err
 	}
