@@ -11,11 +11,11 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// The boats of a bay: a sampan of the Pearl River estuary, a steel
-// inshore fishing boat and a passenger ferry, each made from a seed so
-// that no two are alike. Every figure, and whether it was recalled from
-// memory or picked to look right, is data: boats.yaml. Nothing in the
-// code names a place; a set may float these anywhere there is water.
+// The boats of a bay: a sampan, a steel inshore fishing boat and a
+// passenger ferry, each made from a seed so that no two are alike. Every
+// figure, and whether it was recalled from memory or picked to look
+// right, is data: boats.yaml. Nothing in the code names a place; a set
+// may float these anywhere there is water.
 //
 // A boat's own space is metres, y up, its waterline at y nought, the
 // centreline on x nought, the bow toward minus z (the way slayer's
