@@ -42,10 +42,21 @@ func Terrace(culture string, seed Seed) (Design, error) {
 // it one bay at a time. The ground is in the row's frame. With no ground
 // it is the terrace on flat ground.
 func TerraceOn(culture string, seed Seed, ground Terrain) (Design, error) {
+	return TerraceAt(culture, seed, ground, "")
+}
+
+// TerraceAt is a terrace on a slope with its faces drawn at a detail
+// level: at the hull only the wall of each; at the demo level each window
+// of its lights, bars, sill and head, each shutter of its slats, each
+// door of its panels and step, and a cornice. Any other level is the
+// terrace as TerraceOn draws it.
+func TerraceAt(culture string, seed Seed, ground Terrain,
+	level Detail) (Design, error) {
 	drawing, err := newDrawer(culture, seed)
 	if err != nil {
 		return Design{}, err
 	}
+	drawing.level = level
 	plan := drawing.row()
 	if drawing.trouble != nil {
 		return Design{}, drawing.trouble

@@ -149,6 +149,13 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 	shaft := tower.Shafts[index]
 	storey := tower.storeyHeight()
 	var parts []Placed
+	if shaft.Nested {
+		spine, err := tower.spine(index, looks, base)
+		if err != nil {
+			return nil, err
+		}
+		parts = spine
+	}
 	first, face := 0, 0
 	for number, segment := range shaft.Segments {
 		bottom, top, err := shaft.layer(number)
@@ -172,6 +179,30 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 		base += height
 	}
 	return parts, tower.drawing.trouble
+}
+
+// spine is the core a nested shaft's body is wrapped round: the core's
+// plan, run up from the foot through all of the body to where the core
+// itself rises out of it.
+func (tower *Tower) spine(index int, looks towerLooks,
+	base float64) ([]Placed, error) {
+	shaft := tower.Shafts[index]
+	last := len(shaft.Segments) - 1
+	plan, _, err := shaft.layer(last)
+	if err != nil {
+		return nil, err
+	}
+	var storeys int
+	for _, segment := range shaft.Segments[:last] {
+		storeys += segment.Storeys
+	}
+	var parts []Placed
+	for _, corners := range plan {
+		parts = append(parts, put("spine", Prism{Bottom: Polygon{corners},
+			Top: Polygon{corners}, Height: float64(storeys) *
+				tower.storeyHeight()}, looks.podium, maths.V(0, base, 0)))
+	}
+	return parts, nil
 }
 
 // body is the prisms of a segment's parts, each drawn in from its faces

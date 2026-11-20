@@ -76,6 +76,7 @@ func goodOfRendered(drawn []cities.Rendered) (good, error) {
 	slots := map[string]slot{}
 	members := map[slot][]shape.MeshMember{}
 	var meshes sharedMeshes
+	var lamps []cities.Rendered
 	for _, one := range drawn {
 		if one.Mesh == nil || one.Material == nil {
 			return good{}, errLook
@@ -91,8 +92,15 @@ func goodOfRendered(drawn []cities.Rendered) (good, error) {
 		}
 		members[of] = append(members[of],
 			shape.MeshMember{Mesh: shared, Space: one.Place})
+		if one.Lamp != nil {
+			lamps = append(lamps, one)
+		}
 	}
-	return grouped(made, members)
+	shaped, err := grouped(made, members)
+	if err != nil {
+		return good{}, err
+	}
+	return lamped(shaped, lamps)
 }
 
 // grouped is the good with a group of the members of each slot.

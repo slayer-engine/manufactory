@@ -259,6 +259,9 @@ type drawer struct {
 	seed     Seed
 	district uint64
 	trouble  error
+	// level is the detail the faces drawn are made at: the hull, the
+	// quick level if it is not given, or the demo level.
+	level Detail
 }
 
 // newDrawer is a drawer of the culture of a name, for a seed.
@@ -465,6 +468,13 @@ func wall(palette, cladding option) *thing.Material {
 		Gloss: cladding.Gloss}
 }
 
+// heat is the colour temperature of the light in a window at a place,
+// held to the culture's steps.
+func (drawing *drawer) heat(at Place) float64 {
+	step := drawing.fixed("light-heat-step")
+	return math.Round(drawing.number("light-heat", at)/step) * step
+}
+
 // glass is the glass of a window at a place: dark, or alight. The share
 // of windows alight, and the colour temperature of each one's light,
 // are the culture's, and the temperature is held to steps so that the
@@ -477,8 +487,7 @@ func (drawing *drawer) glass(at Place) (*thing.Material, error) {
 	if !drawing.chance("lit-share", at) {
 		return dark, drawing.trouble
 	}
-	step := drawing.fixed("light-heat-step")
-	heat := math.Round(drawing.number("light-heat", at)/step) * step
+	heat := drawing.heat(at)
 	lit := *dark
 	lit.Name = fmt.Sprintf("cities lit window %.0fK", heat)
 	lit.Glow = swatches.Light(swatch.Planckian(heat)).Scale(

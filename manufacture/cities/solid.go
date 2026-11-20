@@ -20,6 +20,8 @@ type Solid struct {
 	Name     string
 	Form     Form
 	Material *thing.Material
+	// Lamp, if given, makes the solid a light as well.
+	Lamp *Lamp
 }
 
 // Rendered is the solid's form meshed at the level, in its material, at
@@ -35,7 +37,7 @@ func (solid Solid) Rendered(level Detail) (Rendered, error) {
 	}
 	mesh.Name = solid.Name
 	return Rendered{Mesh: mesh, Place: standingAt(maths.Vec{}),
-		Material: solid.Material}, nil
+		Material: solid.Material, Lamp: solid.Lamp}, nil
 }
 
 // put is a solid placed with its own origin at a point of its holder's
