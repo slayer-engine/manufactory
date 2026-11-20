@@ -196,6 +196,19 @@ func TestEveryStreetIsAMeshTheSceneHolds(t *testing.T) {
 	}
 }
 
+// standing water is flat and mirrors all it can: it has no wrinkles to
+// smear what it mirrors, which the film on the road has.
+func TestStandingWaterIsFlatAndTheFilmIsWrinkled(t *testing.T) {
+	made := streetOf(t, 0.9, 0, 1)
+	water := made.dressed[streetWater]
+	if water.Crinkle != nil || water.Gloss != 1 {
+		t.Errorf("water: crinkle %v, gloss %g", water.Crinkle, water.Gloss)
+	}
+	if made.dressed[streetAsphalt].Crinkle == nil {
+		t.Error("the film on a wet road is flat")
+	}
+}
+
 // the same seed is the same street, and another seed another.
 func TestASeedMakesTheSameStreetEachTime(t *testing.T) {
 	one, again := newStreetGround(36, 0.8, sow(4)),

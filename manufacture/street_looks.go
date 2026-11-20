@@ -30,13 +30,10 @@ const (
 	streetAsphaltWet = 0.15
 	// streetRipple is the width of the wrinkles a wet road's film lies in,
 	// in metres, and streetRippleSlope how far they tilt what it
-	// mirrors. picked: a mirrored panel is smeared, not broken.
-	streetRipple      = 0.15
-	streetRippleSlope = 0.03
-	// streetPuddleRipple and streetPuddleRippleSlope are the same for
-	// standing water, which is flatter than a film over stones.
-	streetPuddleRipple      = 0.06
-	streetPuddleRippleSlope = 0.0015
+	// mirrors. picked: a mirrored panel is smeared, not broken. standing
+	// water has none: it is flat, and mirrors sharply.
+	streetRipple      = 0.2
+	streetRippleSlope = 0.02
 	// streetTrackAt is how far each wheel track lies from the street's
 	// middle, in metres: the middle of each lane.
 	streetTrackAt = 1.75
@@ -81,7 +78,7 @@ func (ground streetGround) looks(from seed) looks {
 		streetPaint: ground.stone("street paint", maths.RGB(0.5, 0.5, 0.45),
 			streetPaintGloss*film),
 		streetGrate: ground.iron(film),
-		streetWater: ground.water(from),
+		streetWater: ground.water(),
 	}
 }
 
@@ -140,11 +137,9 @@ func (ground streetGround) iron(film float64) *thing.Material {
 }
 
 // water is standing water: nothing under it that shows, so a dark base,
-// and all of the water's mirror.
-func (ground streetGround) water(from seed) *thing.Material {
+// and all of the water's mirror, over a surface as flat as water lies.
+func (ground streetGround) water() *thing.Material {
 	return &thing.Material{Name: "street water",
 		Colour: maths.RGB(0.006, 0.006, 0.007), Gloss: 1,
-		Index: streetWaterIndex,
-		Crinkle: wrinkled(from, 1, streetPuddleRipple,
-			streetPuddleRippleSlope)}
+		Index: streetWaterIndex}
 }
