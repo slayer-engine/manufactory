@@ -31,6 +31,13 @@ type Finish struct {
 	// CorniceHeight and CorniceProud are the height of the cornice at the
 	// top of the face and how far it stands out of the wall.
 	CorniceHeight, CorniceProud float64
+	// RoomDepth is how deep a room behind a window is, RoomSlab the
+	// thickness of its floor, ceiling and walls, and BackWall the wall of
+	// the house that must be left behind the rooms.
+	RoomDepth, RoomSlab, BackWall float64
+	// LampSize is the side of a lamp, LampDrop how far it hangs below the
+	// ceiling, and CurtainThickness how thick a curtain is.
+	LampSize, LampDrop, CurtainThickness float64
 }
 
 // finish draws the measures of a facade's small parts from the culture.
@@ -49,7 +56,19 @@ func (drawing *drawer) finish() Finish {
 		StepDepth:     drawing.fixed("step-depth"),
 		StepHeight:    drawing.fixed("step-height"),
 		CorniceHeight: drawing.fixed("cornice-height"),
-		CorniceProud:  drawing.fixed("cornice-proud")}
+		CorniceProud:  drawing.fixed("cornice-proud")}.rooms(drawing)
+}
+
+// rooms is the finish with the measures of the rooms behind the windows
+// drawn from the culture.
+func (fine Finish) rooms(drawing *drawer) Finish {
+	fine.RoomDepth = drawing.fixed("room-depth")
+	fine.RoomSlab = drawing.fixed("room-slab")
+	fine.BackWall = drawing.fixed("back-wall")
+	fine.LampSize = drawing.fixed("lamp-size")
+	fine.LampDrop = drawing.fixed("lamp-drop")
+	fine.CurtainThickness = drawing.fixed("curtain-thickness")
+	return fine
 }
 
 // slab is the face at the hull: the wall in one box, with nothing cut.

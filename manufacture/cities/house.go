@@ -25,6 +25,9 @@ type House struct {
 // facade, and the roof on the wall's top.
 func (house House) Parts() ([]Placed, error) {
 	facade := house.Facade
+	if facade.Level == demoLevel {
+		facade.Cavity = facade.cavityFor(house.Depth)
+	}
 	if !(house.Depth > facade.Recess) {
 		return nil, fmt.Errorf("cities: a house must be deeper than the "+
 			"cuts in its front, not %v against %v", house.Depth,
@@ -39,7 +42,7 @@ func (house House) Parts() ([]Placed, error) {
 		return nil, err
 	}
 	body := put("wall", Box{facade.Width, facade.Height,
-		house.Depth - facade.Recess}, facade.Wall, maths.Vec{})
+		house.Depth - facade.shell()}, facade.Wall, maths.Vec{})
 	parts := append([]Placed{body}, within(front,
 		standingAt(maths.V(0, 0, house.Depth)))...)
 	return append(parts, within(roof, standingAt(
@@ -94,6 +97,9 @@ func (drawing *drawer) window(at Place) Opening {
 		opening.Shutter = drawing.timbered(paint("shutters",
 			drawing.pick("shutter-colour", greens, at)))
 		opening.ShutterWidth = drawing.fixed("shutter-width")
+	}
+	if drawing.level == demoLevel {
+		drawing.furnish(&opening, at)
 	}
 	return opening
 }
@@ -174,12 +180,12 @@ func (drawing *drawer) facade(at Place, shape massShape,
 		storeys[index] = drawing.storey(at, shape)
 	}
 	wall = drawing.plastered(wall)
-	finish := Finish{}
+	finish, rooms := Finish{}, Rooms{}
 	if drawing.level == demoLevel {
-		finish = drawing.finish()
+		finish, rooms = drawing.finish(), drawing.rooms()
 	}
 	return Facade{Width: shape.width, Height: height, Level: drawing.level,
-		Finish:           finish,
+		Finish: finish, Rooms: rooms,
 		Recess:           drawing.fixed("recess"),
 		FrameWidth:       drawing.fixed("frame-width"),
 		GlassThickness:   drawing.fixed("glass-thickness"),

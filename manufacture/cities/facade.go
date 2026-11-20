@@ -32,6 +32,12 @@ type Opening struct {
 	// Door says the opening is a door, drawn with its panels and its step
 	// at the demo level.
 	Door bool
+	// Lamp, if the window's light is on, is what the lamp behind its glass
+	// is made of; Curtain, if it has one, is the drape's cloth, and Cover
+	// the share of the window's width it covers. They are drawn at the
+	// demo level.
+	Lamp, Curtain *thing.Material
+	Cover         float64
 }
 
 // Facade is one face of a mass: its width and height, how deep the cuts
@@ -50,6 +56,11 @@ type Facade struct {
 	// openings. Finish is the measures the demo level needs.
 	Level  Detail
 	Finish Finish
+	// Cavity is how deep behind the recess the wall is hollow for rooms at
+	// the demo level, and Rooms what the rooms are made of. Nought is a
+	// solid wall.
+	Cavity float64
+	Rooms  Rooms
 	// Storeys are the openings of each storey, the lowest first, each
 	// in order along the face and apart from the next.
 	Storeys [][]Opening
@@ -114,18 +125,18 @@ func (facade Facade) Parts() ([]Placed, error) {
 // each opening what it leaves.
 func (facade Facade) skin(openings []Opening, storey float64) []Placed {
 	var boxes []Placed
-	back := -facade.Recess
+	back := -facade.shell()
 	right := 0.0
 	for _, opening := range openings {
 		boxes = append(boxes, facade.column(right, opening.Left, storey)...)
 		if opening.Sill > 0 {
 			boxes = append(boxes, put("wall", Box{opening.Width, opening.Sill,
-				facade.Recess}, facade.Wall, maths.V(opening.Left, 0, back)))
+				facade.shell()}, facade.Wall, maths.V(opening.Left, 0, back)))
 		}
 		head := opening.Sill + opening.Height
 		if above := storey - head; above > 0 {
 			boxes = append(boxes, put("wall", Box{opening.Width, above,
-				facade.Recess}, facade.Wall, maths.V(opening.Left, head, back)))
+				facade.shell()}, facade.Wall, maths.V(opening.Left, head, back)))
 		}
 		right = opening.Left + opening.Width
 	}
@@ -138,8 +149,8 @@ func (facade Facade) column(from, to, storey float64) []Placed {
 	if !(to > from) {
 		return nil
 	}
-	return []Placed{put("wall", Box{to - from, storey, facade.Recess},
-		facade.Wall, maths.V(from, 0, -facade.Recess))}
+	return []Placed{put("wall", Box{to - from, storey, facade.shell()},
+		facade.Wall, maths.V(from, 0, -facade.shell()))}
 }
 
 // fill is the openings of one storey drawn: each one's frame, pane and
@@ -153,6 +164,9 @@ func (facade Facade) fill(openings []Opening, storey float64) []Placed {
 			parts = append(parts, facade.recessed(opening)...)
 		}
 		parts = append(parts, facade.shutters(opening)...)
+		if facade.Cavity > 0 {
+			parts = append(parts, facade.behind(opening)...)
+		}
 		if facade.Level == demoLevel && !opening.Door && opening.Proud == 0 {
 			parts = append(parts, facade.surround(opening, storey)...)
 		}
