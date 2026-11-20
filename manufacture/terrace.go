@@ -60,5 +60,9 @@ func (row condominiumRow) madeAt(from seed, detail string) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	return goodOfRendered(drawn)
+	made, err := goodOfRendered(drawn)
+	if err != nil {
+		return good{}, err
+	}
+	return withMounts(made, design.Mounts, from, detail)
 }
