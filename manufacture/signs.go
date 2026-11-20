@@ -7,16 +7,22 @@ import "github.com/janearc/slayer/manufacture/cities"
 // origin, drawn by package cities and made a good here. Its words, colours
 // and look are the seed's, and it is lit: it carries the lamps that throw
 // its colour on what is near it.
-type signRow struct{ mount cities.MountKind }
+type signRow struct {
+	mount cities.MountKind
+	// lettering is the script the sign's words are in, which trade it
+	// carries if one is asked, and where the files of its fonts are. It
+	// is nothing for Latin capitals of the trades the culture draws.
+	lettering cities.Lettering
+}
 
 // signRows are the four signs, by the name of the kind: sign-roof,
 // sign-screen, sign-blade and sign-awning.
 func signRows() map[string]signRow {
 	return map[string]signRow{
-		"sign-roof":   {cities.MountRoof},
-		"sign-screen": {cities.MountScreen},
-		"sign-blade":  {cities.MountBlade},
-		"sign-awning": {cities.MountAwning},
+		"sign-roof":   {mount: cities.MountRoof},
+		"sign-screen": {mount: cities.MountScreen},
+		"sign-blade":  {mount: cities.MountBlade},
+		"sign-awning": {mount: cities.MountAwning},
 	}
 }
 
@@ -32,8 +38,8 @@ func (row signRow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	design, err := cities.FreeSign(row.mount, cities.Seed(from.number),
-		cities.Detail(detail))
+	design, err := cities.FreeSignIn(row.mount, cities.Seed(from.number),
+		cities.Detail(detail), row.lettering)
 	if err != nil {
 		return good{}, err
 	}

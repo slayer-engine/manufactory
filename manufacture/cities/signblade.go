@@ -21,7 +21,8 @@ func (job signJob) blade(mount SignMount) []Placed {
 		drawing.fixed("sign-blade-margin")
 	em := math.Min(drawing.number("sign-blade-em", job.at),
 		mount.High/(cells*pitch+2*margin))
-	wide := em * (drawing.number("sign-blade-width", job.at) + 2*margin)
+	wide := em * (drawing.number("sign-blade-width"+job.signing.suffix,
+		job.at) + 2*margin)
 	high := em * (cells*pitch + 2*margin)
 	thick, arm := drawing.fixed("sign-blade-depth"),
 		drawing.fixed("sign-blade-arm")

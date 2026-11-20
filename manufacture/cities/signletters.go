@@ -67,33 +67,36 @@ func (job signJob) layers(em float64, neon option) []inkLayer {
 
 // width is how wide a line of words runs, in ems, as the font sets it.
 func (job signJob) width(words string) (float64, error) {
-	line, err := typography.Layout(job.face, words)
+	face := job.faceFor()
+	line, err := typography.Layout(face, words)
 	if err != nil {
 		return 0, fmt.Errorf("cities: sign words %q: %w", words, err)
 	}
-	return line.Width / job.face.Units(), nil
+	return line.Width / face.Units(), nil
 }
 
 // letters are the letters of a text, each a mesh. A bevel typography cannot
 // take on a letter, as it cannot at any width on the letter K, whose arms
 // meet the stem at a point sharp enough that the corners of the step in
 // cross, is taken off that letter alone, and the letter set without one.
+// The face is the one the sign is set in, whole and letter by letter.
 func (job signJob) letters(text typography.Text) ([]typography.Letter,
 	error) {
-	made, err := typography.Make(job.face, text)
+	face := job.faceFor()
+	made, err := typography.Make(face, text)
 	if err == nil || text.Bevel == 0 {
 		return made, err
 	}
 	bevel := text.Bevel
 	text.Bevel = 0
-	flat, err := typography.Make(job.face, text)
+	flat, err := typography.Make(face, text)
 	if err != nil {
 		return nil, err
 	}
 	text.Bevel = bevel
 	for index, letter := range flat {
 		text.Words = string(letter.Letter)
-		if one, err := typography.Make(job.face, text); err == nil &&
+		if one, err := typography.Make(face, text); err == nil &&
 			letter.Mesh != nil {
 			flat[index].Mesh = one[0].Mesh
 		}
@@ -134,7 +137,7 @@ func (job signJob) solids(words string, em float64, middle maths.Vec,
 	layer inkLayer, dark int) ([]Placed, error) {
 	letters, err := job.letters(typography.Text{Words: words, Size: em,
 		Depth: layer.depth, Bevel: layer.bevel,
-		Tolerance: job.drawing.fixed("sign-curve-tolerance")})
+		Tolerance: job.tolerance()})
 	if err != nil {
 		return nil, fmt.Errorf("cities: sign words %q: %w", words, err)
 	}
@@ -147,7 +150,8 @@ func (job signJob) solids(words string, em float64, middle maths.Vec,
 		if layer.lit && len(parts) == dark {
 			material = job.unlit("letter")
 		}
-		at := maths.V(middle.X+letter.At.X, middle.Y+letter.At.Y,
+		at := maths.V(middle.X+letter.At.X,
+			middle.Y+letter.At.Y+job.rise*em,
 			middle.Z+layer.from+layer.depth/float64(half))
 		parts = append(parts, Placed{Element: Solid{Name: "sign letter",
 			Form: glyphForm{letter.Mesh}, Material: material},
