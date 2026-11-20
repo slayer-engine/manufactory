@@ -17,10 +17,15 @@ type GroundRig struct {
 	Launchers                          []maths.Subspace
 }
 
-// MakeGroundRigWithLaunchers separates parts before material flattening loses
-// their roles, and adds authored guide tubes and their exit poses to the
-// optical assembly. Only the ordinary alt-az ground families have this
-// acquisition rig; survey cameras receive no fictional guide hardware.
+// MakeGroundRig separates parts before material flattening loses their roles.
+// Only the ordinary alt-az ground families have this acquisition rig.
+func MakeGroundRig(name, detail string) (*GroundRig, error) {
+	return makeGroundRig(name, detail, false)
+}
+
+// MakeGroundRigWithLaunchers adds authored guide tubes and their exit poses
+// to the optical assembly. The unchanged catalogue rig remains available
+// through MakeGroundRig; survey cameras receive no fictional guide hardware.
 func MakeGroundRigWithLaunchers(name, detail string) (*GroundRig, error) {
 	return makeGroundRig(name, detail, true)
 }
