@@ -149,7 +149,8 @@ func (bridge *Bridge) deck(stretches []stretch, looks deckLooks) []Placed {
 		if bridge.Second && !each.approach {
 			parts = append(parts, put("second deck", Box{long, thick, width},
 				looks.deck, maths.V(each.from, each.height+
-					drawing.fixed("second-deck-gap")-thick, -width/2)))
+					drawing.number("second-deck-gap", Place{})-thick,
+					-width/2)))
 		}
 	}
 	return parts

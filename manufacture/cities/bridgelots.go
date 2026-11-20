@@ -66,6 +66,9 @@ func (bridge *Bridge) lot(kind string, index int, level Detail) (Design,
 		}
 		return nested.Design(level, 0)
 	}
+	if drawing.trouble != nil {
+		return Design{}, drawing.trouble
+	}
 	return Design{}, fmt.Errorf("cities: no lot of kind %q", kind)
 }
 
@@ -86,7 +89,8 @@ func (bridge *Bridge) lots(stretches []stretch, level Detail) ([]Placed,
 			parts = append(parts, made...)
 			if bridge.Second && !each.approach {
 				made, err := bridge.fill(each, side,
-					bridge.drawing.fixed("second-deck-gap"), &index, level)
+					bridge.drawing.number("second-deck-gap", Place{}), &index,
+					level)
 				if err != nil {
 					return nil, err
 				}
