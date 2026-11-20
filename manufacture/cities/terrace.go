@@ -271,7 +271,7 @@ func (plan rowPlan) garaged(drawing *drawer, at Place,
 	wall := wall(plan.colours[at.Bay], plan.cladding)
 	size := drawing.fixed("garage-door-width")
 	door := Opening{Left: (plan.garage - size) / 2, Width: size,
-		Height: drawing.fixed("garage-door-height"),
+		Height: drawing.fixed("garage-door-height"), Garage: true,
 		Pane: paint("door", drawing.pick("door-colour",
 			drawing.options("door-colour"), at)),
 		Frame: paint("frame", drawing.pick("frame-colour",

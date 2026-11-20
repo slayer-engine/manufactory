@@ -46,6 +46,9 @@ type Opening struct {
 	// door as wide as the door: the opening is that much taller, and its
 	// upper corners are filled in.
 	Arch bool
+	// Garage says the opening is a garage door, drawn at the demo level as
+	// sections one over another, each with raised panels.
+	Garage bool
 }
 
 // Facade is one face of a mass: its width and height, how deep the cuts
@@ -237,6 +240,8 @@ func (facade Facade) recessed(opening Opening) []Placed {
 		return append(parts, put("pane", Box{opening.Width - 2*bar, inner,
 			facade.GlassThickness}, opening.Pane,
 			maths.V(left+bar, foot+bar, back)))
+	case opening.Garage:
+		return append(parts, facade.sectional(opening)...)
 	case opening.Door:
 		return append(parts, facade.leaf(opening)...)
 	}

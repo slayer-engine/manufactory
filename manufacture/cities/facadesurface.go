@@ -23,6 +23,9 @@ func (drawing *drawer) plastered(base *thing.Material) *thing.Material {
 	if drawing.level != demoLevel {
 		return base
 	}
+	if clad := drawing.clad(base); clad != nil {
+		return clad
+	}
 	surfaced := *base
 	surfaced.Name += " plaster"
 	surfaced.Texture = texture.Dusted{Rock: base.Colour,

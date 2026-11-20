@@ -231,6 +231,32 @@ const (
 	archLeast  = 0.004
 )
 
+// sectional is a garage door at the demo level: sections one over another
+// with a groove between each pair, and in each section two raised panels.
+func (facade Facade) sectional(opening Opening) []Placed {
+	bar, glass := facade.FrameWidth, facade.GlassThickness
+	count := int(facade.measured("garage-sections"))
+	groove := facade.measured("garage-groove")
+	inset := facade.measured("garage-inset")
+	width, height := opening.Width-2*bar, opening.Height-2*bar
+	section := (height - float64(count-1)*groove) / float64(count)
+	back := -facade.Recess
+	var parts []Placed
+	for index := range count {
+		foot := opening.Sill + bar + float64(index)*(section+groove)
+		parts = append(parts, put("garage section", Box{width, section, glass},
+			opening.Pane, maths.V(opening.Left+bar, foot, back)))
+		for _, side := range []float64{0, 1} {
+			wide := (width - 3*inset) / half
+			parts = append(parts, put("garage panel", Box{wide,
+				section - 2*inset, glass / half}, opening.Pane, maths.V(
+				opening.Left+bar+inset+side*(wide+inset), foot+inset,
+				back+glass)))
+		}
+	}
+	return parts
+}
+
 // stoop is the lower tread before a door, wider than the door and
 // beyond its step.
 func (facade Facade) stoop(opening Opening) []Placed {
