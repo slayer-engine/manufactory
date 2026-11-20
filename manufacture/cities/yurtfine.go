@@ -2,8 +2,10 @@ package cities
 
 import (
 	"math"
+	"slices"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -12,18 +14,42 @@ import (
 const (
 	// RolePole is a roof pole, a uni.
 	RolePole Role = "pole"
-	// RoleRope is a rope of hair that ties the felt down.
+	// RoleRope is a rope of hair that ties the cover down, and the darker
+	// of its two strands.
 	RoleRope Role = "rope"
+	// RoleHemp is the paler strand of a rope.
+	RoleHemp Role = "hemp"
 	// RoleBand is a woven band round the roof or the wall.
 	RoleBand Role = "band"
 	// RoleDoorFrame is the painted frame round the door.
 	RoleDoorFrame Role = "doorframe"
 	// RolePaint is the painted panels of the door.
 	RolePaint Role = "paint"
+	// RoleCanvas is the outer cover of the roof and the wall.
+	RoleCanvas Role = "canvas"
+	// RoleFloor is the floor inside, and the mud that soils the canvas.
+	RoleFloor Role = "floor"
+	// RoleCarpet is the rug on the floor.
+	RoleCarpet Role = "carpet"
+	// RoleStove is the stove and its pipe.
+	RoleStove Role = "stove"
+	// RoleVermilion is the red of the painted ornament.
+	RoleVermilion Role = "vermilion"
+	// RoleSaffron is the orange of the painted ornament.
+	RoleSaffron Role = "saffron"
+	// RoleIndigo is the blue of the painted ornament.
+	RoleIndigo Role = "indigo"
 )
 
 // bothSides is two: the two ends of a chord, the two layers of a khana.
 const bothSides = 2
+
+// grainPale and grainDark are how much lighter and darker than a wood's
+// own colour its early and its late wood are.
+const (
+	grainPale = 1.2
+	grainDark = 0.6
+)
 
 // latticeSizes are the measures of the khana, the lattice wall: its slats
 // and the rail round its top. Metres, but the rise, in degrees.
@@ -31,22 +57,22 @@ type latticeSizes struct {
 	width, leaf, pitch, rise, railHeight, railProud float64
 }
 
-// poleSizes are the roof poles: how many, how thick, and how far each
-// reaches past the wall's top.
+// poleSizes are the roof poles: how many and how thick.
 type poleSizes struct {
-	count               int
-	thickness, overhang float64
+	count     int
+	thickness float64
 }
 
-// feltSizes are the sheets of felt up the roof: how many, how far each
-// stands out of the last, and how far each laps under the next, as a
-// share of the roof's height.
-type feltSizes struct {
-	layers         int
-	thickness, lap float64
+// coverSizes are the felt and the canvas laid over the khana and the
+// poles: each a ring of sectors, how many sectors a ring has and how
+// many each side of the door are left out, how thick each cover is, how
+// far the canvas stops above the ground, and how thick the floor is.
+type coverSizes struct {
+	sectors, gap               int
+	felt, canvas, skirt, floor float64
 }
 
-// tieSizes are the ropes and the woven bands that tie the felt, and the
+// tieSizes are the ropes and the woven bands that tie the cover, and the
 // band round the wall. Places up the roof are shares of its height.
 type tieSizes struct {
 	ropes, bands                                     int
@@ -61,20 +87,41 @@ type toonoSizes struct {
 }
 
 // doorSizes are the frame round the door and the panels painted on it,
-// in metres.
+// in metres, and how far the leaf stands open, in degrees.
 type doorSizes struct {
-	bar, depth, inset, proud float64
-	panels                   int
+	bar, depth, inset, proud, open float64
+	panels                         int
+}
+
+// paintSizes are the scales of the textures: the canvas's weave and mud,
+// the rope's twist, the band's chevrons, the felt's fibre, the wood's
+// grain and its paint, and the ornament's lozenges. Metres.
+type paintSizes struct {
+	canvasPitch, canvasDepth, soilHeight, soiling, streaks float64
+	ropePitch, ropeLay, bandCell, fibre, grainRing, cover  float64
+	doorCell, doorRing, crownCell, crownRing, rugCell      float64
+}
+
+// roomSizes are what is inside: the stove and its pipe, the rug, the
+// beds and the chest. Metres, but the beds' and the chest's headings, in
+// degrees from the door.
+type roomSizes struct {
+	stoveRadius, stoveHeight, pipeRadius, pipeRise, carpetRadius float64
+	carpetHeight, bedLength, bedWidth, bedHeight, bedHeading     float64
+	mattress, mattressInset                                      float64
+	chestWidth, chestHeight, chestDepth, chestHeading            float64
 }
 
 // yurtFine is every measure of the demo level's small parts.
 type yurtFine struct {
 	lattice latticeSizes
 	poles   poleSizes
-	felt    feltSizes
+	cover   coverSizes
 	ties    tieSizes
 	toono   toonoSizes
 	door    doorSizes
+	paint   paintSizes
+	room    roomSizes
 }
 
 // readYurtFine is the demo level's measures from data, or why one is not
@@ -88,13 +135,18 @@ func readYurtFine() (yurtFine, error) {
 			reader.of("lattice-rail-height"),
 			reader.of("lattice-rail-proud")},
 		poles: poleSizes{reader.whole("pole-count"),
-			reader.of("pole-thickness"), reader.of("pole-overhang")},
-		felt: feltSizes{reader.whole("felt-layers"),
-			reader.of("felt-thickness"), reader.of("felt-lap")},
+			reader.of("pole-thickness")},
+		cover: coverSizes{reader.whole("cover-sectors"),
+			reader.whole("door-gap-sectors"), reader.of("felt-thickness"),
+			reader.of("canvas-thickness"), reader.of("canvas-skirt"),
+			reader.of("floor-height")},
 		ties: readTies(reader), toono: readToono(reader),
-		door: doorSizes{reader.of("door-frame-bar"),
-			reader.of("door-frame-depth"), reader.of("door-panel-inset"),
-			reader.of("door-panel-proud"), reader.whole("door-panels")},
+		door: doorSizes{bar: reader.of("door-frame-bar"),
+			depth: reader.of("door-frame-depth"),
+			inset: reader.of("door-panel-inset"),
+			proud: reader.of("door-panel-proud"),
+			open:  reader.of("door-open"), panels: reader.whole("door-panels")},
+		paint: readPaint(reader), room: readRoom(reader),
 	}
 	return fine, reader.trouble
 }
@@ -121,6 +173,43 @@ func readToono(reader *choiceReader) toonoSizes {
 		hub:         reader.of("toono-hub-radius")}
 }
 
+// readPaint is the textures' scales, read from data.
+func readPaint(reader *choiceReader) paintSizes {
+	return paintSizes{canvasPitch: reader.of("canvas-pitch"),
+		canvasDepth: reader.of("canvas-depth"),
+		soilHeight:  reader.of("canvas-soil-height"),
+		soiling:     reader.of("canvas-soiling"),
+		streaks:     reader.of("canvas-streaks"),
+		ropePitch:   reader.of("rope-twist-pitch"),
+		ropeLay:     reader.of("rope-twist-lay"),
+		bandCell:    reader.of("band-cell"), fibre: reader.of("felt-fibre"),
+		grainRing: reader.of("grain-ring"), cover: reader.of("paint-cover"),
+		doorCell:  reader.of("ornament-cell"),
+		doorRing:  reader.of("ornament-ring"),
+		crownCell: reader.of("crown-ornament-cell"),
+		crownRing: reader.of("crown-ornament-ring"),
+		rugCell:   reader.of("rug-cell")}
+}
+
+// readRoom is the room's measures, read from data.
+func readRoom(reader *choiceReader) roomSizes {
+	return roomSizes{stoveRadius: reader.of("stove-radius"),
+		stoveHeight: reader.of("stove-height"),
+		pipeRadius:  reader.of("pipe-radius"), pipeRise: reader.of("pipe-rise"),
+		carpetRadius:  reader.of("carpet-radius"),
+		carpetHeight:  reader.of("carpet-height"),
+		bedLength:     reader.of("bed-length"),
+		bedWidth:      reader.of("bed-width"),
+		bedHeight:     reader.of("bed-height"),
+		bedHeading:    reader.of("bed-heading"),
+		mattress:      reader.of("mattress-height"),
+		mattressInset: reader.of("mattress-inset"),
+		chestWidth:    reader.of("chest-width"),
+		chestHeight:   reader.of("chest-height"),
+		chestDepth:    reader.of("chest-depth"),
+		chestHeading:  reader.of("chest-heading")}
+}
+
 // roofRadius is the radius of the roof's cone at a height above the
 // ground, between the wall's top and the crown.
 func (sizes yurtSizes) roofRadius(height float64) float64 {
@@ -129,19 +218,26 @@ func (sizes yurtSizes) roofRadius(height float64) float64 {
 		sizes.wallRadius)
 }
 
-// yurtDress is a yurt's sizes, its small parts' sizes and the materials
-// it reads, for drawing it part by part.
+// yurtLooks are the materials of the demo level's parts, each textured.
+type yurtLooks struct {
+	canvas, felt, rope, band, pole, leaf, frame, crown, carpet *thing.Material
+}
+
+// yurtDress is a yurt's sizes, its small parts' sizes and the materials it
+// reads, for drawing it part by part.
 type yurtDress struct {
 	sizes   yurtSizes
 	fine    yurtFine
 	clothes *wardrobe
+	looks   yurtLooks
 }
 
 // YurtAt is the yurt drawn for a detail level. Below the demo level it is
-// the yurt as it was, whole. At the demo level the wall is a lattice of
-// crossed slats, the roof is poles under sheets of felt tied with ropes
-// and bands, the crown is a ring with spokes, and the door has a frame
-// and painted panels.
+// the yurt as it was, whole. At the demo level the khana stands inside
+// felt and a canvas cover, with ropes and bands over them, the roof's poles
+// run from the wall's top to a crown ring open to the sky with a stovepipe
+// through it, and the open door shows a floor with a rug, a stove, beds and
+// a chest. Each material is textured.
 func YurtAt(level Detail) (Design, error) {
 	design, err := Yurt()
 	if err != nil || level != demoLevel {
@@ -156,66 +252,188 @@ func YurtAt(level Detail) (Design, error) {
 		return Design{}, err
 	}
 	dress := yurtDress{sizes: sizes, fine: fine, clothes: &wardrobe{}}
+	dress.looks = dress.dressedLooks()
 	parts := dress.parts()
 	if dress.clothes.trouble != nil {
 		return Design{}, dress.clothes.trouble
 	}
 	design.Massing = dress.masses()
-	design.Elements = append(design.Elements, parts...)
+	design.Elements = parts
 	return design, nil
 }
 
-// parts is everything placed on the yurt at the demo level, besides its
-// door.
+// grain is wood of a role's colour: pale early wood and dark late wood in
+// rings, the grain running up.
+func (dress yurtDress) grain(role Role) texture.Texture {
+	colour := dress.clothes.colour(role)
+	return texture.Wood{Early: colour.Scale(grainPale),
+		Late: colour.Scale(grainDark), Along: maths.YAxis,
+		Ring: dress.fine.paint.grainRing}
+}
+
+// painted is wood of a role thinly painted in another's colour.
+func (dress yurtDress) painted(wood, paint Role) texture.Texture {
+	return texture.Stained{Grain: dress.grain(wood),
+		Paint: dress.clothes.colour(paint), Cover: dress.fine.paint.cover}
+}
+
+// inks are the three colours of the ornament, from its middle out.
+func (dress yurtDress) inks() [3]maths.Light {
+	return [3]maths.Light{dress.clothes.colour(RoleVermilion),
+		dress.clothes.colour(RoleSaffron), dress.clothes.colour(RoleIndigo)}
+}
+
+// dressedLooks is every material the demo level's parts are made of,
+// with its texture: canvas and felt as cloth, ropes twisted, bands woven,
+// wood grained under paint, and the ornament over the paint.
+func (dress yurtDress) dressedLooks() yurtLooks {
+	sizes, fine, cloth := dress.sizes, dress.fine, dress.clothes
+	paint := fine.paint
+	round := func(point maths.Vec) (float64, float64) {
+		return math.Atan2(point.X, point.Z) * sizes.crownRadius, point.Y
+	}
+	plan := func(point maths.Vec) (float64, float64) { return point.X, point.Z }
+	return yurtLooks{
+		canvas: cloth.dressed(RoleCanvas, "weave", texture.Canvas{
+			Cloth: cloth.colour(RoleCanvas), Soil: cloth.colour(RoleFloor),
+			Pitch: paint.canvasPitch, Depth: paint.canvasDepth,
+			Radius: sizes.wallRadius, SoilHeight: paint.soilHeight,
+			Soiling: paint.soiling, Streaks: paint.streaks}),
+		felt: cloth.dressed(RoleCover, "fibre", texture.Fibre{
+			Wool: cloth.colour(RoleCover), Fleck: cloth.colour(RoleRope),
+			Scale: paint.fibre}),
+		rope: cloth.dressed(RoleRope, "twist", texture.Twist{
+			A: cloth.colour(RoleRope), B: cloth.colour(RoleHemp),
+			Pitch: paint.ropePitch, Lay: paint.ropeLay}),
+		band: cloth.dressed(RoleBand, "chevrons", texture.Woven{
+			Ground: cloth.colour(RoleBand), Ink: cloth.colour(RoleSaffron),
+			Edge: cloth.colour(RoleIndigo), Cell: paint.bandCell,
+			Rise: fine.ties.bandWidth}),
+		pole: cloth.dressed(RolePole, "painted grain",
+			dress.painted(RolePole, RoleDoorFrame)),
+		leaf: cloth.dressed(RoleDoor, "painted grain",
+			dress.painted(RoleFrame, RoleDoor)),
+		frame: cloth.dressed(RoleDoorFrame, "painted grain",
+			dress.painted(RoleFrame, RoleDoorFrame)),
+		crown: cloth.dressed(RoleCrown, "ornament", texture.Ornament{
+			Under: dress.painted(RoleCrown, RoleDoor), Inks: dress.inks(),
+			Cell: paint.crownCell, Ring: paint.crownRing, Coords: round}),
+		carpet: cloth.dressed(RoleCarpet, "ornament", texture.Ornament{
+			Under: texture.Fibre{Wool: cloth.colour(RoleCarpet),
+				Fleck: cloth.colour(RoleRope), Scale: paint.fibre},
+			Inks: dress.inks(), Cell: paint.rugCell, Ring: paint.doorRing,
+			Coords: plan}),
+	}
+}
+
+// parts is everything placed on the yurt at the demo level.
 func (dress yurtDress) parts() []Placed {
-	parts := dress.lattice()
-	for _, more := range [][]Placed{dress.rail(), dress.poles(),
-		dress.ties(), dress.toono(), dress.doorway()} {
-		parts = append(parts, more...)
-	}
-	return parts
+	return slices.Concat(dress.lattice(), dress.rail(), dress.covers(),
+		dress.poles(), dress.ties(), dress.toono(), dress.doorway(),
+		dress.interior())
 }
 
-// masses are the demo yurt's closed volumes: the felt lining the khana,
-// the roof's under-felt, and the sheets laid up it.
+// masses is the demo yurt's one closed volume: the floor.
 func (dress yurtDress) masses() []Mass {
-	sizes := dress.sizes
-	lined := Circle{Radius: sizes.wallRadius - dress.fine.lattice.leaf/half}
-	wall := Circle{Radius: sizes.wallRadius}
-	roofEnd := Circle{Radius: sizes.crownRadius - sizes.crownLap}
-	return append([]Mass{
-		{Name: "lining", Role: RoleCover, Place: maths.Local(),
-			Form: Prism{Bottom: lined, Top: lined, Height: sizes.wallHeight}},
-		{Name: "roof", Role: RoleCover, Place: lifted(sizes.wallHeight),
-			Form: Prism{Bottom: wall, Top: roofEnd,
-				Height: sizes.roofTop - sizes.wallHeight}},
-	}, dress.sheets()...)
+	round := Circle{Radius: dress.sizes.wallRadius}
+	return []Mass{{Name: "floor", Role: RoleFloor, Place: maths.Local(),
+		Form: Prism{Bottom: round, Top: round, Height: dress.fine.cover.floor}}}
 }
 
-// sheets are the felt laid up the roof in layers. Each stands out of the
-// one below and begins where that one's share ends, and reaches up a lap
-// under the next, so the foot of each is a lip.
-func (dress yurtDress) sheets() []Mass {
-	sizes, felt := dress.sizes, dress.fine.felt
-	roof := sizes.roofTop - sizes.wallHeight
-	step := roof / float64(felt.layers)
-	var sheets []Mass
-	for index := range felt.layers {
-		low := sizes.wallHeight + float64(index)*step
-		high := math.Min(sizes.roofTop, low+step+felt.lap*roof)
-		out := float64(index+1) * felt.thickness
-		sheets = append(sheets, Mass{Name: "felt", Role: RoleCover,
-			Place: lifted(low), Form: Prism{
-				Bottom: Circle{Radius: sizes.roofRadius(low) + out},
-				Top:    Circle{Radius: sizes.roofRadius(high) + out},
-				Height: high - low}})
+// stand is how far the felt stands off the cone the poles lie along: the
+// rail's proud at the wall's top, and half a pole's thickness at the
+// crown, straight between.
+func (dress yurtDress) stand(height float64) float64 {
+	sizes, fine := dress.sizes, dress.fine
+	share := (height - sizes.wallHeight) / (sizes.roofTop - sizes.wallHeight)
+	return fine.lattice.railProud +
+		share*(fine.poles.thickness/half-fine.lattice.railProud)
+}
+
+// roofLine is the radius of the inside of a layer on the roof, a distance
+// above the felt's inside, at a height.
+func (dress yurtDress) roofLine(above float64) func(float64) float64 {
+	return func(height float64) float64 {
+		return dress.sizes.roofRadius(height) + dress.stand(height) + above
 	}
-	return sheets
+}
+
+// wallLine is the radius of the inside of a layer on the wall, a distance
+// above the felt's inside.
+func (dress yurtDress) wallLine(above float64) func(float64) float64 {
+	return func(float64) float64 {
+		return dress.sizes.wallRadius + dress.fine.lattice.railProud + above
+	}
+}
+
+// sector is one piece of a ring that wraps the yurt: a piece of a hollow
+// cone or cylinder, a thickness through, from a height to another, drawn
+// at heading nought and turned to where it goes. Its inside is at a radius
+// that says where it stands at each height.
+func (dress yurtDress) sector(name string, material *thing.Material,
+	heading, low, high, thick float64, inner func(float64) float64) Placed {
+	step := fullTurn / float64(dress.fine.cover.sectors)
+	corner := func(radius, turn, up float64) maths.Vec {
+		return maths.V(radius*math.Sin(turn), up, radius*math.Cos(turn))
+	}
+	quad := func(height, up float64) []maths.Vec {
+		in, out := inner(height), inner(height)+thick
+		return []maths.Vec{corner(in, -step/half, up),
+			corner(in, step/half, up), corner(out, step/half, up),
+			corner(out, -step/half, up)}
+	}
+	return part(name, Shell{Bottom: quad(low, 0), Top: quad(high, high-low)},
+		material, maths.NewSubspace(maths.V(0, low, 0),
+			maths.Rotation(maths.YAxis, heading), 0))
+}
+
+// ring is a sector at each heading round the yurt. Where it is asked to
+// leave the doorway open, it leaves out the sectors at the door and the
+// gap each side of it.
+func (dress yurtDress) ring(name string, material *thing.Material,
+	low, high, thick float64, inner func(float64) float64,
+	open bool) []Placed {
+	cover := dress.fine.cover
+	step := fullTurn / float64(cover.sectors)
+	var ring []Placed
+	for index := range cover.sectors {
+		if open && min(index, cover.sectors-index) <= cover.gap {
+			continue
+		}
+		ring = append(ring, dress.sector(name, material,
+			float64(index)*step, low, high, thick, inner))
+	}
+	return ring
+}
+
+// covers are the felt on the wall and the roof, to the ground, and the
+// canvas over it, which stops short of the ground by the skirt so that
+// the felt shows beneath. Each leaves the doorway open.
+func (dress yurtDress) covers() []Placed {
+	sizes, cover := dress.sizes, dress.fine.cover
+	top := sizes.wallHeight
+	return slices.Concat(
+		dress.ring("felt", dress.looks.felt, 0, top, cover.felt,
+			dress.wallLine(0), true),
+		dress.ring("canvas", dress.looks.canvas, cover.skirt, top,
+			cover.canvas, dress.wallLine(cover.felt), true),
+		dress.ring("felt", dress.looks.felt, top, sizes.roofTop, cover.felt,
+			dress.roofLine(0), false),
+		dress.ring("canvas", dress.looks.canvas, top, sizes.roofTop,
+			cover.canvas, dress.roofLine(cover.felt), false))
+}
+
+// gapAngle is how far each side of the door the wall is left open, in
+// radians.
+func (dress yurtDress) gapAngle() float64 {
+	cover := dress.fine.cover
+	return (float64(cover.gap) + half) * fullTurn / float64(cover.sectors)
 }
 
 // lattice is the khana: at stations round the wall, two slats cross, one
 // leaning each way, the second in front of the first. Each climbs the
-// wall's height, less its own width.
+// wall's height, less its own width. The stations in the doorway are left
+// out.
 func (dress yurtDress) lattice() []Placed {
 	sizes, slat := dress.sizes, dress.fine.lattice
 	rise := slat.rise * math.Pi / halfTurn
@@ -226,6 +444,9 @@ func (dress yurtDress) lattice() []Placed {
 	var slats []Placed
 	for index := range count {
 		heading := fullTurn * float64(index) / float64(count)
+		if math.Abs(math.Remainder(heading, fullTurn)) < dress.gapAngle() {
+			continue
+		}
 		for layer, lean := range []float64{quarterTurn - rise,
 			rise - quarterTurn} {
 			frame := radial(heading, sizes.wallRadius+float64(layer)*slat.leaf,
@@ -240,22 +461,20 @@ func (dress yurtDress) lattice() []Placed {
 // rail is the ring round the top of the khana, where the poles seat.
 func (dress yurtDress) rail() []Placed {
 	sizes, lattice := dress.sizes, dress.fine.lattice
-	round := Circle{Radius: sizes.wallRadius + lattice.railProud}
-	return []Placed{part("rail", Prism{Bottom: round, Top: round,
-		Height: lattice.railHeight}, dress.clothes.of(RoleFrame),
-		lifted(sizes.wallHeight-lattice.railHeight))}
+	return dress.ring("rail", dress.clothes.of(RoleFrame),
+		sizes.wallHeight-lattice.railHeight, sizes.wallHeight,
+		lattice.railProud, func(float64) float64 { return sizes.wallRadius },
+		false)
 }
 
-// poles are the uni: each runs from the khana's top to the crown ring,
-// and a little past the top outside it, where its end shows under the
-// felt's foot.
+// poles are the uni: each runs from the khana's top to the crown ring, and
+// no further past the wall's top. They are painted over their grain.
 func (dress yurtDress) poles() []Placed {
 	sizes, fine := dress.sizes, dress.fine.poles
 	foot := maths.V(0, sizes.wallHeight, sizes.wallRadius)
 	head := maths.V(0, sizes.roofTop, sizes.crownRadius-sizes.crownLap)
-	start := foot.Sub(head.Sub(foot).Unit().Scale(fine.overhang))
-	pole := []Placed{rod("pole", start, head, fine.thickness,
-		dress.clothes.of(RolePole))}
+	pole := []Placed{rod("pole", foot, head, fine.thickness,
+		dress.looks.pole)}
 	var poles []Placed
 	for index := range fine.count {
 		poles = append(poles,
@@ -264,114 +483,168 @@ func (dress yurtDress) poles() []Placed {
 	return poles
 }
 
-// hoop is a ring that follows the roof's slope, of a width up the roof,
-// standing off the roof by a distance, from a share of the roof's height.
-func (dress yurtDress) hoop(name string, material *thing.Material,
-	share, width, standoff float64) Placed {
-	sizes := dress.sizes
-	low := sizes.wallHeight + share*(sizes.roofTop-sizes.wallHeight)
-	return part(name, Prism{
-		Bottom: Circle{Radius: sizes.roofRadius(low) + standoff},
-		Top:    Circle{Radius: sizes.roofRadius(low+width) + standoff},
-		Height: width}, material, lifted(low))
-}
-
-// ties are the ropes and the woven bands that hold the felt down, and the
-// band round the khana.
+// ties are the ropes and the woven bands that hold the cover down, over
+// the canvas, and the band round the wall.
 func (dress yurtDress) ties() []Placed {
-	fine := dress.fine
-	laid := float64(fine.felt.layers) * fine.felt.thickness
-	rope, band := dress.clothes.of(RoleRope), dress.clothes.of(RoleBand)
+	sizes, fine := dress.sizes, dress.fine
+	roof := sizes.roofTop - sizes.wallHeight
+	over := dress.roofLine(fine.cover.felt + fine.cover.canvas)
 	var ties []Placed
 	for index := range fine.ties.ropes {
-		share := fine.ties.ropeFirst + float64(index)*fine.ties.ropeGap
-		ties = append(ties, dress.hoop("rope", rope, share,
-			fine.ties.ropeThickness, laid+fine.ties.ropeThickness))
+		low := sizes.wallHeight + roof*(fine.ties.ropeFirst+
+			float64(index)*fine.ties.ropeGap)
+		ties = append(ties, dress.ring("rope", dress.looks.rope, low,
+			low+fine.ties.ropeThickness, fine.ties.ropeThickness, over,
+			false)...)
 	}
 	for index := range fine.ties.bands {
-		share := fine.ties.bandFirst + float64(index)*fine.ties.bandGap
-		ties = append(ties, dress.hoop("band", band, share,
-			fine.ties.bandWidth, laid+fine.ties.bandProud))
+		low := sizes.wallHeight + roof*(fine.ties.bandFirst+
+			float64(index)*fine.ties.bandGap)
+		ties = append(ties, dress.ring("band", dress.looks.band, low,
+			low+fine.ties.bandWidth, fine.ties.bandProud, over, false)...)
 	}
-	return append(ties, dress.wallBand(band))
-}
-
-// wallBand is the woven band round the khana, over both layers of slats.
-func (dress yurtDress) wallBand(band *thing.Material) Placed {
-	sizes, fine := dress.sizes, dress.fine
-	round := Circle{Radius: sizes.wallRadius +
-		bothSides*fine.lattice.leaf + fine.ties.bandProud}
-	return part("band", Prism{Bottom: round, Top: round,
-		Height: fine.ties.bandWidth}, band,
-		lifted(sizes.wallHeight*fine.ties.atWall))
+	low := sizes.wallHeight * fine.ties.atWall
+	return append(ties, dress.ring("band", dress.looks.band, low,
+		low+fine.ties.bandWidth, fine.ties.bandProud,
+		dress.wallLine(fine.cover.felt+fine.cover.canvas), true)...)
 }
 
 // toono is the crown ring: straight bars set end to end round the ring's
-// radius, with the spokes across it.
+// radius, painted with the ornament, with the spokes across it. There is
+// nothing over it: it is open to the sky.
 func (dress yurtDress) toono() []Placed {
 	sizes, fine := dress.sizes, dress.fine.toono
-	dark := dress.clothes.of(RoleCrown)
 	chord := bothSides * sizes.crownRadius * math.Tan(math.Pi/float64(
 		fine.segments))
 	bar := Box{chord, sizes.crownSeat + sizes.crownRise, fine.bar}
 	var ring []Placed
 	for index := range fine.segments {
 		heading := fullTurn * float64(index) / float64(fine.segments)
-		ring = append(ring, part("toono", bar, dark, seated(bar,
+		ring = append(ring, part("toono", bar, dress.looks.crown, seated(bar,
 			radial(heading, sizes.crownRadius-fine.bar/half,
 				sizes.roofTop-sizes.crownSeat))))
 	}
-	return append(ring, dress.spokes(dark)...)
+	return append(ring, dress.spokes()...)
 }
 
 // spokes are the bars across the crown ring from its hub to its bars,
 // with their tops level with the ring's.
-func (dress yurtDress) spokes(dark *thing.Material) []Placed {
+func (dress yurtDress) spokes() []Placed {
 	sizes, fine := dress.sizes, dress.fine.toono
 	outer := sizes.crownRadius - fine.bar
 	size := Box{fine.spokeWidth, fine.spokeHeight, outer - fine.hub}
 	level := sizes.roofTop + sizes.crownRise - fine.spokeHeight
 	round := Circle{Radius: fine.hub}
 	spokes := []Placed{part("hub", Prism{Bottom: round, Top: round,
-		Height: fine.spokeHeight}, dark, lifted(level))}
+		Height: fine.spokeHeight}, dress.looks.crown, lifted(level))}
 	for index := range fine.spokes {
 		heading := fullTurn * float64(index) / float64(fine.spokes)
-		spokes = append(spokes, part("spoke", size, dark, seated(size,
-			radial(heading, (fine.hub+outer)/half, level))))
+		spokes = append(spokes, part("spoke", size, dress.looks.crown,
+			seated(size, radial(heading, (fine.hub+outer)/half, level))))
 	}
 	return spokes
 }
 
-// doorway is the frame round the door, two jambs and a lintel, and the
-// panels painted on it, as they stand in the door's own place.
+// doorway is the frame round the doorway, two jambs and a lintel, and the
+// leaf, standing open into the yurt on its hinge, with the panels painted
+// on it.
 func (dress yurtDress) doorway() []Placed {
 	sizes, fine := dress.sizes, dress.fine.door
 	across, back := sizes.doorWidth, -fine.depth/half
 	jamb := Box{fine.bar, sizes.doorHeight + fine.bar, fine.depth}
 	lintel := Box{across, fine.bar, fine.depth}
-	frame := dress.clothes.of(RoleDoorFrame)
+	frame := dress.looks.frame
 	parts := []Placed{
 		part("jamb", jamb, frame,
 			standingAt(maths.V(-across/half-fine.bar, 0, back))),
 		part("jamb", jamb, frame, standingAt(maths.V(across/half, 0, back))),
 		part("lintel", lintel, frame,
 			standingAt(maths.V(-across/half, sizes.doorHeight, back)))}
-	return within(append(parts, dress.panels()...), sizes.doorPlace())
+	return append(within(parts, sizes.doorPlace()), dress.leaf()...)
+}
+
+// leaf is the door itself, swung open about its hinge on the left of the
+// doorway, and the panels on it, painted with the ornament in the leaf's
+// own plane.
+func (dress yurtDress) leaf() []Placed {
+	sizes, fine := dress.sizes, dress.fine.door
+	hinge := maths.NewSubspace(maths.V(-sizes.doorWidth/half, 0, 0),
+		maths.Rotation(maths.YAxis, fine.open*math.Pi/halfTurn), 0).
+		Within(sizes.doorPlace())
+	origin, along := hinge.Out(maths.Vec{}), hinge.Orientation.Out(maths.XAxis)
+	ornament := dress.clothes.dressed(RolePaint, "ornament", texture.Ornament{
+		Under: dress.painted(RoleFrame, RoleDoor), Inks: dress.inks(),
+		Cell: dress.fine.paint.doorCell, Ring: dress.fine.paint.doorRing,
+		Coords: func(point maths.Vec) (float64, float64) {
+			return point.Sub(origin).Dot(along), point.Y
+		}})
+	size := Box{sizes.doorWidth, sizes.doorHeight, sizes.doorThickness}
+	leaf := part("door", size, dress.looks.leaf, standingAt(
+		maths.V(0, 0, -sizes.doorThickness/half)))
+	return within(append([]Placed{leaf}, dress.panels(ornament)...), hinge)
 }
 
 // panels are the painted panels up the door, inset from its edges and
-// from each other, standing out of its face.
-func (dress yurtDress) panels() []Placed {
+// from each other, standing out of its face. They are in the leaf's frame,
+// which has its origin at the hinge.
+func (dress yurtDress) panels(paint *thing.Material) []Placed {
 	sizes, fine := dress.sizes, dress.fine.door
 	each := (sizes.doorHeight - float64(fine.panels+1)*fine.inset) /
 		float64(fine.panels)
 	size := Box{sizes.doorWidth - bothSides*fine.inset, each, fine.proud}
-	paint := dress.clothes.of(RolePaint)
 	var panels []Placed
 	for index := range fine.panels {
 		foot := fine.inset + float64(index)*(each+fine.inset)
 		panels = append(panels, part("panel", size, paint, standingAt(
-			maths.V(-size.Width/half, foot, sizes.doorThickness/half))))
+			maths.V(fine.inset, foot, sizes.doorThickness/half))))
 	}
 	return panels
+}
+
+// interior is what the open door shows: the rug, the stove with its pipe
+// up through the crown, the beds round the wall, and the chest at the back.
+func (dress yurtDress) interior() []Placed {
+	sizes, room, cover := dress.sizes, dress.fine.room, dress.fine.cover
+	round := Circle{Radius: room.carpetRadius}
+	iron := Circle{Radius: room.stoveRadius}
+	pipe := Circle{Radius: room.pipeRadius}
+	top := sizes.roofTop + sizes.crownRise + room.pipeRise
+	base := cover.floor + room.stoveHeight
+	black := dress.clothes.of(RoleStove)
+	parts := []Placed{
+		part("carpet", Prism{Bottom: round, Top: round,
+			Height: room.carpetHeight}, dress.looks.carpet, lifted(cover.floor)),
+		part("stove", Prism{Bottom: iron, Top: iron, Height: room.stoveHeight},
+			black, lifted(cover.floor)),
+		part("pipe", Prism{Bottom: pipe, Top: pipe, Height: top - base},
+			black, lifted(base))}
+	for _, heading := range []float64{room.bedHeading, -room.bedHeading} {
+		parts = append(parts, dress.bed(heading*math.Pi/halfTurn)...)
+	}
+	return append(parts, dress.chest())
+}
+
+// bed is a bed against the wall at a heading: a wooden frame, and a
+// mattress with a woven blanket on it.
+func (dress yurtDress) bed(heading float64) []Placed {
+	sizes, room, cover := dress.sizes, dress.fine.room, dress.fine.cover
+	out := sizes.wallRadius - dress.fine.lattice.railProud - room.bedWidth/half
+	frame := Box{room.bedLength, room.bedHeight, room.bedWidth}
+	blanket := Box{room.bedLength - bothSides*room.mattressInset,
+		room.mattress, room.bedWidth - bothSides*room.mattressInset}
+	return []Placed{
+		part("bed", frame, dress.looks.frame,
+			seated(frame, radial(heading, out, cover.floor))),
+		part("blanket", blanket, dress.looks.band, seated(blanket,
+			radial(heading, out, cover.floor+room.bedHeight)))}
+}
+
+// chest is the painted chest at the back of the yurt, against the wall
+// opposite the door.
+func (dress yurtDress) chest() Placed {
+	sizes, room, cover := dress.sizes, dress.fine.room, dress.fine.cover
+	size := Box{room.chestWidth, room.chestHeight, room.chestDepth}
+	out := sizes.wallRadius - dress.fine.lattice.railProud - room.chestDepth/half
+	return part("chest", size, dress.looks.crown, seated(size, radial(
+		room.chestHeading*math.Pi/halfTurn, out, cover.floor)))
 }

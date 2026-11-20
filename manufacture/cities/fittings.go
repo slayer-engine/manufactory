@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -20,6 +21,31 @@ func (clothes *wardrobe) of(role Role) *thing.Material {
 	look, err := Material(role)
 	clothes.trouble = err
 	return look
+}
+
+// colour is the colour of the material a role is made of, or nothing if
+// it could not be read.
+func (clothes *wardrobe) colour(role Role) maths.Light {
+	look := clothes.of(role)
+	if look == nil {
+		return maths.Light{}
+	}
+	return look.Colour
+}
+
+// dressed is a copy of the material a role is made of, under a name of its
+// own and with a texture over its colour. The role's own material is not
+// changed, so the levels that draw it plain are not.
+func (clothes *wardrobe) dressed(role Role, name string,
+	painted texture.Texture) *thing.Material {
+	base := clothes.of(role)
+	if base == nil {
+		return nil
+	}
+	look := *base
+	look.Name += " " + name
+	look.Texture = painted
+	return &look
 }
 
 // part is a solid of a name, a form and a material, standing at a place

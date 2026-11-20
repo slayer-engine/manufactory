@@ -19,6 +19,24 @@ func drawnYurt(t *testing.T, level Detail) []Rendered {
 	return drawn
 }
 
+// yurtRoles are the roles of the four parts a yurt has below the demo
+// level, in order: the wall, the roof, the crown and the door.
+var yurtRoles = []Role{RoleFrame, RoleCover, RoleCrown, RoleDoor}
+
+// outermost and innermost are how far out and in from the yurt's axis any
+// corner of a drawn part stands, once placed.
+func outermost(one Rendered) (out, in float64) {
+	out, in = math.Inf(-1), math.Inf(1)
+	for _, triangle := range one.Mesh.Triangles {
+		for _, corner := range triangle {
+			placed := one.Place.Out(corner)
+			reach := math.Hypot(placed.X, placed.Z)
+			out, in = math.Max(out, reach), math.Min(in, reach)
+		}
+	}
+	return out, in
+}
+
 func TestTheDemoYurtIsDrawnInMorePartsThanTheQuickOne(t *testing.T) {
 	quick, demo := drawnYurt(t, "quick"), drawnYurt(t, "demo")
 	if len(demo) <= len(quick) {
@@ -49,35 +67,26 @@ func TestTheYurtBelowTheDemoLevelIsTheYurtAsItWas(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if before[index].Material != want {
-				t.Errorf("%s: part %d is not of the %s role", level, index,
-					role)
+			if before[index].Material != want || want.Texture != nil {
+				t.Errorf("%s: part %d is not plain of the %s role", level,
+					index, role)
 			}
 		}
 	}
 }
 
-// yurtRoles are the roles of the four parts a yurt has below the demo
-// level, in order: the wall, the roof, the crown and the door.
-var yurtRoles = []Role{RoleFrame, RoleCover, RoleCrown, RoleDoor}
-
 func TestEveryPartOfTheDemoYurtIsInsideTheYurtsEnvelope(t *testing.T) {
 	out := mustChoose(t, "wall-radius") + mustChoose(t, "yurt-reach")
-	top := mustChoose(t, "roof-top") + mustChoose(t, "crown-rise")
+	top := mustChoose(t, "roof-top") + mustChoose(t, "crown-rise") +
+		mustChoose(t, "yurt-reach-top")
 	for index, one := range drawnYurt(t, "demo") {
 		low, high := reach(one)
-		if low.Y < -tolerance || high.Y > top+tolerance {
-			t.Errorf("part %d (%s) spans %v to %v up, want 0 to %v", index,
-				one.Mesh.Name, low.Y, high.Y, top)
-		}
-		for _, triangle := range one.Mesh.Triangles {
-			for _, corner := range triangle {
-				placed := one.Place.Out(corner)
-				if math.Hypot(placed.X, placed.Z) > out+tolerance {
-					t.Fatalf("part %d (%s) reaches %v out, past %v", index,
-						one.Mesh.Name, math.Hypot(placed.X, placed.Z), out)
-				}
-			}
+		reached, _ := outermost(one)
+		if low.Y < -tolerance || high.Y > top+tolerance ||
+			reached > out+tolerance {
+			t.Fatalf("part %d (%s) spans %v to %v up and reaches %v out, "+
+				"want 0 to %v and %v", index, one.Mesh.Name, low.Y, high.Y,
+				reached, top, out)
 		}
 	}
 }
@@ -90,112 +99,153 @@ func TestTheSameYurtIsDrawnEachTime(t *testing.T) {
 
 func TestTheDemoYurtHasEveryPartOfItsDecomposition(t *testing.T) {
 	drawn := drawnYurt(t, "demo")
-	stations := int(math.Round(2 * math.Pi * mustChoose(t, "wall-radius") /
-		mustChoose(t, "lattice-slat-pitch")))
+	sectors := int(mustChoose(t, "cover-sectors"))
+	wall := sectors - (1 + 2*int(mustChoose(t, "door-gap-sectors")))
 	for part, want := range map[string]int{
-		"slat": 2 * stations, "pole": int(mustChoose(t, "pole-count")),
-		"toono":  int(mustChoose(t, "toono-segments")),
-		"spoke":  int(mustChoose(t, "toono-spokes")),
-		"hub":    1,
-		"rope":   int(mustChoose(t, "rope-count")),
-		"band":   int(mustChoose(t, "band-count")) + 1,
-		"felt":   int(mustChoose(t, "felt-layers")),
-		"rail":   1,
-		"jamb":   2,
-		"lintel": 1,
-		"panel":  int(mustChoose(t, "door-panels")),
+		"felt": wall + sectors, "canvas": wall + sectors, "rail": sectors,
+		"rope":  int(mustChoose(t, "rope-count")) * sectors,
+		"band":  int(mustChoose(t, "band-count"))*sectors + wall,
+		"pole":  int(mustChoose(t, "pole-count")),
+		"toono": int(mustChoose(t, "toono-segments")),
+		"spoke": int(mustChoose(t, "toono-spokes")), "hub": 1,
+		"jamb": 2, "lintel": 1, "door": 1,
+		"panel": int(mustChoose(t, "door-panels")),
+		"pipe":  1, "stove": 1, "carpet": 1, "bed": 2, "blanket": 2,
+		"chest": 1, "floor": 1,
 	} {
 		if got := len(named(drawn, part)); got != want {
 			t.Errorf("%d %s parts, want %d", got, part, want)
 		}
+	}
+	stations := int(math.Round(2 * math.Pi * mustChoose(t, "wall-radius") /
+		mustChoose(t, "lattice-slat-pitch")))
+	if slats := len(named(drawn, "slat")); slats%2 != 0 ||
+		slats >= 2*stations || slats < 2*(stations-12) {
+		t.Errorf("%d slats for %d stations, two to each but the doorway's",
+			slats, stations)
 	}
 }
 
 func TestEveryPartOfTheDemoYurtIsAClosedSolidWoundOutward(t *testing.T) {
 	for index, one := range drawnYurt(t, "demo") {
 		if !closed(one.Mesh) || volume(one.Mesh) <= 0 {
-			t.Errorf("part %d (%s) is not a closed solid wound outward",
+			t.Fatalf("part %d (%s) is not a closed solid wound outward",
 				index, one.Mesh.Name)
 		}
 	}
 }
 
-func TestTheSlatsOfTheKhanaStayInsideTheWallsHeightAndCrossInTwoLeans(
-	t *testing.T) {
-	height := mustChoose(t, "wall-height")
-	var leans [2]int
-	for _, slat := range named(drawnYurt(t, "demo"), "slat") {
-		low, high := reach(slat)
-		if low.Y < -tolerance || high.Y > height+tolerance {
-			t.Fatalf("a slat spans %v to %v up, in a wall %v high", low.Y,
-				high.Y, height)
+func TestTheDemoYurtHasNoSolidRoofOrWallAndSoItsCrownIsOpen(t *testing.T) {
+	drawn := drawnYurt(t, "demo")
+	for _, part := range []string{"wall", "roof", "lining", "crown"} {
+		if got := len(named(drawn, part)); got != 0 {
+			t.Errorf("%d solid %s parts at the demo level", got, part)
 		}
-		leans[leanOf(slat)]++
 	}
-	if leans[0] == 0 || leans[0] != leans[1] {
-		t.Errorf("%d slats lean one way and %d the other", leans[0], leans[1])
+	opening := mustChoose(t, "crown-radius") - mustChoose(t, "toono-bar")
+	for _, cover := range append(named(drawn, "felt"), named(drawn, "canvas")...) {
+		low, high := reach(cover)
+		_, in := outermost(cover)
+		if high.Y > mustChoose(t, "roof-top")+tolerance ||
+			(low.Y >= mustChoose(t, "wall-height")-tolerance &&
+				in < opening-tolerance) {
+			t.Fatalf("a %s part spans %v to %v up and comes in to %v, into "+
+				"the crown's opening of radius %v", cover.Mesh.Name, low.Y,
+				high.Y, in, opening)
+		}
 	}
 }
 
-// leanOf is 0 or 1: which way a slat leans, from where its top corner
-// stands against its bottom corner, going round the wall.
-func leanOf(slat Rendered) int {
-	low, high := math.Inf(1), math.Inf(-1)
-	var foot, head float64
-	for _, triangle := range slat.Mesh.Triangles {
-		for _, corner := range triangle {
-			placed := slat.Place.Out(corner)
-			if placed.Y < low {
-				low, foot = placed.Y, math.Atan2(placed.X, placed.Z)
-			}
-			if placed.Y > high {
-				high, head = placed.Y, math.Atan2(placed.X, placed.Z)
-			}
+func TestTheKhanaStandsInsideTheCover(t *testing.T) {
+	drawn := drawnYurt(t, "demo")
+	widest := math.Inf(-1)
+	for _, slat := range named(drawn, "slat") {
+		out, _ := outermost(slat)
+		widest = math.Max(widest, out)
+	}
+	for _, cover := range named(drawn, "canvas") {
+		_, high := reach(cover)
+		_, in := outermost(cover)
+		if high.Y <= mustChoose(t, "wall-height")+tolerance && in <= widest {
+			t.Fatalf("the canvas begins %v out, inside the slats' %v", in,
+				widest)
 		}
 	}
-	if math.Remainder(head-foot, 2*math.Pi) > 0 {
-		return 1
-	}
-	return 0
 }
 
-func TestTheRoofPolesRunFromTheWallsTopToTheCrown(t *testing.T) {
+func TestTheRoofPolesRunFromTheWallsTopToTheCrownAndNoFurther(t *testing.T) {
 	thickness := mustChoose(t, "pole-thickness")
+	height := mustChoose(t, "wall-height")
 	for _, pole := range named(drawnYurt(t, "demo"), "pole") {
 		low, high := reach(pole)
+		out, _ := outermost(pole)
 		if math.Abs(high.Y-mustChoose(t, "roof-top")) > thickness ||
-			low.Y > mustChoose(t, "wall-height") ||
-			low.Y < mustChoose(t, "wall-height")-mustChoose(t, "pole-overhang") {
-			t.Fatalf("a pole spans %v to %v up", low.Y, high.Y)
+			low.Y > height || low.Y < height-thickness ||
+			out > mustChoose(t, "wall-radius")+thickness {
+			t.Fatalf("a pole spans %v to %v up and reaches %v out", low.Y,
+				high.Y, out)
 		}
 	}
 }
 
-func TestTheFeltIsLaidInSheetsEachStandingOutOfTheLast(t *testing.T) {
-	last := math.Inf(-1)
-	for _, sheet := range named(drawnYurt(t, "demo"), "felt") {
-		foot, _ := reach(sheet)
-		if foot.Y <= last {
-			t.Fatalf("a sheet of felt begins %v up, after one beginning %v",
-				foot.Y, last)
-		}
-		last = foot.Y
+func TestTheStovepipeRisesThroughTheCrownRing(t *testing.T) {
+	pipes := named(drawnYurt(t, "demo"), "pipe")
+	if len(pipes) != 1 {
+		t.Fatalf("%d stovepipes, want one", len(pipes))
 	}
-	if got := len(partsOf(t, drawnYurt(t, "demo"), RoleCover)); got !=
-		2+int(mustChoose(t, "felt-layers")) {
-		t.Errorf("%d parts of felt, want the lining, the roof and the sheets",
-			got)
+	low, high := reach(pipes[0])
+	out, _ := outermost(pipes[0])
+	want := mustChoose(t, "roof-top") + mustChoose(t, "crown-rise") +
+		mustChoose(t, "pipe-rise")
+	if math.Abs(high.Y-want) > tolerance ||
+		low.Y > mustChoose(t, "stove-height")+mustChoose(t, "floor-height") ||
+		out > mustChoose(t, "crown-radius")-mustChoose(t, "toono-bar") {
+		t.Errorf("the pipe spans %v to %v up and reaches %v out, want it "+
+			"to %v inside the ring", low.Y, high.Y, out, want)
 	}
 }
 
-func TestAYurtsDoorHasAFrameAndPaintedPanelsOfTheirOwnRoles(t *testing.T) {
+func TestTheDoorStandsOpenIntoTheYurtAndTheDoorwayIsClear(t *testing.T) {
+	radius := mustChoose(t, "wall-radius")
+	doors := named(drawnYurt(t, "demo"), "door")
+	if len(doors) != 1 {
+		t.Fatalf("%d doors, want one", len(doors))
+	}
+	low, high := reach(doors[0])
+	if high.Z > radius+mustChoose(t, "door-thickness") ||
+		low.Z > radius-mustChoose(t, "door-width")/2 {
+		t.Errorf("the door spans z %v to %v, want it swung inside the wall "+
+			"at %v", low.Z, high.Z, radius)
+	}
+	for _, slat := range named(drawnYurt(t, "demo"), "slat") {
+		low, high := reach(slat)
+		if (low.X+high.X)/2 > -mustChoose(t, "door-width")/2 &&
+			(low.X+high.X)/2 < mustChoose(t, "door-width")/2 &&
+			(low.Z+high.Z)/2 > 0 {
+			t.Fatalf("a slat stands in the doorway at x %v", (low.X+high.X)/2)
+		}
+	}
+}
+
+func TestEveryMaterialAtTheDemoLevelThatSaysItIsTexturedIsAndOthersAreNot(
+	t *testing.T) {
 	drawn := drawnYurt(t, "demo")
-	if got := len(partsOf(t, drawn, RoleDoorFrame)); got != 3 {
-		t.Errorf("%d parts of the door frame, want two jambs and a lintel",
-			got)
+	for _, part := range []string{"canvas", "felt", "rope", "band", "pole",
+		"toono", "door", "panel", "carpet", "jamb", "bed", "blanket"} {
+		for _, one := range named(drawn, part) {
+			if one.Material.Texture == nil {
+				t.Fatalf("a %s has no texture", part)
+			}
+		}
 	}
-	if got := len(partsOf(t, drawn, RolePaint)); got !=
-		int(mustChoose(t, "door-panels")) {
-		t.Errorf("%d painted panels", got)
+	for _, role := range []Role{RoleCanvas, RoleCover, RoleRope, RoleBand,
+		RolePole, RoleCrown, RoleDoor, RolePaint, RoleCarpet} {
+		plain, err := Material(role)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if plain.Texture != nil {
+			t.Errorf("the %s role's own material has a texture", role)
+		}
 	}
 }

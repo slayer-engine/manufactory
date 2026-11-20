@@ -236,26 +236,398 @@ numbers:
   says: side of the square section of a roof pole
   kind: picked
   by: "yurt detail, 2026-11-19"
-- name: pole-overhang
+- name: felt-thickness
+  value: 0.02
+  unit: m
+  says: thickness of the felt over the khana and the poles
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-thickness
+  value: 0.006
+  unit: m
+  says: thickness of the canvas cover over the felt
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-skirt
+  value: 0.12
+  unit: m
+  says: how far above the ground the canvas stops, so that the felt shows below it
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: floor-height
+  value: 0.03
+  unit: m
+  says: thickness of the floor inside the wall
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: cover-sectors
+  value: 54
+  says: number of pieces the felt and the canvas are each cut into round the yurt
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: door-gap-sectors
+  value: 1
+  says: number of pieces each side of the door's own that are left out of the wall, so that three pieces' width is the doorway
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: door-open
+  value: 100
+  unit: deg
+  says: how far the door stands open into the yurt, from shut
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-pitch
+  value: 0.012
+  unit: m
+  says: distance between the threads of the canvas
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-depth
+  value: 0.35
+  says: how much darker the canvas is between its threads, from nought to one
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-soil-height
+  value: 0.6
+  unit: m
+  says: height at which the mud on the canvas has fallen to a third of its darkest
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-soiling
+  value: 0.7
+  says: how much of the canvas the mud covers at the ground, from nought to one
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-streaks
+  value: 0.25
+  says: how much the rain has streaked the canvas, from nought to one
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: rope-twist-pitch
+  value: 0.07
+  unit: m
+  says: how far along a rope one twist of its strands goes
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: rope-twist-lay
+  value: 0.02
+  unit: m
+  says: how far up the rope a strand climbs as it winds
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: band-cell
+  value: 0.1
+  unit: m
+  says: how far along a woven band one chevron runs
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: felt-fibre
+  value: 0.012
+  unit: m
+  says: size of the coarse unevenness of the felt's fibre
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: grain-ring
+  value: 0.012
+  unit: m
+  says: width of a year's ring in the grain of the painted wood
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: paint-cover
+  value: 0.55
+  says: how much of the grain the paint hides, from nought to one
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: ornament-cell
+  value: 0.16
+  unit: m
+  says: width of one lozenge of the ornament painted on the door
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: ornament-ring
+  value: 0.016
+  unit: m
+  says: width of each ring of colour in a lozenge of the ornament
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: crown-ornament-cell
+  value: 0.12
+  unit: m
+  says: width of one lozenge of the ornament painted on the crown ring
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: crown-ornament-ring
+  value: 0.012
+  unit: m
+  says: width of each ring of colour in a lozenge on the crown ring
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: rug-cell
+  value: 0.24
+  unit: m
+  says: width of one lozenge of the ornament woven into the rug
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: stove-radius
   value: 0.25
   unit: m
-  says: how far a roof pole reaches past the top of the wall, down its own line
+  says: radius of the stove
   kind: picked
   by: "yurt detail, 2026-11-19"
-- name: felt-layers
-  value: 3
-  says: number of sheets of felt laid up the roof, each lapping the one below
+- name: stove-height
+  value: 0.65
+  unit: m
+  says: height of the stove
   kind: picked
   by: "yurt detail, 2026-11-19"
-- name: felt-thickness
+- name: pipe-radius
+  value: 0.05
+  unit: m
+  says: radius of the stove's pipe
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: pipe-rise
+  value: 0.5
+  unit: m
+  says: how far the stove's pipe rises above the crown ring
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: carpet-radius
+  value: 1.7
+  unit: m
+  says: radius of the round rug on the floor
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: carpet-height
   value: 0.015
   unit: m
-  says: how far each sheet of felt stands out of the one below
+  says: thickness of the rug
   kind: picked
   by: "yurt detail, 2026-11-19"
-- name: felt-lap
-  value: 0.15
-  says: how far a sheet of felt reaches up under the one above it, as a share of the roof's height
+- name: bed-length
+  value: 1.9
+  unit: m
+  says: length of a bed, along the wall
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: bed-width
+  value: 0.9
+  unit: m
+  says: width of a bed, out from the wall
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: bed-height
+  value: 0.35
+  unit: m
+  says: height of a bed's frame above the floor
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: bed-heading
+  value: 90
+  unit: deg
+  says: how far round from the door the two beds stand, one each way
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: mattress-height
+  value: 0.12
+  unit: m
+  says: thickness of a mattress with its blanket
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: mattress-inset
+  value: 0.04
+  unit: m
+  says: how far a mattress is in from its bed's edges
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: chest-width
+  value: 0.8
+  unit: m
+  says: width of the painted chest
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: chest-height
+  value: 0.55
+  unit: m
+  says: height of the painted chest
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: chest-depth
+  value: 0.45
+  unit: m
+  says: depth of the painted chest, out from the wall
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: chest-heading
+  value: 180
+  unit: deg
+  says: how far round from the door the chest stands, at the back
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: yurt-reach-top
+  value: 0.7
+  unit: m
+  says: how far fittings may stand above the crown ring, for the stove's pipe
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-red
+  value: 0.82
+  says: red of the canvas cover, off-white
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-green
+  value: 0.79
+  says: green of the canvas cover, off-white
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-blue
+  value: 0.7
+  says: blue of the canvas cover, off-white
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: canvas-gloss
+  value: 0.02
+  says: how much of a mirror the canvas is
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: floor-red
+  value: 0.3
+  says: red of the floor, and of the mud on the canvas
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: floor-green
+  value: 0.2
+  says: green of the floor, and of the mud on the canvas
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: floor-blue
+  value: 0.11
+  says: blue of the floor, and of the mud on the canvas
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: floor-gloss
+  value: 0.05
+  says: how much of a mirror the floor is
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: carpet-red
+  value: 0.5
+  says: red of the rug's wool
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: carpet-green
+  value: 0.1
+  says: green of the rug's wool
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: carpet-blue
+  value: 0.08
+  says: blue of the rug's wool
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: carpet-gloss
+  value: 0.03
+  says: how much of a mirror the rug is
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: stove-red
+  value: 0.1
+  says: red of the stove, iron
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: stove-green
+  value: 0.1
+  says: green of the stove, iron
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: stove-blue
+  value: 0.11
+  says: blue of the stove, iron
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: stove-gloss
+  value: 0.4
+  says: how much of a mirror the stove is
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: hemp-red
+  value: 0.45
+  says: red of the paler strand of a rope, hemp
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: hemp-green
+  value: 0.37
+  says: green of the paler strand of a rope, hemp
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: hemp-blue
+  value: 0.24
+  says: blue of the paler strand of a rope, hemp
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: hemp-gloss
+  value: 0.02
+  says: how much of a mirror hemp is
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: vermilion-red
+  value: 0.75
+  says: red of the ornament's red
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: vermilion-green
+  value: 0.08
+  says: green of the ornament's red
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: vermilion-blue
+  value: 0.05
+  says: blue of the ornament's red
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: vermilion-gloss
+  value: 0.12
+  says: how much of a mirror the ornament's red is
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: saffron-red
+  value: 0.9
+  says: red of the ornament's orange
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: saffron-green
+  value: 0.45
+  says: green of the ornament's orange
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: saffron-blue
+  value: 0.05
+  says: blue of the ornament's orange
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: saffron-gloss
+  value: 0.12
+  says: how much of a mirror the ornament's orange is
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: indigo-red
+  value: 0.05
+  says: red of the ornament's blue
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: indigo-green
+  value: 0.12
+  says: green of the ornament's blue
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: indigo-blue
+  value: 0.55
+  says: blue of the ornament's blue
+  kind: picked
+  by: "yurt detail, 2026-11-19"
+- name: indigo-gloss
+  value: 0.12
+  says: how much of a mirror the ornament's blue is
   kind: picked
   by: "yurt detail, 2026-11-19"
 - name: rope-count
