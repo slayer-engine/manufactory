@@ -176,8 +176,10 @@ func (plan rowPlan) shape(drawing *drawer, at Place, tower bool) massShape {
 func (plan rowPlan) bay(drawing *drawer, index int,
 	tower bool) ([]Placed, error) {
 	at := Place{Bay: index}
+	drawing.era = drawing.eraAt(at)
+	defer func() { drawing.era = "" }()
 	shape := plan.shape(drawing, at, tower)
-	wall := wall(plan.colours[index], plan.cladding)
+	wall := wall(plan.eraColour(drawing, at), plan.cladding)
 	house := drawing.house(at, shape, wall)
 	if tower {
 		plan.crown(drawing, at, &house)

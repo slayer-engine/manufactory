@@ -259,6 +259,16 @@ type drawer struct {
 	seed     Seed
 	district uint64
 	trouble  error
+	// era is the era of the bay being drawn, or nothing. An element is
+	// looked for under its name and a hyphen and the era first, so that
+	// each era says its own storeys, roofs and windows.
+	era string
+}
+
+// has is whether the culture says an element of a name, in any way.
+func (drawing *drawer) has(name string) bool {
+	_, known := drawing.culture.elements[name]
+	return known
 }
 
 // newDrawer is a drawer of the culture of a name, for a seed.
@@ -281,6 +291,12 @@ func newDrawer(name string, seed Seed) (*drawer, error) {
 func (drawing *drawer) found(name string, how Draw) (element, bool) {
 	if drawing.trouble != nil {
 		return element{}, false
+	}
+	if drawing.era != "" {
+		own, said := drawing.culture.elements[name+"-"+drawing.era]
+		if said && own.Draw == how {
+			return own, true
+		}
 	}
 	each, known := drawing.culture.elements[name]
 	if !known || each.Draw != how {
