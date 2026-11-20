@@ -70,22 +70,27 @@ func TestMaturityListsEveryKindOnceInOrder(t *testing.T) {
 func TestMaturityCountsTheTelescopesGeometry(t *testing.T) {
 	rows := reportByName(t)
 	for _, want := range []struct {
-		name  string
-		parts int
-		size  [3]float64
+		name           string
+		parts, members int
+		size           [3]float64
 	}{
-		{"spitzer", 831, [3]float64{4.08, 4.90, 2.59}},
-		{"hubble", 55, [3]float64{12.00, 16.06, 3.69}},
-		{"webb", 90, [3]float64{14.16, 11.64, 21.20}},
-		{"roman", 1240, [3]float64{4.40, 5.50, 12.70}},
+		{"spitzer", 57, 784, [3]float64{4.08, 4.90, 2.59}},
+		{"hubble", 104, 576, [3]float64{12.00, 16.06, 3.69}},
+		{"webb", 183, 1920, [3]float64{14.16, 11.64, 21.20}},
+		{"roman", 190, 1152, [3]float64{4.40, 5.50, 12.70}},
 	} {
 		got := rows[want.name]
 		looks := 6
 		if want.name == "roman" {
 			looks += 4
 		}
+		if want.name == "webb" {
+			looks++
+		}
+		// the cells of each array are placements of one mesh, so they
+		// are counted as mesh members and not as parts
 		if got.Parts != want.parts || got.Looks != looks || got.Lights != 0 ||
-			got.MeshMembers != 0 || got.MeshFaces != 0 {
+			got.MeshMembers != want.members || got.MeshFaces == 0 {
 			t.Errorf("%s: parts %d looks %d lights %d meshes %d faces %d",
 				want.name, got.Parts, got.Looks, got.Lights, got.MeshMembers, got.MeshFaces)
 		}
@@ -368,8 +373,8 @@ func TestPiecesInJoinsTrianglesThatShareACorner(t *testing.T) {
 // detail: cutting finer makes no hardware.
 func TestMaturityCountsPiecesAndNotCuts(t *testing.T) {
 	rows := reportByName(t)
-	for name, want := range map[string]int{"elt": 972, "keck-i": 205, "webb": 107,
-		"hubble": 55, "rubin": 300, "daf-xf": 26, "log": 3} {
+	for name, want := range map[string]int{"elt": 972, "keck-i": 205, "webb": 2120,
+		"hubble": 680, "rubin": 300, "daf-xf": 26, "log": 3} {
 		if got := rows[name].Pieces; got != want {
 			t.Errorf("%s: %d pieces, want %d", name, got, want)
 		}
