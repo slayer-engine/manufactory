@@ -8,8 +8,7 @@ ladders:
   trees:
     - {level: hull, pixels: 0}
     - {level: clumps, pixels: 24}
-    - {level: quick, pixels: 160}
-    - {level: demo, pixels: 900}
+    - {level: demo, pixels: 300}
   # buildings: a city's levels, for a building, a face, a storey, a window
   # and a band of a tower's storeys alike.
   buildings:
