@@ -3,7 +3,6 @@ package cities
 import (
 	"math"
 	"math/rand/v2"
-	"reflect"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
@@ -208,8 +207,18 @@ func TestOnFlatGroundTheSlopeKindsAreWhatTheyWere(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A terrace's bays are nodes, which hold functions; it is the same
+	// terrace if it draws the same.
+	flatDrawn, err := flat.Rendered("quick")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bareDrawn, err := bare.Rendered("quick")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(plinthsOf(t, flat)) != 0 ||
-		!reflect.DeepEqual(flat.Elements, bare.Elements) {
+		digestOf(t, flatDrawn, nil) != digestOf(t, bareDrawn, nil) {
 		t.Error("a terrace on level ground is not the terrace as drawn")
 	}
 }

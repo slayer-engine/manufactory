@@ -17,6 +17,10 @@ type towerLooks struct {
 	glass, grid, plant, podium, beacon, panel *thing.Material
 	body                                      *thing.Material
 	skin                                      skinLooks
+	// fine is what the demo level draws its small parts in, and lobby
+	// the stone of its ground floor's plinth.
+	fine  fineLooks
+	lobby *thing.Material
 }
 
 // looks draws the tower's materials from the culture.
@@ -40,6 +44,12 @@ func (tower *Tower) looks() (towerLooks, error) {
 	if err := tower.skinned(&made); err != nil {
 		return towerLooks{}, err
 	}
+	if drawing.level == demoLevel {
+		made.fine = tower.fined(made)
+		made.body = made.fine.wall
+		tower.surfaced(&made)
+		made.lobby = tower.lobbyOf(made)
+	}
 	if tower.Cyber {
 		made = tower.wetted(made)
 	}
@@ -61,25 +71,31 @@ func CoreSide(storeys int) (float64, error) {
 	return math.Sqrt(area), drawing.trouble
 }
 
-// Design is the tower drawn at a level and at a time, in seconds. At
-// the hull level a tower is its massing only, with no windows, grid or
-// plant bands. The time moves only the lights of a lit crown.
-func (tower *Tower) Design(level Detail, seconds float64) (Design, error) {
+// Design is the tower at a time, in seconds, its segments nodes that are
+// drawn at the level they are drawn at. At the hull level a segment is
+// its massing only, with no windows, grid or plant bands, but for the
+// lights it keeps when the level it is made for is finer than the hull.
+// The level given is the finest: the materials and the rooms' depth are
+// drawn for it. The time moves only the lights of a lit crown.
+func (tower *Tower) Design(level Detail, seconds float64) (Design,
+	error) {
+	tower.drawing.level = level
 	looks, err := tower.looks()
 	if err != nil {
 		return Design{}, err
 	}
 	base := tower.baseHeight()
 	parts := tower.podium(looks, base)
-	tower.trees = nil
+	tower.grown, tower.finest = nil, level
 	for index := range tower.Shafts {
-		shaft, err := tower.shaftParts(index, level, looks, base, seconds)
+		shaft, err := tower.shaftParts(index, looks, base, seconds)
 		if err != nil {
 			return Design{}, err
 		}
 		parts = append(parts, shaft...)
 		parts = append(parts, tower.core(index, looks, base)...)
 		parts = append(parts, tower.top(index, looks, base, seconds)...)
+		parts = append(parts, tower.roof(index, looks)...)
 		if tower.Cyber {
 			parts = append(parts, tower.searchlights(index, looks)...)
 		}
@@ -155,14 +171,13 @@ func (tower *Tower) podium(looks towerLooks, height float64) []Placed {
 		maths.V(left, 0, -deep-margin))}
 }
 
-// shaftParts is a shaft's body and, above the hull level, its faces
+// shaftParts is a shaft's spine, if it is nested, and a node for each of
+// its segments: the segment's body and, above the hull level, its faces
 // dressed. The body is a prism for each part of each segment, drawn in
-// from the face by the recess, in glass or in the wall of its skin. The
-// time moves only the signs of the cyberpunk layer.
-func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
+// from the face by the recess, in glass or in the wall of its skin.
+func (tower *Tower) shaftParts(index int, looks towerLooks,
 	base, seconds float64) ([]Placed, error) {
 	shaft := tower.Shafts[index]
-	storey := tower.storeyHeight()
 	var parts []Placed
 	if shaft.Nested {
 		spine, err := tower.spine(index, looks, base)
@@ -171,51 +186,44 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 		}
 		parts = spine
 	}
-	first, face := 0, 0
+	run := segmentRun{shaft: index, seconds: seconds, looks: looks,
+		base: base}
 	for number, segment := range shaft.Segments {
 		bottom, top, err := shaft.layer(number)
 		if err != nil {
 			return nil, err
 		}
-		height := float64(segment.Storeys) * storey
-		body, err := tower.body(bottom, top, base, height, looks)
+		run.number, run.bottom, run.top = number, bottom, top
+		run.height = float64(segment.Storeys) * tower.storeyHeight()
+		run.cavity = tower.cavityOf(bottom, top)
+		run.body, err = tower.body(bottom, top, run.base, run.height, looks,
+			run.cavity)
 		if err != nil {
 			return nil, err
 		}
-		parts = append(parts, body...)
-		if level != "hull" {
-			for _, frame := range frames(bottom, top, base, height) {
-				job := tower.job(frame, index, face, first,
-					segment.Storeys, shaft.Storeys, looks)
-				job.segment, job.use, job.style = number, segment.Use,
-					segment.Style
-				job.last = number == len(shaft.Segments)-1
-				job.ledge = tower.ledge(shaft, number)
-				job.seconds = seconds
-				parts = append(parts, tower.faceParts(job)...)
-				face++
-			}
-		}
-		first += segment.Storeys
-		base += height
+		run.grown = len(tower.grown)
+		tower.grown = append(tower.grown, map[int][]Tree{})
+		parts = append(parts, deferred(tower.segmentNode(run)))
+		run.face += len(frames(bottom, top, run.base, run.height))
+		run.first += segment.Storeys
+		run.base += run.height
 	}
 	return parts, tower.drawing.trouble
 }
 
 // faceParts is one face dressed in the tower's skin, with the cyberpunk
-// layer over it and the planting on it, if the tower has them. The trees
-// of the planting are kept by the tower.
-func (tower *Tower) faceParts(job faceJob) []Placed {
+// layer over it and the planting on it, if the tower has them, and the
+// trees of the planting.
+func (tower *Tower) faceParts(job faceJob) ([]Placed, []Tree) {
 	parts := job.dress()
 	if tower.Cyber {
 		parts = append(parts, job.cyberFace()...)
 	}
-	if tower.Planted {
-		grown, trees := job.planted()
-		parts = append(parts, grown...)
-		tower.trees = append(tower.trees, trees...)
+	if !tower.Planted {
+		return parts, nil
 	}
-	return parts
+	grown, trees := job.planted()
+	return append(parts, grown...), trees
 }
 
 // ledge is how far the plan of a segment steps in from the top of the
@@ -255,11 +263,24 @@ func (tower *Tower) spine(index int, looks towerLooks,
 	return parts, nil
 }
 
+// cavityOf is how deep the rooms behind the glass of a segment are at the
+// demo level, which is the culture's depth but never more than a share of
+// the segment's inradius, so that a narrow top is not hollowed out. Below
+// the demo level a segment has no rooms.
+func (tower *Tower) cavityOf(bottom, top [][]Corner) float64 {
+	drawing := tower.drawing
+	if drawing.level != demoLevel {
+		return 0
+	}
+	return min(drawing.fixed("room-cavity"),
+		drawing.fixed("room-cavity-share")*min(inradius(bottom), inradius(top)))
+}
+
 // body is the prisms of a segment's parts, each drawn in from its faces
-// by the recess.
+// by the recess and the cavity of its rooms.
 func (tower *Tower) body(bottom, top [][]Corner, base, height float64,
-	looks towerLooks) ([]Placed, error) {
-	recess := tower.drawing.fixed("recess")
+	looks towerLooks, cavity float64) ([]Placed, error) {
+	recess := tower.drawing.fixed("recess") + cavity
 	name := "glass"
 	if looks.body != looks.glass {
 		name = "body"
@@ -292,6 +313,7 @@ func (tower *Tower) job(frame faceFrame, shaft, face, first, storeys,
 	return faceJob{drawing: drawing, looks: looks, frame: frame,
 		shaft: shaft, face: face, storeys: storeys, firstStorey: first,
 		shaftStoreys: total, skin: tower.Skin,
+		demo:     drawing.level == demoLevel,
 		mechEvery: drawing.count("mechanical-every", Place{}),
 		module:    module,
 		mullion:   drawing.fixed("mullion-width"),

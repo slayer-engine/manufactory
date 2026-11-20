@@ -301,18 +301,30 @@ func (sizes winnebagoSizes) windowElements() []Placed {
 	return placed
 }
 
+// frontFace is how far forward the cab's front face stands.
+func (sizes winnebagoSizes) frontFace() float64 {
+	return sizes.body.length/2 + sizes.body.cabLength
+}
+
+// screenElement is the windscreen, on the cab's front face.
+func (sizes winnebagoSizes) screenElement() Placed {
+	openings := sizes.openings
+	return Placed{Element: paneOf(openings.screen, RoleGlazing),
+		Place: standingAt(maths.V(0, openings.screen.sill,
+			sizes.frontFace()))}
+}
+
+// entryElement is the entry door, on the kerb side of the body.
+func (sizes winnebagoSizes) entryElement() Placed {
+	openings := sizes.openings
+	return Placed{Element: paneOf(openings.entry, RoleEntry),
+		Place: sizes.onSide(kerbSide, openings.entry.sill, openings.entryAt)}
+}
+
 // frontElements is the windscreen, on the cab's front face, and the
 // entry door, on the kerb side of the body.
 func (sizes winnebagoSizes) frontElements() []Placed {
-	openings, body := sizes.openings, sizes.body
-	screenAt := maths.V(0, openings.screen.sill, body.length/2+body.cabLength)
-	return []Placed{
-		{Element: paneOf(openings.screen, RoleGlazing),
-			Place: standingAt(screenAt)},
-		{Element: paneOf(openings.entry, RoleEntry),
-			Place: sizes.onSide(kerbSide, openings.entry.sill,
-				openings.entryAt)},
-	}
+	return []Placed{sizes.screenElement(), sizes.entryElement()}
 }
 
 // Winnebago is a motorhome of the common American kind as a design: a

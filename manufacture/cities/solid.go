@@ -53,8 +53,7 @@ func put(name string, form Form, material *thing.Material,
 func within(parts []Placed, parent maths.Subspace) []Placed {
 	moved := make([]Placed, len(parts))
 	for index, part := range parts {
-		moved[index] = Placed{Element: part.Element,
-			Place: part.Place.Within(parent)}
+		moved[index] = liftedInto(part, parent)
 	}
 	return moved
 }

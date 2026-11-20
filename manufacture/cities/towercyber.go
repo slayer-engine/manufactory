@@ -26,10 +26,14 @@ const squaresPerCount = 100
 
 // cyberFace is the cyberpunk layer on one face, over its skin: a light
 // band up its corner, greebles stuck to its wall, and stacks of signs and
-// screens, whose pattern changes with the time.
+// screens, whose pattern changes with the time. At the demo level the
+// finer greebles are on it too.
 func (job faceJob) cyberFace() []Placed {
 	parts := job.cornerBand()
 	parts = append(parts, job.greebles()...)
+	if job.demo {
+		parts = append(parts, job.fineGreebles()...)
+	}
 	return append(parts, job.signs()...)
 }
 

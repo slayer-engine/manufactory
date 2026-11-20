@@ -77,6 +77,18 @@ func TestBrickIsInCoursesWithMortarBetweenAndEachCourseOffsetByHalf(
 	}
 }
 
+func TestBrickSaysWhereItsJointsAre(t *testing.T) {
+	brick := Brick{Brick: maths.RGB(0.5, 0.2, 0.1), Mortar: maths.RGB(0.4, 0.4,
+		0.4), Length: 0.2, Height: 0.06, Joint: 0.01}
+	for _, at := range []maths.Vec{maths.V(0.1, 0.03, 0),
+		maths.V(0.205, 0.03, 0), maths.V(0.1, 0.065, 0),
+		maths.V(0.205, 0.10, 0)} {
+		if brick.InJoint(at) != (brick.At(at) == brick.Mortar) {
+			t.Errorf("at %v InJoint disagrees with At", at)
+		}
+	}
+}
+
 func TestLapHasAShadowLineAtTheFootOfEachCourse(t *testing.T) {
 	lap := Lap{Board: maths.RGB(0.6, 0.6, 0.6), Height: 0.16, Shadow: 0.5,
 		Share: 0.2}

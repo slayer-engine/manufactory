@@ -2,6 +2,7 @@ package cities
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 
@@ -86,9 +87,19 @@ type Tree struct {
 	Height float64
 }
 
-// Trees are the trees a planted tower holds, after its design is drawn.
-// A tower that is not planted holds none.
-func (tower *Tower) Trees() []Tree { return slices.Clone(tower.trees) }
+// Trees are the trees a planted tower holds, after its design is drawn:
+// those of each segment as it was last drawn, the lowest segment first,
+// and in a segment drawn in bands the lowest band first. A tower that is
+// not planted holds none, and nor does a segment drawn at the hull.
+func (tower *Tower) Trees() []Tree {
+	var all []Tree
+	for _, bands := range tower.grown {
+		for _, band := range slices.Sorted(maps.Keys(bands)) {
+			all = append(all, bands[band]...)
+		}
+	}
+	return all
+}
 
 // dressed is the skin, the layers over it and the pinned measures of a
 // tower, drawn or taken from the pins. It refuses a skin, a use, a style
@@ -307,6 +318,9 @@ func (tower *Tower) wet(look *thing.Material) *thing.Material {
 	wetted.Name += " wet"
 	wetted.Gloss = math.Max(look.Gloss,
 		tower.drawing.fixed("cyber-wet-gloss"))
+	if tower.drawing.level == demoLevel {
+		return tower.grimed(&wetted)
+	}
 	return &wetted
 }
 
@@ -321,7 +335,7 @@ func (tower *Tower) wetted(made towerLooks) towerLooks {
 	}
 	for _, each := range []**thing.Material{&made.skin.stone,
 		&made.skin.plate, &made.skin.spandrel, &made.skin.cap,
-		&made.skin.figure} {
+		&made.skin.figure, &made.lobby} {
 		*each = tower.wet(*each)
 	}
 	return made

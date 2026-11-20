@@ -39,6 +39,9 @@ type Ground struct {
 	// Near and Far are the nearest and the farthest the region reaches
 	// from its centre, in metres.
 	Near, Far float64
+	// Box is a rectangle of the map in place of the wedge, for the
+	// habits that fill one; the grid is one.
+	Box *Quarter
 }
 
 // Pitch is the ground one item takes in a layout in lanes, and which way
@@ -72,6 +75,9 @@ type Item struct {
 	// Pitch is the ground one takes, if Pitched.
 	Pitch   Pitch
 	Pitched bool
+	// Block is the room it takes in a grid of blocks, if Blocked.
+	Block   Block
+	Blocked bool
 	// Facing is the way it is preferred to face, if Faced.
 	Facing Facing
 	Faced  bool
@@ -105,18 +111,25 @@ type Habit interface {
 const (
 	// HabitLattice is the habit of rows of pitches along lanes.
 	HabitLattice = "lattice"
+	// HabitGrid is the habit of rows of houses fronting the streets
+	// round blocks.
+	HabitGrid = "grid"
 	// HabitScatter is the habit of places spread evenly over the ground.
 	HabitScatter = "scatter"
 )
 
 // HabitNames are the names a stand may give its habit.
-func HabitNames() []string { return []string{HabitLattice, HabitScatter} }
+func HabitNames() []string {
+	return []string{HabitLattice, HabitGrid, HabitScatter}
+}
 
 // HabitNamed is the habit of a name, or why there is none.
 func HabitNamed(name string) (Habit, error) {
 	switch name {
 	case HabitLattice:
 		return Lattice{}, nil
+	case HabitGrid:
+		return Grid{}, nil
 	case HabitScatter:
 		return Scatter{}, nil
 	}
@@ -139,6 +152,12 @@ const (
 	laneHeadingName  = "-lane-heading"
 	facingHeadName   = "-facing-heading"
 	facingSpreadName = "-facing-spread"
+	blockLengthName  = "-block-length"
+	blockDepthName   = "-block-depth"
+	streetWidthName  = "-street-width"
+	rowLengthName    = "-row-length"
+	rowDepthName     = "-row-depth"
+	gridTurnName     = "-grid-turn"
 )
 
 // ItemOf is what the data says of a kind's footprint and facing. A kind
@@ -153,6 +172,15 @@ func ItemOf(kind string) (Item, error) {
 			Depth:   reader.of(kind + pitchDepthName),
 			Lane:    reader.of(kind + laneWidthName),
 			Heading: reader.of(kind + laneHeadingName)}
+	}
+	if reader.has(kind + blockLengthName) {
+		item.Blocked = true
+		item.Block = Block{Length: reader.of(kind + blockLengthName),
+			Depth:     reader.of(kind + blockDepthName),
+			Street:    reader.of(kind + streetWidthName),
+			RowLength: reader.of(kind + rowLengthName),
+			RowDepth:  reader.of(kind + rowDepthName),
+			Turn:      reader.of(kind + gridTurnName)}
 	}
 	if reader.has(kind + facingHeadName) {
 		item.Faced = true

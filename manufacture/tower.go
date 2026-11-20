@@ -119,6 +119,14 @@ func (row towerRow) made(from seed) (good, error) {
 // is where a lit crown's band starts. It returns errGood when the seed is
 // not made.
 func (row towerRow) madeAt(from seed, detail string) (good, error) {
+	return row.madeLevelled(from, constantPass(detail), maths.Subspace{})
+}
+
+// madeLevelled is the tower drawn by a pass, standing at a place in the
+// world the pass sees: each segment, or each band of its storeys, at the
+// level the pass gives it, and its trees at the pass's finest.
+func (row towerRow) madeLevelled(from seed, pass cities.Pass,
+	place maths.Subspace) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
@@ -126,11 +134,11 @@ func (row towerRow) madeAt(from seed, detail string) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	design, err := tower.Design(cities.Detail(detail), 0)
+	design, err := tower.Design(pass.Finest, 0)
 	if err != nil {
 		return good{}, err
 	}
-	drawn, err := design.Rendered(cities.Detail(detail))
+	drawn, err := design.Levelled(pass, place)
 	if err != nil {
 		return good{}, err
 	}
@@ -138,7 +146,21 @@ func (row towerRow) madeAt(from seed, detail string) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	return treed(made, tower.Trees(), detail)
+	return treed(made, tower.Trees(), func(tree cities.Tree) string {
+		return treeLevel(pass, place, tree)
+	})
+}
+
+// treeLevel is the detail a tower's tree is grown at: the demo level when
+// the pass's finest is the demo level and the pass gives the tree that,
+// where it stands, and the detail in clumps otherwise.
+func treeLevel(pass cities.Pass, place maths.Subspace,
+	tree cities.Tree) string {
+	at := maths.Subspace{Origin: place.Out(tree.At)}
+	if pass.Finest == "demo" && pass.Leveller(at, tree.Height) == "demo" {
+		return "demo"
+	}
+	return treeDetail
 }
 
 // treeSalt is mixed into the seed of every tree a tower holds, so that its
@@ -152,16 +174,16 @@ const treeDetail = "clumps"
 
 // treed is the good with the trees of a planted tower grown on it: each
 // by the kind the tower names in the catalogue, from the seed it names,
-// made as tall as the tower asks and stood where it says. A tree of a kind
-// and seed is grown once and placed wherever it is wanted.
-func treed(made good, trees []cities.Tree, detail string) (good, error) {
-	if detail != "demo" {
-		detail = treeDetail
-	}
+// made as tall as the tower asks and stood where it says, at the detail
+// it is given. A tree of a kind, seed and detail is grown once and placed
+// wherever it is wanted.
+func treed(made good, trees []cities.Tree,
+	detailOf func(cities.Tree) string) (good, error) {
 	grown := map[string]good{}
 	all := []good{made}
 	for _, tree := range trees {
-		key := fmt.Sprintf("%s %d", tree.Kind, tree.Seed)
+		detail := detailOf(tree)
+		key := fmt.Sprintf("%s %d %s", tree.Kind, tree.Seed, detail)
 		specimen, known := grown[key]
 		if !known {
 			row, err := KindNamed(tree.Kind)

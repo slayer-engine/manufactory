@@ -17,6 +17,9 @@ var yurtChoices []byte
 //go:embed winnebago.yaml
 var winnebagoChoices []byte
 
+//go:embed bivouac.yaml
+var bivouacChoices []byte
+
 //go:embed scavenged.yaml
 var scavengedChoices []byte
 
@@ -40,6 +43,7 @@ type choiceFile struct {
 var choiceBook, choiceBookError = readBook(
 	choiceFile{"yurt.yaml", yurtChoices},
 	choiceFile{"winnebago.yaml", winnebagoChoices},
+	choiceFile{"bivouac.yaml", bivouacChoices},
 	choiceFile{"scavenged.yaml", scavengedChoices},
 	choiceFile{"slope.yaml", slopeChoices},
 	choiceFile{"towerlattice.yaml", towerLatticeChoices})

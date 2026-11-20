@@ -74,15 +74,60 @@ func (repeat Repeat) unitAt(index int) Unit {
 }
 
 // mirrored is the parts of a unit reflected about the middle of its
-// space, across the axis.
+// space, across the axis. A node is mirrored as a node, each part it
+// draws or unfurls reflected as it comes.
 func (repeat Repeat) mirrored(parts []Placed) []Placed {
 	reflected := make([]Placed, len(parts))
 	for index, part := range parts {
+		mirror := reflection{inner: part, axis: repeat.Axis,
+			spacing: repeat.Spacing}
+		if node, ok := part.Element.(Deferred); ok {
+			reflected[index] = deferred(mirror.node(node, repeat))
+			continue
+		}
 		reflected[index] = Placed{Place: standingAt(maths.Vec{}),
-			Element: reflection{inner: part, axis: repeat.Axis,
-				spacing: repeat.Spacing}}
+			Element: mirror}
 	}
 	return reflected
+}
+
+// node is a deferred node mirrored: its box, and each part it draws or
+// unfurls, taken out through its frames and reflected.
+func (mirror reflection) node(inner Deferred, repeat Repeat) *Node {
+	out := func(parts []Placed, err error) ([]Placed, error) {
+		for _, parent := range inner.frames {
+			parts = within(parts, parent)
+		}
+		return repeat.mirrored(parts), err
+	}
+	box := func(each maths.Box) maths.Box { return mirror.box(inner, each) }
+	node := &Node{Bounds: box(inner.Node.Bounds),
+		Draw: func(level Detail) ([]Placed, error) {
+			return out(inner.Node.Draw(level))
+		},
+		Unfurl: func(level Detail) ([]Placed, error) {
+			return out(inner.Node.Unfurl(level))
+		}}
+	if opens := inner.Node.Opens; opens != nil {
+		node.Opens = func(level Detail, levelOf func(maths.Box) Detail) bool {
+			return opens(level, func(each maths.Box) Detail {
+				return levelOf(box(each))
+			})
+		}
+	}
+	return node
+}
+
+// box is a box of a mirrored node's space, taken out through its frames
+// and reflected. An empty box stays empty.
+func (mirror reflection) box(inner Deferred, box maths.Box) maths.Box {
+	if !bounded(box) {
+		return box
+	}
+	for _, parent := range inner.frames {
+		box = boxOut(box, parent)
+	}
+	return corners(box, mirror.reflect)
 }
 
 // reflection is a placed element drawn as its mirror image. The place
