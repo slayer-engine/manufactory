@@ -19,8 +19,14 @@ type TowerSpec struct {
 	// Taper, Twist, Setbacks, Spire and LitCrown pin a feature on or off
 	// for every part of the tower that could have it.
 	Taper, Twist, Setbacks, Spire, LitCrown *bool
+	// Stack and Nest pin a stack of flared modules and a slim core carried
+	// on over the body, on or off.
+	Stack, Nest *bool
 	// Span is the pinned join between shafts, one of TowerSpans.
 	Span string
+	// Room is the width of the block the tower stands in, in metres, or
+	// nought for no limit.
+	Room float64
 }
 
 // TowerPlans are the plans a set may pin a tower to.
@@ -61,7 +67,8 @@ func (row towerRow) drawn(from seed) (*cities.Tower, error) {
 		cities.Irregularity{Value: spec.Irregularity, Drawn: spec.Drawn},
 		cities.Pins{Plan: cities.Plan(spec.Plan), Shafts: spec.Shafts,
 			Taper: spec.Taper, Twist: spec.Twist, Setbacks: spec.Setbacks,
-			Spire: spec.Spire, LitCrown: spec.LitCrown,
+			Spire: spec.Spire, LitCrown: spec.LitCrown, Stack: spec.Stack,
+			Nest: spec.Nest, Room: spec.Room,
 			Span: cities.SpanKind(spec.Span)})
 }
 

@@ -38,8 +38,17 @@ type Pins struct {
 	// back, every shaft has a spire, and every crown is lit; or that
 	// none is.
 	Taper, Twist, Setbacks, Spire, LitCrown *bool
+	// Stack and Nest, when given, say that every shaft is a stack of
+	// flared modules, each wider at the top than at the bottom, or that
+	// none is; and that every shaft has a slim core carried on above its
+	// wrapped body, or that none has.
+	Stack, Nest *bool
 	// Span is none, skybridge or deck: what joins the shafts.
 	Span SpanKind
+	// Room, if over nought, is the width in metres of the block the
+	// tower stands in. Shafts are drawn narrower, or fewer, so that the
+	// tower, its gaps and its base fit in it.
+	Room float64
 }
 
 // SpanKind is what joins the shafts of a tower.
@@ -77,6 +86,9 @@ type Shaft struct {
 	Storeys int
 	// Crown, Penthouse, Deck, Spire and LitCrown say what is on top.
 	Crown, Penthouse, Deck, Spire, LitCrown bool
+	// Stacked says the shaft is a stack of flared modules, and Nested
+	// that it carries a slim core on over its body.
+	Stacked, Nested bool
 }
 
 // Tower is a tall building drawn from a seed. It is one or more shafts
@@ -108,6 +120,9 @@ type Tower struct {
 	SpanStorey int
 	seed       Seed
 	drawing    *drawer
+	// scale is how much narrower than drawn the plans are made to fit
+	// the room, and room the width of the block, or nought.
+	scale, room float64
 }
 
 // gate is whether a feature that comes with a share, at an irregularity
@@ -176,7 +191,8 @@ func NewTower(seed Seed, irregularity Irregularity,
 	if err != nil {
 		return nil, err
 	}
-	tower := &Tower{Irregularity: reach, seed: seed, drawing: drawing}
+	tower := &Tower{Irregularity: reach, seed: seed, drawing: drawing,
+		scale: 1, room: pins.Room}
 	if err := tower.draw(pins); err != nil {
 		return nil, err
 	}
@@ -195,6 +211,9 @@ func (tower *Tower) draw(pins Pins) error {
 	if pins.Shafts != 0 {
 		count = pins.Shafts
 	}
+	if count >= 1 {
+		count = tower.fitted(count)
+	}
 	if count < 1 || count > int(drawing.fixed("most-shafts")) {
 		return fmt.Errorf("cities: a tower has from one to %v shafts, not "+
 			"%d", drawing.fixed("most-shafts"), count)
@@ -205,6 +224,29 @@ func (tower *Tower) draw(pins Pins) error {
 	}
 	tower.place()
 	return tower.check()
+}
+
+// fitted is how many shafts fit in the room the tower was given, no more
+// than it was asked for, and sets the scale the plans are drawn at so that
+// the shafts, the gaps between them and the base round them fit. A tower
+// with no room has as many as it wants, at the size it was drawn.
+func (tower *Tower) fitted(count int) int {
+	if !(tower.room > 0) {
+		return count
+	}
+	drawing := tower.drawing
+	margin, gap := drawing.fixed("podium-margin"), drawing.fixed("fit-gap")
+	across := 2 * tower.baseShape(tower.Plan).radius()
+	for ; count > 1; count-- {
+		scale := (tower.room - 2*margin - float64(count-1)*gap) /
+			(float64(count) * across)
+		if scale*across >= drawing.fixed("least-room-width") {
+			tower.scale = math.Min(1, scale)
+			return count
+		}
+	}
+	tower.scale = math.Min(1, tower.room/across)
+	return 1
 }
 
 // planOf is the tower's plan: pinned, or drawn from the irregular plans

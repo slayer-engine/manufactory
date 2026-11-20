@@ -200,7 +200,7 @@ func TestASetbackOutlineIsInsideTheOneBelowIt(t *testing.T) {
 
 func TestWithoutSetbacksOrTaperEachSegmentStandsOnTheLastOnesTop(t *testing.T) {
 	tower := towerOf(t, 3, 1, Pins{Plan: PlanRectangle, Setbacks: &no,
-		Taper: &no})
+		Taper: &no, Stack: &no, Nest: &no})
 	shaft := tower.Shafts[0]
 	for index := 1; index < len(shaft.Segments); index++ {
 		if shaft.Segments[index].Bottom != shaft.Segments[index-1].Top ||

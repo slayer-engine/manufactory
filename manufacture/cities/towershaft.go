@@ -9,7 +9,7 @@ import (
 // every measure of every plan, of which a plan uses the ones it needs.
 func (tower *Tower) baseShape(plan Plan) Shape {
 	drawing, at := tower.drawing, Place{}
-	width := drawing.number("plan-width", at)
+	width := drawing.number("plan-width", at) * tower.scale
 	depth := width * drawing.number("plan-aspect", at)
 	shape := Shape{Plan: plan, Width: width, Depth: depth,
 		Steps: int(drawing.fixed("arc-steps")),
@@ -64,6 +64,25 @@ func (tower *Tower) shaft(at Place, pins Pins, storeys int) (Shaft, error) {
 			"under the least segment of %d", storeys, least)
 	}
 	shaft := Shaft{Storeys: storeys}
+	if shaft.Stacked = drawing.gate("stack", at, reach, pins.Stack); shaft.Stacked {
+		shaft.Segments = tower.stacked(at, storeys)
+	} else {
+		shaft.Segments = tower.segmented(at, pins, segments, storeys)
+	}
+	if tower.Span != SpanDeck && drawing.gate("nest", at, reach, pins.Nest) {
+		shaft.Nested = true
+		tower.nested(&shaft, at)
+	}
+	tower.crowned(&shaft, at, pins)
+	return shaft, drawing.trouble
+}
+
+// segmented is the shaft's segments in series: each may taper, may step
+// back from the one below, and may turn on it.
+func (tower *Tower) segmented(at Place, pins Pins, segments,
+	storeys int) []Segment {
+	drawing, reach := tower.drawing, tower.Irregularity
+	var made []Segment
 	bottom := tower.baseShape(tower.Plan)
 	for index, count := range tower.segmentStoreys(at, segments, storeys) {
 		at.Storey = index
@@ -75,11 +94,46 @@ func (tower *Tower) shaft(at Place, pins Pins, storeys int) (Shaft, error) {
 		if drawing.gate("twist", at, reach, pins.Twist) {
 			segment.Turn = drawing.number("twist-angle", at)
 		}
-		shaft.Segments = append(shaft.Segments, segment)
+		made = append(made, segment)
 		bottom = tower.stepped(at, pins, index, segment.Top)
 	}
-	tower.crowned(&shaft, at, pins)
-	return shaft, drawing.trouble
+	return made
+}
+
+// stacked is a stack of modules, one segment repeated upward, each narrow
+// at its foot and flaring out to the full plan at its top, so that the top
+// outline of each is larger than its bottom and each steps in from the one
+// below. The storeys are shared out evenly.
+func (tower *Tower) stacked(at Place, storeys int) []Segment {
+	drawing := tower.drawing
+	least := int(drawing.fixed("least-segment-storeys"))
+	modules := max(2, min(drawing.count("stack-modules", at), storeys/least))
+	full := tower.baseShape(tower.Plan)
+	neck := full.scaled(drawing.number("stack-neck", at))
+	made := make([]Segment, modules)
+	left := storeys
+	for index := range made {
+		count := storeys / modules
+		if index == modules-1 {
+			count = left
+		}
+		made[index] = Segment{Bottom: neck, Top: full, Storeys: count}
+		left -= count
+	}
+	return made
+}
+
+// nested carries a slim core on above the body of a shaft: a segment as
+// the plan of the body's top scaled down, standing on it, for more storeys.
+// The body is wrapped round the core's foot.
+func (tower *Tower) nested(shaft *Shaft, at Place) {
+	drawing := tower.drawing
+	top := shaft.Segments[len(shaft.Segments)-1].Top
+	core := top.scaled(drawing.number("nest-core-share", at))
+	extra := drawing.count("nest-extra-storeys", at)
+	shaft.Segments = append(shaft.Segments, Segment{Bottom: core, Top: core,
+		Storeys: extra})
+	shaft.Storeys += extra
 }
 
 // stepped is the bottom of the next segment: the top of this one, or, if
@@ -138,23 +192,41 @@ func (tower *Tower) crowned(shaft *Shaft, at Place, pins Pins) {
 // of the circle round its widest plan, so shafts never overlap however
 // they turn.
 func (tower *Tower) place() {
-	drawing := tower.drawing
 	radii := make([]float64, len(tower.Shafts))
 	var total float64
 	for index, shaft := range tower.Shafts {
-		radii[index] = shaft.Segments[0].Bottom.radius()
+		radii[index] = shaft.radius()
 		total += 2 * radii[index]
 		if index > 0 {
-			total += drawing.number("shaft-gap", Place{Bay: index})
+			total += tower.gap(index)
 		}
 	}
 	along := -total / 2
 	for index := range tower.Shafts {
 		along += radii[index]
 		tower.Shafts[index].Centre = Corner{X: along}
-		along += radii[index] + drawing.number("shaft-gap",
-			Place{Bay: index + 1})
+		along += radii[index] + tower.gap(index+1)
 	}
+}
+
+// gap is the gap before a shaft: the culture's draw for it, or the least
+// gap if the tower has to fit a room.
+func (tower *Tower) gap(index int) float64 {
+	if tower.room > 0 {
+		return tower.drawing.fixed("fit-gap")
+	}
+	return tower.drawing.number("shaft-gap", Place{Bay: index})
+}
+
+// radius is how far the farthest corner of any plan of the shaft, at the
+// bottom or the top of any segment, is from its centre: the room it takes.
+func (shaft Shaft) radius() float64 {
+	var widest float64
+	for _, segment := range shaft.Segments {
+		widest = math.Max(widest, math.Max(segment.Bottom.radius(),
+			segment.Top.radius()))
+	}
+	return widest
 }
 
 // radius is how far the farthest corner of the plan is from its centre.

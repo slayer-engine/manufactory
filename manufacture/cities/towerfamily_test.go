@@ -12,7 +12,8 @@ import (
 func TestTheGeneratorMakesATransamericaATaperToASpire(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 1, Pins{Plan: PlanRectangle, Shafts: 1,
-			Taper: &yes, Setbacks: &no, Twist: &no, Spire: &yes})
+			Taper: &yes, Setbacks: &no, Twist: &no, Spire: &yes,
+			Stack: &no, Nest: &no})
 		segment := tower.Shafts[0].Segments[0]
 		if !(segment.Top.Width < segment.Bottom.Width) {
 			t.Errorf("seed %d: no taper", seed)

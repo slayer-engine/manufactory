@@ -129,13 +129,13 @@ func (tower *Tower) podium(looks towerLooks, height float64) []Placed {
 	}
 	margin := tower.drawing.fixed("podium-margin")
 	first, last := tower.Shafts[0], tower.Shafts[len(tower.Shafts)-1]
-	radius := first.Segments[0].Bottom.radius()
+	radius := first.radius()
 	deep := 0.0
 	for _, shaft := range tower.Shafts {
-		deep = math.Max(deep, shaft.Segments[0].Bottom.radius())
+		deep = math.Max(deep, shaft.radius())
 	}
 	left := first.Centre.X - radius - margin
-	right := last.Centre.X + last.Segments[0].Bottom.radius() + margin
+	right := last.Centre.X + last.radius() + margin
 	return []Placed{put("podium", Box{right - left, height,
 		2 * (deep + margin)}, looks.podium,
 		maths.V(left, 0, -deep-margin))}
@@ -294,7 +294,7 @@ func (tower *Tower) deck(looks towerLooks, base float64) []Placed {
 	for _, shaft := range tower.Shafts {
 		low, high, _ := shaft.extent(top, base, storey)
 		left, right = math.Min(left, low), math.Max(right, high)
-		deep = math.Max(deep, shaft.Segments[0].Bottom.radius())
+		deep = math.Max(deep, shaft.radius())
 	}
 	overhang := drawing.fixed("deck-overhang")
 	thick := drawing.fixed("deck-thickness")
@@ -327,8 +327,8 @@ func (tower *Tower) beacons(looks towerLooks, height float64,
 func (tower *Tower) check() error {
 	for index := 0; index+1 < len(tower.Shafts); index++ {
 		left, right := tower.Shafts[index], tower.Shafts[index+1]
-		reach := left.Centre.X + left.Segments[0].Bottom.radius()
-		if reach > right.Centre.X-right.Segments[0].Bottom.radius() {
+		reach := left.Centre.X + left.radius()
+		if reach > right.Centre.X-right.radius() {
 			return fmt.Errorf("cities: shafts %d and %d overlap", index,
 				index+1)
 		}
