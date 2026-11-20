@@ -19,11 +19,14 @@ type Finish struct {
 	// SillDepth is how far a sill and a head stand out of the wall, and
 	// SillThickness and HeadHeight how thick each is.
 	SillDepth, SillThickness, HeadHeight float64
-	// SlatCount is how many slats a shutter has, SlatThickness how far one
-	// stands out of its shutter, and StileWidth the width of the bars at a
-	// shutter's edges.
-	SlatCount                 int
-	SlatThickness, StileWidth float64
+	// SlatPitch is how far apart the slats of a shutter are up it,
+	// SlatChord how wide a slat is across its tilt, SlatLeaf how thick,
+	// and SlatTilt how far, in degrees, it leans. StileWidth and
+	// RailHeight are the widths of the bars of a shutter's frame.
+	SlatPitch, SlatChord, SlatLeaf, SlatTilt float64
+	StileWidth, RailHeight                   float64
+	// SlatThickness is how far a shutter's frame stands out of the wall.
+	SlatThickness float64
 	// PanelInset is how far a door's raised panels are in from its edges,
 	// HandleSize the size of its handle, and StepDepth and StepHeight the
 	// size of the step before it.
@@ -38,8 +41,9 @@ type Finish struct {
 	// LampSize is the side of a lamp, LampDrop how far it hangs below the
 	// ceiling, and CurtainThickness how thick a curtain is.
 	LampSize, LampDrop, CurtainThickness float64
-	// LampWatts is the power of the light in a lamp.
-	LampWatts float64
+	// LampStrength is the luminance at a metre of the light in a lamp, in
+	// the kit's relative light.
+	LampStrength float64
 }
 
 // finish draws the measures of a facade's small parts from the culture.
@@ -50,7 +54,11 @@ func (drawing *drawer) finish() Finish {
 		SillDepth:     drawing.fixed("sill-depth"),
 		SillThickness: drawing.fixed("sill-thickness"),
 		HeadHeight:    drawing.fixed("head-height"),
-		SlatCount:     int(drawing.fixed("slat-count")),
+		SlatPitch:     drawing.fixed("slat-pitch"),
+		SlatChord:     drawing.fixed("slat-chord"),
+		SlatLeaf:      drawing.fixed("slat-leaf"),
+		SlatTilt:      drawing.fixed("slat-tilt"),
+		RailHeight:    drawing.fixed("rail-height"),
 		SlatThickness: drawing.fixed("slat-thickness"),
 		StileWidth:    drawing.fixed("stile-width"),
 		PanelInset:    drawing.fixed("panel-inset"),
@@ -69,7 +77,7 @@ func (fine Finish) rooms(drawing *drawer) Finish {
 	fine.BackWall = drawing.fixed("back-wall")
 	fine.LampSize = drawing.fixed("lamp-size")
 	fine.LampDrop = drawing.fixed("lamp-drop")
-	fine.LampWatts = drawing.fixed("lamp-watts")
+	fine.LampStrength = drawing.fixed("lamp-strength")
 	fine.CurtainThickness = drawing.fixed("curtain-thickness")
 	return fine
 }
@@ -178,12 +186,35 @@ func (facade Facade) slatted(left, foot, height float64,
 		put("stile", Box{fine.StileWidth, height, thick}, opening.Shutter,
 			maths.V(left+width-fine.StileWidth, foot, 0)),
 	}
-	pitch := height / float64(max(fine.SlatCount, 1))
-	for slat := range fine.SlatCount {
-		parts = append(parts, put("slat", Box{width - 2*fine.StileWidth,
-			pitch / half, fine.SlatThickness}, opening.Shutter,
-			maths.V(left+fine.StileWidth, foot+float64(slat)*pitch+pitch/4,
-				thick)))
+	middle := foot + (height-fine.RailHeight)/half
+	for _, rail := range []float64{foot, middle,
+		foot + height - fine.RailHeight} {
+		parts = append(parts, put("rail", Box{width, fine.RailHeight, thick},
+			opening.Shutter, maths.V(left, rail, 0)))
+	}
+	return append(parts, facade.louvres(left+fine.StileWidth, foot, height,
+		width-2*fine.StileWidth, opening)...)
+}
+
+// louvres are the slats of a shutter between its rails: thin boards the
+// width of the frame's opening, each tilted so that its top leans in, a
+// pitch apart up the shutter, none where the mid rail is.
+func (facade Facade) louvres(left, foot, height, across float64,
+	opening Opening) []Placed {
+	fine := facade.Finish
+	middle := foot + (height-fine.RailHeight)/half
+	tilt := maths.Rotation(maths.XAxis, -fine.SlatTilt*maths.Degree)
+	var parts []Placed
+	for rise := foot + fine.RailHeight; rise+fine.SlatChord <=
+		foot+height-fine.RailHeight; rise += fine.SlatPitch {
+		if rise+fine.SlatChord > middle && rise < middle+fine.RailHeight {
+			continue
+		}
+		parts = append(parts, Placed{Element: Solid{Name: "slat",
+			Form:     Box{across, fine.SlatChord, fine.SlatLeaf},
+			Material: opening.Shutter},
+			Place: maths.NewSubspace(maths.V(left, rise,
+				facade.ShutterThickness/half), tilt, 0)})
 	}
 	return parts
 }

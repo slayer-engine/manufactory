@@ -466,7 +466,7 @@ elements:
 - {element: back-wall, says: "the wall of a house that is left solid behind its rooms", scope: district, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: lamp-size, says: "the side of a lamp in a room", scope: district, draw: range, unit: m, least: 0.22, most: 0.22, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: lamp-drop, says: "how far a lamp hangs below its ceiling", scope: district, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "detail study, 2026-11-19, by eye"}
-- {element: lamp-watts, says: "the power of the light in a room's lamp", scope: district, draw: range, unit: W, least: 100000, most: 100000, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: lamp-strength, says: "luminance at a metre of the light in a room's lamp, in the kit's relative light as a set's lamp is given: a 2700 K bulb is 0.35 to 0.5", scope: district, draw: range, unit: luminance, least: 0.5, most: 0.5, kind: picked, by: "detail study, 2026-11-19, from the shoebox set's lamps"}
 - {element: lamp-glow, says: "how much brighter a lamp glows than the pane of a lit window did", scope: district, draw: range, unit: scale, least: 14, most: 14, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: curtain-thickness, says: "thickness of a curtain", scope: district, draw: range, unit: m, least: 0.04, most: 0.04, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: glazing-tone, says: "how much of its light clear glazing gives back to what is seen through it", scope: district, draw: range, unit: share, least: 0.95, most: 0.95, kind: picked, by: "detail study, 2026-11-19, by eye"}
@@ -508,7 +508,11 @@ elements:
 - {element: sill-depth, says: "how far a sill and a head stand out of the wall", scope: district, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: sill-thickness, says: "thickness of a window sill", scope: district, draw: range, unit: m, least: 0.06, most: 0.06, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: head-height, says: "height of the head over a window", scope: district, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "detail study, 2026-11-19, by eye"}
-- {element: slat-count, says: "how many slats a shutter has", scope: district, draw: range, unit: count, least: 8, most: 8, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: slat-pitch, says: "how far apart the louvre slats of a shutter are, up it; 1.5 m of shutter has about thirty", scope: district, draw: range, unit: m, least: 0.045, most: 0.045, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: slat-chord, says: "how wide a louvre slat is across its tilt", scope: district, draw: range, unit: m, least: 0.055, most: 0.055, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: slat-leaf, says: "how thick a louvre slat is", scope: district, draw: range, unit: m, least: 0.008, most: 0.008, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: slat-tilt, says: "how far a louvre slat leans, top in", scope: district, draw: range, unit: deg, least: 38, most: 38, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: rail-height, says: "height of the top, mid and bottom rails of a shutter", scope: district, draw: range, unit: m, least: 0.09, most: 0.09, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: slat-thickness, says: "how far a slat stands out of its shutter", scope: district, draw: range, unit: m, least: 0.02, most: 0.02, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: stile-width, says: "width of the bars at the edges of a shutter", scope: district, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: panel-inset, says: "how far a door's raised panels are in from its edges", scope: district, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "detail study, 2026-11-19, by eye"}

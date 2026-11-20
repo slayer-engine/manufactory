@@ -84,6 +84,27 @@ func TestAtTheDemoLevelEveryPartOfAFacadeIsDrawnAndEachIsClosed(t *testing.T) {
 	}
 }
 
+func TestAShutterAtTheDemoLevelIsAFrameWithAMidRailAndManyTiltedSlats(
+	t *testing.T) {
+	fine := drawerOf(t, "portofino", 1).finish()
+	drawn := terraceAt(t, "portofino", 3, "demo")
+	panels := len(named(drawn, "rail")) / 3
+	if panels == 0 || len(named(drawn, "rail"))%3 != 0 {
+		t.Fatalf("%d rails, three to a shutter", len(named(drawn, "rail")))
+	}
+	slats := named(drawn, "slat")
+	if len(slats) < 20*panels {
+		t.Errorf("%d slats for %d shutters, about thirty each wanted",
+			len(slats), panels)
+	}
+	for _, slat := range slats {
+		low, high := reach(slat)
+		if !(high.Z-low.Z > 2*fine.SlatLeaf) || !closed(slat.Mesh) {
+			t.Fatalf("a slat standing %v deep, not tilted", high.Z-low.Z)
+		}
+	}
+}
+
 func TestAWindowAtTheDemoLevelHasTheLightsTheCultureSays(t *testing.T) {
 	fine := drawerOf(t, "portofino", 1).finish()
 	drawn := terraceAt(t, "portofino", 2, "demo")

@@ -106,7 +106,7 @@ func (facade Facade) lamp(opening Opening) []Placed {
 	return []Placed{{Place: standingAt(at), Element: Solid{Name: "lamp",
 		Form:     Box{fine.LampSize, fine.LampSize, fine.LampSize},
 		Material: opening.Lamp,
-		Lamp:     &Lamp{Heat: opening.Heat, Watts: fine.LampWatts}}}}
+		Lamp:     &Lamp{Heat: opening.Heat, Luminance: fine.LampStrength}}}}
 }
 
 // curtain is a drape just behind the glass, from one side of the window

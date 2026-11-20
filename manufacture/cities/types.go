@@ -32,8 +32,9 @@ type Rendered struct {
 }
 
 // Lamp is a light a part carries: the heat of its colour in kelvin and its
-// power in watts, shining every way.
-type Lamp struct{ Heat, Watts float64 }
+// luminance at a metre in the kit's relative light, the unit a set's lamp
+// is given in, shining every way.
+type Lamp struct{ Heat, Luminance float64 }
 
 // Element is the irreducible thing in a city.
 type Element interface {

@@ -14,16 +14,13 @@ import (
 const lampBeyond = 0.3
 
 // lamped is the good carrying a light for each drawn part that is a lamp:
-// a bare light of the lamp's heat and power, shining every way from the
-// middle of the part's mesh.
+// a bare light of the lamp's heat and luminance, in the kit's relative
+// light as a set's lamp is, shining every way from the middle of the
+// part's mesh.
 func lamped(made good, lamps []cities.Rendered) (good, error) {
 	for _, one := range lamps {
-		glow, err := newThermal(measure.Kelvin(one.Lamp.Heat))
-		if err != nil {
-			return good{}, err
-		}
-		shining, err := newLight(glow, measure.Watts(one.Lamp.Watts),
-			everyway{})
+		shining, err := newRelativeLight(measure.Kelvin(one.Lamp.Heat),
+			one.Lamp.Luminance)
 		if err != nil {
 			return good{}, err
 		}
