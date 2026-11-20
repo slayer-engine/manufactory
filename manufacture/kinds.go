@@ -122,6 +122,7 @@ func table() map[string]maker {
 	rows["terrace-san-francisco"] = terraceRow{culture: "san-francisco"}
 	rows["condominium"] = condominiumRow{}
 	rows[SuperblockKind] = superblockRow{}
+	rows[LashedStreetKind] = lashedStreetRow{}
 	rows[PierKind] = pierRow{}
 	rows["tower"] = towerRow{}
 	rows["bridge"] = bridgeRow{}
