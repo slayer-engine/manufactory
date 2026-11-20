@@ -65,7 +65,7 @@ func TestFrontageKindsAreRegistered(t *testing.T) {
 // side by side, over many seeds.
 func TestFrontageNeighboursDiffer(t *testing.T) {
 	for number := range uint64(retailSeeds) {
-		names, err := frontageRow{}.units(Sow(number))
+		names, err := FrontageUnits(number)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -165,7 +165,11 @@ func TestFrontageUnitsStayInTheirBays(t *testing.T) {
 // sign has one, in order along the front.
 func TestFrontageSlotsLieInTheirUnits(t *testing.T) {
 	for number := range uint64(retailSeeds) {
-		names, err := frontageRow{}.units(Sow(number))
+		names, err := FrontageUnits(number)
+		if err != nil {
+			t.Fatal(err)
+		}
+		slots, err := FrontageSlots(number)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -173,7 +177,6 @@ func TestFrontageSlotsLieInTheirUnits(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		slots := builder.slots
 		if builder.left < float64(len(names))*cityValue("bay-pitch") {
 			t.Fatalf("seed %d: a front of %g m for %d units", number,
 				builder.left, len(names))

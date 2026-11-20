@@ -143,6 +143,33 @@ func (book retailBook) pick(names []string, beside string,
 	return chosen
 }
 
+// FrontageUnits is the unit types of the frontage a seed draws, left to
+// right: ramen, dive, shuttered, vending, konbini, izakaya, arcade and
+// pharmacy.
+func FrontageUnits(number uint64) ([]string, error) {
+	return frontageRow{}.units(sow(number))
+}
+
+// FrontageOne is the unit type of the single unit frontage-one makes of a
+// seed.
+func FrontageOne(number uint64) (string, error) {
+	names, err := frontageRow{one: true}.units(sow(number))
+	if err != nil {
+		return "", err
+	}
+	return names[0], nil
+}
+
+// FrontageSlots is the places the frontage a seed draws keeps for a sign
+// over each door, left to right, in the frontage's frame.
+func FrontageSlots(number uint64) ([]FrontageSlot, error) {
+	builder, err := frontageRow{}.built(sow(number), "hull")
+	if err != nil {
+		return nil, err
+	}
+	return builder.slots, nil
+}
+
 // unit draws one unit: what is its own, its shell, its kits, and its
 // sign slot, and moves along to where the next one starts.
 func (builder *retailBuilder) unit(index int, name string, from seed) {
@@ -171,7 +198,7 @@ func (builder *retailBuilder) slot(name string, unit retailUnit) {
 		return
 	}
 	left, right := builder.across(unit.Sign[0], unit.Sign[2]+builder.extra)
-	builder.slots = append(builder.slots, frontageSlot{Unit: name,
+	builder.slots = append(builder.slots, FrontageSlot{Unit: name,
 		Name: "sign over the door", Width: right - left,
 		Height: unit.Sign[3] - unit.Sign[1], Place: maths.NewSubspace(
 			maths.V(left, unit.Sign[1], 0), maths.Identity, spaceOne)})
