@@ -1,26 +1,24 @@
 package manufacture_test
 
 import (
-	"reflect"
+	"crypto/sha256"
+	"fmt"
+	"math"
 	"testing"
 
 	"github.com/janearc/slayer/manufacture"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/named"
-	"github.com/janearc/slayer/scene/thing"
 )
 
+// These reference values were captured from named.Get("seal-bay-study") at
+// c9441d50b6f816c50b9b5f39f4bc0fb26488bb6c, before that scene was retired
+// from the registry. The reference fingerprint writes each original vertex,
+// rounded to a micrometre, as "x,y,z;", followed by each original face as
+// "a,b,c;", in mesh order, and hashes the bytes using SHA-256. Keeping this
+// independent reference lets the specimen be checked without reviving a
+// retired named scene or deriving the expected values from the new maker.
 func TestBaySealMatchesOriginalBayScene(t *testing.T) {
-	scene, err := named.Get("seal-bay-study")
-	if err != nil {
-		t.Fatal(err)
-	}
-	built, err := scene.Build(nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	original := built.World().Things
 	kind, err := manufacture.KindNamed("bay-seal")
 	if err != nil {
 		t.Fatal(err)
@@ -33,35 +31,53 @@ func TestBaySealMatchesOriginalBayScene(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	originalSkin := original[0].Shape.(*mesh.Mesh)
-	newSkin := parts[0].Shape.(*mesh.Mesh)
-	if !reflect.DeepEqual(originalSkin.Points(), newSkin.Points()) || !reflect.DeepEqual(originalSkin.Faces(), newSkin.Faces()) {
-		t.Fatal("skin differs from original bay scene")
+	if len(parts) != 33 {
+		t.Fatalf("seal has %d parts; original had 33", len(parts))
 	}
-	oldCoat, newCoat := original[0].Material, parts[0].Material
-	if oldCoat.Name != newCoat.Name || oldCoat.Colour != newCoat.Colour || oldCoat.Gloss != newCoat.Gloss || oldCoat.Satin != newCoat.Satin || oldCoat.Index != newCoat.Index {
+	skin, ok := parts[0].Shape.(*mesh.Mesh)
+	if !ok {
+		t.Fatalf("seal skin has shape %T; original had *mesh.Mesh", parts[0].Shape)
+	}
+	if len(skin.Points()) != 1818 || len(skin.Faces()) != 3548 {
+		t.Fatalf("skin has %d vertices and %d faces; original had 1818 and 3548", len(skin.Points()), len(skin.Faces()))
+	}
+	hash := sha256.New()
+	for _, p := range skin.Points() {
+		fmt.Fprintf(hash, "%d,%d,%d;", int64(math.Round(p.X*1e6)), int64(math.Round(p.Y*1e6)), int64(math.Round(p.Z*1e6)))
+	}
+	for _, face := range skin.Faces() {
+		fmt.Fprintf(hash, "%d,%d,%d;", face[0], face[1], face[2])
+	}
+	if got := fmt.Sprintf("%x", hash.Sum(nil)); got != "9d7fb3ff151d4706f45ebee1cb8a583ab6781067e6243814471e003b715dd330" {
+		t.Fatalf("skin fingerprint differs from original bay scene: %s", got)
+	}
+	coat := parts[0].Material
+	if coat.Name != "wet dark harbor seal" || coat.Colour != maths.RGB(.068, .063, .055) || coat.Gloss != .42 || coat.Satin != .33 || coat.Index != 1.43 || coat.Texture == nil {
 		t.Fatal("coat settings differ from original bay scene")
 	}
-	for _, point := range []maths.Vec{maths.V(0, .2, 0), maths.V(-.4, .1, .12), maths.V(.81, .059, .02)} {
-		if oldCoat.Texture.At(point) != newCoat.Texture.At(point) {
-			t.Fatalf("paint differs from original at %v", point)
+	for _, sample := range []struct {
+		point maths.Vec
+		want  maths.Light
+	}{
+		{maths.V(0, .2, 0), maths.RGB(.08011844044800001, .07688680627200001, .06649700121600001)},
+		{maths.V(-.4, .1, .12), maths.RGB(.0698925300167751, .06613534389536761, .056553991364735684)},
+		{maths.V(.81, .059, .02), maths.RGB(.014, .012, .011)},
+	} {
+		got := coat.Texture.At(sample.point)
+		if math.Abs(got.R-sample.want.R) > 1e-12 || math.Abs(got.G-sample.want.G) > 1e-12 || math.Abs(got.B-sample.want.B) > 1e-12 {
+			t.Fatalf("paint differs from original at %v: got %v, want %v", sample.point, got, sample.want)
 		}
 	}
-	counts := func(parts []*thing.Thing) map[string]int {
-		m := map[string]int{}
-		for _, p := range parts {
-			m[p.Material.Name]++
+	counts := map[string]int{}
+	for _, part := range parts {
+		if part.Material == nil {
+			t.Fatal("seal part has no material")
 		}
-		return m
+		counts[part.Material.Name]++
 	}
-	oldCounts := counts(original)
-	actual := map[string]int{}
-	for _, p := range parts {
-		actual[p.Material.Name]++
-	}
-	for _, name := range []string{"wet dark harbor seal", "harbor seal eye", "wet muzzle whiskers"} {
-		if oldCounts[name] != actual[name] {
-			t.Fatalf("%s count original=%d specimen=%d", name, oldCounts[name], actual[name])
+	for name, want := range map[string]int{"wet dark harbor seal": 1, "harbor seal eye": 2, "wet muzzle whiskers": 30} {
+		if counts[name] != want {
+			t.Fatalf("%s count = %d; original had %d", name, counts[name], want)
 		}
 	}
 }
