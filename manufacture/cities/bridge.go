@@ -104,15 +104,15 @@ func newBridge(seed Seed, irregularity Irregularity, span float64,
 func (bridge *Bridge) draw() error {
 	drawing, reach := bridge.drawing, bridge.Irregularity
 	count := max(2, int(bridge.Span/drawing.number("pylon-spacing",
-		Place{})))
+		place{})))
 	for index := range count {
 		bridge.Stations = append(bridge.Stations, -bridge.Span/2+
 			float64(index+1)*bridge.Span/float64(count+1))
 	}
-	bridge.Sag = drawing.gate("deck-sag", Place{}, reach, nil)
-	bridge.Step = drawing.gate("deck-step", Place{}, reach, nil)
-	bridge.Second = drawing.gate("second-deck", Place{}, reach, nil)
-	bridge.Strands = drawing.reach("cable-strands", Place{}, reach)
+	bridge.Sag = drawing.gate("deck-sag", place{}, reach, nil)
+	bridge.Step = drawing.gate("deck-step", place{}, reach, nil)
+	bridge.Second = drawing.gate("second-deck", place{}, reach, nil)
+	bridge.Strands = drawing.reach("cable-strands", place{}, reach)
 	for index := range bridge.Stations {
 		tower, err := NewTower(Seed(uint64(bridge.seed)<<pylonSeedBits|
 			uint64(index)), Irregularity{Value: math.Min(1,

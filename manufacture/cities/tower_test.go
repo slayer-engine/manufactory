@@ -60,9 +60,9 @@ func towerNumber(t *testing.T, name string) float64 {
 }
 
 // edgeLengths are the lengths of the edges of the one part of a plan.
-func edgeLengths(t *testing.T, shape Shape) []float64 {
+func edgeLengths(t *testing.T, shape footprintShape) []float64 {
 	t.Helper()
-	parts, err := shape.Parts()
+	parts, err := shape.parts()
 	if err != nil || len(parts) != 1 {
 		t.Fatalf("%d parts, %v", len(parts), err)
 	}
@@ -91,14 +91,14 @@ func plantStoreys(t *testing.T, storeys int) int {
 // tower1Every is the mechanical interval of the tower of seed one.
 func tower1Every(t *testing.T) int {
 	t.Helper()
-	return drawerOf(t, towerCulture, 1).count("mechanical-every", Place{})
+	return drawerOf(t, towerCulture, 1).count("mechanical-every", place{})
 }
 
 func TestAPlainBlockHasOneWindowPerModuleAcrossEachFaceAndOnePerStoreyUp(
 	t *testing.T) {
 	tower := towerOf(t, 1, 0, Pins{})
 	shaft := tower.Shafts[0]
-	if len(shaft.Segments) != 1 || tower.Plan != PlanRectangle {
+	if len(shaft.Segments) != 1 || tower.Plan != planRectangle {
 		t.Fatalf("a plain block is %d segments of %s", len(shaft.Segments),
 			tower.Plan)
 	}
@@ -156,7 +156,7 @@ func TestMechanicalFloorsAreLouvresAndAreNeverLit(t *testing.T) {
 }
 
 // inside is whether a corner is inside a convex polygon, or on its edge.
-func inside(corner Corner, polygon []Corner) bool {
+func inside(corner outlineCorner, polygon []outlineCorner) bool {
 	sign := math.Copysign(1, signedArea(polygon))
 	for index, from := range polygon {
 		to := polygon[(index+1)%len(polygon)]
@@ -172,7 +172,7 @@ func inside(corner Corner, polygon []Corner) bool {
 func TestASetbackOutlineIsInsideTheOneBelowIt(t *testing.T) {
 	steps := 0
 	for seed := range Seed(12) {
-		tower := towerOf(t, seed, 1, Pins{Plan: PlanRectangle, Setbacks: &yes,
+		tower := towerOf(t, seed, 1, Pins{Plan: planRectangle, Setbacks: &yes,
 			Twist: &no})
 		shaft := tower.Shafts[0]
 		for index := 1; index < len(shaft.Segments); index++ {
@@ -199,7 +199,7 @@ func TestASetbackOutlineIsInsideTheOneBelowIt(t *testing.T) {
 }
 
 func TestWithoutSetbacksOrTaperEachSegmentStandsOnTheLastOnesTop(t *testing.T) {
-	tower := towerOf(t, 3, 1, Pins{Plan: PlanRectangle, Setbacks: &no,
+	tower := towerOf(t, 3, 1, Pins{Plan: planRectangle, Setbacks: &no,
 		Taper: &no, Stack: &no, Nest: &no})
 	shaft := tower.Shafts[0]
 	for index := 1; index < len(shaft.Segments); index++ {
@@ -329,28 +329,28 @@ func TestEveryTowerHasABeaconExactlyWhenItsTopIsOverTheHeight(t *testing.T) {
 
 func TestACrownsLightTravelsAndIsTheSameAtTheSameTime(t *testing.T) {
 	const panels, period, band = 24, 20.0, 3.0
-	if CrownLight(0, panels, 0, period, band) != 1 {
+	if crownLight(0, panels, 0, period, band) != 1 {
 		t.Error("the band does not start on the first panel")
 	}
 	later := period / panels * 6
-	if CrownLight(6, panels, later, period, band) != 1 ||
-		CrownLight(0, panels, later, period, band) != 0 {
+	if crownLight(6, panels, later, period, band) != 1 ||
+		crownLight(0, panels, later, period, band) != 0 {
 		t.Error("the band did not travel six panels in six steps")
 	}
 	for panel := range panels {
-		if CrownLight(panel, panels, 7.5, period, band) !=
-			CrownLight(panel, panels, 7.5, period, band) ||
-			math.Abs(CrownLight(panel, panels, 7.5, period, band)-
-				CrownLight(panel, panels, 7.5+period, period, band)) > 1e-9 {
+		if crownLight(panel, panels, 7.5, period, band) !=
+			crownLight(panel, panels, 7.5, period, band) ||
+			math.Abs(crownLight(panel, panels, 7.5, period, band)-
+				crownLight(panel, panels, 7.5+period, period, band)) > 1e-9 {
 			t.Errorf("panel %d is not the same at the same time", panel)
 		}
-		if got := CrownLight(panel, panels, 3, period, band); got < 0 ||
+		if got := crownLight(panel, panels, 3, period, band); got < 0 ||
 			got > 1 {
 			t.Errorf("panel %d is %v bright", panel, got)
 		}
 	}
-	if CrownLight(0, 0, 0, period, band) != 0 ||
-		CrownLight(0, panels, 0, 0, band) != 0 {
+	if crownLight(0, 0, 0, period, band) != 0 ||
+		crownLight(0, panels, 0, 0, band) != 0 {
 		t.Error("a crown of no panels or a band of no period glowed")
 	}
 }
@@ -384,7 +384,7 @@ func TestAtNoIrregularityEveryTowerIsAPlainBlock(t *testing.T) {
 	for seed := range Seed(40) {
 		tower := towerOf(t, seed, 0, Pins{})
 		shaft := tower.Shafts[0]
-		if tower.Plan != PlanRectangle || len(tower.Shafts) != 1 ||
+		if tower.Plan != planRectangle || len(tower.Shafts) != 1 ||
 			len(shaft.Segments) != 1 || tower.Span != SpanNone ||
 			shaft.Segments[0].Top != shaft.Segments[0].Bottom ||
 			shaft.Segments[0].Turn != 0 || shaft.Spire || shaft.Deck ||
@@ -447,9 +447,9 @@ func TestTheSkylinesIrregularityIsMostlyLowAndSometimesHigh(t *testing.T) {
 
 func TestPinsOverrideTheDraw(t *testing.T) {
 	for seed := range Seed(6) {
-		tower := towerOf(t, seed, 0, Pins{Plan: PlanStar, Shafts: 2,
+		tower := towerOf(t, seed, 0, Pins{Plan: planStar, Shafts: 2,
 			Taper: &yes})
-		if tower.Plan != PlanStar || len(tower.Shafts) != 2 {
+		if tower.Plan != planStar || len(tower.Shafts) != 2 {
 			t.Errorf("seed %d: plan %s, %d shafts", seed, tower.Plan,
 				len(tower.Shafts))
 		}
@@ -504,7 +504,7 @@ func TestTheHullIsOnlyTheMassingAndTheQuickLevelHasTheFaces(t *testing.T) {
 func TestATallerTowerNeedsAMoreSpaciousCore(t *testing.T) {
 	previous := 0.0
 	for _, storeys := range []int{10, 30, 60, 120} {
-		side, err := CoreSide(storeys)
+		side, err := coreSide(storeys)
 		if err != nil || !(side > previous) {
 			t.Errorf("%d storeys give a core of %v after %v, %v", storeys,
 				side, previous, err)
@@ -514,15 +514,15 @@ func TestATallerTowerNeedsAMoreSpaciousCore(t *testing.T) {
 }
 
 func TestEveryPlanHasConvexPartsThatAScalingKeepsCornerForCorner(t *testing.T) {
-	shape := Shape{Width: 40, Depth: 30, Round: 5, Bow: 4, Sides: 6, Steps: 3,
+	shape := footprintShape{Width: 40, Depth: 30, Round: 5, Bow: 4, Sides: 6, Steps: 3,
 		Lobe: 6, Wings: [wingCount]float64{20, 18, 16}, WingWidth: 12}
 	for _, plan := range PlanNames() {
 		shape.Plan = plan
-		parts, err := shape.Parts()
+		parts, err := shape.parts()
 		if err != nil {
 			t.Fatalf("%s: %v", plan, err)
 		}
-		smaller, err := shape.scaled(0.5).Parts()
+		smaller, err := shape.scaled(0.5).parts()
 		if err != nil || len(smaller) != len(parts) {
 			t.Fatalf("%s: %d parts then %d, %v", plan, len(parts),
 				len(smaller), err)
@@ -535,13 +535,13 @@ func TestEveryPlanHasConvexPartsThatAScalingKeepsCornerForCorner(t *testing.T) {
 			}
 		}
 	}
-	if _, err := (Shape{Plan: "dome", Width: 1, Depth: 1}).Parts(); err == nil {
+	if _, err := (footprintShape{Plan: "dome", Width: 1, Depth: 1}).parts(); err == nil {
 		t.Error("a plan that is not one was drawn")
 	}
 }
 
 func TestAStarIsTwoSquaresAndAYIsThreeWings(t *testing.T) {
-	star, err := (Shape{Plan: PlanStar, Width: 30}).Parts()
+	star, err := (footprintShape{Plan: planStar, Width: 30}).parts()
 	if err != nil || len(star) != 2 {
 		t.Fatalf("a star is %d parts, %v", len(star), err)
 	}
@@ -554,8 +554,8 @@ func TestAStarIsTwoSquaresAndAYIsThreeWings(t *testing.T) {
 	if len(points) != 8 {
 		t.Errorf("a star has %d distinct corners, want eight points", len(points))
 	}
-	y, err := (Shape{Plan: PlanY, Width: 40, WingWidth: 12,
-		Wings: [wingCount]float64{20, 20, 20}}).Parts()
+	y, err := (footprintShape{Plan: planY, Width: 40, WingWidth: 12,
+		Wings: [wingCount]float64{20, 20, 20}}).parts()
 	if err != nil || len(y) != wingCount {
 		t.Fatalf("a Y is %d parts, %v", len(y), err)
 	}
@@ -563,13 +563,13 @@ func TestAStarIsTwoSquaresAndAYIsThreeWings(t *testing.T) {
 
 func TestAnEdgeCoveredByAnotherPartIsLeftOnlyWhatShows(t *testing.T) {
 	square := boxCorners(10, 10)
-	other := moved(boxCorners(10, 20), Corner{X: 5})
-	free := spans(Corner{X: -5, Z: 5}, Corner{X: 5, Z: 5}, [][]Corner{other})
+	other := moved(boxCorners(10, 20), outlineCorner{X: 5})
+	free := spans(outlineCorner{X: -5, Z: 5}, outlineCorner{X: 5, Z: 5}, [][]outlineCorner{other})
 	if len(free) != 1 || math.Abs(free[0][0]) > 1e-9 ||
 		math.Abs(free[0][1]-0.5) > 1e-9 {
 		t.Errorf("the free stretch of a half covered edge is %v", free)
 	}
-	if got := spans(Corner{X: -5, Z: 5}, Corner{X: 5, Z: 5}, nil); len(got) != 1 {
+	if got := spans(outlineCorner{X: -5, Z: 5}, outlineCorner{X: 5, Z: 5}, nil); len(got) != 1 {
 		t.Errorf("an uncovered edge is %v", got)
 	}
 	if !slices.Equal(square, boxCorners(10, 10)) {

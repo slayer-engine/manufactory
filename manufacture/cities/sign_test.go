@@ -76,9 +76,9 @@ func lamps(drawn []Rendered) []Rendered {
 // boxOf is a design of one box of masses, a building of a size standing on
 // the ground at the origin.
 func boxOf(wide, high, deep float64) Design {
-	return Design{Name: "block", Massing: []Mass{{Name: "block",
+	return Design{Name: "block", Massing: []mass{{Name: "block",
 		Form:  Box{wide, high, deep},
-		Place: standingAt(maths.V(0, 0, 0)), Role: RoleBody}}}
+		Place: standingAt(maths.V(0, 0, 0)), Role: roleBody}}}
 }
 
 func TestAFreeSignOfEachKindHasLettersAndLampsOfItsColour(t *testing.T) {
@@ -127,7 +127,7 @@ func TestASignOfAKindThatIsNoMountIsRefusedAndSoIsNoLevel(t *testing.T) {
 	if _, err := FreeSign("banner", 1, "quick"); err == nil {
 		t.Error("a sign of kind banner was made")
 	}
-	if _, err := Signs(boxOf(60, 80, 40), 1, nil); err == nil {
+	if _, err := signs(boxOf(60, 80, 40), 1, nil); err == nil {
 		t.Error("signs were drawn at no detail")
 	}
 }
@@ -166,7 +166,7 @@ func TestABladeSignHasOneLetterForEachLetterOfItsWordOnBothFaces(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		mount := SignMount{Kind: MountBlade, Out: maths.ZAxis,
+		mount := signMount{Kind: MountBlade, Out: maths.ZAxis,
 			Along: maths.XAxis, High: signing.drawing.fixed("sign-free-high"),
 			Reach: signing.drawing.fixed("sign-blade-reach")}
 		job := signing.job(mount, 0)
@@ -176,7 +176,7 @@ func TestABladeSignHasOneLetterForEachLetterOfItsWordOnBothFaces(t *testing.T) {
 		word := strings.ReplaceAll(signing.used[0], " ", "")
 		got, tubes := 0, 0
 		for _, part := range parts {
-			if solid, ok := part.Element.(Solid); ok && solid.Name == letterName {
+			if solid, ok := part.Element.(solid); ok && solid.Name == letterName {
 				got++
 			} else if ok && solid.Name == tubeName {
 				tubes++
@@ -261,7 +261,7 @@ func TestALetterTheBevelCannotTakeIsSetFlatAndAGlyphTheFontLacksIsRefused(t *tes
 	if err != nil {
 		t.Fatal(err)
 	}
-	mount := SignMount{Kind: MountRoof, Wide: 40, High: 14}
+	mount := signMount{Kind: MountRoof, Wide: 40, High: 14}
 	job := signing.job(mount, 0).tubed()
 	made, err := job.ink("KARAOKE", 2, maths.V(0, 0, 0), job.neon, -1)
 	if err != nil || len(made) != len("KARAOKE") {
@@ -300,8 +300,8 @@ func TestABoxOffersAllThreeKindsOfPlaceAndAThinOneOffersNone(t *testing.T) {
 func TestAPlaceAnotherBoxCoversIsNotOffered(t *testing.T) {
 	alone := boxOf(40, 60, 40)
 	joined := alone
-	joined.Massing = append(append([]Mass{}, alone.Massing...), Mass{
-		Name: "next", Form: Box{40, 60, 40}, Role: RoleBody,
+	joined.Massing = append(append([]mass{}, alone.Massing...), mass{
+		Name: "next", Form: Box{40, 60, 40}, Role: roleBody,
 		Place: standingAt(maths.V(40, 0, 0))})
 	one, err := alone.SignMounts()
 	if err != nil {
@@ -328,7 +328,7 @@ func TestATowerOffersPlacesAndDrawsSignsOnThem(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		parts, err := Signs(tower, seed, ConstantLevel("quick"))
+		parts, err := signs(tower, seed, ConstantLevel("quick"))
 		if err != nil {
 			t.Fatal(err)
 		}

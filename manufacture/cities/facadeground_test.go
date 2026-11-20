@@ -6,8 +6,8 @@ import (
 )
 
 func TestTheGroundStoreyIsTallerAndTheFloorsAboveItStandOnIt(t *testing.T) {
-	facade := Facade{Height: 10, Ground: 1,
-		Storeys: make([][]Opening, 3)}
+	facade := facade{Height: 10, Ground: 1,
+		Storeys: make([][]facadeOpening, 3)}
 	if got := facade.heightOf(0); math.Abs(got-4) > tolerance {
 		t.Errorf("the ground storey is %v, not 4", got)
 	}

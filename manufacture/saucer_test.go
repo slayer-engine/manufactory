@@ -30,7 +30,7 @@ func TestTheLarsonCarriesARedCabinLightInsideItsDome(t *testing.T) {
 	}
 	var cabin *lit
 	for index := range lights {
-		if lights[index].Name() == want.Name {
+		if lights[index].name == want.Name {
 			cabin = &lights[index]
 		}
 	}
@@ -61,7 +61,7 @@ func TestALightWithNoNameSaysSo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(lights) == 0 || lights[0].Name() != "" {
-		t.Errorf("a campfire's light is named %q", lights[0].Name())
+	if len(lights) == 0 || lights[0].name != "" {
+		t.Errorf("a campfire's light is named %q", lights[0].name)
 	}
 }

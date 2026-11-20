@@ -67,7 +67,7 @@ func TestClusteredCityKeepsExactlyTenThousandBuildingsClearOfReservedLand(t *tes
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(layout.Buildings()) != 10000 || len(layout.Parks()) != 2 || len(layout.Ramps()) != 4 {
+	if len(layout.Buildings()) != 10000 || len(layout.parks) != 2 || len(layout.ramps) != 4 {
 		t.Fatal("population or reserved infrastructure")
 	}
 	seen := map[uint64]bool{}
@@ -84,7 +84,7 @@ func TestClusteredCityKeepsExactlyTenThousandBuildingsClearOfReservedLand(t *tes
 	if !reflect.DeepEqual(layout.Buildings(), same.Buildings()) {
 		t.Fatal("city changed for identical inputs")
 	}
-	t.Logf("%d buildings, %d Poisson district centres, %d parks, %d ground ramps", len(layout.Buildings()), len(layout.Parents()), len(layout.Parks()), len(layout.Ramps()))
+	t.Logf("%d buildings, %d Poisson district centres, %d parks, %d ground ramps", len(layout.Buildings()), len(layout.parents), len(layout.parks), len(layout.ramps))
 	row, err := ClusteredCity(spec)
 	if err != nil {
 		t.Fatal(err)
@@ -128,7 +128,7 @@ func TestClusteredHighwayRampsJoinDecksAndActualGroundStreets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, ramp := range layout.Ramps() {
+	for _, ramp := range layout.ramps {
 		if ramp.at(0) != ramp.Points[0] || ramp.at(1) != ramp.Points[3] || ramp.at(0).Y != 8 || ramp.at(1).Y != .04 {
 			t.Fatal("disconnected ramp elevations")
 		}

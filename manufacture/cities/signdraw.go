@@ -74,11 +74,11 @@ func newLetteredSigner(seed Seed, levelOf SignLevel,
 		suffix: lettering.suffix(), refused: map[string]map[rune]bool{}}, nil
 }
 
-// Signs are the signs a building carries, as parts in the building's
+// signs are the signs a building carries, as parts in the building's
 // frame: on each place it offers, a sign of that kind by the chance the
 // culture gives, drawn by the seed. The words of no two signs of a
 // building are the same. They are Latin capitals.
-func Signs(from Mounting, seed Seed, levelOf SignLevel) ([]Placed, error) {
+func signs(from Mounting, seed Seed, levelOf SignLevel) ([]placedElement, error) {
 	return SignsIn(from, seed, levelOf, Lettering{})
 }
 
@@ -87,7 +87,7 @@ func Signs(from Mounting, seed Seed, levelOf SignLevel) ([]Placed, error) {
 // sign whatever chance the culture gives it. A lettering that says nothing
 // gives the signs Signs gives, part for part.
 func SignsIn(from Mounting, seed Seed, levelOf SignLevel,
-	lettering Lettering) ([]Placed, error) {
+	lettering Lettering) ([]placedElement, error) {
 	parts, _, err := signsSaying(from, seed, levelOf, lettering)
 	return parts, err
 }
@@ -95,7 +95,7 @@ func SignsIn(from Mounting, seed Seed, levelOf SignLevel,
 // signsSaying is SignsIn and the words the signs said, in the order they
 // were hung.
 func signsSaying(from Mounting, seed Seed, levelOf SignLevel,
-	lettering Lettering) ([]Placed, []string, error) {
+	lettering Lettering) ([]placedElement, []string, error) {
 	mounts, err := from.SignMounts()
 	if err != nil {
 		return nil, nil, err
@@ -105,11 +105,11 @@ func signsSaying(from Mounting, seed Seed, levelOf SignLevel,
 		return nil, nil, err
 	}
 	signing.owing = owing(mounts, lettering.Carries)
-	var parts []Placed
+	var parts []placedElement
 	for index, mount := range mounts {
 		share := "sign-" + string(mount.Kind) + "-share"
 		_, owes := signing.owing[index]
-		if owes || signing.drawing.chance(share, Place{Opening: index}) {
+		if owes || signing.drawing.chance(share, place{Opening: index}) {
 			parts = append(parts, signing.hang(mount, index)...)
 		}
 	}
@@ -139,7 +139,7 @@ func FreeSignIn(kind MountKind, seed Seed, level Detail,
 	if err := lettering.CheckFree(kind); err != nil {
 		return Design{}, err
 	}
-	mount := SignMount{Kind: kind, Out: maths.ZAxis, Along: maths.XAxis,
+	mount := signMount{Kind: kind, Out: maths.ZAxis, Along: maths.XAxis,
 		Wide: drawing.fixed("sign-free-wide"),
 		High: drawing.fixed("sign-free-high")}
 	switch kind {
@@ -158,7 +158,7 @@ func FreeSignIn(kind MountKind, seed Seed, level Detail,
 			"as %q, %q, %q or %q", kind, MountRoof, MountScreen, MountBlade,
 			MountAwning)
 	}
-	signing.owing = owing([]SignMount{mount}, lettering.Carries)
+	signing.owing = owing([]signMount{mount}, lettering.Carries)
 	parts := signing.hang(mount, 0)
 	if drawing.trouble != nil {
 		return Design{}, drawing.trouble
@@ -180,13 +180,13 @@ func (signing *signer) face(name string) *typography.Font {
 
 // hang is the sign for one place, the index of the place in the building's
 // offer being what the draws are for, as parts in the building's frame.
-func (signing *signer) hang(mount SignMount, index int) []Placed {
+func (signing *signer) hang(mount signMount, index int) []placedElement {
 	job := signing.job(mount, index)
 	if signing.drawing.trouble != nil {
 		return nil
 	}
 	signing.made = append(signing.made, job.look)
-	var parts []Placed
+	var parts []placedElement
 	switch mount.Kind {
 	case MountRoof:
 		parts = job.roof(mount)
@@ -212,7 +212,7 @@ func (signing *signer) hang(mount SignMount, index int) []Placed {
 type signJob struct {
 	signing   *signer
 	drawing   *drawer
-	at        Place
+	at        place
 	level     Detail
 	used      *[]string
 	look      string
@@ -233,9 +233,9 @@ type signJob struct {
 
 // job is the job of a sign at a place of the building's offer, with its
 // make, trade, colour, font and metal drawn for it, and its wear.
-func (signing *signer) job(mount SignMount, index int) signJob {
+func (signing *signer) job(mount signMount, index int) signJob {
 	drawing := signing.drawing
-	at := Place{Opening: index}
+	at := place{Opening: index}
 	kind := "sign-make-" + string(mount.Kind)
 	look := drawing.pick(kind, signing.inScript(kind), at).Name
 	return signJob{signing: signing, drawing: drawing, at: at,
@@ -295,7 +295,7 @@ func (job signJob) lettered() bool {
 
 // word is words of a kind that no sign of the building says yet, drawn
 // from the culture's list for a place, which are then said.
-func (job signJob) word(kind string, at Place) string {
+func (job signJob) word(kind string, at place) string {
 	name := "sign-" + kind + job.signing.suffix
 	one := job.drawing.pick(name, job.drawing.options(name), at, *job.used...)
 	*job.used = append(*job.used, one.Name)
@@ -351,17 +351,17 @@ func (job signJob) board() *thing.Material {
 // glass given. The luminance is the sign's, shared among its lamps, and
 // among the sides it has, which this row is one of.
 func (job signJob) lamps(across float64, at maths.Vec, luminance float64,
-	sides int, glass *thing.Material, colour maths.Light) []Placed {
+	sides int, glass *thing.Material, colour maths.Light) []placedElement {
 	drawing := job.drawing
 	count := int(math.Ceil(across / drawing.fixed("sign-lamp-spacing")))
 	count = max(1, min(count, int(drawing.fixed("sign-lamp-most"))))
 	size := drawing.fixed("sign-lamp-size")
 	lamp := &Lamp{Luminance: luminance / float64(count*sides), Tint: colour}
-	var parts []Placed
+	var parts []placedElement
 	for index := range count {
 		x := at.X + across*(float64(index)+1.0/half)/float64(count) -
 			across/half
-		parts = append(parts, Placed{Element: Solid{Name: "sign lamp",
+		parts = append(parts, placedElement{Element: solid{Name: "sign lamp",
 			Form: Box{size, size, size}, Material: glass, Lamp: lamp},
 			Place: standingAt(maths.V(x-size/half, at.Y-size/half,
 				at.Z-size/half))})

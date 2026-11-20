@@ -30,13 +30,13 @@ func designReach(t *testing.T, design Design) (low, high float64) {
 }
 
 func TestADoorFoundsTheFloorAtTheGroundOutsideIt(t *testing.T) {
-	footprint := Rect{0, 0, footWidth, footDepth}
+	footprint := rect{0, 0, footWidth, footDepth}
 	falling := incline(0, -fallToDoor)
-	highest, err := FootingFounded(footprint, falling, FoundHighest)
+	highest, err := footingFounded(footprint, falling, FoundHighest)
 	if err != nil {
 		t.Fatal(err)
 	}
-	door, err := FootingFounded(footprint, falling, FoundAtDoor)
+	door, err := footingFounded(footprint, falling, FoundAtDoor)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,17 +45,17 @@ func TestADoorFoundsTheFloorAtTheGroundOutsideIt(t *testing.T) {
 		t.Errorf("the highest founding is %+v, and the ground runs from 0 "+
 			"at the back to %v at the front", highest, front)
 	}
-	if math.Abs(door.Base-front) > heightTol || door.Drop() > heightTol {
+	if math.Abs(door.Base-front) > heightTol || door.drop() > heightTol {
 		t.Errorf("a door founding is %+v, and the floor should be the "+
 			"front's %v with no plinth under it", door, front)
 	}
 }
 
 func TestOnGroundThatRisesToTheDoorTheTwoFoundationsAreTheSame(t *testing.T) {
-	footprint := Rect{0, 0, footWidth, footDepth}
+	footprint := rect{0, 0, footWidth, footDepth}
 	rising := incline(0, fallToDoor)
-	highest, _ := FootingFounded(footprint, rising, FoundHighest)
-	door, _ := FootingFounded(footprint, rising, FoundAtDoor)
+	highest, _ := footingFounded(footprint, rising, FoundHighest)
+	door, _ := footingFounded(footprint, rising, FoundAtDoor)
 	if highest != door {
 		t.Errorf("ground that rises to the door founds %+v and %+v",
 			highest, door)
@@ -63,13 +63,13 @@ func TestOnGroundThatRisesToTheDoorTheTwoFoundationsAreTheSame(t *testing.T) {
 }
 
 func TestFootingOnIsTheHighestFoundingAndNothingElse(t *testing.T) {
-	footprint := Rect{0, 0, footWidth, footDepth}
+	footprint := rect{0, 0, footWidth, footDepth}
 	ground := incline(0.1, -fallToDoor)
-	was, err := FootingOn(footprint, ground)
+	was, err := footingOn(footprint, ground)
 	if err != nil {
 		t.Fatal(err)
 	}
-	now, err := FootingFounded(footprint, ground, FoundHighest)
+	now, err := footingFounded(footprint, ground, FoundHighest)
 	if err != nil || was != now {
 		t.Errorf("FootingOn is %+v and the highest founding %+v (%v)", was,
 			now, err)
@@ -86,7 +86,7 @@ func TestATerraceFoundedAtItsDoorsStandsLowerWhereTheGroundFallsToThem(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	asBefore, err := TerraceAt("portofino", 3, ground, "")
+	asBefore, err := terraceAtDetail("portofino", 3, ground, "")
 	if err != nil {
 		t.Fatal(err)
 	}

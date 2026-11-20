@@ -10,18 +10,18 @@ import (
 
 // countedNode is a node of a metre box that counts how often it is drawn
 // and unfurled, and opens at every level.
-func countedNode(drawn, unfurled *int) *Node {
+func countedNode(drawn, unfurled *int) *node {
 	part := put("box", Box{1, 1, 1}, &thing.Material{Name: "box"},
 		maths.Vec{})
-	return &Node{Bounds: maths.Box{Max: maths.V(1, 1, 1)},
-		Draw: func(Detail) ([]Placed, error) {
+	return &node{Bounds: maths.Box{Max: maths.V(1, 1, 1)},
+		Draw: func(Detail) ([]placedElement, error) {
 			*drawn++
-			return []Placed{part}, nil
+			return []placedElement{part}, nil
 		},
 		Opens: func(Detail, func(maths.Box) Detail) bool { return true },
-		Unfurl: func(Detail) ([]Placed, error) {
+		Unfurl: func(Detail) ([]placedElement, error) {
 			*unfurled++
-			return []Placed{part, part}, nil
+			return []placedElement{part, part}, nil
 		}}
 }
 
@@ -29,7 +29,7 @@ func TestANodeOutOfViewNeverUnfurls(t *testing.T) {
 	drawn, unfurled := 0, 0
 	pass := Pass{Leveller: Constant("demo"), Finest: "demo",
 		Sees: func(maths.Box) bool { return false }}
-	flat, err := pass.Levelled([]Placed{deferred(countedNode(&drawn,
+	flat, err := pass.levelled([]placedElement{deferred(countedNode(&drawn,
 		&unfurled))}, standingAt(maths.Vec{}), "demo")
 	if err != nil {
 		t.Fatal(err)
@@ -43,7 +43,7 @@ func TestANodeOutOfViewNeverUnfurls(t *testing.T) {
 func TestANodeInViewUnfurlsOnceWhenItsLevelCallsForIt(t *testing.T) {
 	drawn, unfurled := 0, 0
 	pass := Pass{Leveller: Constant("demo"), Finest: "demo"}
-	flat, err := pass.Levelled([]Placed{deferred(countedNode(&drawn,
+	flat, err := pass.levelled([]placedElement{deferred(countedNode(&drawn,
 		&unfurled))}, standingAt(maths.Vec{}), "demo")
 	if err != nil {
 		t.Fatal(err)
@@ -58,18 +58,18 @@ func TestAPassWithNoLevellerIsRefused(t *testing.T) {
 	if _, err := (Design{}).Levelled(Pass{}, maths.Subspace{}); err == nil {
 		t.Error("a pass with no leveller drew a design")
 	}
-	if _, err := (Deferred{}).Rendered("quick"); err == nil {
+	if _, err := (deferredNode{}).Rendered("quick"); err == nil {
 		t.Error("a deferred node drew itself as one element")
 	}
 }
 
 // longFacade is a face four hundred metres long of one storey of the
 // culture's windows, made at the demo level.
-func longFacade(t *testing.T) Facade {
+func longFacade(t *testing.T) facade {
 	t.Helper()
 	drawing := drawerOf(t, "portofino", 1)
 	drawing.level = demoLevel
-	facade := drawing.facade(Place{}, massShape{width: 400, depth: 12,
+	facade := drawing.facade(place{}, massShape{width: 400, depth: 12,
 		storeys: 1}, &thing.Material{Name: "wall"})
 	if drawing.trouble != nil {
 		t.Fatal(drawing.trouble)
@@ -87,8 +87,8 @@ func streetEye() Eye {
 }
 
 // levelledParts is a node's parts levelled by an eye and a ladder.
-func levelledParts(t *testing.T, node *Node, eye Eye,
-	ladder string) []Levelled {
+func levelledParts(t *testing.T, node *node, eye Eye,
+	ladder string) []levelled {
 	t.Helper()
 	rungs, err := Ladder(ladder)
 	if err != nil {
@@ -100,7 +100,7 @@ func levelledParts(t *testing.T, node *Node, eye Eye,
 	}
 	pass := Pass{Leveller: leveller, Sees: eye.Sees,
 		Finest: rungs[len(rungs)-1].Level}
-	flat, err := pass.Levelled([]Placed{deferred(node)},
+	flat, err := pass.levelled([]placedElement{deferred(node)},
 		standingAt(maths.Vec{}), pass.Finest)
 	if err != nil {
 		t.Fatal(err)
@@ -110,10 +110,10 @@ func levelledParts(t *testing.T, node *Node, eye Eye,
 
 func TestANearWindowIsDemoAndAFarOneHullUnderOneLeveller(t *testing.T) {
 	facade := longFacade(t)
-	flat := levelledParts(t, facade.Node(), streetEye(), "buildings")
+	flat := levelledParts(t, facade.node(), streetEye(), "buildings")
 	var near, far []Detail
 	for _, part := range flat {
-		if solid, ok := part.Element.(Solid); ok && solid.Name == "wall" {
+		if solid, ok := part.Element.(solid); ok && solid.Name == "wall" {
 			continue
 		}
 		x := part.Place.Origin.X
@@ -132,7 +132,7 @@ func TestANearWindowIsDemoAndAFarOneHullUnderOneLeveller(t *testing.T) {
 	}) {
 		t.Errorf("the far windows are %v", far)
 	}
-	if !slices.ContainsFunc(facade.Storeys[0], func(opening Opening) bool {
+	if !slices.ContainsFunc(facade.Storeys[0], func(opening facadeOpening) bool {
 		return opening.Left > 300
 	}) {
 		t.Error("the long face has no window far along it")
@@ -141,28 +141,28 @@ func TestANearWindowIsDemoAndAFarOneHullUnderOneLeveller(t *testing.T) {
 
 // litAndDark are two windows of a face made at the demo level, one lit
 // with a lamp behind its glass and one dark.
-func litAndDark(t *testing.T) (Facade, Opening, Opening) {
+func litAndDark(t *testing.T) (facade, facadeOpening, facadeOpening) {
 	t.Helper()
 	facade := longFacade(t)
 	facade.Finish.LampStrength = 1
 	glass := &thing.Material{Name: "glass"}
-	lit := Opening{Left: 1, Sill: 1, Width: 1, Height: 1.5, Pane: glass,
+	lit := facadeOpening{Left: 1, Sill: 1, Width: 1, Height: 1.5, Pane: glass,
 		Lamp: &thing.Material{Name: "lamp", Glow: maths.Grey(1)},
 		Heat: 2700}
 	dark := lit
 	dark.Left, dark.Lamp = 3, nil
-	facade.Storeys = [][]Opening{{lit, dark}}
+	facade.Storeys = [][]facadeOpening{{lit, dark}}
 	return facade, lit, dark
 }
 
 func TestALitWindowDrawnCoarseKeepsItsLightAndDarkGlassGoes(t *testing.T) {
 	facade, lit, dark := litAndDark(t)
-	parts := facade.panes([]Opening{lit, dark})
+	parts := facade.panes([]facadeOpening{lit, dark})
 	if len(parts) != 1 {
 		t.Fatalf("a lit and a dark window at the hull are %d parts",
 			len(parts))
 	}
-	pane, ok := parts[0].Element.(Solid)
+	pane, ok := parts[0].Element.(solid)
 	if !ok || pane.Material != lit.Lamp || pane.Lamp == nil ||
 		pane.Lamp.Heat != lit.Heat {
 		t.Errorf("the lit window at the hull is %+v", parts[0].Element)
@@ -173,7 +173,7 @@ func TestALitWindowDrawnCoarseKeepsItsLightAndDarkGlassGoes(t *testing.T) {
 	}
 	lamps := 0
 	for _, part := range drawn {
-		if solid, ok := part.Element.(Solid); ok && solid.Lamp != nil {
+		if solid, ok := part.Element.(solid); ok && solid.Lamp != nil {
 			lamps++
 		}
 	}
@@ -222,13 +222,13 @@ func TestATowerDrawnBareKeepsItsLitWindowsOnlyWhenMadeFiner(t *testing.T) {
 func TestAFaceMadeAtTheHullDrawsEveryPaneAsItDid(t *testing.T) {
 	facade, lit, dark := litAndDark(t)
 	facade.Level = hullLevel
-	parts := facade.panes([]Opening{lit, dark})
+	parts := facade.panes([]facadeOpening{lit, dark})
 	if len(parts) != 2 {
 		t.Fatalf("two windows on a face made at the hull are %d parts",
 			len(parts))
 	}
 	for _, part := range parts {
-		if solid, ok := part.Element.(Solid); !ok ||
+		if solid, ok := part.Element.(solid); !ok ||
 			solid.Material != lit.Pane || solid.Lamp != nil {
 			t.Errorf("a pane at the hull is %+v", part.Element)
 		}
@@ -236,11 +236,11 @@ func TestAFaceMadeAtTheHullDrawsEveryPaneAsItDid(t *testing.T) {
 }
 
 func TestThePartsOfOneTerraceDifferInLevel(t *testing.T) {
-	design, err := TerraceAt("portofino", 1, nil, demoLevel)
+	design, err := terraceAtDetail("portofino", 1, nil, demoLevel)
 	if err != nil {
 		t.Fatal(err)
 	}
-	root := &Node{Draw: func(Detail) ([]Placed, error) {
+	root := &node{Draw: func(Detail) ([]placedElement, error) {
 		return design.Elements, nil
 	}}
 	levels := map[Detail]bool{}
@@ -253,7 +253,7 @@ func TestThePartsOfOneTerraceDifferInLevel(t *testing.T) {
 }
 
 func TestUnfurlingTwiceGivesTheSameParts(t *testing.T) {
-	design, err := TerraceAt("portofino", 2, nil, demoLevel)
+	design, err := terraceAtDetail("portofino", 2, nil, demoLevel)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -293,7 +293,7 @@ func trianglesOf(drawn []Rendered) int {
 // the street, each levelled by the street eye, standing so far off.
 func terracesSeen(t *testing.T, count int, off float64) int {
 	t.Helper()
-	design, err := TerraceAt("portofino", 1, nil, demoLevel)
+	design, err := terraceAtDetail("portofino", 1, nil, demoLevel)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -371,19 +371,19 @@ func TestATowerSeenFromItsFootIsDressedBelowAndBareAbove(t *testing.T) {
 func TestAHandedRunOfNodesIsTheRunOfTheirParts(t *testing.T) {
 	part := put("box", Box{1, 2, 3}, &thing.Material{Name: "box"},
 		maths.V(0.25, 0, 0.5))
-	plain := Repeat{Count: 3, Spacing: 4, Axis: maths.XAxis, Handed: true,
-		Unit: func(int) ([]Placed, error) { return []Placed{part}, nil }}
+	plain := repeat{Count: 3, Spacing: 4, Axis: maths.XAxis, Handed: true,
+		Unit: func(int) ([]placedElement, error) { return []placedElement{part}, nil }}
 	nodes := plain
-	nodes.Unit = func(int) ([]Placed, error) {
-		node := &Node{Bounds: maths.Box{Max: maths.V(4, 2, 4)},
-			Draw: func(Detail) ([]Placed, error) {
-				return []Placed{part}, nil
+	nodes.Unit = func(int) ([]placedElement, error) {
+		node := &node{Bounds: maths.Box{Max: maths.V(4, 2, 4)},
+			Draw: func(Detail) ([]placedElement, error) {
+				return []placedElement{part}, nil
 			}}
-		return []Placed{deferred(node)}, nil
+		return []placedElement{deferred(node)}, nil
 	}
 	var digests []string
-	for _, run := range []Repeat{plain, nodes} {
-		parts, err := run.Parts()
+	for _, run := range []repeat{plain, nodes} {
+		parts, err := run.parts()
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -24,14 +24,9 @@ func TestLivingLightSpectrumAndFlash(t *testing.T) {
 	if blue.Spec() != spec {
 		t.Fatal("spectral evidence and flash parameters were lost")
 	}
-	if blue.SpectrumAt(spec.PeakNanometres) != 1 ||
-		math.Abs(blue.SpectrumAt(spec.PeakNanometres+spec.FWHMNanometres/2)-.5) > 1e-12 {
+	if livingLightSpectrum(spec, spec.PeakNanometres) != 1 ||
+		math.Abs(livingLightSpectrum(spec, spec.PeakNanometres+spec.FWHMNanometres/2)-.5) > 1e-12 {
 		t.Fatal("emission peak or band width is incorrect")
-	}
-	other := FireflyLight()
-	yellow, err := NewLivingLight(other)
-	if err != nil || yellow.Colour().G <= yellow.Colour().B {
-		t.Fatalf("different emission spectrum did not yield a different colour: %+v, %v", yellow.Colour(), err)
 	}
 }
 

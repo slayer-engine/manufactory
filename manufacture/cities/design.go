@@ -9,13 +9,13 @@ import (
 // Rendered is the mass drawn: its form meshed at the level, where it
 // sits in the building, and what its role is made of. A mass is an
 // element, so a design draws its masses as it draws all the rest.
-func (mass Mass) Rendered(level Detail) (Rendered, error) {
+func (mass mass) Rendered(level Detail) (Rendered, error) {
 	mesh, err := mass.Form.Mesh(level)
 	if err != nil {
 		return Rendered{}, fmt.Errorf("cities: mass %s: %w", mass.Name, err)
 	}
 	mesh.Name = mass.Name
-	material, err := Material(mass.Role)
+	material, err := material(mass.Role)
 	if err != nil {
 		return Rendered{}, fmt.Errorf("cities: mass %s: %w", mass.Name, err)
 	}
@@ -46,7 +46,7 @@ func (design Design) Levelled(pass Pass, place maths.Subspace) ([]Rendered,
 		}
 		drawn = append(drawn, one)
 	}
-	flat, err := pass.Levelled(design.Elements, place, pass.Finest)
+	flat, err := pass.levelled(design.Elements, place, pass.Finest)
 	if err != nil {
 		return nil, fmt.Errorf("cities: %s: %w", design.Name, err)
 	}

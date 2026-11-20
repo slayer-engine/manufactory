@@ -11,9 +11,9 @@ import (
 // so two stands over neighbouring boxes agree on where every street runs,
 // and a block belongs to the box that holds its middle.
 
-// Block is the room a row of houses takes in a grid, and how the grid is
+// block is the room a row of houses takes in a grid, and how the grid is
 // laid. All are in the item's data.
-type Block struct {
+type block struct {
 	// Length is how long a block is, along its long streets, in metres.
 	Length float64
 	// Depth is how deep a block is, from one long street to the next
@@ -37,23 +37,23 @@ type Quarter struct {
 	West, South, East, North float64
 }
 
-// Holds is whether a place is in the quarter.
-func (box Quarter) Holds(east, north float64) bool {
+// holds is whether a place is in the quarter.
+func (box Quarter) holds(east, north float64) bool {
 	return east >= box.West && east < box.East &&
 		north >= box.South && north < box.North
 }
 
-// Grid lays a row of houses on each long side of every block whose middle
+// grid lays a row of houses on each long side of every block whose middle
 // is in the ground's box, each facing its street. A block's two rows stand
 // back to back, the one with its front to the north and the other to the
 // south. It lays as many as there are, and if the stand asks for fewer
 // takes that many by seed.
-type Grid struct{}
+type grid struct{}
 
 // Sites is the rows of houses of the blocks in the ground's box, a site
 // at the back left corner of each, which is where a drawn row stands from,
 // or why the item cannot be laid in a grid.
-func (Grid) Sites(ground Ground, item Item, seed Seed, most int) (Laid, error) {
+func (grid) Sites(ground Ground, item Item, seed Seed, most int) (Laid, error) {
 	if !item.Blocked {
 		return Laid{}, fmt.Errorf("cities: a grid lays out blocks, and the "+
 			"data gives %s none", item.Kind)
@@ -78,7 +78,7 @@ func (Grid) Sites(ground Ground, item Item, seed Seed, most int) (Laid, error) {
 
 // rows is every row of houses of the blocks whose middles are in the box,
 // block by block, the north row and then the south.
-func (block Block) rows(box Quarter) []Site {
+func (block block) rows(box Quarter) []Site {
 	alongEast, alongNorth := toward(block.Turn + quarterDegrees)
 	acrossEast, acrossNorth := toward(block.Turn)
 	stepAlong := block.Length + block.Street
@@ -100,7 +100,7 @@ func (block Block) rows(box Quarter) []Site {
 				float64(row)*stepAcross*acrossEast
 			north := float64(slot)*stepAlong*alongNorth +
 				float64(row)*stepAcross*acrossNorth
-			if box.Holds(east, north) {
+			if box.holds(east, north) {
 				sites = append(sites, block.pair(east, north)...)
 			}
 		}
@@ -109,7 +109,7 @@ func (block Block) rows(box Quarter) []Site {
 }
 
 // pair is the two rows of one block, from the middle of the block.
-func (block Block) pair(east, north float64) []Site {
+func (block block) pair(east, north float64) []Site {
 	back := block.Depth/2 - block.RowDepth/2
 	return []Site{
 		block.row(east, north, back, block.Turn),
@@ -121,7 +121,7 @@ func (block Block) pair(east, north float64) []Site {
 // middle of its block by an offset along the turn, north for a positive
 // one. The site is the row's back left corner: half its length to the
 // left of the middle, as it faces, and half its depth behind it.
-func (block Block) row(east, north, offset, front float64) Site {
+func (block block) row(east, north, offset, front float64) Site {
 	aheadEast, aheadNorth := toward(block.Turn)
 	middleEast, middleNorth := east+offset*aheadEast, north+offset*aheadNorth
 	frontEast, frontNorth := toward(front)

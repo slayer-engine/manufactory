@@ -12,7 +12,7 @@ func TestAShellThatLeansFarFromItsMiddleIsStillAClosedSolidWoundOutward(
 		maths.V(0.2, 0, 3.02), maths.V(-0.2, 0, 3.02)}
 	narrow := []maths.Vec{maths.V(-0.04, 1.2, 0.7), maths.V(0.04, 1.2, 0.7),
 		maths.V(0.04, 1.2, 0.72), maths.V(-0.04, 1.2, 0.72)}
-	mesh, err := Shell{Bottom: wide, Top: narrow}.Mesh("quick")
+	mesh, err := shell{Bottom: wide, Top: narrow}.Mesh("quick")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,10 +25,10 @@ func TestAShellThatLeansFarFromItsMiddleIsStillAClosedSolidWoundOutward(
 func TestAShellOfRingsThatDoNotMatchIsRefused(t *testing.T) {
 	three := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 0, 1)}
 	four := append([]maths.Vec{maths.V(1, 0, 1)}, three...)
-	if _, err := (Shell{Bottom: three, Top: four}).Mesh("quick"); err == nil {
+	if _, err := (shell{Bottom: three, Top: four}).Mesh("quick"); err == nil {
 		t.Error("a shell of a triangle and a square was made")
 	}
-	if _, err := (Shell{Bottom: three[:2], Top: three[:2]}).Mesh("quick"); err == nil {
+	if _, err := (shell{Bottom: three[:2], Top: three[:2]}).Mesh("quick"); err == nil {
 		t.Error("a shell of two corners was made")
 	}
 }

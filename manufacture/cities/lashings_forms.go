@@ -26,10 +26,10 @@ const leastRings = 3
 // before its side is taken from another axis, as a share of its length.
 const verticalTangent = 1 - 1e-6
 
-// Cable is a cable of square section drawn through points in its holder's
+// lashingCable is a cable of square section drawn through points in its holder's
 // frame, the points that of a hanging cable, and so not a straight run.
 // Radius is half the side of the section.
-type Cable struct {
+type lashingCable struct {
 	Points []maths.Vec
 	Radius float64
 }
@@ -37,7 +37,7 @@ type Cable struct {
 // Mesh makes the cable's four long faces between each pair of rings of
 // corners, and its two ends, wound outward. It refuses a cable of fewer
 // than two points, one of no radius, and one that doubles back on a point.
-func (cable Cable) Mesh(Detail) (*Mesh, error) {
+func (cable lashingCable) Mesh(Detail) (*Mesh, error) {
 	if len(cable.Points) < leastCablePoints || !(cable.Radius > 0) {
 		return nil, fmt.Errorf("cities: a cable needs at least %d points "+
 			"and a positive radius, not %d and %v", leastCablePoints,
@@ -66,7 +66,7 @@ func (cable Cable) Mesh(Detail) (*Mesh, error) {
 
 // ring is the four corners of the cable's section at one of its points,
 // square to the way the cable runs there.
-func (cable Cable) ring(index int) ([]maths.Vec, error) {
+func (cable lashingCable) ring(index int) ([]maths.Vec, error) {
 	before, after := max(index-1, 0), min(index+1, len(cable.Points)-1)
 	run := cable.Points[after].Sub(cable.Points[before])
 	if !(run.Len() > 0) {
@@ -105,14 +105,14 @@ func links(near, far []maths.Vec) []Triangle {
 	return faces
 }
 
-// Lantern is a round paper lantern: a spheroid about its own origin, as
+// lashingLantern is a round paper lantern: a spheroid about its own origin, as
 // wide as its radius across and as tall as its stretch times that.
-type Lantern struct{ Radius, Stretch float64 }
+type lashingLantern struct{ Radius, Stretch float64 }
 
 // Mesh makes the lantern as bands of latitude, as many corners round as
 // the detail level cuts a circle into, wound outward. It refuses a
 // lantern with no radius or no stretch.
-func (lantern Lantern) Mesh(level Detail) (*Mesh, error) {
+func (lantern lashingLantern) Mesh(level Detail) (*Mesh, error) {
 	if !(lantern.Radius > 0 && lantern.Stretch > 0) {
 		return nil, fmt.Errorf("cities: a lantern needs a positive radius "+
 			"and stretch, not %v", lantern)
@@ -152,7 +152,7 @@ func bandMesh(rings, sides int,
 // latitude is the corners of the circle a number of bands down from the
 // top of the lantern, of the rings it has in all. At the top and at the
 // bottom the circle is a point, repeated for every corner.
-func (lantern Lantern) latitude(band, rings, sides int) []maths.Vec {
+func (lantern lashingLantern) latitude(band, rings, sides int) []maths.Vec {
 	angle := math.Pi * float64(band) / float64(rings)
 	round, height := lantern.Radius*math.Sin(angle),
 		lantern.Radius*lantern.Stretch*math.Cos(angle)

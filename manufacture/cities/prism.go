@@ -6,20 +6,20 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// Prism is a closed solid joining one outline to another above it, edge
+// prism is a closed solid joining one outline to another above it, edge
 // by edge. The bottom stands on the origin's ground plane and the top at
 // its height, so a prism of two equal outlines is straight and one of a
 // wide and a narrow outline is a taper. Both outlines must have as many
 // corners, and be convex: the caps are fans.
-type Prism struct {
-	Bottom, Top Outline
+type prism struct {
+	Bottom, Top outline
 	Height      float64
 }
 
 // Mesh makes the prism's walls and caps, wound outward. It refuses a
 // prism with no height, outlines of different corner counts, and an
 // outline that is concave.
-func (prism Prism) Mesh(level Detail) (*Mesh, error) {
+func (prism prism) Mesh(level Detail) (*Mesh, error) {
 	if !(prism.Height > 0) {
 		return nil, fmt.Errorf("cities: a prism needs a positive height, "+
 			"not %v", prism.Height)
@@ -45,7 +45,7 @@ func (prism Prism) Mesh(level Detail) (*Mesh, error) {
 
 // ring is an outline's corners lifted to a height, or why they cannot
 // make a prism's edge.
-func ring(outline Outline, level Detail, height float64) ([]maths.Vec, error) {
+func ring(outline outline, level Detail, height float64) ([]maths.Vec, error) {
 	corners, err := outline.Points(level)
 	if err != nil {
 		return nil, err

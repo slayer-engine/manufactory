@@ -10,7 +10,7 @@ import (
 // drawnWinnebago is the winnebago drawn at a level, or the test's end.
 func drawnWinnebago(t *testing.T, level Detail) []Rendered {
 	t.Helper()
-	design, err := Winnebago()
+	design, err := winnebago()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,9 +39,9 @@ func reach(one Rendered) (low, high maths.Vec) {
 }
 
 // partsOf is the drawn parts made of a role.
-func partsOf(t *testing.T, drawn []Rendered, role Role) []Rendered {
+func partsOf(t *testing.T, drawn []Rendered, role partRole) []Rendered {
 	t.Helper()
-	want, err := Material(role)
+	want, err := material(role)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,8 +58,8 @@ func TestAWinnebagoIsMadeOfPartsEachOfItsRole(t *testing.T) {
 	drawn := drawnWinnebago(t, "quick")
 	axles := 1 + int(mustChoose(t, "rear-axles"))
 	windows := 2 * int(mustChoose(t, "window-count"))
-	counts := map[Role]int{RoleBody: 1, RoleCab: 1, RoleTyre: 2 * axles,
-		RoleGlazing: windows + 1, RoleEntry: 1}
+	counts := map[partRole]int{roleBody: 1, roleCab: 1, roleTyre: 2 * axles,
+		roleGlazing: windows + 1, roleEntry: 1}
 	total := 0
 	for role, want := range counts {
 		if got := len(partsOf(t, drawn, role)); got != want {
@@ -73,7 +73,7 @@ func TestAWinnebagoIsMadeOfPartsEachOfItsRole(t *testing.T) {
 }
 
 func TestAWinnebagoHasSixWheelsOnTheGround(t *testing.T) {
-	tyres := partsOf(t, drawnWinnebago(t, "demo"), RoleTyre)
+	tyres := partsOf(t, drawnWinnebago(t, "demo"), roleTyre)
 	if len(tyres) != 6 {
 		t.Fatalf("%d wheels, want six", len(tyres))
 	}
@@ -91,7 +91,7 @@ func TestAWinnebagoHasSixWheelsOnTheGround(t *testing.T) {
 func TestEachWheelStandsOutsideTheTrack(t *testing.T) {
 	inner := mustChoose(t, "wheel-track") / 2
 	outer := inner + mustChoose(t, "tyre-width")
-	for index, one := range partsOf(t, drawnWinnebago(t, "demo"), RoleTyre) {
+	for index, one := range partsOf(t, drawnWinnebago(t, "demo"), roleTyre) {
 		low, high := reach(one)
 		kerb := math.Abs(high.X+inner) < tolerance &&
 			math.Abs(low.X+outer) < tolerance
@@ -130,7 +130,7 @@ func TestAWinnebagosSizesAreTheDatas(t *testing.T) {
 }
 
 func TestTheEntryDoorIsOnTheKerbSideOfTheBody(t *testing.T) {
-	doors := partsOf(t, drawnWinnebago(t, "quick"), RoleEntry)
+	doors := partsOf(t, drawnWinnebago(t, "quick"), roleEntry)
 	if len(doors) != 1 {
 		t.Fatalf("%d doors, want one", len(doors))
 	}
@@ -154,7 +154,7 @@ func TestTheEntryDoorIsOnTheKerbSideOfTheBody(t *testing.T) {
 func TestTheWindscreenStandsOnTheCabsFrontFace(t *testing.T) {
 	front := math.Inf(-1)
 	var screen Rendered
-	for _, one := range partsOf(t, drawnWinnebago(t, "quick"), RoleGlazing) {
+	for _, one := range partsOf(t, drawnWinnebago(t, "quick"), roleGlazing) {
 		if _, high := reach(one); high.Z > front {
 			front, screen = high.Z, one
 		}
@@ -173,7 +173,7 @@ func TestTheWindscreenStandsOnTheCabsFrontFace(t *testing.T) {
 
 func TestWindowsAreTheSameOnEachSide(t *testing.T) {
 	var kerb, off []float64
-	for _, one := range partsOf(t, drawnWinnebago(t, "quick"), RoleGlazing) {
+	for _, one := range partsOf(t, drawnWinnebago(t, "quick"), roleGlazing) {
 		low, high := reach(one)
 		if high.X-low.X > mustChoose(t, "window-thickness")+tolerance {
 			continue
@@ -209,9 +209,9 @@ func TestEveryLevelDrawsClosedSolidsWoundOutward(t *testing.T) {
 }
 
 func TestTheGlazingShinesMoreThanThePaintAndTheTyres(t *testing.T) {
-	glass, _ := Material(RoleGlazing)
-	for _, role := range []Role{RoleBody, RoleCab, RoleTyre, RoleEntry} {
-		other, err := Material(role)
+	glass, _ := material(roleGlazing)
+	for _, role := range []partRole{roleBody, roleCab, roleTyre, roleEntry} {
+		other, err := material(role)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -270,14 +270,14 @@ func TestAChoiceNoDataNamesIsRefused(t *testing.T) {
 }
 
 func TestAPaneOrAWheelWithNoSizeIsNotDrawn(t *testing.T) {
-	if _, err := (Pane{Role: RoleGlazing}).Rendered("quick"); err == nil {
+	if _, err := (pane{Role: roleGlazing}).Rendered("quick"); err == nil {
 		t.Error("a pane with no size was drawn")
 	}
-	if _, err := (Pane{Width: 1, Height: 1, Thickness: 1,
+	if _, err := (pane{Width: 1, Height: 1, Thickness: 1,
 		Role: "thatch"}).Rendered("quick"); err == nil {
 		t.Error("a pane of a role nothing is made of was drawn")
 	}
-	if _, err := (Wheel{}).Rendered("quick"); err == nil {
+	if _, err := (wheel{}).Rendered("quick"); err == nil {
 		t.Error("a wheel with no size was drawn")
 	}
 }

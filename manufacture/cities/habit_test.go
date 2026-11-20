@@ -36,7 +36,7 @@ func sitesOf(t *testing.T, habit Habit, ground Ground, item Item, seed Seed,
 
 func TestLatticePitchesNeverOverlap(t *testing.T) {
 	item := anItem(t, "winnebago")
-	sites := sitesOf(t, Lattice{}, theGround(150), item, 1, 0).Sites
+	sites := sitesOf(t, lattice{}, theGround(150), item, 1, 0).Sites
 	laneEast, laneNorth := toward(item.Pitch.Heading)
 	for first := range sites {
 		for _, second := range sites[first+1:] {
@@ -63,12 +63,12 @@ func TestEveryLatticeSiteLiesInsideTheGround(t *testing.T) {
 		"a wedge past north": {East: 40, North: -30, Near: 12, Far: 150,
 			From: 300, To: 60},
 	} {
-		sites := sitesOf(t, Lattice{}, ground, item, 1, 0).Sites
+		sites := sitesOf(t, lattice{}, ground, item, 1, 0).Sites
 		if len(sites) == 0 {
 			t.Errorf("%s: no pitch fits", name)
 		}
 		for _, site := range sites {
-			if !ground.Contains(site.East, site.North) ||
+			if !ground.contains(site.East, site.North) ||
 				!holds(ground, site, item.Pitch) {
 				t.Fatalf("%s: the site %v is not wholly inside", name, site)
 			}
@@ -78,7 +78,7 @@ func TestEveryLatticeSiteLiesInsideTheGround(t *testing.T) {
 
 func TestEveryLatticeItemFacesAlongItsLaneTheSameWay(t *testing.T) {
 	item := anItem(t, "winnebago")
-	for _, site := range sitesOf(t, Lattice{}, theGround(150), item, 1, 0).Sites {
+	for _, site := range sitesOf(t, lattice{}, theGround(150), item, 1, 0).Sites {
 		if !site.Faced || site.Heading != item.Pitch.Heading {
 			t.Fatalf("the site %v does not face along the lanes", site)
 		}
@@ -91,7 +91,7 @@ func TestEveryLatticeItemFacesAlongItsLaneTheSameWay(t *testing.T) {
 func TestTheParkOfTheFieldSetFitsFewerThanTheGroundOverAPitch(t *testing.T) {
 	item := anItem(t, "winnebago")
 	ground := Ground{Near: 12, Far: 564, To: fullDegrees}
-	count := len(sitesOf(t, Lattice{}, ground, item, 2, 0).Sites)
+	count := len(sitesOf(t, lattice{}, ground, item, 2, 0).Sites)
 	t.Logf("the park of the field set fits %d pitches", count)
 	ceiling := math.Pi * ground.Far * ground.Far /
 		(item.Pitch.Depth * (item.Pitch.Width + item.Pitch.Lane))
@@ -102,9 +102,9 @@ func TestTheParkOfTheFieldSetFitsFewerThanTheGroundOverAPitch(t *testing.T) {
 
 func TestAWiderLaneFitsFewerPitches(t *testing.T) {
 	item := anItem(t, "winnebago")
-	narrow := len(sitesOf(t, Lattice{}, theGround(300), item, 1, 0).Sites)
+	narrow := len(sitesOf(t, lattice{}, theGround(300), item, 1, 0).Sites)
 	item.Pitch.Lane *= 2
-	wide := len(sitesOf(t, Lattice{}, theGround(300), item, 1, 0).Sites)
+	wide := len(sitesOf(t, lattice{}, theGround(300), item, 1, 0).Sites)
 	if wide >= narrow {
 		t.Errorf("%d pitches with the lane doubled, %d without", wide, narrow)
 	}
@@ -112,8 +112,8 @@ func TestAWiderLaneFitsFewerPitches(t *testing.T) {
 
 func TestALatticeGivenACountTakesThatManyOfThosePitchesThatFit(t *testing.T) {
 	item, ground := anItem(t, "winnebago"), theGround(150)
-	all := sitesOf(t, Lattice{}, ground, item, 1, 0).Sites
-	some := sitesOf(t, Lattice{}, ground, item, 1, 10)
+	all := sitesOf(t, lattice{}, ground, item, 1, 0).Sites
+	some := sitesOf(t, lattice{}, ground, item, 1, 10)
 	if len(some.Sites) != 10 {
 		t.Fatalf("%d sites, want ten", len(some.Sites))
 	}
@@ -122,7 +122,7 @@ func TestALatticeGivenACountTakesThatManyOfThosePitchesThatFit(t *testing.T) {
 			t.Errorf("the site %v is not one that fits", site)
 		}
 	}
-	more := sitesOf(t, Lattice{}, ground, item, 1, len(all)+5)
+	more := sitesOf(t, lattice{}, ground, item, 1, len(all)+5)
 	if len(more.Sites) != len(all) || !strings.Contains(more.Said,
 		"fewer than the") {
 		t.Errorf("%d sites and %q when %d fit and more were asked for",
@@ -135,10 +135,10 @@ func TestTheSameSeedMakesTheSameSites(t *testing.T) {
 	yurt := anItem(t, "yurt")
 	for name, lay := range map[string]func(Seed) []Site{
 		"lattice": func(seed Seed) []Site {
-			return sitesOf(t, Lattice{}, ground, item, seed, 20).Sites
+			return sitesOf(t, lattice{}, ground, item, seed, 20).Sites
 		},
 		"scatter": func(seed Seed) []Site {
-			return sitesOf(t, Scatter{}, ground, yurt, seed, 20).Sites
+			return sitesOf(t, scatter{}, ground, yurt, seed, 20).Sites
 		},
 	} {
 		if !slices.Equal(lay(7), lay(7)) {
@@ -152,7 +152,7 @@ func TestTheSameSeedMakesTheSameSites(t *testing.T) {
 
 func TestAScatterFacesWithinTheSpreadOfThePreferredHeading(t *testing.T) {
 	yurt := anItem(t, "yurt")
-	sites := sitesOf(t, Scatter{}, theGround(500), yurt, 3, 500).Sites
+	sites := sitesOf(t, scatter{}, theGround(500), yurt, 3, 500).Sites
 	if len(sites) != 500 {
 		t.Fatalf("%d sites, want 500", len(sites))
 	}
@@ -170,7 +170,7 @@ func TestAScatterFacesWithinTheSpreadOfThePreferredHeading(t *testing.T) {
 
 func TestAScatterOfItemsWithNoPreferenceLeavesTheFacingAlone(t *testing.T) {
 	item := anItem(t, "winnebago")
-	for _, site := range sitesOf(t, Scatter{}, theGround(500), item, 3, 50).Sites {
+	for _, site := range sitesOf(t, scatter{}, theGround(500), item, 3, 50).Sites {
 		if site.Faced {
 			t.Fatalf("the site %v is faced, and the data gives no facing", site)
 		}
@@ -180,8 +180,8 @@ func TestAScatterOfItemsWithNoPreferenceLeavesTheFacingAlone(t *testing.T) {
 func TestAScatterLiesInsideTheGround(t *testing.T) {
 	ground := Ground{Near: 12, Far: 300, From: 300, To: 60}
 	item := anItem(t, "yurt")
-	for _, site := range sitesOf(t, Scatter{}, ground, item, 4, 400).Sites {
-		if !ground.Contains(site.East, site.North) {
+	for _, site := range sitesOf(t, scatter{}, ground, item, 4, 400).Sites {
+		if !ground.contains(site.East, site.North) {
 			t.Fatalf("the site %v is outside the wedge", site)
 		}
 	}
@@ -193,7 +193,7 @@ func TestAWedgeRunsRoundPastNorth(t *testing.T) {
 		{0, 50}: true, {-5, 50}: true, {5, 50}: true, {50, 0}: false,
 		{0, -50}: false, {0, 150}: false,
 	} {
-		if got := ground.Contains(place[0], place[1]); got != want {
+		if got := ground.contains(place[0], place[1]); got != want {
 			t.Errorf("%v: contained %v, want %v", place, got, want)
 		}
 	}
@@ -223,19 +223,19 @@ func TestTheDataGivesTheWinnebagoAPitchAndTheYurtAFacing(t *testing.T) {
 }
 
 func TestALatticeOfAnItemWithNoPitchIsRefused(t *testing.T) {
-	_, err := Lattice{}.Sites(theGround(100), anItem(t, "yurt"), 1, 0)
+	_, err := lattice{}.Sites(theGround(100), anItem(t, "yurt"), 1, 0)
 	if err == nil || !strings.Contains(err.Error(), "yurt") {
 		t.Errorf("a lattice of gers: %v", err)
 	}
 	pitch := anItem(t, "winnebago")
 	pitch.Pitch.Depth = 0
-	if _, err := (Lattice{}).Sites(theGround(100), pitch, 1, 0); err == nil {
+	if _, err := (lattice{}).Sites(theGround(100), pitch, 1, 0); err == nil {
 		t.Error("a lattice of pitches with no depth was laid")
 	}
 }
 
 func TestAScatterWithNoCountIsRefused(t *testing.T) {
-	_, err := Scatter{}.Sites(theGround(100), anItem(t, "yurt"), 1, 0)
+	_, err := scatter{}.Sites(theGround(100), anItem(t, "yurt"), 1, 0)
 	if err == nil {
 		t.Error("a scatter with no count was laid")
 	}

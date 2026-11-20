@@ -16,18 +16,18 @@ import (
 func (tower *Tower) surfaced(made *towerLooks) {
 	skin := &made.skin
 	switch tower.Skin {
-	case SkinGranite:
+	case skinGranite:
 		skin.stone = tower.stone(skin.stone, "granite")
-	case SkinGothic:
+	case skinGothic:
 		skin.stone = tower.stone(skin.stone, "gothic")
 		skin.figure = skin.stone
-	case SkinConcrete:
+	case skinConcrete:
 		skin.stone = tower.concreted(skin.stone)
-	case SkinCantilever:
+	case skinCantilever:
 		skin.plate = tower.concreted(skin.plate)
-	case SkinMirror:
+	case skinMirror:
 		skin.cap = tower.metalled(skin.cap)
-	case SkinVaporwave:
+	case skinVaporwave:
 		tower.vaporised(skin)
 	}
 	made.grid, made.plant = tower.metalled(made.grid),
@@ -84,15 +84,15 @@ func (tower *Tower) stone(base *thing.Material,
 		return nil
 	}
 	drawing := tower.drawing
-	panels := Ashlar{Brick{Brick: base.Colour,
+	panels := ashlar{brick{Brick: base.Colour,
 		Mortar: base.Colour.Scale(drawing.fixed(prefix + "-joint-tone")),
 		Length: drawing.fixed(prefix + "-panel-length"),
 		Height: drawing.fixed(prefix + "-panel-height"),
 		Joint:  drawing.fixed(prefix + "-joint"),
 		Tone:   drawing.fixed(prefix + "-panel-tone")}}
-	grain := Product{Surface: tower.dusted("crystal", 0),
+	grain := product{Surface: tower.dusted("crystal", 0),
 		Grain: tower.dusted("vein", veinSalt)}
-	stone := laid(base, "panelled", Product{Surface: panels, Grain: grain})
+	stone := laid(base, "panelled", product{Surface: panels, Grain: grain})
 	stone.Crinkle = tower.relief(prefix)
 	return stone
 }
@@ -109,14 +109,14 @@ func (tower *Tower) concreted(base *thing.Material) *thing.Material {
 		return nil
 	}
 	drawing := tower.drawing
-	boards := Coursed{Lap{Board: base.Colour,
+	boards := coursed{lap{Board: base.Colour,
 		Height: drawing.fixed("cc-board-height"),
 		Shadow: drawing.fixed("cc-board-shadow"),
 		Share:  drawing.fixed("cc-board-share"),
 		Tone:   drawing.fixed("cc-board-tone")}}
-	grain := Product{Surface: tower.dusted("cc-patch", 0),
+	grain := product{Surface: tower.dusted("cc-patch", 0),
 		Grain: tower.dusted("cc-aggregate", veinSalt)}
-	poured := laid(base, "poured", Product{Surface: boards, Grain: grain})
+	poured := laid(base, "poured", product{Surface: boards, Grain: grain})
 	poured.Crinkle = tower.relief("cc")
 	return poured
 }
@@ -129,7 +129,7 @@ func (tower *Tower) metalled(base *thing.Material) *thing.Material {
 		return nil
 	}
 	drawing := tower.drawing
-	panels := Ashlar{Brick{Brick: base.Colour,
+	panels := ashlar{brick{Brick: base.Colour,
 		Mortar: base.Colour.Scale(drawing.fixed("metal-seam-tone")),
 		Length: drawing.fixed("metal-panel-length"),
 		Height: drawing.fixed("metal-panel-height"),
@@ -141,7 +141,7 @@ func (tower *Tower) metalled(base *thing.Material) *thing.Material {
 		Ring:      drawing.fixed("metal-brush-ring"),
 		LateShare: drawing.fixed("metal-brush-late"),
 		Wander:    drawing.fixed("metal-brush-wander")}
-	return laid(base, "seamed", Product{Surface: panels, Grain: brushed})
+	return laid(base, "seamed", product{Surface: panels, Grain: brushed})
 }
 
 // grimed is a material under the cyberpunk layer: what it was, with soot
@@ -152,7 +152,7 @@ func (tower *Tower) grimed(base *thing.Material) *thing.Material {
 		return nil
 	}
 	drawing := tower.drawing
-	var surface texture.Texture = Uniform{Colour: base.Colour}
+	var surface texture.Texture = uniform{Colour: base.Colour}
 	if base.Texture != nil {
 		surface = base.Texture
 	}
@@ -162,7 +162,7 @@ func (tower *Tower) grimed(base *thing.Material) *thing.Material {
 		Ring:      drawing.fixed("grime-streak-ring"),
 		LateShare: drawing.fixed("grime-streak-late"),
 		Wander:    drawing.fixed("grime-streak-wander")}
-	grain := Product{Surface: tower.dusted("grime-soot", veinSalt),
+	grain := product{Surface: tower.dusted("grime-soot", veinSalt),
 		Grain: streaks}
-	return laid(base, "grimed", Product{Surface: surface, Grain: grain})
+	return laid(base, "grimed", product{Surface: surface, Grain: grain})
 }

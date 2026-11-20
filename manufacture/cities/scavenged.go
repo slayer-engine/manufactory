@@ -39,8 +39,8 @@ import (
 // this package says; this package knows only their faces, boxes and
 // volumes.
 
-// RoleLashing is the band that straps two parts together.
-const RoleLashing Role = "lashing"
+// roleLashing is the band that straps two parts together.
+const roleLashing partRole = "lashing"
 
 // parallel is how near to zero a component of a direction is to be
 // taken as no motion along that axis.
@@ -69,7 +69,7 @@ type Piece struct {
 func NewPiece(name string, triangles []Triangle, axis maths.Vec,
 	length float64,
 ) (Piece, error) {
-	volume := SignedVolume(triangles)
+	volume := signedVolume(triangles)
 	if len(triangles) == 0 || !(length > 0) || !(axis.Len() > 0) ||
 		!(volume > 0) {
 		return Piece{}, fmt.Errorf("cities: %s needs faces that enclose a "+
@@ -102,11 +102,11 @@ func (piece Piece) At(offset maths.Vec) maths.Box {
 		Max: piece.Box.Max.Add(offset)}
 }
 
-// Band is one strap round two parts: what is drawn, the place on the axis
+// strapBand is one strap round two parts: what is drawn, the place on the axis
 // it stands at and the axis, a unit direction at right angles to its plane,
 // and its inner outline, the convex outline of the two parts' cross-sections
 // at that place, counter-clockwise about the axis.
-type Band struct {
+type strapBand struct {
 	Rendered Rendered
 	Station  maths.Vec
 	Axis     maths.Vec
@@ -134,20 +134,20 @@ type ClusterPlan struct {
 	Interior                  Interior
 }
 
-// Occupancy is how many people an enclosed volume holds and how much
+// occupancy is how many people an enclosed volume holds and how much
 // floor that is.
-type Occupancy struct{ Volume, FloorArea, Occupants float64 }
+type occupancy struct{ Volume, FloorArea, Occupants float64 }
 
-// Density is the occupants a cubic metre of enclosed volume holds.
-func (occupancy Occupancy) Density() float64 {
+// density is the occupants a cubic metre of enclosed volume holds.
+func (occupancy occupancy) density() float64 {
 	return occupancy.Occupants / occupancy.Volume
 }
 
 // String is the occupancy in a line, for a report.
-func (occupancy Occupancy) String() string {
+func (occupancy occupancy) String() string {
 	return fmt.Sprintf("%.0f m^3 enclosed, %.0f m^2 of floor, %.1f people, "+
 		"%.4f people a m^3", occupancy.Volume, occupancy.FloorArea,
-		occupancy.Occupants, occupancy.Density())
+		occupancy.Occupants, occupancy.density())
 }
 
 // Join is one part of a cluster: which piece it is, where its own origin
@@ -157,7 +157,7 @@ type Join struct {
 	Piece  int
 	Offset maths.Vec
 	To     int
-	Bands  []Band
+	Bands  []strapBand
 }
 
 // Cluster is pieces docked: the joins in the order they were made, the
@@ -179,10 +179,10 @@ func (cluster Cluster) Lashings() []Rendered {
 	return bands
 }
 
-// SignedVolume is the volume of the triangles' solid by the divergence
+// signedVolume is the volume of the triangles' solid by the divergence
 // theorem, summed about the origin: positive for faces wound outward and
 // negative for faces wound inward.
-func SignedVolume(triangles []Triangle) float64 {
+func signedVolume(triangles []Triangle) float64 {
 	var sum float64
 	for _, triangle := range triangles {
 		sum += triangle[0].Dot(triangle[1].Cross(triangle[2])) / signedSixth
@@ -198,7 +198,7 @@ const signedSixth = 6
 // negative volume and one that encloses nothing has none, and both are
 // refused.
 func EnclosedVolume(mesh *Mesh) (float64, error) {
-	volume := SignedVolume(mesh.Triangles)
+	volume := signedVolume(mesh.Triangles)
 	if !(volume > 0) {
 		return 0, fmt.Errorf("cities: mesh %q encloses %v, so it is wound "+
 			"inward or encloses nothing", mesh.Name, volume)
@@ -208,9 +208,9 @@ func EnclosedVolume(mesh *Mesh) (float64, error) {
 
 // Occupancy is the people a volume holds: its usable share, over a
 // storey, is floor, and floor over what each has is people.
-func (interior Interior) Occupancy(volume float64) Occupancy {
+func (interior Interior) Occupancy(volume float64) occupancy {
 	floor := volume * interior.Share / interior.Storey
-	return Occupancy{Volume: volume, FloorArea: floor,
+	return occupancy{Volume: volume, FloorArea: floor,
 		Occupants: floor / interior.PerPerson}
 }
 
@@ -231,12 +231,12 @@ func Scavenged() (ClusterPlan, error) {
 	if reader.trouble != nil {
 		return ClusterPlan{}, reader.trouble
 	}
-	return plan, plan.Sound()
+	return plan, plan.sound()
 }
 
-// Sound refuses a plan that cannot make a cluster: no parts, a size range
+// sound refuses a plan that cannot make a cluster: no parts, a size range
 // that is not one, a band or an interior of no size.
-func (plan ClusterPlan) Sound() error {
+func (plan ClusterPlan) sound() error {
 	switch {
 	case plan.Count < 1 || plan.DrawTries < 1 || plan.DirectionTries < 1:
 		return fmt.Errorf("cities: a cluster needs a part and a try at "+
@@ -458,7 +458,7 @@ func Accrete(plan ClusterPlan, pieces []Piece, seed Seed) (Cluster, error) {
 	if len(pieces) == 0 {
 		return Cluster{}, fmt.Errorf("cities: a cluster needs a piece")
 	}
-	if err := plan.Sound(); err != nil {
+	if err := plan.sound(); err != nil {
 		return Cluster{}, err
 	}
 	dock := &docking{plan: plan, pieces: pieces,
@@ -557,15 +557,15 @@ func (dock *docking) stations(over seam) []float64 {
 // make an outline. It is none if there is no seam or no outline.
 func (dock *docking) strap(index int, offset maths.Vec, owner,
 	contactAxis int,
-) []Band {
+) []strapBand {
 	over, banded := dock.seamOf(index, offset, owner, contactAxis)
 	if !banded {
 		return nil
 	}
-	var bands []Band
+	var bands []strapBand
 	for _, at := range dock.stations(over) {
-		points := Slice(dock.pieces[index], offset, over.axis, at)
-		points = append(points, Slice(dock.pieces[owner],
+		points := slice(dock.pieces[index], offset, over.axis, at)
+		points = append(points, slice(dock.pieces[owner],
 			dock.offsets[owner], over.axis, at)...)
 		if band, made := dock.band(over.axis, at, points); made {
 			bands = append(bands, band)
@@ -574,10 +574,10 @@ func (dock *docking) strap(index int, offset maths.Vec, owner,
 	return bands
 }
 
-// Slice is the points where a piece's faces cross the plane at a place
+// slice is the points where a piece's faces cross the plane at a place
 // along an axis, when its origin stands at an offset: its cross-section's
 // outline, as points.
-func Slice(piece Piece, offset, axis maths.Vec, at float64) []maths.Vec {
+func slice(piece Piece, offset, axis maths.Vec, at float64) []maths.Vec {
 	var points []maths.Vec
 	for _, triangle := range piece.Triangles {
 		var apart [3]float64
@@ -611,9 +611,9 @@ func plane(axis maths.Vec) (across, up maths.Vec) {
 	return across, axis.Cross(across)
 }
 
-// Hull is the convex outline of points seen along an axis, as points at a
+// hull is the convex outline of points seen along an axis, as points at a
 // place along the axis, counter-clockwise about it.
-func Hull(points []maths.Vec, axis maths.Vec, at float64) []maths.Vec {
+func hull(points []maths.Vec, axis maths.Vec, at float64) []maths.Vec {
 	across, up := plane(axis)
 	flat := make([][2]float64, len(points))
 	for index, point := range points {
@@ -704,17 +704,17 @@ func turns(first, second, third [2]float64) float64 {
 // round their convex outline. It says false if the points make no outline.
 func (dock *docking) band(axis maths.Vec, at float64,
 	points []maths.Vec,
-) (Band, bool) {
-	outline := Hull(points, axis, at)
+) (strapBand, bool) {
+	outline := hull(points, axis, at)
 	if len(outline) < leastSides {
-		return Band{}, false
+		return strapBand{}, false
 	}
-	material, err := Material(RoleLashing)
+	material, err := material(roleLashing)
 	if err != nil {
-		return Band{}, false
+		return strapBand{}, false
 	}
 	mesh := stripAround(outline, axis, dock.plan.Band)
-	return Band{Rendered: Rendered{Mesh: mesh, Material: material,
+	return strapBand{Rendered: Rendered{Mesh: mesh, Material: material,
 		Place: maths.NewSubspace(maths.Vec{}, maths.Identity, 1)},
 		Station: axis.Scale(at), Axis: axis, Hull: outline}, true
 }
@@ -725,7 +725,7 @@ func (dock *docking) band(axis maths.Vec, at float64,
 func stripAround(outline []maths.Vec, axis maths.Vec, straps Straps) *Mesh {
 	outer := offsetOutline(outline, axis, straps.Thickness)
 	half := axis.Scale(straps.Width / 2)
-	mesh := &Mesh{Name: string(RoleLashing)}
+	mesh := &Mesh{Name: string(roleLashing)}
 	for index := range outline {
 		next := (index + 1) % len(outline)
 		edge := outline[next].Sub(outline[index]).Cross(axis).Unit()

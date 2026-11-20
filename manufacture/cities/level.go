@@ -68,9 +68,9 @@ func (eye Eye) focal() float64 {
 	return float64(eye.Across) / (2 * math.Tan(eye.Wide/2))
 }
 
-// Span is how many pixels across the film a thing spans: its extent seen
+// span is how many pixels across the film a thing spans: its extent seen
 // from the eye at the near side of the ball that holds it.
-func (eye Eye) Span(at maths.Vec, extent float64) float64 {
+func (eye Eye) span(at maths.Vec, extent float64) float64 {
 	away := at.Sub(eye.Place.Origin).Len() - extent/2
 	return extent * eye.focal() / math.Max(away, nearest)
 }
@@ -118,7 +118,7 @@ func NewLeveller(eye Eye, ladder []Rung) (Leveller, error) {
 		if !eye.seesBall(at.Origin, extent/2) {
 			return ladder[0].Level
 		}
-		span := eye.Span(at.Origin, extent)
+		span := eye.span(at.Origin, extent)
 		level := ladder[0].Level
 		for _, rung := range ladder[1:] {
 			if span >= rung.Pixels {

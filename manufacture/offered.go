@@ -142,10 +142,6 @@ func (one lit) Toward() maths.Vec { return one.toward }
 // own housing from shadowing its illumination.
 func (one lit) Beyond() measure.Length { return one.beyond }
 
-// Name returns the name a scene addresses the light by to program it,
-// or nothing for a light that has none.
-func (one lit) Name() string { return one.name }
-
 // Light returns the attached light's emission description.
 func (one lit) Light() light { return one.made }
 

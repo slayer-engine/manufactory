@@ -98,7 +98,7 @@ func TestACorbelAndItsCorniceAreOneStone(t *testing.T) {
 
 func TestACorniceHoldsOneMountForEachGargoyleOnItsCorbels(t *testing.T) {
 	drawing := drawerOf(t, gargoyleCulture, 1)
-	want := drawing.count("gargoyle-count", Place{})
+	want := drawing.count("gargoyle-count", place{})
 	creatures, err := GargoyleCreatures()
 	if err != nil {
 		t.Fatal(err)

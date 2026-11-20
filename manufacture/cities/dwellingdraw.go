@@ -6,13 +6,13 @@ import "github.com/janearc/slayer/maths"
 // and where along the face its first window's left edge and its last
 // window's right edge are.
 type flat struct {
-	home        *Household
+	home        *household
 	left, right float64
 }
 
 // flats are the dwellings of a storey, each the run of windows that
 // share a household, in order along the face.
-func flats(openings []Opening) []flat {
+func flats(openings []facadeOpening) []flat {
 	var runs []flat
 	for _, opening := range openings {
 		if opening.Home == nil || opening.Door {
@@ -32,8 +32,8 @@ func flats(openings []Opening) []flat {
 // homes is what the households of a storey have chosen, drawn in the
 // storey's frame, whose floor is at nought: each window's blind, and each
 // dwelling's balcony with what stands on it.
-func (facade Facade) homes(openings []Opening) []Placed {
-	var parts []Placed
+func (facade facade) homes(openings []facadeOpening) []placedElement {
+	var parts []placedElement
 	for _, opening := range openings {
 		if opening.Home != nil && opening.Home.Blind != nil {
 			parts = append(parts, facade.blind(opening)...)
@@ -47,12 +47,12 @@ func (facade Facade) homes(openings []Opening) []Placed {
 
 // blind is a roller blind just behind the glass, let down from the top of
 // the window by the share of its height the household chose.
-func (facade Facade) blind(opening Opening) []Placed {
+func (facade facade) blind(opening facadeOpening) []placedElement {
 	bar := facade.FrameWidth
 	inner := opening.Height - 2*bar
 	drop := opening.Home.Drop * inner
 	thick := facade.Finish.CurtainThickness
-	return []Placed{put("blind", Box{opening.Width - 2*bar, drop, thick},
+	return []placedElement{put("blind", Box{opening.Width - 2*bar, drop, thick},
 		opening.Home.Blind, maths.V(opening.Left+bar,
 			opening.Sill+bar+inner-drop, -facade.Recess-thick))}
 }
@@ -60,7 +60,7 @@ func (facade Facade) blind(opening Opening) []Placed {
 // balconyOf is the balcony before a dwelling, if it has one: reaching
 // past its windows by the culture's side, and no further than the depth
 // the culture gives it.
-func (facade Facade) balconyOf(run flat) []Placed {
+func (facade facade) balconyOf(run flat) []placedElement {
 	side := facade.measured("home-balcony-side")
 	deep := facade.measured("home-balcony-depth")
 	left, wide := run.left-side, run.right-run.left+2*side
@@ -74,11 +74,11 @@ func (facade Facade) balconyOf(run flat) []Placed {
 }
 
 // openBalcony is a slab under a rail, and what the household keeps on it.
-func (facade Facade) openBalcony(home *Household, left, wide,
-	deep float64) []Placed {
+func (facade facade) openBalcony(home *household, left, wide,
+	deep float64) []placedElement {
 	slab := facade.measured("balcony-slab")
 	rail := facade.measured("rail-top")
-	parts := []Placed{put("balcony", Box{wide, slab, deep}, facade.Wall,
+	parts := []placedElement{put("balcony", Box{wide, slab, deep}, facade.Wall,
 		maths.V(left, -slab, 0))}
 	parts = append(parts, facade.rails(left, 0, wide, deep, rail)...)
 	parts = append(parts, facade.uprights(left, 0, wide, deep, rail)...)
@@ -87,14 +87,14 @@ func (facade Facade) openBalcony(home *Household, left, wide,
 
 // enclosedBalcony is a balcony glazed in: the slab, a roof slab over it,
 // a post at each corner, a mid rail, and glass across the front.
-func (facade Facade) enclosedBalcony(home *Household, left, wide,
-	deep float64) []Placed {
+func (facade facade) enclosedBalcony(home *household, left, wide,
+	deep float64) []placedElement {
 	slab := facade.measured("balcony-slab")
 	high := facade.measured("enclosed-height")
 	post := facade.measured("enclosed-bar")
 	thin := facade.measured("glass-thickness")
 	rail := facade.measured("rail-top")
-	parts := []Placed{
+	parts := []placedElement{
 		put("balcony", Box{wide, slab, deep}, facade.Wall,
 			maths.V(left, -slab, 0)),
 		put("balcony roof", Box{wide, slab, deep}, facade.Wall,
@@ -116,8 +116,8 @@ func (facade Facade) enclosedBalcony(home *Household, left, wide,
 // kept is the pieces a household keeps on its balcony, spread along it
 // with the same gap before the first, between each and after the last.
 // Pieces are dropped from the end until the gap is wide enough to walk.
-func (facade Facade) kept(pieces []Keepsake, left, wide,
-	deep float64) []Placed {
+func (facade facade) kept(pieces []keepsake, left, wide,
+	deep float64) []placedElement {
 	reach := facade.measured("home-balcony-side") / half
 	for ; len(pieces) > 0; pieces = pieces[:len(pieces)-1] {
 		widths := make([]float64, len(pieces))
@@ -128,7 +128,7 @@ func (facade Facade) kept(pieces []Keepsake, left, wide,
 		if gap < facade.measured("piece-gap") {
 			continue
 		}
-		var parts []Placed
+		var parts []placedElement
 		back := deep - facade.measured("piece-gap") - facade.measured(
 			"piece-reach")
 		for index, piece := range pieces {
@@ -140,7 +140,7 @@ func (facade Facade) kept(pieces []Keepsake, left, wide,
 }
 
 // pieceWidth is how much of a balcony's length a piece takes.
-func (facade Facade) pieceWidth(piece Keepsake) float64 {
+func (facade facade) pieceWidth(piece keepsake) float64 {
 	return facade.measured(map[string]string{piecePlant: "plant-width",
 		pieceBike: "bike-length", pieceChair: "chair-width",
 		pieceLaundry: "rack-length"}[piece.Kind])
@@ -148,7 +148,7 @@ func (facade Facade) pieceWidth(piece Keepsake) float64 {
 
 // piece is one thing kept on a balcony, standing on its slab at a place
 // along it and a distance out from the wall.
-func (facade Facade) piece(piece Keepsake, along, out float64) []Placed {
+func (facade facade) piece(piece keepsake, along, out float64) []placedElement {
 	switch piece.Kind {
 	case piecePlant:
 		return facade.plant(piece, along, out)
@@ -161,10 +161,10 @@ func (facade Facade) piece(piece Keepsake, along, out float64) []Placed {
 }
 
 // plant is a pot with a block of leaves over it.
-func (facade Facade) plant(piece Keepsake, along, out float64) []Placed {
+func (facade facade) plant(piece keepsake, along, out float64) []placedElement {
 	wide, pot := facade.measured("plant-width"), facade.measured("pot-width")
 	high := facade.measured("pot-height")
-	return []Placed{
+	return []placedElement{
 		put("pot", Box{pot, high, pot}, piece.Body,
 			maths.V(along+(wide-pot)/half, 0, out)),
 		put("foliage", Box{wide, facade.measured("foliage-height"), wide},
@@ -174,13 +174,13 @@ func (facade Facade) plant(piece Keepsake, along, out float64) []Placed {
 
 // bike is a bicycle standing along the rail: two wheels, the bar between
 // them, a post and a seat, and the fork's post and handlebar.
-func (facade Facade) bike(piece Keepsake, along, out float64) []Placed {
+func (facade facade) bike(piece keepsake, along, out float64) []placedElement {
 	long, wheel := facade.measured("bike-length"), facade.measured(
 		"wheel-size")
 	tyre, bar := facade.measured("tyre-width"), facade.measured("bike-bar")
 	seat := facade.measured("bike-seat")
 	hub := wheel / half
-	return []Placed{
+	return []placedElement{
 		put("wheel", Box{wheel, wheel, tyre}, piece.Body,
 			maths.V(along, 0, out)),
 		put("wheel", Box{wheel, wheel, tyre}, piece.Body,
@@ -203,11 +203,11 @@ func (facade Facade) bike(piece Keepsake, along, out float64) []Placed {
 const bikeSeatShare = 0.3
 
 // chair is a seat on four legs with a back.
-func (facade Facade) chair(piece Keepsake, along, out float64) []Placed {
+func (facade facade) chair(piece keepsake, along, out float64) []placedElement {
 	wide, seat := facade.measured("chair-width"), facade.measured(
 		"chair-seat")
 	leg, thin := facade.measured("chair-leg"), facade.measured("chair-leg")
-	parts := []Placed{
+	parts := []placedElement{
 		put("chair seat", Box{wide, thin, wide}, piece.Body,
 			maths.V(along, seat, out)),
 		put("chair back", Box{wide, facade.measured("chair-back"), thin},
@@ -224,13 +224,13 @@ func (facade Facade) chair(piece Keepsake, along, out float64) []Placed {
 
 // rack is a drying rack, two posts and a top bar, with two cloths hung
 // over the bar.
-func (facade Facade) rack(piece Keepsake, along, out float64) []Placed {
+func (facade facade) rack(piece keepsake, along, out float64) []placedElement {
 	long, high := facade.measured("rack-length"), facade.measured(
 		"rack-height")
 	bar := facade.measured("bike-bar")
 	wide, drop := facade.measured("cloth-width"), facade.measured(
 		"cloth-drop")
-	parts := []Placed{
+	parts := []placedElement{
 		put("rack bar", Box{long, bar, bar}, piece.Body,
 			maths.V(along, high, out)),
 		put("rack post", Box{bar, high, bar}, piece.Body,

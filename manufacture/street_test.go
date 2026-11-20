@@ -162,7 +162,7 @@ func TestAStreetThatCannotBeKeptIsRefused(t *testing.T) {
 
 // the street is a kind a set can name, and a plain one is dry.
 func TestStreetIsAKindAndAPlainOneIsDry(t *testing.T) {
-	row, err := KindNamed(StreetKind)
+	row, err := KindNamed(streetKind)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -173,7 +173,7 @@ func TestStreetIsAKindAndAPlainOneIsDry(t *testing.T) {
 	if made.dressed[streetAsphalt].Gloss != 0 {
 		t.Error("a plain street is wet")
 	}
-	if !slices.Contains(KindNames(), StreetKind) {
+	if !slices.Contains(KindNames(), streetKind) {
 		t.Error("the street is not among the kinds")
 	}
 }

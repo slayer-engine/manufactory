@@ -12,33 +12,33 @@ import (
 // The roles of the small parts a yurt is drawn with at the demo level.
 // What each is made of is in data.
 const (
-	// RolePole is a roof pole, a uni.
-	RolePole Role = "pole"
-	// RoleRope is a rope of hair that ties the cover down, and the darker
+	// rolePole is a roof pole, a uni.
+	rolePole partRole = "pole"
+	// roleRope is a rope of hair that ties the cover down, and the darker
 	// of its two strands.
-	RoleRope Role = "rope"
-	// RoleHemp is the paler strand of a rope.
-	RoleHemp Role = "hemp"
-	// RoleBand is a woven band round the roof or the wall.
-	RoleBand Role = "band"
-	// RoleDoorFrame is the painted frame round the door.
-	RoleDoorFrame Role = "doorframe"
-	// RolePaint is the painted panels of the door.
-	RolePaint Role = "paint"
-	// RoleCanvas is the outer cover of the roof and the wall.
-	RoleCanvas Role = "canvas"
-	// RoleFloor is the floor inside, and the mud that soils the canvas.
-	RoleFloor Role = "floor"
-	// RoleCarpet is the rug on the floor.
-	RoleCarpet Role = "carpet"
-	// RoleStove is the stove and its pipe.
-	RoleStove Role = "stove"
-	// RoleVermilion is the red of the painted ornament.
-	RoleVermilion Role = "vermilion"
-	// RoleSaffron is the orange of the painted ornament.
-	RoleSaffron Role = "saffron"
-	// RoleIndigo is the blue of the painted ornament.
-	RoleIndigo Role = "indigo"
+	roleRope partRole = "rope"
+	// roleHemp is the paler strand of a rope.
+	roleHemp partRole = "hemp"
+	// roleBand is a woven band round the roof or the wall.
+	roleBand partRole = "band"
+	// roleDoorFrame is the painted frame round the door.
+	roleDoorFrame partRole = "doorframe"
+	// rolePaint is the painted panels of the door.
+	rolePaint partRole = "paint"
+	// roleCanvas is the outer cover of the roof and the wall.
+	roleCanvas partRole = "canvas"
+	// roleFloor is the floor inside, and the mud that soils the canvas.
+	roleFloor partRole = "floor"
+	// roleCarpet is the rug on the floor.
+	roleCarpet partRole = "carpet"
+	// roleStove is the stove and its pipe.
+	roleStove partRole = "stove"
+	// roleVermilion is the red of the painted ornament.
+	roleVermilion partRole = "vermilion"
+	// roleSaffron is the orange of the painted ornament.
+	roleSaffron partRole = "saffron"
+	// roleIndigo is the blue of the painted ornament.
+	roleIndigo partRole = "indigo"
 )
 
 // bothSides is two: the two ends of a chord, the two layers of a khana.
@@ -239,7 +239,7 @@ type yurtDress struct {
 // through it, and the open door shows a floor with a rug, a stove, beds and
 // a chest. Each material is textured.
 func YurtAt(level Detail) (Design, error) {
-	design, err := Yurt()
+	design, err := yurt()
 	if err != nil || level != demoLevel {
 		return design, err
 	}
@@ -264,7 +264,7 @@ func YurtAt(level Detail) (Design, error) {
 
 // grain is wood of a role's colour: pale early wood and dark late wood in
 // rings, the grain running up.
-func (dress yurtDress) grain(role Role) texture.Texture {
+func (dress yurtDress) grain(role partRole) texture.Texture {
 	colour := dress.clothes.colour(role)
 	return texture.Wood{Early: colour.Scale(grainPale),
 		Late: colour.Scale(grainDark), Along: maths.YAxis,
@@ -272,15 +272,15 @@ func (dress yurtDress) grain(role Role) texture.Texture {
 }
 
 // painted is wood of a role thinly painted in another's colour.
-func (dress yurtDress) painted(wood, paint Role) texture.Texture {
+func (dress yurtDress) painted(wood, paint partRole) texture.Texture {
 	return texture.Stained{Grain: dress.grain(wood),
 		Paint: dress.clothes.colour(paint), Cover: dress.fine.paint.cover}
 }
 
 // inks are the three colours of the ornament, from its middle out.
 func (dress yurtDress) inks() [3]maths.Light {
-	return [3]maths.Light{dress.clothes.colour(RoleVermilion),
-		dress.clothes.colour(RoleSaffron), dress.clothes.colour(RoleIndigo)}
+	return [3]maths.Light{dress.clothes.colour(roleVermilion),
+		dress.clothes.colour(roleSaffron), dress.clothes.colour(roleIndigo)}
 }
 
 // dressedLooks is every material the demo level's parts are made of,
@@ -294,50 +294,50 @@ func (dress yurtDress) dressedLooks() yurtLooks {
 	}
 	plan := func(point maths.Vec) (float64, float64) { return point.X, point.Z }
 	return yurtLooks{
-		canvas: cloth.dressed(RoleCanvas, "weave", texture.Canvas{
-			Cloth: cloth.colour(RoleCanvas), Soil: cloth.colour(RoleFloor),
+		canvas: cloth.dressed(roleCanvas, "weave", texture.Canvas{
+			Cloth: cloth.colour(roleCanvas), Soil: cloth.colour(roleFloor),
 			Pitch: paint.canvasPitch, Depth: paint.canvasDepth,
 			Radius: sizes.wallRadius, SoilHeight: paint.soilHeight,
 			Soiling: paint.soiling, Streaks: paint.streaks}),
-		felt: cloth.dressed(RoleCover, "fibre", texture.Fibre{
-			Wool: cloth.colour(RoleCover), Fleck: cloth.colour(RoleRope),
+		felt: cloth.dressed(roleCover, "fibre", texture.Fibre{
+			Wool: cloth.colour(roleCover), Fleck: cloth.colour(roleRope),
 			Scale: paint.fibre}),
-		rope: cloth.dressed(RoleRope, "twist", texture.Twist{
-			A: cloth.colour(RoleRope), B: cloth.colour(RoleHemp),
+		rope: cloth.dressed(roleRope, "twist", texture.Twist{
+			A: cloth.colour(roleRope), B: cloth.colour(roleHemp),
 			Pitch: paint.ropePitch, Lay: paint.ropeLay}),
-		band: cloth.dressed(RoleBand, "chevrons", texture.Woven{
-			Ground: cloth.colour(RoleBand), Ink: cloth.colour(RoleSaffron),
-			Edge: cloth.colour(RoleIndigo), Cell: paint.bandCell,
+		band: cloth.dressed(roleBand, "chevrons", texture.Woven{
+			Ground: cloth.colour(roleBand), Ink: cloth.colour(roleSaffron),
+			Edge: cloth.colour(roleIndigo), Cell: paint.bandCell,
 			Rise: fine.ties.bandWidth}),
-		pole: cloth.dressed(RolePole, "painted grain",
-			dress.painted(RolePole, RoleDoorFrame)),
-		leaf: cloth.dressed(RoleDoor, "painted grain",
-			dress.painted(RoleFrame, RoleDoor)),
-		frame: cloth.dressed(RoleDoorFrame, "painted grain",
-			dress.painted(RoleFrame, RoleDoorFrame)),
-		crown: cloth.dressed(RoleCrown, "ornament", texture.Ornament{
-			Under: dress.painted(RoleCrown, RoleDoor), Inks: dress.inks(),
+		pole: cloth.dressed(rolePole, "painted grain",
+			dress.painted(rolePole, roleDoorFrame)),
+		leaf: cloth.dressed(roleDoor, "painted grain",
+			dress.painted(roleFrame, roleDoor)),
+		frame: cloth.dressed(roleDoorFrame, "painted grain",
+			dress.painted(roleFrame, roleDoorFrame)),
+		crown: cloth.dressed(roleCrown, "ornament", texture.Ornament{
+			Under: dress.painted(roleCrown, roleDoor), Inks: dress.inks(),
 			Cell: paint.crownCell, Ring: paint.crownRing, Coords: round}),
-		carpet: cloth.dressed(RoleCarpet, "ornament", texture.Ornament{
-			Under: texture.Fibre{Wool: cloth.colour(RoleCarpet),
-				Fleck: cloth.colour(RoleRope), Scale: paint.fibre},
+		carpet: cloth.dressed(roleCarpet, "ornament", texture.Ornament{
+			Under: texture.Fibre{Wool: cloth.colour(roleCarpet),
+				Fleck: cloth.colour(roleRope), Scale: paint.fibre},
 			Inks: dress.inks(), Cell: paint.rugCell, Ring: paint.doorRing,
 			Coords: plan}),
 	}
 }
 
 // parts is everything placed on the yurt at the demo level.
-func (dress yurtDress) parts() []Placed {
+func (dress yurtDress) parts() []placedElement {
 	return slices.Concat(dress.lattice(), dress.rail(), dress.covers(),
 		dress.poles(), dress.ties(), dress.toono(), dress.doorway(),
 		dress.interior())
 }
 
 // masses is the demo yurt's one closed volume: the floor.
-func (dress yurtDress) masses() []Mass {
-	round := Circle{Radius: dress.sizes.wallRadius}
-	return []Mass{{Name: "floor", Role: RoleFloor, Place: maths.Local(),
-		Form: Prism{Bottom: round, Top: round, Height: dress.fine.cover.floor}}}
+func (dress yurtDress) masses() []mass {
+	round := outlineCircle{Radius: dress.sizes.wallRadius}
+	return []mass{{Name: "floor", Role: roleFloor, Place: maths.Local(),
+		Form: prism{Bottom: round, Top: round, Height: dress.fine.cover.floor}}}
 }
 
 // stand is how far the felt stands off the cone the poles lie along: the
@@ -371,7 +371,7 @@ func (dress yurtDress) wallLine(above float64) func(float64) float64 {
 // at heading nought and turned to where it goes. Its inside is at a radius
 // that says where it stands at each height.
 func (dress yurtDress) sector(name string, material *thing.Material,
-	heading, low, high, thick float64, inner func(float64) float64) Placed {
+	heading, low, high, thick float64, inner func(float64) float64) placedElement {
 	step := fullTurn / float64(dress.fine.cover.sectors)
 	corner := func(radius, turn, up float64) maths.Vec {
 		return maths.V(radius*math.Sin(turn), up, radius*math.Cos(turn))
@@ -382,7 +382,7 @@ func (dress yurtDress) sector(name string, material *thing.Material,
 			corner(in, step/half, up), corner(out, step/half, up),
 			corner(out, -step/half, up)}
 	}
-	return part(name, Shell{Bottom: quad(low, 0), Top: quad(high, high-low)},
+	return part(name, shell{Bottom: quad(low, 0), Top: quad(high, high-low)},
 		material, maths.NewSubspace(maths.V(0, low, 0),
 			maths.Rotation(maths.YAxis, heading), 0))
 }
@@ -392,10 +392,10 @@ func (dress yurtDress) sector(name string, material *thing.Material,
 // gap each side of it.
 func (dress yurtDress) ring(name string, material *thing.Material,
 	low, high, thick float64, inner func(float64) float64,
-	open bool) []Placed {
+	open bool) []placedElement {
 	cover := dress.fine.cover
 	step := fullTurn / float64(cover.sectors)
-	var ring []Placed
+	var ring []placedElement
 	for index := range cover.sectors {
 		if open && min(index, cover.sectors-index) <= cover.gap {
 			continue
@@ -409,7 +409,7 @@ func (dress yurtDress) ring(name string, material *thing.Material,
 // covers are the felt on the wall and the roof, to the ground, and the
 // canvas over it, which stops short of the ground by the skirt so that
 // the felt shows beneath. Each leaves the doorway open.
-func (dress yurtDress) covers() []Placed {
+func (dress yurtDress) covers() []placedElement {
 	sizes, cover := dress.sizes, dress.fine.cover
 	top := sizes.wallHeight
 	return slices.Concat(
@@ -434,14 +434,14 @@ func (dress yurtDress) gapAngle() float64 {
 // leaning each way, the second in front of the first. Each climbs the
 // wall's height, less its own width. The stations in the doorway are left
 // out.
-func (dress yurtDress) lattice() []Placed {
+func (dress yurtDress) lattice() []placedElement {
 	sizes, slat := dress.sizes, dress.fine.lattice
 	rise := slat.rise * math.Pi / halfTurn
 	count := int(math.Round(fullTurn * sizes.wallRadius / slat.pitch))
 	size := Box{slat.width, (sizes.wallHeight - slat.width) / math.Sin(rise),
 		slat.leaf}
-	wood := dress.clothes.of(RoleFrame)
-	var slats []Placed
+	wood := dress.clothes.of(roleFrame)
+	var slats []placedElement
 	for index := range count {
 		heading := fullTurn * float64(index) / float64(count)
 		if math.Abs(math.Remainder(heading, fullTurn)) < dress.gapAngle() {
@@ -459,9 +459,9 @@ func (dress yurtDress) lattice() []Placed {
 }
 
 // rail is the ring round the top of the khana, where the poles seat.
-func (dress yurtDress) rail() []Placed {
+func (dress yurtDress) rail() []placedElement {
 	sizes, lattice := dress.sizes, dress.fine.lattice
-	return dress.ring("rail", dress.clothes.of(RoleFrame),
+	return dress.ring("rail", dress.clothes.of(roleFrame),
 		sizes.wallHeight-lattice.railHeight, sizes.wallHeight,
 		lattice.railProud, func(float64) float64 { return sizes.wallRadius },
 		false)
@@ -469,13 +469,13 @@ func (dress yurtDress) rail() []Placed {
 
 // poles are the uni: each runs from the khana's top to the crown ring, and
 // no further past the wall's top. They are painted over their grain.
-func (dress yurtDress) poles() []Placed {
+func (dress yurtDress) poles() []placedElement {
 	sizes, fine := dress.sizes, dress.fine.poles
 	foot := maths.V(0, sizes.wallHeight, sizes.wallRadius)
 	head := maths.V(0, sizes.roofTop, sizes.crownRadius-sizes.crownLap)
-	pole := []Placed{rod("pole", foot, head, fine.thickness,
+	pole := []placedElement{rod("pole", foot, head, fine.thickness,
 		dress.looks.pole)}
-	var poles []Placed
+	var poles []placedElement
 	for index := range fine.count {
 		poles = append(poles,
 			spun(pole, fullTurn*float64(index)/float64(fine.count))...)
@@ -485,11 +485,11 @@ func (dress yurtDress) poles() []Placed {
 
 // ties are the ropes and the woven bands that hold the cover down, over
 // the canvas, and the band round the wall.
-func (dress yurtDress) ties() []Placed {
+func (dress yurtDress) ties() []placedElement {
 	sizes, fine := dress.sizes, dress.fine
 	roof := sizes.roofTop - sizes.wallHeight
 	over := dress.roofLine(fine.cover.felt + fine.cover.canvas)
-	var ties []Placed
+	var ties []placedElement
 	for index := range fine.ties.ropes {
 		low := sizes.wallHeight + roof*(fine.ties.ropeFirst+
 			float64(index)*fine.ties.ropeGap)
@@ -512,12 +512,12 @@ func (dress yurtDress) ties() []Placed {
 // toono is the crown ring: straight bars set end to end round the ring's
 // radius, painted with the ornament, with the spokes across it. There is
 // nothing over it: it is open to the sky.
-func (dress yurtDress) toono() []Placed {
+func (dress yurtDress) toono() []placedElement {
 	sizes, fine := dress.sizes, dress.fine.toono
 	chord := bothSides * sizes.crownRadius * math.Tan(math.Pi/float64(
 		fine.segments))
 	bar := Box{chord, sizes.crownSeat + sizes.crownRise, fine.bar}
-	var ring []Placed
+	var ring []placedElement
 	for index := range fine.segments {
 		heading := fullTurn * float64(index) / float64(fine.segments)
 		ring = append(ring, part("toono", bar, dress.looks.crown, seated(bar,
@@ -529,13 +529,13 @@ func (dress yurtDress) toono() []Placed {
 
 // spokes are the bars across the crown ring from its hub to its bars,
 // with their tops level with the ring's.
-func (dress yurtDress) spokes() []Placed {
+func (dress yurtDress) spokes() []placedElement {
 	sizes, fine := dress.sizes, dress.fine.toono
 	outer := sizes.crownRadius - fine.bar
 	size := Box{fine.spokeWidth, fine.spokeHeight, outer - fine.hub}
 	level := sizes.roofTop + sizes.crownRise - fine.spokeHeight
-	round := Circle{Radius: fine.hub}
-	spokes := []Placed{part("hub", Prism{Bottom: round, Top: round,
+	round := outlineCircle{Radius: fine.hub}
+	spokes := []placedElement{part("hub", prism{Bottom: round, Top: round,
 		Height: fine.spokeHeight}, dress.looks.crown, lifted(level))}
 	for index := range fine.spokes {
 		heading := fullTurn * float64(index) / float64(fine.spokes)
@@ -548,13 +548,13 @@ func (dress yurtDress) spokes() []Placed {
 // doorway is the frame round the doorway, two jambs and a lintel, and the
 // leaf, standing open into the yurt on its hinge, with the panels painted
 // on it.
-func (dress yurtDress) doorway() []Placed {
+func (dress yurtDress) doorway() []placedElement {
 	sizes, fine := dress.sizes, dress.fine.door
 	across, back := sizes.doorWidth, -fine.depth/half
 	jamb := Box{fine.bar, sizes.doorHeight + fine.bar, fine.depth}
 	lintel := Box{across, fine.bar, fine.depth}
 	frame := dress.looks.frame
-	parts := []Placed{
+	parts := []placedElement{
 		part("jamb", jamb, frame,
 			standingAt(maths.V(-across/half-fine.bar, 0, back))),
 		part("jamb", jamb, frame, standingAt(maths.V(across/half, 0, back))),
@@ -566,14 +566,14 @@ func (dress yurtDress) doorway() []Placed {
 // leaf is the door itself, swung open about its hinge on the left of the
 // doorway, and the panels on it, painted with the ornament in the leaf's
 // own plane.
-func (dress yurtDress) leaf() []Placed {
+func (dress yurtDress) leaf() []placedElement {
 	sizes, fine := dress.sizes, dress.fine.door
 	hinge := maths.NewSubspace(maths.V(-sizes.doorWidth/half, 0, 0),
 		maths.Rotation(maths.YAxis, fine.open*math.Pi/halfTurn), 0).
 		Within(sizes.doorPlace())
 	origin, along := hinge.Out(maths.Vec{}), hinge.Orientation.Out(maths.XAxis)
-	ornament := dress.clothes.dressed(RolePaint, "ornament", texture.Ornament{
-		Under: dress.painted(RoleFrame, RoleDoor), Inks: dress.inks(),
+	ornament := dress.clothes.dressed(rolePaint, "ornament", texture.Ornament{
+		Under: dress.painted(roleFrame, roleDoor), Inks: dress.inks(),
 		Cell: dress.fine.paint.doorCell, Ring: dress.fine.paint.doorRing,
 		Coords: func(point maths.Vec) (float64, float64) {
 			return point.Sub(origin).Dot(along), point.Y
@@ -581,18 +581,18 @@ func (dress yurtDress) leaf() []Placed {
 	size := Box{sizes.doorWidth, sizes.doorHeight, sizes.doorThickness}
 	leaf := part("door", size, dress.looks.leaf, standingAt(
 		maths.V(0, 0, -sizes.doorThickness/half)))
-	return within(append([]Placed{leaf}, dress.panels(ornament)...), hinge)
+	return within(append([]placedElement{leaf}, dress.panels(ornament)...), hinge)
 }
 
 // panels are the painted panels up the door, inset from its edges and
 // from each other, standing out of its face. They are in the leaf's frame,
 // which has its origin at the hinge.
-func (dress yurtDress) panels(paint *thing.Material) []Placed {
+func (dress yurtDress) panels(paint *thing.Material) []placedElement {
 	sizes, fine := dress.sizes, dress.fine.door
 	each := (sizes.doorHeight - float64(fine.panels+1)*fine.inset) /
 		float64(fine.panels)
 	size := Box{sizes.doorWidth - bothSides*fine.inset, each, fine.proud}
-	var panels []Placed
+	var panels []placedElement
 	for index := range fine.panels {
 		foot := fine.inset + float64(index)*(each+fine.inset)
 		panels = append(panels, part("panel", size, paint, standingAt(
@@ -603,20 +603,20 @@ func (dress yurtDress) panels(paint *thing.Material) []Placed {
 
 // interior is what the open door shows: the rug, the stove with its pipe
 // up through the crown, the beds round the wall, and the chest at the back.
-func (dress yurtDress) interior() []Placed {
+func (dress yurtDress) interior() []placedElement {
 	sizes, room, cover := dress.sizes, dress.fine.room, dress.fine.cover
-	round := Circle{Radius: room.carpetRadius}
-	iron := Circle{Radius: room.stoveRadius}
-	pipe := Circle{Radius: room.pipeRadius}
+	round := outlineCircle{Radius: room.carpetRadius}
+	iron := outlineCircle{Radius: room.stoveRadius}
+	pipe := outlineCircle{Radius: room.pipeRadius}
 	top := sizes.roofTop + sizes.crownRise + room.pipeRise
 	base := cover.floor + room.stoveHeight
-	black := dress.clothes.of(RoleStove)
-	parts := []Placed{
-		part("carpet", Prism{Bottom: round, Top: round,
+	black := dress.clothes.of(roleStove)
+	parts := []placedElement{
+		part("carpet", prism{Bottom: round, Top: round,
 			Height: room.carpetHeight}, dress.looks.carpet, lifted(cover.floor)),
-		part("stove", Prism{Bottom: iron, Top: iron, Height: room.stoveHeight},
+		part("stove", prism{Bottom: iron, Top: iron, Height: room.stoveHeight},
 			black, lifted(cover.floor)),
-		part("pipe", Prism{Bottom: pipe, Top: pipe, Height: top - base},
+		part("pipe", prism{Bottom: pipe, Top: pipe, Height: top - base},
 			black, lifted(base))}
 	for _, heading := range []float64{room.bedHeading, -room.bedHeading} {
 		parts = append(parts, dress.bed(heading*math.Pi/halfTurn)...)
@@ -626,13 +626,13 @@ func (dress yurtDress) interior() []Placed {
 
 // bed is a bed against the wall at a heading: a wooden frame, and a
 // mattress with a woven blanket on it.
-func (dress yurtDress) bed(heading float64) []Placed {
+func (dress yurtDress) bed(heading float64) []placedElement {
 	sizes, room, cover := dress.sizes, dress.fine.room, dress.fine.cover
 	out := sizes.wallRadius - dress.fine.lattice.railProud - room.bedWidth/half
 	frame := Box{room.bedLength, room.bedHeight, room.bedWidth}
 	blanket := Box{room.bedLength - bothSides*room.mattressInset,
 		room.mattress, room.bedWidth - bothSides*room.mattressInset}
-	return []Placed{
+	return []placedElement{
 		part("bed", frame, dress.looks.frame,
 			seated(frame, radial(heading, out, cover.floor))),
 		part("blanket", blanket, dress.looks.band, seated(blanket,
@@ -641,7 +641,7 @@ func (dress yurtDress) bed(heading float64) []Placed {
 
 // chest is the painted chest at the back of the yurt, against the wall
 // opposite the door.
-func (dress yurtDress) chest() Placed {
+func (dress yurtDress) chest() placedElement {
 	sizes, room, cover := dress.sizes, dress.fine.room, dress.fine.cover
 	size := Box{room.chestWidth, room.chestHeight, room.chestDepth}
 	out := sizes.wallRadius - dress.fine.lattice.railProud - room.chestDepth/half

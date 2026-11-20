@@ -36,7 +36,7 @@ func (form meshForm) Mesh(Detail) (*Mesh, error) {
 // and its wide side across both: a flat bar laid on a slope has its wide
 // side along the horizon.
 func beam(name string, from, to maths.Vec, thick, wide float64,
-	material *thing.Material) Placed {
+	material *thing.Material) placedElement {
 	way := to.Sub(from)
 	along := way.Scale(1 / way.Len())
 	helper := maths.Up
@@ -46,14 +46,14 @@ func beam(name string, from, to maths.Vec, thick, wide float64,
 	across := along.Cross(helper).Unit()
 	up := across.Cross(along)
 	origin := from.Sub(up.Scale(thick / half)).Sub(across.Scale(wide / half))
-	return Placed{Element: Solid{Name: name, Form: Box{way.Len(), thick,
+	return placedElement{Element: solid{Name: name, Form: Box{way.Len(), thick,
 		wide}, Material: material}, Place: maths.NewSubspace(origin,
 		maths.Orientation{X: along, Y: up, Z: across}, 0)}
 }
 
 // strut is a square bar of a side from one point to another.
 func strut(name string, from, to maths.Vec, side float64,
-	material *thing.Material) Placed {
+	material *thing.Material) placedElement {
 	return beam(name, from, to, side, side, material)
 }
 
@@ -69,13 +69,13 @@ func plateFrame(origin, out, up maths.Vec) maths.Subspace {
 // in the frame of its own: its front at z nought, its middle at the
 // origin, standing back from the front by the plate's thickness. A person
 // at street level sees the bolts.
-func (job signJob) fixing(wide, high float64) []Placed {
+func (job signJob) fixing(wide, high float64) []placedElement {
 	drawing := job.drawing
 	thick, side := drawing.fixed("sign-plate-thick"),
 		drawing.fixed("sign-bolt-side")
 	inset, head := drawing.fixed("sign-bolt-inset"),
 		drawing.fixed("sign-bolt-head")
-	parts := []Placed{put("sign plate", Box{wide, high, thick}, job.frame,
+	parts := []placedElement{put("sign plate", Box{wide, high, thick}, job.frame,
 		maths.V(-wide/half, -high/half, -thick))}
 	for _, across := range []float64{-1, 1} {
 		for _, up := range []float64{-1, 1} {
@@ -90,7 +90,7 @@ func (job signJob) fixing(wide, high float64) []Placed {
 // plated is a plate with its bolts hung on a surface: at a point of the
 // sign's frame, looking out along a direction, with its up as given.
 func (job signJob) plated(at, out, up maths.Vec, wide,
-	high float64) []Placed {
+	high float64) []placedElement {
 	return within(job.fixing(wide, high), plateFrame(at, out, up))
 }
 

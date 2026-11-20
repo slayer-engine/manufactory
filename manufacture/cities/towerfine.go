@@ -28,7 +28,7 @@ func (tower *Tower) fined(made towerLooks) fineLooks {
 	drawing := tower.drawing
 	pick := func(name string) *thing.Material {
 		return paint(name, drawing.pick(name, drawing.options(name),
-			Place{}))
+			place{}))
 	}
 	glass := *pick("mirror-spandrel-colour")
 	glass.Name += " spandrel glass"
@@ -52,19 +52,19 @@ func (tower *Tower) fined(made towerLooks) fineLooks {
 // the skin has a demo drawing. A skin that has none is drawn as at the
 // quick level.
 func (job faceJob) fineSpan(low, high, pitch float64,
-	columns int) ([]Placed, bool) {
+	columns int) ([]placedElement, bool) {
 	switch job.skin {
-	case SkinCurtain, SkinMirror:
+	case skinCurtain, skinMirror:
 		return job.wallSpan(low, high, pitch, columns), true
-	case SkinGranite:
-		if job.style != StyleRibbon {
+	case skinGranite:
+		if job.style != styleRibbon {
 			return job.punchedFine(low, high, pitch, columns), true
 		}
-	case SkinConcrete:
+	case skinConcrete:
 		return job.concreteFine(low, high, pitch, columns), true
-	case SkinGothic:
+	case skinGothic:
 		return job.gothicFine(low, high, pitch, columns), true
-	case SkinCantilever:
+	case skinCantilever:
 		return job.cantileverFine(low, high, pitch, columns), true
 	}
 	return nil, false
@@ -74,7 +74,7 @@ func (job faceJob) fineSpan(low, high, pitch float64,
 // it: clear glass, or on a mirror wall the panel, leaned as the quick
 // level leans it, over a room lit or dark as its floor or household is.
 func (job faceJob) vision(index, column int, start, end, floor, up,
-	tall float64) []Placed {
+	tall float64) []placedElement {
 	glass := job.glass(index, column, start, end, up, tall)
 	return append(glass, job.room(index, column, start, end, floor, up,
 		tall)...)
@@ -82,11 +82,11 @@ func (job faceJob) vision(index, column int, start, end, floor, up,
 
 // glass is the glass of one window at the demo level.
 func (job faceJob) glass(index, column int, start, end, up,
-	tall float64) []Placed {
-	if job.skin == SkinMirror {
-		return []Placed{job.panel(index, column, start, end, up, tall)}
+	tall float64) []placedElement {
+	if job.skin == skinMirror {
+		return []placedElement{job.panel(index, column, start, end, up, tall)}
 	}
-	return []Placed{job.frame.onFace("window", Box{end - start, tall,
+	return []placedElement{job.frame.onFace("window", Box{end - start, tall,
 		job.pane}, job.looks.fine.glazing, start, up, -job.recess)}
 }
 
@@ -97,11 +97,11 @@ func (job faceJob) deep() float64 { return job.recess + job.cavity }
 
 // floorSlab is the slab of a storey across a run of face at the demo
 // level, the floor of the rooms behind it and the ceiling of those below.
-func (job faceJob) floorSlab(left, right, foot float64) []Placed {
+func (job faceJob) floorSlab(left, right, foot float64) []placedElement {
 	if !(job.cavity > 0) {
 		return nil
 	}
-	return []Placed{job.frame.onFace("floor slab", Box{right - left,
+	return []placedElement{job.frame.onFace("floor slab", Box{right - left,
 		job.drawing.fixed("floor-thick"), job.cavity}, job.looks.fine.slab,
 		left, foot, -job.deep())}
 }
@@ -109,16 +109,16 @@ func (job faceJob) floorSlab(left, right, foot float64) []Placed {
 // sash is the frame of a window of a wall of stone or concrete: four bars
 // round it, one up its middle and a transom across it, standing in the
 // window's recess from the glass out by the frame's depth.
-func (job faceJob) sash(at, width, up, tall float64) []Placed {
+func (job faceJob) sash(at, width, up, tall float64) []placedElement {
 	drawing, look := job.drawing, job.looks.fine.frame
 	bar, deep := drawing.fixed("ps-frame-bar"), drawing.fixed("ps-frame-deep")
 	across := up + tall*drawing.fixed("ps-transom-share")
 	inner := tall - 2*bar
-	onFace := func(name string, wide, high, along, rise float64) Placed {
+	onFace := func(name string, wide, high, along, rise float64) placedElement {
 		return job.frame.onFace(name, Box{wide, high, deep}, look, along,
 			rise, -job.recess)
 	}
-	return []Placed{
+	return []placedElement{
 		onFace("frame", width, bar, at, up),
 		onFace("frame", width, bar, at, up+tall-bar),
 		onFace("frame", bar, inner, at, up+bar),

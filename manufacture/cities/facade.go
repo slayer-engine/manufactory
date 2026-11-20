@@ -7,11 +7,11 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// Opening is a window or a door in one face of a mass, as one storey of
+// facadeOpening is a window or a door in one face of a mass, as one storey of
 // the face holds it. It is recessed: the wall is cut away round it and
 // its glass or panel stands back in the cut, so that it casts a little
 // shadow and is not stuck on.
-type Opening struct {
+type facadeOpening struct {
 	// Left is how far along the face its left edge is, in metres.
 	Left float64
 	// Sill is how high its foot stands over the floor of its storey.
@@ -42,9 +42,9 @@ type Opening struct {
 	Heat float64
 	// Home, if given, is the household whose window this is: the windows
 	// of one dwelling share it, and it draws what stands before them.
-	Home *Household
+	Home *household
 	// Extra is what has been added to the opening, at the demo level.
-	Extra Extra
+	Extra extra
 	// Arch says a door's head is a round arch, a half circle over the
 	// door as wide as the door: the opening is that much taller, and its
 	// upper corners are filled in.
@@ -54,12 +54,12 @@ type Opening struct {
 	Garage bool
 }
 
-// Facade is one face of a mass: its width and height, how deep the cuts
+// facade is one face of a mass: its width and height, how deep the cuts
 // for the openings are, the measures of its frames and glass, and the
 // openings of each storey from the ground up. It stands with its origin
 // at the foot of its left edge, on the plane of the wall, facing along
 // positive z, and the wall is behind it.
-type Facade struct {
+type facade struct {
 	Width, Height, Recess float64
 	// FrameWidth is the width of the bars of a frame, GlassThickness
 	// the thickness of the pane, and ShutterThickness of a shutter.
@@ -69,35 +69,35 @@ type Facade struct {
 	// the demo level every part, and any other the cut wall with whole
 	// openings. Finish is the measures the demo level needs.
 	Level  Detail
-	Finish Finish
+	Finish finish
 	// Cavity is how deep behind the recess the wall is hollow for rooms at
 	// the demo level, and Rooms what the rooms are made of. Nought is a
 	// solid wall.
 	Cavity float64
-	Rooms  Rooms
+	Rooms  rooms
 	// Ground is how much taller the ground storey is than the others, at
 	// the demo level, and is part of the face's height.
 	Ground float64
 	// Fixtures is what has been added to the whole face, Iron the metal
 	// of it, and Measure gives the size of any of it by the name the
 	// culture's data has for it. All are drawn at the demo level.
-	Fixtures Fixtures
+	Fixtures fixtures
 	Iron     *thing.Material
 	// System is the method the face is built by, and what shows of it, at
 	// the demo level. Its zero value shows nothing.
-	System System
+	System system
 	// Upper says the face is a tier that stands on another's roof: it has
 	// no plinth.
 	Upper   bool
 	Measure func(name string) float64
 	// Storeys are the openings of each storey, the lowest first, each
 	// in order along the face and apart from the next.
-	Storeys [][]Opening
+	Storeys [][]facadeOpening
 }
 
 // check refuses a facade with no storeys, a face of no size, and an
 // opening that is off the face or lies over the next.
-func (facade Facade) check() error {
+func (facade facade) check() error {
 	if len(facade.Storeys) == 0 || !(facade.Width > 0 &&
 		facade.Height > 0 && facade.Recess > 0) {
 		return fmt.Errorf("cities: a facade needs a size, a recess and a "+
@@ -119,16 +119,16 @@ func (facade Facade) check() error {
 	return nil
 }
 
-// Parts is the facade drawn: the wall's skin cut round the openings,
+// parts is the facade drawn: the wall's skin cut round the openings,
 // then the openings, one storey a unit of a run up the face.
-func (facade Facade) Parts() ([]Placed, error) {
+func (facade facade) parts() ([]placedElement, error) {
 	if err := facade.check(); err != nil {
 		return nil, err
 	}
 	if facade.Level == hullLevel {
 		return facade.slab(), nil
 	}
-	var wall, filled []Placed
+	var wall, filled []placedElement
 	for index, openings := range facade.Storeys {
 		storey := facade.heightOf(index)
 		stand := standingAt(maths.V(0, facade.floorAt(index), 0))
@@ -150,13 +150,13 @@ func (facade Facade) Parts() ([]Placed, error) {
 
 // storeyHeight is the height of every storey above the ground storey, and
 // of the ground storey but for the extra it is given.
-func (facade Facade) storeyHeight() float64 {
+func (facade facade) storeyHeight() float64 {
 	return (facade.Height - facade.Ground) / float64(len(facade.Storeys))
 }
 
 // heightOf is the height of the storey at an index, counted from the
 // ground storey at nought, which is taller by the extra it has.
-func (facade Facade) heightOf(index int) float64 {
+func (facade facade) heightOf(index int) float64 {
 	if index == 0 {
 		return facade.storeyHeight() + facade.Ground
 	}
@@ -164,7 +164,7 @@ func (facade Facade) heightOf(index int) float64 {
 }
 
 // floorAt is the height of the floor of the storey at an index.
-func (facade Facade) floorAt(index int) float64 {
+func (facade facade) floorAt(index int) float64 {
 	if index == 0 {
 		return 0
 	}
@@ -174,8 +174,8 @@ func (facade Facade) floorAt(index int) float64 {
 // skin is the wall of one storey, in boxes as deep as the recess: the
 // full height between the openings and at the edges, and over and under
 // each opening what it leaves.
-func (facade Facade) skin(openings []Opening, storey float64) []Placed {
-	var boxes []Placed
+func (facade facade) skin(openings []facadeOpening, storey float64) []placedElement {
+	var boxes []placedElement
 	back := -facade.shell()
 	right := 0.0
 	for _, opening := range openings {
@@ -196,18 +196,18 @@ func (facade Facade) skin(openings []Opening, storey float64) []Placed {
 
 // column is a full storey of wall between two places along the face,
 // or nothing if they are the same.
-func (facade Facade) column(from, to, storey float64) []Placed {
+func (facade facade) column(from, to, storey float64) []placedElement {
 	if !(to > from) {
 		return nil
 	}
-	return []Placed{put("wall", Box{to - from, storey, facade.shell()},
+	return []placedElement{put("wall", Box{to - from, storey, facade.shell()},
 		facade.Wall, maths.V(from, 0, -facade.shell()))}
 }
 
 // fill is the openings of one storey drawn: each one's frame, pane and
 // shutters, or its projecting box.
-func (facade Facade) fill(openings []Opening, storey float64) []Placed {
-	var parts []Placed
+func (facade facade) fill(openings []facadeOpening, storey float64) []placedElement {
+	var parts []placedElement
 	for _, opening := range openings {
 		if opening.Proud > 0 {
 			parts = append(parts, facade.projecting(opening)...)
@@ -236,12 +236,12 @@ func (facade Facade) fill(openings []Opening, storey float64) []Placed {
 
 // recessed is an opening cut into the wall: four bars of frame as deep
 // as the cut, and the pane standing on the back of it.
-func (facade Facade) recessed(opening Opening) []Placed {
+func (facade facade) recessed(opening facadeOpening) []placedElement {
 	bar, recess := facade.FrameWidth, facade.frameDepth()
 	left, foot := opening.Left, opening.Sill
 	inner := opening.Height - 2*bar
 	back := -facade.Recess
-	parts := []Placed{
+	parts := []placedElement{
 		put("frame", Box{opening.Width, bar, recess}, opening.Frame,
 			maths.V(left, foot, back)),
 		put("frame", Box{opening.Width, bar, recess}, opening.Frame,
@@ -266,9 +266,9 @@ func (facade Facade) recessed(opening Opening) []Placed {
 
 // projecting is a bay window: a box in the frame's material standing out
 // of the wall by the opening's proud, with the pane on its front face.
-func (facade Facade) projecting(opening Opening) []Placed {
+func (facade facade) projecting(opening facadeOpening) []placedElement {
 	bar := facade.FrameWidth
-	return []Placed{
+	return []placedElement{
 		put("bay", Box{opening.Width, opening.Height,
 			opening.Proud + facade.Recess}, opening.Frame,
 			maths.V(opening.Left, opening.Sill, -facade.Recess)),
@@ -280,7 +280,7 @@ func (facade Facade) projecting(opening Opening) []Placed {
 
 // shutters are the two panels beside an opening, standing on the wall,
 // as tall as the opening. An opening with none has none.
-func (facade Facade) shutters(opening Opening) []Placed {
+func (facade facade) shutters(opening facadeOpening) []placedElement {
 	if !(opening.ShutterWidth > 0) {
 		return nil
 	}
@@ -292,7 +292,7 @@ func (facade Facade) shutters(opening Opening) []Placed {
 	}
 	panel := Box{opening.ShutterWidth, opening.Height,
 		facade.ShutterThickness}
-	return []Placed{
+	return []placedElement{
 		put("shutter", panel, opening.Shutter, maths.V(
 			opening.Left-opening.ShutterWidth, opening.Sill, 0)),
 		put("shutter", panel, opening.Shutter, maths.V(

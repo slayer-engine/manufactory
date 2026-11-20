@@ -6,7 +6,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// StreetKind is the name of the kind street: a carriageway with a kerb and
+// streetKind is the name of the kind street: a carriageway with a kerb and
 // a paved footway down each side, a painted centre line and a crossing,
 // gully gratings in the gutters, and, as the street grows wet, a film of
 // water on every surface and puddles in the low places of the road.
@@ -15,7 +15,7 @@ import (
 // is centred on its origin. Its walls are the set's, not the street's: the
 // footways end at x of plus and minus six, which is where a twelve metre
 // street's buildings stand.
-const StreetKind = "street"
+const streetKind = "street"
 
 // the street's size, in metres. every number is picked, as the kinds'
 // rows are, to be a street a car and a pavement fit in.
@@ -73,7 +73,7 @@ func Street(spec StreetSpec) (Kind, error) {
 			"metres long, not %g", streetLeastLength, streetMostLength,
 			spec.Length)
 	}
-	return Kind{name: StreetKind, how: streetRow{spec: spec}}, nil
+	return Kind{name: streetKind, how: streetRow{spec: spec}}, nil
 }
 
 // length is the street's length, in metres.

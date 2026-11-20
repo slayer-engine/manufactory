@@ -32,21 +32,21 @@ type fixing struct {
 func (job faceJob) fixingOf() fixing {
 	drawing := job.drawing
 	switch job.skin {
-	case SkinCurtain, SkinMirror:
+	case skinCurtain, skinMirror:
 		return fixing{post: drawing.fixed("cw-mullion-proud") +
 			drawing.fixed("cw-cap-proud"),
 			plate: job.pane - job.recess,
 			band: drawing.fixed("cw-spandrel-height") -
 				drawing.fixed("cw-transom-height")}
-	case SkinGranite:
-		if job.style != StyleRibbon {
+	case skinGranite:
+		if job.style != styleRibbon {
 			return fixing{post: drawing.fixed("granite-pier-proud")}
 		}
-	case SkinConcrete:
+	case skinConcrete:
 		return fixing{post: drawing.fixed("concrete-pier-proud"),
 			plate: drawing.fixed("concrete-slab-proud"),
 			band:  drawing.fixed("concrete-slab-thick")}
-	case SkinVaporwave:
+	case skinVaporwave:
 		return fixing{post: drawing.fixed("vapor-band-proud"),
 			plate: drawing.fixed("vapor-band-proud"),
 			band:  drawing.fixed("vapor-band-height")}
@@ -85,13 +85,13 @@ type fastenerCell struct {
 // and a few windows wide, for every storey that is not the ground floor,
 // which has its own dressing, nor a plant floor. A tile draws nothing
 // below the demo level, and a skin whose fixings are not known has none.
-func (job faceJob) fasteners(low, pitch float64, columns int) []Placed {
+func (job faceJob) fasteners(low, pitch float64, columns int) []placedElement {
 	fix := job.fixingOf()
 	if fix == (fixing{}) {
 		return nil
 	}
-	every := max(1, job.drawing.count("fastener-tile", Place{}))
-	var tiles []Placed
+	every := max(1, job.drawing.count("fastener-tile", place{}))
+	var tiles []placedElement
 	for index := range job.storeys {
 		global := job.firstStorey + index
 		if global == 0 || job.mechanical(global) {
@@ -108,12 +108,12 @@ func (job faceJob) fasteners(low, pitch float64, columns int) []Placed {
 // tile is the fasteners of the windows from one column up to another, at
 // one storey, as a node that is drawn only at the demo level.
 func (job faceJob) tile(fix fixing, index int, low, pitch float64, from, to,
-	columns int) *Node {
+	columns int) *node {
 	storey := job.frame.slope / float64(job.storeys)
 	foot := float64(index) * storey
 	left, right := low+float64(from)*pitch, low+float64(to)*pitch
-	return &Node{Bounds: job.tileBox(fix, left, right, foot, storey),
-		Draw: func(level Detail) ([]Placed, error) {
+	return &node{Bounds: job.tileBox(fix, left, right, foot, storey),
+		Draw: func(level Detail) ([]placedElement, error) {
 			if level != demoLevel {
 				return nil, nil
 			}
@@ -141,10 +141,10 @@ func (job faceJob) tileBox(fix fixing, left, right, foot,
 // another at one storey: bolts down the posts at the left of each, and at
 // the right of the last of a span, and an anchor plate in some of them.
 func (job faceJob) fastenings(fix fixing, low, pitch float64, from, to,
-	columns, index int) []Placed {
+	columns, index int) []placedElement {
 	storey := job.frame.slope / float64(job.storeys)
 	size, look := job.sized(), job.fastener(index, from)
-	var parts []Placed
+	var parts []placedElement
 	for column := from; column < to; column++ {
 		left := low + float64(column)*pitch
 		cell := fastenerCell{left: left, right: left + pitch,
@@ -178,7 +178,7 @@ func (job faceJob) fastener(index, column int) *thing.Material {
 // standing out of what it holds, which is out of the plane of the glass
 // by a height.
 func (job faceJob) bolt(name string, size fastenerSizes, look *thing.Material,
-	along, up, out float64) Placed {
+	along, up, out float64) placedElement {
 	return job.frame.onFace(name, Box{size.bolt, size.bolt, size.bolted},
 		look, along, up, out)
 }
@@ -187,7 +187,7 @@ func (job faceJob) bolt(name string, size fastenerSizes, look *thing.Material,
 // window, and of the post at its right too when it is the last of a span,
 // spread up the storey, each centred on its post.
 func (job faceJob) postBolts(cell fastenerCell, fix fixing, size fastenerSizes,
-	look *thing.Material, last bool) []Placed {
+	look *thing.Material, last bool) []placedElement {
 	if !(fix.post > 0) {
 		return nil
 	}
@@ -195,8 +195,8 @@ func (job faceJob) postBolts(cell fastenerCell, fix fixing, size fastenerSizes,
 	if last {
 		lines = append(lines, cell.right)
 	}
-	count := max(1, job.drawing.count("post-bolts", Place{}))
-	var parts []Placed
+	count := max(1, job.drawing.count("post-bolts", place{}))
+	var parts []placedElement
 	for _, line := range lines {
 		for each := range count {
 			up := cell.foot + (float64(each)+0.5)*cell.tall/float64(count)
@@ -212,14 +212,14 @@ func (job faceJob) postBolts(cell fastenerCell, fix fixing, size fastenerSizes,
 // from one storey to the next, in the middle of the window and of the
 // band at the foot of its storey, with a bolt at each corner.
 func (job faceJob) anchorPlate(cell fastenerCell, fix fixing,
-	size fastenerSizes, look *thing.Material) []Placed {
-	every := max(1, job.drawing.count("anchor-every", Place{}))
+	size fastenerSizes, look *thing.Material) []placedElement {
+	every := max(1, job.drawing.count("anchor-every", place{}))
 	if !(fix.band > size.plateHigh) || (cell.column+cell.index)%every != 0 {
 		return nil
 	}
 	left := (cell.left+cell.right)/2 - size.plateWide/2
 	up := cell.foot + (fix.band-size.plateHigh)/2
-	parts := []Placed{job.frame.onFace("anchor plate", Box{size.plateWide,
+	parts := []placedElement{job.frame.onFace("anchor plate", Box{size.plateWide,
 		size.plateHigh, size.proud}, look, left, up, fix.plate)}
 	for _, side := range [][2]float64{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
 		along := left + size.inset + side[0]*(size.plateWide-2*size.inset-

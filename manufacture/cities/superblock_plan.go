@@ -15,7 +15,7 @@ func opposite(side int) int {
 }
 
 // trimmed is the rectangle with a strip of a depth taken off one side.
-func (box Rect) trimmed(side int, depth float64) Rect {
+func (box rect) trimmed(side int, depth float64) rect {
 	switch side {
 	case frontSide:
 		box.Z1 -= depth
@@ -30,27 +30,27 @@ func (box Rect) trimmed(side int, depth float64) Rect {
 }
 
 // edge is the strip of a depth inside the rectangle along one side.
-func (box Rect) edge(side int, depth float64) Rect {
+func (box rect) edge(side int, depth float64) rect {
 	switch side {
 	case frontSide:
-		return Rect{box.X0, box.Z1 - depth, box.X1, box.Z1}
+		return rect{box.X0, box.Z1 - depth, box.X1, box.Z1}
 	case eastSide:
-		return Rect{box.X1 - depth, box.Z0, box.X1, box.Z1}
+		return rect{box.X1 - depth, box.Z0, box.X1, box.Z1}
 	case backSide:
-		return Rect{box.X0, box.Z0, box.X1, box.Z0 + depth}
+		return rect{box.X0, box.Z0, box.X1, box.Z0 + depth}
 	}
-	return Rect{box.X0, box.Z0, box.X0 + depth, box.Z1}
+	return rect{box.X0, box.Z0, box.X0 + depth, box.Z1}
 }
 
 // inset is the rectangle with a strip of a depth taken off every side.
-func (box Rect) inset(depth float64) Rect {
-	return Rect{box.X0 + depth, box.Z0 + depth, box.X1 - depth,
+func (box rect) inset(depth float64) rect {
+	return rect{box.X0 + depth, box.Z0 + depth, box.X1 - depth,
 		box.Z1 - depth}
 }
 
 // floorOf is the height of the floor of one storey of a plot's building:
 // its foot, the taller ground storey, and the storeys under it.
-func (plot Plot) floorOf(storey int) float64 {
+func (plot plot) floorOf(storey int) float64 {
 	if storey == 0 {
 		return plot.Base
 	}
@@ -72,29 +72,29 @@ func (growing *accretion) plan() {
 	growing.out.PerPerson = drawing.fixed("floor-per-person")
 	growing.out.Allowance = drawing.fixed("clutter-allowance")
 	court := growing.out.Court
-	for _, corner := range []Rect{{podium.X0, podium.Z0, court.X0, court.Z0},
+	for _, corner := range []rect{{podium.X0, podium.Z0, court.X0, court.Z0},
 		{court.X1, podium.Z0, podium.X1, court.Z0},
 		{podium.X0, court.Z1, court.X0, podium.Z1},
 		{court.X1, court.Z1, podium.X1, podium.Z1}} {
 		growing.planned(useCore, corner, frontSide)
 	}
-	growing.run(Rect{court.X0, podium.Z0, court.X1, court.Z0}, backSide)
-	growing.run(Rect{court.X0, court.Z1, court.X1, podium.Z1}, frontSide)
-	growing.run(Rect{podium.X0, court.Z0, court.X0, court.Z1}, westSide)
-	growing.run(Rect{court.X1, court.Z0, podium.X1, court.Z1}, eastSide)
+	growing.run(rect{court.X0, podium.Z0, court.X1, court.Z0}, backSide)
+	growing.run(rect{court.X0, court.Z1, court.X1, podium.Z1}, frontSide)
+	growing.run(rect{podium.X0, court.Z0, court.X0, court.Z1}, westSide)
+	growing.run(rect{court.X1, court.Z0, podium.X1, court.Z1}, eastSide)
 	growing.demand()
 }
 
 // planned adds a plot of the plan, standing on the podium, facing out of
 // the block on a side, in the planned block's wall.
-func (growing *accretion) planned(use string, lot Rect, out int) {
-	growing.out.Plots = append(growing.out.Plots, Plot{Lot: lot, Use: use,
+func (growing *accretion) planned(use string, lot rect, out int) {
+	growing.out.Plots = append(growing.out.Plots, plot{Lot: lot, Use: use,
 		Out: out, Base: growing.out.Deck})
 }
 
 // run is one side's slab: its ground cut along its length into runs of
 // flats no longer than the culture's most, with a core between each two.
-func (growing *accretion) run(slab Rect, out int) {
+func (growing *accretion) run(slab rect, out int) {
 	drawing := growing.drawing
 	along := out == frontSide || out == backSide
 	start, end := slab.Z0, slab.Z1
@@ -116,11 +116,11 @@ func (growing *accretion) run(slab Rect, out int) {
 
 // span is the stretch of the rectangle between two places along x, or
 // along z.
-func (box Rect) span(along bool, from, to float64) Rect {
+func (box rect) span(along bool, from, to float64) rect {
 	if along {
-		return Rect{from, box.Z0, to, box.Z1}
+		return rect{from, box.Z0, to, box.Z1}
 	}
-	return Rect{box.X0, from, box.X1, to}
+	return rect{box.X0, from, box.X1, to}
 }
 
 // demand raises the slabs: their storeys from the people and the floor of
@@ -128,24 +128,24 @@ func (box Rect) span(along bool, from, to float64) Rect {
 // ceiling with how many do not fit; and the cores one storey over them.
 func (growing *accretion) demand() {
 	drawing, homes := growing.drawing, growing.homes
-	need := Demand{Occupants: growing.ask.Occupants,
+	need := demand{Occupants: growing.ask.Occupants,
 		Crowding: growing.ask.Crowding, PerPerson: growing.out.PerPerson,
 		Crush: drawing.fixed("crush-limit")}
 	for _, plot := range growing.out.Plots {
 		if plot.Use == useFlats {
-			need.Footprint += plot.Lot.Area()
+			need.Footprint += plot.Lot.area()
 		}
 	}
-	storeys, err := need.Storeys()
+	storeys, err := need.storeys()
 	drawing.fail(err)
 	if err == nil && storeys > growing.ask.Ceiling {
 		drawing.fail(fmt.Errorf("cities: %d people at a crowding of %v need "+
 			"%d storeys, over the ceiling of %d: %d do not fit",
 			need.Occupants, need.Crowding, storeys, growing.ask.Ceiling,
-			need.Occupants-need.Held(growing.ask.Ceiling)))
+			need.Occupants-need.held(growing.ask.Ceiling)))
 	}
 	growing.out.Storeys = storeys
-	high := homes.number("storey-height", Place{})
+	high := homes.number("storey-height", place{})
 	ground := growing.ground()
 	tallest := max(high, drawing.most("storey-height"))
 	growing.out.Ceiling = growing.out.Deck + ground +

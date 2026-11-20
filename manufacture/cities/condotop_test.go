@@ -10,9 +10,9 @@ import (
 // reachOf is the lowest and highest corner of a placed solid in the frame
 // it is placed in, taken through its place, whatever the turn of it. A
 // solid is a box, or a prism over a circle.
-func reachOf(t *testing.T, part Placed) (low, high maths.Vec) {
+func reachOf(t *testing.T, part placedElement) (low, high maths.Vec) {
 	t.Helper()
-	solid, isSolid := part.Element.(Solid)
+	solid, isSolid := part.Element.(solid)
 	if !isSolid {
 		t.Fatalf("a placed part that is not a solid: %T", part.Element)
 	}
@@ -20,8 +20,8 @@ func reachOf(t *testing.T, part Placed) (low, high maths.Vec) {
 	switch form := solid.Form.(type) {
 	case Box:
 		far = maths.V(form.Width, form.Height, form.Depth)
-	case Prism:
-		radius := form.Bottom.(Circle).Radius
+	case prism:
+		radius := form.Bottom.(outlineCircle).Radius
 		near, far = maths.V(-radius, 0, -radius),
 			maths.V(radius, form.Height, radius)
 	default:
@@ -57,7 +57,7 @@ func TestEverythingARoofCarriesStandsInsideTheRoof(t *testing.T) {
 	for seed := range Seed(seeds) {
 		drawing := homeDrawer(t, seed)
 		for bay := range 4 {
-			for _, part := range drawing.crown(Place{Bay: bay}, area) {
+			for _, part := range drawing.crown(place{Bay: bay}, area) {
 				low, high := reachOf(t, part)
 				carried++
 				if !insideArea(low, high, area) {
@@ -91,14 +91,14 @@ func TestShopsInARowAreInsideTheFrontAndNeverOverlap(t *testing.T) {
 	from, length := 6.0, 28.0
 	for bay := range 4 {
 		var signs [][2]float64
-		for _, part := range drawing.podium(Place{Bay: bay}, 11.5, from,
+		for _, part := range drawing.podium(place{Bay: bay}, 11.5, from,
 			length) {
 			low, high := reachOf(t, part)
 			if low.X < from-tolerance || high.X > length+tolerance {
 				t.Errorf("bay %d: a shop part at %v to %v is off the front",
 					bay, low.X, high.X)
 			}
-			if solid := part.Element.(Solid); solid.Name == "shop sign" {
+			if solid := part.Element.(solid); solid.Name == "shop sign" {
 				signs = append(signs, [2]float64{low.X, high.X})
 			}
 		}
@@ -132,7 +132,7 @@ func TestTheCourtHoldsAFewCarsAndSomePlanting(t *testing.T) {
 	parts := (court{width: 30, depth: 26}).furnish(drawing)
 	cars, trees := 0, 0
 	for _, part := range parts {
-		switch part.Element.(Solid).Name {
+		switch part.Element.(solid).Name {
 		case "car body":
 			cars++
 		case "crown":

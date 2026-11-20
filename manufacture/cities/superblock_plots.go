@@ -1,18 +1,18 @@
 package cities
 
-// Width is the rectangle's extent along x.
-func (box Rect) Width() float64 { return box.X1 - box.X0 }
+// width is the rectangle's extent along x.
+func (box rect) width() float64 { return box.X1 - box.X0 }
 
-// Depth is the rectangle's extent along z.
-func (box Rect) Depth() float64 { return box.Z1 - box.Z0 }
+// depth is the rectangle's extent along z.
+func (box rect) depth() float64 { return box.Z1 - box.Z0 }
 
-// Area is the ground the rectangle covers, in square metres.
-func (box Rect) Area() float64 { return box.Width() * box.Depth() }
+// area is the ground the rectangle covers, in square metres.
+func (box rect) area() float64 { return box.width() * box.depth() }
 
-// Joins is whether two rectangles share a stretch of edge longer than
+// joins is whether two rectangles share a stretch of edge longer than
 // a least: corners that meet, and edges that share only a crack, do not
 // join.
-func (box Rect) Joins(other Rect, least float64) bool {
+func (box rect) joins(other rect, least float64) bool {
 	along := min(box.X1, other.X1) - max(box.X0, other.X0)
 	across := min(box.Z1, other.Z1) - max(box.Z0, other.Z0)
 	return (along >= -meeting && across > least) ||
@@ -20,7 +20,7 @@ func (box Rect) Joins(other Rect, least float64) bool {
 }
 
 // reachesEdge is whether the rectangle stands on the edge of the parcel.
-func (box Rect) reachesEdge(parcel Rect) bool {
+func (box rect) reachesEdge(parcel rect) bool {
 	return box.X0-parcel.X0 < meeting || parcel.X1-box.X1 < meeting ||
 		box.Z0-parcel.Z0 < meeting || parcel.Z1-box.Z1 < meeting
 }
@@ -34,7 +34,7 @@ type cutting struct {
 	gapMost      float64
 	budget       float64
 	next         int
-	lots, alleys []Rect
+	lots, alleys []rect
 }
 
 // cut leaves a lane round the court under the slabs' decks, cuts the rest
@@ -49,7 +49,7 @@ func (growing *accretion) cut() {
 		least: drawing.fixed("plot-least"), most: drawing.fixed("plot-most"),
 		stop:    drawing.fixed("plot-stop-reach"),
 		reach:   drawing.fixed("alley-reach"),
-		budget:  drawing.fixed("alley-share-most") * inner.Area(),
+		budget:  drawing.fixed("alley-share-most") * inner.area(),
 		gapMost: drawing.most("alley-width")}
 	cuts.split(inner, 0)
 	growing.out.Alleys = append(laneRound(court, inner), cuts.alleys...)
@@ -60,8 +60,8 @@ func (growing *accretion) cut() {
 
 // laneRound is the lane round the inside of a court, as four alleys: the
 // back and front as long as the court is wide, and the sides between them.
-func laneRound(court, inner Rect) []Rect {
-	return []Rect{{court.X0, court.Z0, court.X1, inner.Z0},
+func laneRound(court, inner rect) []rect {
+	return []rect{{court.X0, court.Z0, court.X1, inner.Z0},
 		{court.X0, inner.Z1, court.X1, court.Z1},
 		{court.X0, inner.Z0, inner.X0, inner.Z1},
 		{inner.X1, inner.Z0, court.X1, inner.Z1}}
@@ -69,11 +69,11 @@ func laneRound(court, inner Rect) []Rect {
 
 // split cuts one rectangle: it is left as a plot, or cut across its
 // longer side into two, with an alley between them if the draw says so.
-func (cut *cutting) split(box Rect, depth int) {
-	at := Place{Row: depth, Bay: cut.next}
+func (cut *cutting) split(box rect, depth int) {
+	at := place{Row: depth, Bay: cut.next}
 	cut.next++
-	along := box.Width() >= box.Depth()
-	length, cross := box.Width(), box.Depth()
+	along := box.width() >= box.depth()
+	length, cross := box.width(), box.depth()
 	if !along {
 		length, cross = cross, length
 	}
@@ -89,7 +89,7 @@ func (cut *cutting) split(box Rect, depth int) {
 	one, strip, two := box.cutAt(along, first, gap)
 	if gap > 0 {
 		cut.alleys = append(cut.alleys, strip)
-		cut.budget -= strip.Area()
+		cut.budget -= strip.area()
 	}
 	cut.split(one, depth+1)
 	cut.split(two, depth+1)
@@ -99,7 +99,7 @@ func (cut *cutting) split(box Rect, depth int) {
 // always if it is longer than the most, never if it cannot give two
 // plots of the least and room for an alley, and by the draw if it is
 // short enough to be left.
-func (cut *cutting) divides(length float64, at Place) bool {
+func (cut *cutting) divides(length float64, at place) bool {
 	switch {
 	case length > cut.most:
 		return true
@@ -114,7 +114,7 @@ func (cut *cutting) divides(length float64, at Place) bool {
 // gapped is whether a cut leaves an alley: not across a side longer than
 // the alleys reach, not when the alleys have used the share they may, and
 // otherwise by the draw.
-func (cut *cutting) gapped(length, cross float64, at Place) bool {
+func (cut *cutting) gapped(length, cross float64, at place) bool {
 	room := cross * cut.gapMost
 	return cross <= cut.reach && cut.budget >= room &&
 		length >= 2*cut.least+cut.gapMost &&
@@ -124,29 +124,29 @@ func (cut *cutting) gapped(length, cross float64, at Place) bool {
 // firstLength is how long the first plot of a cut is along the side
 // cut, out of the length there is, from where the cut falls but never so
 // short that either plot is under the least.
-func (cut *cutting) firstLength(length float64, at Place) float64 {
+func (cut *cutting) firstLength(length float64, at place) float64 {
 	first := length * cut.drawing.number("split-at", at)
 	return min(max(first, cut.least), length-cut.least)
 }
 
 // cutAt is the rectangle cut across its longer side, along x or z: the
 // plot that is first by a length, the gap of a width, and the rest.
-func (box Rect) cutAt(along bool, first, gap float64) (one, strip,
-	two Rect) {
+func (box rect) cutAt(along bool, first, gap float64) (one, strip,
+	two rect) {
 	if along {
-		one = Rect{box.X0, box.Z0, box.X0 + first, box.Z1}
-		strip = Rect{one.X1, box.Z0, one.X1 + gap, box.Z1}
-		return one, strip, Rect{strip.X1, box.Z0, box.X1, box.Z1}
+		one = rect{box.X0, box.Z0, box.X0 + first, box.Z1}
+		strip = rect{one.X1, box.Z0, one.X1 + gap, box.Z1}
+		return one, strip, rect{strip.X1, box.Z0, box.X1, box.Z1}
 	}
-	one = Rect{box.X0, box.Z0, box.X1, box.Z0 + first}
-	strip = Rect{box.X0, one.Z1, box.X1, one.Z1 + gap}
-	return one, strip, Rect{box.X0, strip.Z1, box.X1, box.Z1}
+	one = rect{box.X0, box.Z0, box.X1, box.Z0 + first}
+	strip = rect{box.X0, one.Z1, box.X1, one.Z1 + gap}
+	return one, strip, rect{box.X0, strip.Z1, box.X1, box.Z1}
 }
 
 // sealed are the alleys that do not reach the edge of the parcel
 // through other alleys they join by an opening of at least a given
 // width, found by spreading from those that stand on it.
-func sealed(alleys []Rect, parcel Rect, opening float64) []Rect {
+func sealed(alleys []rect, parcel rect, opening float64) []rect {
 	reached := make([]bool, len(alleys))
 	var queue []int
 	for index, alley := range alleys {
@@ -157,13 +157,13 @@ func sealed(alleys []Rect, parcel Rect, opening float64) []Rect {
 	}
 	for ; len(queue) > 0; queue = queue[1:] {
 		for index, alley := range alleys {
-			if !reached[index] && alley.Joins(alleys[queue[0]], opening) {
+			if !reached[index] && alley.joins(alleys[queue[0]], opening) {
 				reached[index] = true
 				queue = append(queue, index)
 			}
 		}
 	}
-	var closed []Rect
+	var closed []rect
 	for index, alley := range alleys {
 		if !reached[index] {
 			closed = append(closed, alley)

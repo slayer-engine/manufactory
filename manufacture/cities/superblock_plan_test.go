@@ -50,7 +50,7 @@ func TestAPlannedBlockIsSlabsAndCoresOnAPodiumRoundACourt(t *testing.T) {
 				t.Errorf("seed %d: no %s on a planned block", seed, kind)
 			}
 		}
-		if len(block.Yards) == 0 || block.Court.Area() <= 0 {
+		if len(block.Yards) == 0 || block.Court.area() <= 0 {
 			t.Errorf("seed %d: a planned court of no open ground", seed)
 		}
 	}
@@ -60,7 +60,7 @@ func TestTheSlabsRiseToTheStoreysTheirPeopleNeed(t *testing.T) {
 	block := growSuperblock(t, kowloon().at(0), 1)
 	var footprint float64
 	for _, plot := range usedAs(block, useFlats) {
-		footprint += plot.Lot.Area()
+		footprint += plot.Lot.area()
 	}
 	want := int(math.Ceil(parcelPeople * block.PerPerson / footprint))
 	if block.Storeys != want {
@@ -104,7 +104,7 @@ func TestMorePeopleNeverLowerTheSlabsAndMoreCrowdingNeverRaisesThem(
 
 func TestAccessDecksStandEveryThirdStoreyOnTheCourtFace(t *testing.T) {
 	block := growSuperblock(t, kowloon().at(0), 2)
-	every := drawerOf(t, superblockCulture, 1).count("deck-every", Place{})
+	every := drawerOf(t, superblockCulture, 1).count("deck-every", place{})
 	for _, deck := range block.Fixtures {
 		if deck.Kind != "deck" {
 			continue
@@ -127,7 +127,7 @@ func TestAccessDecksStandEveryThirdStoreyOnTheCourtFace(t *testing.T) {
 }
 
 // inside is whether a volume stands over a stretch of ground.
-func (volume Volume) inside(ground Rect) bool {
+func (volume Volume) inside(ground rect) bool {
 	return volume.Low[0] >= ground.X0-meeting &&
 		volume.High[0] <= ground.X1+meeting &&
 		volume.Low[2] >= ground.Z0-meeting &&
@@ -159,10 +159,10 @@ func TestDensityRisesWithAccretionAndComesFromTheFacts(t *testing.T) {
 		var floor float64
 		for _, plot := range block.Plots {
 			if plot.Use != useCore {
-				floor += plot.Lot.Area() * float64(plot.Storeys)
+				floor += plot.Lot.area() * float64(plot.Storeys)
 			}
 		}
-		want := floor / block.PerPerson / block.Parcel.Area()
+		want := floor / block.PerPerson / block.Parcel.area()
 		if math.Abs(density-want) > areaSlack {
 			t.Errorf("accretion %v: a density of %v, and the facts give %v",
 				grown, density, want)

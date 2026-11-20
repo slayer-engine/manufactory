@@ -78,9 +78,9 @@ func TestTheLandedLarsonStandsOnItsGear(t *testing.T) {
 	for _, each := range lights {
 		if !(each.At().Y > 0) {
 			t.Errorf("the light %q is at %v, not above the ground",
-				each.Name(), each.At())
+				each.name, each.At())
 		}
-		if each.Name() == bellyName && !(each.At().Y < held) {
+		if each.name == bellyName && !(each.At().Y < held) {
 			t.Errorf("the belly light is at %v, not under the hull at %v",
 				each.At().Y, held)
 		}

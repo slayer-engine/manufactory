@@ -41,16 +41,16 @@ func DensityOf(facts Facts) (float64, error) {
 	return float64(facts.Sleeps) / facts.PitchArea, nil
 }
 
-// Demand is the people a footprint must hold and what holding them asks:
+// demand is the people a footprint must hold and what holding them asks:
 // the footprint in square metres, the floor a person is given, the
 // crowding the people tolerate, and the crush limit, the most people a
 // square metre of floor holds standing.
-type Demand struct {
+type demand struct {
 	Occupants                             int
 	Footprint, PerPerson, Crowding, Crush float64
 }
 
-// Storeys is how many storeys a footprint rises to so that it holds its
+// storeys is how many storeys a footprint rises to so that it holds its
 // occupants at the crowding tolerated: the storeys the demand needs at
 // the design occupancy, over the crowding, rounded up. Nobody picks a
 // height.
@@ -58,7 +58,7 @@ type Demand struct {
 // It refuses a crowding at which a floor would hold more people to a
 // square metre than the crush limit, so that demand past it adds storeys,
 // never people on a floor; and a demand of no one, or on no footprint.
-func (demand Demand) Storeys() (int, error) {
+func (demand demand) storeys() (int, error) {
 	if demand.Occupants < 1 || !(demand.Footprint > 0) ||
 		!(demand.PerPerson >= leastPerPerson) || !(demand.Crowding > 0) {
 		return 0, fmt.Errorf("cities: a demand needs people, a footprint, "+
@@ -76,9 +76,9 @@ func (demand Demand) Storeys() (int, error) {
 	return int(math.Ceil(floors - wholeSlack)), nil
 }
 
-// Held is how many people a number of storeys on the footprint holds at
+// held is how many people a number of storeys on the footprint holds at
 // the crowding tolerated, which is how many fit under a ceiling.
-func (demand Demand) Held(storeys int) int {
+func (demand demand) held(storeys int) int {
 	return int(math.Floor(float64(storeys) * demand.Footprint *
 		demand.Crowding / demand.PerPerson))
 }

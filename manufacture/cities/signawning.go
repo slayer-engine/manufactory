@@ -11,7 +11,7 @@ import (
 // it: across the middle, as wide as the wall less a margin at each end, up
 // to the room the culture gives an awning, if the wall is upright, high
 // and long enough and nothing covers the stretch.
-func (drawing *drawer) awningMounts(wall wallEdge) []SignMount {
+func (drawing *drawer) awningMounts(wall wallEdge) []signMount {
 	wide := math.Min(wall.length-2*drawing.fixed("sign-awning-margin"),
 		drawing.fixed("sign-awning-room"))
 	rise := drawing.fixed("sign-awning-rise")
@@ -20,7 +20,7 @@ func (drawing *drawer) awningMounts(wall wallEdge) []SignMount {
 		!wall.clear(-wide/half, wide/half) {
 		return nil
 	}
-	return []SignMount{{Kind: MountAwning,
+	return []signMount{{Kind: MountAwning,
 		Point: wall.mid.Add(maths.Up.Scale(rise)), Out: wall.out,
 		Along: wall.along(), Wide: wide,
 		High:  drawing.fixed("sign-awning-high"),
@@ -33,7 +33,7 @@ func (drawing *drawer) awningMounts(wall wallEdge) []SignMount {
 // letters, and under it lamps. It is held by stays and plates at the wall.
 // Its frame has its x along the wall, middle at the mount's point, which
 // is the foot of the valance, its y up and its z out of the wall.
-func (job signJob) awning(mount SignMount) []Placed {
+func (job signJob) awning(mount signMount) []placedElement {
 	drawing := job.drawing
 	wide := math.Min(drawing.number("sign-awning-wide", job.at), mount.Wide)
 	reach := math.Min(drawing.number("sign-awning-reach", job.at),
@@ -61,13 +61,13 @@ func (job signJob) awning(mount SignMount) []Placed {
 // the culture's width, and when near, the ribs under it and the rail along
 // its front edge.
 func (job signJob) canopy(wide, reach, valance float64, cloth,
-	stripe *thing.Material) []Placed {
+	stripe *thing.Material) []placedElement {
 	drawing := job.drawing
 	drop, thick := drawing.fixed("sign-awning-drop"),
 		drawing.fixed("sign-canopy-thick")
 	width := drawing.fixed("sign-awning-stripe")
 	count := int(math.Ceil(wide / width))
-	var parts []Placed
+	var parts []placedElement
 	for index := range count {
 		left := -wide/half + float64(index)*width
 		across := math.Min(width, wide/half-left)
@@ -100,7 +100,7 @@ func (job signJob) canopy(wide, reach, valance float64, cloth,
 // in the middle of it, as tall as the culture fills it and made smaller to
 // fit its width: painted flat in a light paint, or in lit channel letters.
 func (job signJob) valanceLetters(wide, reach, valance,
-	thick float64) []Placed {
+	thick float64) []placedElement {
 	drawing := job.drawing
 	words := job.tradeWord("word")
 	span, err := job.width(words)
@@ -121,13 +121,13 @@ func (job signJob) valanceLetters(wide, reach, valance,
 // awningRig is what holds an awning to its wall: a stay at each end that
 // runs from a plate on the wall, bolted, above the canopy's back edge down
 // to the front corner of the canopy.
-func (job signJob) awningRig(wide, reach, valance float64) []Placed {
+func (job signJob) awningRig(wide, reach, valance float64) []placedElement {
 	drawing := job.drawing
 	side, plate := drawing.fixed("sign-stay-side"),
 		drawing.fixed("sign-plate-side")
 	high := valance + drawing.fixed("sign-awning-drop") +
 		drawing.fixed("sign-awning-stay-rise")
-	var parts []Placed
+	var parts []placedElement
 	for _, end := range []float64{-1, 1} {
 		x := end * (wide/half - side)
 		anchor := maths.V(x, high, 0)
@@ -144,7 +144,7 @@ func (job signJob) awningRig(wide, reach, valance float64) []Placed {
 // each throwing the awning's light on the pavement under it; for a lit
 // valance, lamps in the colour of its letters in front of it. One of the
 // warm lamps may be out.
-func (job signJob) awningLamps(wide, reach, valance float64) []Placed {
+func (job signJob) awningLamps(wide, reach, valance float64) []placedElement {
 	drawing := job.drawing
 	if job.look == lookLitValance {
 		return job.lamps(wide, maths.V(0, valance/half, reach+
@@ -166,7 +166,7 @@ func (job signJob) awningLamps(wide, reach, valance float64) []Placed {
 	roof := valance + drawing.fixed("sign-awning-drop")*back/reach
 	out := facePlan{spot: job.spot, lines: []textLine{{}}}.darkOne(wearLamp,
 		count)
-	var parts []Placed
+	var parts []placedElement
 	for index := range count {
 		x := -wide/half + wide*(float64(index)+1.0/half)/float64(count)
 		hung := maths.V(x, roof, reach-back)
@@ -177,7 +177,7 @@ func (job signJob) awningLamps(wide, reach, valance float64) []Placed {
 		}
 		parts = append(parts, strut("awning stalk", hung, top,
 			drawing.fixed("sign-awning-rib"), job.frame),
-			Placed{Element: Solid{Name: "sign lamp", Form: Box{head, head,
+			placedElement{Element: solid{Name: "sign lamp", Form: Box{head, head,
 				head}, Material: lit, Lamp: burning}, Place: standingAt(
 				top.Sub(maths.V(head/half, head, head/half)))})
 	}

@@ -23,7 +23,7 @@ const (
 // allows one more; on an approach, taller buildings near the span and
 // lower ones near the ground.
 func (bridge *Bridge) lotKind(each stretch, index int) string {
-	drawing, at := bridge.drawing, Place{Opening: index}
+	drawing, at := bridge.drawing, place{Opening: index}
 	name := "lot-kind"
 	var skip []string
 	if each.approach {
@@ -42,11 +42,11 @@ func (bridge *Bridge) lotKind(each stretch, index int) string {
 // that is a lot has one less depth than the bridge it is on.
 func (bridge *Bridge) lot(kind string, index int, level Detail) (Design,
 	error) {
-	drawing, at := bridge.drawing, Place{Opening: index}
+	drawing, at := bridge.drawing, place{Opening: index}
 	seed := Seed(uint64(bridge.seed)<<lotSeedBits | uint64(index))
 	switch {
 	case strings.HasPrefix(kind, terracePrefix):
-		return TerraceAt(strings.TrimPrefix(kind, terracePrefix), seed, nil,
+		return terraceAtDetail(strings.TrimPrefix(kind, terracePrefix), seed, nil,
 			level)
 	case kind == lotCondominium:
 		return CondominiumAt(seed, nil, level)
@@ -77,9 +77,9 @@ func (bridge *Bridge) lot(kind string, index int, level Detail) (Design,
 // each stretch, a lot that does not fit left out unless it is the first of
 // its stretch. If the bridge has a second deck its lots stand on that too,
 // at the share of them the culture says.
-func (bridge *Bridge) lots(stretches []stretch, level Detail) ([]Placed,
+func (bridge *Bridge) lots(stretches []stretch, level Detail) ([]placedElement,
 	error) {
-	var parts []Placed
+	var parts []placedElement
 	index := 0
 	for _, side := range []float64{-1, 1} {
 		for _, each := range stretches {
@@ -90,7 +90,7 @@ func (bridge *Bridge) lots(stretches []stretch, level Detail) ([]Placed,
 			parts = append(parts, made...)
 			if bridge.Second && !each.approach {
 				made, err := bridge.fill(each, side,
-					bridge.drawing.number("second-deck-gap", Place{}), &index,
+					bridge.drawing.number("second-deck-gap", place{}), &index,
 					level)
 				if err != nil {
 					return nil, err
@@ -105,12 +105,12 @@ func (bridge *Bridge) lots(stretches []stretch, level Detail) ([]Placed,
 // fill packs a stretch with lots along one side of the deck, standing on
 // the deck's level raised by lift.
 func (bridge *Bridge) fill(each stretch, side, lift float64, index *int,
-	level Detail) ([]Placed, error) {
+	level Detail) ([]placedElement, error) {
 	drawing := bridge.drawing
 	cursor := each.from + drawing.fixed("deck-end-margin")
-	var parts []Placed
+	var parts []placedElement
 	for first := true; cursor < each.to; first = false {
-		at := Place{Opening: *index}
+		at := place{Opening: *index}
 		*index++
 		if lift > 0 && !drawing.chance("second-deck-share", at) {
 			cursor += drawing.fixed("block-length") / 4
@@ -120,7 +120,7 @@ func (bridge *Bridge) fill(each stretch, side, lift float64, index *int,
 		if err != nil {
 			return nil, err
 		}
-		low, high, err := design.Extent(hullLevel)
+		low, high, err := design.extent(hullLevel)
 		if err != nil {
 			return nil, err
 		}
@@ -147,9 +147,9 @@ func (bridge *Bridge) standLot(design Design, low, high maths.Vec, side,
 	near := drawing.fixed("street-width")/2 + drawing.fixed("sidewalk")
 	if side < 0 {
 		at := maths.V(cursor-low.X, height, -near-high.Z)
-		return design.At(maths.NewSubspace(at, maths.Identity, 0))
+		return design.at(maths.NewSubspace(at, maths.Identity, 0))
 	}
 	at := maths.V(cursor+high.X, height, near+high.Z)
 	turn := maths.Rotation(maths.YAxis, halfTurn*maths.Degree)
-	return design.At(maths.NewSubspace(at, turn, 0))
+	return design.at(maths.NewSubspace(at, turn, 0))
 }

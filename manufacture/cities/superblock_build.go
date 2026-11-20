@@ -19,7 +19,7 @@ const (
 // most is the greatest value an element ranging between two may take,
 // which is how a bound that holds whatever is drawn is read from data.
 func (drawing *drawer) most(name string) float64 {
-	each, _ := drawing.found(name, DrawRange)
+	each, _ := drawing.found(name, drawRange)
 	return each.Most
 }
 
@@ -31,21 +31,21 @@ func same(first, second float64) bool {
 
 // beyond is the strip of air outside one side of the rectangle, as deep
 // as given, along the whole of that side.
-func (box Rect) beyond(side int, proud float64) Rect {
+func (box rect) beyond(side int, proud float64) rect {
 	switch side {
 	case frontSide:
-		return Rect{box.X0, box.Z1, box.X1, box.Z1 + proud}
+		return rect{box.X0, box.Z1, box.X1, box.Z1 + proud}
 	case eastSide:
-		return Rect{box.X1, box.Z0, box.X1 + proud, box.Z1}
+		return rect{box.X1, box.Z0, box.X1 + proud, box.Z1}
 	case backSide:
-		return Rect{box.X0, box.Z0 - proud, box.X1, box.Z0}
+		return rect{box.X0, box.Z0 - proud, box.X1, box.Z0}
 	}
-	return Rect{box.X0 - proud, box.Z0, box.X0, box.Z1}
+	return rect{box.X0 - proud, box.Z0, box.X0, box.Z1}
 }
 
 // covers is whether a neighbour stands against the whole of one side of
 // a lot, with no gap between.
-func covers(neighbour, lot Rect, side int) bool {
+func covers(neighbour, lot rect, side int) bool {
 	spansX := neighbour.X0 <= lot.X0+meeting && neighbour.X1 >= lot.X1-meeting
 	spansZ := neighbour.Z0 <= lot.Z0+meeting && neighbour.Z1 >= lot.Z1-meeting
 	switch side {
@@ -64,8 +64,8 @@ func covers(neighbour, lot Rect, side int) bool {
 // its face looking out along z, set in the parcel's; and the wall's
 // length. The front and back walls run the whole width, and the side
 // walls stand between them, so that no corner is drawn twice.
-func wallFrame(lot Rect, side int, recess float64) (maths.Subspace, float64) {
-	width, depth := lot.Width(), lot.Depth()-2*recess
+func wallFrame(lot rect, side int, recess float64) (maths.Subspace, float64) {
+	width, depth := lot.width(), lot.depth()-2*recess
 	switch side {
 	case frontSide:
 		return standingAt(maths.V(lot.X0, 0, lot.Z1)), width
@@ -155,14 +155,14 @@ func (growing *accretion) settle(volume Volume) bool {
 // of it, never fewer than the least; and no more than the accretion has
 // let the court's buildings grow to, which is the least at nought and the
 // ceiling at one.
-func (growing *accretion) storeysOf(at Place) int {
+func (growing *accretion) storeysOf(at place) int {
 	drawing := growing.drawing
 	ceiling := float64(growing.ask.Ceiling)
 	storeys := ceiling * drawing.number("short-fraction", at)
 	if drawing.chance("near-ceiling", at) {
 		storeys = ceiling - float64(drawing.count("near-drop", at))
 	}
-	least := min(float64(drawing.count("least-storeys", Place{})), ceiling)
+	least := min(float64(drawing.count("least-storeys", place{})), ceiling)
 	grown := math.Round(least + (ceiling-least)*growing.grown)
 	return int(min(max(least, math.Floor(storeys)), grown))
 }
@@ -174,20 +174,20 @@ func (growing *accretion) raise() {
 	drawing := growing.drawing
 	palette, cladding := drawing.options("palette"),
 		drawing.options("cladding")
-	planned := wall(drawing.pick("palette", palette, Place{}),
-		drawing.pick("cladding", cladding, Place{}))
+	planned := wall(drawing.pick("palette", palette, place{}),
+		drawing.pick("cladding", cladding, place{}))
 	for index, plot := range growing.out.Plots {
 		growing.walls = append(growing.walls, planned)
 		growing.solids = append(growing.solids, plot.volume(index))
 	}
 	for index, lot := range growing.lots {
-		at := Place{Row: infillRow, Bay: index}
+		at := place{Row: infillRow, Bay: index}
 		if !drawing.gate("infill-share", at, growing.grown, nil) {
 			growing.out.Yards = append(growing.out.Yards, lot)
 			continue
 		}
 		storeys := growing.storeysOf(at)
-		growing.add(Plot{Lot: lot, Use: useInfill, Base: growing.out.Deck,
+		growing.add(plot{Lot: lot, Use: useInfill, Base: growing.out.Deck,
 			Storeys: storeys, Height: growing.out.Deck + float64(storeys)*
 				drawing.number("storey-height", at)}, at)
 	}
@@ -195,7 +195,7 @@ func (growing *accretion) raise() {
 
 // add keeps a plot built by the accretion, in a wall of its own, and makes
 // it solid.
-func (growing *accretion) add(plot Plot, at Place) {
+func (growing *accretion) add(plot plot, at place) {
 	drawing := growing.drawing
 	growing.walls = append(growing.walls, wall(
 		drawing.pick("palette", drawing.options("palette"), at),
@@ -218,13 +218,13 @@ func (growing *accretion) top() {
 			continue
 		}
 		roof := slab.Lot.inset(wall)
-		along := roof.Width() >= roof.Depth()
+		along := roof.width() >= roof.depth()
 		start, end := roof.Z0, roof.Z1
 		if along {
 			start, end = roof.X0, roof.X1
 		}
 		for piece := 0; start < end-drawing.fixed("plot-least"); piece++ {
-			at := Place{Row: toppingRow, Bay: index, Storey: piece}
+			at := place{Row: toppingRow, Bay: index, Storey: piece}
 			length := min(drawing.number("topping-length", at), end-start)
 			growing.topping(at, slab, roof.span(along, start, start+length))
 			start += length
@@ -234,7 +234,7 @@ func (growing *accretion) top() {
 
 // topping is floors added on a stretch of a slab's roof, if the gate lets
 // them through and one of them fits under the ceiling.
-func (growing *accretion) topping(at Place, slab Plot, lot Rect) {
+func (growing *accretion) topping(at place, slab plot, lot rect) {
 	drawing := growing.drawing
 	if !drawing.gate("topping-share", at, growing.grown, nil) {
 		return
@@ -246,7 +246,7 @@ func (growing *accretion) topping(at Place, slab Plot, lot Rect) {
 	if storeys < 1 {
 		return
 	}
-	growing.add(Plot{Lot: lot, Use: useTopping, Base: base, Storeys: storeys,
+	growing.add(plot{Lot: lot, Use: useTopping, Base: base, Storeys: storeys,
 		Height: base + float64(storeys)*high}, at)
 }
 
@@ -281,8 +281,8 @@ func (growing *accretion) house(index int) {
 	drawing := growing.drawing
 	plot, wall := growing.out.Plots[index], growing.walls[index]
 	lot, recess := plot.Lot, drawing.fixed("recess")
-	body := put("wall", Box{lot.Width() - 2*recess, plot.Height - plot.Base,
-		lot.Depth() - 2*recess}, wall,
+	body := put("wall", Box{lot.width() - 2*recess, plot.Height - plot.Base,
+		lot.depth() - 2*recess}, wall,
 		maths.V(lot.X0+recess, plot.Base, lot.Z0+recess))
 	growing.parts = append(growing.parts, body)
 	for side := range sidesAround {
@@ -295,9 +295,9 @@ func (growing *accretion) house(index int) {
 func (growing *accretion) roofed(index int) {
 	plot := growing.out.Plots[index]
 	lot := plot.Lot
-	shape := massShape{width: lot.Width(), depth: lot.Depth()}
-	roof, err := growing.drawing.roof(Place{Bay: index}, shape,
-		growing.walls[index]).Parts()
+	shape := massShape{width: lot.width(), depth: lot.depth()}
+	roof, err := growing.drawing.roof(place{Bay: index}, shape,
+		growing.walls[index]).parts()
 	growing.drawing.fail(err)
 	growing.parts = append(growing.parts, within(roof, standingAt(
 		maths.V(lot.X0, plot.Height, lot.Z0)))...)
@@ -328,7 +328,7 @@ func (growing *accretion) face(index, side int) {
 	frame, width := wallFrame(plot.Lot, side, drawing.fixed("recess"))
 	front := growing.plain(index, width, plot.Height-plot.Base)
 	front.Storeys = growing.rows(index, side, width)
-	parts, err := front.Parts()
+	parts, err := front.parts()
 	drawing.fail(err)
 	growing.parts = append(growing.parts, within(parts, raised(frame,
 		plot.Base))...)
@@ -336,9 +336,9 @@ func (growing *accretion) face(index, side int) {
 
 // plain is a facade of the superblock's own, a width and a height, with
 // no openings yet.
-func (growing *accretion) plain(index int, width, height float64) Facade {
+func (growing *accretion) plain(index int, width, height float64) facade {
 	drawing := growing.drawing
-	return Facade{Width: width, Height: height,
+	return facade{Width: width, Height: height,
 		Recess:           drawing.fixed("recess"),
 		FrameWidth:       drawing.fixed("frame-width"),
 		GlassThickness:   drawing.fixed("glass-thickness"),
@@ -347,10 +347,10 @@ func (growing *accretion) plain(index int, width, height float64) Facade {
 }
 
 // rows are the windows of each storey of one wall, from the ground up.
-func (growing *accretion) rows(index, side int, width float64) [][]Opening {
-	rows := make([][]Opening, growing.out.Plots[index].Storeys)
+func (growing *accretion) rows(index, side int, width float64) [][]facadeOpening {
+	rows := make([][]facadeOpening, growing.out.Plots[index].Storeys)
 	for storey := range rows {
-		rows[storey] = growing.row(Place{Row: side, Bay: index,
+		rows[storey] = growing.row(place{Row: side, Bay: index,
 			Storey: storey}, width)
 	}
 	return rows
@@ -359,11 +359,11 @@ func (growing *accretion) rows(index, side int, width float64) [][]Opening {
 // row is the windows of one storey of a wall: as many as the wall has
 // room for at the culture's pitch, all one size, set at the same gap
 // from each other and from the wall's ends.
-func (growing *accretion) row(at Place, width float64) []Opening {
+func (growing *accretion) row(at place, width float64) []facadeOpening {
 	drawing := growing.drawing
 	edge := drawing.fixed("window-edge")
 	count := int((width - 2*edge) / drawing.fixed("window-pitch"))
-	windows := make([]Opening, count)
+	windows := make([]facadeOpening, count)
 	widths := make([]float64, count)
 	for index := range windows {
 		at.Opening = index
@@ -383,7 +383,7 @@ func (growing *accretion) row(at Place, width float64) []Opening {
 // does not depend on the chances.
 func (growing *accretion) jetty(index int) {
 	drawing := growing.drawing
-	at := Place{Bay: index}
+	at := place{Bay: index}
 	plot := growing.out.Plots[index]
 	side := growing.order.IntN(sidesAround)
 	if !drawing.gate("jetty-chance", at, growing.grown, nil) ||
@@ -398,7 +398,7 @@ func (growing *accretion) jetty(index int) {
 		High: [3]float64{strip.X1, plot.Height, strip.Z1}}
 	if growing.settle(volume) {
 		growing.parts = append(growing.parts, put("jetty", Box{
-			strip.Width(), plot.Height - low, strip.Depth()},
+			strip.width(), plot.Height - low, strip.depth()},
 			growing.walls[index], maths.V(strip.X0, low, strip.Z0)))
 	}
 }

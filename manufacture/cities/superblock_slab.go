@@ -24,15 +24,15 @@ func (growing *accretion) podium() {
 	drawing := growing.drawing
 	out := growing.out
 	concrete := paint("podium", drawing.pick("podium-colour",
-		drawing.options("podium-colour"), Place{}))
+		drawing.options("podium-colour"), place{}))
 	recess := drawing.fixed("recess")
 	body := out.Podium.inset(recess)
-	growing.parts = append(growing.parts, put("podium", Box{body.Width(),
-		out.Deck, body.Depth()}, concrete, maths.V(body.X0, 0, body.Z0)))
+	growing.parts = append(growing.parts, put("podium", Box{body.width(),
+		out.Deck, body.depth()}, concrete, maths.V(body.X0, 0, body.Z0)))
 	paving := paint("paving", drawing.pick("court-paving",
-		drawing.options("court-paving"), Place{}))
-	growing.parts = append(growing.parts, put("court", Box{out.Court.Width(),
-		drawing.fixed("paving-thickness"), out.Court.Depth()}, paving,
+		drawing.options("court-paving"), place{}))
+	growing.parts = append(growing.parts, put("court", Box{out.Court.width(),
+		drawing.fixed("paving-thickness"), out.Court.depth()}, paving,
 		maths.V(out.Court.X0, out.Deck, out.Court.Z0)))
 	growing.ramp(concrete)
 	for side := range sidesAround {
@@ -48,32 +48,32 @@ func (growing *accretion) shops(side int, concrete *thing.Material) {
 	frame, length := wallFrame(growing.out.Podium, side, 0)
 	count := int(length / drawing.fixed("shop-pitch"))
 	windows := growing.shopRow(side, count, length)
-	front := Facade{Width: length, Height: growing.out.Deck,
+	front := facade{Width: length, Height: growing.out.Deck,
 		Recess:           drawing.fixed("recess"),
 		FrameWidth:       drawing.fixed("frame-width"),
 		GlassThickness:   drawing.fixed("glass-thickness"),
 		ShutterThickness: drawing.fixed("shutter-thickness"),
 		Wall:             concrete,
-		Storeys:          [][]Opening{windows, growing.parking(count, length)}}
-	parts, err := front.Parts()
+		Storeys:          [][]facadeOpening{windows, growing.parking(count, length)}}
+	parts, err := front.parts()
 	drawing.fail(err)
 	growing.parts = append(growing.parts, within(parts, frame)...)
 	for shop, window := range windows {
-		growing.fascia(Place{Row: side, Bay: shop}, frame, window.Left)
+		growing.fascia(place{Row: side, Bay: shop}, frame, window.Left)
 	}
 }
 
 // shopRow is the shops' windows along one side of the podium, lit or dark.
-func (growing *accretion) shopRow(side, count int, length float64) []Opening {
+func (growing *accretion) shopRow(side, count int, length float64) []facadeOpening {
 	drawing := growing.drawing
-	windows := make([]Opening, count)
+	windows := make([]facadeOpening, count)
 	widths := make([]float64, count)
 	frames := drawing.options("frame-colour")
 	for shop := range windows {
-		at := Place{Row: side, Bay: shop}
+		at := place{Row: side, Bay: shop}
 		pane, err := drawing.glass(at)
 		drawing.fail(err)
-		windows[shop] = Opening{Width: drawing.fixed("shop-window-width"),
+		windows[shop] = facadeOpening{Width: drawing.fixed("shop-window-width"),
 			Height: drawing.fixed("shop-window-height"),
 			Sill:   drawing.fixed("shop-sill"), Pane: pane,
 			Frame: paint("frame", drawing.pick("frame-colour", frames, at))}
@@ -84,14 +84,14 @@ func (growing *accretion) shopRow(side, count int, length float64) []Opening {
 
 // parking is the openings of the parking storey over the shops, one over
 // each shop, dark.
-func (growing *accretion) parking(count int, length float64) []Opening {
+func (growing *accretion) parking(count int, length float64) []facadeOpening {
 	drawing := growing.drawing
 	dark := paint("parking", drawing.pick("carpark-dark",
-		drawing.options("carpark-dark"), Place{}))
-	slots := make([]Opening, count)
+		drawing.options("carpark-dark"), place{}))
+	slots := make([]facadeOpening, count)
 	widths := make([]float64, count)
 	for slot := range slots {
-		slots[slot] = Opening{Width: drawing.fixed("carpark-slot-width"),
+		slots[slot] = facadeOpening{Width: drawing.fixed("carpark-slot-width"),
 			Height: drawing.fixed("carpark-slot-height"),
 			Sill:   drawing.fixed("carpark-slot-sill"), Pane: dark,
 			Frame: dark}
@@ -101,7 +101,7 @@ func (growing *accretion) parking(count int, length float64) []Opening {
 }
 
 // placed is a row of openings spread evenly along a length.
-func placed(openings []Opening, widths []float64, length float64) []Opening {
+func placed(openings []facadeOpening, widths []float64, length float64) []facadeOpening {
 	lefts, _ := spread(0, length, widths)
 	for index := range openings {
 		openings[index].Left = lefts[index]
@@ -112,7 +112,7 @@ func placed(openings []Opening, widths []float64, length float64) []Opening {
 // fascia is one shop's canopy over the pavement and its sign over the
 // canopy, which glows, over the shop's window from its left edge, if the
 // pavement is clear there.
-func (growing *accretion) fascia(at Place, frame maths.Subspace,
+func (growing *accretion) fascia(at place, frame maths.Subspace,
 	left float64) {
 	drawing := growing.drawing
 	wide := drawing.fixed("shop-window-width")
@@ -130,7 +130,7 @@ func (growing *accretion) fascia(at Place, frame maths.Subspace,
 		Glow: colourOf(lamp).Scale(drawing.fixed("sign-glow"))}
 	canopy := paint("canopy", drawing.pick("box-colour",
 		drawing.options("box-colour"), at))
-	growing.parts = append(growing.parts, within([]Placed{
+	growing.parts = append(growing.parts, within([]placedElement{
 		put("canopy", Box{wide, thick, size.Depth}, canopy, corner),
 		put("sign", Box{wide, drawing.fixed("fascia-height"),
 			drawing.fixed("fascia-proud")}, sign,
@@ -156,7 +156,7 @@ func (growing *accretion) ramp(concrete *thing.Material) {
 		return
 	}
 	slope := math.Atan2(rise, length)
-	growing.parts = append(growing.parts, Placed{Element: Solid{Name: "ramp",
+	growing.parts = append(growing.parts, placedElement{Element: solid{Name: "ramp",
 		Form:     Box{math.Hypot(length, rise), thick, width},
 		Material: concrete}, Place: maths.NewSubspace(
 		maths.V(from, 0, podium.Z0-width), maths.Rotation(maths.ZAxis,
@@ -176,8 +176,8 @@ func (growing *accretion) slab(index int) {
 	}
 	body := plot.Lot.trimmed(plot.Out, shells[plot.Out]).trimmed(court,
 		shells[court])
-	growing.parts = append(growing.parts, put("wall", Box{body.Width(),
-		plot.Height - plot.Base, body.Depth()}, growing.walls[index],
+	growing.parts = append(growing.parts, put("wall", Box{body.width(),
+		plot.Height - plot.Base, body.depth()}, growing.walls[index],
 		maths.V(body.X0, plot.Base, body.Z0)))
 	growing.roofed(index)
 	growing.decks(index)
@@ -191,13 +191,13 @@ func (growing *accretion) slabFace(index, side int) float64 {
 	frame, width := wallFrame(plot.Lot, side, 0)
 	shape := massShape{width: width, depth: across(plot.Lot, side) / half,
 		storeys: plot.Storeys, door: doorNone}
-	front := growing.homes.facade(Place{}, shape, growing.walls[index])
-	front.Storeys = growing.homesRows(Place{Bay: faceKey(index, side)},
+	front := growing.homes.facade(place{}, shape, growing.walls[index])
+	front.Storeys = growing.homesRows(place{Bay: faceKey(index, side)},
 		width, plot.Storeys)
 	if front.Level == demoLevel {
 		front.Cavity = front.cavityFor(shape.depth)
 	}
-	parts, err := front.Parts()
+	parts, err := front.parts()
 	growing.drawing.fail(err)
 	growing.parts = append(growing.parts, within(parts, raised(frame,
 		plot.Base))...)
@@ -205,17 +205,17 @@ func (growing *accretion) slabFace(index, side int) float64 {
 }
 
 // across is how deep a rectangle is from one side to the other.
-func across(box Rect, side int) float64 {
+func across(box rect, side int) float64 {
 	if side == frontSide || side == backSide {
-		return box.Depth()
+		return box.depth()
 	}
-	return box.Width()
+	return box.width()
 }
 
 // homesRows are the windows of every storey of a slab's face.
-func (growing *accretion) homesRows(at Place, width float64,
-	storeys int) [][]Opening {
-	rows := make([][]Opening, storeys)
+func (growing *accretion) homesRows(at place, width float64,
+	storeys int) [][]facadeOpening {
+	rows := make([][]facadeOpening, storeys)
 	for storey := range rows {
 		at.Storey = storey
 		rows[storey] = growing.homesRow(at, width)
@@ -227,14 +227,14 @@ func (growing *accretion) homesRows(at Place, width float64,
 // face has room for at the slab's pitch, split into dwellings of the
 // number the condominium draws, each dressed by its household's choices
 // where the faces are drawn with households.
-func (growing *accretion) homesRow(at Place, width float64) []Opening {
+func (growing *accretion) homesRow(at place, width float64) []facadeOpening {
 	homes := growing.homes
 	edge := growing.drawing.fixed("window-edge")
 	count := int((width - 2*edge) / growing.drawing.fixed("slab-window-pitch"))
 	per := max(homes.count("dwelling-windows", at), 1)
-	windows := make([]Opening, count)
+	windows := make([]facadeOpening, count)
 	widths := make([]float64, count)
-	var home *Household
+	var home *household
 	for index := range windows {
 		at.Opening, at.Dwelling = index, index/per
 		if homes.homes && index%per == 0 {
@@ -257,8 +257,8 @@ func (growing *accretion) homesRow(at Place, width float64) []Opening {
 
 // deckStoreys are the storeys of a slab that an access deck stands at:
 // every few, from the first of them, under the top.
-func (growing *accretion) deckStoreys(plot Plot) []int {
-	every := growing.drawing.count("deck-every", Place{})
+func (growing *accretion) deckStoreys(plot plot) []int {
+	every := growing.drawing.count("deck-every", place{})
 	var storeys []int
 	for storey := every; storey < plot.Storeys; storey += every {
 		storeys = append(storeys, storey)
@@ -272,10 +272,10 @@ func (growing *accretion) decked(index int) {
 	plot := growing.out.Plots[index]
 	homes := growing.homes
 	if homes.onDecks == nil {
-		homes.onDecks = map[Place]bool{}
+		homes.onDecks = map[place]bool{}
 	}
 	for _, storey := range growing.deckStoreys(plot) {
-		homes.onDecks[Place{Bay: faceKey(index, opposite(plot.Out)),
+		homes.onDecks[place{Bay: faceKey(index, opposite(plot.Out)),
 			Storey: storey}] = true
 	}
 }
@@ -290,9 +290,9 @@ func (growing *accretion) decks(index int) {
 	thick, rail := drawing.fixed("deck-thickness"), drawing.fixed("rail-height")
 	bar := drawing.fixed("rail-bar")
 	concrete := paint("deck", drawing.pick("podium-colour",
-		drawing.options("podium-colour"), Place{}))
+		drawing.options("podium-colour"), place{}))
 	steel := paint("rail", drawing.pick("cage-colour",
-		drawing.options("cage-colour"), Place{Bay: index}))
+		drawing.options("cage-colour"), place{Bay: index}))
 	strip := plot.Lot.beyond(court, drawing.fixed("deck-depth"))
 	edge := strip.edge(court, bar)
 	for _, storey := range growing.deckStoreys(plot) {
@@ -303,9 +303,9 @@ func (growing *accretion) decks(index int) {
 			continue
 		}
 		growing.parts = append(growing.parts,
-			put("deck", Box{strip.Width(), thick, strip.Depth()}, concrete,
+			put("deck", Box{strip.width(), thick, strip.depth()}, concrete,
 				maths.V(strip.X0, floor-thick, strip.Z0)),
-			put("rail", Box{edge.Width(), rail, edge.Depth()}, steel,
+			put("rail", Box{edge.width(), rail, edge.depth()}, steel,
 				maths.V(edge.X0, floor, edge.Z0)))
 	}
 }
@@ -323,8 +323,8 @@ func (growing *accretion) core(index int) {
 			body = body.trimmed(side, recess)
 		}
 	}
-	growing.parts = append(growing.parts, put("wall", Box{body.Width(),
-		plot.Height - plot.Base, body.Depth()}, growing.walls[index],
+	growing.parts = append(growing.parts, put("wall", Box{body.width(),
+		plot.Height - plot.Base, body.depth()}, growing.walls[index],
 		maths.V(body.X0, plot.Base, body.Z0)))
 	for side := range sidesAround {
 		if growing.open(index, side) {
@@ -355,14 +355,14 @@ func (growing *accretion) landings(index, side int) {
 	frame, width := wallFrame(plot.Lot, side, 0)
 	front := growing.plain(index, width, plot.Height-plot.Base)
 	front.Ground = plot.Ground
-	front.Storeys = make([][]Opening, plot.Storeys)
+	front.Storeys = make([][]facadeOpening, plot.Storeys)
 	for storey := range front.Storeys {
-		slit := drawing.window(Place{Row: side, Bay: index, Storey: storey})
+		slit := drawing.window(place{Row: side, Bay: index, Storey: storey})
 		slit.Width = drawing.fixed("core-slit-width")
 		slit.Left = (width - slit.Width) / half
-		front.Storeys[storey] = []Opening{slit}
+		front.Storeys[storey] = []facadeOpening{slit}
 	}
-	parts, err := front.Parts()
+	parts, err := front.parts()
 	drawing.fail(err)
 	growing.parts = append(growing.parts, within(parts, raised(frame,
 		plot.Base))...)

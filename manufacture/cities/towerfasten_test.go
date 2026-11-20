@@ -14,10 +14,10 @@ var fastenerParts = []string{"post bolt", "anchor plate", "anchor bolt"}
 // fastenedSkins are the skins that have posts and bands to fasten to,
 // and the skins that have posts only.
 var (
-	fastenedSkins = []Skin{SkinCurtain, SkinMirror, SkinConcrete,
-		SkinVaporwave}
-	postsOnly = []Skin{SkinGranite}
-	unfixed   = []Skin{SkinGothic, SkinCantilever, SkinStainless}
+	fastenedSkins = []Skin{skinCurtain, skinMirror, skinConcrete,
+		skinVaporwave}
+	postsOnly = []Skin{skinGranite}
+	unfixed   = []Skin{skinGothic, skinCantilever, skinStainless}
 )
 
 // coarseFrom is a leveller that draws a thing at the demo level only if
@@ -111,7 +111,7 @@ func TestEveryAnchorPlateHasFourBoltsAndEveryPostTwoPerStoreyAtLeast(
 }
 
 func TestFastenersAreSteelSoTheWorldRustsThem(t *testing.T) {
-	drawn := drawnTower(t, towerOf(t, 3, 0, plainPins(SkinCurtain)), "demo", 0)
+	drawn := drawnTower(t, towerOf(t, 3, 0, plainPins(skinCurtain)), "demo", 0)
 	for _, name := range fastenerParts {
 		for _, one := range named(drawn, name) {
 			if !strings.Contains(one.Material.Name, "steel") {
@@ -122,7 +122,7 @@ func TestFastenersAreSteelSoTheWorldRustsThem(t *testing.T) {
 }
 
 func TestNoFastenerStandsOnTheGroundFloorOrBelowIt(t *testing.T) {
-	tower := towerOf(t, 3, 0, plainPins(SkinCurtain))
+	tower := towerOf(t, 3, 0, plainPins(skinCurtain))
 	drawn := drawnTower(t, tower, "demo", 0)
 	ground := tower.baseHeight() + tower.storeyHeight()
 	for _, name := range fastenerParts {
@@ -139,8 +139,8 @@ func TestNoFastenerStandsOnTheGroundFloorOrBelowIt(t *testing.T) {
 func TestFastenersAreLeftToTheTilesTheLevellerGivesTheDemoLevel(
 	t *testing.T) {
 	const bandsOnly, everyTile = 20.0, 2.0
-	far := counts(levelledTower(t, SkinCurtain, coarseFrom(bandsOnly)))
-	near := counts(levelledTower(t, SkinCurtain, coarseFrom(everyTile)))
+	far := counts(levelledTower(t, skinCurtain, coarseFrom(bandsOnly)))
+	near := counts(levelledTower(t, skinCurtain, coarseFrom(everyTile)))
 	for _, name := range fastenerParts {
 		if far[name] != 0 {
 			t.Errorf("%d %q in tiles the leveller left at quick", far[name],
@@ -158,7 +158,7 @@ func TestFastenersAreLeftToTheTilesTheLevellerGivesTheDemoLevel(
 func TestADemoDesignDrawnAtQuickHasAWallAtTheRecessAndAQuickDesignHasNone(
 	t *testing.T) {
 	everything := coarseFrom(1e9)
-	quick, err := towerOf(t, 3, 0, plainPins(SkinCurtain)).Design(quickLevel,
+	quick, err := towerOf(t, 3, 0, plainPins(skinCurtain)).Design(quickLevel,
 		0)
 	if err != nil {
 		t.Fatal(err)
@@ -168,8 +168,8 @@ func TestADemoDesignDrawnAtQuickHasAWallAtTheRecessAndAQuickDesignHasNone(
 	if err != nil {
 		t.Fatal(err)
 	}
-	inDemo := levelledTower(t, SkinCurtain, everything)
-	demo := drawnTower(t, towerOf(t, 3, 0, plainPins(SkinCurtain)), "demo", 0)
+	inDemo := levelledTower(t, skinCurtain, everything)
+	demo := drawnTower(t, towerOf(t, 3, 0, plainPins(skinCurtain)), "demo", 0)
 	walls := func(drawn []Rendered) int {
 		found := counts(drawn)
 		return found["glass"] + found["body"]

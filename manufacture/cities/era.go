@@ -21,7 +21,7 @@ const (
 
 // eraAt is the era of the bay at a place, or nothing for a culture that
 // says no eras. The roll is drawn for the bay, so neighbours may differ.
-func (drawing *drawer) eraAt(at Place) string {
+func (drawing *drawer) eraAt(at place) string {
 	if !drawing.has(eraElement) {
 		return ""
 	}
@@ -29,7 +29,7 @@ func (drawing *drawer) eraAt(at Place) string {
 	shares := make([]float64, len(eras))
 	var total float64
 	for index, one := range eras {
-		shares[index] = drawing.number(eraSharePrefix+one.Name, Place{})
+		shares[index] = drawing.number(eraSharePrefix+one.Name, place{})
 		total += shares[index]
 	}
 	left := drawing.number(eraRollElement, at) * total
@@ -43,7 +43,7 @@ func (drawing *drawer) eraAt(at Place) string {
 
 // eraColour is the colour of a bay's wall: the row's own, or, where the
 // bay's era has a palette of its own, one drawn from that.
-func (plan rowPlan) eraColour(drawing *drawer, at Place) option {
+func (plan rowPlan) eraColour(drawing *drawer, at place) option {
 	if drawing.era != "" && drawing.has("palette-"+drawing.era) {
 		return drawing.pick("palette", drawing.options("palette"), at)
 	}

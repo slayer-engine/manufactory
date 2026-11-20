@@ -11,7 +11,7 @@ import (
 // it changes reflection and shadow geometry and must be compared as an image.
 const cityDistantLit = "distant-lit"
 
-// CityDetailView opts a clustered city into a camera-relative trial. Eye and
+// cityDetailView opts a clustered city into a camera-relative trial. Eye and
 // each planned building's bounds are in the same city space; it is not a view
 // of a city bent or moved after manufacture. Wide is horizontal radians, Width
 // is output pixels for a square-pixel pinhole camera, and SmallPixels is the
@@ -19,7 +19,7 @@ const cityDistantLit = "distant-lit"
 // There is deliberately no default.
 // If the camera, bounds or projection are uncertain, the authored level stays.
 // This trial applies to quick night buildings only.
-type CityDetailView struct {
+type cityDetailView struct {
 	Eye         maths.Subspace
 	Width       int
 	Wide        float64
@@ -28,7 +28,7 @@ type CityDetailView struct {
 
 // detail selects before the building is made. Off-screen buildings are not
 // culled, but their simplified glazing can change reflections and shadows.
-func (view CityDetailView) detail(building CityBuilding, authored string, night bool) string {
+func (view cityDetailView) detail(building CityBuilding, authored string, night bool) string {
 	if authored != "quick" || !night {
 		return authored
 	}
@@ -62,7 +62,7 @@ func cityViewOrientation(turn maths.Orientation) bool {
 
 // extent encloses the perspective projections of the box's eight corners.
 // Any box reaching behind the eye is uncertain and keeps the authored detail.
-func (view CityDetailView) extent(bounds maths.Box) (float64, bool) {
+func (view cityDetailView) extent(bounds maths.Box) (float64, bool) {
 	if view.Width <= 0 || !cityViewFinite(view.Wide) || view.Wide <= 0 || view.Wide >= math.Pi || !cityViewFinite(view.SmallPixels) || view.SmallPixels <= 0 || !cityViewFinite(view.Eye.Scale) || view.Eye.Scale < 0 || !cityViewOrientation(view.Eye.Orientation) {
 		return 0, false
 	}

@@ -69,7 +69,7 @@ func refused(err error) string { return "refused: " + err.Error() }
 func terraceDrawing(t *testing.T, culture string, seed Seed,
 	level Detail) string {
 	t.Helper()
-	design, err := TerraceAt(culture, seed, nil, level)
+	design, err := terraceAtDetail(culture, seed, nil, level)
 	if err != nil {
 		return refused(err)
 	}

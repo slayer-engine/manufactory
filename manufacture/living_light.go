@@ -41,16 +41,6 @@ func DinoflagellateLight() LivingLightSpec {
 		Source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11177854/"}
 }
 
-// FireflyLight approximates the green-yellow emission of Photinus pyralis.
-// Peak emission varies among populations. Width and duration are illustrative
-// parameters, and a caller supplies the species-specific signaling pattern.
-// https://pmc.ncbi.nlm.nih.gov/articles/PMC6119266/
-func FireflyLight() LivingLightSpec {
-	return LivingLightSpec{PeakNanometres: 564, FWHMNanometres: 60,
-		Luminance: 1, FlashSeconds: .2,
-		Source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6119266/"}
-}
-
 // NewLivingLight makes an emission from an approximate spectral band.
 // The conversion to the renderer's linear RGB clips negative out-of-gamut
 // components and normalizes to relative luminance. It is not a spectral
@@ -80,12 +70,9 @@ func NewLivingLight(spec LivingLightSpec) (LivingLight, error) {
 // Colour returns the constant relative emission at the peak of a flash.
 func (light LivingLight) Colour() maths.Light { return light.colour }
 
-// SpectrumAt gives the uncalibrated relative emission at a wavelength in
-// nanometres. The Gaussian peaks at one; it is an approximate band shape.
-func (light LivingLight) SpectrumAt(nanometres float64) float64 {
-	return livingLightSpectrum(light.spec, nanometres)
-}
-
+// livingLightSpectrum gives the uncalibrated relative emission at a
+// wavelength in nanometres. The Gaussian peaks at one; it is an approximate
+// band shape.
 func livingLightSpectrum(spec LivingLightSpec, nanometres float64) float64 {
 	if math.IsNaN(nanometres) || math.IsInf(nanometres, 0) || spec.FWHMNanometres <= 0 {
 		return 0

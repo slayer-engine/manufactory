@@ -14,18 +14,18 @@ import (
 type wardrobe struct{ trouble error }
 
 // of is the material a role is made of.
-func (clothes *wardrobe) of(role Role) *thing.Material {
+func (clothes *wardrobe) of(role partRole) *thing.Material {
 	if clothes.trouble != nil {
 		return nil
 	}
-	look, err := Material(role)
+	look, err := material(role)
 	clothes.trouble = err
 	return look
 }
 
 // colour is the colour of the material a role is made of, or nothing if
 // it could not be read.
-func (clothes *wardrobe) colour(role Role) maths.Light {
+func (clothes *wardrobe) colour(role partRole) maths.Light {
 	look := clothes.of(role)
 	if look == nil {
 		return maths.Light{}
@@ -36,7 +36,7 @@ func (clothes *wardrobe) colour(role Role) maths.Light {
 // dressed is a copy of the material a role is made of, under a name of its
 // own and with a texture over its colour. The role's own material is not
 // changed, so the levels that draw it plain are not.
-func (clothes *wardrobe) dressed(role Role, name string,
+func (clothes *wardrobe) dressed(role partRole, name string,
 	painted texture.Texture) *thing.Material {
 	base := clothes.of(role)
 	if base == nil {
@@ -50,9 +50,9 @@ func (clothes *wardrobe) dressed(role Role, name string,
 
 // part is a solid of a name, a form and a material, standing at a place
 // in the frame of whatever holds it.
-func part(name string, form Form, material *thing.Material,
-	place maths.Subspace) Placed {
-	return Placed{Element: Solid{Name: name, Form: form,
+func part(name string, form form, material *thing.Material,
+	place maths.Subspace) placedElement {
+	return placedElement{Element: solid{Name: name, Form: form,
 		Material: material}, Place: place}
 }
 
@@ -85,7 +85,7 @@ func radial(heading, out, up float64) maths.Subspace {
 
 // spun is the parts turned about the vertical axis through the origin by
 // a heading. The parts given are not changed.
-func spun(parts []Placed, heading float64) []Placed {
+func spun(parts []placedElement, heading float64) []placedElement {
 	return within(parts, maths.NewSubspace(maths.Vec{},
 		maths.Rotation(maths.YAxis, heading), 0))
 }
@@ -101,7 +101,7 @@ func leaning(direction maths.Vec) maths.Orientation {
 // rod is a bar of a square section, from one point to another, so it
 // has no side to roll onto.
 func rod(name string, from, to maths.Vec, thickness float64,
-	material *thing.Material) Placed {
+	material *thing.Material) placedElement {
 	size := Box{thickness, to.Sub(from).Len(), thickness}
 	midpoint := standingAt(from.Add(to).Scale(1 / float64(half)))
 	return part(name, size, material, mounted(size, leaning(to.Sub(from)),

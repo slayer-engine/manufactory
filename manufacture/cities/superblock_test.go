@@ -92,8 +92,8 @@ func (ask SuperblockAsk) at(grown float64) SuperblockAsk {
 }
 
 // usedAs are a superblock's plots that are built as one thing.
-func usedAs(block Superblock, use string) []Plot {
-	var plots []Plot
+func usedAs(block Superblock, use string) []plot {
+	var plots []plot
 	for _, plot := range block.Plots {
 		if plot.Use == use {
 			plots = append(plots, plot)
@@ -104,7 +104,7 @@ func usedAs(block Superblock, use string) []Plot {
 
 // cut are the alleys of the court's cuts: all but the four of the lane
 // round it.
-func cut(block Superblock) []Rect {
+func cut(block Superblock) []rect {
 	return block.Alleys[sidesAround:]
 }
 
@@ -180,9 +180,9 @@ func TestMostBuildingsStandNearTheCeiling(t *testing.T) {
 
 // cellsOf are the cells of the test's grid whose middles lie in each
 // alley, as the alley's index, or minus one where there is no alley.
-func cellsOf(parcel Rect, alleys []Rect) ([][]int, int, int) {
-	across := int(math.Ceil(parcel.Width() / raster))
-	down := int(math.Ceil(parcel.Depth() / raster))
+func cellsOf(parcel rect, alleys []rect) ([][]int, int, int) {
+	across := int(math.Ceil(parcel.width() / raster))
+	down := int(math.Ceil(parcel.depth() / raster))
 	cells := make([][]int, across)
 	for column := range cells {
 		cells[column] = make([]int, down)
@@ -203,7 +203,7 @@ func cellsOf(parcel Rect, alleys []Rect) ([][]int, int, int) {
 
 // unreachedBy is which alleys no cell of is reached by spreading from
 // the cells on the edge of the parcel, through cells of alleys.
-func unreachedBy(parcel Rect, alleys []Rect) []bool {
+func unreachedBy(parcel rect, alleys []rect) []bool {
 	cells, across, down := cellsOf(parcel, alleys)
 	seen := map[[2]int]bool{}
 	var queue [][2]int
@@ -244,11 +244,11 @@ func TestAlleysAreAMinorityAndEveryOneThatIsSealedIsReported(t *testing.T) {
 		block := growSuperblock(t, kowloon(), seed)
 		var area float64
 		for _, alley := range cut(block) {
-			area += alley.Area()
+			area += alley.area()
 		}
 		inner := block.Court.inset(drawerOf(t, superblockCulture,
 			1).fixed("lane-width"))
-		if share := area / inner.Area(); share > most {
+		if share := area / inner.area(); share > most {
 			t.Errorf("seed %d: alleys are %v of the court, over %v", seed,
 				share, most)
 		}
@@ -266,7 +266,7 @@ func TestAlleysAreAMinorityAndEveryOneThatIsSealedIsReported(t *testing.T) {
 // a doorway is a stretch of shared edge as long as the culture's opening,
 // found by the lengths where the two rectangles' sides overlap, and the
 // edge is the parcel's.
-func strewn(t *testing.T, parcel Rect, alleys []Rect) []Rect {
+func strewn(t *testing.T, parcel rect, alleys []rect) []rect {
 	t.Helper()
 	opening := drawerOf(t, superblockCulture, 1).fixed("alley-opening")
 	reached := make([]bool, len(alleys))
@@ -285,7 +285,7 @@ func strewn(t *testing.T, parcel Rect, alleys []Rect) []Rect {
 			reached[index], again = door, again || door
 		}
 	}
-	var shut []Rect
+	var shut []rect
 	for index, alley := range alleys {
 		if !reached[index] {
 			shut = append(shut, alley)
@@ -296,7 +296,7 @@ func strewn(t *testing.T, parcel Rect, alleys []Rect) []Rect {
 
 // opens is whether two rectangles that stand side by side share a stretch
 // of their edge longer than a doorway.
-func opens(first, second Rect, doorway float64) bool {
+func opens(first, second rect, doorway float64) bool {
 	meetX := math.Abs(first.X1-second.X0) < meeting ||
 		math.Abs(second.X1-first.X0) < meeting
 	meetZ := math.Abs(first.Z1-second.Z0) < meeting ||
@@ -321,7 +321,7 @@ func TestAlleysAreNarrow(t *testing.T) {
 	widest := drawerOf(t, superblockCulture, 1).most("alley-width")
 	for seed := range Seed(superblockSeeds) {
 		for _, alley := range cut(growSuperblock(t, kowloon(), seed)) {
-			if thin := math.Min(alley.Width(), alley.Depth()); thin > widest+
+			if thin := math.Min(alley.width(), alley.depth()); thin > widest+
 				meeting {
 				t.Errorf("seed %d: an alley %v m wide, over %v", seed, thin,
 					widest)
@@ -336,23 +336,23 @@ func TestPlotsYardsAndAlleysTileTheCourtAndPlotsAreIrregular(
 	block := growSuperblock(t, kowloon(), 2)
 	var area float64
 	for _, yard := range block.Yards {
-		area += yard.Area()
+		area += yard.area()
 	}
 	widths := map[int]bool{}
 	for _, plot := range usedAs(block, useInfill) {
-		area += plot.Lot.Area()
-		widths[int(plot.Lot.Width())] = true
-		if plot.Lot.Width() < least-meeting || plot.Lot.Depth() < least-meeting {
+		area += plot.Lot.area()
+		widths[int(plot.Lot.width())] = true
+		if plot.Lot.width() < least-meeting || plot.Lot.depth() < least-meeting {
 			t.Errorf("a plot %v by %v m, under the least %v",
-				plot.Lot.Width(), plot.Lot.Depth(), least)
+				plot.Lot.width(), plot.Lot.depth(), least)
 		}
 	}
 	for _, alley := range block.Alleys {
-		area += alley.Area()
+		area += alley.area()
 	}
-	if math.Abs(area-block.Court.Area()) > areaSlack {
+	if math.Abs(area-block.Court.area()) > areaSlack {
 		t.Errorf("plots, yards and alleys cover %v of %v square metres",
-			area, block.Court.Area())
+			area, block.Court.area())
 	}
 	if len(widths) < 5 {
 		t.Errorf("plots of only %d different widths: not irregular",
@@ -561,26 +561,26 @@ func TestAnOverlapOfTwoBuildingsIsFound(t *testing.T) {
 }
 
 func TestACornerThatOnlyMeetsIsNotAnEdgeAlongWhichAlleysJoin(t *testing.T) {
-	first := Rect{0, 0, 2, 10}
-	if first.Joins(Rect{2, 10, 12, 12}, 1) {
+	first := rect{0, 0, 2, 10}
+	if first.joins(rect{2, 10, 12, 12}, 1) {
 		t.Error("two rectangles that meet at a corner were said to join")
 	}
-	if first.Joins(Rect{2, 9.5, 12, 12}, 1) {
+	if first.joins(rect{2, 9.5, 12, 12}, 1) {
 		t.Error("two rectangles that share half a metre were said to join")
 	}
-	if !first.Joins(Rect{2, 4, 12, 6}, 1) {
+	if !first.joins(rect{2, 4, 12, 6}, 1) {
 		t.Error("two rectangles that share an edge were said not to join")
 	}
 }
 
 func TestAnAlleyThatReachesNothingIsReportedSealed(t *testing.T) {
-	parcel := Rect{-10, -10, 10, 10}
-	open := Rect{-10, -1, 0, 1}
-	joined := Rect{-2, 1, 1, 6}
-	shut := Rect{4, 4, 6, 6}
-	closed := sealed([]Rect{open, joined, shut}, parcel, 1)
-	if !reflect.DeepEqual(closed, []Rect{shut}) {
+	parcel := rect{-10, -10, 10, 10}
+	open := rect{-10, -1, 0, 1}
+	joined := rect{-2, 1, 1, 6}
+	shut := rect{4, 4, 6, 6}
+	closed := sealed([]rect{open, joined, shut}, parcel, 1)
+	if !reflect.DeepEqual(closed, []rect{shut}) {
 		t.Errorf("sealed %v, want only the one that does not join the "+
-			"edge through the others: %v", closed, []Rect{shut})
+			"edge through the others: %v", closed, []rect{shut})
 	}
 }

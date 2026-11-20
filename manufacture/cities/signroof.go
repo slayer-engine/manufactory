@@ -18,7 +18,7 @@ const (
 // made smaller to fit the room the mount gives. Its frame has its x along
 // the edge, middle at the mount's point, its y up from the roof, and its z
 // out, the back of its board at the point.
-func (job signJob) roof(mount SignMount) []Placed {
+func (job signJob) roof(mount signMount) []placedElement {
 	drawing := job.drawing
 	words := []string{job.tradeWord("word")}
 	if drawing.count("sign-roof-lines", job.at) > 1 {
@@ -47,12 +47,12 @@ func (job signJob) roof(mount SignMount) []Placed {
 // near by a steel frame of the culture's style, the conduit and the
 // transformer that feed it, and plates with bolts where it stands on the
 // roof.
-func (job signJob) rig(wide, high, lift, depth float64) []Placed {
+func (job signJob) rig(wide, high, lift, depth float64) []placedElement {
 	if !job.lettered() {
 		return job.posts(wide, lift, depth)
 	}
 	drawing := job.drawing
-	var parts []Placed
+	var parts []placedElement
 	if drawing.pick("sign-frame-style", drawing.options("sign-frame-style"),
 		job.at).Name == frameLegs {
 		parts = job.legs(wide, lift, depth)
@@ -63,10 +63,10 @@ func (job signJob) rig(wide, high, lift, depth float64) []Placed {
 }
 
 // posts are the two posts a roof sign's board stands on, at its two ends.
-func (job signJob) posts(wide, lift, depth float64) []Placed {
+func (job signJob) posts(wide, lift, depth float64) []placedElement {
 	post := job.drawing.fixed("sign-roof-post")
 	back := maths.V(0, 0, (depth-post)/half)
-	return []Placed{
+	return []placedElement{
 		put("sign post", Box{post, lift, post}, job.frame,
 			back.Add(maths.V(-wide/half+post, 0, 0))),
 		put("sign post", Box{post, lift, post}, job.frame,
@@ -78,7 +78,7 @@ func (job signJob) posts(wide, lift, depth float64) []Placed {
 // the board, a diagonal in each bay, one way and then the other, and
 // struts from the ends, and the middle if it is wide, back to the roof.
 // Each column and strut stands on a plate bolted to the roof.
-func (job signJob) truss(wide, high, lift float64) []Placed {
+func (job signJob) truss(wide, high, lift float64) []placedElement {
 	drawing := job.drawing
 	side, brace := drawing.fixed("sign-frame-member"),
 		drawing.fixed("sign-frame-brace")
@@ -88,7 +88,7 @@ func (job signJob) truss(wide, high, lift float64) []Placed {
 	column := func(index int) float64 {
 		return left + (right-left)*float64(index)/float64(bays)
 	}
-	parts := []Placed{
+	parts := []placedElement{
 		strut("sign chord", maths.V(left, lift, back),
 			maths.V(right, lift, back), side, job.frame),
 		strut("sign chord", maths.V(left, top-side/half, back),
@@ -124,7 +124,7 @@ func (job signJob) truss(wide, high, lift float64) []Placed {
 // rising to the right in a bay of an even number and to the left in an odd
 // one.
 func (job signJob) diagonal(from, to, low, top, back float64, bay int,
-	side float64) Placed {
+	side float64) placedElement {
 	start, end := maths.V(from, low, back), maths.V(to, top, back)
 	if bay%half == 1 {
 		start, end = maths.V(from, top, back), maths.V(to, low, back)
@@ -136,7 +136,7 @@ func (job signJob) diagonal(from, to, low, top, back float64, bay int,
 // a pair of legs, one standing in front of its board and one behind, that
 // meet under it, braced across between them, and a beam along the foot of
 // the board that carries it. Each leg stands on a bolted plate.
-func (job signJob) legs(wide, lift, depth float64) []Placed {
+func (job signJob) legs(wide, lift, depth float64) []placedElement {
 	drawing := job.drawing
 	side, brace := drawing.fixed("sign-frame-member"),
 		drawing.fixed("sign-frame-brace")
@@ -144,7 +144,7 @@ func (job signJob) legs(wide, lift, depth float64) []Placed {
 	stations := max(2, int(math.Ceil(wide/drawing.fixed("sign-leg-pitch"))))
 	left, right := -wide/half+side, wide/half-side
 	apex := depth / half
-	parts := []Placed{strut("sign beam", maths.V(left, lift-side/half, apex),
+	parts := []placedElement{strut("sign beam", maths.V(left, lift-side/half, apex),
 		maths.V(right, lift-side/half, apex), side, job.frame)}
 	plate := drawing.fixed("sign-plate-side")
 	for index := range stations {
@@ -168,7 +168,7 @@ func (job signJob) legs(wide, lift, depth float64) []Placed {
 // on the roof behind the frame near its right end, a conduit up to a
 // junction box under the board, and another conduit back across the roof
 // to a junction box at the building's wall.
-func (job signJob) feed(wide, lift float64) []Placed {
+func (job signJob) feed(wide, lift float64) []placedElement {
 	drawing := job.drawing
 	pipe, junction := drawing.fixed("sign-conduit-side"),
 		drawing.fixed("sign-junction-side")
@@ -177,7 +177,7 @@ func (job signJob) feed(wide, lift float64) []Placed {
 	width, high, deep := drawing.fixed("sign-transformer-wide"),
 		drawing.fixed("sign-transformer-high"),
 		drawing.fixed("sign-transformer-deep")
-	parts := []Placed{
+	parts := []placedElement{
 		put("sign transformer", Box{width, high, deep}, job.steel,
 			maths.V(x-width/half, 0, -over-deep/half)),
 		strut("sign conduit", maths.V(x, high, -over),

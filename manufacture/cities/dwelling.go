@@ -23,19 +23,19 @@ const (
 	pieceLaundry = "laundry"
 )
 
-// Keepsake is one thing kept on a balcony: what it is, the material of
+// keepsake is one thing kept on a balcony: what it is, the material of
 // its body, and of its soft part, the leaves of a plant or the cloth on
 // a rack. Keepsakes of one kind and size are one mesh placed many times.
-type Keepsake struct {
+type keepsake struct {
 	Kind       string
 	Body, Soft *thing.Material
 }
 
-// Household is what one household of a building has chosen for the
+// household is what one household of a building has chosen for the
 // windows of its flat and for what stands before them. The windows of a
 // dwelling share one. It is drawn at the dwelling scope, so two
 // households differ, and the same seed draws the same household.
-type Household struct {
+type household struct {
 	// Blind is the material of a roller blind, if the household has one,
 	// and Drop how much of the window's height it is let down, from the
 	// top. Curtain is the cloth of a curtain instead, and Cover how much
@@ -45,7 +45,7 @@ type Household struct {
 	// Balcony is the kind of balcony before the windows, or nothing.
 	Balcony string
 	// Pieces are what stands on an open balcony, in order along it.
-	Pieces []Keepsake
+	Pieces []keepsake
 	// Glass is the glazing of an enclosed balcony.
 	Glass *thing.Material
 	// Unit is an air-conditioning unit hung under the first window, if
@@ -58,15 +58,15 @@ type Household struct {
 
 // taste is the option a household chose from an element's options, for
 // the thing of a name, at the dwelling's scope.
-func (drawing *drawer) taste(name, salt string, at Place) option {
-	return drawing.choose(name, ScopeDwelling, salt, drawing.options(name),
+func (drawing *drawer) taste(name, salt string, at place) option {
+	return drawing.choose(name, scopeDwelling, salt, drawing.options(name),
 		at, nil)
 }
 
 // household draws the household of a dwelling at a place. It has no
 // balcony on the ground storey.
-func (drawing *drawer) household(at Place) *Household {
-	home := &Household{}
+func (drawing *drawer) household(at place) *household {
+	home := &household{}
 	switch {
 	case drawing.chance("blind-share", at):
 		home.Blind = paint("blind", drawing.taste("blind-colour", "", at))
@@ -76,7 +76,7 @@ func (drawing *drawer) household(at Place) *Household {
 			"home", at))
 		home.Cover = drawing.number("household-cover", at)
 	}
-	deck := drawing.onDecks[Place{Bay: at.Bay, Storey: at.Storey}]
+	deck := drawing.onDecks[place{Bay: at.Bay, Storey: at.Storey}]
 	if at.Storey > 0 && !deck && drawing.chance("balcony-share", at) {
 		home.balcony(drawing, at)
 	}
@@ -91,7 +91,7 @@ func (drawing *drawer) household(at Place) *Household {
 
 // balcony gives the household the balcony its taste chooses, and, if it
 // is open, what it keeps there.
-func (home *Household) balcony(drawing *drawer, at Place) {
+func (home *household) balcony(drawing *drawer, at place) {
 	home.Balcony = drawing.taste("balcony-kind", "", at).Name
 	if home.Balcony == balconyEnclosed {
 		glass := drawing.glazing()
@@ -106,9 +106,9 @@ func (home *Household) balcony(drawing *drawer, at Place) {
 
 // piece is a thing of a kind a household keeps on its balcony, in the
 // materials its taste chooses; the index is how many came before it.
-func (drawing *drawer) piece(kind string, index int, at Place) Keepsake {
+func (drawing *drawer) piece(kind string, index int, at place) keepsake {
 	salt := fmt.Sprint(kind, index)
-	piece := Keepsake{Kind: kind}
+	piece := keepsake{Kind: kind}
 	switch kind {
 	case piecePlant:
 		piece.Body = paint("pot", drawing.taste("pot-colour", salt, at))
@@ -128,11 +128,11 @@ func (drawing *drawer) piece(kind string, index int, at Place) Keepsake {
 // windows as the culture draws, split into dwellings of the number the
 // culture draws for the storey, each dwelling's windows dressed by its
 // household's choices.
-func (drawing *drawer) dwellings(at Place) []Opening {
+func (drawing *drawer) dwellings(at place) []facadeOpening {
 	count := drawing.count("window-count", at)
 	per := max(drawing.count("dwelling-windows", at), 1)
-	windows := make([]Opening, count)
-	var home *Household
+	windows := make([]facadeOpening, count)
+	var home *household
 	for index := range windows {
 		at.Opening, at.Dwelling = index, index/per
 		if index%per == 0 {
@@ -149,13 +149,13 @@ func (drawing *drawer) dwellings(at Place) []Opening {
 // dress gives a window what its household chose: its curtain or blind,
 // the air-conditioning unit under the first window, and the replaced
 // frame in the last.
-func (home *Household) dress(opening *Opening, first, last bool) {
+func (home *household) dress(opening *facadeOpening, first, last bool) {
 	opening.Curtain, opening.Cover = home.Curtain, home.Cover
 	if home.Blind != nil {
 		opening.Curtain, opening.Cover = nil, 0
 	}
 	if first && home.Unit != nil {
-		opening.Extra = Extra{Under: "aircon", Unit: home.Unit}
+		opening.Extra = extra{Under: "aircon", Unit: home.Unit}
 	}
 	if last && home.Replaced != nil {
 		opening.Frame = home.Replaced

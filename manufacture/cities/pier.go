@@ -18,12 +18,12 @@ func Pier(seed Seed) (Design, error) {
 	if err != nil {
 		return Design{}, err
 	}
-	at := Place{}
+	at := place{}
 	length, width := drawing.number("length", at), drawing.number("width", at)
 	height := drawing.fixed("deck-height")
 	deck := paint("deck", drawing.pick("deck-colour",
 		drawing.options("deck-colour"), at))
-	parts := []Placed{put("deck", Box{width, drawing.fixed("deck-thickness"),
+	parts := []placedElement{put("deck", Box{width, drawing.fixed("deck-thickness"),
 		length}, deck, maths.V(-width/half, height-
 		drawing.fixed("deck-thickness"), 0))}
 	parts = append(parts, pierPiles(drawing, length, width, height)...)
@@ -37,13 +37,13 @@ func Pier(seed Seed) (Design, error) {
 // pierPiles are the rows of piles under a deck, from below the sea up to
 // the deck's underside, a row at each edge and the rest between, a pile
 // every pitch along each.
-func pierPiles(drawing *drawer, length, width, height float64) []Placed {
+func pierPiles(drawing *drawer, length, width, height float64) []placedElement {
 	pile, depth := drawing.fixed("pile-width"), drawing.fixed("pile-depth")
 	look := paint("pile", drawing.pick("pile-colour",
-		drawing.options("pile-colour"), Place{}))
-	rows := drawing.count("pile-rows", Place{})
+		drawing.options("pile-colour"), place{}))
+	rows := drawing.count("pile-rows", place{})
 	pitch := drawing.fixed("pile-pitch")
-	var piles []Placed
+	var piles []placedElement
 	for row := range rows {
 		across := -width/half + pile/half
 		if rows > 1 {
@@ -61,8 +61,8 @@ func pierPiles(drawing *drawer, length, width, height float64) []Placed {
 // pierShed is the shed on a deck: a box with a flat roof, a share of the
 // pier's length, set a share of the way out, with the deck's apron clear
 // on each side.
-func pierShed(drawing *drawer, length, width, height float64) []Placed {
-	at := Place{}
+func pierShed(drawing *drawer, length, width, height float64) []placedElement {
+	at := place{}
 	apron := drawing.fixed("shed-apron")
 	run := length * drawing.number("shed-share", at)
 	start := length * drawing.number("shed-start", at)
@@ -70,10 +70,10 @@ func pierShed(drawing *drawer, length, width, height float64) []Placed {
 	wall := wall(drawing.pick("palette", drawing.options("palette"), at),
 		drawing.pick("cladding", drawing.options("cladding"), at))
 	body := drawing.number("shed-height", at)
-	roof, err := drawing.roof(at, shape, wall).Parts()
+	roof, err := drawing.roof(at, shape, wall).parts()
 	drawing.fail(err)
 	origin := maths.V(-width/half+apron, height, start)
-	parts := []Placed{put("shed", Box{shape.width, body, run}, wall,
+	parts := []placedElement{put("shed", Box{shape.width, body, run}, wall,
 		maths.Vec{})}
 	parts = append(parts, within(roof, standingAt(maths.V(0, body, 0)))...)
 	return within(parts, standingAt(origin))

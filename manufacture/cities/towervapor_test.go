@@ -8,7 +8,7 @@ import (
 
 // testBlock is a glass block of a pale glass in white joints, the tests'
 // choice.
-var testBlock = GlassBlock{Glass: maths.RGB(0.6, 0.8, 0.9),
+var testBlock = glassBlock{Glass: maths.RGB(0.6, 0.8, 0.9),
 	Joint: maths.Grey(0.9), Side: 0.2, Width: 0.02, Rim: 0.5}
 
 func TestAGlassBlockIsBrightAtItsMiddleAndSetInJoints(t *testing.T) {
@@ -48,7 +48,7 @@ func TestAFarGlassBlockFadesToItsAverage(t *testing.T) {
 }
 
 func TestMarbleHasVeinsAndNoneWhenTheyHaveNoWidth(t *testing.T) {
-	marble := Marbled{Stone: maths.Grey(0.8), Vein: maths.Grey(0.3),
+	marble := marbled{Stone: maths.Grey(0.8), Vein: maths.Grey(0.3),
 		Apart: 0.7, Width: 0.12, Turbulence: 1.6, Seed: 1}
 	var veined, clear int
 	for x := range 200 {
@@ -72,16 +72,16 @@ func TestMarbleHasVeinsAndNoneWhenTheyHaveNoWidth(t *testing.T) {
 }
 
 func TestOnlyADemoVaporwaveTowerHasItsBlocksAndVeins(t *testing.T) {
-	pins := plainPins(SkinVaporwave)
+	pins := plainPins(skinVaporwave)
 	for level, want := range map[Detail]bool{"quick": false, "demo": true} {
 		drawn := drawnTower(t, towerOf(t, 3, 0, pins), level, 0)
 		blocks := named(drawn, "glass block")
 		if len(blocks) == 0 {
 			t.Fatalf("%s: no glass block", level)
 		}
-		_, laidIn := blocks[0].Material.Texture.(GlassBlock)
+		_, laidIn := blocks[0].Material.Texture.(glassBlock)
 		bands := named(drawn, "pastel band")
-		_, veined := bands[0].Material.Texture.(Marbled)
+		_, veined := bands[0].Material.Texture.(marbled)
 		if laidIn != want || veined != want {
 			t.Errorf("%s: glass block laid in blocks %v, bands veined %v",
 				level, laidIn, veined)

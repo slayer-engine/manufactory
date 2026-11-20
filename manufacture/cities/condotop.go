@@ -6,8 +6,8 @@ package cities
 // ground storey. In the building's frame. The roof is the top one, over
 // the highest of its storeys, and the low is how high the lowest tier's
 // wall reaches.
-func (shared court) topAndBase(drawing *drawer, at Place, shape massShape,
-	built stack) []Placed {
+func (shared court) topAndBase(drawing *drawer, at place, shape massShape,
+	built stack) []placedElement {
 	parts := drawing.crown(at, built.top)
 	parts = append(parts, drawing.roofBoard(at, built.top)...)
 	parts = append(parts, drawing.wallBoard(at, shape, built.low,

@@ -16,16 +16,16 @@ const keyScale = 1000
 // mullions. The cable net is anchored: each cable runs from a boss on the
 // edge of one plate to a boss on the edge of the plate two storeys up.
 func (job faceJob) cantileverFine(low, high, pitch float64,
-	columns int) []Placed {
+	columns int) []placedElement {
 	drawing := job.drawing
 	parts := job.bars("mullion", low, pitch, columns,
 		drawing.fixed("cl-mullion"), drawing.fixed("cl-mullion")/2,
 		job.looks.grid)
 	parts = append(parts, job.eachStorey(low, high, func(index int, foot,
-		storey, left, right float64) []Placed {
+		storey, left, right float64) []placedElement {
 		parts := job.plate(index, foot, left, right)
 		return append(parts, job.eachWindow(index, low, pitch, columns,
-			func(column int, start, end float64) []Placed {
+			func(column int, start, end float64) []placedElement {
 				return job.bay(index, column, start, end, foot, storey)
 			})...)
 	})...)
@@ -35,7 +35,7 @@ func (job faceJob) cantileverFine(low, high, pitch float64,
 // bay is the glass between two plates over one bay, from the top of the
 // lower plate to the foot of the next, and the room behind it.
 func (job faceJob) bay(index, column int, start, end, foot,
-	storey float64) []Placed {
+	storey float64) []placedElement {
 	thick := job.drawing.fixed("cantilever-thick")
 	return job.vision(index, column, start, end, foot, foot+thick,
 		storey-thick)
@@ -43,18 +43,18 @@ func (job faceJob) bay(index, column int, start, end, foot,
 
 // reachOf is how far the plate of a storey is thrown out of its face.
 func (job faceJob) reachOf(index int) float64 {
-	return job.drawing.number("cantilever-reach", Place{Bay: job.shaft,
+	return job.drawing.number("cantilever-reach", place{Bay: job.shaft,
 		Storey: job.firstStorey + index, Opening: job.face * faceStride})
 }
 
 // plate is the floor plate of a storey across a span, with the lining
 // under it and the balustrade along its edge.
-func (job faceJob) plate(index int, foot, left, right float64) []Placed {
+func (job faceJob) plate(index int, foot, left, right float64) []placedElement {
 	drawing, skin := job.drawing, job.looks.skin
 	thick, reach := drawing.fixed("cantilever-thick"), job.reachOf(index)
 	lining := drawing.fixed("cl-soffit-thick")
 	back := drawing.fixed("cl-soffit-inset")
-	parts := []Placed{
+	parts := []placedElement{
 		job.frame.onFace("floor plate", Box{right - left, thick,
 			job.deep() + reach}, skin.plate, left, foot, -job.deep())}
 	if reach > back {
@@ -68,7 +68,7 @@ func (job faceJob) plate(index int, foot, left, right float64) []Placed {
 // balustrade is a glass balustrade along the edge of a plate from one
 // place to another: a post at each end and every pitch between, a panel of
 // glass between each pair, and a handrail along the top.
-func (job faceJob) balustrade(left, right, foot, reach float64) []Placed {
+func (job faceJob) balustrade(left, right, foot, reach float64) []placedElement {
 	drawing, fine := job.drawing, job.looks.fine
 	size, pitch := drawing.fixed("cl-post-size"),
 		drawing.fixed("cl-post-pitch")
@@ -77,7 +77,7 @@ func (job faceJob) balustrade(left, right, foot, reach float64) []Placed {
 	out := reach - drawing.fixed("cl-edge-inset")
 	count := max(1, int((right-left)/pitch))
 	each := (right - left) / float64(count)
-	parts := []Placed{job.frame.onFace("handrail", Box{right - left, rail,
+	parts := []placedElement{job.frame.onFace("handrail", Box{right - left, rail,
 		rail}, fine.metal, left, foot+high-rail, out)}
 	for post := 0; post <= count; post++ {
 		along := left + float64(post)*each
@@ -96,11 +96,11 @@ func (job faceJob) balustrade(left, right, foot, reach float64) []Placed {
 // crossing in a bay, running from an anchor on the edge of the plate at
 // their foot to an anchor on the edge of the plate at their head. Where
 // plates are thrown out by different amounts the cable leans out or in.
-func (job faceJob) anchoredCables(low, pitch float64, columns int) []Placed {
+func (job faceJob) anchoredCables(low, pitch float64, columns int) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	rise := int(drawing.fixed("cantilever-cable-storeys"))
 	storey := frame.slope / float64(job.storeys)
-	var parts []Placed
+	var parts []placedElement
 	anchored := map[[2]float64]bool{}
 	for index := 0; index+rise <= job.storeys; index += rise {
 		half := frame.half(float64(index+rise) / float64(job.storeys))
@@ -135,7 +135,7 @@ func (job faceJob) anchoredCables(low, pitch float64, columns int) []Placed {
 // anchor is the boss a cable ends in at a place on the face: along it, up
 // its slope and out of it, standing up from the place by a share of its
 // own side, nought to stand on it and minus one to hang from it.
-func (job faceJob) anchor(along, up, out, share float64) Placed {
+func (job faceJob) anchor(along, up, out, share float64) placedElement {
 	boss := job.drawing.fixed("cl-anchor")
 	return job.frame.onFace("anchor", Box{boss, boss, boss},
 		job.looks.fine.metal, along-boss/2, up+share*boss, out)
@@ -144,7 +144,7 @@ func (job faceJob) anchor(along, up, out, share float64) Placed {
 // tie is one cable from a place on the face to another, each given along
 // the face, up its slope and out of it.
 func (job faceJob) tie(fromAlong, fromUp, fromOut, toAlong, toUp,
-	toOut float64) Placed {
+	toOut float64) placedElement {
 	frame, drawing := job.frame, job.drawing
 	run := frame.along.Scale(toAlong - fromAlong).Add(
 		frame.up.Scale(toUp-fromUp)).Add(frame.out.Scale(toOut - fromOut))
@@ -156,7 +156,7 @@ func (job faceJob) tie(fromAlong, fromUp, fromOut, toAlong, toUp,
 	across := along.Cross(rise).Unit()
 	thick := drawing.fixed("cantilever-cable")
 	origin := frame.at(fromAlong, fromUp, fromOut).Origin
-	return Placed{Element: Solid{Name: "cable", Form: Box{run.Len(), thick,
+	return placedElement{Element: solid{Name: "cable", Form: Box{run.Len(), thick,
 		thick}, Material: job.looks.skin.cable}, Place: maths.NewSubspace(
 		origin, maths.Orientation{X: along, Y: rise, Z: across}, 0)}
 }

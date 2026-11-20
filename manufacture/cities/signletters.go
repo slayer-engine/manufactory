@@ -118,8 +118,8 @@ func (job signJob) stand(em float64) float64 {
 // that have a shape, the one numbered dark, counting from nought, has its
 // glowing layer out; a number below nought is none.
 func (job signJob) ink(words string, em float64, middle maths.Vec,
-	neon option, dark int) ([]Placed, error) {
-	var parts []Placed
+	neon option, dark int) ([]placedElement, error) {
+	var parts []placedElement
 	for _, layer := range job.layers(em, neon) {
 		made, err := job.solids(words, em, middle, layer, dark)
 		if err != nil {
@@ -134,14 +134,14 @@ func (job signJob) ink(words string, em float64, middle maths.Vec,
 // sets it, in the layer's material, or dark if the layer glows and the
 // letter is the one that is out.
 func (job signJob) solids(words string, em float64, middle maths.Vec,
-	layer inkLayer, dark int) ([]Placed, error) {
+	layer inkLayer, dark int) ([]placedElement, error) {
 	letters, err := job.letters(typography.Text{Words: words, Size: em,
 		Depth: layer.depth, Bevel: layer.bevel,
 		Tolerance: job.tolerance()})
 	if err != nil {
 		return nil, fmt.Errorf("cities: sign words %q: %w", words, err)
 	}
-	var parts []Placed
+	var parts []placedElement
 	for _, letter := range letters {
 		if letter.Mesh == nil {
 			continue
@@ -153,7 +153,7 @@ func (job signJob) solids(words string, em float64, middle maths.Vec,
 		at := maths.V(middle.X+letter.At.X,
 			middle.Y+letter.At.Y+job.rise*em,
 			middle.Z+layer.from+layer.depth/float64(half))
-		parts = append(parts, Placed{Element: Solid{Name: "sign letter",
+		parts = append(parts, placedElement{Element: solid{Name: "sign letter",
 			Form: glyphForm{letter.Mesh}, Material: material},
 			Place: standingAt(at)})
 	}

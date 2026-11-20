@@ -7,28 +7,28 @@ import (
 
 // baseShape is the plan of a tower at its foot, drawn from the culture:
 // every measure of every plan, of which a plan uses the ones it needs.
-func (tower *Tower) baseShape(plan Plan) Shape {
-	drawing, at := tower.drawing, Place{}
+func (tower *Tower) baseShape(plan Plan) footprintShape {
+	drawing, at := tower.drawing, place{}
 	width := drawing.number("plan-width", at) * tower.scale
 	if tower.width > 0 {
 		width = tower.width * tower.scale
 	}
 	depth := width * drawing.number("plan-aspect", at)
-	shape := Shape{Plan: plan, Width: width, Depth: depth,
+	shape := footprintShape{Plan: plan, Width: width, Depth: depth,
 		Steps: int(drawing.fixed("arc-steps")),
 		Round: min(width, depth) * drawing.number("round-share", at),
 		Sides: drawing.count("polygon-sides", at),
 		Bow:   width * drawing.number("sail-bow-share", at)}
 	switch plan {
-	case PlanEllipse:
+	case planEllipse:
 		shape.Sides = int(drawing.fixed("ellipse-sides"))
-	case PlanLobed:
+	case planLobed:
 		shape.Width *= drawing.number("star-share", at)
 		shape.Lobe = shape.Width * drawing.fixed("lobe-share")
 		shape.Steps = int(drawing.fixed("lobe-steps"))
-	case PlanStar:
+	case planStar:
 		shape.Width *= drawing.number("star-share", at)
-	case PlanY:
+	case planY:
 		length := width * drawing.number("wing-share", at)
 		shape.Wings = [wingCount]float64{length, length, length}
 		shape.WingWidth = width * drawing.number("wing-width-share", at)
@@ -39,7 +39,7 @@ func (tower *Tower) baseShape(plan Plan) Shape {
 // segmentStoreys divides a shaft's storeys between its segments, by the
 // weights the culture draws for them, each getting at least the least a
 // segment may have, the last taking what is left.
-func (tower *Tower) segmentStoreys(at Place, segments, storeys int) []int {
+func (tower *Tower) segmentStoreys(at place, segments, storeys int) []int {
 	drawing := tower.drawing
 	least := int(drawing.fixed("least-segment-storeys"))
 	weights := make([]float64, segments)
@@ -63,7 +63,7 @@ func (tower *Tower) segmentStoreys(at Place, segments, storeys int) []int {
 // shaft draws one shaft of storeys floors: its segments, and what is on
 // its top. A segment may taper, may step back from the one below, and may
 // turn on it; the pins, where given, say yes or no for all of them.
-func (tower *Tower) shaft(at Place, pins Pins, storeys int) (Shaft, error) {
+func (tower *Tower) shaft(at place, pins Pins, storeys int) (shaft, error) {
 	drawing, reach := tower.drawing, tower.Irregularity
 	least := int(drawing.fixed("least-segment-storeys"))
 	segments := max(1, min(drawing.reach("segments", at, reach),
@@ -72,10 +72,10 @@ func (tower *Tower) shaft(at Place, pins Pins, storeys int) (Shaft, error) {
 		segments = max(1, min(pins.Segments, storeys/least))
 	}
 	if storeys < least {
-		return Shaft{}, fmt.Errorf("cities: a shaft of %d storeys is "+
+		return shaft{}, fmt.Errorf("cities: a shaft of %d storeys is "+
 			"under the least segment of %d", storeys, least)
 	}
-	shaft := Shaft{Storeys: storeys}
+	shaft := shaft{Storeys: storeys}
 	if shaft.Stacked = drawing.gate("stack", at, reach, pins.Stack); shaft.Stacked {
 		shaft.Segments = tower.stacked(at, storeys)
 	} else {
@@ -92,17 +92,17 @@ func (tower *Tower) shaft(at Place, pins Pins, storeys int) (Shaft, error) {
 
 // segmented is the shaft's segments in series: each may taper, may step
 // back from the one below, and may turn on it.
-func (tower *Tower) segmented(at Place, pins Pins, segments,
-	storeys int) []Segment {
+func (tower *Tower) segmented(at place, pins Pins, segments,
+	storeys int) []segment {
 	drawing, reach := tower.drawing, tower.Irregularity
 	if pins.Spiral != nil && *pins.Spiral {
 		return tower.spiral(storeys)
 	}
-	var made []Segment
+	var made []segment
 	bottom := tower.baseShape(tower.Plan)
 	for index, count := range tower.segmentStoreys(at, segments, storeys) {
 		at.Storey = index
-		segment := Segment{Bottom: bottom, Top: bottom, Storeys: count}
+		segment := segment{Bottom: bottom, Top: bottom, Storeys: count}
 		if drawing.gate("taper", at, reach, pins.Taper) {
 			segment.Top = tower.shrunk(bottom, drawing.number("taper-scale",
 				at))
@@ -120,20 +120,20 @@ func (tower *Tower) segmented(at Place, pins Pins, segments,
 // at its foot and flaring out to the full plan at its top, so that the top
 // outline of each is larger than its bottom and each steps in from the one
 // below. The storeys are shared out evenly.
-func (tower *Tower) stacked(at Place, storeys int) []Segment {
+func (tower *Tower) stacked(at place, storeys int) []segment {
 	drawing := tower.drawing
 	least := int(drawing.fixed("least-segment-storeys"))
 	modules := max(2, min(drawing.count("stack-modules", at), storeys/least))
 	full := tower.baseShape(tower.Plan)
 	neck := full.scaled(drawing.number("stack-neck", at))
-	made := make([]Segment, modules)
+	made := make([]segment, modules)
 	left := storeys
 	for index := range made {
 		count := storeys / modules
 		if index == modules-1 {
 			count = left
 		}
-		made[index] = Segment{Bottom: neck, Top: full, Storeys: count}
+		made[index] = segment{Bottom: neck, Top: full, Storeys: count}
 		left -= count
 	}
 	return made
@@ -142,12 +142,12 @@ func (tower *Tower) stacked(at Place, storeys int) []Segment {
 // nested carries a slim core on above the body of a shaft: a segment as
 // the plan of the body's top scaled down, standing on it, for more storeys.
 // The body is wrapped round the core's foot.
-func (tower *Tower) nested(shaft *Shaft, at Place) {
+func (tower *Tower) nested(shaft *shaft, at place) {
 	drawing := tower.drawing
 	top := shaft.Segments[len(shaft.Segments)-1].Top
 	core := top.scaled(drawing.number("nest-core-share", at))
 	extra := drawing.count("nest-extra-storeys", at)
-	shaft.Segments = append(shaft.Segments, Segment{Bottom: core, Top: core,
+	shaft.Segments = append(shaft.Segments, segment{Bottom: core, Top: core,
 		Storeys: extra})
 	shaft.Storeys += extra
 }
@@ -156,13 +156,13 @@ func (tower *Tower) nested(shaft *Shaft, at Place) {
 // the segment above steps back, a smaller one. A Y steps back one wing at
 // a time, round its core, which is what makes a spiral; any other plan
 // steps back all round.
-func (tower *Tower) stepped(at Place, pins Pins, index int,
-	top Shape) Shape {
+func (tower *Tower) stepped(at place, pins Pins, index int,
+	top footprintShape) footprintShape {
 	drawing := tower.drawing
 	if !drawing.gate("setback", at, tower.Irregularity, pins.Setbacks) {
 		return top
 	}
-	if top.Plan == PlanY {
+	if top.Plan == planY {
 		wing := index % wingCount
 		stepped := top.Wings[wing] * drawing.number("wing-step", at)
 		if stepped >= tower.leastRadius() {
@@ -182,7 +182,7 @@ func (tower *Tower) leastRadius() float64 {
 
 // shrunk is a shape scaled down, but not past the least radius a plan
 // may have, so that a run of tapers and setbacks never closes a tower up.
-func (tower *Tower) shrunk(shape Shape, scale float64) Shape {
+func (tower *Tower) shrunk(shape footprintShape, scale float64) footprintShape {
 	if smaller := shape.scaled(scale); smaller.radius() >=
 		tower.leastRadius() {
 		return smaller
@@ -193,7 +193,7 @@ func (tower *Tower) shrunk(shape Shape, scale float64) Shape {
 // crowned is what is on a shaft's top, drawn: a crown, or a penthouse in
 // its place, and over them, if the culture and the irregularity give them,
 // an observation deck and a spire.
-func (tower *Tower) crowned(shaft *Shaft, at Place, pins Pins) {
+func (tower *Tower) crowned(shaft *shaft, at place, pins Pins) {
 	drawing, reach := tower.drawing, tower.Irregularity
 	shaft.Penthouse = drawing.gate("penthouse", at, reach, nil)
 	shaft.Crown = !shaft.Penthouse
@@ -220,7 +220,7 @@ func (tower *Tower) place() {
 	along := -total / 2
 	for index := range tower.Shafts {
 		along += radii[index]
-		tower.Shafts[index].Centre = Corner{X: along}
+		tower.Shafts[index].Centre = outlineCorner{X: along}
 		along += radii[index] + tower.gap(index+1)
 	}
 }
@@ -231,12 +231,12 @@ func (tower *Tower) gap(index int) float64 {
 	if tower.room > 0 {
 		return tower.drawing.fixed("fit-gap")
 	}
-	return tower.drawing.number("shaft-gap", Place{Bay: index})
+	return tower.drawing.number("shaft-gap", place{Bay: index})
 }
 
 // radius is how far the farthest corner of any plan of the shaft, at the
 // bottom or the top of any segment, is from its centre: the room it takes.
-func (shaft Shaft) radius() float64 {
+func (shaft shaft) radius() float64 {
 	var widest float64
 	for _, segment := range shaft.Segments {
 		widest = math.Max(widest, math.Max(segment.Bottom.radius(),
@@ -246,8 +246,8 @@ func (shaft Shaft) radius() float64 {
 }
 
 // radius is how far the farthest corner of the plan is from its centre.
-func (shape Shape) radius() float64 {
-	parts, err := shape.Parts()
+func (shape footprintShape) radius() float64 {
+	parts, err := shape.parts()
 	if err != nil {
 		return 0
 	}
@@ -263,17 +263,17 @@ func (shape Shape) radius() float64 {
 // layer is the parts of the plan at the bottom and the top of a segment
 // of a shaft, turned by all the turns up to and including the segment's,
 // standing on the shaft's centre.
-func (shaft Shaft) layer(index int) (bottom, top [][]Corner, err error) {
+func (shaft shaft) layer(index int) (bottom, top [][]outlineCorner, err error) {
 	var turn float64
 	for _, segment := range shaft.Segments[:index+1] {
 		turn += segment.Turn
 	}
 	segment := shaft.Segments[index]
 	for _, ends := range []struct {
-		shape Shape
-		into  *[][]Corner
+		shape footprintShape
+		into  *[][]outlineCorner
 	}{{segment.Bottom, &bottom}, {segment.Top, &top}} {
-		parts, err := ends.shape.Parts()
+		parts, err := ends.shape.parts()
 		if err != nil {
 			return nil, nil, err
 		}

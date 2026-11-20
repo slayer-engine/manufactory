@@ -6,13 +6,13 @@ package cities
 // drip lip under it and a tie hole at each end, and between them a window
 // in a frame, set deep. The joints and holes are in the colour of shadow.
 func (job faceJob) concreteFine(low, high, pitch float64,
-	columns int) []Placed {
+	columns int) []placedElement {
 	return job.eachStorey(low, high, func(index int, foot, storey, left,
-		right float64) []Placed {
+		right float64) []placedElement {
 		parts := job.pierLifts(index, low, pitch, columns, foot, storey)
 		parts = append(parts, job.floorSlab(left, right, foot)...)
 		return append(parts, job.eachWindow(index, low, pitch, columns,
-			func(column int, start, end float64) []Placed {
+			func(column int, start, end float64) []placedElement {
 				return job.concreteBay(index, column, start, end, foot,
 					storey)
 			})...)
@@ -23,13 +23,13 @@ func (job faceJob) concreteFine(low, high, pitch float64,
 // storey, each with the cold joint at its foot. A pier the face has
 // narrowed past by the top of the storey is left out.
 func (job faceJob) pierLifts(index int, low, pitch float64, columns int,
-	foot, storey float64) []Placed {
+	foot, storey float64) []placedElement {
 	drawing, skin := job.drawing, job.looks.skin
 	width := drawing.fixed("concrete-pier-width")
 	proud := job.deep() + drawing.fixed("concrete-pier-proud")
 	joint := drawing.fixed("cc-joint-height")
 	half := job.frame.half((float64(index) + 1) / float64(job.storeys))
-	var parts []Placed
+	var parts []placedElement
 	for column := 0; column <= columns; column++ {
 		along := low + float64(column)*pitch
 		if along-width/2 < -half || along+width/2 > half {
@@ -48,7 +48,7 @@ func (job faceJob) pierLifts(index int, low, pitch float64, columns int,
 // concreteBay is one bay of one storey between two piers: the panel of the
 // slab edge with its drip lip and tie holes, and the window under it.
 func (job faceJob) concreteBay(index, column int, start, end, foot,
-	storey float64) []Placed {
+	storey float64) []placedElement {
 	drawing := job.drawing
 	slab, width := drawing.fixed("concrete-slab-thick"),
 		drawing.fixed("concrete-pier-width")
@@ -67,7 +67,7 @@ func (job faceJob) concreteBay(index, column int, start, end, foot,
 // slabPanel is one panel of a slab edge between two places along the face
 // at a floor: the panel, the drip lip under its front edge and a tie hole
 // near each end.
-func (job faceJob) slabPanel(left, right, foot float64) []Placed {
+func (job faceJob) slabPanel(left, right, foot float64) []placedElement {
 	drawing, skin := job.drawing, job.looks.skin
 	thick := drawing.fixed("concrete-slab-thick")
 	proud := job.deep() + drawing.fixed("concrete-slab-proud")
@@ -75,7 +75,7 @@ func (job faceJob) slabPanel(left, right, foot float64) []Placed {
 		drawing.fixed("cc-drip-proud")
 	size, stand := drawing.fixed("cc-tie-size"), drawing.fixed("cc-tie-proud")
 	inset := drawing.fixed("cc-tie-inset")
-	parts := []Placed{
+	parts := []placedElement{
 		job.frame.onFace("slab edge", Box{right - left, thick, proud},
 			skin.stone, left, foot, -job.deep()),
 		job.frame.onFace("drip", Box{right - left, lip, proud + drip},

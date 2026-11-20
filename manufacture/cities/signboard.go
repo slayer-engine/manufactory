@@ -44,7 +44,7 @@ func shareOf(share float64, count int) int {
 
 // wear is the wear of a sign of a make, drawn for a place: none by the
 // chance the culture gives, and otherwise a kind that make shows.
-func (drawing *drawer) wear(look string, at Place) wornSpot {
+func (drawing *drawer) wear(look string, at place) wornSpot {
 	if !drawing.chance("sign-wear-share", at) {
 		return wornSpot{}
 	}
@@ -109,7 +109,7 @@ func (job signJob) unlit(of string) *thing.Material {
 }
 
 // slab is the dark board of a face, standing back from its front.
-func (job signJob) slab(plan facePlan, material *thing.Material) Placed {
+func (job signJob) slab(plan facePlan, material *thing.Material) placedElement {
 	return put("sign board", Box{plan.wide, plan.high, plan.depth}, material,
 		maths.V(0, 0, -plan.depth))
 }
@@ -150,9 +150,9 @@ func (job signJob) lines(words []string, em, margin float64) ([]textLine,
 // face, which has its front at z nought, its left foot at the origin, the
 // board behind it and whatever stands out of it toward +z. It is one glowing
 // panel and its lamps when the sign is too far off to read.
-func (job signJob) dressed(plan facePlan) ([]Placed, error) {
+func (job signJob) dressed(plan facePlan) ([]placedElement, error) {
 	if !job.lettered() {
-		return append([]Placed{job.slab(plan, job.board())},
+		return append([]placedElement{job.slab(plan, job.board())},
 			job.lamps(plan.wide, maths.V(plan.wide/half, plan.high/half,
 				job.drawing.fixed("sign-lamp-out")), plan.luminance,
 				plan.sides, job.glow(job.neon), colourOf(job.neon))...), nil
@@ -173,7 +173,7 @@ func (job signJob) dressed(plan facePlan) ([]Placed, error) {
 // streaks are the dark stains that run down a face from its top edge, on
 // the share of signs the culture says, as many as it draws, each a stripe a
 // share of the face's height long, standing a little out of the plane given.
-func (job signJob) streaks(plan facePlan, plane float64) []Placed {
+func (job signJob) streaks(plan facePlan, plane float64) []placedElement {
 	drawing := job.drawing
 	if !drawing.chance("sign-streak-share", job.at) {
 		return nil
@@ -182,7 +182,7 @@ func (job signJob) streaks(plan facePlan, plane float64) []Placed {
 	stain := paint("sign stain", drawing.pick("sign-stain",
 		drawing.options("sign-stain"), job.at))
 	depth := drawing.fixed("sign-streak-depth")
-	var parts []Placed
+	var parts []placedElement
 	for index := range count {
 		at := job.at
 		at.Dwelling = index + 1
@@ -198,9 +198,9 @@ func (job signJob) streaks(plan facePlan, plane float64) []Placed {
 // tubeFace is a face of open tube letters on a backing: the backing
 // board, a tube round it, and for each letter a tube bent to the edge of
 // its shape, standing off the backing on posts.
-func (job signJob) tubeFace(plan facePlan) ([]Placed, error) {
+func (job signJob) tubeFace(plan facePlan) ([]placedElement, error) {
 	drawing := job.drawing
-	parts := []Placed{job.slab(plan, job.steel)}
+	parts := []placedElement{job.slab(plan, job.steel)}
 	parts = append(parts, job.rim(plan)...)
 	for index := range plan.lines {
 		made, err := job.tubes(plan, index)
@@ -221,8 +221,8 @@ func (job signJob) tubeFace(plan facePlan) ([]Placed, error) {
 
 // channelFace is a face of channel letters, deep dark bodies with a face
 // that glows, set on a dark board.
-func (job signJob) channelFace(plan facePlan) ([]Placed, error) {
-	parts := []Placed{job.slab(plan, job.steel)}
+func (job signJob) channelFace(plan facePlan) ([]placedElement, error) {
+	parts := []placedElement{job.slab(plan, job.steel)}
 	for index, line := range plan.lines {
 		made, err := job.ink(line.words, line.em, maths.V(plan.wide/half,
 			line.base, 0), line.neon, plan.dark(wearLetter, index,
@@ -242,9 +242,9 @@ func (job signJob) channelFace(plan facePlan) ([]Placed, error) {
 // lampedFace is a painted board with its letters painted flat in a colour
 // against it, and no light of its own: a row of lamps on arms stands out
 // above it and shines down its face.
-func (job signJob) lampedFace(plan facePlan) ([]Placed, error) {
+func (job signJob) lampedFace(plan facePlan) ([]placedElement, error) {
 	drawing := job.drawing
-	parts := []Placed{job.slab(plan, job.board())}
+	parts := []placedElement{job.slab(plan, job.board())}
 	parts = append(parts, job.trims(plan, drawing.fixed("sign-trim"),
 		drawing.fixed("sign-trim-depth"), job.frame)...)
 	for _, line := range plan.lines {
@@ -262,8 +262,8 @@ func (job signJob) lampedFace(plan facePlan) ([]Placed, error) {
 // trims are four bars round the front of a board, as wide as given and
 // standing out of it as far as given, in a material.
 func (job signJob) trims(plan facePlan, across, out float64,
-	material *thing.Material) []Placed {
-	return []Placed{
+	material *thing.Material) []placedElement {
+	return []placedElement{
 		put("sign trim", Box{plan.wide, across, out}, material, maths.V(0, 0,
 			0)),
 		put("sign trim", Box{plan.wide, across, out}, material,
@@ -277,7 +277,7 @@ func (job signJob) trims(plan facePlan, across, out float64,
 // boxFace is a lit box: a dark cabinet with a face of translucent panels
 // that glow, in a frame, and the letters dark flat on the glowing face.
 // One panel may be gone, showing the cabinet behind it.
-func (job signJob) boxFace(plan facePlan) ([]Placed, error) {
+func (job signJob) boxFace(plan facePlan) ([]placedElement, error) {
 	drawing := job.drawing
 	bezel, seam := drawing.fixed("sign-box-bezel"),
 		drawing.fixed("sign-seam-width")
@@ -285,7 +285,7 @@ func (job signJob) boxFace(plan facePlan) ([]Placed, error) {
 		drawing.fixed("sign-box-lip")
 	glass := job.shining("box face", job.neon.Name, colourOf(job.neon),
 		"sign-box-glow")
-	parts := []Placed{job.slab(plan, job.steel)}
+	parts := []placedElement{job.slab(plan, job.steel)}
 	parts = append(parts, job.trims(plan, bezel, lip, job.frame)...)
 	panels := max(1, int(math.Ceil((plan.wide-2*bezel)/
 		drawing.fixed("sign-panel-wide"))))
@@ -321,7 +321,7 @@ func (job signJob) boxFace(plan facePlan) ([]Placed, error) {
 // bulbFace is a board with channel letters and a border of bulbs round it,
 // a bulb to each step of the culture's pitch, each on a socket. One bulb
 // may be out.
-func (job signJob) bulbFace(plan facePlan) ([]Placed, error) {
+func (job signJob) bulbFace(plan facePlan) ([]placedElement, error) {
 	drawing := job.drawing
 	parts, err := job.channelFace(plan)
 	if err != nil {
@@ -373,7 +373,7 @@ func (job signJob) bulbSpots(plan facePlan) []maths.Vec {
 // a stem up from a plate on the board's top, an arm out over its face, and
 // a lamp at the end shining down. The luminance is the culture's, shared
 // among them. One may be out.
-func (job signJob) arms(plan facePlan) []Placed {
+func (job signJob) arms(plan facePlan) []placedElement {
 	drawing := job.drawing
 	count := max(2, min(int(math.Ceil(plan.wide/
 		drawing.fixed("sign-arm-spacing"))), int(drawing.fixed("sign-arm-most"))))
@@ -385,7 +385,7 @@ func (job signJob) arms(plan facePlan) []Placed {
 		"sign-lamp-glow"), plan.darkOne(wearLamp, count)
 	lamp := &Lamp{Luminance: drawing.fixed("sign-lamped-luminance") /
 		float64(count), Tint: colourOf(warm)}
-	var parts []Placed
+	var parts []placedElement
 	for index := range count {
 		x := plan.wide * (float64(index) + 1.0/half) / float64(count)
 		foot, elbow := maths.V(x, plan.high, -plan.depth/half),
@@ -399,7 +399,7 @@ func (job signJob) arms(plan facePlan) []Placed {
 		if index == out {
 			lit, burning = job.unlit("arm lamp"), nil
 		}
-		parts = append(parts, Placed{Element: Solid{Name: "sign lamp",
+		parts = append(parts, placedElement{Element: solid{Name: "sign lamp",
 			Form: Box{head, head, head}, Material: lit, Lamp: burning},
 			Place: standingAt(tip.Sub(maths.V(head/half, head, head/half)))})
 	}
@@ -409,7 +409,7 @@ func (job signJob) arms(plan facePlan) []Placed {
 // rim is the tube round the edge of a backing board: a closed rectangle
 // of tube, an inset in from the edge, standing off the board on posts like
 // the letters.
-func (job signJob) rim(plan facePlan) []Placed {
+func (job signJob) rim(plan facePlan) []placedElement {
 	drawing := job.drawing
 	em := plan.lines[0].em
 	inset := em * drawing.fixed("sign-rim-inset")
@@ -419,7 +419,7 @@ func (job signJob) rim(plan facePlan) []Placed {
 		maths.V(plan.wide-inset, plan.high-inset, stand),
 		maths.V(inset, plan.high-inset, stand)}
 	glass := job.glow(job.neon)
-	parts := []Placed{{Element: Solid{Name: "sign rim", Form: meshForm{
+	parts := []placedElement{{Element: solid{Name: "sign rim", Form: meshForm{
 		sweep(path, true, em*drawing.fixed("sign-tube-radius"))},
 		Material: glass}, Place: standingAt(maths.Vec{})}}
 	return append(parts, job.standoffs(append(path, path[0]), em, stand)...)
@@ -429,7 +429,7 @@ func (job signJob) rim(plan facePlan) []Placed {
 // each ring of its outline, a tube bent to the ring with a gap in it, held
 // off the backing on posts and ending in electrodes. A tube may be out, or
 // a whole letter.
-func (job signJob) tubes(plan facePlan, index int) ([]Placed, error) {
+func (job signJob) tubes(plan facePlan, index int) ([]placedElement, error) {
 	line := plan.lines[index]
 	made, err := typography.Outlines(job.faceFor(), typography.Text{
 		Words: line.words, Size: line.em, Tolerance: job.tolerance()})
@@ -447,7 +447,7 @@ func (job signJob) tubes(plan facePlan, index int) ([]Placed, error) {
 	middle := maths.V(plan.wide/half, line.base+job.rise*line.em, 0)
 	dead, out := plan.dark(wearLetter, index, len(letters)),
 		plan.dark(wearTube, index, rings)
-	var parts []Placed
+	var parts []placedElement
 	ring := 0
 	for number, one := range letters {
 		for _, round := range one.Rings {

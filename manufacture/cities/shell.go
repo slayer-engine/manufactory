@@ -7,17 +7,17 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// Shell is a closed convex solid of two rings of corners, one above the
+// shell is a closed convex solid of two rings of corners, one above the
 // other, joined corner to corner: a piece of a hollow cone or cylinder,
 // where Prism, which faces its walls away from the middle of its bottom,
 // would face the walls of a piece that leans far from its own middle
-// the wrong way. Every face of a Shell faces away from the middle of all
+// the wrong way. Every face of a shell faces away from the middle of all
 // its corners.
-type Shell struct{ Bottom, Top []maths.Vec }
+type shell struct{ Bottom, Top []maths.Vec }
 
 // Mesh makes the shell's walls and caps, wound outward. It refuses rings
 // that have not as many corners as each other, or fewer than a ring needs.
-func (shell Shell) Mesh(Detail) (*Mesh, error) {
+func (shell shell) Mesh(Detail) (*Mesh, error) {
 	if len(shell.Bottom) != len(shell.Top) || len(shell.Bottom) < leastSides {
 		return nil, fmt.Errorf("cities: a shell joins corner to corner, "+
 			"with at least %d, and its bottom has %d and its top %d",

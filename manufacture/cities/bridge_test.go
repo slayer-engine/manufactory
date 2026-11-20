@@ -26,7 +26,7 @@ func bridgeOf(t *testing.T, seed Seed, irregularity, span float64,
 }
 
 func TestABridgesPylonsAreInhabitedTowersCountedFromItsSpan(t *testing.T) {
-	spacing := drawerOf(t, bridgeCulture, 1).number("pylon-spacing", Place{})
+	spacing := drawerOf(t, bridgeCulture, 1).number("pylon-spacing", place{})
 	for _, span := range []float64{600, 2000, 5000} {
 		bridge := bridgeOf(t, 1, 0, span, 0)
 		want := max(2, int(span/spacing))
@@ -237,10 +237,10 @@ func kindsAtOrigin(t *testing.T) map[string]Design {
 		0); err != nil {
 		t.Fatal(err)
 	}
-	if made["yurt"], err = Yurt(); err != nil {
+	if made["yurt"], err = yurt(); err != nil {
 		t.Fatal(err)
 	}
-	if made["winnebago"], err = Winnebago(); err != nil {
+	if made["winnebago"], err = winnebago(); err != nil {
 		t.Fatal(err)
 	}
 	return made
@@ -254,7 +254,7 @@ func TestEveryKindCanBeMadeAwayFromTheOriginClosedAndWithNothingDoubled(
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		moved, err := design.At(maths.NewSubspace(offset, maths.Identity,
+		moved, err := design.at(maths.NewSubspace(offset, maths.Identity,
 			0)).Rendered("quick")
 		if err != nil || len(moved) != len(at) || len(at) == 0 {
 			t.Fatalf("%s: %d parts at the origin, %d away, %v", name,

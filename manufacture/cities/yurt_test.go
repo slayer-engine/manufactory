@@ -32,7 +32,7 @@ func mustChoose(t *testing.T, name string) float64 {
 }
 
 func TestAYurtIsAWallARoofACrownAndADoorEachOfItsRole(t *testing.T) {
-	design, err := Yurt()
+	design, err := yurt()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,12 +40,12 @@ func TestAYurtIsAWallARoofACrownAndADoorEachOfItsRole(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	roles := []Role{RoleFrame, RoleCover, RoleCrown, RoleDoor}
+	roles := []partRole{roleFrame, roleCover, roleCrown, roleDoor}
 	if len(drawn) != len(roles) {
 		t.Fatalf("%d parts, want %d", len(drawn), len(roles))
 	}
 	for index, role := range roles {
-		want, err := Material(role)
+		want, err := material(role)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -56,7 +56,7 @@ func TestAYurtIsAWallARoofACrownAndADoorEachOfItsRole(t *testing.T) {
 }
 
 func TestAYurtsSizesAreTheDatas(t *testing.T) {
-	design, _ := Yurt()
+	design, _ := yurt()
 	drawn, err := design.Rendered("demo")
 	if err != nil {
 		t.Fatal(err)
@@ -77,7 +77,7 @@ func TestAYurtsSizesAreTheDatas(t *testing.T) {
 }
 
 func TestTheDoorStandsOnTheWallFacingSouth(t *testing.T) {
-	design, _ := Yurt()
+	design, _ := yurt()
 	drawn, err := design.Rendered("quick")
 	if err != nil {
 		t.Fatal(err)
@@ -100,7 +100,7 @@ func TestTheDoorStandsOnTheWallFacingSouth(t *testing.T) {
 }
 
 func TestTheFeltIsOpaqueDiffuseCloth(t *testing.T) {
-	felt, err := Material(RoleCover)
+	felt, err := material(roleCover)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,15 +110,15 @@ func TestTheFeltIsOpaqueDiffuseCloth(t *testing.T) {
 }
 
 func TestAMaterialIsTheSameEachTimeItIsAskedFor(t *testing.T) {
-	one, _ := Material(RoleCover)
-	other, _ := Material(RoleCover)
+	one, _ := material(roleCover)
+	other, _ := material(roleCover)
 	if one != other || one == nil {
 		t.Error("two asks for the cover gave two materials")
 	}
 }
 
 func TestARoleNothingIsMadeOfIsRefused(t *testing.T) {
-	if _, err := Material("thatch"); err == nil {
+	if _, err := material("thatch"); err == nil {
 		t.Error("a role with no data had a material")
 	}
 }
@@ -152,14 +152,14 @@ func TestARoleWithoutAGlossIsRefused(t *testing.T) {
 }
 
 func TestADesignWithAnElementThatFailsFails(t *testing.T) {
-	design := Design{Name: "bare", Elements: []Placed{{Element: Door{}}}}
+	design := Design{Name: "bare", Elements: []placedElement{{Element: door{}}}}
 	if _, err := design.Rendered("quick"); err == nil {
 		t.Error("a door with no size was drawn")
 	}
 }
 
 func TestADesignWithAMassOfNoRoleFails(t *testing.T) {
-	design := Design{Name: "bare", Massing: []Mass{{Name: "slab",
+	design := Design{Name: "bare", Massing: []mass{{Name: "slab",
 		Form: Box{1, 1, 1}, Role: "thatch"}}}
 	if _, err := design.Rendered("quick"); err == nil {
 		t.Error("a mass of a role nothing is made of was drawn")

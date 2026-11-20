@@ -49,7 +49,7 @@ func climbing(height func(float64, float64) float64, rows, runs int,
 // contourOf is the sites a contour lays, or the test's end.
 func contourOf(t *testing.T, ground Ground) Laid {
 	t.Helper()
-	return sitesOf(t, Contour{}, ground, Item{Run: sized}, 1, 0)
+	return sitesOf(t, contour{}, ground, Item{Run: sized}, 1, 0)
 }
 
 func TestARowDownASlopeRunsAlongItsContourWithItsFrontToTheFall(t *testing.T) {
@@ -120,7 +120,7 @@ func TestARowOnAHillThatBendsIsTurnedToTheContourWhereEachRunStands(t *testing.T
 
 func TestAContourLaysNoMoreThanItIsAskedForAndNoneBeyondItsReach(t *testing.T) {
 	ground := climbing(climbsEast,3, 4, false)
-	few := sitesOf(t, Contour{}, ground, Item{Run: sized}, 1, 5)
+	few := sitesOf(t, contour{}, ground, Item{Run: sized}, 1, 5)
 	if len(few.Sites) != 5 {
 		t.Errorf("a contour asked for five laid %d", len(few.Sites))
 	}
@@ -154,7 +154,7 @@ func TestTheSameGroundMakesTheSameContour(t *testing.T) {
 
 func TestAContourOnGroundThatIsFlatIsRefused(t *testing.T) {
 	flat := func(float64, float64) float64 { return 0 }
-	_, err := Contour{}.Sites(climbing(flat, 1, 1, false),
+	_, err := contour{}.Sites(climbing(flat, 1, 1, false),
 		Item{Run: sized}, 1, 0)
 	if err == nil || !strings.Contains(err.Error(), "contour") {
 		t.Errorf("a contour on flat ground was laid, or refused as %v", err)
@@ -171,11 +171,11 @@ func TestAContourThatIsNotToldWhatItNeedsIsRefused(t *testing.T) {
 		"no runs": {Far: townReach, Height: climbsEast,
 			Climb: &Climb{Rows: 1, Runs: 0}},
 	} {
-		if _, err := (Contour{}).Sites(ground, Item{Run: sized}, 1, 0); err == nil {
+		if _, err := (contour{}).Sites(ground, Item{Run: sized}, 1, 0); err == nil {
 			t.Errorf("a contour with %s was laid", name)
 		}
 	}
-	if _, err := (Contour{}).Sites(whole, Item{}, 1, 0); err == nil {
+	if _, err := (contour{}).Sites(whole, Item{}, 1, 0); err == nil {
 		t.Error("a contour that is not told the room a run takes was laid")
 	}
 }
@@ -185,7 +185,7 @@ func TestTheContourIsAHabitAStandMayName(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, isContour := habit.(Contour); !isContour {
+	if _, isContour := habit.(contour); !isContour {
 		t.Errorf("the habit %q is a %T", HabitContour, habit)
 	}
 }

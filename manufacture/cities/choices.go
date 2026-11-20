@@ -136,10 +136,10 @@ func sidesAt(level Detail) (int, error) {
 // readMaterials is a look for each role the book colours, shared: every
 // ask for a role's look gets the same one, so the manufactory can tell
 // two things of one material.
-func readMaterials(book map[string]numbers.Number) (map[Role]*thing.Material,
+func readMaterials(book map[string]numbers.Number) (map[partRole]*thing.Material,
 	error,
 ) {
-	looks := map[Role]*thing.Material{}
+	looks := map[partRole]*thing.Material{}
 	for name := range book {
 		role, coloured := strings.CutSuffix(name, redSuffix)
 		if !coloured {
@@ -149,7 +149,7 @@ func readMaterials(book map[string]numbers.Number) (map[Role]*thing.Material,
 		if err != nil {
 			return nil, err
 		}
-		looks[Role(role)] = look
+		looks[partRole(role)] = look
 	}
 	return looks, nil
 }
@@ -192,9 +192,9 @@ func (reader *shareReader) of(name string) float64 {
 	return number.Value
 }
 
-// Material is what a role is made of, as the data says, or why there is
+// material is what a role is made of, as the data says, or why there is
 // no such role. Asking again for a role gives the same material.
-func Material(role Role) (*thing.Material, error) {
+func material(role partRole) (*thing.Material, error) {
 	if choiceBookError != nil {
 		return nil, choiceBookError
 	}

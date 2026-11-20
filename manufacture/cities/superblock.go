@@ -77,9 +77,9 @@ const (
 	useTopping = "topping"
 )
 
-// Rect is a stretch of the parcel's ground: from X0 to X1 along x and
+// rect is a stretch of the parcel's ground: from X0 to X1 along x and
 // from Z0 to Z1 along z, in metres, the parcel's middle at the origin.
-type Rect struct{ X0, Z0, X1, Z1 float64 }
+type rect struct{ X0, Z0, X1, Z1 float64 }
 
 // Volume is a box of air a part of the superblock fills, with its kind,
 // the plot it belongs to (or minus one), and its low and high corners as
@@ -115,12 +115,12 @@ type SuperblockAsk struct {
 	Level        Detail
 }
 
-// Plot is one plot of the superblock and the building on it: its ground,
+// plot is one plot of the superblock and the building on it: its ground,
 // what it is built as, the side of a slab or core that faces out of the
 // block, the height of its foot and of its top, how much taller its ground
 // storey is than the rest, its storeys, and when it was built.
-type Plot struct {
-	Lot     Rect
+type plot struct {
+	Lot     rect
 	Use     string
 	Out     int
 	Base    float64
@@ -139,13 +139,13 @@ type Plot struct {
 type Superblock struct {
 	Ask       SuperblockAsk
 	Accretion float64
-	Parcel    Rect
-	Podium    Rect
-	Court     Rect
-	Plots     []Plot
-	Alleys    []Rect
-	Sealed    []Rect
-	Yards     []Rect
+	Parcel    rect
+	Podium    rect
+	Court     rect
+	Plots     []plot
+	Alleys    []rect
+	Sealed    []rect
+	Yards     []rect
 	Fixtures  []Volume
 	Berths    []Volume
 	// Storeys are the storeys the slabs rise to, from their people, and
@@ -158,7 +158,7 @@ type Superblock struct {
 	Deck      float64
 	Ceiling   float64
 	Allowance float64
-	parts     []Placed
+	parts     []placedElement
 }
 
 // accretion is a superblock as it is being grown: the drawer that says
@@ -174,9 +174,9 @@ type accretion struct {
 	straps  Straps
 	lashing *thing.Material
 	walls   []*thing.Material
-	lots    []Rect
+	lots    []rect
 	solids  []Volume
-	parts   []Placed
+	parts   []placedElement
 	out     Superblock
 }
 
@@ -190,8 +190,8 @@ func DefaultSuperblock() (SuperblockAsk, error) {
 	}
 	ask := SuperblockAsk{Width: drawing.fixed("default-width"),
 		Depth:     drawing.fixed("default-depth"),
-		Ceiling:   drawing.count("default-ceiling", Place{}),
-		Occupants: drawing.count("default-occupants", Place{}),
+		Ceiling:   drawing.count("default-ceiling", place{}),
+		Occupants: drawing.count("default-occupants", place{}),
 		Crowding:  drawing.fixed("default-crowding"),
 		Accretion: Accretion{Drawn: true}}
 	return ask, drawing.trouble
@@ -232,7 +232,7 @@ func newAccretion(ask SuperblockAsk, seed Seed) (*accretion, error) {
 	if err != nil {
 		return nil, err
 	}
-	lashing, err := Material(RoleLashing)
+	lashing, err := material(roleLashing)
 	if err != nil {
 		return nil, err
 	}
@@ -278,7 +278,7 @@ func (growing *accretion) resolved() (float64, error) {
 // given, or the one the drawer's seed draws where it is Drawn.
 func (given Accretion) number(drawing *drawer) (float64, error) {
 	if given.Drawn {
-		return drawing.number("accretion-draw", Place{}), nil
+		return drawing.number("accretion-draw", place{}), nil
 	}
 	if !(given.Value >= 0 && given.Value <= 1) {
 		return 0, fmt.Errorf("cities: a superblock's accretion is from "+
@@ -309,7 +309,7 @@ func (growing *accretion) grow() {
 	across, along := growing.ask.Width/half, growing.ask.Depth/half
 	growing.out.Ask = growing.ask
 	growing.out.Accretion = growing.grown
-	growing.out.Parcel = Rect{-across, -along, across, along}
+	growing.out.Parcel = rect{-across, -along, across, along}
 	growing.plan()
 	if growing.trouble() != nil {
 		return
@@ -343,7 +343,7 @@ func (block Superblock) Volumes() []Volume {
 
 // volume is the box of air a plot's building fills, from its foot to its
 // top.
-func (plot Plot) volume(index int) Volume {
+func (plot plot) volume(index int) Volume {
 	return Volume{Kind: "building", Plot: index,
 		Low:  [3]float64{plot.Lot.X0, plot.Base, plot.Lot.Z0},
 		High: [3]float64{plot.Lot.X1, plot.Height, plot.Lot.Z1}}
@@ -352,7 +352,7 @@ func (plot Plot) volume(index int) Volume {
 // housing is whether a plot is built for people to live in: a slab's
 // flats, a building of the court, or floors added on a roof, but not a
 // core.
-func (plot Plot) housing() bool {
+func (plot plot) housing() bool {
 	return plot.Use != useCore
 }
 
@@ -360,10 +360,10 @@ func (plot Plot) housing() bool {
 // from: the floor of every storey built for people, the people that floor
 // sleeps at the floor a person is given, and the parcel's ground.
 func (block Superblock) Facts() Facts {
-	facts := Facts{PitchArea: block.Parcel.Area()}
+	facts := Facts{PitchArea: block.Parcel.area()}
 	for _, plot := range block.Plots {
 		if plot.housing() {
-			facts.FloorArea += plot.Lot.Area() * float64(plot.Storeys)
+			facts.FloorArea += plot.Lot.area() * float64(plot.Storeys)
 		}
 	}
 	facts.Sleeps = int(math.Floor(facts.FloorArea / block.PerPerson))

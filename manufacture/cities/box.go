@@ -14,8 +14,8 @@ func (box Box) Mesh(level Detail) (*Mesh, error) {
 		return nil, fmt.Errorf("cities: a box needs a positive width, "+
 			"height and depth, not %v", box)
 	}
-	rectangle := Polygon{Corners: []Corner{{0, 0}, {box.Width, 0},
+	rectangle := polygon{Corners: []outlineCorner{{0, 0}, {box.Width, 0},
 		{box.Width, box.Depth}, {0, box.Depth}}}
-	return Prism{Bottom: rectangle, Top: rectangle,
+	return prism{Bottom: rectangle, Top: rectangle,
 		Height: box.Height}.Mesh(level)
 }

@@ -54,7 +54,7 @@ func reversed(mesh *Mesh) *Mesh {
 
 func TestAPrismOfACircleIsClosedAndWoundOutward(t *testing.T) {
 	const radius, height = 2.0, 3.0
-	mesh, err := Prism{Circle{radius}, Circle{radius}, height}.Mesh("quick")
+	mesh, err := prism{outlineCircle{radius}, outlineCircle{radius}, height}.Mesh("quick")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +73,7 @@ func TestAPrismOfACircleIsClosedAndWoundOutward(t *testing.T) {
 }
 
 func TestTheMeasuresCanTellAnInsideOutPrism(t *testing.T) {
-	mesh, err := Prism{Circle{1}, Circle{1}, 1}.Mesh("quick")
+	mesh, err := prism{outlineCircle{1}, outlineCircle{1}, 1}.Mesh("quick")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestTheMeasuresCanTellAnInsideOutPrism(t *testing.T) {
 }
 
 func TestATaperedPrismLeansInAndIsClosed(t *testing.T) {
-	mesh, err := Prism{Circle{3}, Circle{1}, 1}.Mesh("quick")
+	mesh, err := prism{outlineCircle{3}, outlineCircle{1}, 1}.Mesh("quick")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,15 +121,15 @@ func TestABoxWithNoSizeIsRefused(t *testing.T) {
 }
 
 func TestAConcaveOutlineIsRefused(t *testing.T) {
-	arrow := Polygon{[]Corner{{0, 0}, {2, 1}, {0, 2}, {1, 1}}}
-	if _, err := (Prism{arrow, arrow, 1}).Mesh("quick"); err == nil {
+	arrow := polygon{[]outlineCorner{{0, 0}, {2, 1}, {0, 2}, {1, 1}}}
+	if _, err := (prism{arrow, arrow, 1}).Mesh("quick"); err == nil {
 		t.Error("a prism with a concave cap was meshed")
 	}
 }
 
 func TestAConvexPolygonIsMeshedFromItsCorners(t *testing.T) {
-	triangle := Polygon{[]Corner{{0, 0}, {2, 0}, {0, 2}}}
-	mesh, err := Prism{triangle, triangle, 1}.Mesh("quick")
+	triangle := polygon{[]outlineCorner{{0, 0}, {2, 0}, {0, 2}}}
+	mesh, err := prism{triangle, triangle, 1}.Mesh("quick")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -139,14 +139,14 @@ func TestAConvexPolygonIsMeshedFromItsCorners(t *testing.T) {
 }
 
 func TestPrismsThatCannotJoinAreRefused(t *testing.T) {
-	square := Polygon{[]Corner{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}
-	triangle := Polygon{[]Corner{{0, 0}, {1, 0}, {0, 1}}}
-	for name, prism := range map[string]Prism{
+	square := polygon{[]outlineCorner{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}
+	triangle := polygon{[]outlineCorner{{0, 0}, {1, 0}, {0, 1}}}
+	for name, prism := range map[string]prism{
 		"no height":         {square, square, 0},
 		"unequal corners":   {square, triangle, 1},
-		"too few corners":   {Polygon{triangle.Corners[:2]}, square, 1},
-		"a circle of none":  {Circle{0}, Circle{1}, 1},
-		"an unknown detail": {Circle{1}, Circle{1}, 1},
+		"too few corners":   {polygon{triangle.Corners[:2]}, square, 1},
+		"a circle of none":  {outlineCircle{0}, outlineCircle{1}, 1},
+		"an unknown detail": {outlineCircle{1}, outlineCircle{1}, 1},
 	} {
 		level := Detail("quick")
 		if name == "an unknown detail" {

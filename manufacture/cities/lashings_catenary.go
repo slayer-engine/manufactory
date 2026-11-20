@@ -21,10 +21,10 @@ const (
 	scaleSteps    = 80
 )
 
-// Hung is a cable hanging between two points. Its middle is as far under
+// hung is a cable hanging between two points. Its middle is as far under
 // the straight line between them as it was given to be, for a cable
 // between points at one height.
-type Hung struct {
+type hung struct {
 	from, to maths.Vec
 	// run is the distance between the points along the ground.
 	run float64
@@ -36,14 +36,14 @@ type Hung struct {
 	turn, rise float64
 }
 
-// Hang is a cable between two points that sags by a distance under the
+// hang is a cable between two points that sags by a distance under the
 // line between points at the height of the first, which the span of the
 // two points and the sag fix the catenary from. It refuses points one
 // above the other, and a sag that is not above nought.
-func Hang(from, to maths.Vec, sag float64) (Hung, error) {
+func hang(from, to maths.Vec, sag float64) (hung, error) {
 	run := math.Hypot(to.X-from.X, to.Z-from.Z)
 	if !(run > 0) || !(sag > 0) {
-		return Hung{}, fmt.Errorf("cities: a cable hangs between two points "+
+		return hung{}, fmt.Errorf("cities: a cable hangs between two points "+
 			"apart on the ground, with a sag above nought, not %v to %v "+
 			"and %v", from, to, sag)
 	}
@@ -51,7 +51,7 @@ func Hang(from, to maths.Vec, sag float64) (Hung, error) {
 	height := to.Y - from.Y
 	turn := run/2 - scale*math.Asinh(height/
 		(2*scale*math.Sinh(run/(2*scale))))
-	return Hung{from: from, to: to, run: run, scale: scale, turn: turn,
+	return hung{from: from, to: to, run: run, scale: scale, turn: turn,
 		rise: from.Y - scale*math.Cosh(turn/scale)}, nil
 }
 
@@ -70,28 +70,28 @@ func catenaryScale(run, sag float64) float64 {
 	return (low + high) / 2
 }
 
-// At is the point of the cable a share of the way along it from the first
+// at is the point of the cable a share of the way along it from the first
 // point to the second, measured along the ground.
-func (hung Hung) At(share float64) maths.Vec {
+func (hung hung) at(share float64) maths.Vec {
 	along := share * hung.run
 	line := hung.from.Add(hung.to.Sub(hung.from).Scale(share))
 	return maths.V(line.X, hung.scale*math.Cosh((along-hung.turn)/
 		hung.scale)+hung.rise, line.Z)
 }
 
-// Lowest is the lowest height the cable reaches, which is at an end if
+// lowest is the lowest height the cable reaches, which is at an end if
 // the lowest part of the curve is not between them.
-func (hung Hung) Lowest() float64 {
-	return hung.At(math.Min(math.Max(hung.turn/hung.run, 0), 1)).Y
+func (hung hung) lowest() float64 {
+	return hung.at(math.Min(math.Max(hung.turn/hung.run, 0), 1)).Y
 }
 
-// Points is the cable as that many points, evenly along the ground, the
+// points is the cable as that many points, evenly along the ground, the
 // two ends among them. It gives at least the two ends.
-func (hung Hung) Points(links int) []maths.Vec {
+func (hung hung) points(links int) []maths.Vec {
 	links = max(links, 1)
 	points := make([]maths.Vec, links+1)
 	for index := range points {
-		points[index] = hung.At(float64(index) / float64(links))
+		points[index] = hung.at(float64(index) / float64(links))
 	}
 	return points
 }

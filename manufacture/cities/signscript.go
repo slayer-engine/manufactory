@@ -13,13 +13,13 @@ type Script string
 
 // The scripts the sign culture has words for.
 const (
-	// ScriptLatin is the writing a sign has unless another is asked for:
+	// scriptLatin is the writing a sign has unless another is asked for:
 	// capitals, set in go's own fonts.
-	ScriptLatin Script = "latin"
-	// ScriptSimplifiedChinese is Chinese in the simplified characters of
+	scriptLatin Script = "latin"
+	// scriptSimplifiedChinese is Chinese in the simplified characters of
 	// the mainland, set in files of fonts a shelf keeps, which Lettering's
 	// Faces says where to find.
-	ScriptSimplifiedChinese Script = "simplified-chinese"
+	scriptSimplifiedChinese Script = "simplified-chinese"
 )
 
 // scriptSuffix is what a script adds to the name of each element of the
@@ -27,13 +27,13 @@ const (
 // they are named, and every other script says them under its own name,
 // the trades, the words, the fonts and the sizes that suit its letters.
 var scriptSuffix = map[Script]string{
-	ScriptLatin:             "",
-	ScriptSimplifiedChinese: "-hans",
+	scriptLatin:             "",
+	scriptSimplifiedChinese: "-hans",
 }
 
 // ScriptNames are the scripts a set may ask for, the Latin first.
 func ScriptNames() []string {
-	return []string{string(ScriptLatin), string(ScriptSimplifiedChinese)}
+	return []string{string(scriptLatin), string(scriptSimplifiedChinese)}
 }
 
 // signLooks are the makes of a sign, each of which the culture sets in
@@ -68,7 +68,7 @@ type Lettering struct {
 // script is the script of the lettering, the Latin if it says none.
 func (lettering Lettering) script() Script {
 	if lettering.Script == "" {
-		return ScriptLatin
+		return scriptLatin
 	}
 	return lettering.Script
 }
@@ -191,7 +191,7 @@ func ScriptFaces(script Script) ([]string, error) {
 // it must carry: for each trade in turn, the first place of the kinds that
 // read a trade, taking the kinds in the order of tradeMounts, that no trade
 // has yet. A trade for which there is no place is given none.
-func owing(mounts []SignMount, carries []string) map[int]string {
+func owing(mounts []signMount, carries []string) map[int]string {
 	given := map[int]string{}
 	for _, kind := range tradeMounts {
 		for index, mount := range mounts {
@@ -317,7 +317,7 @@ func (signing *signer) inScript(name string) []option {
 // trades of its script. The draw is of the same stream whatever the
 // script, so that a sign is for the same trade in every script that has
 // the trades of the culture.
-func (signing *signer) trade(at Place, index int) option {
+func (signing *signer) trade(at place, index int) option {
 	if name, owes := signing.owing[index]; owes {
 		return option{Name: name}
 	}

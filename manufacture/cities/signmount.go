@@ -26,7 +26,7 @@ const (
 	MountAwning MountKind = "awning"
 )
 
-// SignMount is a place where a building says that a sign may hang: a
+// signMount is a place where a building says that a sign may hang: a
 // point, which way the sign faces, and the room it has. All of it is in
 // the building's frame, in metres.
 //
@@ -34,7 +34,7 @@ const (
 // of edge it may take, set back from the edge; for a screen it is the
 // middle of the screen's foot on the wall; for a blade sign it is where
 // the top of the bracket meets the wall.
-type SignMount struct {
+type signMount struct {
 	Kind MountKind
 	// Point is where the sign is anchored to the building.
 	Point maths.Vec
@@ -56,7 +56,7 @@ type SignMount struct {
 type Mounting interface {
 	// SignMounts is every place the building offers, each with the room
 	// it has. It offers more than are used: a street draws which.
-	SignMounts() ([]SignMount, error)
+	SignMounts() ([]signMount, error)
 }
 
 // space is the frame a sign is drawn in, with its origin at the mount's
@@ -64,7 +64,7 @@ type Mounting interface {
 // its z out of the building, so its letters read left to right to a
 // viewer facing it. A blade sign has its x out of the building along its
 // bracket, its y up and its z across, which its two faces face.
-func (mount SignMount) space() maths.Subspace {
+func (mount signMount) space() maths.Subspace {
 	if mount.Kind == MountBlade {
 		return maths.NewSubspace(mount.Point, maths.Orientation{
 			X: mount.Out, Y: maths.Up, Z: mount.Out.Cross(maths.Up)}, 0)
@@ -125,13 +125,13 @@ func edgesOf(corners []maths.Vec, centre maths.Vec,
 // roofMounts is the place a roof sign may stand along a roof's edge, if
 // the edge is long enough: the middle of the edge, set back, with the
 // edge's length less a margin at each end for room.
-func (drawing *drawer) roofMounts(edge wallEdge) []SignMount {
+func (drawing *drawer) roofMounts(edge wallEdge) []signMount {
 	wide := edge.length - 2*drawing.fixed("sign-edge-margin")
 	if wide < drawing.fixed("sign-least-wide") {
 		return nil
 	}
 	back := drawing.fixed("sign-roof-set-back")
-	return []SignMount{{Kind: MountRoof,
+	return []signMount{{Kind: MountRoof,
 		Point: edge.mid.Sub(edge.out.Scale(back)), Out: edge.out,
 		Along: edge.along(), Wide: wide,
 		High: drawing.fixed("sign-roof-high"), Reach: back}}
@@ -141,18 +141,18 @@ func (drawing *drawer) roofMounts(edge wallEdge) []SignMount {
 // if it is upright, long enough and high enough: the screen across the
 // middle of it, the blade sign at its start, so that they clear each
 // other.
-func (drawing *drawer) wallMounts(wall wallEdge) []SignMount {
+func (drawing *drawer) wallMounts(wall wallEdge) []signMount {
 	least := drawing.fixed("sign-least-high")
 	if wall.length < drawing.fixed("sign-least-wide") || wall.height < least {
 		return nil
 	}
-	var mounts []SignMount
+	var mounts []signMount
 	rise, along := drawing.fixed("sign-screen-rise"), wall.along()
 	high := math.Min(drawing.fixed("sign-screen-high"), wall.height-rise)
 	wide := wall.length - 2*drawing.fixed("sign-screen-margin")
 	if high >= least && wide >= drawing.fixed("sign-least-wide") &&
 		wall.clear(-wide/half, wide/half) {
-		mounts = append(mounts, SignMount{Kind: MountScreen,
+		mounts = append(mounts, signMount{Kind: MountScreen,
 			Point: wall.mid.Add(maths.Up.Scale(rise)), Out: wall.out,
 			Along: along, Wide: wide, High: high,
 			Reach: drawing.fixed("sign-screen-reach")})
@@ -164,12 +164,12 @@ func (drawing *drawer) wallMounts(wall wallEdge) []SignMount {
 // bladeMount is the place a blade sign may hang at the start of a wall,
 // its bracket's top at the most the wall gives it above the lowest it
 // may hang.
-func (drawing *drawer) bladeMount(wall wallEdge) SignMount {
+func (drawing *drawer) bladeMount(wall wallEdge) signMount {
 	inset, rise := drawing.fixed("sign-blade-inset"),
 		drawing.fixed("sign-blade-rise")
 	high := math.Min(drawing.fixed("sign-blade-high"), wall.height-rise)
 	start := wall.mid.Sub(wall.along().Scale(wall.length/half - inset))
-	return SignMount{Kind: MountBlade,
+	return signMount{Kind: MountBlade,
 		Point: start.Add(maths.Up.Scale(rise + high)), Out: wall.out,
 		Along: wall.along(), High: high,
 		Reach: drawing.fixed("sign-blade-reach")}
@@ -186,12 +186,12 @@ func (drawing *drawer) upright(frame faceFrame) bool {
 // segment of each shaft, a screen and a blade sign. A face that another
 // part of the plan covers offers only what it shows. The tower is not
 // drawn to say them, and nothing of it changes.
-func (tower *Tower) SignMounts() ([]SignMount, error) {
+func (tower *Tower) SignMounts() ([]signMount, error) {
 	drawing, err := newDrawer(signCulture, 0)
 	if err != nil {
 		return nil, err
 	}
-	var mounts []SignMount
+	var mounts []signMount
 	for index, shaft := range tower.Shafts {
 		found, err := tower.shaftMounts(drawing, index, shaft)
 		if err != nil {
@@ -204,7 +204,7 @@ func (tower *Tower) SignMounts() ([]SignMount, error) {
 
 // shaftMounts is the places one shaft offers.
 func (tower *Tower) shaftMounts(drawing *drawer, index int,
-	shaft Shaft) ([]SignMount, error) {
+	shaft shaft) ([]signMount, error) {
 	bottom, top, err := shaft.layer(0)
 	if err != nil {
 		return nil, err
@@ -213,12 +213,12 @@ func (tower *Tower) shaftMounts(drawing *drawer, index int,
 	if err != nil {
 		return nil, err
 	}
-	var mounts []SignMount
+	var mounts []signMount
 	for _, part := range ends {
-		corners, roof := roofCorners(part, tower.Height(index)),
+		corners, roof := roofCorners(part, tower.height(index)),
 			centroid(part)
 		for _, edge := range edgesOf(corners,
-			maths.V(roof.X, tower.Height(index), roof.Z), 0) {
+			maths.V(roof.X, tower.height(index), roof.Z), 0) {
 			mounts = append(mounts, drawing.roofMounts(edge)...)
 		}
 	}
@@ -235,7 +235,7 @@ func (tower *Tower) shaftMounts(drawing *drawer, index int,
 }
 
 // roofCorners is the corners of a plan as points at a height.
-func roofCorners(plan []Corner, height float64) []maths.Vec {
+func roofCorners(plan []outlineCorner, height float64) []maths.Vec {
 	points := make([]maths.Vec, len(plan))
 	for index, corner := range plan {
 		points[index] = maths.V(corner.X, height, corner.Z)
@@ -250,12 +250,12 @@ func level(vec maths.Vec) maths.Vec { return maths.V(vec.X, 0, vec.Z).Unit() }
 // is a box, along its top edges, roof signs, and on each of its walls, a
 // screen and a blade sign, except where another box covers the place.
 // Masses of any other form offer nothing.
-func (design Design) SignMounts() ([]SignMount, error) {
+func (design Design) SignMounts() ([]signMount, error) {
 	drawing, err := newDrawer(signCulture, 0)
 	if err != nil {
 		return nil, err
 	}
-	var mounts []SignMount
+	var mounts []signMount
 	slack := drawing.fixed("sign-cover-slack")
 	for _, mass := range design.Massing {
 		box, isBox := mass.Form.(Box)
@@ -274,14 +274,14 @@ func (design Design) SignMounts() ([]SignMount, error) {
 // boxMounts is the places one box of a design offers, in the design's
 // frame.
 func (drawing *drawer) boxMounts(place maths.Subspace,
-	box Box) []SignMount {
+	box Box) []signMount {
 	foot := []maths.Vec{place.Out(maths.V(0, 0, 0)),
 		place.Out(maths.V(box.Width, 0, 0)),
 		place.Out(maths.V(box.Width, 0, box.Depth)),
 		place.Out(maths.V(0, 0, box.Depth))}
 	high := place.Out(maths.V(0, box.Height, 0)).Y - foot[0].Y
 	centre := place.Out(maths.V(box.Width/half, 0, box.Depth/half))
-	var mounts []SignMount
+	var mounts []signMount
 	for _, wall := range edgesOf(foot, centre, high) {
 		mounts = append(mounts, drawing.wallMounts(wall)...)
 		wall.mid = wall.mid.Add(maths.Up.Scale(high))

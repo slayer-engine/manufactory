@@ -64,7 +64,7 @@ func TestVillageHousesDiffer(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		house, err := drawing.villageHouse(0, Rect{0, 0, 12, 12},
+		house, err := drawing.villageHouse(0, rect{0, 0, 12, 12},
 			[sidesAround]bool{frontSide: true}, nil, seed)
 		if err != nil {
 			t.Fatal(err)
@@ -164,7 +164,7 @@ func TestVillageOnSlopeStandsEachHouse(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, house := range village.Houses {
-		if !(house.Footing.Drop() > 0) {
+		if !(house.Footing.drop() > 0) {
 			t.Errorf("the house on %v has no drop on a slope", house.Lot)
 		}
 	}
@@ -208,7 +208,7 @@ func TestVillageRefusesNoParcel(t *testing.T) {
 // says was measured is refused, for nothing in a culture is.
 func TestCultureRefusesMeasuredKind(t *testing.T) {
 	one := element{Name: "x", Says: "x", Unit: "m", By: "x",
-		Kind: "measured", Scope: ScopeDistrict, Draw: DrawRange}
+		Kind: "measured", Scope: scopeDistrict, Draw: drawRange}
 	if one.check() == nil {
 		t.Error("an element of kind measured is not refused")
 	}

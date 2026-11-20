@@ -18,12 +18,12 @@ const (
 // outline from the edge running from first to second. The sign of the
 // outline's area, which says how it is wound, decides which side is out,
 // so an outline that is not convex has the right side for each edge.
-func faceOut(first, second Corner, area float64) Corner {
-	run := Corner{second.X - first.X, second.Z - first.Z}
+func faceOut(first, second outlineCorner, area float64) outlineCorner {
+	run := outlineCorner{second.X - first.X, second.Z - first.Z}
 	length := math.Hypot(run.X, run.Z)
-	out := Corner{run.Z / length, -run.X / length}
+	out := outlineCorner{run.Z / length, -run.X / length}
 	if area < 0 {
-		return Corner{-out.X, -out.Z}
+		return outlineCorner{-out.X, -out.Z}
 	}
 	return out
 }
@@ -32,7 +32,7 @@ func faceOut(first, second Corner, area float64) Corner {
 // height, on a face whose unit direction out of the tower is out: the
 // frame a cornice's gargoyle has, with its face in the plane z is nought
 // and out of the wall along z, which is x along the wall and y up.
-func standingOut(at Corner, height float64, out Corner) maths.Subspace {
+func standingOut(at outlineCorner, height float64, out outlineCorner) maths.Subspace {
 	along := maths.V(out.Z, 0, -out.X)
 	return maths.NewSubspace(maths.V(at.X, height, at.Z),
 		maths.Orientation{X: along, Y: maths.YAxis,
@@ -44,7 +44,7 @@ func standingOut(at Corner, height float64, out Corner) maths.Subspace {
 // the top of the last, as a cornice. The outline is a part of the plan at
 // the top of the segment, in the tower's plan.
 type ledge struct {
-	outline []Corner
+	outline []outlineCorner
 	height  float64
 }
 
@@ -143,7 +143,7 @@ func (site mountSite) along(each ledge) []maths.Subspace {
 
 // cornerAt is the place of the gargoyle at a corner, if the outline turns
 // there by enough and the corner is convex, facing out along the diagonal.
-func (site mountSite) cornerAt(before, corner, after Corner, area,
+func (site mountSite) cornerAt(before, corner, after outlineCorner, area,
 	height float64) []maths.Subspace {
 	into, out := faceOut(before, corner, area), faceOut(corner, after, area)
 	across := into.X*out.Z - into.Z*out.X
@@ -155,17 +155,17 @@ func (site mountSite) cornerAt(before, corner, after Corner, area,
 	if !(across > 0) || turned < site.turn {
 		return nil
 	}
-	diagonal := Corner{into.X + out.X, into.Z + out.Z}
+	diagonal := outlineCorner{into.X + out.X, into.Z + out.Z}
 	length := math.Hypot(diagonal.X, diagonal.Z)
-	diagonal = Corner{diagonal.X / length, diagonal.Z / length}
-	at := Corner{corner.X + diagonal.X*site.proud,
+	diagonal = outlineCorner{diagonal.X / length, diagonal.Z / length}
+	at := outlineCorner{corner.X + diagonal.X*site.proud,
 		corner.Z + diagonal.Z*site.proud}
 	return []maths.Subspace{standingOut(at, height, diagonal)}
 }
 
 // faceAt is the places of the gargoyles along a face from one corner to
 // the next, a pitch apart, centred and clear of each end by the margin.
-func (site mountSite) faceAt(first, second Corner, area,
+func (site mountSite) faceAt(first, second outlineCorner, area,
 	height float64) []maths.Subspace {
 	length := math.Hypot(second.X-first.X, second.Z-first.Z)
 	room := length - 2*site.margin
@@ -178,7 +178,7 @@ func (site mountSite) faceAt(first, second Corner, area,
 	var places []maths.Subspace
 	for step := range count {
 		share := (start + float64(step)*site.pitch) / length
-		at := Corner{
+		at := outlineCorner{
 			first.X + (second.X-first.X)*share + out.X*site.proud,
 			first.Z + (second.Z-first.Z)*share + out.Z*site.proud}
 		places = append(places, standingOut(at, height, out))

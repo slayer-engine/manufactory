@@ -75,7 +75,7 @@ func TestACondominiumIsTwoToFourBuildingsEachWithAStairCore(t *testing.T) {
 	for index := range Seed(seeds) {
 		seed := index * district
 		drawing := drawerOf(t, condominiumCulture, seed)
-		want := drawing.count("buildings", Place{})
+		want := drawing.count("buildings", place{})
 		counts[want] = true
 		if got := len(stairCores(t, drawnCondominium(t, seed))); got !=
 			want || want < 2 || want > 4 {
@@ -91,8 +91,8 @@ func TestACondominiumIsTwoToFourBuildingsEachWithAStairCore(t *testing.T) {
 func TestEveryBuildingOfACondominiumIsFourOrFiveStoreys(t *testing.T) {
 	for seed := range Seed(seeds) {
 		drawing := drawerOf(t, condominiumCulture, seed)
-		for bay := range drawing.count("buildings", Place{}) {
-			at := Place{Bay: bay}
+		for bay := range drawing.count("buildings", place{}) {
+			at := place{Bay: bay}
 			storeys := drawing.count("storeys", at)
 			if storeys < 4 || storeys > 5 {
 				t.Errorf("seed %d: building %d is %d storeys", seed, bay,
@@ -120,7 +120,7 @@ func TestAStairCoreStandsOneStoreyOverItsBuildingAndProudOfIt(t *testing.T) {
 
 func TestACondominiumStandsRoundACourtItShares(t *testing.T) {
 	drawing := drawerOf(t, condominiumCulture, 9)
-	width := drawing.number("court-width", Place{})
+	width := drawing.number("court-width", place{})
 	var paving *Rendered
 	for _, one := range drawnCondominium(t, 9) {
 		if one.Mesh.Name == "court" {

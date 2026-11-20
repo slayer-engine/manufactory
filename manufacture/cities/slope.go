@@ -14,9 +14,9 @@ import (
 // part of it hangs in the air. The plinth's height is the drop of the
 // ground under the footprint, and nothing is picked for it.
 
-// RolePlinth is the concrete a building stands on where the ground falls
+// rolePlinth is the concrete a building stands on where the ground falls
 // away from it.
-const RolePlinth Role = "plinth"
+const rolePlinth partRole = "plinth"
 
 // Terrain is the height of the ground at a place in a building's own
 // frame, x and z in metres from the frame's origin, in metres over the
@@ -24,14 +24,14 @@ const RolePlinth Role = "plinth"
 // building.
 type Terrain func(x, z float64) float64
 
-// Footing is where a building stands on the ground under its footprint:
+// groundFooting is where a building stands on the ground under its footprint:
 // Base is the height of its floor, the highest ground under it, and Low the
 // lowest, to which its plinth reaches. Heights are as a Terrain gives them.
-type Footing struct{ Base, Low float64 }
+type groundFooting struct{ Base, Low float64 }
 
-// Drop is how far the ground falls under the footprint: the height of the
+// drop is how far the ground falls under the footprint: the height of the
 // plinth, and nought on level ground.
-func (footing Footing) Drop() float64 { return footing.Base - footing.Low }
+func (footing groundFooting) drop() float64 { return footing.Base - footing.Low }
 
 // Founding is which ground a building's floor stands at, where the ground
 // under it is not level.
@@ -50,39 +50,39 @@ const (
 	FoundAtDoor
 )
 
-// FootingOn reads the ground at places spread evenly over a footprint, no
+// footingOn reads the ground at places spread evenly over a footprint, no
 // further apart than the footing step and with one at each corner, and
 // gives the highest and the lowest. It refuses a footprint of no area and
 // a ground that gives a height that is not a number.
-func FootingOn(footprint Rect, ground Terrain) (Footing, error) {
-	return FootingFounded(footprint, ground, FoundHighest)
+func footingOn(footprint rect, ground Terrain) (groundFooting, error) {
+	return footingFounded(footprint, ground, FoundHighest)
 }
 
-// FootingFounded is FootingOn with the floor founded as said: at the
+// footingFounded is FootingOn with the floor founded as said: at the
 // highest ground under the footprint, or at the highest along its front
 // wall, the edge at the footprint's far z, where the door is. The lowest
 // ground is the lowest under the whole footprint either way.
-func FootingFounded(footprint Rect, ground Terrain,
-	founding Founding) (Footing, error) {
+func footingFounded(footprint rect, ground Terrain,
+	founding Founding) (groundFooting, error) {
 	step, err := choice("footing-step")
 	if err != nil {
-		return Footing{}, err
+		return groundFooting{}, err
 	}
-	if !(footprint.Width() > 0 && footprint.Depth() > 0) {
-		return Footing{}, fmt.Errorf("cities: a footprint needs an area, "+
-			"not %v by %v m", footprint.Width(), footprint.Depth())
+	if !(footprint.width() > 0 && footprint.depth() > 0) {
+		return groundFooting{}, fmt.Errorf("cities: a footprint needs an area, "+
+			"not %v by %v m", footprint.width(), footprint.depth())
 	}
-	across := int(math.Ceil(footprint.Width() / step))
-	along := int(math.Ceil(footprint.Depth() / step))
-	footing := Footing{Base: math.Inf(-1), Low: math.Inf(1)}
+	across := int(math.Ceil(footprint.width() / step))
+	along := int(math.Ceil(footprint.depth() / step))
+	footing := groundFooting{Base: math.Inf(-1), Low: math.Inf(1)}
 	door := math.Inf(-1)
 	for column := range across + 1 {
 		for row := range along + 1 {
 			height := ground(
-				footprint.X0+footprint.Width()*float64(column)/float64(across),
-				footprint.Z0+footprint.Depth()*float64(row)/float64(along))
+				footprint.X0+footprint.width()*float64(column)/float64(across),
+				footprint.Z0+footprint.depth()*float64(row)/float64(along))
 			if math.IsNaN(height) || math.IsInf(height, 0) {
-				return Footing{}, fmt.Errorf("cities: the ground under a "+
+				return groundFooting{}, fmt.Errorf("cities: the ground under a "+
 					"building is %v high, which is no height", height)
 			}
 			footing.Base = math.Max(footing.Base, height)
@@ -98,55 +98,55 @@ func FootingFounded(footprint Rect, ground Terrain,
 	return footing, nil
 }
 
-// Planted is a building stood on its footing: every part raised to the
+// planted is a building stood on its footing: every part raised to the
 // footing's base, and under the footprint a plinth from the lowest ground
 // up to the floor, where the ground falls at all.
-func Planted(parts []Placed, footprint Rect, footing Footing) ([]Placed,
+func planted(parts []placedElement, footprint rect, footing groundFooting) ([]placedElement,
 	error) {
 	raised := within(parts, standingAt(maths.V(0, footing.Base, 0)))
-	if !(footing.Drop() > 0) {
+	if !(footing.drop() > 0) {
 		return raised, nil
 	}
-	concrete, err := Material(RolePlinth)
+	concrete, err := material(rolePlinth)
 	if err != nil {
 		return nil, err
 	}
-	return append(raised, put("plinth", Box{footprint.Width(),
-		footing.Drop(), footprint.Depth()}, concrete,
+	return append(raised, put("plinth", Box{footprint.width(),
+		footing.drop(), footprint.depth()}, concrete,
 		maths.V(footprint.X0, footing.Low, footprint.Z0))), nil
 }
 
 // plant stands a building on a ground, as it was drawn at its place, or
 // leaves it as it is where there is no ground to stand it on.
-func plant(parts []Placed, footprint Rect, ground Terrain) ([]Placed,
+func plant(parts []placedElement, footprint rect, ground Terrain) ([]placedElement,
 	error) {
 	return plantFounded(parts, footprint, ground, FoundHighest)
 }
 
 // plantFounded is plant with the floor founded as said.
-func plantFounded(parts []Placed, footprint Rect, ground Terrain,
-	founding Founding) ([]Placed, error) {
+func plantFounded(parts []placedElement, footprint rect, ground Terrain,
+	founding Founding) ([]placedElement, error) {
 	if ground == nil {
 		return parts, nil
 	}
-	footing, err := FootingFounded(footprint, ground, founding)
+	footing, err := footingFounded(footprint, ground, founding)
 	if err != nil {
 		return nil, err
 	}
-	return Planted(parts, footprint, footing)
+	return planted(parts, footprint, footing)
 }
 
 // footprintOf is the ground a box takes when its own frame stands in
 // another: the least rectangle, along the axes, that holds its four
 // corners.
-func footprintOf(space maths.Subspace, width, depth float64) Rect {
-	box := Rect{X0: math.Inf(1), Z0: math.Inf(1), X1: math.Inf(-1),
+func footprintOf(space maths.Subspace, width, depth float64) rect {
+	box := rect{X0: math.Inf(1), Z0: math.Inf(1), X1: math.Inf(-1),
 		Z1: math.Inf(-1)}
 	for _, corner := range []maths.Vec{maths.V(0, 0, 0),
 		maths.V(width, 0, 0), maths.V(0, 0, depth),
 		maths.V(width, 0, depth)} {
 		at := space.Out(corner)
-		box = Rect{math.Min(box.X0, at.X), math.Min(box.Z0, at.Z),
+		box = rect{math.Min(box.X0, at.X), math.Min(box.Z0, at.Z),
 			math.Max(box.X1, at.X), math.Max(box.Z1, at.Z)}
 	}
 	return box

@@ -23,14 +23,14 @@ func (growing *accretion) yard(index int) {
 	roof, top := growing.roofOf(index)
 	bar, rail := drawing.fixed("rail-bar"), drawing.fixed("rail-height")
 	steel := paint("rail", drawing.pick("cage-colour",
-		drawing.options("cage-colour"), Place{Bay: index}))
+		drawing.options("cage-colour"), place{Bay: index}))
 	for side := range sidesAround {
 		edge := roof.edge(side, bar)
 		if growing.settle(Volume{Kind: "rail", Plot: index,
 			Low:  [3]float64{edge.X0, top, edge.Z0},
 			High: [3]float64{edge.X1, top + rail, edge.Z1}}) {
 			growing.parts = append(growing.parts, put("rail", Box{
-				edge.Width(), rail, edge.Depth()}, steel,
+				edge.width(), rail, edge.depth()}, steel,
 				maths.V(edge.X0, top, edge.Z0)))
 		}
 	}
@@ -40,13 +40,13 @@ func (growing *accretion) yard(index int) {
 // washing is a line across the middle of a roof along its longer side,
 // on a post at each end, with things hung on it at the culture's pitch,
 // if it fits on the roof and the air there is clear.
-func (growing *accretion) washing(index int, roof Rect, top float64,
+func (growing *accretion) washing(index int, roof rect, top float64,
 	steel *thing.Material) {
 	drawing := growing.drawing
-	at := Place{Bay: index}
+	at := place{Bay: index}
 	length := drawing.number("line-length", at)
 	high, bar := drawing.fixed("line-height"), drawing.fixed("rail-bar")
-	if length > roof.Width() {
+	if length > roof.width() {
 		return
 	}
 	from := maths.V((roof.X0+roof.X1-length)/half, top,
@@ -64,7 +64,7 @@ func (growing *accretion) washing(index int, roof Rect, top float64,
 			from.Add(maths.V(0, high-bar, 0))))
 	pitch := drawing.fixed("cloth-pitch")
 	for cloth := range int(length / pitch) {
-		here := Place{Bay: index, Opening: cloth}
+		here := place{Bay: index, Opening: cloth}
 		drop := min(drawing.number("cloth-drop", here), high-bar)
 		look := paint("cloth", drawing.pick("cloth-colour",
 			drawing.options("cloth-colour"), here))
@@ -77,21 +77,21 @@ func (growing *accretion) washing(index int, roof Rect, top float64,
 // lane is what runs through a lane that has a wall on both sides: as many
 // cables across it as the accretion reaches, each under the lower of the
 // two walls, and by the gate a pipe along it against its low wall.
-func (growing *accretion) lane(index int, alley Rect) {
+func (growing *accretion) lane(index int, alley rect) {
 	drawing := growing.drawing
 	top, walled := growing.walled(alley)
 	if !walled {
 		return
 	}
-	at := Place{Row: laneRow, Bay: index}
+	at := place{Row: laneRow, Bay: index}
 	floor := growing.out.Deck
 	axis := alley.gapAxis()
 	start, end := alley.edgeOf(1 - axis)
 	thick := drawing.fixed("cable-thickness")
 	black := paint("cable", drawing.pick("cable-colour",
-		drawing.options("cable-colour"), Place{}))
+		drawing.options("cable-colour"), place{}))
 	for cable := range drawing.reach("cable-count", at, growing.grown) {
-		here := Place{Row: laneRow, Bay: index, Opening: cable}
+		here := place{Row: laneRow, Bay: index, Opening: cable}
 		height := floor + drawing.number("cable-high", here)
 		if height+thick > top {
 			continue
@@ -107,7 +107,7 @@ func (growing *accretion) lane(index int, alley Rect) {
 // walled is the top of the lower of a lane's two walls, the highest of
 // the buildings that stand along each of its sides, and whether both of
 // its sides have one.
-func (growing *accretion) walled(alley Rect) (float64, bool) {
+func (growing *accretion) walled(alley rect) (float64, bool) {
 	axis := alley.gapAxis()
 	low, high := alley.edgeOf(axis)
 	from, to := alley.edgeOf(1 - axis)
@@ -131,13 +131,13 @@ func (growing *accretion) walled(alley Rect) (float64, bool) {
 
 // wire is one cable across a lane, from wall to wall, at a height and a
 // place along it, if the air there is clear.
-func (growing *accretion) wire(alley Rect, axis int, height, along float64,
+func (growing *accretion) wire(alley rect, axis int, height, along float64,
 	black *thing.Material) {
 	thick := growing.drawing.fixed("cable-thickness")
-	size := Box{thick, thick, alley.Depth()}
+	size := Box{thick, thick, alley.depth()}
 	corner := maths.V(along, height, alley.Z0)
 	if axis == acrossX {
-		size = Box{alley.Width(), thick, thick}
+		size = Box{alley.width(), thick, thick}
 		corner = maths.V(alley.X0, height, along)
 	}
 	if growing.settle(volumeOf("cable", -1, standingAt(maths.Vec{}), size,
@@ -150,7 +150,7 @@ func (growing *accretion) wire(alley Rect, axis int, height, along float64,
 // pipe is a pipe along the whole of a lane against its low wall, at the
 // height the culture draws, if it is under the lower wall's top and the
 // air there is clear.
-func (growing *accretion) pipe(at Place, alley Rect, axis int, floor,
+func (growing *accretion) pipe(at place, alley rect, axis int, floor,
 	top float64) {
 	drawing := growing.drawing
 	size := drawing.fixed("pipe-size")
@@ -158,9 +158,9 @@ func (growing *accretion) pipe(at Place, alley Rect, axis int, floor,
 	if height+size > top {
 		return
 	}
-	form := Box{alley.Width(), size, size}
+	form := Box{alley.width(), size, size}
 	if axis == acrossX {
-		form = Box{size, size, alley.Depth()}
+		form = Box{size, size, alley.depth()}
 	}
 	corner := maths.V(alley.X0, height, alley.Z0)
 	if !growing.settle(volumeOf("pipe", -1, standingAt(maths.Vec{}), form,

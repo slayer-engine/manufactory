@@ -41,20 +41,20 @@ const signShift = 16
 
 // tiered is a part of a house and the coarsest level it is drawn at.
 type tiered struct {
-	Placed
+	placedElement
 	least Detail
 }
 
-// VillageHouse is one house drawn and ready to stand at a level: its lot,
+// villageHouse is one house drawn and ready to stand at a level: its lot,
 // its footing on the ground, its height and storeys, the walls that face
 // a lane, and what it is made of. Lot is in the frame of what holds it.
-type VillageHouse struct {
-	Lot     Rect
-	Footing Footing
+type villageHouse struct {
+	Lot     rect
+	Footing groundFooting
 	Height  float64
 	Storeys int
 	Lanes   [sidesAround]bool
-	faces   [sidesAround]Facade
+	faces   [sidesAround]facade
 	shell   float64
 	wall    *thing.Material
 	tiers   []tiered
@@ -66,8 +66,8 @@ type VillageHouse struct {
 // a storey and the extra of the ground storey, and the steel of its cages.
 type houseJob struct {
 	drawing        *drawer
-	at             Place
-	house          *VillageHouse
+	at             place
+	house          *villageHouse
 	door           int
 	rise, ground   float64
 	recess, cavity float64
@@ -84,16 +84,16 @@ func VillageHouseAt(seed Seed, ground Terrain, level Detail) (Design,
 	if err != nil {
 		return Design{}, err
 	}
-	width := drawing.number("plot-size", Place{Row: acrossX})
-	depth := drawing.number("plot-size", Place{Row: acrossZ})
-	lot := Rect{-width / half, -depth / half, width / half, depth / half}
+	width := drawing.number("plot-size", place{Row: acrossX})
+	depth := drawing.number("plot-size", place{Row: acrossZ})
+	lot := rect{-width / half, -depth / half, width / half, depth / half}
 	lanes := [sidesAround]bool{frontSide: true}
 	house, err := drawing.villageHouse(0, lot, lanes, ground, seed)
 	if err != nil {
 		return Design{}, err
 	}
 	return Design{Name: "village house",
-		Elements: []Placed{house.placed()}}, nil
+		Elements: []placedElement{house.placed()}}, nil
 }
 
 // villageDrawer is the drawer of the village culture for a seed, drawing
@@ -119,16 +119,16 @@ func villageDrawer(seed Seed, level Detail) (*drawer, error) {
 // face a lane, on the ground given or on flat ground, drawn at the
 // drawer's level: its shape, its four walls and what is fitted to them,
 // and its roof.
-func (drawing *drawer) villageHouse(index int, lot Rect,
-	lanes [sidesAround]bool, ground Terrain, seed Seed) (VillageHouse,
+func (drawing *drawer) villageHouse(index int, lot rect,
+	lanes [sidesAround]bool, ground Terrain, seed Seed) (villageHouse,
 	error) {
 	footing, err := footingUnder(lot, ground)
 	if err != nil {
-		return VillageHouse{}, err
+		return villageHouse{}, err
 	}
-	house := &VillageHouse{Lot: lot, Footing: footing, Lanes: lanes,
+	house := &villageHouse{Lot: lot, Footing: footing, Lanes: lanes,
 		signs: Seed(uint64(seed)<<signShift + uint64(index))}
-	job := houseJob{drawing: drawing, at: Place{Row: index}, house: house}
+	job := houseJob{drawing: drawing, at: place{Row: index}, house: house}
 	job.shape()
 	job.walls()
 	job.roofed()
@@ -137,11 +137,11 @@ func (drawing *drawer) villageHouse(index int, lot Rect,
 
 // footingUnder is the footing of a lot on the ground, or the footing of
 // flat ground where there is none.
-func footingUnder(lot Rect, ground Terrain) (Footing, error) {
+func footingUnder(lot rect, ground Terrain) (groundFooting, error) {
 	if ground == nil {
-		return Footing{}, nil
+		return groundFooting{}, nil
 	}
-	return FootingOn(lot, ground)
+	return footingOn(lot, ground)
 }
 
 // shape draws the house's storeys and their heights, its tiles, how deep
@@ -155,7 +155,7 @@ func (job *houseJob) shape() {
 	house.wall = drawing.tile(job.at)
 	job.recess = drawing.recess()
 	if drawing.level == demoLevel {
-		narrow := math.Min(house.Lot.Width(), house.Lot.Depth()) / half
+		narrow := math.Min(house.Lot.width(), house.Lot.depth()) / half
 		job.cavity = math.Max(math.Min(drawing.fixed("room-depth"),
 			narrow-job.recess-drawing.fixed("back-wall")), 0)
 	}
@@ -179,7 +179,7 @@ func (job *houseJob) doorSide() int {
 // tile is the tile a house is faced in: one of the culture's colours,
 // darkened by the grime of its age, held to steps so that a village has
 // a few tiles and not one for every house.
-func (drawing *drawer) tile(at Place) *thing.Material {
+func (drawing *drawer) tile(at place) *thing.Material {
 	colour := drawing.pick("tile-colour", drawing.options("tile-colour"),
 		at)
 	step := drawing.fixed("grime-step")
@@ -202,23 +202,23 @@ func (job *houseJob) walls() {
 // facade is the face of one wall, as wide as given: the measures every
 // face shares, at the demo level its rooms, finish and fixtures, and the
 // openings of each storey.
-func (job *houseJob) facade(side int, width float64) Facade {
+func (job *houseJob) facade(side int, width float64) facade {
 	drawing := job.drawing
-	face := Facade{Width: width, Height: job.house.Height,
+	face := facade{Width: width, Height: job.house.Height,
 		Recess: job.recess, Ground: job.ground, Level: drawing.level,
 		FrameWidth:       drawing.fixed("frame-width"),
 		GlassThickness:   drawing.fixed("glass-thickness"),
 		ShutterThickness: drawing.fixed("shutter-thickness"),
 		Wall:             job.house.wall, Measure: drawing.fixed}
 	if drawing.level == demoLevel {
-		wall := Place{Row: job.at.Row, Bay: side}
+		wall := place{Row: job.at.Row, Bay: side}
 		face.Finish, face.Rooms = drawing.finish(), drawing.rooms()
 		face.Cavity, face.Fixtures = job.cavity, drawing.fixtures(wall)
 		face.Iron = job.steel
 	}
-	face.Storeys = make([][]Opening, job.house.Storeys)
+	face.Storeys = make([][]facadeOpening, job.house.Storeys)
 	for storey := range face.Storeys {
-		at := Place{Row: job.at.Row, Bay: side, Storey: storey}
+		at := place{Row: job.at.Row, Bay: side, Storey: storey}
 		face.Storeys[storey] = job.storey(at, side, width)
 	}
 	return face
@@ -227,8 +227,8 @@ func (job *houseJob) facade(side int, width float64) Facade {
 // storey is the openings of one storey of a wall, laid along it: on the
 // ground storey the stair door if the wall has it and a shop if the wall
 // faces a lane and the draw says so, and windows everywhere else.
-func (job *houseJob) storey(at Place, side int, width float64) []Opening {
-	var items []Opening
+func (job *houseJob) storey(at place, side int, width float64) []facadeOpening {
+	var items []facadeOpening
 	if at.Storey == 0 && side == job.door {
 		items = append(items, job.drawing.door(at))
 	}
@@ -251,13 +251,13 @@ func (job *houseJob) storey(at Place, side int, width float64) []Opening {
 // windows are the windows of a storey of a wall as wide as given: as many
 // as the culture's pitch fits between the edges, less the places already
 // taken.
-func (job *houseJob) windows(at Place, width float64,
-	taken int) []Opening {
+func (job *houseJob) windows(at place, width float64,
+	taken int) []facadeOpening {
 	drawing := job.drawing
 	edge, pitch := drawing.fixed("window-edge"),
 		drawing.number("window-pitch", at)
 	count := int((width-2*edge)/pitch) - taken
-	windows := make([]Opening, max(count, 0))
+	windows := make([]facadeOpening, max(count, 0))
 	for index := range windows {
 		at.Opening = taken + index
 		windows[index] = drawing.window(at)
@@ -268,18 +268,18 @@ func (job *houseJob) windows(at Place, width float64,
 // shop is the opening of a shop as wide as the room given: low in the
 // wall and tall, and open and lit, or behind a roller shutter. Open, at
 // the demo level, it has the room and lamp behind it a window has.
-func (job *houseJob) shop(at Place, room float64) Opening {
+func (job *houseJob) shop(at place, room float64) facadeOpening {
 	drawing := job.drawing
 	frames := drawing.options("frame-colour")
-	shop := Opening{Width: room, Height: drawing.fixed("shop-height"),
-		Sill: drawing.fixed("shop-sill"), Extra: Extra{Under: shopfront},
+	shop := facadeOpening{Width: room, Height: drawing.fixed("shop-height"),
+		Sill: drawing.fixed("shop-sill"), Extra: extra{Under: shopfront},
 		Frame: paint("frame", drawing.pick("frame-colour", frames, at)),
 		Pane: paint("roller shutter", drawing.pick("roller-colour",
 			drawing.options("roller-colour"), at))}
 	if !drawing.chance("shop-open", at) {
 		return shop
 	}
-	dark, err := Material(RoleGlazing)
+	dark, err := material(roleGlazing)
 	drawing.fail(err)
 	if dark == nil {
 		return shop
@@ -296,7 +296,7 @@ func (job *houseJob) shop(at Place, room float64) Opening {
 // the culture's edges, the same gap apart; if they do not fit with the
 // least gap between them, openings are dropped from the end until they
 // do.
-func (job *houseJob) laid(items []Opening, width float64) []Opening {
+func (job *houseJob) laid(items []facadeOpening, width float64) []facadeOpening {
 	edge := job.drawing.fixed("window-edge")
 	least := job.drawing.fixed("min-gap")
 	for ; len(items) > 0; items = items[:len(items)-1] {

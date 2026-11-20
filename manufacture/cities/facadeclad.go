@@ -8,12 +8,12 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// Lap is boards laid in courses, each lapping the one below: across a
+// lap is boards laid in courses, each lapping the one below: across a
 // wall, a board's face, and at its foot a shadow line where the next
 // course over it throws one. It is a function of position in the part's
 // own space, as every texture is: the courses run level, and a point on
 // a wall facing along x or along z is read by its height alone.
-type Lap struct {
+type lap struct {
 	// Board is the colour of a board's face, Height how tall a course is
 	// in metres, and Shadow the share of its light the shadow line gives
 	// back, which takes up Share of a course's height.
@@ -27,7 +27,7 @@ type Lap struct {
 
 // At is the board at p: the face, or the shadow line at the foot of its
 // course, a little lighter or darker than its neighbour.
-func (lap Lap) At(p maths.Vec) maths.Light {
+func (lap lap) At(p maths.Vec) maths.Light {
 	course := math.Floor(p.Y / lap.Height)
 	within := p.Y/lap.Height - course
 	paint := lap.Board.Scale(1 + lap.Tone*(hashed(course, 0)-evenTone))
@@ -37,12 +37,12 @@ func (lap Lap) At(p maths.Vec) maths.Light {
 	return paint
 }
 
-// Brick is courses of bricks in stretcher bond: each course a half brick
+// brick is courses of bricks in stretcher bond: each course a half brick
 // along from the one below, a mortar joint between every two bricks and
 // between courses, and each brick a little lighter or darker than the
 // next. A wall facing along x is read by its place along z, and one facing
 // along z by its place along x, so a point is read by their sum.
-type Brick struct {
+type brick struct {
 	Brick, Mortar maths.Light
 	// Length and Height are a brick's, Joint the mortar's thickness, all in
 	// metres, and Tone how much a brick differs from the next, as a share
@@ -51,7 +51,7 @@ type Brick struct {
 }
 
 // At is the brick or the mortar at p.
-func (brick Brick) At(p maths.Vec) maths.Light {
+func (brick brick) At(p maths.Vec) maths.Light {
 	row, course, joint := brick.course(p)
 	if joint {
 		return brick.Mortar
@@ -61,14 +61,14 @@ func (brick Brick) At(p maths.Vec) maths.Light {
 
 // InJoint is whether p is in a joint, which is what a weathering agent
 // asks of brick to lodge more of itself there.
-func (brick Brick) InJoint(p maths.Vec) bool {
+func (brick brick) InJoint(p maths.Vec) bool {
 	_, _, joint := brick.course(p)
 	return joint
 }
 
 // course is which row and which brick of it p is in, and whether p is in
 // the mortar round it.
-func (brick Brick) course(p maths.Vec) (row, course float64, joint bool) {
+func (brick brick) course(p maths.Vec) (row, course float64, joint bool) {
 	row = math.Floor(p.Y / (brick.Height + brick.Joint))
 	up := p.Y - row*(brick.Height+brick.Joint)
 	along := p.X + p.Z
@@ -118,7 +118,7 @@ func (drawing *drawer) clad(base *thing.Material) *thing.Material {
 	case "vinyl-siding":
 		surfaced.Texture = drawing.lap(base.Colour, "vinyl")
 	case "brick-slips":
-		surfaced.Texture = Brick{Brick: base.Colour,
+		surfaced.Texture = brick{Brick: base.Colour,
 			Mortar: maths.RGB(drawing.fixed("mortar-tone"),
 				drawing.fixed("mortar-tone"), drawing.fixed("mortar-tone")),
 			Length: drawing.fixed("brick-length"),
@@ -135,8 +135,8 @@ func (drawing *drawer) clad(base *thing.Material) *thing.Material {
 // lap is boards of a colour in courses, measured by the culture's data
 // under a prefix: how tall a course is, how dark its shadow line and how
 // much of it, and how much a course differs from the next.
-func (drawing *drawer) lap(colour maths.Light, prefix string) Lap {
-	return Lap{Board: colour, Height: drawing.fixed(prefix + "-height"),
+func (drawing *drawer) lap(colour maths.Light, prefix string) lap {
+	return lap{Board: colour, Height: drawing.fixed(prefix + "-height"),
 		Shadow: drawing.fixed(prefix + "-shadow"),
 		Share:  drawing.fixed(prefix + "-share"),
 		Tone:   drawing.fixed(prefix + "-tone")}

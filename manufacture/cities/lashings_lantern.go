@@ -10,12 +10,12 @@ import (
 // one for the ridge and one for the groove beside it.
 const ringsPerRib = 2
 
-// RibbedLantern is a paper lantern of the kind hung in a street of
+// ribbedLantern is a paper lantern of the kind hung in a street of
 // shops: a globe about its own origin, as wide as twice its radius and as
 // tall as its stretch times that, so that a stretch under one is squat,
 // girdled with Ribs ridges each with a groove under it, the groove Depth
 // of the radius nearer the axis than the ridge.
-type RibbedLantern struct {
+type ribbedLantern struct {
 	Radius, Stretch float64
 	Ribs            int
 	Depth           float64
@@ -25,7 +25,7 @@ type RibbedLantern struct {
 // a lantern with no radius or no stretch, no rib, and a depth that is not
 // from nought to under one. The corners round are as many as the detail
 // level cuts a circle into.
-func (lantern RibbedLantern) Mesh(level Detail) (*Mesh, error) {
+func (lantern ribbedLantern) Mesh(level Detail) (*Mesh, error) {
 	if !(lantern.Radius > 0 && lantern.Stretch > 0 && lantern.Ribs > 0 &&
 		lantern.Depth >= 0 && lantern.Depth < 1) {
 		return nil, fmt.Errorf("cities: a ribbed lantern needs a positive "+
@@ -43,8 +43,8 @@ func (lantern RibbedLantern) Mesh(level Detail) (*Mesh, error) {
 // top, of the rings there are in all: those of the round lantern, drawn
 // in toward the axis on every ring of a groove. The poles are ridges, as
 // the rings in all are even.
-func (lantern RibbedLantern) latitude(band, rings, sides int) []maths.Vec {
-	corners := Lantern{lantern.Radius, lantern.Stretch}.latitude(band, rings,
+func (lantern ribbedLantern) latitude(band, rings, sides int) []maths.Vec {
+	corners := lashingLantern{lantern.Radius, lantern.Stretch}.latitude(band, rings,
 		sides)
 	if band%ringsPerRib == 0 {
 		return corners

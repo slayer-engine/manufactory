@@ -28,7 +28,7 @@ func TestTheDemoWinnebagoIsDrawnInMorePartsThanTheQuickOne(t *testing.T) {
 }
 
 func TestTheWinnebagoBelowTheDemoLevelIsTheWinnebagoAsItWas(t *testing.T) {
-	old, err := Winnebago()
+	old, err := winnebago()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +150,7 @@ func TestTheCabsFrontCornersAreRounded(t *testing.T) {
 func TestTheWindscreenFitsTheFlatOfTheNose(t *testing.T) {
 	flat := mustChoose(t, "cab-width") - 2*mustChoose(t, "nose-radius")
 	front := mustChoose(t, "body-length")/2 + mustChoose(t, "cab-length")
-	for _, one := range partsOf(t, winnebagoAt(t, "demo"), RoleGlazing) {
+	for _, one := range partsOf(t, winnebagoAt(t, "demo"), roleGlazing) {
 		low, high := reach(one)
 		if high.Z > front-0.1 && high.X-low.X > flat+tolerance {
 			t.Errorf("a windscreen %v wide, over a flat %v wide",
@@ -180,7 +180,7 @@ func TestTheLampsAreLightsOfTheHeatAndStrengthDataGives(t *testing.T) {
 }
 
 func TestEachWheelArchStandsBehindItsTyreOutsideTheWall(t *testing.T) {
-	tyres := partsOf(t, winnebagoAt(t, "demo"), RoleTyre)
+	tyres := partsOf(t, winnebagoAt(t, "demo"), roleTyre)
 	arches := named(winnebagoAt(t, "demo"), "arch")
 	if len(arches) != len(tyres) {
 		t.Fatalf("%d arches for %d tyres", len(arches), len(tyres))

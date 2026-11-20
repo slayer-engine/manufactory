@@ -11,7 +11,7 @@ const detailSeeds = 6
 func terraceAt(t *testing.T, culture string, seed Seed,
 	level Detail) []Rendered {
 	t.Helper()
-	design, err := TerraceAt(culture, seed, nil, level)
+	design, err := terraceAtDetail(culture, seed, nil, level)
 	if err != nil {
 		t.Fatalf("%s seed %d at %s: %v", culture, seed, level, err)
 	}

@@ -11,7 +11,7 @@ var fineGreebleParts = []string{"air conditioner", "fan grille", "duct",
 
 // cyberPins are a plain curtain tower under the cyberpunk layer.
 func cyberPins() Pins {
-	pins := plainPins(SkinCurtain)
+	pins := plainPins(skinCurtain)
 	pins.Cyber = &yes
 	return pins
 }
@@ -33,7 +33,7 @@ func TestTheDemoCyberpunkLayerAddsFineGreeblesAndTheQuickOneNone(
 }
 
 func TestATowerWithoutTheCyberpunkLayerHasNoFineGreebles(t *testing.T) {
-	demo := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(SkinCurtain)),
+	demo := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(skinCurtain)),
 		"demo", 0))
 	for _, name := range fineGreebleParts {
 		if demo[name] != 0 {

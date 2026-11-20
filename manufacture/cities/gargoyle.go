@@ -80,7 +80,7 @@ func GargoyleCreatures() ([]string, error) {
 func (drawing *drawer) stoneOf(name string) (option, error) {
 	stones := drawing.options("stone")
 	if name == "" {
-		return drawing.pick("stone", stones, Place{}), drawing.trouble
+		return drawing.pick("stone", stones, place{}), drawing.trouble
 	}
 	for _, one := range stones {
 		if one.Name == name {
@@ -103,8 +103,8 @@ func gargoyleOptionNames(from []option) []string {
 // chamfered is a rectangle's plan with its four corners cut off by cut,
 // wound as a box's is, from the origin corner out to width and depth: the
 // plan of a block whose upright edges a chisel has softened.
-func chamfered(width, depth, cut float64) []Corner {
-	return []Corner{{cut, 0}, {width - cut, 0}, {width, cut},
+func chamfered(width, depth, cut float64) []outlineCorner {
+	return []outlineCorner{{cut, 0}, {width - cut, 0}, {width, cut},
 		{width, depth - cut}, {width - cut, depth}, {cut, depth},
 		{0, depth - cut}, {0, cut}}
 }
@@ -112,9 +112,9 @@ func chamfered(width, depth, cut float64) []Corner {
 // carved is a block of stone of a size, its upright edges chamfered by
 // cut, with its corner at a place of its holder's frame.
 func carved(name string, size Box, cut float64, look *thing.Material,
-	at maths.Vec) Placed {
-	plan := Polygon{chamfered(size.Width, size.Depth, cut)}
-	return put(name, Prism{Bottom: plan, Top: plan, Height: size.Height},
+	at maths.Vec) placedElement {
+	plan := polygon{chamfered(size.Width, size.Depth, cut)}
+	return put(name, prism{Bottom: plan, Top: plan, Height: size.Height},
 		look, at)
 }
 
@@ -138,7 +138,7 @@ func Corbel(seed Seed, stone string) (GargoyleBlock, error) {
 		drawing.fixed("corbel-proud")
 	slab, rise := drawing.fixed("corbel-slab"),
 		drawing.fixed("corbel-step-height")
-	steps := drawing.count("corbel-steps", Place{})
+	steps := drawing.count("corbel-steps", place{})
 	cut, narrow := drawing.fixed("corbel-chamfer"),
 		drawing.fixed("corbel-step-narrowing")
 	panel := width + 2*drawing.fixed("panel-margin")
@@ -147,7 +147,7 @@ func Corbel(seed Seed, stone string) (GargoyleBlock, error) {
 		return GargoyleBlock{}, drawing.trouble
 	}
 	low := -slab - float64(steps)*rise
-	parts := []Placed{
+	parts := []placedElement{
 		carved("corbel panel", Box{panel, above - low, back}, cut, look,
 			maths.V(-panel/half, low, -back)),
 		carved("corbel slab", Box{width, slab, proud}, cut, look,
@@ -185,7 +185,7 @@ func GargoyleCornice(seed Seed, stone string) (Design, error) {
 	if err != nil {
 		return Design{}, err
 	}
-	count := drawing.count("gargoyle-count", Place{})
+	count := drawing.count("gargoyle-count", place{})
 	pitch, margin := drawing.fixed("gargoyle-pitch"),
 		drawing.fixed("end-margin")
 	length := 2*margin + float64(count)*pitch
@@ -195,7 +195,7 @@ func GargoyleCornice(seed Seed, stone string) (Design, error) {
 		drawing.fixed("mould-height")
 	look := paint("wall", chosen)
 	left := -length / half
-	parts := []Placed{
+	parts := []placedElement{
 		put("wall", Box{length, height, thick}, look, maths.V(left, 0, -thick)),
 		put("cornice course", Box{length, course,
 			drawing.fixed("course-proud")}, look,
