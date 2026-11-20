@@ -1012,3 +1012,23 @@ elements:
 - {element: glass-block-joint, says: "width of the joint between two glass blocks", scope: row, draw: range, unit: m, least: 0.015, most: 0.015, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
 - {element: glass-block-joint-tone, says: "how much of the marble's light a glass block's joint gives back", scope: row, draw: range, unit: share, least: 0.9, most: 0.9, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
 - {element: glass-block-rim, says: "how much darker a glass block is at its rim than at its middle, as a share of its light", scope: row, draw: range, unit: share, least: 0.45, most: 0.45, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+# fasteners: bolts down the posts between windows and anchor plates on
+# the bands across a face, each plate with its own bolts. bolt-head and
+# bolt-inset, above, size the bolts.
+- {element: fastener-tile, says: "how many columns of windows one tile of a face's fasteners spans, the tile being a node the leveller gives its own level", scope: row, draw: range, unit: columns, whole: true, least: 2, most: 2, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: fastener-proud, says: "how far an anchor plate stands out of the band it is on", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: bolt-proud, says: "how far a bolt's head stands out of what it holds", scope: row, draw: range, unit: m, least: 0.02, most: 0.02, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: post-bolts, says: "bolts down the front of a post between windows, for each storey", scope: row, draw: range, unit: bolts, whole: true, least: 2, most: 2, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: anchor-every, says: "an anchor plate in every so many windows of a storey, staggered from one storey to the next", scope: row, draw: range, unit: columns, whole: true, least: 3, most: 3, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: anchor-width, says: "width of an anchor plate", scope: row, draw: range, unit: m, least: 0.4, most: 0.4, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: anchor-height, says: "height of an anchor plate", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- element: fastener-colour
+  says: the metal of bolts and anchor plates
+  scope: opening
+  draw: options
+  unit: share of light
+  options:
+  - {name: galvanised, weight: 3, colour: [0.2, 0.21, 0.23], gloss: 0.6}
+  - {name: dark, weight: 2, colour: [0.05, 0.05, 0.055], gloss: 0.4}
+  kind: picked
+  by: "tower detail study 2, 2026-11-19, by eye"
