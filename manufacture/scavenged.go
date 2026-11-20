@@ -252,7 +252,10 @@ func partOf(name string, number uint64, turn maths.Orientation,
 		return scavengedPart{}, fmt.Errorf("manufacture: part %s: %w", name,
 			err)
 	}
-	faces := trianglesOf(made)
+	faces, err := trianglesOf(made)
+	if err != nil {
+		return scavengedPart{}, fmt.Errorf("manufacture: part %s: %w", name, err)
+	}
 	size := cities.BoxOf(faces).Max.Sub(cities.BoxOf(faces).Min)
 	long, length := longest(size)
 	for index, triangle := range faces {
@@ -286,8 +289,18 @@ func longest(size maths.Vec) (axis maths.Vec, length float64) {
 // surface, and each member of its repeated meshes. The matters are taken in
 // their order, so that the same good always gives the same faces in the
 // same order.
-func trianglesOf(made good) []cities.Triangle {
+func trianglesOf(made good) ([]cities.Triangle, error) {
 	var triangles []cities.Triangle
+	for _, native := range made.native {
+		faces, err := nativeTriangles(native.Shape, native.At(0))
+		if err != nil {
+			return nil, err
+		}
+		if len(faces) > mostFaces-len(triangles) {
+			return nil, errTooMany
+		}
+		triangles = append(triangles, faces...)
+	}
 	skins := made.skins()
 	for _, of := range made.slots() {
 		if group := made.groups[of]; group != nil {
@@ -300,7 +313,54 @@ func trianglesOf(made good) []cities.Triangle {
 			triangles = append(triangles, cities.Triangle(each))
 		}
 	}
-	return triangles
+	return triangles, nil
+}
+
+// nativeTriangles expands a native mesh in the good's local space. A shape
+// with no triangle representation is refused: silently omitting one part
+// would calculate the wrong volume and leave its berth too small.
+func nativeTriangles(solid shape.Shape, at maths.Subspace) ([]cities.Triangle, error) {
+	var triangles []cities.Triangle
+	switch body := solid.(type) {
+	case *mesh.Mesh:
+		if body == nil {
+			return nil, fmt.Errorf("native mesh is nil")
+		}
+		if body.FaceCount() > mostFaces {
+			return nil, errTooMany
+		}
+		for i := 0; i < body.FaceCount(); i++ {
+			a, b, c := body.Corners(i)
+			triangles = append(triangles, cities.Triangle{at.Out(a), at.Out(b), at.Out(c)})
+		}
+	case *shape.Mesh:
+		if body == nil {
+			return nil, fmt.Errorf("native shape mesh is nil")
+		}
+		if len(body.Faces) > mostFaces {
+			return nil, errTooMany
+		}
+		for _, face := range body.Faces {
+			triangles = append(triangles, cities.Triangle{at.Out(body.Vertices[face[0]]), at.Out(body.Vertices[face[1]]), at.Out(body.Vertices[face[2]])})
+		}
+	case *shape.MeshGroup:
+		if body == nil {
+			return nil, fmt.Errorf("native mesh group is nil")
+		}
+		if body.FaceCount() > mostFaces {
+			return nil, errTooMany
+		}
+		for _, member := range body.Members() {
+			faces, err := nativeTriangles(member.Mesh, member.Space.Within(at))
+			if err != nil {
+				return nil, err
+			}
+			triangles = append(triangles, faces...)
+		}
+	default:
+		return nil, fmt.Errorf("native shape %T has no triangle representation", solid)
+	}
+	return triangles, nil
 }
 
 // memberTriangles is the faces of one member of a mesh group, in the
