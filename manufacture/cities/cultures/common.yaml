@@ -456,9 +456,9 @@ elements:
 - {element: plaster-stain, says: "how much of its light a stained patch of plaster gives back, against clean plaster", scope: district, draw: range, unit: share, least: 0.72, most: 0.72, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: plaster-share, says: "about how much of a wall is stained", scope: district, draw: range, unit: share, least: 0.35, most: 0.35, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: plaster-patch, says: "about how wide a stain on plaster is", scope: district, draw: range, unit: m, least: 1.4, most: 1.4, kind: picked, by: "detail study, 2026-11-19, by eye"}
-- {element: timber-ring, says: "width of a year's ring in painted timber", scope: district, draw: range, unit: m, least: 0.012, most: 0.012, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: timber-ring, says: "width of a year's ring in painted timber", scope: district, draw: range, unit: m, least: 0.035, most: 0.035, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: timber-late-share, says: "how much of a ring is the dark late wood", scope: district, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "detail study, 2026-11-19, by eye"}
-- {element: timber-late-tone, says: "how much of its light late wood gives back, against early wood", scope: district, draw: range, unit: share, least: 0.7, most: 0.7, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: timber-late-tone, says: "how much of its light late wood gives back, against early wood", scope: district, draw: range, unit: share, least: 0.55, most: 0.55, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: timber-wander, says: "how far a ring wanders along the grain, in ring widths", scope: district, draw: range, unit: rings, least: 1.5, most: 1.5, kind: picked, by: "detail study, 2026-11-19, by eye"}
 # The small parts a facade is drawn with at the demo detail level.
 - {element: muntin-width, says: "width of the bars between a window's lights", scope: district, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "detail study, 2026-11-19, by eye"}
