@@ -243,7 +243,7 @@ func familyOf(how maker) string {
 		return "city building"
 	case cityMaker, clusteredCityMaker, scavengedRow, superblockRow:
 		return "city"
-	case home, yurtRow, winnebagoRow, terraceRow, condominiumRow:
+	case home, yurtRow, winnebagoRow, bivouacRow, terraceRow, condominiumRow:
 		return "home"
 	case towerRow:
 		return "city building"
