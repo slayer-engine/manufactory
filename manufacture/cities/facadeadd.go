@@ -17,7 +17,10 @@ func (facade Facade) added(opening Opening) []Placed {
 	extra := opening.Extra
 	switch {
 	case opening.Door:
-		return append(facade.awning(opening), facade.wallLamp(opening)...)
+		parts := append(facade.awning(opening), facade.wallLamp(opening)...)
+		return append(parts, facade.portal(opening)...)
+	case extra.Under == guardUnder:
+		return facade.guard(opening)
 	case extra.Under == "flower-box":
 		return facade.flowerBox(opening)
 	case extra.Under == "balcony":
@@ -99,7 +102,7 @@ func (facade Facade) uprights(left, floor, wide, deep, rail float64) []Placed {
 		facade.measured("baluster-bar")
 	high := rail - facade.measured("rail-bar")
 	var parts []Placed
-	for along := pitch / half; along < wide; along += pitch {
+	for along := pitch / half; along+thin <= wide; along += pitch {
 		parts = append(parts, put("upright", Box{thin, high, thin}, facade.Iron,
 			maths.V(left+along, floor, deep-thin)))
 	}
