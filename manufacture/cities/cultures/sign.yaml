@@ -124,27 +124,18 @@ elements:
   kind: picked
   by: "signs study, 2026-11-19, by eye"
 - element: sign-neon
-  says: the colours of lit letters, the colour the glass glows, the heat of the lamp that lights what is near it and how much of that lamp's strength is a cool lamp of the cool heat instead
+  says: the colours of lit letters, which is the colour the glass glows and the colour of the light the sign throws on what is near it
   scope: opening
   draw: options
   unit: share of light
   options:
-  - {name: magenta, weight: 4, colour: [1, 0.06, 0.5], heat: 2200, cool: 0.4}
-  - {name: cyan, weight: 4, colour: [0.04, 0.85, 1], heat: 2200, cool: 1}
-  - {name: amber, weight: 3, colour: [1, 0.5, 0.06], heat: 2000, cool: 0}
-  - {name: red, weight: 2, colour: [1, 0.07, 0.05], heat: 1800, cool: 0}
-  - {name: violet, weight: 2, colour: [0.5, 0.15, 1], heat: 2200, cool: 0.7}
-  - {name: ice, weight: 2, colour: [0.65, 0.88, 1], heat: 2200, cool: 1}
-  - {name: gold, weight: 2, colour: [1, 0.78, 0.18], heat: 2800, cool: 0}
-  kind: picked
-  by: "signs study, 2026-11-19, by eye"
-- element: sign-cool-heat
-  says: the heat of the cool lamp a sign lights its surroundings with, which is as blue as a lamp of one heat can be
-  scope: row
-  draw: range
-  unit: K
-  least: 12000
-  most: 12000
+  - {name: magenta, weight: 4, colour: [1, 0.06, 0.5]}
+  - {name: cyan, weight: 4, colour: [0.04, 0.85, 1]}
+  - {name: amber, weight: 3, colour: [1, 0.5, 0.06]}
+  - {name: red, weight: 2, colour: [1, 0.07, 0.05]}
+  - {name: violet, weight: 2, colour: [0.5, 0.15, 1]}
+  - {name: ice, weight: 2, colour: [0.65, 0.88, 1]}
+  - {name: gold, weight: 2, colour: [1, 0.78, 0.18]}
   kind: picked
   by: "signs study, 2026-11-19, by eye"
 - element: sign-screen-colour
@@ -203,7 +194,7 @@ elements:
 - {element: sign-cap-share, says: "how tall a capital is, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.72, most: 0.72, kind: picked, by: "signs study, 2026-11-19, from go's own metrics"}
 - {element: sign-curve-tolerance, says: "how far a straight step of a letter's outline may stray from the curve, in the font's units of 2048 to the em", scope: row, draw: range, unit: font units, least: 10, most: 10, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-tube-depth, says: "depth of a tube neon letter, front to back, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.1, most: 0.1, kind: picked, by: "signs study, 2026-11-19, by eye"}
-- {element: sign-tube-bevel, says: "how far a tube letter's faces step in, as a share of its depth", scope: row, draw: range, unit: share of depth, least: 0.22, most: 0.22, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-tube-bevel, says: "how far a tube letter's faces step in, as a share of its depth", scope: row, draw: range, unit: share of depth, least: 0.1, most: 0.1, kind: picked, by: "signs study, 2026-11-19, by eye; typography refuses a wider step on the letter M of go, and none at all on the letter K"}
 - {element: sign-tube-glow, says: "how many times brighter a tube letter glows than the colour it is drawn in", scope: row, draw: range, unit: scale, least: 2.4, most: 2.4, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-channel-depth, says: "depth of a channel letter's dark body, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.28, most: 0.28, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-channel-face, says: "depth of the glowing face on a channel letter, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.03, most: 0.03, kind: picked, by: "signs study, 2026-11-19, by eye"}
@@ -255,4 +246,3 @@ elements:
 - {element: sign-free-high, says: "the height of room a sign made on its own is given", scope: row, draw: range, unit: m, least: 14, most: 14, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-cover-slack, says: "how far inside another box a place must be to count as hidden by it", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "signs study, 2026-11-19, picked"}
 - {element: sign-unlit, says: "how much light a lit letter's glass reflects of what falls on it, the same in each colour channel", scope: row, draw: range, unit: share of light, least: 0.05, most: 0.05, kind: picked, by: "signs study, 2026-11-19, by eye, as the cyberpunk neon"}
-- {element: sign-free-rise,says: "how far above the ground the top or foot of a sign made on its own is", scope: row, draw: range, unit: m, least: 16, most: 16, kind: picked, by: "signs study, 2026-11-19, by eye"}

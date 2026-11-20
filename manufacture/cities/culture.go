@@ -77,10 +77,6 @@ type option struct {
 	Weight float64   `yaml:"weight"`
 	Colour []float64 `yaml:"colour"`
 	Gloss  float64   `yaml:"gloss"`
-	// Heat is the heat in kelvin of a lamp that lights with the colour,
-	// and Cool the share of that light a cool lamp gives instead.
-	Heat float64 `yaml:"heat"`
-	Cool float64 `yaml:"cool"`
 }
 
 // element is one design element as a culture's data says it: its
