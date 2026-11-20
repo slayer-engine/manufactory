@@ -482,10 +482,11 @@ func TestTheSameSeedIsTheSameTowerAndAnotherSeedAnother(t *testing.T) {
 	digestOf := func(seed Seed) string {
 		return digest(drawnTower(t, towerOf(t, seed, 0.6, Pins{}), "hull", 0))
 	}
-	if digestOf(5) != digestOf(5) {
+	first, again := digestOf(5), digestOf(5)
+	if first != again {
 		t.Error("one seed made two towers")
 	}
-	if digestOf(5) == digestOf(6) {
+	if first == digestOf(6) {
 		t.Error("two seeds made the same tower")
 	}
 }

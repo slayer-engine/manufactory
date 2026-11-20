@@ -94,6 +94,7 @@ type Shaft struct {
 // a Y step one wing at a time and so spiral; twisting segments; several
 // shafts, with a skybridge or a deck across their tops; an observation
 // deck, a penthouse, a spire; a crown that lights in a travelling band.
+//
 // At one, several of these come at once. The landmarks of the world are
 // not in the data: they are the range one generator reaches, and a set
 // pins a few features to ask for one.
