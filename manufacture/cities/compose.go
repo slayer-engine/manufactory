@@ -19,8 +19,7 @@ func (design Design) At(place maths.Subspace) Design {
 		moved.Massing = append(moved.Massing, mass)
 	}
 	for _, placed := range design.Elements {
-		placed.Place = placed.Place.Within(place)
-		moved.Elements = append(moved.Elements, placed)
+		moved.Elements = append(moved.Elements, liftedInto(placed, place))
 	}
 	for _, mount := range design.Mounts {
 		mount.Place = mount.Place.Within(place)
