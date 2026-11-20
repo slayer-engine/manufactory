@@ -7,7 +7,10 @@ import "github.com/janearc/slayer/manufacture/cities"
 // material becomes a slot. A set names the culture by the kind it asks
 // for, terrace-groningen, terrace-portofino or terrace-midwest, because
 // the kind and the seed are all a set hands the manufactory.
-type terraceRow struct{ culture string }
+type terraceRow struct {
+	culture string
+	ground  cities.Terrain
+}
 
 // made is the terrace at the quick detail level.
 func (row terraceRow) made(from seed) (good, error) {
@@ -20,7 +23,8 @@ func (row terraceRow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	design, err := cities.Terrace(row.culture, cities.Seed(from.number))
+	design, err := cities.TerraceOn(row.culture, cities.Seed(from.number),
+		row.ground)
 	if err != nil {
 		return good{}, err
 	}
@@ -34,7 +38,7 @@ func (row terraceRow) madeAt(from seed, detail string) (good, error) {
 // condominiumRow is the kind condominium: two to four buildings of
 // stacked flats round a shared court, drawn by package cities and made a
 // good here as the terraces are.
-type condominiumRow struct{}
+type condominiumRow struct{ ground cities.Terrain }
 
 // made is the condominium at the quick detail level.
 func (row condominiumRow) made(from seed) (good, error) {
@@ -43,11 +47,11 @@ func (row condominiumRow) made(from seed) (good, error) {
 
 // madeAt is the condominium at the named detail level. It returns
 // errGood when the seed is not made.
-func (condominiumRow) madeAt(from seed, detail string) (good, error) {
+func (row condominiumRow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	design, err := cities.Condominium(cities.Seed(from.number))
+	design, err := cities.CondominiumOn(cities.Seed(from.number), row.ground)
 	if err != nil {
 		return good{}, err
 	}
