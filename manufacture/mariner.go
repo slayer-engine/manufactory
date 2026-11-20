@@ -37,6 +37,9 @@ func (mariner10) made(from seed) (good, error) {
 	a.fine.around = 24
 	marinerWings(a)
 	marinerEquipment(a)
+	if err := a.shareSolar(leaf); err != nil {
+		return good{}, err
+	}
 	bounds := maths.SegmentBox(maths.V(-3.4, -.65, -3.5), maths.V(3.4, 3.5, 2.3), 0)
 	g, err := a.finish(bounds)
 	if err != nil {
@@ -45,30 +48,70 @@ func (mariner10) made(from seed) (good, error) {
 	return *g, nil
 }
 
+// The wings of Mariner 10, in metres, as the flight diagram shows them
+// by eye: where each wing's outer edge is, the panel's size and its
+// underside, the yoke's arms, and the cells' size and pitch. The cells
+// are 31 along the wing and 9 across it.
+const (
+	marinerWingEdge     = 3.4
+	marinerPanelLength  = 2.6924
+	marinerPanelWidth   = .97536
+	marinerPanelThick   = .045
+	marinerPanelFloor   = .26
+	marinerYokeRoot     = .48
+	marinerYokeLength   = .36
+	marinerYokeRadius   = .026
+	marinerYokeAcross   = .34
+	marinerYokeRootRise = .19
+	marinerYokeTipRise  = .28
+	marinerCellColumns  = 31
+	marinerCellRows     = 9
+	marinerCellWidth    = .081
+	marinerCellDepth    = .095
+	marinerCellHeight   = .006
+	marinerCellPitchX   = .085
+	marinerCellPitchZ   = .102
+	marinerBarShare     = .5
+)
+
+// marinerWings puts an array on each side of the bus, and the small
+// fittings at the wing tips.
 func marinerWings(a *instrumentAssembly) {
-	const panelLength = 2.6924
-	const panelWidth = .97536
-	const start = 3.4 - panelLength
 	for _, side := range []float64{-1, 1} {
-		left := start
-		if side < 0 {
-			left = -3.4
-		}
-		a.box(panelLength, .045, panelWidth, maths.V(left, .26, -panelWidth/2), spaceStructure)
-		for col := range 31 {
-			for row := range 9 {
-				x := left + .026 + float64(col)*.085
-				z := -.457 + float64(row)*.102
-				a.box(.081, .006, .095, maths.V(x, .306, z), leaf)
-			}
-		}
-		for _, z := range []float64{-.34, .34} {
-			a.rod(maths.V(side*.48, .19, z), maths.V(side*.84, .28, z), .026, spaceStructure)
-			a.rod(maths.V(side*.62, .36, z), maths.V(side*.79, .36, z), .023, spaceFoil)
-		}
+		marinerWing(side).lay(a)
 		x := side*3.30 - .035
 		a.box(.07, .065, .11, maths.V(x, .309, -.38), spaceFoil)
 		a.box(.05, .012, .07, maths.V(x+.01, .375, -.36), spaceMirror)
+	}
+}
+
+// marinerWing is one wing as an array: a single panel out to the wing's
+// edge on two yoke arms to the bus, the cells facing up. The yoke's
+// arms slope up from the bus to the panel's mid-plane.
+func marinerWing(side float64) solarArray {
+	plane := marinerPanelFloor + marinerPanelThick*spaceHalf
+	panels := solarPanels{along: spaceOne, across: spaceOne,
+		width: marinerPanelLength, depth: marinerPanelWidth,
+		thickness: marinerPanelThick,
+		reach:     marinerWingEdge - marinerPanelLength - marinerYokeRoot}
+	return solarArray{
+		frame: solarFrame(maths.V(side*marinerYokeRoot, plane, spaceZero),
+			maths.V(side, spaceZero, spaceZero),
+			maths.V(spaceZero, spaceOne, spaceZero)),
+		panels: panels,
+		cells: solarCells{columns: marinerCellColumns,
+			rows: marinerCellRows, width: marinerCellWidth,
+			depth: marinerCellDepth, height: marinerCellHeight,
+			pitchX: marinerCellPitchX, pitchZ: marinerCellPitchZ,
+			barShare: marinerBarShare},
+		yoke: solarYoke{length: marinerYokeLength,
+			radius:     marinerYokeRadius,
+			rootOffset: plane - marinerYokeRootRise,
+			tipOffset:  plane - marinerYokeTipRise,
+			across:     []float64{-marinerYokeAcross, marinerYokeAcross}},
+		looks: solarLooks{cell: leaf, bar: spaceMirror,
+			substrate: spaceStructure, frame: spaceFoil,
+			hardware: spaceStructure},
 	}
 }
 
