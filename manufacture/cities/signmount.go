@@ -210,7 +210,8 @@ func (tower *Tower) shaftMounts(drawing *drawer, index int,
 	}
 	var mounts []SignMount
 	for _, part := range ends {
-		corners, roof := raised(part, tower.Height(index)), centroid(part)
+		corners, roof := roofCorners(part, tower.Height(index)),
+			centroid(part)
 		for _, edge := range edgesOf(corners,
 			maths.V(roof.X, tower.Height(index), roof.Z), 0) {
 			mounts = append(mounts, drawing.roofMounts(edge)...)
@@ -228,8 +229,8 @@ func (tower *Tower) shaftMounts(drawing *drawer, index int,
 	return mounts, nil
 }
 
-// raised is the corners of a plan as points at a height.
-func raised(plan []Corner, height float64) []maths.Vec {
+// roofCorners is the corners of a plan as points at a height.
+func roofCorners(plan []Corner, height float64) []maths.Vec {
 	points := make([]maths.Vec, len(plan))
 	for index, corner := range plan {
 		points[index] = maths.V(corner.X, height, corner.Z)
