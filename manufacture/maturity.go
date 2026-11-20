@@ -11,6 +11,7 @@ import (
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/research"
 	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/scene/thing"
 )
 
 // Maturity is what can be counted about one kind without judging it: how
@@ -110,7 +111,15 @@ func maturityOf(build func() map[string]maker) ([]Maturity, error) {
 
 // measure counts the geometry of one made specimen.
 func (one *Maturity) measure(made good) {
-	one.Parts, one.Looks, one.Lights = len(made.parts)+len(made.native), len(made.dressed)+len(made.native), len(made.lights)
+	one.Parts, one.Looks, one.Lights = len(made.parts)+len(made.native), len(made.dressed), len(made.lights)
+	// Native attachments can share one material: count each shared object once.
+	looks := map[*thing.Material]bool{}
+	for _, part := range made.native {
+		if part.Material != nil {
+			looks[part.Material] = true
+		}
+	}
+	one.Looks += len(looks)
 	one.Pieces = piecesOf(made)
 	for _, group := range made.groups {
 		one.MeshMembers += len(group.Members())
