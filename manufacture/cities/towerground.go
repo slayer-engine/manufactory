@@ -43,14 +43,61 @@ func (job faceJob) storeyOf() float64 {
 	return job.frame.slope / float64(job.storeys)
 }
 
-// plinth is the course of stone, in the podium's material, that the glass
-// of the ground floor stands on, across a span.
+// plinth is the course of stone, in the lobby's stone, that the glass of
+// the ground floor stands on, across a span.
 func (job faceJob) plinth(low, high float64) []Placed {
 	drawing := job.drawing
 	return []Placed{job.frame.onFace("plinth", Box{high - low,
 		drawing.fixed("ground-plinth-height"), job.deep() +
-			drawing.fixed("ground-plinth-proud")}, job.looks.podium, low,
+			drawing.fixed("ground-plinth-proud")}, job.looks.lobby, low,
 		0, -job.deep())}
+}
+
+// lobbyOf is the stone of a tower's ground floor plinth: a mirror tower's
+// lobby is polished stone of its own and a granite tower's is its granite
+// polished, so a writer can tell them; any other's is its podium.
+func (tower *Tower) lobbyOf(made towerLooks) *thing.Material {
+	var stone *thing.Material
+	switch tower.Skin {
+	case SkinMirror:
+		stone = tower.stone(paintOf(tower.drawing, "lobby-stone-colour",
+			Place{}), "granite")
+	case SkinGranite:
+		stone = made.skin.stone
+	default:
+		return made.podium
+	}
+	polished := laid(stone, "lobby polished", stone.Texture)
+	polished.Gloss = max(stone.Gloss, tower.drawing.fixed("lobby-gloss"))
+	return polished
+}
+
+// shutter is the roller shutter pulled down over a dark shop's glass, of
+// slats, between two places along the face and from a foot up as tall
+// as given.
+func (job faceJob) shutter(at Place, left, wide, foot,
+	tall float64) []Placed {
+	look := paintOf(job.drawing, "shutter-colour", at)
+	parts := []Placed{job.frame.onFace("shutter", Box{wide, tall, job.pane},
+		look, left, foot, 0)}
+	return append(parts, job.slats(left, wide, foot, tall,
+		int(job.drawing.fixed("shutter-slats")))...)
+}
+
+// slats are the grooves across a roller door or shutter between two
+// places along the face, from a foot up as tall as given, so many of
+// them, standing on its face.
+func (job faceJob) slats(left, wide, foot, tall float64,
+	count int) []Placed {
+	drawing, fine := job.drawing, job.looks.fine
+	groove := drawing.fixed("loading-slat")
+	var parts []Placed
+	for slat := 1; slat < count; slat++ {
+		parts = append(parts, job.frame.onFace("roller slat", Box{wide,
+			groove, groove}, fine.metal, left,
+			foot+float64(slat)*tall/float64(count), job.pane))
+	}
+	return parts
 }
 
 // floorOf is the slab of the ground floor across a span, on the ground.
@@ -92,6 +139,10 @@ func (job faceJob) shopfront(column int, start, end float64) []Placed {
 	if kind := job.face % groundKinds; kind == faceShops ||
 		kind == faceMoreShops {
 		parts = append(parts, job.shopSign(at, start, end, up+tall)...)
+		if !drawing.chance("ground-lit", at) {
+			parts = append(parts, job.shutter(at, start+job.mullion/2, wide,
+				up, tall)...)
+		}
 	}
 	return parts
 }
@@ -223,14 +274,8 @@ func (job faceJob) loading(column, middle int, start, end float64) []Placed {
 			left, 0, -job.recess),
 		job.frame.onFace("roller door", Box{wide - 2*frame, tall,
 			job.pane}, job.looks.plant, left+frame, 0, 0)}
-	slats := int(drawing.fixed("loading-slats"))
-	for slat := 1; slat < slats; slat++ {
-		parts = append(parts, job.frame.onFace("roller slat", Box{wide -
-			2*frame, drawing.fixed("loading-slat"), drawing.fixed(
-			"loading-slat")}, fine.metal, left+frame,
-			float64(slat)*tall/float64(slats), job.pane))
-	}
-	return parts
+	return append(parts, job.slats(left+frame, wide-2*frame, 0, tall,
+		int(drawing.fixed("loading-slats")))...)
 }
 
 // bollards are the bollards along the kerb in front of a span: a post of

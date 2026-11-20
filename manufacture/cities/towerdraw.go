@@ -17,8 +17,10 @@ type towerLooks struct {
 	glass, grid, plant, podium, beacon, panel *thing.Material
 	body                                      *thing.Material
 	skin                                      skinLooks
-	// fine is what the demo level draws its small parts in.
-	fine fineLooks
+	// fine is what the demo level draws its small parts in, and lobby
+	// the stone of its ground floor's plinth.
+	fine  fineLooks
+	lobby *thing.Material
 }
 
 // looks draws the tower's materials from the culture.
@@ -46,6 +48,7 @@ func (tower *Tower) looks() (towerLooks, error) {
 		made.fine = tower.fined(made)
 		made.body = made.fine.wall
 		tower.surfaced(&made)
+		made.lobby = tower.lobbyOf(made)
 	}
 	if tower.Cyber {
 		made = tower.wetted(made)
@@ -92,6 +95,7 @@ func (tower *Tower) Design(level Detail, seconds float64) (Design,
 		parts = append(parts, shaft...)
 		parts = append(parts, tower.core(index, looks, base)...)
 		parts = append(parts, tower.top(index, looks, base, seconds)...)
+		parts = append(parts, tower.roof(index, looks)...)
 		if tower.Cyber {
 			parts = append(parts, tower.searchlights(index, looks)...)
 		}

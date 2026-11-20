@@ -335,7 +335,7 @@ func (tower *Tower) wetted(made towerLooks) towerLooks {
 	}
 	for _, each := range []**thing.Material{&made.skin.stone,
 		&made.skin.plate, &made.skin.spandrel, &made.skin.cap,
-		&made.skin.figure} {
+		&made.skin.figure, &made.lobby} {
 		*each = tower.wet(*each)
 	}
 	return made

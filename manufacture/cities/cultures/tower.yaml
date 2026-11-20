@@ -883,3 +883,84 @@ elements:
 - {element: bollard-sides, says: "flat sides a bollard is cut into", scope: row, draw: range, unit: sides, whole: true, least: 8, most: 8, kind: picked, by: "tower detail study, 2026-11-19, picked"}
 - {element: bollard-pitch, says: "how far apart the bollards along a kerb are", scope: row, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
 - {element: bollard-out, says: "how far out of the face the line of bollards stands", scope: row, draw: range, unit: m, least: 4.5, most: 4.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+# where writers go: a dark shop's roller shutter, a lobby of polished
+# stone they leave alone, and on the roof a slab, a parapet, a water tank
+# and a billboard with a catwalk behind it. All at the demo level.
+- {element: shutter-slats, says: "how many slats a shop's roller shutter is cut into, up it", scope: row, draw: range, unit: slats, whole: true, least: 24, most: 24, kind: picked, by: "tower detail study 2, 2026-11-19, picked"}
+- element: shutter-colour
+  says: the metal of a shop's roller shutter, pulled down over its glass when it is dark
+  scope: opening
+  draw: options
+  unit: share of light
+  options:
+  - {name: galvanised, weight: 3, colour: [0.22, 0.22, 0.23], gloss: 0.3}
+  - {name: green, weight: 1, colour: [0.05, 0.12, 0.08], gloss: 0.2}
+  - {name: blue, weight: 1, colour: [0.05, 0.08, 0.16], gloss: 0.2}
+  kind: picked
+  by: "tower detail study 2, 2026-11-19, by eye"
+- element: lobby-stone-colour
+  says: the polished stone of the plinth of a mirror tower's lobby
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: black, weight: 2, colour: [0.03, 0.03, 0.035], gloss: 0.8}
+  - {name: grey, weight: 1, colour: [0.12, 0.12, 0.13], gloss: 0.8}
+  kind: picked
+  by: "tower detail study 2, 2026-11-19, by eye"
+- {element: lobby-gloss, says: "the least gloss of a polished lobby's stone", scope: row, draw: range, unit: share, least: 0.8, most: 0.8, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: roof-slab, says: "thickness of the slab over a shaft's top plan", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: parapet-height, says: "height of the parapet along a roof's edge", scope: row, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "tower detail study 2, 2026-11-19, a common guard height"}
+- {element: parapet-thick, says: "thickness of a parapet", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: roof-margin, says: "how far in from a roof's edge a tank or a billboard keeps", scope: row, draw: range, unit: m, least: 1, most: 1, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- element: tank-colour
+  says: the timber staves of a water tank
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: cedar, weight: 2, colour: [0.2, 0.12, 0.07], gloss: 0.05}
+  - {name: grey timber, weight: 1, colour: [0.16, 0.15, 0.14], gloss: 0.05}
+  kind: picked
+  by: "tower detail study 2, 2026-11-19, by eye"
+- element: roof-steel-colour
+  says: the steel of a tank's legs and hoops, a billboard's posts, back and catwalk
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: galvanised, weight: 2, colour: [0.2, 0.2, 0.21], gloss: 0.3}
+  - {name: black, weight: 1, colour: [0.05, 0.05, 0.055], gloss: 0.3}
+  kind: picked
+  by: "tower detail study 2, 2026-11-19, by eye"
+- {element: tank-radius, says: "radius of a water tank", scope: row, draw: range, unit: m, least: 2.4, most: 2.4, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: tank-height, says: "height of a water tank's staves", scope: row, draw: range, unit: m, least: 4.5, most: 4.5, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: tank-lid, says: "height of a water tank's cone of a lid", scope: row, draw: range, unit: m, least: 1, most: 1, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: tank-lid-top, says: "how wide the top of a tank's lid is, as a share of the tank", scope: row, draw: range, unit: share, least: 0.15, most: 0.15, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: tank-legs, says: "height of a water tank's legs", scope: row, draw: range, unit: m, least: 1.2, most: 1.2, kind: picked, by: "tower detail study 2, 2026-11-19, by eye; low enough that a writer reaches the staves"}
+- {element: tank-leg, says: "side of a water tank's leg", scope: row, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: tank-leg-spread, says: "how far from a tank's middle its legs stand, as a share of its radius", scope: row, draw: range, unit: share, least: 0.6, most: 0.6, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: tank-sides, says: "flat sides a water tank is cut into", scope: row, draw: range, unit: sides, whole: true, least: 16, most: 16, kind: picked, by: "tower detail study 2, 2026-11-19, picked"}
+- {element: tank-hoops, says: "how many steel hoops go round a water tank", scope: row, draw: range, unit: hoops, whole: true, least: 4, most: 4, kind: picked, by: "tower detail study 2, 2026-11-19, picked"}
+- {element: tank-hoop, says: "height of a steel hoop round a water tank", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: tank-hoop-proud, says: "how far a hoop stands out of a tank's staves", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- element: billboard-colour
+  says: the face of a billboard on a roof, lit
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: red, weight: 1, colour: [0.55, 0.08, 0.06], gloss: 0.2}
+  - {name: yellow, weight: 1, colour: [0.6, 0.45, 0.08], gloss: 0.2}
+  - {name: teal, weight: 1, colour: [0.06, 0.4, 0.4], gloss: 0.2}
+  kind: picked
+  by: "tower detail study 2, 2026-11-19, by eye"
+- {element: billboard-glow, says: "how brightly a billboard's face glows against its own colour", scope: row, draw: range, unit: scale, least: 0.8, most: 0.8, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: billboard-width, says: "width of a billboard on a roof", scope: row, draw: range, unit: m, least: 9, most: 9, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: billboard-height, says: "height of a billboard on a roof", scope: row, draw: range, unit: m, least: 4, most: 4, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: billboard-lift, says: "height of the foot of a billboard over its roof", scope: row, draw: range, unit: m, least: 2.2, most: 2.2, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: billboard-thick, says: "thickness of a billboard's steel back", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: billboard-face, says: "thickness of a billboard's lit face", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: billboard-post, says: "side of a billboard's post", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: catwalk-depth, says: "depth of the catwalk behind a billboard", scope: row, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: catwalk-thick, says: "thickness of the catwalk behind a billboard", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
