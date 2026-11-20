@@ -7,8 +7,9 @@ import (
 )
 
 // MountKind is how a sign hangs on a building: as big words on a frame
-// at a roof's edge, as a screen flat on a wall, or as a blade, letters
-// one under the next on a bracket out from a wall.
+// at a roof's edge, as a screen flat on a wall, as a blade, letters
+// one under the next on a bracket out from a wall, or as an awning's
+// valance over the foot of a wall.
 type MountKind string
 
 // The ways a sign hangs.
@@ -20,6 +21,9 @@ const (
 	// MountBlade is letters stacked upright, one under the next, on a
 	// board hung from a bracket that stands out of a wall.
 	MountBlade MountKind = "blade"
+	// MountAwning is a sloping canopy of cloth over the foot of a wall,
+	// with a valance hung from its front edge that carries words.
+	MountAwning MountKind = "awning"
 )
 
 // SignMount is a place where a building says that a sign may hang: a
@@ -153,7 +157,8 @@ func (drawing *drawer) wallMounts(wall wallEdge) []SignMount {
 			Along: along, Wide: wide, High: high,
 			Reach: drawing.fixed("sign-screen-reach")})
 	}
-	return append(mounts, drawing.bladeMount(wall))
+	mounts = append(mounts, drawing.bladeMount(wall))
+	return append(mounts, drawing.awningMounts(wall)...)
 }
 
 // bladeMount is the place a blade sign may hang at the start of a wall,
