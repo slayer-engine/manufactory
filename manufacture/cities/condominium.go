@@ -22,6 +22,7 @@ type court struct {
 	width, depth float64
 	colours      []option
 	cladding     []option
+	ground       Terrain
 }
 
 // Condominium is two to four buildings of stacked flats, four or five
@@ -36,17 +37,25 @@ type court struct {
 // east and west buildings as long as it is deep, so that the four make a
 // block with the court at its middle.
 func Condominium(seed Seed) (Design, error) {
+	return CondominiumOn(seed, nil)
+}
+
+// CondominiumOn is a condominium on a slope: the court and each building
+// stood on the ground under its own footprint, so that they step down a
+// hillside. The ground is in the condominium's frame, its court's middle
+// at the origin. With no ground it is the condominium on flat ground.
+func CondominiumOn(seed Seed, ground Terrain) (Design, error) {
 	drawing, err := newDrawer(condominiumCulture, seed)
 	if err != nil {
 		return Design{}, err
 	}
 	at := Place{}
 	shared := court{width: drawing.number("court-width", at),
-		depth: drawing.number("court-depth", at)}
+		depth: drawing.number("court-depth", at), ground: ground}
 	count := drawing.count("buildings", at)
 	shared.colours = drawing.colours(count)
 	shared.cladding = drawing.options("cladding")
-	parts := []Placed{shared.paving(drawing)}
+	parts := shared.paving(drawing)
 	for index := range count {
 		building := shared.building(drawing, index)
 		parts = append(parts, building...)
@@ -58,13 +67,18 @@ func Condominium(seed Seed) (Design, error) {
 }
 
 // paving is the court's floor: a thin slab, in the paving's colour.
-func (shared court) paving(drawing *drawer) Placed {
+func (shared court) paving(drawing *drawer) []Placed {
 	slab := drawing.options("paving-colour")
 	look := paint("paving", drawing.pick("paving-colour", slab, Place{}))
 	form := Box{shared.width, drawing.fixed("paving-thickness"),
 		shared.depth}
-	return put("court", form, look,
-		maths.V(-shared.width/half, 0, -shared.depth/half))
+	paved := []Placed{put("court", form, look,
+		maths.V(-shared.width/half, 0, -shared.depth/half))}
+	parts, err := plant(paved, Rect{-shared.width / half,
+		-shared.depth / half, shared.width / half, shared.depth / half},
+		shared.ground)
+	drawing.fail(err)
+	return parts
 }
 
 // building is the index'th building of the court: drawn in its own
@@ -92,8 +106,11 @@ func (shared court) building(drawing *drawer, index int) []Placed {
 	if index > 0 {
 		turn = []float64{0, math.Pi, -quarterTurn, quarterTurn}[index]
 	}
-	return within(parts, maths.NewSubspace(origin,
-		maths.Rotation(maths.YAxis, turn), 0))
+	space := maths.NewSubspace(origin, maths.Rotation(maths.YAxis, turn), 0)
+	standing, err := plant(within(parts, space), footprintOf(space, length,
+		depth+drawing.fixed("core-proud")), shared.ground)
+	drawing.fail(err)
+	return standing
 }
 
 // corner is where the back left corner of a building stands on the

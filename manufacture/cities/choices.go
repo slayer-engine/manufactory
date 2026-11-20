@@ -20,6 +20,9 @@ var winnebagoChoices []byte
 //go:embed scavenged.yaml
 var scavengedChoices []byte
 
+//go:embed slope.yaml
+var slopeChoices []byte
+
 // choiceFile is one design's data file: its name, for the messages that
 // refuse it, and what it holds.
 type choiceFile struct {
@@ -34,7 +37,8 @@ type choiceFile struct {
 var choiceBook, choiceBookError = readBook(
 	choiceFile{"yurt.yaml", yurtChoices},
 	choiceFile{"winnebago.yaml", winnebagoChoices},
-	choiceFile{"scavenged.yaml", scavengedChoices})
+	choiceFile{"scavenged.yaml", scavengedChoices},
+	choiceFile{"slope.yaml", slopeChoices})
 
 // roleLooks is the material of each role the book colours.
 var roleLooks, roleLooksError = readMaterials(choiceBook)

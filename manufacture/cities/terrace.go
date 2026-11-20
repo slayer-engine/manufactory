@@ -34,6 +34,14 @@ type rowPlan struct {
 // a colour where the culture says so. A flat roof has no eaves. A tower
 // stands only at an end of the row. A chimney stands on a party wall.
 func Terrace(culture string, seed Seed) (Design, error) {
+	return TerraceOn(culture, seed, nil)
+}
+
+// TerraceOn is a terrace on a slope: the same row, each bay stood on the
+// ground under its own footprint, so that a row on a hillside steps down
+// it one bay at a time. The ground is in the row's frame. With no ground
+// it is the terrace on flat ground.
+func TerraceOn(culture string, seed Seed, ground Terrain) (Design, error) {
 	drawing, err := newDrawer(culture, seed)
 	if err != nil {
 		return Design{}, err
@@ -43,10 +51,10 @@ func Terrace(culture string, seed Seed) (Design, error) {
 		return Design{}, drawing.trouble
 	}
 	ordinary := func(index int) ([]Placed, error) {
-		return plan.bay(drawing, index, false)
+		return plan.planted(drawing, index, false, ground)
 	}
 	tower := func(index int) ([]Placed, error) {
-		return plan.bay(drawing, index, true)
+		return plan.planted(drawing, index, true, ground)
 	}
 	run := Repeat{Count: plan.bays, Spacing: plan.pitch, Axis: maths.XAxis,
 		Handed: plan.handed, Unit: ordinary}
@@ -190,6 +198,29 @@ func (plan rowPlan) bay(drawing *drawer, index int,
 		parts = append(parts, plan.extras(drawing, at, shape, house)...)
 	}
 	return parts, drawing.trouble
+}
+
+// planted is a bay stood on the ground under its footprint, which is a
+// pitch wide and a bay deep, or a tower's depth for a tower, standing
+// against the front. The ground is in the row's frame, so it is read a
+// pitch further along for each bay. With no ground the bay is as drawn.
+func (plan rowPlan) planted(drawing *drawer, index int, tower bool,
+	ground Terrain) ([]Placed, error) {
+	parts, err := plan.bay(drawing, index, tower)
+	if err != nil || ground == nil {
+		return parts, err
+	}
+	back := 0.0
+	if tower {
+		back = plan.depth - plan.pitch
+	}
+	front := plan.depth
+	if tower {
+		front = back + plan.pitch
+	}
+	along := float64(index) * plan.pitch
+	return plant(parts, Rect{0, back, plan.pitch, front},
+		func(x, z float64) float64 { return ground(x+along, z) })
 }
 
 // crown is a tower's roof: a hip drawn in almost to a point, as high as

@@ -1,0 +1,114 @@
+package cities
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/janearc/slayer/maths"
+)
+
+// A building drawn for flat ground stands with its floor at height nought.
+// On a slope it must not float, and it must not sink: its floor stands as
+// high as the highest ground under it, so that no corner of it is buried,
+// and a plinth carries it down to the lowest ground under it, so that no
+// part of it hangs in the air. The plinth's height is the drop of the
+// ground under the footprint, and nothing is picked for it.
+
+// RolePlinth is the concrete a building stands on where the ground falls
+// away from it.
+const RolePlinth Role = "plinth"
+
+// Terrain is the height of the ground at a place in a building's own
+// frame, x and z in metres from the frame's origin, in metres over the
+// height the frame's origin stands at. It is how a slope is told to a
+// building.
+type Terrain func(x, z float64) float64
+
+// Footing is where a building stands on the ground under its footprint:
+// Base is the height of its floor, the highest ground under it, and Low the
+// lowest, to which its plinth reaches. Heights are as a Terrain gives them.
+type Footing struct{ Base, Low float64 }
+
+// Drop is how far the ground falls under the footprint: the height of the
+// plinth, and nought on level ground.
+func (footing Footing) Drop() float64 { return footing.Base - footing.Low }
+
+// FootingOn reads the ground at places spread evenly over a footprint, no
+// further apart than the footing step and with one at each corner, and
+// gives the highest and the lowest. It refuses a footprint of no area and
+// a ground that gives a height that is not a number.
+func FootingOn(footprint Rect, ground Terrain) (Footing, error) {
+	step, err := choice("footing-step")
+	if err != nil {
+		return Footing{}, err
+	}
+	if !(footprint.Width() > 0 && footprint.Depth() > 0) {
+		return Footing{}, fmt.Errorf("cities: a footprint needs an area, "+
+			"not %v by %v m", footprint.Width(), footprint.Depth())
+	}
+	across := int(math.Ceil(footprint.Width() / step))
+	along := int(math.Ceil(footprint.Depth() / step))
+	footing := Footing{Base: math.Inf(-1), Low: math.Inf(1)}
+	for column := range across + 1 {
+		for row := range along + 1 {
+			height := ground(
+				footprint.X0+footprint.Width()*float64(column)/float64(across),
+				footprint.Z0+footprint.Depth()*float64(row)/float64(along))
+			if math.IsNaN(height) || math.IsInf(height, 0) {
+				return Footing{}, fmt.Errorf("cities: the ground under a "+
+					"building is %v high, which is no height", height)
+			}
+			footing.Base = math.Max(footing.Base, height)
+			footing.Low = math.Min(footing.Low, height)
+		}
+	}
+	return footing, nil
+}
+
+// Planted is a building stood on its footing: every part raised to the
+// footing's base, and under the footprint a plinth from the lowest ground
+// up to the floor, where the ground falls at all.
+func Planted(parts []Placed, footprint Rect, footing Footing) ([]Placed,
+	error) {
+	raised := within(parts, standingAt(maths.V(0, footing.Base, 0)))
+	if !(footing.Drop() > 0) {
+		return raised, nil
+	}
+	concrete, err := Material(RolePlinth)
+	if err != nil {
+		return nil, err
+	}
+	return append(raised, put("plinth", Box{footprint.Width(),
+		footing.Drop(), footprint.Depth()}, concrete,
+		maths.V(footprint.X0, footing.Low, footprint.Z0))), nil
+}
+
+// plant stands a building on a ground, as it was drawn at its place, or
+// leaves it as it is where there is no ground to stand it on.
+func plant(parts []Placed, footprint Rect, ground Terrain) ([]Placed,
+	error) {
+	if ground == nil {
+		return parts, nil
+	}
+	footing, err := FootingOn(footprint, ground)
+	if err != nil {
+		return nil, err
+	}
+	return Planted(parts, footprint, footing)
+}
+
+// footprintOf is the ground a box takes when its own frame stands in
+// another: the least rectangle, along the axes, that holds its four
+// corners.
+func footprintOf(space maths.Subspace, width, depth float64) Rect {
+	box := Rect{X0: math.Inf(1), Z0: math.Inf(1), X1: math.Inf(-1),
+		Z1: math.Inf(-1)}
+	for _, corner := range []maths.Vec{maths.V(0, 0, 0),
+		maths.V(width, 0, 0), maths.V(0, 0, depth),
+		maths.V(width, 0, depth)} {
+		at := space.Out(corner)
+		box = Rect{math.Min(box.X0, at.X), math.Min(box.Z0, at.Z),
+			math.Max(box.X1, at.X), math.Max(box.Z1, at.Z)}
+	}
+	return box
+}
