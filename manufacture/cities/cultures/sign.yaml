@@ -8,7 +8,15 @@
 # arms, a lit box with a translucent face, a board with a border of bulbs,
 # a screen of lit tiles, a valance painted or lit. The words are of a trade:
 # ramen, a dive, a bar, a hotel, a pharmacy, an arcade. Letters are Latin
-# only, set in go's own fonts. A sign is a glowing surface and also a
+# capitals, set in go's own fonts, unless a set asks for another script.
+# Simplified Chinese, the mainland's, says the elements again under the
+# same names ending in -hans: the trades, the words of each, the lines of a
+# screen, the fonts, the makes of a roof sign and a blade sign, which leave
+# out the open tube, and the sizes that suit square characters. Its fonts
+# are named by the key of the source that keeps them on the shelf. Two
+# trades, a women's shelter and a dog boutique, are in no script's draw by
+# weight: a set that asks for them gets each, once, on every building. A
+# sign is a glowing surface and also a
 # light, as a lit window is: the tracer lights by lamps, not by glow.
 # Lengths are metres unless the unit says a share of an em; colours are
 # shares of light, each channel from nought to one; heats are kelvin.
@@ -210,6 +218,285 @@ elements:
   - {name: START, weight: 1}
   kind: picked
   by: "signs detail, 2026-11-20, picked"
+- element: sign-word-womens-shelter
+  says: what a women's shelter's sign says, on its own, in capitals; a trade no weight draws, which a set asks for
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: WOMENS SHELTER, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, asked for"
+- element: sign-short-womens-shelter
+  says: a short word for a women's shelter's blade sign
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: WOMENS SHELTER, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, asked for"
+- element: sign-word-dog-boutique
+  says: what a dog boutique's sign says, on its own, in capitals; a trade no weight draws, which a set asks for
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: DOG BOUTIQUE, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, asked for"
+- element: sign-short-dog-boutique
+  says: a short word for a dog boutique's blade sign
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: DOG BOUTIQUE, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, asked for"
+- element: sign-trade-hans
+  says: what trade a sign is for, in simplified Chinese, the weights of the Latin trades; there is no pachinko on the mainland, and the arcade's words are those of its rooms
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: ramen, weight: 3}
+  - {name: dive, weight: 2}
+  - {name: bar, weight: 3}
+  - {name: hotel, weight: 2}
+  - {name: pharmacy, weight: 1}
+  - {name: arcade, weight: 2}
+  kind: picked
+  by: "signs script, 2026-11-20, the weights of sign-trade"
+- element: sign-word-ramen-hans
+  says: what a noodle shop's sign says, on its own, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 面馆, weight: 3}
+  - {name: 拉面, weight: 3}
+  - {name: 牛肉面, weight: 2}
+  - {name: 兰州拉面, weight: 2}
+  - {name: 拉面馆, weight: 2}
+  - {name: 米线, weight: 2}
+  - {name: 馄饨, weight: 1}
+  - {name: 饺子馆, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-short-ramen-hans
+  says: a short word for a noodle shop's blade sign, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 拉面, weight: 3}
+  - {name: 面馆, weight: 2}
+  - {name: 米线, weight: 2}
+  - {name: 馄饨, weight: 1}
+  - {name: 饺子, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-word-dive-hans
+  says: what a dive's sign says, on its own, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 啤酒, weight: 3}
+  - {name: 小酒馆, weight: 2}
+  - {name: 烧烤, weight: 3}
+  - {name: 台球, weight: 2}
+  - {name: 大排档, weight: 2}
+  - {name: 夜宵, weight: 2}
+  - {name: 烟酒, weight: 2}
+  - {name: 24小时营业, weight: 2}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-short-dive-hans
+  says: a short word for a dive's blade sign, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 啤酒, weight: 3}
+  - {name: 烧烤, weight: 3}
+  - {name: 台球, weight: 2}
+  - {name: 烟酒, weight: 2}
+  - {name: 夜宵, weight: 2}
+  - {name: 酒馆, weight: 2}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-word-bar-hans
+  says: what a bar's sign says, on its own, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 酒吧, weight: 3}
+  - {name: 清吧, weight: 2}
+  - {name: 鸡尾酒, weight: 2}
+  - {name: 威士忌, weight: 2}
+  - {name: 精酿啤酒, weight: 2}
+  - {name: 卡拉OK, weight: 2}
+  - {name: 居酒屋, weight: 2}
+  - {name: 酒馆, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-short-bar-hans
+  says: a short word for a bar's blade sign, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 酒吧, weight: 3}
+  - {name: 清吧, weight: 3}
+  - {name: 酒馆, weight: 2}
+  - {name: 精酿, weight: 1}
+  - {name: 威士忌, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-word-hotel-hans
+  says: what a hotel's sign says, on its own, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 酒店, weight: 3}
+  - {name: 宾馆, weight: 2}
+  - {name: 旅馆, weight: 2}
+  - {name: 大酒店, weight: 2}
+  - {name: 快捷酒店, weight: 3}
+  - {name: 胶囊酒店, weight: 2}
+  - {name: 住宿, weight: 2}
+  - {name: 旅店, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-short-hotel-hans
+  says: a short word for a hotel's blade sign, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 酒店, weight: 3}
+  - {name: 宾馆, weight: 3}
+  - {name: 旅馆, weight: 2}
+  - {name: 住宿, weight: 2}
+  - {name: 旅店, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-word-pharmacy-hans
+  says: what a pharmacy's sign says, on its own, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 药店, weight: 3}
+  - {name: 药房, weight: 2}
+  - {name: 大药房, weight: 3}
+  - {name: 24小时药店, weight: 2}
+  - {name: 诊所, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-short-pharmacy-hans
+  says: a short word for a pharmacy's blade sign, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 药店, weight: 3}
+  - {name: 药房, weight: 3}
+  - {name: 诊所, weight: 1}
+  - {name: 门诊, weight: 1}
+  - {name: 中药, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-word-arcade-hans
+  says: what an arcade's sign says, on its own, in simplified Chinese; the mahjong and card room stands where the pachinko hall stands elsewhere
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 棋牌室, weight: 3}
+  - {name: 电玩城, weight: 3}
+  - {name: 游戏厅, weight: 2}
+  - {name: 网吧, weight: 2}
+  - {name: 麻将馆, weight: 2}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-short-arcade-hans
+  says: a short word for an arcade's blade sign, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 棋牌, weight: 3}
+  - {name: 电玩, weight: 3}
+  - {name: 麻将, weight: 2}
+  - {name: 网吧, weight: 2}
+  - {name: 游戏, weight: 2}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-word-womens-shelter-hans
+  says: what a women's shelter's sign says, on its own, in simplified Chinese; a trade no weight draws, which a set asks for
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 妇女庇护所, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, asked for"
+- element: sign-short-womens-shelter-hans
+  says: a short word for a women's shelter's blade sign, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 妇女庇护所, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, asked for"
+- element: sign-word-dog-boutique-hans
+  says: what a dog boutique's sign says, on its own, in simplified Chinese; a trade no weight draws, which a set asks for
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 狗狗精品店, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, asked for"
+- element: sign-short-dog-boutique-hans
+  says: a short word for a dog boutique's blade sign, in simplified Chinese
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 狗狗精品店, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, asked for"
+- element: sign-screen-line-hans
+  says: a line a screen carries, in simplified Chinese; the invented names of the Latin lines are left out, being names of nothing
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: 营业中, weight: 3}
+  - {name: 24小时营业, weight: 2}
+  - {name: 通宵营业, weight: 2}
+  - {name: 欢迎光临, weight: 3}
+  - {name: 新品上市, weight: 2}
+  - {name: 特价, weight: 2}
+  - {name: 打折, weight: 2}
+  - {name: 优惠, weight: 2}
+  - {name: 买一送一, weight: 1}
+  - {name: 免费WiFi, weight: 1}
+  - {name: 正在热映, weight: 2}
+  - {name: 直播, weight: 2}
+  - {name: 酒水, weight: 2}
+  - {name: 夜宵, weight: 2}
+  - {name: 卡拉OK, weight: 2}
+  - {name: 入口, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
 - element: sign-screen-line
   says: a line a screen carries, in capitals
   scope: opening
@@ -292,6 +579,29 @@ elements:
   - {name: bulb, weight: 1}
   kind: picked
   by: "signs detail, 2026-11-20, picked"
+- element: sign-make-roof-hans
+  says: how a roof sign's face is made, in simplified Chinese; open tube letters are left out, for a tube swept round the sharp turns of a character folds over itself and the mesh refuses it
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: channel, weight: 3}
+  - {name: lamped, weight: 2}
+  - {name: box, weight: 2}
+  - {name: bulb, weight: 2}
+  kind: picked
+  by: "signs script, 2026-11-20, the weights of sign-make-roof without the tube"
+- element: sign-make-blade-hans
+  says: how a blade sign's faces are made, in simplified Chinese; open tube letters are left out, as on a roof sign
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: channel, weight: 2}
+  - {name: box, weight: 3}
+  - {name: bulb, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, the weights of sign-make-blade without the tube"
 - element: sign-make-awning
   says: how the words on an awning's valance are made
   scope: opening
@@ -504,6 +814,86 @@ elements:
   - {name: go-bold, weight: 1}
   kind: picked
   by: "signs detail, 2026-11-20, picked"
+- element: sign-tube-font-hans
+  says: the font of tube neon characters and of a screen's, by the key of the source that keeps it on the shelf; Noto Sans SC bold and Noto Serif SC bold, each of which refuses a few characters the other draws
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: noto-sans-sc-bold, weight: 3}
+  - {name: noto-serif-sc-bold, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-channel-font-hans
+  says: the font of channel characters, by the key of the source that keeps it on the shelf
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: noto-sans-sc-bold, weight: 4}
+  - {name: noto-serif-sc-bold, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-lamped-font-hans
+  says: the font of characters painted on a board lit by lamps, by the key of the source that keeps it on the shelf
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: noto-sans-sc-bold, weight: 2}
+  - {name: noto-serif-sc-bold, weight: 2}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-box-font-hans
+  says: the font of characters on a lit box's face, by the key of the source that keeps it on the shelf
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: noto-sans-sc-bold, weight: 4}
+  - {name: noto-serif-sc-bold, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-bulb-font-hans
+  says: the font of characters on a board with a border of bulbs, by the key of the source that keeps it on the shelf
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: noto-sans-sc-bold, weight: 3}
+  - {name: noto-serif-sc-bold, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-led-font-hans
+  says: the font of a screen of lit tiles, by the key of the source that keeps it on the shelf
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: noto-sans-sc-bold, weight: 3}
+  - {name: noto-serif-sc-bold, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-valance-font-hans
+  says: the font of characters painted on an awning's valance, by the key of the source that keeps it on the shelf
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: noto-sans-sc-bold, weight: 2}
+  - {name: noto-serif-sc-bold, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
+- element: sign-lit-valance-font-hans
+  says: the font of lit characters on an awning's valance, by the key of the source that keeps it on the shelf
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: noto-sans-sc-bold, weight: 2}
+  - {name: noto-serif-sc-bold, weight: 1}
+  kind: picked
+  by: "signs script, 2026-11-20, picked"
 - element: sign-wear-tube
   says: what has gone wrong with a tube sign that has worn, a whole letter dark or one tube out
   scope: opening
@@ -604,6 +994,8 @@ elements:
 - {element: sign-blade-share, says: "chance that a corner a building offers carries a blade sign", scope: opening, draw: share, unit: chance, share: 0.6, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-awning-share, says: "chance that a wall a building offers carries an awning over its foot", scope: opening, draw: share, unit: chance, share: 0.5, kind: picked, by: "signs detail, 2026-11-20, picked"}
 - {element: sign-cap-share, says: "how tall a capital is, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.72, most: 0.72, kind: picked, by: "signs study, 2026-11-19, from go's own metrics"}
+- {element: sign-cap-share-hans, says: "how tall a simplified Chinese character is, as a share of the em, its ink from the foot of its lowest stroke to the top of its highest", scope: row, draw: range, unit: share of em, least: 0.97, most: 0.97, kind: picked, by: "signs script, 2026-11-20, picked from the ink of the Noto Sans and Serif SC bold outlines of the characters of the words: from -0.098 to 0.866 of the em"}
+- {element: sign-rise-hans, says: "how far a simplified Chinese character is set above its baseline, as a share of the em, so that its ink stands on the line a sign is laid out by", scope: row, draw: range, unit: share of em, least: 0.1, most: 0.1, kind: picked, by: "signs script, 2026-11-20, picked from the same outlines: the lowest ink is 0.098 of the em under the baseline"}
 - {element: sign-curve-tolerance, says: "how far a straight step of a letter's outline may stray from the curve, in the font's units of 2048 to the em", scope: row, draw: range, unit: font units, least: 10, most: 10, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-line-ratio, says: "how much smaller each line of a sign's words is than the line above", scope: row, draw: range, unit: share, least: 0.6, most: 0.6, kind: picked, by: "signs detail, 2026-11-20, picked"}
 - {element: sign-line-gap, says: "the gap between two lines of a sign's words, as a share of the first line's em", scope: row, draw: range, unit: share of em, least: 0.3, most: 0.3, kind: picked, by: "signs detail, 2026-11-20, picked"}
@@ -701,6 +1093,7 @@ elements:
 - {element: sign-blade-pitch, says: "how far a blade sign's letters are apart from one to the next, as a share of the em", scope: row, draw: range, unit: share of em, least: 1.2, most: 1.2, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-blade-margin, says: "the margin round a blade sign's letters on its board, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.25, most: 0.25, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-blade-width, says: "width of a blade sign's letters, as a share of the em, which its board is made to take", scope: opening, draw: range, unit: share of em, least: 0.75, most: 1.4, kind: picked, by: "signs detail, 2026-11-20, picked; go's capitals are about 0.85 wide, and a wider share is a deeper cabinet"}
+- {element: sign-blade-width-hans, says: "width of a blade sign's characters, as a share of the em, which its board is made to take", scope: opening, draw: range, unit: share of em, least: 1.05, most: 1.4, kind: picked, by: "signs script, 2026-11-20, picked; a character is square, its ink running from 0 to 1 of the em across, so the board takes a little more than an em"}
 - {element: sign-blade-depth, says: "thickness of a blade sign's cabinet", scope: row, draw: range, unit: m, least: 0.35, most: 0.35, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-blade-arm, says: "side of the arms of a blade sign's bracket", scope: row, draw: range, unit: m, least: 0.14, most: 0.14, kind: picked, by: "signs study, 2026-11-19, by eye"}
 - {element: sign-blade-hang, says: "how far the top arm of a blade sign's bracket is below its top", scope: row, draw: range, unit: m, least: 0.4, most: 0.4, kind: picked, by: "signs study, 2026-11-19, by eye"}

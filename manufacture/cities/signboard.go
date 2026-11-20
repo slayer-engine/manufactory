@@ -431,9 +431,8 @@ func (job signJob) rim(plan facePlan) []Placed {
 // a whole letter.
 func (job signJob) tubes(plan facePlan, index int) ([]Placed, error) {
 	line := plan.lines[index]
-	made, err := typography.Outlines(job.face, typography.Text{
-		Words: line.words, Size: line.em,
-		Tolerance: job.drawing.fixed("sign-curve-tolerance")})
+	made, err := typography.Outlines(job.faceFor(), typography.Text{
+		Words: line.words, Size: line.em, Tolerance: job.tolerance()})
 	if err != nil {
 		return nil, err
 	}
@@ -445,7 +444,7 @@ func (job signJob) tubes(plan facePlan, index int) ([]Placed, error) {
 			rings += len(one.Rings)
 		}
 	}
-	middle := maths.V(plan.wide/half, line.base, 0)
+	middle := maths.V(plan.wide/half, line.base+job.rise*line.em, 0)
 	dead, out := plan.dark(wearLetter, index, len(letters)),
 		plan.dark(wearTube, index, rings)
 	var parts []Placed

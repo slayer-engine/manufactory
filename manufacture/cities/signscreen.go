@@ -37,7 +37,8 @@ func (job signJob) screen(mount SignMount) []Placed {
 
 // screenRows are the lines of words on a screen's face, from the top of
 // its panel down, each in the middle of a row of its own and each as tall
-// as the culture fills a row, made smaller to fit its width.
+// as the culture fills a row, made smaller to fit its width. Every line is
+// said before any is measured, so that the sign is set in one face.
 func (job signJob) screenRows(mount SignMount) []textLine {
 	drawing := job.drawing
 	bezel := drawing.fixed("sign-screen-bezel")
@@ -51,15 +52,18 @@ func (job signJob) screenRows(mount SignMount) []textLine {
 	for row := range rows {
 		at := job.at
 		at.Storey = row
-		words, neon := job.word("screen-line", at),
-			drawing.pick("sign-neon", drawing.options("sign-neon"), at)
-		span, err := setter.width(words)
+		lines = append(lines, textLine{words: job.word("screen-line", at),
+			neon: drawing.pick("sign-neon", drawing.options("sign-neon"),
+				at)})
+	}
+	for row := range lines {
+		span, err := setter.width(lines[row].words)
 		drawing.fail(err)
 		em := math.Min(tall*drawing.fixed("sign-screen-fill")/job.cap,
 			(mount.Wide-2*bezel)*drawing.fixed("sign-screen-fit")/span)
-		lines = append(lines, textLine{words: words, em: em, neon: neon,
-			base: mount.High - bezel - float64(row+1)*tall +
-				(tall-job.cap*em)/half})
+		lines[row].em = em
+		lines[row].base = mount.High - bezel - float64(row+1)*tall +
+			(tall-job.cap*em)/half
 	}
 	return lines
 }
