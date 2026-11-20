@@ -201,7 +201,25 @@ func (tower *Tower) bandFaces(run segmentRun, each storeyBand,
 		parts, trees = append(parts, drawn...), append(trees, grown...)
 	}
 	tower.grown[run.grown][each.index] = trees
+	if level != demoLevel {
+		parts = append(parts, tower.filling(run, each)...)
+	}
 	return parts
+}
+
+// filling is the wall of a band at the face's recess, for a band drawn
+// below the demo level in a design made for it. The body of such a design
+// is drawn in by the rooms' cavity, and only the demo level makes the
+// rooms, so without a wall at the recess the glass of the band would show
+// an empty cavity behind it. A design made for no rooms has none.
+func (tower *Tower) filling(run segmentRun, each storeyBand) []Placed {
+	if !(run.cavity > 0) {
+		return nil
+	}
+	bottom, top, base, height := tower.cut(run, each)
+	wall, err := tower.body(bottom, top, base, height, run.looks, 0)
+	tower.drawing.fail(err)
+	return wall
 }
 
 // bandBox is the box a band of a segment fills, in the tower's frame.
