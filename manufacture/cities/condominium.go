@@ -56,6 +56,7 @@ func CondominiumAt(seed Seed, ground Terrain, level Detail) (Design, error) {
 		return Design{}, err
 	}
 	drawing.level = level
+	drawing.homes = level == demoLevel
 	at := Place{}
 	shared := court{width: drawing.number("court-width", at),
 		depth: drawing.number("court-depth", at), ground: ground}

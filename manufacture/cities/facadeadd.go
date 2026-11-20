@@ -99,7 +99,7 @@ func (facade Facade) uprights(left, floor, wide, deep, rail float64) []Placed {
 		facade.measured("baluster-bar")
 	high := rail - facade.measured("rail-bar")
 	var parts []Placed
-	for along := pitch / half; along < wide; along += pitch {
+	for along := pitch / half; along+thin <= wide; along += pitch {
 		parts = append(parts, put("upright", Box{thin, high, thin}, facade.Iron,
 			maths.V(left+along, floor, deep-thin)))
 	}

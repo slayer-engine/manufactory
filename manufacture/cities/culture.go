@@ -27,7 +27,9 @@ const commonCulture = "common"
 // Scope is how often a design element is drawn anew. A district is
 // everything whose seeds agree but for the last digits; a row is one
 // run of bays; a bay is one house, or one unit of a building; a storey
-// is one floor of a bay; an opening is one window or one door.
+// is one floor of a bay; a dwelling is the windows of one household in a
+// storey, with the balcony before them; an opening is one window or one
+// door.
 type Scope string
 
 // The scopes, coarsest first.
@@ -36,13 +38,18 @@ const (
 	ScopeRow      Scope = "row"
 	ScopeBay      Scope = "bay"
 	ScopeStorey   Scope = "storey"
+	ScopeDwelling Scope = "dwelling"
 	ScopeOpening  Scope = "opening"
 )
 
 // scopes are the scopes in order, coarsest first. An index in the list is
 // how many of a place's counters a draw at that scope depends on.
 var scopes = []Scope{ScopeDistrict, ScopeRow, ScopeBay, ScopeStorey,
-	ScopeOpening}
+	ScopeDwelling, ScopeOpening}
+
+// dwellingDepth is how many counters a draw at the dwelling scope
+// depends on, the place's dwelling the last of them.
+const dwellingDepth = 4
 
 // Draw is how an element is chosen: a number between two, a chance, or
 // one of some named options by weight.
@@ -243,12 +250,12 @@ func colourShares(colour []float64) bool {
 // drawn from the part of the place its scope reaches: a bay's element
 // the same for every storey of the bay.
 type Place struct {
-	Row, Bay, Storey, Opening int
+	Row, Bay, Storey, Dwelling, Opening int
 }
 
 // counters are the place's counters from the coarsest to the finest.
 func (at Place) counters() []int {
-	return []int{at.Row, at.Bay, at.Storey, at.Opening}
+	return []int{at.Row, at.Bay, at.Storey, at.Dwelling, at.Opening}
 }
 
 // drawer draws a culture's elements for one seed, and keeps the first
@@ -262,6 +269,9 @@ type drawer struct {
 	// level is the detail the faces drawn are made at: the hull, the
 	// quick level if it is not given, or the demo level.
 	level Detail
+	// homes says the windows drawn belong to households: a dwelling's
+	// windows are lit, curtained and framed together, by its choices.
+	homes bool
 }
 
 // newDrawer is a drawer of the culture of a name, for a seed.
@@ -306,7 +316,13 @@ func (drawing *drawer) share(each element, scope Scope, salt string,
 	hash := fnv.New64a()
 	hash.Write([]byte(each.Name + salt))
 	depth := slices.Index(scopes, scope)
-	for _, counter := range at.counters()[:depth] {
+	for index, counter := range at.counters()[:depth] {
+		// A draw that is not a dwelling's, at the first dwelling, is
+		// hashed as it was before dwellings were a scope.
+		if index == dwellingDepth-1 && counter == 0 &&
+			scope != ScopeDwelling {
+			continue
+		}
 		fmt.Fprint(hash, ",", counter)
 	}
 	seed := uint64(drawing.seed)
@@ -471,6 +487,9 @@ func wall(palette, cladding option) *thing.Material {
 // heat is the colour temperature of the light in a window at a place,
 // held to the culture's steps.
 func (drawing *drawer) heat(at Place) float64 {
+	if drawing.homes {
+		at.Opening = 0
+	}
 	step := drawing.fixed("light-heat-step")
 	return math.Round(drawing.number("light-heat", at)/step) * step
 }
@@ -484,7 +503,11 @@ func (drawing *drawer) glass(at Place) (*thing.Material, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !drawing.chance("lit-share", at) {
+	alight := drawing.chance("lit-share", at)
+	if drawing.homes {
+		alight = drawing.chance("household-lit", at)
+	}
+	if !alight {
 		return dark, drawing.trouble
 	}
 	heat := drawing.heat(at)

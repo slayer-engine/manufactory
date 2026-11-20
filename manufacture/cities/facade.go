@@ -40,6 +40,9 @@ type Opening struct {
 	Cover         float64
 	// Heat is the colour temperature of the lamp's light, in kelvin.
 	Heat float64
+	// Home, if given, is the household whose window this is: the windows
+	// of one dwelling share it, and it draws what stands before them.
+	Home *Household
 	// Extra is what has been added to the opening, at the demo level.
 	Extra Extra
 	// Arch says a door's head is a round arch, a half circle over the
@@ -214,6 +217,9 @@ func (facade Facade) fill(openings []Opening, storey float64) []Placed {
 		if facade.Level == demoLevel && opening.Arch {
 			parts = append(parts, facade.spandrels(opening)...)
 		}
+	}
+	if facade.Level == demoLevel {
+		parts = append(parts, facade.homes(openings)...)
 	}
 	return parts
 }

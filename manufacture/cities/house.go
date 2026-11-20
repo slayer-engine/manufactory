@@ -100,7 +100,9 @@ func (drawing *drawer) window(at Place) Opening {
 	}
 	if drawing.level == demoLevel {
 		drawing.furnish(&opening, at)
-		drawing.fitted(&opening, at)
+		if !drawing.homes {
+			drawing.fitted(&opening, at)
+		}
 	}
 	return opening
 }
@@ -148,6 +150,9 @@ const shopGaps = 3
 // windows are the windows of a storey, as many as the culture draws for
 // it, or the one bay window of a ground storey that has one.
 func (drawing *drawer) windows(at Place, shape massShape) []Opening {
+	if drawing.homes {
+		return drawing.dwellings(at)
+	}
 	if at.Storey == 0 && drawing.chance("bay-window", at) {
 		opening := drawing.window(at)
 		opening.Width = drawing.fixed("bay-window-width")

@@ -174,3 +174,115 @@ elements:
   - {name: paving, weight: 1, colour: [0.11, 0.11, 0.115], gloss: 0.1}
   kind: picked
   by: "condominium study, 2026-11-19, by eye"
+# Dwellings, 2026-11-19: the windows of one household in a storey are
+# a dwelling, and what a household chose for them is drawn at that
+# scope. Every number here is picked by eye, in the detail study.
+- {element: dwelling-windows, says: "windows in one household's flat along a storey of a front", scope: storey, draw: range, unit: windows, whole: true, least: 2, most: 3, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: household-lit, says: "share of dwellings with their lights on at dusk, all the windows of the flat together", scope: dwelling, draw: share, unit: chance, share: 0.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: blind-share, says: "share of dwellings with a roller blind rather than a curtain", scope: dwelling, draw: share, unit: chance, share: 0.3, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: blind-drop, says: "how much of a window's height its blind is let down, from the top", scope: dwelling, draw: range, unit: share, least: 0.15, most: 1, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: household-curtain, says: "share of the dwellings with no blind that have a curtain", scope: dwelling, draw: share, unit: chance, share: 0.65, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: household-cover, says: "how much of a window's width a dwelling's curtain hangs over", scope: dwelling, draw: range, unit: share, least: 0.3, most: 0.9, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: balcony-share, says: "share of dwellings above the ground storey with a balcony", scope: dwelling, draw: share, unit: chance, share: 0.6, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: household-aircon, says: "share of dwellings with no balcony that have an air-conditioning unit under a window", scope: dwelling, draw: share, unit: chance, share: 0.3, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: replaced-window, says: "share of dwellings with a window replaced, in a frame unlike the building's", scope: dwelling, draw: share, unit: chance, share: 0.2, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: clutter-count, says: "how many things a household keeps on an open balcony", scope: dwelling, draw: range, unit: things, whole: true, least: 0, most: 3, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- element: balcony-kind
+  says: the kind of balcony a household has, open or glazed in
+  scope: dwelling
+  draw: options
+  unit: weight
+  options:
+  - {name: open, weight: 5}
+  - {name: enclosed, weight: 1}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- element: clutter-item
+  says: a thing kept on an open balcony
+  scope: dwelling
+  draw: options
+  unit: weight
+  options:
+  - {name: plant, weight: 4}
+  - {name: bike, weight: 2}
+  - {name: laundry, weight: 2}
+  - {name: chair, weight: 3}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- element: pot-colour
+  says: the pot of a plant on a balcony
+  scope: dwelling
+  draw: options
+  unit: share of light
+  options:
+  - {name: terracotta, weight: 3, colour: [0.35, 0.14, 0.07], gloss: 0.05}
+  - {name: white, weight: 1, colour: [0.6, 0.6, 0.58], gloss: 0.2}
+  - {name: slate, weight: 1, colour: [0.12, 0.13, 0.14], gloss: 0.1}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- element: bike-colour
+  says: the frame of a bicycle or a drying rack
+  scope: dwelling
+  draw: options
+  unit: share of light
+  options:
+  - {name: red, weight: 1, colour: [0.4, 0.04, 0.04], gloss: 0.4}
+  - {name: blue, weight: 1, colour: [0.05, 0.1, 0.35], gloss: 0.4}
+  - {name: black, weight: 1, colour: [0.03, 0.03, 0.035], gloss: 0.4}
+  - {name: aluminium, weight: 1, colour: [0.45, 0.46, 0.47], gloss: 0.5}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- element: chair-colour
+  says: a chair on a balcony
+  scope: dwelling
+  draw: options
+  unit: share of light
+  options:
+  - {name: green, weight: 1, colour: [0.06, 0.25, 0.1], gloss: 0.2}
+  - {name: white, weight: 1, colour: [0.6, 0.6, 0.58], gloss: 0.2}
+  - {name: timber, weight: 1, colour: [0.3, 0.17, 0.08], gloss: 0.1}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- element: blind-colour
+  says: the cloth of a roller blind
+  scope: dwelling
+  draw: options
+  unit: share of light
+  options:
+  - {name: white, weight: 3, colour: [0.65, 0.65, 0.62], gloss: 0}
+  - {name: grey, weight: 1, colour: [0.3, 0.31, 0.32], gloss: 0}
+  - {name: sand, weight: 2, colour: [0.5, 0.42, 0.28], gloss: 0}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- element: replaced-frame
+  says: the frame of a replaced window
+  scope: dwelling
+  draw: options
+  unit: share of light
+  options:
+  - {name: white, weight: 3, colour: [0.8, 0.8, 0.78], gloss: 0.3}
+  - {name: black, weight: 1, colour: [0.02, 0.02, 0.025], gloss: 0.3}
+  - {name: bronze, weight: 1, colour: [0.22, 0.14, 0.07], gloss: 0.4}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- {element: home-balcony-side, says: "how far a dwelling's balcony reaches past each of its outer windows", scope: district, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: home-balcony-depth, says: "how far a dwelling's balcony stands out of the wall", scope: district, draw: range, unit: m, least: 1.5, most: 1.5, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: enclosed-height, says: "height of a glazed-in balcony over its floor", scope: district, draw: range, unit: m, least: 2.4, most: 2.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: enclosed-bar, says: "thickness of the posts and rail of a glazed-in balcony", scope: district, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: piece-gap, says: "the least gap between things on a balcony and from them to the rail", scope: district, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: piece-reach, says: "how far a thing on a balcony reaches out from where it is placed, at most", scope: district, draw: range, unit: m, least: 0.4, most: 0.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: plant-width, says: "width of the leaves of a plant on a balcony", scope: district, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: pot-width, says: "width of a plant's pot", scope: district, draw: range, unit: m, least: 0.36, most: 0.36, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: pot-height, says: "height of a plant's pot", scope: district, draw: range, unit: m, least: 0.4, most: 0.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: foliage-height, says: "height of the leaves of a plant on a balcony", scope: district, draw: range, unit: m, least: 0.55, most: 0.55, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: bike-length, says: "length of a bicycle", scope: district, draw: range, unit: m, least: 1.7, most: 1.7, kind: picked, by: "condominium detail study, 2026-11-19, a common frame"}
+- {element: wheel-size, says: "width of a bicycle's wheel across", scope: district, draw: range, unit: m, least: 0.66, most: 0.66, kind: picked, by: "condominium detail study, 2026-11-19, a common wheel"}
+- {element: tyre-width, says: "thickness of a bicycle's tyre", scope: district, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: bike-bar, says: "thickness of the tubes of a bicycle and of a drying rack", scope: district, draw: range, unit: m, least: 0.04, most: 0.04, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: bike-seat, says: "height of a bicycle's seat over the ground", scope: district, draw: range, unit: m, least: 0.95, most: 0.95, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: chair-width, says: "width of a balcony chair", scope: district, draw: range, unit: m, least: 0.46, most: 0.46, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: chair-seat, says: "height of a balcony chair's seat", scope: district, draw: range, unit: m, least: 0.45, most: 0.45, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: chair-back, says: "height of a balcony chair's back over its seat", scope: district, draw: range, unit: m, least: 0.45, most: 0.45, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: chair-leg, says: "thickness of a balcony chair's legs and seat", scope: district, draw: range, unit: m, least: 0.04, most: 0.04, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: rack-length, says: "length of a drying rack", scope: district, draw: range, unit: m, least: 1, most: 1, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: rack-height, says: "height of a drying rack's bar", scope: district, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
