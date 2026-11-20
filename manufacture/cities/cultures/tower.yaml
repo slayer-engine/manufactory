@@ -620,3 +620,112 @@ elements:
 - {element: ellipse-sides, says: "flat sides of an elliptical plan", scope: row, draw: range, unit: sides, whole: true, least: 20, most: 20, kind: picked, by: "skin study, 2026-11-19, picked"}
 - {element: spiral-storeys, says: "storeys in each block of a tower whose floors turn as they rise", scope: row, draw: range, unit: storeys, whole: true, least: 4, most: 4, kind: picked, by: "skin study, 2026-11-19, picked"}
 - {element: spiral-turn, says: "degrees each block of a turning tower is turned on the one below", scope: row, draw: range, unit: deg, least: 3, most: 3, kind: picked, by: "skin study, 2026-11-19, by eye"}
+# The demo level of a tower: every skin cut into the parts its makers
+# build it from. Lengths are metres. Nothing here is read at the hull or
+# the quick level.
+# curtain wall: mullions with caps, transoms, spandrels with backpans
+- {element: cw-mullion-proud, says: "how far a curtain wall's mullion stands out of the face", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-cap-width, says: "width of the pressure cap on a mullion", scope: row, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-cap-proud, says: "how far a mullion's cap stands out of the mullion", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-transom-height, says: "height of a transom, the bar across a bay", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-transom-proud, says: "how far a transom stands out of the face", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-spandrel-height, says: "height of the spandrel panel at the foot of a storey, from the slab to the sill of the vision glass", scope: row, draw: range, unit: m, least: 1.15, most: 1.15, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-spandrel-through, says: "how much of the light a spandrel glass lets through to the backpan behind it", scope: row, draw: range, unit: share, least: 0.5, most: 0.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-backpan-gap, says: "the gap between a spandrel glass and the backpan behind it", scope: row, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-backpan-thick, says: "thickness of a backpan, the folded metal tray behind a spandrel", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-backpan-fold, says: "height of the fold stiffening a backpan across its middle", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-fold-proud, says: "how far a backpan's fold stands out of the pan", scope: row, draw: range, unit: m, least: 0.02, most: 0.02, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-slab-edge-height, says: "height of the slab edge seen through the foot of a spandrel", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-sill-thick, says: "thickness of the sill at the foot of a vision glass", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-sill-proud, says: "how far the sill at the foot of a vision glass stands out of the face", scope: row, draw: range, unit: m, least: 0.16, most: 0.16, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-vent-every, says: "every how many bays has an operable vent, counted along a storey", scope: row, draw: range, unit: bays, whole: true, least: 4, most: 4, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: cw-vent-width, says: "width of an operable vent in a bay", scope: row, draw: range, unit: m, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-vent-height, says: "height of an operable vent at the head of a bay", scope: row, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-vent-bar, says: "width of the bar of a vent's frame", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-vent-proud, says: "how far a vent's frame stands out of the glass", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- element: fine-metal-colour
+  says: the anodised aluminium of caps, sills and vents
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: anodised, weight: 1, colour: [0.3, 0.31, 0.33], gloss: 0.7}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+- element: backpan-colour
+  says: the galvanised tray behind a spandrel glass
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: galvanised, weight: 1, colour: [0.2, 0.21, 0.22], gloss: 0.3}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+- element: slab-edge-colour
+  says: the fire-stopped concrete edge of a floor slab, seen through a spandrel
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: slab, weight: 1, colour: [0.28, 0.27, 0.25], gloss: 0}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+# punched windows: aprons, sills, heads, frames
+- {element: ps-spandrel-proud, says: "how far the wall between punched windows, over and under them, stands out of the face; less than a pier, so the piers read as piers", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-head-height, says: "height of the lintel over a punched window", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-head-proud, says: "how far a lintel stands out of the face", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-head-lap, says: "how far a lintel reaches past each side of its window", scope: row, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-sill-lap, says: "how far a sill reaches past each side of its window", scope: row, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-frame-bar, says: "width of the bar of a window's frame", scope: row, draw: range, unit: m, least: 0.07, most: 0.07, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-frame-deep, says: "how deep the bars of a window's frame are", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-transom-share, says: "how far up a window its transom stands, as a share of the window's height", scope: row, draw: range, unit: share, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- element: precast-colour
+  says: the precast stone of lintels and sills, paler than the wall
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: precast, weight: 1, colour: [0.42, 0.4, 0.37], gloss: 0.1}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+- element: window-frame-colour
+  says: the dark metal of a window's frame
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: bronze, weight: 1, colour: [0.06, 0.05, 0.045], gloss: 0.5}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+# concrete: panels, tie holes, drip edges, cold joints
+- {element: cc-panel-gap, says: "the joint between two panels of a slab edge", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-drip-height, says: "height of the drip lip under a slab edge", scope: row, draw: range, unit: m, least: 0.07, most: 0.07, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-drip-proud, says: "how far a drip lip stands out of the slab edge", scope: row, draw: range, unit: m, least: 0.06, most: 0.06, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-tie-size, says: "side of a tie hole, left where a formwork tie ran through", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-tie-proud, says: "how far a tie hole's plug stands out of the face it is on", scope: row, draw: range, unit: m, least: 0.015, most: 0.015, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-tie-inset, says: "how far in from the end of a panel its first tie hole is", scope: row, draw: range, unit: m, least: 0.35, most: 0.35, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-joint-height, says: "height of the cold joint between two lifts of a pier", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+# gothic: offsets, pointed arches, spandrels with tracery, pinnacle shafts
+- {element: gt-offset-count, says: "how many steps a buttress widens in at its foot", scope: row, draw: range, unit: steps, whole: true, least: 2, most: 2, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: gt-offset-step, says: "how far each step of a buttress's foot reaches out on each side and stands out of it", scope: row, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-offset-height, says: "height of each step of a buttress's foot", scope: row, draw: range, unit: m, least: 1.6, most: 1.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-arch-sides, says: "flat pieces each side of a pointed arch is cut into", scope: row, draw: range, unit: pieces, whole: true, least: 5, most: 5, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: gt-arch-deep, says: "how deep a pointed arch is, front to back", scope: row, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-hood, says: "how far the stone hood round a pointed arch reaches past it", scope: row, draw: range, unit: m, least: 0.14, most: 0.14, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-panel-height, says: "height of the spandrel panel under a lancet, which holds a blind tracery", scope: row, draw: range, unit: m, least: 1.2, most: 1.2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-panel-proud, says: "how far a spandrel panel stands out of the face", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-foil, says: "side of the lozenge of tracery on a spandrel panel", scope: row, draw: range, unit: m, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-foil-proud, says: "how far the lozenge of tracery stands out of its panel", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-shaft-height, says: "height of the square shaft a pinnacle's point stands on", scope: row, draw: range, unit: m, least: 3.5, most: 3.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-shaft-side, says: "side of a pinnacle's shaft", scope: row, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-finial, says: "side of the finial on the point of a pinnacle", scope: row, draw: range, unit: m, least: 0.35, most: 0.35, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+# cantilevered floors: slab, soffit, balustrade, anchored cables
+- {element: cl-soffit-thick, says: "thickness of the lining under a floor plate", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-soffit-inset, says: "how far the lining under a plate stops short of its edge", scope: row, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-post-pitch, says: "how far apart the posts of a balustrade are", scope: row, draw: range, unit: m, least: 1.5, most: 1.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-post-size, says: "side of a balustrade post", scope: row, draw: range, unit: m, least: 0.07, most: 0.07, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-rail-height, says: "height of a balustrade over its plate", scope: row, draw: range, unit: m, least: 1.05, most: 1.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-rail-size, says: "side of a balustrade's handrail", scope: row, draw: range, unit: m, least: 0.06, most: 0.06, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-edge-inset, says: "how far in from a plate's edge a balustrade stands", scope: row, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-anchor, says: "side of the anchor a cable ends in, on a plate's edge", scope: row, draw: range, unit: m, least: 0.14, most: 0.14, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-mullion, says: "width of the slim mullion between a cantilevered plate's glass bays", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}

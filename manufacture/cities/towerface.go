@@ -141,6 +141,8 @@ type faceJob struct {
 	// seconds is the time the signs are drawn at.
 	last           bool
 	ledge, seconds float64
+	// demo says the face is drawn at the demo level, part by part.
+	demo bool
 }
 
 // mechanical is whether a storey of the shaft, counted from nought, is a
@@ -182,6 +184,12 @@ func (job faceJob) least() float64 {
 
 // span is one run of a face dressed in the face's skin.
 func (job faceJob) span(low, high, pitch float64, columns int) []Placed {
+	if job.demo {
+		if parts, drawn := job.fineSpan(low, high, pitch,
+			columns); drawn {
+			return parts
+		}
+	}
 	switch job.skin {
 	case SkinMirror:
 		return job.mirrorSpan(low, high, pitch, columns)

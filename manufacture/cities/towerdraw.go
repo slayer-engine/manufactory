@@ -17,6 +17,8 @@ type towerLooks struct {
 	glass, grid, plant, podium, beacon, panel *thing.Material
 	body                                      *thing.Material
 	skin                                      skinLooks
+	// fine is what the demo level draws its small parts in.
+	fine fineLooks
 }
 
 // looks draws the tower's materials from the culture.
@@ -39,6 +41,9 @@ func (tower *Tower) looks() (towerLooks, error) {
 			Colour: maths.Grey(0.05), Glow: glow}}
 	if err := tower.skinned(&made); err != nil {
 		return towerLooks{}, err
+	}
+	if drawing.level == demoLevel {
+		made.fine = tower.fined()
 	}
 	if tower.Cyber {
 		made = tower.wetted(made)
@@ -65,6 +70,7 @@ func CoreSide(storeys int) (float64, error) {
 // the hull level a tower is its massing only, with no windows, grid or
 // plant bands. The time moves only the lights of a lit crown.
 func (tower *Tower) Design(level Detail, seconds float64) (Design, error) {
+	tower.drawing.level = level
 	looks, err := tower.looks()
 	if err != nil {
 		return Design{}, err
@@ -292,6 +298,7 @@ func (tower *Tower) job(frame faceFrame, shaft, face, first, storeys,
 	return faceJob{drawing: drawing, looks: looks, frame: frame,
 		shaft: shaft, face: face, storeys: storeys, firstStorey: first,
 		shaftStoreys: total, skin: tower.Skin,
+		demo:     drawing.level == demoLevel,
 		mechEvery: drawing.count("mechanical-every", Place{}),
 		module:    module,
 		mullion:   drawing.fixed("mullion-width"),
