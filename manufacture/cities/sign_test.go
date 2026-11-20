@@ -84,6 +84,12 @@ func TestAFreeSignOfEachKindHasLettersAndLampsOfItsColour(t *testing.T) {
 					t.Errorf("%s from seed %d: a lamp of %+v", kind, seed,
 						*one.Lamp)
 				}
+				glow, tint := one.Material.Glow, one.Lamp.Tint
+				if math.Abs(glow.R*tint.G-glow.G*tint.R) > lampTolerance ||
+					math.Abs(glow.G*tint.B-glow.B*tint.G) > lampTolerance {
+					t.Errorf("%s from seed %d: a lamp of %v in glass that "+
+						"glows %v", kind, seed, tint, glow)
+				}
 			}
 		}
 	}
