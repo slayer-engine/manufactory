@@ -171,8 +171,7 @@ func (facade Facade) fixtures() []Placed {
 func (facade Facade) dish() []Placed {
 	size, arm := facade.measured("dish-size"), facade.measured("dish-arm")
 	across := facade.Width * dishPlace
-	high := facade.Height - dishDown*facade.Height/float64(
-		len(facade.Storeys))
+	high := facade.Height - dishDown*facade.storeyHeight()
 	lean := maths.Rotation(maths.XAxis, -facade.measured("dish-tilt")*
 		maths.Degree)
 	return []Placed{
@@ -204,9 +203,11 @@ func (facade Facade) pipe() []Placed {
 // cable is a cable run along the face under the windows of the first
 // storey above the ground, with two drops to the ground floor.
 func (facade Facade) cable() []Placed {
+	if len(facade.Storeys) < 2 {
+		return nil
+	}
 	size := facade.measured("cable-size")
-	storey := facade.Height / float64(len(facade.Storeys))
-	run := storey + cableUnder
+	run := facade.floorAt(1) + cableUnder
 	parts := []Placed{put("cable", Box{facade.Width, size, size}, facade.Iron,
 		maths.V(0, run, 0))}
 	for _, share := range []float64{cableFirst, cableSecond} {
@@ -232,12 +233,11 @@ func (facade Facade) laundry() []Placed {
 	if len(facade.Storeys) < 2 || len(facade.Storeys[1]) < 2 {
 		return nil
 	}
-	storey := facade.Height / float64(len(facade.Storeys))
 	left, right := facade.Storeys[1][0], facade.Storeys[1][1]
 	from := left.Left + left.Width + left.ShutterWidth
 	to := right.Left - right.ShutterWidth
 	reach, size := facade.measured("line-reach"), facade.measured("line-size")
-	high := storey + left.Sill + left.Height*laundryUp
+	high := facade.floorAt(1) + left.Sill + left.Height*laundryUp
 	parts := []Placed{
 		put("pole", Box{armWidth, armWidth, reach}, facade.Iron,
 			maths.V(from, high, 0)),
@@ -273,6 +273,34 @@ const (
 	washingGap   = 0.08
 	washingThick = 0.015
 )
+
+// plinth is a stone band along the foot of the face, standing a little out
+// of the wall, broken where a door is.
+func (facade Facade) plinth() []Placed {
+	high, proud := facade.measured("plinth-height"),
+		facade.measured("plinth-proud")
+	var parts []Placed
+	from := 0.0
+	for _, opening := range facade.Storeys[0] {
+		if !opening.Door {
+			continue
+		}
+		parts = append(parts, facade.plinthTo(from, opening.Left, high,
+			proud)...)
+		from = opening.Left + opening.Width
+	}
+	return append(parts, facade.plinthTo(from, facade.Width, high, proud)...)
+}
+
+// plinthTo is the plinth between two places along the face, or nothing if
+// they are the same.
+func (facade Facade) plinthTo(from, to, high, proud float64) []Placed {
+	if !(to > from) {
+		return nil
+	}
+	return []Placed{put("plinth", Box{to - from, high, proud},
+		facade.Fixtures.Stone, maths.V(from, 0, 0))}
+}
 
 // sign is a board over the door of the ground floor, above its awning.
 func (facade Facade) sign() []Placed {

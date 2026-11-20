@@ -501,6 +501,44 @@ elements:
   - {name: boards, weight: 1, colour: [0.22, 0.12, 0.06], gloss: 0.1}
   kind: picked
   by: "detail study, 2026-11-19, by eye"
+# Claddings other than render at the demo detail level: boards in courses
+# and brick with mortar.
+- {element: lap-height, says: "how tall a course of timber lap is", scope: district, draw: range, unit: m, least: 0.16, most: 0.16, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: lap-shadow, says: "how much of its light the shadow line at the foot of a course of lap gives back", scope: district, draw: range, unit: share, least: 0.45, most: 0.45, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: lap-share, says: "how much of a course of lap is its shadow line, as a share of its height", scope: district, draw: range, unit: share, least: 0.14, most: 0.14, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: lap-tone, says: "how much one course of lap differs from the next in its light", scope: district, draw: range, unit: share, least: 0.12, most: 0.12, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: vinyl-height, says: "how tall a course of vinyl siding is", scope: district, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: vinyl-shadow, says: "how much of its light the shadow line of a course of vinyl gives back", scope: district, draw: range, unit: share, least: 0.7, most: 0.7, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: vinyl-share, says: "how much of a course of vinyl is its shadow line, as a share of its height", scope: district, draw: range, unit: share, least: 0.2, most: 0.2, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: vinyl-tone, says: "how much one course of vinyl differs from the next in its light", scope: district, draw: range, unit: share, least: 0.02, most: 0.02, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: brick-length, says: "the length of a brick", scope: district, draw: range, unit: m, least: 0.215, most: 0.215, kind: picked, by: "detail study, 2026-11-19, a standard brick"}
+- {element: brick-height, says: "the height of a brick", scope: district, draw: range, unit: m, least: 0.065, most: 0.065, kind: picked, by: "detail study, 2026-11-19, a standard brick"}
+- {element: mortar-joint, says: "the thickness of a mortar joint", scope: district, draw: range, unit: m, least: 0.01, most: 0.01, kind: picked, by: "detail study, 2026-11-19, a standard joint"}
+- {element: brick-tone, says: "how much one brick differs from the next in its light", scope: district, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: mortar-tone, says: "how much of its light the mortar gives back, in each channel", scope: district, draw: range, unit: share, least: 0.4, most: 0.4, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: garage-sections, says: "how many sections a garage door is made of, one over another", scope: district, draw: range, unit: count, least: 4, most: 4, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: garage-groove, says: "the groove between two sections of a garage door", scope: district, draw: range, unit: m, least: 0.025, most: 0.025, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: garage-inset, says: "how far a garage door's raised panels are in from the edges of their section and from each other", scope: district, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "detail study, 2026-11-19, by eye"}
+# The ground floor as its own storey, at the demo detail level.
+- {element: ground-extra, says: "how much taller the ground storey is than the others", scope: district, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: shopfront, says: "share of bays whose ground storey is a shop, one wide window", scope: bay, draw: share, unit: chance, share: 0.3, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: shop-height, says: "height of a shopfront window", scope: district, draw: range, unit: m, least: 2.3, most: 2.3, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: shop-sill, says: "height of the foot of a shopfront window over the floor, over the plinth", scope: district, draw: range, unit: m, least: 0.65, most: 0.65, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: shop-least, says: "the least width a shopfront window may have", scope: district, draw: range, unit: m, least: 1.8, most: 1.8, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: arched-door, says: "share of doors with a round arch over them", scope: opening, draw: share, unit: chance, share: 0.4, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: stoop-side, says: "how far a door's lower tread reaches past each side of the door", scope: district, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: plinth-height, says: "height of the stone plinth along the foot of a face", scope: district, draw: range, unit: m, least: 0.55, most: 0.55, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: plinth-proud, says: "how far the plinth stands out of the wall", scope: district, draw: range, unit: m, least: 0.07, most: 0.07, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- element: plinth-colour
+  says: the stone of a plinth
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: grey-stone, weight: 2, colour: [0.25, 0.24, 0.22], gloss: 0}
+  - {name: warm-stone, weight: 1, colour: [0.3, 0.26, 0.2], gloss: 0}
+  kind: picked
+  by: "detail study, 2026-11-19, by eye"
 # What people add to a facade, at the demo detail level. What stands under
 # a window, and a door's awning and lamp, are drawn at opening scope; a
 # dish, pipes, cables, a laundry line and a shop sign at bay scope.

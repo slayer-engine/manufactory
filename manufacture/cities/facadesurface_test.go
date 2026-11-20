@@ -15,7 +15,7 @@ func TestAtTheDemoLevelWallsArePlasterAndShuttersAndDoorsAreTimber(t *testing.T)
 		switch one.Material.Texture.(type) {
 		case texture.Dusted:
 			plaster++
-			if !slices.Contains([]string{"wall", "cornice", "chimney", "balcony"},
+			if !slices.Contains([]string{"wall", "cornice", "chimney", "balcony", "spandrel"},
 				one.Mesh.Name) {
 				t.Errorf("plaster on a %s", one.Mesh.Name)
 			}

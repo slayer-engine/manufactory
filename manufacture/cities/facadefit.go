@@ -35,7 +35,7 @@ type Extra struct {
 // culture drew.
 type Fixtures struct {
 	Dish, Pipe, Cable, Laundry, Sign bool
-	Board, Receiver                  *thing.Material
+	Board, Receiver, Stone           *thing.Material
 	Cloth                            []*thing.Material
 }
 
@@ -86,6 +86,8 @@ func (drawing *drawer) fixtures(at Place) Fixtures {
 		Sign:    drawing.chance("shop-sign", at)}
 	fit.Board = paint("sign", drawing.pick("sign-colour",
 		drawing.options("sign-colour"), at))
+	fit.Stone = paint("plinth", drawing.pick("plinth-colour",
+		drawing.options("plinth-colour"), at))
 	fit.Receiver = paint("dish", drawing.pick("unit-colour",
 		drawing.options("unit-colour"), at))
 	for _, cloth := range drawing.options("cloth-colour") {

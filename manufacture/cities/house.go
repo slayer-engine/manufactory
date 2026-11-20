@@ -116,9 +116,34 @@ func (drawing *drawer) door(at Place) Opening {
 		Frame: paint("frame", drawing.pick("frame-colour", frames, at))}
 	if drawing.level == demoLevel {
 		drawing.fittedDoor(&opening, at)
+		if drawing.chance("arched-door", at) {
+			opening.Arch = true
+			opening.Height += opening.Width / half
+		}
 	}
 	return opening
 }
+
+// shopfront is the one wide window of a ground storey that is a shop: as
+// wide as the room beside the door leaves, tall, and low in the wall, with
+// no shutters and nothing under it. It is nothing if there is no room.
+func (drawing *drawer) shopfront(at Place, shape massShape) []Opening {
+	room := shape.width - shape.from - drawing.fixed("door-width") -
+		shopGaps*drawing.fixed("min-gap")
+	if room < drawing.fixed("shop-least") {
+		return nil
+	}
+	opening := drawing.window(at)
+	opening.Width, opening.Height = room, drawing.fixed("shop-height")
+	opening.Sill = drawing.fixed("shop-sill")
+	opening.Shutter, opening.ShutterWidth = nil, 0
+	opening.Extra = Extra{}
+	return []Opening{opening}
+}
+
+// shopGaps is how many gaps the door and a shopfront leave between them and
+// the edges of the face: one at each edge and one between.
+const shopGaps = 3
 
 // windows are the windows of a storey, as many as the culture draws for
 // it, or the one bay window of a ground storey that has one.
@@ -128,6 +153,12 @@ func (drawing *drawer) windows(at Place, shape massShape) []Opening {
 		opening.Width = drawing.fixed("bay-window-width")
 		opening.Proud = drawing.fixed("bay-window-proud")
 		return []Opening{opening}
+	}
+	if at.Storey == 0 && drawing.level == demoLevel &&
+		shape.door == doorFront && drawing.chance("shopfront", at) {
+		if shop := drawing.shopfront(at, shape); shop != nil {
+			return shop
+		}
 	}
 	count := drawing.count("window-count", at)
 	if shape.tower {
@@ -185,6 +216,11 @@ func (drawing *drawer) facade(at Place, shape massShape,
 		storeys[index] = drawing.storey(at, shape)
 	}
 	wall = drawing.plastered(wall)
+	var ground float64
+	if drawing.level == demoLevel {
+		ground = drawing.fixed("ground-extra")
+		height += ground
+	}
 	finish, rooms := Finish{}, Rooms{}
 	var fixtures Fixtures
 	var iron *thing.Material
@@ -196,6 +232,7 @@ func (drawing *drawer) facade(at Place, shape massShape,
 	}
 	return Facade{Width: shape.width, Height: height, Level: drawing.level,
 		Finish: finish, Rooms: rooms, Fixtures: fixtures, Iron: iron,
+		Ground:           ground,
 		Measure:          drawing.fixed,
 		Recess:           drawing.recess(),
 		FrameWidth:       drawing.fixed("frame-width"),

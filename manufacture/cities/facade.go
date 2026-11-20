@@ -42,6 +42,13 @@ type Opening struct {
 	Heat float64
 	// Extra is what has been added to the opening, at the demo level.
 	Extra Extra
+	// Arch says a door's head is a round arch, a half circle over the
+	// door as wide as the door: the opening is that much taller, and its
+	// upper corners are filled in.
+	Arch bool
+	// Garage says the opening is a garage door, drawn at the demo level as
+	// sections one over another, each with raised panels.
+	Garage bool
 }
 
 // Facade is one face of a mass: its width and height, how deep the cuts
@@ -65,6 +72,9 @@ type Facade struct {
 	// solid wall.
 	Cavity float64
 	Rooms  Rooms
+	// Ground is how much taller the ground storey is than the others, at
+	// the demo level, and is part of the face's height.
+	Ground float64
 	// Fixtures is what has been added to the whole face, Iron the metal
 	// of it, and Measure gives the size of any of it by the name the
 	// culture's data has for it. All are drawn at the demo level.
@@ -84,8 +94,8 @@ func (facade Facade) check() error {
 		return fmt.Errorf("cities: a facade needs a size, a recess and a "+
 			"storey, not %+v", facade.Width)
 	}
-	storey := facade.Height / float64(len(facade.Storeys))
-	for _, openings := range facade.Storeys {
+	for index, openings := range facade.Storeys {
+		storey := facade.heightOf(index)
 		right := 0.0
 		for _, opening := range openings {
 			if opening.Left < right || opening.Left+opening.Width >
@@ -109,26 +119,43 @@ func (facade Facade) Parts() ([]Placed, error) {
 	if facade.Level == hullLevel {
 		return facade.slab(), nil
 	}
-	count := len(facade.Storeys)
-	storey := facade.Height / float64(count)
-	skin := Repeat{Count: count, Spacing: storey, Axis: maths.YAxis,
-		Unit: func(index int) ([]Placed, error) {
-			return facade.skin(facade.Storeys[index], storey), nil
-		}}
-	openings := Repeat{Count: count, Spacing: storey, Axis: maths.YAxis,
-		Unit: func(index int) ([]Placed, error) {
-			return facade.fill(facade.Storeys[index], storey), nil
-		}}
-	wall, err := skin.Parts()
-	if err != nil {
-		return nil, err
+	var wall, filled []Placed
+	for index, openings := range facade.Storeys {
+		storey := facade.heightOf(index)
+		stand := standingAt(maths.V(0, facade.floorAt(index), 0))
+		wall = append(wall, within(facade.skin(openings, storey), stand)...)
+		filled = append(filled, within(facade.fill(openings, storey),
+			stand)...)
 	}
-	filled, err := openings.Parts()
 	if facade.Level == demoLevel {
 		filled = append(filled, facade.cornice()...)
 		filled = append(filled, facade.fixtures()...)
+		filled = append(filled, facade.plinth()...)
 	}
-	return append(wall, filled...), err
+	return append(wall, filled...), nil
+}
+
+// storeyHeight is the height of every storey above the ground storey, and
+// of the ground storey but for the extra it is given.
+func (facade Facade) storeyHeight() float64 {
+	return (facade.Height - facade.Ground) / float64(len(facade.Storeys))
+}
+
+// heightOf is the height of the storey at an index, counted from the
+// ground storey at nought, which is taller by the extra it has.
+func (facade Facade) heightOf(index int) float64 {
+	if index == 0 {
+		return facade.storeyHeight() + facade.Ground
+	}
+	return facade.storeyHeight()
+}
+
+// floorAt is the height of the floor of the storey at an index.
+func (facade Facade) floorAt(index int) float64 {
+	if index == 0 {
+		return 0
+	}
+	return facade.Ground + float64(index)*facade.storeyHeight()
 }
 
 // skin is the wall of one storey, in boxes as deep as the recess: the
@@ -184,6 +211,9 @@ func (facade Facade) fill(openings []Opening, storey float64) []Placed {
 		if facade.Level == demoLevel && opening.Proud == 0 {
 			parts = append(parts, facade.added(opening)...)
 		}
+		if facade.Level == demoLevel && opening.Arch {
+			parts = append(parts, facade.spandrels(opening)...)
+		}
 	}
 	return parts
 }
@@ -210,6 +240,8 @@ func (facade Facade) recessed(opening Opening) []Placed {
 		return append(parts, put("pane", Box{opening.Width - 2*bar, inner,
 			facade.GlassThickness}, opening.Pane,
 			maths.V(left+bar, foot+bar, back)))
+	case opening.Garage:
+		return append(parts, facade.sectional(opening)...)
 	case opening.Door:
 		return append(parts, facade.leaf(opening)...)
 	}
