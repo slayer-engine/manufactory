@@ -27,12 +27,19 @@ const retailStickerDraws = 3
 // is as likely to stand one way as the other.
 const retailMirrorShare = 0.5
 
+// retailBoxRight is the place of a box's right edge among its numbers.
+const retailBoxRight = 3
+
 // The places in a seed a frontage draws from, one for each thing it draws.
 const (
 	retailPickDraw = iota + 1
 	retailMirrorDraw
 	retailPropDraw
 	retailStickerDraw
+	retailWidthDraw
+	retailOptionDraw
+	retailPaletteDraw
+	retailBlockDraw
 )
 
 // retailLamp is a light a frontage carries, in its frame.
@@ -53,7 +60,12 @@ type FrontageSlot struct {
 }
 
 // retailBuilder gathers one frontage: its surfaces by material, its
-// lamps, and its slots, a unit at a time along the front.
+// lamps, and its slots, a unit at a time along the front. The width and
+// the extra, the unit's width over its least, and the picks, the material
+// it has from each palette, are those of the unit being drawn. A podium
+// deeper than a unit's room is made up behind it with plain wall. The
+// solids are how many closed pieces have been drawn, to say what a
+// frontage costs.
 type retailBuilder struct {
 	book   retailBook
 	level  int
@@ -62,7 +74,11 @@ type retailBuilder struct {
 	slots  []FrontageSlot
 	left   float64
 	width  float64
+	extra  float64
+	podium float64
 	mirror bool
+	picks  map[string]string
+	solids int
 }
 
 // corners are the low and high corners of each place a part is drawn.
@@ -81,6 +97,13 @@ func (part retailPart) extent() (maths.Vec, maths.Vec) {
 	if part.Box != nil {
 		return maths.V(part.Box[0], part.Box[1], part.Box[2]),
 			maths.V(part.Box[3], part.Box[4], part.Box[5])
+	}
+	if part.Slab != nil {
+		slab := part.Slab
+		return maths.V(slab[0], math.Min(slab[3], slab[5]),
+				math.Min(slab[2], slab[4])),
+			maths.V(slab[1], math.Max(slab[3], slab[5])+slab[6],
+				math.Max(slab[2], slab[4]))
 	}
 	centre := maths.V(part.Prism[0], part.Prism[1], part.Prism[2])
 	radius, length := part.Prism[3], part.Prism[4]
@@ -124,9 +147,12 @@ func (builder *retailBuilder) across(low, high float64) (float64, float64) {
 	return builder.left + low, builder.left + high
 }
 
-// add puts a surface in a material.
+// add puts a surface in a material, or in the material the unit picked
+// from the palette that the name is of.
 func (builder *retailBuilder) add(material string, skin surface) {
+	material = builder.resolve(material)
 	builder.skins[material] = append(builder.skins[material], skin...)
+	builder.solids++
 }
 
 // solid puts a closed box between two corners, in a unit's frame, in a
@@ -142,17 +168,29 @@ func (builder *retailBuilder) round(material string, part retailPart,
 	centre := maths.V(part.Prism[0], part.Prism[1], part.Prism[2]).Add(origin)
 	across, _ := builder.across(centre.X, centre.X)
 	centre.X = across
+	sides := part.Sides
+	if sides == 0 {
+		sides = int(cityValue("plant-sides"))
+	}
 	builder.add(material, retailCylinder(centre, part.Axis, part.Prism[3],
-		part.Prism[4]))
+		part.Prism[4], sides))
+}
+
+// plank puts a closed slab in a unit's frame, moved by a shift, in a
+// material.
+func (builder *retailBuilder) plank(material string, slab []float64,
+	shift maths.Vec) {
+	left, right := builder.across(slab[0]+shift.X, slab[1]+shift.X)
+	builder.add(material, retailSlab(left, right, slab[2]+shift.Z,
+		slab[3]+shift.Y, slab[4]+shift.Z, slab[5]+shift.Y, slab[6]))
 }
 
 // retailCylinder is a closed prism about a centre, its axis x, y or z, of
-// as many sides as a tank or a mast has.
+// as many sides as it is given.
 func retailCylinder(centre maths.Vec, axis string, radius,
-	length float64) surface {
+	length float64, sides int) surface {
 	along := retailAlong(axis)
 	first, second := retailAcross(axis)
-	sides := int(cityValue("plant-sides"))
 	half := along.Scale(length * spaceHalf)
 	ring := func(index int, end float64) maths.Vec {
 		turn := fullTurn * float64(index) / float64(sides)
@@ -189,19 +227,25 @@ type retailSkin struct{ triangles surface }
 func (shape retailSkin) skin(cut) surface { return shape.triangles }
 
 // part draws each place of a part at a level, about an origin that a
-// prop gives and a unit does not.
-func (builder *retailBuilder) part(part retailPart, origin maths.Vec) {
-	if !builder.reaches(part.From) {
+// prop or a module gives and a unit does not, as the part stands in a
+// unit that has grown by grow metres.
+func (builder *retailBuilder) part(piece retailPart, origin maths.Vec,
+	grow float64) {
+	if !builder.reaches(piece.From) {
 		return
 	}
-	for index := range max(part.Count, 1) {
-		shift := origin.Add(retailPoint(part.Step).Scale(float64(index)))
-		if part.Box == nil {
-			builder.round(part.Material, part, shift)
-			continue
+	piece = piece.slid(grow)
+	for index := range max(piece.Count, 1) {
+		shift := origin.Add(retailPoint(piece.Step).Scale(float64(index)))
+		switch {
+		case piece.Box != nil:
+			low := maths.V(piece.Box[0], piece.Box[1], piece.Box[2]).Add(shift)
+			high := maths.V(piece.Box[3], piece.Box[4], piece.Box[5]).Add(shift)
+			builder.solid(piece.Material, low, high)
+		case piece.Slab != nil:
+			builder.plank(piece.Material, piece.Slab, shift)
+		default:
+			builder.round(piece.Material, piece, shift)
 		}
-		low := maths.V(part.Box[0], part.Box[1], part.Box[2]).Add(shift)
-		high := maths.V(part.Box[3], part.Box[4], part.Box[5]).Add(shift)
-		builder.solid(part.Material, low, high)
 	}
 }
