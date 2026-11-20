@@ -82,6 +82,9 @@ func (shared court) paving(drawing *drawer) []Placed {
 		shared.depth}
 	paved := []Placed{put("court", form, look,
 		maths.V(-shared.width/half, 0, -shared.depth/half))}
+	if drawing.homes {
+		paved = append(paved, shared.furnish(drawing)...)
+	}
 	parts, err := plant(paved, Rect{-shared.width / half,
 		-shared.depth / half, shared.width / half, shared.depth / half},
 		shared.ground)
@@ -110,6 +113,9 @@ func (shared court) building(drawing *drawer, index int) []Placed {
 	parts, err := house.Parts()
 	drawing.fail(err)
 	parts = append(parts, shared.stair(drawing, at, shape, wall)...)
+	if drawing.homes {
+		parts = append(parts, shared.topAndBase(drawing, at, shape, house)...)
+	}
 	origin := shared.corner(index, depth)
 	if index > 0 {
 		turn = []float64{0, math.Pi, -quarterTurn, quarterTurn}[index]
@@ -153,7 +159,12 @@ func (shared court) stair(drawing *drawer, at Place, shape massShape,
 	parts, err := core.Parts()
 	drawing.fail(err)
 	place := maths.V(drawing.fixed("core-offset"), 0, shape.depth-sunk)
-	return within(parts, standingAt(place))
+	standing := within(parts, standingAt(place))
+	if drawing.homes {
+		standing = append(standing, drawing.canopy(shape.depth+proud,
+			drawing.fixed("core-offset"))...)
+	}
+	return standing
 }
 
 // landings are the openings of a stair core's front: the entrance, then
