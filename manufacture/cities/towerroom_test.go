@@ -23,6 +23,10 @@ func TestOfficeAndHomeBandsDifferAtNightBehindTheGlass(t *testing.T) {
 				homes[name])
 		}
 	}
+	if offices["lit wall"] == 0 || homes["lit wall"] == 0 {
+		t.Errorf("lit walls: %d in offices, %d in homes", offices["lit wall"],
+			homes["lit wall"])
+	}
 	for _, name := range []string{"side wall", "room floor", "couch",
 		"curtain"} {
 		if homes[name] == 0 || offices[name] != 0 {

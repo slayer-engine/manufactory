@@ -47,6 +47,21 @@ func (job faceJob) room(index, column int, start, end, floor, up,
 		tall)
 }
 
+// wash is the core wall of a lit room as it looks lit: a sheet that glows
+// across the wall, over the width of its window and up to the ceiling, in
+// the room's light. A lamp every few windows lights the things in the
+// rooms near it; this lights every lit room's wall, which a lamp that far
+// off does not.
+func (job faceJob) wash(start, end, floor, ceiling float64,
+	look *thing.Material) Placed {
+	drawing := job.drawing
+	slab := drawing.fixed("floor-thick")
+	return job.frame.onFace("lit wall", Box{end - start,
+		ceiling - floor - slab, drawing.fixed("wall-wash-thick")},
+		glowing(look, drawing.fixed("wall-wash-gain"), "wash"), start,
+		floor+slab, -job.deep())
+}
+
 // wall is a thin wall between a place along the face and the next, from
 // a floor to a ceiling, as deep as the rooms.
 func (job faceJob) wall(name string, along, floor, ceiling float64) Placed {
@@ -69,6 +84,7 @@ func (job faceJob) office(index, column int, start, end, floor, ceiling float64,
 	if !on || look == nil {
 		return parts
 	}
+	parts = append(parts, job.wash(start, end, floor, ceiling, look))
 	parts = append(parts, job.ceilingLights(start, end, ceiling, look)...)
 	if column%int(job.drawing.fixed("office-lamp-every")) == 0 {
 		parts = append(parts, job.lamp((start+end)/2, ceiling, look,
@@ -174,6 +190,9 @@ func (job faceJob) home(index, column int, start, end, floor, ceiling float64,
 		job.wall("side wall", end-thin, floor, ceiling),
 		job.frame.onFace("room floor", Box{end - start, thin, job.cavity},
 			fine.floor, start, floor+slab, -job.deep())}
+	if on && look != nil {
+		parts = append(parts, job.wash(start, end, floor, ceiling, look))
+	}
 	if drawing.chance("couch-share", at) {
 		parts = append(parts, job.couch(at, start, end, floor+slab))
 	}
