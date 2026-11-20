@@ -3,6 +3,8 @@ package manufacture
 import (
 	"fmt"
 	"time"
+
+	"github.com/janearc/slayer/scene/thing"
 )
 
 // deformingMaker constructs a fresh local skin for the requested absolute
@@ -35,5 +37,16 @@ func MakeAtTime(row Kind, from seed, detail string, at time.Duration) (good, err
 	if !ok {
 		return good{}, fmt.Errorf("manufacture: %s has no deforming skin", row.name)
 	}
-	return maker.madeAtTime(from, detail, at)
+	made, err := maker.madeAtTime(from, detail, at)
+	if err != nil {
+		return good{}, err
+	}
+	// The ordinary good.Things path takes native part placements at zero.
+	// Snapshot each native part at the requested absolute scene time first;
+	// copying the slice keeps any source assembly owned by the maker intact.
+	made.native = append([]thing.Thing(nil), made.native...)
+	for i := range made.native {
+		made.native[i].Motion = thing.Still(made.native[i].At(at))
+	}
+	return made, nil
 }

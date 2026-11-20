@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"time"
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/maths"
@@ -28,6 +29,21 @@ type good struct {
 	extent     *maths.Box
 	groups     map[slot]*shape.MeshGroup
 	groupParts map[slot]int
+}
+
+// nativeWithin composes a native part's local time-varying placement with
+// its enclosing placement without taking a premature phase-zero snapshot.
+type nativeWithin struct {
+	local thing.Motion
+	place maths.Subspace
+}
+
+func (motion nativeWithin) At(at time.Duration) maths.Subspace {
+	local := maths.Local()
+	if motion.local != nil {
+		local = motion.local.At(at)
+	}
+	return local.Within(motion.place)
 }
 
 // lit is a light a thing carries: the light, where on the thing it is, which
@@ -170,7 +186,7 @@ func (made good) placed(space maths.Subspace) (good, error) {
 	if len(made.native) > 0 {
 		moved := append([]thing.Thing(nil), made.native...)
 		for i := range moved {
-			moved[i].Motion = thing.Still(moved[i].At(0).Within(space))
+			moved[i].Motion = nativeWithin{local: moved[i].Motion, place: space}
 		}
 		made.native = moved
 	}
