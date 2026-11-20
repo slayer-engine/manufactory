@@ -357,21 +357,6 @@ numbers:
   says: the gap between the primary's back and the instrument module, per aperture diameter
   kind: picked
   by: Slayer's spacecraft templates, 2026-11-12
-- name: solar-columns
-  value: 8
-  says: readable solar panel grid columns
-  kind: picked
-  by: Slayer's spacecraft templates, 2026-11-07
-- name: solar-rows
-  value: 4
-  says: readable solar panel grid rows
-  kind: picked
-  by: Slayer's spacecraft templates, 2026-11-07
-- name: solar-grid-width
-  value: 0.008
-  says: grid bar width per aperture diameter
-  kind: picked
-  by: Slayer's spacecraft templates, 2026-11-07
 - name: mirror-thickness
   value: 0.005
   says: closed primary tile backing thickness per aperture diameter
