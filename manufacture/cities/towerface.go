@@ -141,6 +141,10 @@ type faceJob struct {
 	// seconds is the time the signs are drawn at.
 	last           bool
 	ledge, seconds float64
+	// beneath is how much of its segment stands under the face, when the
+	// face is one band of the segment's storeys, so that what hangs from
+	// its lowest balcony hangs as far as it would on the whole face.
+	beneath float64
 }
 
 // mechanical is whether a storey of the shaft, counted from nought, is a

@@ -167,6 +167,7 @@ func (tower *Tower) bandFaces(run segmentRun, each storeyBand) []Placed {
 			job.ledge = tower.ledge(shaft, run.number)
 		}
 		job.seconds = run.seconds
+		job.beneath = base - run.base
 		drawn, grown := tower.faceParts(job)
 		parts, trees = append(parts, drawn...), append(trees, grown...)
 	}

@@ -188,7 +188,8 @@ func (job faceJob) hangings(at func(int) Place, left, right, foot,
 	var parts []Placed
 	for each := 0; left+float64(each)*spacing < right; each++ {
 		place := at(plantHang + each)
-		long := math.Min(drawing.number("planted-hang-length", place), foot)
+		long := math.Min(drawing.number("planted-hang-length", place),
+			foot+job.beneath)
 		parts = append(parts, job.frame.onFace("hanging plant", Box{width,
 			long, width}, job.leaf(place), left+float64(each)*spacing,
 			foot-long, depth-width))
