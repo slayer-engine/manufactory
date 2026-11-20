@@ -118,8 +118,8 @@ type stringing struct {
 	density float64
 }
 
-// between is the number a share of the way from one to another.
-func between(least, most, share float64) float64 {
+// numberBetween is the number a share of the way from one to another.
+func numberBetween(least, most, share float64) float64 {
 	return least + (most-least)*share
 }
 
@@ -127,7 +127,7 @@ func between(least, most, share float64) float64 {
 // for, each in a slot of its own along the street, so that they spread.
 func (job *stringing) hang() {
 	drawing := job.drawing
-	rate := between(drawing.fixed("cable-rate-least"),
+	rate := numberBetween(drawing.fixed("cable-rate-least"),
 		drawing.fixed("cable-rate-most"),
 		math.Pow(job.density, drawing.fixed("density-power")))
 	long := job.street.Length()
@@ -180,7 +180,7 @@ func (job *stringing) hanging(at Place, along float64) (hung Hung,
 	high := math.Max(street.Top-math.Abs(offset), low)
 	share := math.Pow(drawing.number("height-draw", at),
 		1/drawing.fixed("height-bias"))
-	height := between(low, high, share)
+	height := numberBetween(low, high, share)
 	thick := drawing.fixed("plate-thick")
 	from = street.point(street.Near+thick, along, height)
 	to = street.point(street.Far-thick, along, height+offset)
@@ -230,7 +230,7 @@ func (job *stringing) plates(along, nearHeight, farHeight float64) []Placed {
 // anything is a chance that grows with density, and what, by weight.
 func (job *stringing) dressed(at Place) string {
 	drawing := job.drawing
-	share := between(drawing.fixed("dress-share-least"),
+	share := numberBetween(drawing.fixed("dress-share-least"),
 		drawing.fixed("dress-share-most"), job.density)
 	if !(drawing.number("dress-draw", at) < share) {
 		return ""
