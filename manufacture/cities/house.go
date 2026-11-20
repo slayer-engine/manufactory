@@ -91,8 +91,8 @@ func (drawing *drawer) window(at Place) Opening {
 		Frame: paint("frame", drawing.pick("frame-colour", frames, at))}
 	if drawing.chance("shutters", at) {
 		greens := drawing.options("shutter-colour")
-		opening.Shutter = paint("shutters", drawing.pick("shutter-colour",
-			greens, at))
+		opening.Shutter = drawing.timbered(paint("shutters",
+			drawing.pick("shutter-colour", greens, at)))
 		opening.ShutterWidth = drawing.fixed("shutter-width")
 	}
 	return opening
@@ -104,7 +104,8 @@ func (drawing *drawer) door(at Place) Opening {
 	doors := drawing.options("door-colour")
 	return Opening{Width: drawing.fixed("door-width"),
 		Height: drawing.fixed("door-height"), Door: true,
-		Pane:  paint("door", drawing.pick("door-colour", doors, at)),
+		Pane: drawing.timbered(paint("door", drawing.pick("door-colour",
+			doors, at))),
 		Frame: paint("frame", drawing.pick("frame-colour", frames, at))}
 }
 
@@ -172,6 +173,7 @@ func (drawing *drawer) facade(at Place, shape massShape,
 		at.Storey = index
 		storeys[index] = drawing.storey(at, shape)
 	}
+	wall = drawing.plastered(wall)
 	finish := Finish{}
 	if drawing.level == demoLevel {
 		finish = drawing.finish()
