@@ -1,6 +1,9 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufacture/cities"
+import (
+	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/maths"
+)
 
 // terraceRow is a kind of row of houses: a terrace drawn by package
 // cities from one culture, and made a good here, which is where a
@@ -20,15 +23,23 @@ func (row terraceRow) made(from seed) (good, error) {
 // madeAt is the terrace at the named detail level. It returns errGood
 // when the seed is not made.
 func (row terraceRow) madeAt(from seed, detail string) (good, error) {
+	return row.madeLevelled(from, constantPass(detail), maths.Subspace{})
+}
+
+// madeLevelled is the terrace drawn by a pass, standing at a place in the
+// world the pass sees: each bay, face, storey and window at the level the
+// pass gives it. The row is drawn as it is at the pass's finest level.
+func (row terraceRow) madeLevelled(from seed, pass cities.Pass,
+	place maths.Subspace) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
 	design, err := cities.TerraceAt(row.culture, cities.Seed(from.number),
-		row.ground, cities.Detail(detail))
+		row.ground, pass.Finest)
 	if err != nil {
 		return good{}, err
 	}
-	drawn, err := design.Rendered(cities.Detail(detail))
+	drawn, err := design.Levelled(pass, place)
 	if err != nil {
 		return good{}, err
 	}

@@ -145,6 +145,10 @@ type faceJob struct {
 	// cavity how deep the rooms behind its glass are, nought below it.
 	demo   bool
 	cavity float64
+	// beneath is how much of its segment stands under the face, when the
+	// face is one band of the segment's storeys, so that what hangs from
+	// its lowest balcony hangs as far as it would on the whole face.
+	beneath float64
 }
 
 // mechanical is whether a storey of the shaft, counted from nought, is a
