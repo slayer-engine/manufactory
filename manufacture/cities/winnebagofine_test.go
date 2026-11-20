@@ -94,7 +94,7 @@ func TestTheDemoWinnebagoHasEveryPartOfItsDecomposition(t *testing.T) {
 	windows := 2*int(mustChoose(t, "window-count")) + 2 + 1 + 1
 	for part, want := range map[string]int{
 		"frame": 4 * (windows + 1), "arch": 6, "mirror": 2, "arm": 4,
-		"headlamp": 2, "taillamp": 2, "bumper": 1, "handle": 1, "step": 1,
+		"headlamp": 2, "taillamp": 2, "bumper": 1, "handle": 1, "step": 1, "riser": 1,
 		"fabric": 1, "roller": 1, "plate": 1, "shroud": 1, "fan": 1,
 		"grille": 3, "belt": 3,
 	} {
@@ -108,6 +108,19 @@ func TestTheDemoWinnebagoHasEveryPartOfItsDecomposition(t *testing.T) {
 	if len(named(drawn, "seam")) < 2*4+1 {
 		t.Errorf("%d seams, want several down each side", len(named(drawn,
 			"seam")))
+	}
+}
+
+func TestTheStepHasARiserFromTheGroundToTheDoorsSill(t *testing.T) {
+	risers := named(winnebagoAt(t, "demo"), "riser")
+	if len(risers) != 1 {
+		t.Fatalf("%d risers, want one", len(risers))
+	}
+	low, high := reach(risers[0])
+	if math.Abs(low.Y) > tolerance ||
+		math.Abs(high.Y-mustChoose(t, "entry-sill")) > tolerance {
+		t.Errorf("the riser spans %v to %v up, want 0 to the sill's %v",
+			low.Y, high.Y, mustChoose(t, "entry-sill"))
 	}
 }
 

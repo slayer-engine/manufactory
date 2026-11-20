@@ -92,17 +92,23 @@ func (dress winnebagoDress) rearWindow() []Placed {
 }
 
 // doorFittings are the frame round the entry door, its handle, and the
-// step before it, as they stand in the door's own place.
+// step before it, as they stand in the door's own place. The step is two
+// treads: the lower one stands out, and the upper one, half as deep, rises
+// from the ground to the door's sill, so that nothing is left open under
+// the door.
 func (dress winnebagoDress) doorFittings() []Placed {
 	sizes, trim := dress.sizes, dress.fine.trim
 	entry := sizes.openings.entry
 	handle := Box{trim.handleWidth, trim.handleHeight, trim.handleProud}
 	step := Box{entry.width, trim.stepTop, trim.stepDepth}
+	riser := Box{entry.width, entry.sill, trim.stepDepth / half}
 	parts := append(dress.frameOf(entry.width, entry.height),
 		part("handle", handle, dress.clothes.of(RoleFitting),
 			standingAt(maths.V(entry.width/half-bothSides*trim.handleWidth,
 				trim.handleAt, entry.thickness/half))),
 		part("step", step, dress.clothes.of(RoleStep),
+			standingAt(maths.V(-entry.width/half, -entry.sill, 0))),
+		part("riser", riser, dress.clothes.of(RoleStep),
 			standingAt(maths.V(-entry.width/half, -entry.sill, 0))))
 	return within(parts, sizes.entryElement().Place)
 }
