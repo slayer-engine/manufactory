@@ -38,6 +38,8 @@ type Opening struct {
 	// demo level.
 	Lamp, Curtain *thing.Material
 	Cover         float64
+	// Heat is the colour temperature of the lamp's light, in kelvin.
+	Heat float64
 }
 
 // Facade is one face of a mass: its width and height, how deep the cuts

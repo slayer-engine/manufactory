@@ -25,7 +25,15 @@ type Rendered struct {
 	Mesh     *Mesh
 	Place    maths.Subspace
 	Material *thing.Material
+	// Lamp, if given, says the part is also a light: it shines from the
+	// middle of the part's mesh. The tracer lights by lamps, not by what
+	// glows, so a room is lit only if its lamp is one.
+	Lamp *Lamp
 }
+
+// Lamp is a light a part carries: the heat of its colour in kelvin and its
+// power in watts, shining every way.
+type Lamp struct{ Heat, Watts float64 }
 
 // Element is the irreducible thing in a city.
 type Element interface {

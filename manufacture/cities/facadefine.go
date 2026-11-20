@@ -38,6 +38,8 @@ type Finish struct {
 	// LampSize is the side of a lamp, LampDrop how far it hangs below the
 	// ceiling, and CurtainThickness how thick a curtain is.
 	LampSize, LampDrop, CurtainThickness float64
+	// LampWatts is the power of the light in a lamp.
+	LampWatts float64
 }
 
 // finish draws the measures of a facade's small parts from the culture.
@@ -67,6 +69,7 @@ func (fine Finish) rooms(drawing *drawer) Finish {
 	fine.BackWall = drawing.fixed("back-wall")
 	fine.LampSize = drawing.fixed("lamp-size")
 	fine.LampDrop = drawing.fixed("lamp-drop")
+	fine.LampWatts = drawing.fixed("lamp-watts")
 	fine.CurtainThickness = drawing.fixed("curtain-thickness")
 	return fine
 }

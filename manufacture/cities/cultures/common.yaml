@@ -466,6 +466,7 @@ elements:
 - {element: back-wall, says: "the wall of a house that is left solid behind its rooms", scope: district, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: lamp-size, says: "the side of a lamp in a room", scope: district, draw: range, unit: m, least: 0.22, most: 0.22, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: lamp-drop, says: "how far a lamp hangs below its ceiling", scope: district, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: lamp-watts, says: "the power of the light in a room's lamp", scope: district, draw: range, unit: W, least: 100000, most: 100000, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: lamp-glow, says: "how much brighter a lamp glows than the pane of a lit window did", scope: district, draw: range, unit: scale, least: 14, most: 14, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: curtain-thickness, says: "thickness of a curtain", scope: district, draw: range, unit: m, least: 0.04, most: 0.04, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: glazing-tone, says: "how much of its light clear glazing gives back to what is seen through it", scope: district, draw: range, unit: share, least: 0.95, most: 0.95, kind: picked, by: "detail study, 2026-11-19, by eye"}

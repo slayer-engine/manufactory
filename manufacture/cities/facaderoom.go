@@ -36,6 +36,7 @@ func (drawing *drawer) furnish(opening *Opening, at Place) {
 		opening.Lamp = &thing.Material{Name: opening.Pane.Name + " lamp",
 			Colour: maths.RGB(1, 1, 1),
 			Glow:   glow.Scale(drawing.fixed("lamp-glow"))}
+		opening.Heat = drawing.heat(at)
 	}
 	opening.Pane = drawing.glazing()
 	if drawing.chance("curtain", at) {
@@ -99,11 +100,13 @@ func (facade Facade) lamp(opening Opening) []Placed {
 		return nil
 	}
 	fine := facade.Finish
-	return []Placed{put("lamp", Box{fine.LampSize, fine.LampSize,
-		fine.LampSize}, opening.Lamp, maths.V(
-		opening.Left+(opening.Width-fine.LampSize)/half,
+	at := maths.V(opening.Left+(opening.Width-fine.LampSize)/half,
 		opening.Sill+opening.Height-fine.RoomSlab-fine.LampDrop-fine.LampSize,
-		-facade.Recess-facade.Cavity/half))}
+		-facade.Recess-facade.Cavity/half)
+	return []Placed{{Place: standingAt(at), Element: Solid{Name: "lamp",
+		Form:     Box{fine.LampSize, fine.LampSize, fine.LampSize},
+		Material: opening.Lamp,
+		Lamp:     &Lamp{Heat: opening.Heat, Watts: fine.LampWatts}}}}
 }
 
 // curtain is a drape just behind the glass, from one side of the window

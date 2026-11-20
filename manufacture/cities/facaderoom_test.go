@@ -37,6 +37,10 @@ func TestALitWindowHasALampThatGlowsAndADarkOneHasNone(t *testing.T) {
 			if lamp.Material.Glow == (maths.Light{}) {
 				t.Fatalf("seed %d: a lamp that does not glow", seed)
 			}
+			if lamp.Lamp == nil || !(lamp.Lamp.Heat > 0 && lamp.Lamp.Watts > 0) {
+				t.Fatalf("seed %d: a lamp that is no light: %+v", seed,
+					lamp.Lamp)
+			}
 		}
 		curtains += len(named(drawn, "curtain"))
 		windows := len(named(drawn, "sill"))

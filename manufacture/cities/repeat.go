@@ -112,7 +112,7 @@ func (mirror reflection) Rendered(level Detail) (Rendered, error) {
 		flipped.Triangles = append(flipped.Triangles, corners)
 	}
 	return Rendered{Mesh: flipped, Place: standingAt(maths.Vec{}),
-		Material: drawn.Material}, nil
+		Material: drawn.Material, Lamp: drawn.Lamp}, nil
 }
 
 // reflect is a point's mirror image in the plane across the axis, half a
