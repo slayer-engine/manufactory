@@ -193,6 +193,9 @@ func table() map[string]maker {
 	for name, row := range cityRows() {
 		rows[name] = row
 	}
+	for name, row := range gargoyleRows() {
+		rows[name] = row
+	}
 	rows["city-clustered-10000"] = clusteredCityMaker{DefaultClusteredCity()}
 	rows["city-clustered-green-10000"] = clusteredCityMaker{greenClusteredCity(false)}
 	rows["city-clustered-night-10000"] = clusteredCityMaker{greenClusteredCity(true)}

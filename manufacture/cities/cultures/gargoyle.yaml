@@ -1,0 +1,171 @@
+# Gargoyles, 2026-11-19. A gargoyle is a carved stone spout on a building,
+# shaped like a creature. This file says the stone it stands on and the
+# wall it comes out of: a corbel, which is a stone bracket that sticks out
+# of a wall in steps, and a cornice wall with a row of corbels under its
+# eave. It says nothing of the creature: the manufactory carves that from
+# a creature kind it already has, and the creature names below are those
+# kinds. A creature added there and named here is a creature a cornice
+# can hold. Nothing is measured; each number says whether it was picked,
+# and by what. Lengths are metres; colours are shares of light, each
+# channel from zero to one; a gloss is how much of a mirror a surface is.
+culture: gargoyle
+says: gargoyles on corbels, in a cornice wall of granite or concrete
+elements:
+- element: gargoyle-count
+  says: how many gargoyles stand in a row along the cornice
+  scope: district
+  draw: range
+  unit: gargoyles
+  whole: true
+  least: 5
+  most: 5
+  kind: picked
+  by: "gargoyle study, 2026-11-19, the row Jane asked to see"
+- element: gargoyle-pitch
+  says: distance along the wall from one gargoyle to the next
+  scope: district
+  draw: range
+  unit: m
+  least: 4.4
+  most: 4.4
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye, wide enough to read each alone"
+- element: end-margin
+  says: wall left clear beyond the first and the last gargoyle
+  scope: district
+  draw: range
+  unit: m
+  least: 3
+  most: 3
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye"
+- element: wall-height
+  says: height of the wall from its foot to the top of its cornice
+  scope: district
+  draw: range
+  unit: m
+  least: 14
+  most: 14
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye, a church or a courthouse"
+- element: wall-thickness
+  says: thickness of the wall, deep enough to hold what a gargoyle sinks into it
+  scope: district
+  draw: range
+  unit: m
+  least: 5
+  most: 5
+  kind: picked
+  by: "gargoyle study, 2026-11-19, the creature's whole body goes into the wall behind its head"
+- element: course-height
+  says: height of the cornice course at the top of the wall
+  scope: district
+  draw: range
+  unit: m
+  least: 0.9
+  most: 0.9
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye"
+- element: course-proud
+  says: how far the cornice course stands out of the wall
+  scope: district
+  draw: range
+  unit: m
+  least: 1.2
+  most: 1.2
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye"
+- element: mould-height
+  says: height of the plain moulding under the cornice course
+  scope: district
+  draw: range
+  unit: m
+  least: 0.35
+  most: 0.35
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye"
+- element: mould-proud
+  says: how far the moulding under the course stands out of the wall
+  scope: district
+  draw: range
+  unit: m
+  least: 0.7
+  most: 0.7
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye"
+- element: gargoyle-drop
+  says: how far the top of a corbel stands below the underside of the cornice, room for the creature on it
+  scope: district
+  draw: range
+  unit: m
+  least: 2.4
+  most: 2.4
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye, over the height of the tallest creature"
+- element: corbel-width
+  says: width of a corbel, across the wall
+  scope: district
+  draw: range
+  unit: m
+  least: 1
+  most: 1
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye"
+- element: corbel-proud
+  says: how far the top slab of a corbel stands out of the wall
+  scope: district
+  draw: range
+  unit: m
+  least: 1.05
+  most: 1.05
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye"
+- element: corbel-slab
+  says: thickness of the top slab of a corbel, which the creature crouches on
+  scope: district
+  draw: range
+  unit: m
+  least: 0.3
+  most: 0.3
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye"
+- element: corbel-step-height
+  says: height of each step under the slab, each standing out less than the one over it
+  scope: district
+  draw: range
+  unit: m
+  least: 0.28
+  most: 0.28
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye"
+- element: corbel-steps
+  says: how many steps a corbel has under its slab
+  scope: district
+  draw: range
+  unit: steps
+  whole: true
+  least: 3
+  most: 3
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye, as a stone corbel is stepped"
+- element: creature
+  says: the creature a gargoyle is carved as, by the name of its kind in the manufactory
+  scope: bay
+  draw: options
+  unit: weight
+  options:
+  - {name: allosaurus, weight: 2}
+  - {name: orca, weight: 2}
+  - {name: squid, weight: 1}
+  kind: picked
+  by: "gargoyle study, 2026-11-19, Jane's ask, the kinds Cinder made"
+- element: stone
+  says: what the wall, the corbels and the gargoyles are all cut or cast from
+  scope: district
+  draw: options
+  unit: share of light
+  options:
+  - {name: granite, weight: 1, colour: [0.3, 0.3, 0.31], gloss: 0.12}
+  - {name: concrete, weight: 1, colour: [0.44, 0.43, 0.41], gloss: 0.04}
+  kind: picked
+  by: "gargoyle study, 2026-11-19, by eye, grey granite and weathered concrete"
