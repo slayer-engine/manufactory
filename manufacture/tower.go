@@ -1,7 +1,10 @@
 package manufacture
 
 import (
+	"fmt"
+
 	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/maths"
 )
 
 // TowerSpec is what a set says of a tower recipe: how irregular its
@@ -27,6 +30,36 @@ type TowerSpec struct {
 	// Room is the width of the block the tower stands in, in metres, or
 	// nought for no limit.
 	Room float64
+	// Skin is the pinned skin, one of TowerSkins; Style how granite is
+	// windowed, punched or ribbon; Colour the name of the stone, tint or
+	// pastel; Use office or home for every segment.
+	Skin, Style, Colour, Use string
+	// Cyber and Planted pin the cyberpunk layer and the planting on or
+	// off, and Spiral a tower of blocks that turn as they rise.
+	Cyber, Planted, Spiral *bool
+	// Storeys and Segments pin how many storeys a shaft has and how many
+	// segments it is cut into; Width is the width of the plan at its
+	// foot in metres. Each is nought if not pinned.
+	Storeys, Segments int
+	Width             float64
+}
+
+// TowerSkins are the skins a set may pin a tower to.
+func TowerSkins() []string {
+	var names []string
+	for _, skin := range cities.SkinNames() {
+		names = append(names, string(skin))
+	}
+	return names
+}
+
+// TowerUses are the uses a set may pin the segments of a tower to.
+func TowerUses() []string {
+	var names []string
+	for _, use := range cities.UseNames() {
+		names = append(names, string(use))
+	}
+	return names
 }
 
 // TowerPlans are the plans a set may pin a tower to.
@@ -69,7 +102,12 @@ func (row towerRow) drawn(from seed) (*cities.Tower, error) {
 			Taper: spec.Taper, Twist: spec.Twist, Setbacks: spec.Setbacks,
 			Spire: spec.Spire, LitCrown: spec.LitCrown, Stack: spec.Stack,
 			Nest: spec.Nest, Room: spec.Room,
-			Span: cities.SpanKind(spec.Span)})
+			Span: cities.SpanKind(spec.Span), Skin: cities.Skin(spec.Skin),
+			Style: spec.Style, Colour: spec.Colour,
+			Use: cities.Use(spec.Use), Cyber: spec.Cyber,
+			Planted: spec.Planted, Spiral: spec.Spiral,
+			Storeys: spec.Storeys, Segments: spec.Segments,
+			Width: spec.Width})
 }
 
 // made is the tower at the quick detail level.
@@ -96,5 +134,49 @@ func (row towerRow) madeAt(from seed, detail string) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	return goodOfRendered(drawn)
+	made, err := goodOfRendered(drawn)
+	if err != nil {
+		return good{}, err
+	}
+	return treed(made, tower.Trees(), detail)
+}
+
+// treeSalt is mixed into the seed of every tree a tower holds, so that its
+// trees are not the seeds the catalogue's own plants are grown from.
+const treeSalt = 0x544f574552545245
+
+// treed is the good with the trees of a planted tower grown on it: each
+// by the kind the tower names in the catalogue, from the seed it names,
+// made as tall as the tower asks and stood where it says. A tree of a kind
+// and seed is grown once and placed wherever it is wanted.
+func treed(made good, trees []cities.Tree, detail string) (good, error) {
+	grown := map[string]good{}
+	all := []good{made}
+	for _, tree := range trees {
+		key := fmt.Sprintf("%s %d", tree.Kind, tree.Seed)
+		specimen, known := grown[key]
+		if !known {
+			row, err := KindNamed(tree.Kind)
+			if err != nil {
+				return good{}, err
+			}
+			specimen, err = MakeWithComplexity(row, sow(treeSalt^tree.Seed),
+				detail)
+			if err != nil {
+				return good{}, err
+			}
+			grown[key] = specimen
+		}
+		high := specimen.Bounds().Max.Y - specimen.Bounds().Min.Y
+		placed, err := specimen.placed(maths.NewSubspace(tree.At,
+			maths.Identity, tree.Height/high))
+		if err != nil {
+			return good{}, err
+		}
+		all = append(all, placed)
+	}
+	if len(all) == 1 {
+		return made, nil
+	}
+	return gather(all...)
 }
