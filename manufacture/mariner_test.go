@@ -1,6 +1,10 @@
 package manufacture
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/janearc/slayer/mesh"
+)
 
 func TestMariner10RegisteredDetailedAndBounded(t *testing.T) {
 	row, err := kindNamed("mariner-10")
@@ -11,14 +15,19 @@ func TestMariner10RegisteredDetailedAndBounded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(made.parts) < 600 {
-		t.Fatalf("only %d components", len(made.parts))
+	if made.PartCount() < 600 {
+		t.Fatalf("only %d components", made.PartCount())
 	}
 	faces := 0
 	for _, p := range made.parts {
 		faces += len(p.skin())
 	}
-	t.Logf("%d components, %d faces", len(made.parts), faces)
+	for _, group := range made.groups {
+		for _, member := range group.Members() {
+			faces += member.Mesh.(*mesh.Mesh).FaceCount()
+		}
+	}
+	t.Logf("%d components, %d faces", made.PartCount(), faces)
 	if faces < 6000 {
 		t.Fatalf("only %d faces", faces)
 	}

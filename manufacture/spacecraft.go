@@ -158,12 +158,25 @@ func (row spacecraft) madeAt(from seed, detail string) (good, error) {
 	} else {
 		row.enclosed(assembly, size)
 	}
+	if err := row.shareArrays(assembly); err != nil {
+		//ninja:vow feint maker needs a value; Things refuses this one
+		return good{}, err
+	}
 	object, err := assembly.finish(row.extent(size))
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
 	}
 	return *object, nil
+}
+
+// shareArrays stores the identical cells and covers of the craft's arrays
+// once each. Prima carries no array, so it is left as it is.
+func (row spacecraft) shareArrays(assembly *instrumentAssembly) error {
+	if row.design == "prima" {
+		return nil
+	}
+	return assembly.shareSolar(leaf, romanSolarString, solarCover)
 }
 
 // extent uses structural dimensions, independently of tessellation.

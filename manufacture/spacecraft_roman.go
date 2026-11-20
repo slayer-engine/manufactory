@@ -6,10 +6,6 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// romanSolarPanels follows NASA's six-panel SASS, two fixed and four
-// deployable: https://science.nasa.gov/missions/roman-space-telescope/building-roman/.
-const romanSolarPanels = 6
-
 const romanShade slot = spaceSecondary + 1
 const romanSolarString slot = romanShade + 1
 const romanSilverBlanket slot = romanSolarString + 1
@@ -293,59 +289,91 @@ func (row spacecraft) romanBus(a *instrumentAssembly, size spacecraftSize) {
 	}
 }
 
+// The cells of a Roman panel: this many along the panel's run and across
+// it, the picked cell gap per aperture diameter on each side of a cell,
+// and a cell's height in metres. The grid represents the reference
+// appearance, not a flight inventory.
+const romanCellColumns, romanCellRows = 12, 16
+
+const (
+	// romanCellGap is the gap on each side of a cell per aperture
+	// diameter.
+	romanCellGap = 0.0015
+	// romanCellHeight is a cell's height, in metres.
+	romanCellHeight = 0.004
+	// romanBarShare is the share of the gap between two columns that a
+	// bus bar fills. Chosen.
+	romanBarShare = 0.5
+)
+
 // romanSolarArray makes the two fixed centre panels and four deployed
-// panels in a single plane, each with a visible fine cell grid.
+// panels as one array, in a single plane, each with a visible fine cell
+// grid. The six panels follow NASA's six-panel SASS, two fixed and four
+// deployable: https://science.nasa.gov/missions/roman-space-telescope/building-roman/.
+// The panels run along the observatory, in as many rows across it as the
+// arrangement has, and a rail runs along the middle of each row.
 func (row spacecraft) romanSolarArray(a *instrumentAssembly,
 	size spacecraftSize,
 ) {
-	aperture := size.aperture
-	width := aperture * spacecraftValue("roman-panel-width")
-	depth := aperture * spacecraftValue("roman-panel-depth")
-	thick := aperture * spacecraftValue("roman-panel-thickness")
-	gap := aperture * spacecraftValue("roman-panel-gap")
-	baseX := -(width*spacecraftValue("roman-panel-rows") + gap) * spaceHalf
-	baseZ := aperture * spacecraftValue("roman-panel-first-z")
-	height := aperture * spacecraftValue("roman-array-y")
-	panels := romanSolarPanels
-	for panel := range panels {
-		rowIndex, column := panel/int(spacecraftValue("roman-panel-columns")),
-			panel%int(spacecraftValue("roman-panel-columns"))
-		x := baseX + float64(rowIndex)*(width+gap)
-		z := baseZ + float64(column)*(depth+gap)
-		at := maths.V(x, height, z)
-		a.box(width, thick, depth, at, romanShade)
-		row.romanSolarGrid(a, x, height+thick, z, width, depth, aperture)
-	}
+	romanArray(size).lay(a)
+}
 
-	// Four rails carry the array and tie it back into the instrument bus.
-	rail := aperture * spacecraftValue("roman-array-rail-radius")
-	for _, x := range []float64{baseX, baseX + width + gap} {
-		start := maths.V(x+width*spaceHalf, height, baseZ-aperture*spacecraftValue("roman-panel-rail-aft"))
-		end := maths.V(x+width*spaceHalf, height, baseZ+depth*3+
-			gap*2+aperture*spacecraftValue("roman-panel-rail-forward"))
-		a.rod(start, end, rail, spaceStructure)
+// romanArray is the Roman array in the picked arrangement: its columns
+// run aft to forward from the first panel, its rows lie across the
+// observatory, and the cells face up.
+func romanArray(size spacecraftSize) solarArray {
+	aperture := size.aperture
+	aft := aperture * spacecraftValue("roman-panel-rail-aft")
+	panels := solarPanels{
+		along:     int(spacecraftValue("roman-panel-columns")),
+		across:    int(spacecraftValue("roman-panel-rows")),
+		width:     aperture * spacecraftValue("roman-panel-depth"),
+		depth:     aperture * spacecraftValue("roman-panel-width"),
+		thickness: aperture * spacecraftValue("roman-panel-thickness"),
+		gap:       aperture * spacecraftValue("roman-panel-gap"), reach: aft}
+	root := maths.V(spaceZero, aperture*spacecraftValue("roman-array-y")+
+		panels.thickness*spaceHalf,
+		aperture*spacecraftValue("roman-panel-first-z")-aft)
+	return solarArray{
+		frame: solarFrame(root, maths.V(spaceZero, spaceZero, spaceOne),
+			maths.V(spaceZero, spaceOne, spaceZero)),
+		panels: panels, cells: romanCells(panels, aperture),
+		yoke: romanRails(panels, aperture),
+		looks: solarLooks{cell: leaf, bar: romanSilverBlanket,
+			substrate: romanShade, frame: spaceStructure,
+			hardware: spaceStructure},
 	}
 }
 
-// romanSolarGrid gives each panel separate photovoltaic tiles. The tile
-// subdivisions represent the reference appearance, not a flight inventory.
-func (row spacecraft) romanSolarGrid(a *instrumentAssembly,
-	x, y, z, width, depth, aperture float64,
-) {
-	const columns, rows = 16, 12
-	pitchX, pitchZ := width/columns, depth/rows
-	gap := aperture * .0015
-	for column := range columns {
-		slot := leaf
-		if column >= columns/2 {
-			slot = romanSolarString
-		}
-		for row := range rows {
-			at := maths.V(x+float64(column)*pitchX+gap, y+.001,
-				z+float64(row)*pitchZ+gap)
-			a.box(pitchX-2*gap, .004, pitchZ-2*gap, at, slot)
-		}
+// romanCells is the grid on a Roman panel: each cell its pitch less the
+// gap on both sides of it, and the second string the second half of the
+// rows across the run.
+func romanCells(panels solarPanels, aperture float64) solarCells {
+	gap := aperture * romanCellGap * 2
+	cells := solarCells{columns: romanCellColumns, rows: romanCellRows,
+		height: romanCellHeight, barShare: romanBarShare,
+		pitchX: panels.width / romanCellColumns,
+		pitchZ: panels.depth / romanCellRows,
+		second: romanSolarString, secondFrom: romanCellRows / 2}
+	cells.width, cells.depth = cells.pitchX-gap, cells.pitchZ-gap
+	return cells
+}
+
+// romanRails is the rail under each row of panels, from the aft extension
+// to the forward one, with its centre on the panels' back face.
+func romanRails(panels solarPanels, aperture float64) solarYoke {
+	run := float64(panels.along)*panels.width +
+		float64(panels.along-spaceOne)*panels.gap
+	rails := solarYoke{
+		length: panels.reach + run +
+			aperture*spacecraftValue("roman-panel-rail-forward"),
+		radius:     aperture * spacecraftValue("roman-array-rail-radius"),
+		rootOffset: panels.thickness * spaceHalf,
+		tipOffset:  panels.thickness * spaceHalf}
+	for index := range panels.across {
+		rails.across = append(rails.across, panels.middle(index))
 	}
+	return rails
 }
 
 // romanHighGainAntenna places the dish aft of the Solar Array Sun Shield.
