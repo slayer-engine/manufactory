@@ -15,10 +15,16 @@ type fineLooks struct {
 	// spandrel is the glass of a spandrel panel, which lets the backpan
 	// behind it show, and glazing the clear glass of a window.
 	spandrel, glazing *thing.Material
+	// wall and floor are the paint of the core wall and ceiling and the
+	// boards of a room's floor, desk the laminate of desks and chairs,
+	// and mirror the mirror glass of a mirror wall, which lets a little
+	// of the room through.
+	wall, floor, desk, mirror *thing.Material
 }
 
-// fined draws the materials of the demo level from the culture.
-func (tower *Tower) fined() fineLooks {
+// fined draws the materials of the demo level from the culture, given the
+// looks the skin drew: a mirror wall's glass is its panel, let through.
+func (tower *Tower) fined(made towerLooks) fineLooks {
 	drawing := tower.drawing
 	pick := func(name string) *thing.Material {
 		return paint(name, drawing.pick(name, drawing.options(name),
@@ -27,10 +33,19 @@ func (tower *Tower) fined() fineLooks {
 	glass := *pick("mirror-spandrel-colour")
 	glass.Name += " spandrel glass"
 	glass.Through = drawing.fixed("cw-spandrel-through")
-	return fineLooks{metal: pick("fine-metal-colour"),
+	rooms := drawing.rooms()
+	fine := fineLooks{metal: pick("fine-metal-colour"),
 		backpan: pick("backpan-colour"), slab: pick("slab-edge-colour"),
 		head: pick("precast-colour"), frame: pick("window-frame-colour"),
-		spandrel: &glass, glazing: drawing.glazing()}
+		spandrel: &glass, glazing: drawing.glazing(), wall: rooms.Wall,
+		floor: rooms.Floor, desk: pick("desk-colour")}
+	if made.skin.panel != nil {
+		see := *made.skin.panel
+		see.Name += " seen through"
+		see.Through = drawing.fixed("mirror-through")
+		fine.mirror = &see
+	}
+	return fine
 }
 
 // fineSpan is a span drawn part by part at the demo level, and whether
@@ -55,20 +70,40 @@ func (job faceJob) fineSpan(low, high, pitch float64,
 	return nil, false
 }
 
-// vision is the glass of a window at the demo level: its light, if it is
-// alight, and else the clear glass, or on a mirror wall the panel, leaned
-// as the quick level leans it.
-func (job faceJob) vision(index, column int, start, end, up,
+// vision is the glass of a window at the demo level and the room behind
+// it: clear glass, or on a mirror wall the panel, leaned as the quick
+// level leans it, over a room lit or dark as its floor or household is.
+func (job faceJob) vision(index, column int, start, end, floor, up,
 	tall float64) []Placed {
-	if lit := job.lit(index, column, start, end-start, up, tall,
-		-job.recess); lit != nil {
-		return lit
-	}
+	glass := job.glass(index, column, start, end, up, tall)
+	return append(glass, job.room(index, column, start, end, floor, up,
+		tall)...)
+}
+
+// glass is the glass of one window at the demo level.
+func (job faceJob) glass(index, column int, start, end, up,
+	tall float64) []Placed {
 	if job.skin == SkinMirror {
 		return []Placed{job.panel(index, column, start, end, up, tall)}
 	}
 	return []Placed{job.frame.onFace("window", Box{end - start, tall,
 		job.pane}, job.looks.fine.glazing, start, up, -job.recess)}
+}
+
+// deep is how far behind the face the core wall is: the recess of the
+// glass and the rooms, which are nothing but the recess below the demo
+// level.
+func (job faceJob) deep() float64 { return job.recess + job.cavity }
+
+// floorSlab is the slab of a storey across a run of face at the demo
+// level, the floor of the rooms behind it and the ceiling of those below.
+func (job faceJob) floorSlab(left, right, foot float64) []Placed {
+	if !(job.cavity > 0) {
+		return nil
+	}
+	return []Placed{job.frame.onFace("floor slab", Box{right - left,
+		job.drawing.fixed("floor-thick"), job.cavity}, job.looks.fine.slab,
+		left, foot, -job.deep())}
 }
 
 // sash is the frame of a window of a wall of stone or concrete: four bars

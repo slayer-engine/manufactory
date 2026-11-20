@@ -69,11 +69,12 @@ func (job faceJob) gothicFine(low, high, pitch float64,
 	parts = append(parts, job.offsets(low, pitch, columns)...)
 	parts = append(parts, job.eachStorey(low, high, func(index int,
 		foot, storey, left, right float64) []Placed {
-		return job.eachWindow(index, low, pitch, columns,
+		floor := job.floorSlab(left, right, foot)
+		return append(floor, job.eachWindow(index, low, pitch, columns,
 			func(column int, start, end float64) []Placed {
 				return job.gothicBay(index, column, (start+end)/2, foot,
-					storey)
-			})
+					storey, pitch)
+			})...)
 	})...)
 	if job.last {
 		parts = append(parts, job.shafts(low, pitch, columns)...)
@@ -105,8 +106,8 @@ func (job faceJob) offsets(low, pitch float64, columns int) []Placed {
 				continue
 			}
 			parts = append(parts, job.frame.onFace("offset", Box{width +
-				2*grown, rise, job.recess + proud + grown}, stone,
-				along-width/2-grown, float64(level)*rise, -job.recess))
+				2*grown, rise, job.deep() + proud + grown}, stone,
+				along-width/2-grown, float64(level)*rise, -job.deep()))
 		}
 	}
 	return parts
@@ -116,7 +117,7 @@ func (job faceJob) offsets(low, pitch float64, columns int) []Placed {
 // face and the floor foot up it: the spandrel panel with its tracery, the
 // lancet and the arch over it, in its hood.
 func (job faceJob) gothicBay(index, column int, middle, foot,
-	storey float64) []Placed {
+	storey, pitch float64) []Placed {
 	drawing, stone := job.drawing, job.looks.skin.stone
 	lancet := drawing.fixed("gothic-lancet-width")
 	panel := drawing.fixed("gt-panel-height")
@@ -124,15 +125,34 @@ func (job faceJob) gothicBay(index, column int, middle, foot,
 	spring := foot + storey - lancet*math.Sin(archAngle*radiansPerDegree)
 	glass := -job.recess + deep
 	parts := job.spandrelTracery(middle, foot, panel)
+	parts = append(parts, job.jambs(middle, foot, storey, pitch)...)
 	parts = append(parts, job.frame.onFace("lancet", Box{lancet,
-		spring - foot - panel, job.pane}, job.looks.skin.window,
+		spring - foot - panel, job.pane}, job.looks.fine.glazing,
 		middle-lancet/2, foot+panel, glass),
-		job.arch("hood", lancet+2*hood, job.recess+deep, stone, middle,
-			spring, -job.recess),
+		job.arch("hood", lancet+2*hood, job.cavity+deep, stone, middle,
+			spring, -job.deep()),
 		job.arch("lancet head", lancet, job.pane, job.looks.skin.window,
 			middle, spring, glass))
-	return append(parts, job.lit(index, column, middle-lancet/2, lancet,
-		foot+panel, spring-foot-panel, glass+job.pane)...)
+	return append(parts, job.room(index, column, middle-lancet/2,
+		middle+lancet/2, foot, foot+panel, spring-foot-panel)...)
+}
+
+// jambs are the stone on either side of a lancet, from the lancet's edge
+// to the inside of the buttress beside it, a storey high and standing out
+// a little past the hood, so the window is set into the wall.
+func (job faceJob) jambs(middle, foot, storey, pitch float64) []Placed {
+	drawing, stone := job.drawing, job.looks.skin.stone
+	lancet := drawing.fixed("gothic-lancet-width")
+	width := (pitch-lancet)/2 - drawing.fixed("gothic-pier-width")/2
+	if !(width > 0) {
+		return nil
+	}
+	size := Box{width, storey, job.deep() + drawing.fixed("gt-arch-deep")}
+	return []Placed{
+		job.frame.onFace("jamb", size, stone, middle-lancet/2-width, foot,
+			-job.deep()),
+		job.frame.onFace("jamb", size, stone, middle+lancet/2, foot,
+			-job.deep())}
 }
 
 // spandrelTracery is the spandrel panel at the foot of a lancet, a block of
@@ -145,8 +165,8 @@ func (job faceJob) spandrelTracery(middle, foot, panel float64) []Placed {
 	lozenge := []Corner{{-foil / 2, 0}, {0, -foil / 2}, {foil / 2, 0},
 		{0, foil / 2}}
 	return []Placed{
-		job.frame.onFace("spandrel panel", Box{wide, panel, job.recess +
-			proud}, stone, middle-wide/2, foot, -job.recess),
+		job.frame.onFace("spandrel panel", Box{wide, panel, job.deep() +
+			proud}, stone, middle-wide/2, foot, -job.deep()),
 		{Element: Solid{Name: "tracery lozenge", Form: Prism{
 			Bottom: Polygon{lozenge}, Top: Polygon{lozenge}, Height: stand},
 			Material: stone}, Place: job.frame.facing(middle,

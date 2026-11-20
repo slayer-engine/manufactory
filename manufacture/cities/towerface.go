@@ -141,8 +141,10 @@ type faceJob struct {
 	// seconds is the time the signs are drawn at.
 	last           bool
 	ledge, seconds float64
-	// demo says the face is drawn at the demo level, part by part.
-	demo bool
+	// demo says the face is drawn at the demo level, part by part, and
+	// cavity how deep the rooms behind its glass are, nought below it.
+	demo   bool
+	cavity float64
 }
 
 // mechanical is whether a storey of the shaft, counted from nought, is a
@@ -266,7 +268,7 @@ func (job faceJob) plant(left, right, foot, storey float64) []Placed {
 	drawing, frame := job.drawing, job.frame
 	proud := drawing.fixed("plant-proud")
 	slab := frame.onFace("plant", Box{right - left, storey,
-		job.recess + proud}, job.looks.plant, left, foot, -job.recess)
+		job.deep() + proud}, job.looks.plant, left, foot, -job.deep())
 	parts := []Placed{slab}
 	count := int(drawing.fixed("louvre-count"))
 	slat := drawing.fixed("louvre-height")

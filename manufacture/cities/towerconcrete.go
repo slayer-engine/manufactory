@@ -10,6 +10,7 @@ func (job faceJob) concreteFine(low, high, pitch float64,
 	return job.eachStorey(low, high, func(index int, foot, storey, left,
 		right float64) []Placed {
 		parts := job.pierLifts(index, low, pitch, columns, foot, storey)
+		parts = append(parts, job.floorSlab(left, right, foot)...)
 		return append(parts, job.eachWindow(index, low, pitch, columns,
 			func(column int, start, end float64) []Placed {
 				return job.concreteBay(index, column, start, end, foot,
@@ -25,7 +26,7 @@ func (job faceJob) pierLifts(index int, low, pitch float64, columns int,
 	foot, storey float64) []Placed {
 	drawing, skin := job.drawing, job.looks.skin
 	width := drawing.fixed("concrete-pier-width")
-	proud := job.recess + drawing.fixed("concrete-pier-proud")
+	proud := job.deep() + drawing.fixed("concrete-pier-proud")
 	joint := drawing.fixed("cc-joint-height")
 	half := job.frame.half((float64(index) + 1) / float64(job.storeys))
 	var parts []Placed
@@ -36,10 +37,10 @@ func (job faceJob) pierLifts(index int, low, pitch float64, columns int,
 		}
 		parts = append(parts,
 			job.frame.onFace("pier", Box{width, storey, proud}, skin.stone,
-				along-width/2, foot, -job.recess),
+				along-width/2, foot, -job.deep()),
 			job.frame.onFace("cold joint", Box{width, joint, proud +
 				drawing.fixed("cc-tie-proud")}, skin.board, along-width/2,
-				foot, -job.recess))
+				foot, -job.deep()))
 	}
 	return parts
 }
@@ -48,7 +49,7 @@ func (job faceJob) pierLifts(index int, low, pitch float64, columns int,
 // slab edge with its drip lip and tie holes, and the window under it.
 func (job faceJob) concreteBay(index, column int, start, end, foot,
 	storey float64) []Placed {
-	drawing, skin := job.drawing, job.looks.skin
+	drawing := job.drawing
 	slab, width := drawing.fixed("concrete-slab-thick"),
 		drawing.fixed("concrete-pier-width")
 	gap := drawing.fixed("cc-panel-gap")
@@ -57,12 +58,10 @@ func (job faceJob) concreteBay(index, column int, start, end, foot,
 	glass, tall := right-left-gap, storey-slab
 	at := left + gap/2
 	parts = append(parts, job.sash(at, glass, foot+slab, tall)...)
-	if lit := job.lit(index, column, at, glass, foot+slab, tall,
-		-job.recess); lit != nil {
-		return append(parts, lit...)
-	}
-	return append(parts, job.frame.onFace("window", Box{glass, tall,
-		job.pane}, skin.window, at, foot+slab, -job.recess))
+	parts = append(parts, job.glass(index, column, at, at+glass, foot+slab,
+		tall)...)
+	return append(parts, job.room(index, column, at, at+glass, foot,
+		foot+slab, tall)...)
 }
 
 // slabPanel is one panel of a slab edge between two places along the face
@@ -71,20 +70,20 @@ func (job faceJob) concreteBay(index, column int, start, end, foot,
 func (job faceJob) slabPanel(left, right, foot float64) []Placed {
 	drawing, skin := job.drawing, job.looks.skin
 	thick := drawing.fixed("concrete-slab-thick")
-	proud := job.recess + drawing.fixed("concrete-slab-proud")
+	proud := job.deep() + drawing.fixed("concrete-slab-proud")
 	lip, drip := drawing.fixed("cc-drip-height"),
 		drawing.fixed("cc-drip-proud")
 	size, stand := drawing.fixed("cc-tie-size"), drawing.fixed("cc-tie-proud")
 	inset := drawing.fixed("cc-tie-inset")
 	parts := []Placed{
 		job.frame.onFace("slab edge", Box{right - left, thick, proud},
-			skin.stone, left, foot, -job.recess),
+			skin.stone, left, foot, -job.deep()),
 		job.frame.onFace("drip", Box{right - left, lip, proud + drip},
-			skin.board, left, foot, -job.recess)}
+			skin.board, left, foot, -job.deep())}
 	for _, along := range []float64{left + inset, right - inset - size} {
 		parts = append(parts, job.frame.onFace("tie hole", Box{size, size,
 			stand}, skin.board, along, foot+(thick-size)/2,
-			-job.recess+proud))
+			-job.deep()+proud))
 	}
 	return parts
 }

@@ -23,10 +23,22 @@ func (job faceJob) cantileverFine(low, high, pitch float64,
 		job.looks.grid)
 	parts = append(parts, job.eachStorey(low, high, func(index int, foot,
 		storey, left, right float64) []Placed {
-		return job.plate(index, foot, left, right)
+		parts := job.plate(index, foot, left, right)
+		return append(parts, job.eachWindow(index, low, pitch, columns,
+			func(column int, start, end float64) []Placed {
+				return job.bay(index, column, start, end, foot, storey)
+			})...)
 	})...)
-	parts = append(parts, job.anchoredCables(low, pitch, columns)...)
-	return append(parts, job.panes(low, pitch, columns)...)
+	return append(parts, job.anchoredCables(low, pitch, columns)...)
+}
+
+// bay is the glass between two plates over one bay, from the top of the
+// lower plate to the foot of the next, and the room behind it.
+func (job faceJob) bay(index, column int, start, end, foot,
+	storey float64) []Placed {
+	thick := job.drawing.fixed("cantilever-thick")
+	return job.vision(index, column, start, end, foot, foot+thick,
+		storey-thick)
 }
 
 // reachOf is how far the plate of a storey is thrown out of its face.
@@ -44,7 +56,7 @@ func (job faceJob) plate(index int, foot, left, right float64) []Placed {
 	back := drawing.fixed("cl-soffit-inset")
 	parts := []Placed{
 		job.frame.onFace("floor plate", Box{right - left, thick,
-			job.recess + reach}, skin.plate, left, foot, -job.recess)}
+			job.deep() + reach}, skin.plate, left, foot, -job.deep())}
 	if reach > back {
 		parts = append(parts, job.frame.onFace("soffit", Box{right - left,
 			lining, reach - back}, job.looks.fine.slab, left, foot-lining,

@@ -43,7 +43,8 @@ func (tower *Tower) looks() (towerLooks, error) {
 		return towerLooks{}, err
 	}
 	if drawing.level == demoLevel {
-		made.fine = tower.fined()
+		made.fine = tower.fined(made)
+		made.body = made.fine.wall
 	}
 	if tower.Cyber {
 		made = tower.wetted(made)
@@ -184,7 +185,8 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 			return nil, err
 		}
 		height := float64(segment.Storeys) * storey
-		body, err := tower.body(bottom, top, base, height, looks)
+		cavity := tower.cavityOf(bottom, top)
+		body, err := tower.body(bottom, top, base, height, looks, cavity)
 		if err != nil {
 			return nil, err
 		}
@@ -193,6 +195,7 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 			for _, frame := range frames(bottom, top, base, height) {
 				job := tower.job(frame, index, face, first,
 					segment.Storeys, shaft.Storeys, looks)
+				job.cavity = cavity
 				job.segment, job.use, job.style = number, segment.Use,
 					segment.Style
 				job.last = number == len(shaft.Segments)-1
@@ -261,11 +264,24 @@ func (tower *Tower) spine(index int, looks towerLooks,
 	return parts, nil
 }
 
+// cavityOf is how deep the rooms behind the glass of a segment are at the
+// demo level, which is the culture's depth but never more than a share of
+// the segment's inradius, so that a narrow top is not hollowed out. Below
+// the demo level a segment has no rooms.
+func (tower *Tower) cavityOf(bottom, top [][]Corner) float64 {
+	drawing := tower.drawing
+	if drawing.level != demoLevel {
+		return 0
+	}
+	return min(drawing.fixed("room-cavity"),
+		drawing.fixed("room-cavity-share")*min(inradius(bottom), inradius(top)))
+}
+
 // body is the prisms of a segment's parts, each drawn in from its faces
-// by the recess.
+// by the recess and the cavity of its rooms.
 func (tower *Tower) body(bottom, top [][]Corner, base, height float64,
-	looks towerLooks) ([]Placed, error) {
-	recess := tower.drawing.fixed("recess")
+	looks towerLooks, cavity float64) ([]Placed, error) {
+	recess := tower.drawing.fixed("recess") + cavity
 	name := "glass"
 	if looks.body != looks.glass {
 		name = "body"

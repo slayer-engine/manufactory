@@ -16,11 +16,12 @@ func (job faceJob) wallSpan(low, high, pitch float64,
 		fine.metal)...)
 	return append(parts, job.eachStorey(low, high, func(index int,
 		foot, storey, left, right float64) []Placed {
-		return job.eachWindow(index, low, pitch, columns,
+		floor := job.floorSlab(left, right, foot)
+		return append(floor, job.eachWindow(index, low, pitch, columns,
 			func(column int, start, end float64) []Placed {
 				return job.wallBay(index, column, start+job.mullion/2,
 					end-job.mullion/2, foot, storey)
-			})
+			})...)
 	})...)
 }
 
@@ -32,8 +33,8 @@ func (job faceJob) wallBay(index, column int, start, end, foot,
 	band := drawing.fixed("cw-spandrel-height")
 	parts := job.spandrelPanel(start, end, foot, band)
 	parts = append(parts, job.wallEdges(start, end, foot, band, storey)...)
-	parts = append(parts, job.vision(index, column, start, end, foot+band,
-		storey-band)...)
+	parts = append(parts, job.vision(index, column, start, end, foot,
+		foot+band, storey-band)...)
 	every := int(drawing.fixed("cw-vent-every"))
 	if column%every == every-1 {
 		parts = append(parts, job.vent(end, foot, band, storey)...)

@@ -14,11 +14,12 @@ func (job faceJob) punchedFine(low, high, pitch float64,
 		drawing.fixed("granite-pier-proud"), stone)
 	return append(parts, job.eachStorey(low, high, func(index int,
 		foot, storey, left, right float64) []Placed {
-		return job.eachWindow(index, low, pitch, columns,
+		floor := job.floorSlab(left, right, foot)
+		return append(floor, job.eachWindow(index, low, pitch, columns,
 			func(column int, start, end float64) []Placed {
 				return job.punchedBay(index, column, (start+end)/2-wide/2,
 					foot)
-			})
+			})...)
 	})...)
 }
 
@@ -31,26 +32,28 @@ func (job faceJob) punchedBay(index, column int, at, foot float64) []Placed {
 		drawing.fixed("granite-window-height")
 	sill, lift := drawing.fixed("granite-sill"),
 		drawing.fixed("granite-sill-height")
-	wall := job.recess + drawing.fixed("ps-spandrel-proud")
+	wall := job.deep() + drawing.fixed("ps-spandrel-proud")
 	head := drawing.fixed("ps-head-height")
 	lap := drawing.fixed("ps-head-lap")
 	hang := drawing.fixed("ps-sill-lap")
 	top := foot + sill + tall
 	parts := []Placed{
 		job.frame.onFace("apron", Box{wide, sill - lift, wall}, stone, at,
-			foot, -job.recess),
-		job.frame.onFace("sill", Box{wide + 2*hang, lift, job.recess +
+			foot, -job.deep()),
+		job.frame.onFace("sill", Box{wide + 2*hang, lift, job.deep() +
 			drawing.fixed("granite-sill-proud")}, fine.head, at-hang,
-			foot+sill-lift, -job.recess),
-		job.frame.onFace("lintel", Box{wide + 2*lap, head, job.recess +
+			foot+sill-lift, -job.deep()),
+		job.frame.onFace("lintel", Box{wide + 2*lap, head, job.deep() +
 			drawing.fixed("ps-head-proud")}, fine.head, at-lap, top,
-			-job.recess)}
+			-job.deep())}
 	if above := job.punchedAbove(foot) - top - head; above > 0 {
 		parts = append(parts, job.frame.onFace("spandrel", Box{wide, above,
-			wall}, stone, at, top+head, -job.recess))
+			wall}, stone, at, top+head, -job.deep()))
 	}
 	parts = append(parts, job.sash(at, wide, foot+sill, tall)...)
-	return append(parts, job.punchedGlass(index, column, at, wide,
+	parts = append(parts, job.glass(index, column, at, at+wide, foot+sill,
+		tall)...)
+	return append(parts, job.room(index, column, at, at+wide, foot,
 		foot+sill, tall)...)
 }
 
@@ -58,16 +61,4 @@ func (job faceJob) punchedBay(index, column int, at, foot float64) []Placed {
 // one that stands on a floor foot up the face is: a storey higher.
 func (job faceJob) punchedAbove(foot float64) float64 {
 	return foot + job.frame.slope/float64(job.storeys)
-}
-
-// punchedGlass is the glass of a punched window: its light if it is
-// alight, else the dark glass of a wall of stone.
-func (job faceJob) punchedGlass(index, column int, at, wide, up,
-	tall float64) []Placed {
-	if lit := job.lit(index, column, at, wide, up, tall,
-		-job.recess); lit != nil {
-		return lit
-	}
-	return []Placed{job.frame.onFace("window", Box{wide, tall, job.pane},
-		job.looks.skin.window, at, up, -job.recess)}
 }
