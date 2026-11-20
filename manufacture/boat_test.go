@@ -344,6 +344,11 @@ func TestADataFileThatCannotMakeABoatIsRefused(t *testing.T) {
 		"no figures read": strings.Replace(text, "read: \"", "read: \"\" #\"",
 			1),
 		"an arc past a turn": strings.Replace(text, "arc: 360", "arc: 400", 1),
+		"a Chinese face and no Chinese names": strings.Replace(text,
+			"chinese: {face: \"\", names: []}",
+			"chinese: {face: \"some-face\", names: []}", 1),
+		"lettering with no names": strings.Replace(text, "  names: [LUCKY STAR",
+			"  names: [] #[LUCKY STAR", 1),
 	}
 	for what, raw := range broken {
 		if raw == text {
@@ -352,5 +357,96 @@ func TestADataFileThatCannotMakeABoatIsRefused(t *testing.T) {
 		if _, err := readBoats([]byte(raw)); err == nil {
 			t.Errorf("a file with %s was read", what)
 		}
+	}
+}
+
+// boatLeastParts is the fewest real parts a boat has at its fullest detail:
+// several hundred, as Jane's bar for a made thing says.
+const boatLeastParts = 200
+
+func TestEveryBoatHasHundredsOfRealPartsAtTheFullestDetail(t *testing.T) {
+	t.Parallel()
+	for _, name := range boatDesigns {
+		row, _ := kindNamed(name)
+		made, err := MakeWithComplexity(row, sow(2), "demo")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if made.PartCount() < boatLeastParts {
+			t.Errorf("%s has %d parts at demo, fewer than %d", name,
+				made.PartCount(), boatLeastParts)
+		}
+	}
+}
+
+func TestFewerPartsAtEachLowerDetail(t *testing.T) {
+	t.Parallel()
+	for _, name := range boatDesigns {
+		row, _ := kindNamed(name)
+		last := 0
+		for _, detail := range Complexities() {
+			made, err := MakeWithComplexity(row, sow(2), detail)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if made.PartCount() < last {
+				t.Errorf("%s at %s has %d parts, fewer than %d at the "+
+					"detail before it", name, detail, made.PartCount(), last)
+			}
+			last = made.PartCount()
+		}
+	}
+}
+
+func TestNoTwoBoatsOfAKindHaveTheSameClutter(t *testing.T) {
+	t.Parallel()
+	for _, name := range boatDesigns {
+		row, _ := kindNamed(name)
+		counts := map[int]bool{}
+		for number := range uint64(6) {
+			made, err := MakeWithComplexity(row, sow(number+1), "demo")
+			if err != nil {
+				t.Fatal(err)
+			}
+			counts[made.PartCount()] = true
+		}
+		if len(counts) < 3 {
+			t.Errorf("six %s boats have %d different counts of parts", name,
+				len(counts))
+		}
+	}
+}
+
+func TestThePaintedLettersAreRealPartsOnTheHull(t *testing.T) {
+	t.Parallel()
+	for _, name := range boatDesigns {
+		row, _ := kindNamed(name)
+		made, err := MakeWithComplexity(row, sow(2), "demo")
+		if err != nil {
+			t.Fatal(err)
+		}
+		letters := made.groups[boatLetter]
+		if letters == nil || len(letters.Members()) < 8 {
+			t.Errorf("%s carries no painted letters as parts: %v", name,
+				letters)
+		}
+		silhouette, _ := MakeWithComplexity(row, sow(2), "hull")
+		if silhouette.groups[boatLetter] != nil {
+			t.Errorf("%s at its silhouette carries letters", name)
+		}
+	}
+}
+
+func TestTheBoatsNumbersAreFourDigitsAndTheNamesComeFromTheData(t *testing.T) {
+	t.Parallel()
+	craft := boatRow{design: boatFishing}.craft(sow(5), boatDemo)
+	number := craft.number()
+	if len(number) != 4 || strings.Trim(number, "0123456789") != "" {
+		t.Errorf("the number %q is not four digits", number)
+	}
+	face, words := craft.name()
+	if face != boatRead.Lettering.Face ||
+		!slices.Contains(boatRead.Lettering.Names, words) {
+		t.Errorf("the name %q in %q is not the data's", words, face)
 	}
 }

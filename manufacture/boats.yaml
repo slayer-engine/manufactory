@@ -23,7 +23,16 @@ kinds:
     ranges:
       length: {least: 5, most: 8, basis: recalled}
       slenderness: {least: 3.6, most: 4.6, basis: picked}
-      freeboard: {least: 0.3, most: 0.45, basis: picked}
+      # freeboard is to the deck, here the sole of an open boat; the gunwale
+      # stands a rail higher, and the figures sum to the old low freeboard
+      freeboard: {least: 0.1, most: 0.18, basis: picked}
+      rail: {least: 0.22, most: 0.3, basis: picked}
+      strakes: {least: 6, most: 8, basis: picked}
+      ribs: {least: 14, most: 20, basis: picked}
+      hoops: {least: 3, most: 5, basis: picked}
+      buckets: {least: 1, most: 2, basis: picked}
+      coils: {least: 1, most: 2, basis: picked}
+      cleats: {least: 2, most: 4, basis: picked}
       draught: {least: 0.18, most: 0.3, basis: picked}
       spring: {least: 0.08, most: 0.2, basis: picked}
       flare: {least: 0.02, most: 0.08, basis: picked}
@@ -58,7 +67,18 @@ kinds:
     ranges:
       length: {least: 15, most: 25, basis: recalled}
       slenderness: {least: 3.4, most: 4.2, basis: picked}
-      freeboard: {least: 1.1, most: 1.6, basis: picked}
+      # freeboard is to the deck's edge; the bulwark stands a rail higher
+      freeboard: {least: 0.7, most: 1.1, basis: picked}
+      rail: {least: 0.8, most: 1.0, basis: picked}
+      strakes: {least: 4, most: 4, basis: picked}
+      stanchion-pitch: {least: 1.0, most: 1.3, basis: picked}
+      hatches: {least: 1, most: 2, basis: picked}
+      lifebuoys: {least: 2, most: 2, basis: picked}
+      buckets: {least: 2, most: 4, basis: picked}
+      coils: {least: 2, most: 4, basis: picked}
+      cleats: {least: 6, most: 8, basis: picked}
+      floats: {least: 8, most: 14, basis: picked}
+      aerials: {least: 2, most: 4, basis: picked}
       draught: {least: 1.2, most: 1.9, basis: picked}
       spring: {least: 0.7, most: 1.2, basis: picked}
       flare: {least: 0.25, most: 0.4, basis: picked}
@@ -79,7 +99,7 @@ kinds:
       floods: {least: 2, most: 4, basis: picked}
       lit-windows: {least: 0.7, most: 0.7, basis: picked}
       tyres: {least: 3, most: 8, basis: picked}
-      crates: {least: 2, most: 6, basis: picked}
+      crates: {least: 4, most: 10, basis: picked}
       nets: {least: 1, most: 3, basis: picked}
     paints:
       - {name: faded blue, colour: [0.05, 0.14, 0.32], basis: picked}
@@ -94,7 +114,14 @@ kinds:
     ranges:
       length: {least: 20, most: 38, basis: picked}
       slenderness: {least: 4.2, most: 5.2, basis: picked}
-      freeboard: {least: 0.9, most: 1.3, basis: picked}
+      # freeboard is to the deck's edge; a ferry has railings, not a bulwark
+      freeboard: {least: 0.5, most: 0.8, basis: picked}
+      strakes: {least: 3, most: 3, basis: picked}
+      stanchion-pitch: {least: 1.0, most: 1.2, basis: picked}
+      seat-pitch: {least: 0.8, most: 1.0, basis: picked}
+      lifebuoys: {least: 3, most: 5, basis: picked}
+      cleats: {least: 6, most: 8, basis: picked}
+      aerials: {least: 2, most: 3, basis: picked}
       draught: {least: 0.9, most: 1.5, basis: picked}
       spring: {least: 0.25, most: 0.5, basis: picked}
       flare: {least: 0.1, most: 0.2, basis: picked}
@@ -140,6 +167,12 @@ looks:
   crate: {colour: [0.35, 0.22, 0.1], gloss: 0.1, basis: picked}
   net: {colour: [0.12, 0.14, 0.1], gloss: 0.02, basis: picked}
   rust: {colour: [0.25, 0.08, 0.03], gloss: 0.05, basis: picked}
+  boot topping: {colour: [0.03, 0.02, 0.02], gloss: 0.2, basis: picked}
+  lettering: {colour: [0.55, 0.55, 0.5], gloss: 0.2, basis: picked}
+  bamboo: {colour: [0.32, 0.26, 0.1], gloss: 0.1, basis: picked}
+  lifebuoy: {colour: [0.6, 0.1, 0.03], gloss: 0.25, basis: picked}
+  bucket: {colour: [0.05, 0.12, 0.3], gloss: 0.3, basis: picked}
+  seat: {colour: [0.08, 0.14, 0.2], gloss: 0.2, basis: picked}
   lit window: {colour: [0.03, 0.03, 0.03], glow: [0.85, 0.62, 0.35], gloss: 0.15, basis: picked}
   red lens: {colour: [0.05, 0.005, 0.005], glow: [2, 0.005, 0.002], gloss: 0.3, basis: picked}
   green lens: {colour: [0.005, 0.05, 0.015], glow: [0.005, 2, 0.05], gloss: 0.3, basis: picked}
@@ -164,4 +197,16 @@ lamps:
   lantern: {kelvin: 2400, arc: 360, soft: 0, luminance: 12, beyond: 0.3, arc-basis: picked, basis: picked}
   flood: {kelvin: 4500, arc: 100, soft: 20, luminance: 60, beyond: 0.3, arc-basis: picked, basis: picked}
   cabin: {kelvin: 3200, arc: 360, soft: 0, luminance: 20, beyond: 0.5, arc-basis: picked, basis: picked}
+# the painted letters: a number on each bow of a fishing boat and a name on
+# its stern, set in a face of go's own, which has the Latin letters and the
+# digits and nothing else. the numbers are four digits drawn from the seed.
+# the names are picked, not recalled. a place is left for Chinese: when a
+# face of Simplified Chinese lands, name it in `chinese.face` and give the
+# names in `chinese.names`, and the boats' names are set in it. it is empty
+# now, and an empty face means the Latin names are used. no font is kept here.
+lettering:
+  face: go-bold
+  names: [LUCKY STAR, SEA PEARL, GOOD FORTUNE, BRIGHT MOON, EASTERN WIND, GOLDEN FISH, HARVEST, CALM WATER, RISING TIDE, JADE SEA, NEW HOPE, SILVER WAVE]
+  basis: picked
+  chinese: {face: "", names: []}
 read: "recalled and picked, 2026-11-20: Jane's brief; no source was read"

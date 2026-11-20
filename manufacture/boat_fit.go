@@ -23,6 +23,12 @@ const (
 	boatGreenLens
 	boatWhiteLens
 	boatWarmLens
+	boatBoot
+	boatLetter
+	boatBamboo
+	boatLifebuoy
+	boatBucket
+	boatSeat
 )
 
 // The ranks of detail a part first appears at, by the place of the
@@ -41,6 +47,8 @@ const (
 	boatDrawNets    = 100 // chosen: the first of a stream per net
 	boatDrawWindows = 200 // chosen: the first of a stream per window
 	boatDrawFloods  = 300 // chosen: the first of a stream per floodlight
+	boatDrawGear    = 400 // chosen: the first of a stream per piece of deck gear
+	boatDrawName    = 800 // chosen: the number and the name painted on the hull
 )
 
 // boatPaintGloss is how much of a mirror a hull's paint is, and
@@ -62,6 +70,7 @@ type boat struct {
 	rank     int
 	assembly *instrumentAssembly
 	mounts   boatMounts
+	posted   map[[3]int64]bool
 }
 
 // craft is the boat a row makes from a seed at a rank of detail, before
@@ -125,7 +134,13 @@ func (craft *boat) dressed() looks {
 		boatRedLens:   boatRead.material("red lens"),
 		boatGreenLens: boatRead.material("green lens"),
 		boatWhiteLens: boatRead.material("white lens"),
-		boatWarmLens:  boatRead.material("warm lens")}
+		boatWarmLens:  boatRead.material("warm lens"),
+		boatBoot:      boatRead.material("boot topping"),
+		boatLetter:    boatRead.material("lettering"),
+		boatBamboo:    boatRead.material("bamboo"),
+		boatLifebuoy:  boatRead.material("lifebuoy"),
+		boatBucket:    boatRead.material("bucket"),
+		boatSeat:      boatRead.material("seat")}
 }
 
 // build puts every part of the boat in its assembly: the hull, the
@@ -135,6 +150,7 @@ func (craft *boat) build() {
 	craft.assembly.add(hull.lofted(hull.lowerRing), maths.Local(), boatUnder)
 	craft.assembly.add(hull.lofted(hull.upperRing), maths.Local(), boatPaint)
 	craft.assembly.add(hull.lofted(hull.deckRing), maths.Local(), boatDeck)
+	craft.hullWork()
 	switch craft.row.design {
 	case boatSampan:
 		craft.sampan()
@@ -154,10 +170,23 @@ func (craft *boat) block(across, up, along, wide, tall, long float64,
 		maths.V(across-wide*spaceHalf, up, along-long*spaceHalf), material)
 }
 
-// rod is a rod between two places of the boat.
+// rod is a rod between two places of the boat. It runs a little past each
+// place, so that two rods that meet at one never have the same middle of the
+// cap at their ends: their caps would share an edge, and a mesh whose faces
+// run one edge one way is refused.
 func (craft *boat) rod(from, to maths.Vec, radius float64, material slot) {
+	run := to.Sub(from)
+	if run.Len() > 0 {
+		past := run.Unit().Scale(radius * boatRodPast)
+		from, to = from.Sub(past), to.Add(past)
+	}
 	craft.assembly.rod(from, to, radius, material)
 }
+
+// boatRodPast is how far a rod runs past each end, as a share of its
+// radius: chosen, enough to move the middle of its cap and not enough to be
+// seen.
+const boatRodPast = 0.5
 
 // boatSide is a side of the boat for an index: one for starboard, minus
 // one for port, each in turn.
