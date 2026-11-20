@@ -39,7 +39,8 @@ func (tower *Tower) segmentNode(run segmentRun) *Node {
 		Draw: func(level Detail) ([]Placed, error) {
 			tower.grown[run.grown] = map[int][]Tree{}
 			if level == hullLevel {
-				return slices.Clone(run.body), nil
+				return append(slices.Clone(run.body),
+					tower.lights(run, whole)...), tower.drawing.trouble
 			}
 			faces := tower.bandFaces(run, whole)
 			return append(slices.Clone(run.body), faces...),
@@ -109,10 +110,31 @@ func (tower *Tower) bandNode(run segmentRun, each storeyBand) *Node {
 		Draw: func(level Detail) ([]Placed, error) {
 			delete(tower.grown[run.grown], each.index)
 			if level == hullLevel {
-				return nil, nil
+				return tower.lights(run, each), tower.drawing.trouble
 			}
 			return tower.bandFaces(run, each), tower.drawing.trouble
 		}}
+}
+
+// lights are what of a band's faces gives light when it is drawn bare,
+// as a city's distant lit level keeps its lit panes: the parts that glow
+// and the lamps, without their trees. A tower drawn for the hull keeps
+// none, as it never had them.
+func (tower *Tower) lights(run segmentRun, each storeyBand) []Placed {
+	if tower.finest == hullLevel {
+		return nil
+	}
+	faces := tower.bandFaces(run, each)
+	delete(tower.grown[run.grown], each.index)
+	var lit []Placed
+	for _, part := range faces {
+		solid, ok := part.Element.(Solid)
+		if ok && (solid.Lamp != nil || solid.Material != nil &&
+			solid.Material.Glow != (maths.Light{})) {
+			lit = append(lit, part)
+		}
+	}
+	return lit
 }
 
 // cut is a band's plans at its foot and its head, where it stands and

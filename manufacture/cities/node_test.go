@@ -183,6 +183,42 @@ func TestALitWindowDrawnCoarseKeepsItsLightAndDarkGlassGoes(t *testing.T) {
 	}
 }
 
+// glowingIn is how many drawn parts glow or are lamps.
+func glowingIn(drawn []Rendered) int {
+	count := 0
+	for _, one := range drawn {
+		if one.Lamp != nil || one.Material.Glow != (maths.Light{}) {
+			count++
+		}
+	}
+	return count
+}
+
+// towerGlow is how many parts of a tower glow, made for a level and
+// drawn at the hull everywhere.
+func towerGlow(t *testing.T, made Detail) int {
+	t.Helper()
+	tower := towerOf(t, 2, 0, Pins{Storeys: 20})
+	design, err := tower.Design(made, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	drawn, err := design.Levelled(Pass{Leveller: Constant(hullLevel),
+		Finest: made}, standingAt(maths.Vec{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return glowingIn(drawn)
+}
+
+func TestATowerDrawnBareKeepsItsLitWindowsOnlyWhenMadeFiner(t *testing.T) {
+	bare, kept := towerGlow(t, hullLevel), towerGlow(t, "quick")
+	if !(kept > bare) {
+		t.Errorf("a tower drawn bare glows in %d parts made for the "+
+			"quick level, %d made for the hull", kept, bare)
+	}
+}
+
 func TestAFaceMadeAtTheHullDrawsEveryPaneAsItDid(t *testing.T) {
 	facade, lit, dark := litAndDark(t)
 	facade.Level = hullLevel

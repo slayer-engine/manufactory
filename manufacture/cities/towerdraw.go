@@ -63,16 +63,18 @@ func CoreSide(storeys int) (float64, error) {
 
 // Design is the tower at a time, in seconds, its segments nodes that are
 // drawn at the level they are drawn at. At the hull level a segment is
-// its massing only, with no windows, grid or plant bands. The level is
-// the one it is drawn at. The time moves only the lights of a lit crown.
-func (tower *Tower) Design(_ Detail, seconds float64) (Design, error) {
+// its massing only, with no windows, grid or plant bands, but for the
+// lights it keeps when the level it is made for is finer than the hull.
+// The time moves only the lights of a lit crown.
+func (tower *Tower) Design(level Detail, seconds float64) (Design,
+	error) {
 	looks, err := tower.looks()
 	if err != nil {
 		return Design{}, err
 	}
 	base := tower.baseHeight()
 	parts := tower.podium(looks, base)
-	tower.grown = nil
+	tower.grown, tower.finest = nil, level
 	for index := range tower.Shafts {
 		shaft, err := tower.shaftParts(index, looks, base, seconds)
 		if err != nil {
