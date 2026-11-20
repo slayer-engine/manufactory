@@ -12,8 +12,9 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// signNames are the three kinds that are one sign.
-var signNames = []string{"sign-roof", "sign-screen", "sign-blade"}
+// signNames are the four kinds that are one sign.
+var signNames = []string{"sign-roof", "sign-screen", "sign-blade",
+	"sign-awning"}
 
 // signedSeeds is how many seeds the tower sign tests look at.
 const signedSeeds = 8
