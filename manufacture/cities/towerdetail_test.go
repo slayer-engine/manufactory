@@ -26,8 +26,8 @@ var detailSkins = map[Skin][]string{
 // sideAllowance is how far past the quick tower's walls a demo part may
 // stand, by skin, and topAllowance how far over its top: the deepest the
 // skin's parts stand out, a cantilevered plate the furthest.
-var sideAllowance = map[Skin]float64{SkinCurtain: 1, SkinMirror: 1,
-	SkinGranite: 1, SkinConcrete: 1.5, SkinGothic: 1.5, SkinCantilever: 8}
+var sideAllowance = map[Skin]float64{SkinCurtain: 6, SkinMirror: 6,
+	SkinGranite: 6, SkinConcrete: 6, SkinGothic: 6, SkinCantilever: 8}
 
 // topAllowance is how far over the quick tower's top the demo level may
 // reach: a gothic pinnacle stands on a shaft, and nothing else rises.

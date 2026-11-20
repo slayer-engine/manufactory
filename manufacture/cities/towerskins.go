@@ -115,6 +115,9 @@ func (job faceJob) eachStorey(low, high float64, draw func(index int,
 			continue
 		}
 		foot := float64(index) * storey
+		if job.demo && job.firstStorey+index == 0 {
+			continue
+		}
 		if job.mechanical(job.firstStorey + index) {
 			parts = append(parts, job.plant(left, right, foot, storey)...)
 			continue

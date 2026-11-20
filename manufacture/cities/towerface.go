@@ -186,6 +186,16 @@ func (job faceJob) least() float64 {
 
 // span is one run of a face dressed in the face's skin.
 func (job faceJob) span(low, high, pitch float64, columns int) []Placed {
+	parts := job.skinSpan(low, high, pitch, columns)
+	if job.demo {
+		parts = append(parts, job.ground(low, high, pitch, columns)...)
+	}
+	return parts
+}
+
+// skinSpan is a span of a face in the face's skin, above its ground floor.
+func (job faceJob) skinSpan(low, high, pitch float64,
+	columns int) []Placed {
 	if job.demo {
 		if parts, drawn := job.fineSpan(low, high, pitch,
 			columns); drawn {
