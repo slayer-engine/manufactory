@@ -18,6 +18,9 @@ const (
 	plantVine  = 2500
 	plantHang  = 5000
 	plantTree  = 7500
+	// plantChair is the key of the chair of a balcony, among the keys of
+	// the hedges, which a balcony does not fill.
+	plantChair = 1000
 )
 
 // planted is the planting of one face: a balcony every few storeys,
@@ -85,6 +88,7 @@ func (job faceJob) garden(index, key int, left, right float64,
 		parts = append(parts, job.hangings(at, left, right, foot, depth)...)
 	}
 	parts = append(parts, job.shrubs(at, left, right, base+wall-lip, depth)...)
+	parts = append(parts, job.chair(at, left, right, base+wall-lip, depth)...)
 	parts = append(parts, job.climbers(at, left, right, base)...)
 	return parts, job.trees(at, left, right, base+wall-lip, depth)
 }
@@ -104,14 +108,49 @@ func (job faceJob) shrubs(at func(int) Place, left, right, top,
 	run, lip := drawing.fixed("planted-hedge-run"),
 		drawing.fixed("planted-wall-thick")
 	var parts []Placed
+	clear := drawing.fixed("planted-clear")
 	for each := 0; left+float64(each)*run < right; each++ {
 		start := left + float64(each)*run
+		length := math.Min(run, right-start)
+		if start < clear && start+length > -clear {
+			continue
+		}
 		place := at(plantHedge + each)
 		parts = append(parts, job.frame.onFace("hedge", Box{
-			math.Min(run, right-start), drawing.number("planted-hedge",
-				place), depth - 2*lip}, job.leaf(place), start, top, lip))
+			length, drawing.number("planted-hedge", place), depth - 2*lip},
+			job.leaf(place), start, top, lip))
 	}
 	return parts
+}
+
+// chair is a chair on a balcony, if the culture gives that balcony one,
+// in the clear stretch in the middle of the face, off to one side: a
+// seat, a back and a leg at each side, in the tower's grid metal, standing
+// on the planter's soil.
+func (job faceJob) chair(at func(int) Place, left, right, top,
+	depth float64) []Placed {
+	drawing, frame := job.drawing, job.frame
+	place := at(plantChair)
+	along := drawing.fixed("planted-chair-at")
+	if !drawing.chance("planted-chair", place) || along < left ||
+		along > right {
+		return nil
+	}
+	size, seat := drawing.fixed("planted-chair-size"),
+		drawing.fixed("planted-chair-seat")
+	back, board := drawing.fixed("planted-chair-back"),
+		drawing.fixed("planted-chair-board")
+	out := depth/2 - size/2
+	metal := job.looks.grid
+	return []Placed{
+		frame.onFace("chair seat", Box{size, board, size}, metal,
+			along-size/2, top+seat, out),
+		frame.onFace("chair back", Box{size, back, board}, metal,
+			along-size/2, top+seat+board, out),
+		frame.onFace("chair leg", Box{board, seat, size}, metal,
+			along-size/2, top, out),
+		frame.onFace("chair leg", Box{board, seat, size}, metal,
+			along+size/2-board, top, out)}
 }
 
 // climbers are the plants that climb the wall from a planter, one at each
@@ -169,6 +208,9 @@ func (job faceJob) trees(at func(int) Place, left, right, top,
 	for each := 0; left+(float64(each)+0.5)*spacing < right; each++ {
 		place := at(plantTree + each)
 		along := left + (float64(each)+0.5)*spacing
+		if math.Abs(along) < drawing.fixed("planted-clear") {
+			continue
+		}
 		found = append(found, Tree{Kind: drawing.pick("planted-tree",
 			drawing.options("planted-tree"), place).Name,
 			Seed:   uint64(drawing.spot(spotAlong, place) * seeds),

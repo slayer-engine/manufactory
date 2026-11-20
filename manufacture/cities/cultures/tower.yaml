@@ -607,6 +607,13 @@ elements:
 - {element: planted-hang-spacing, says: "the gap between hanging plants along a balcony's edge", scope: row, draw: range, unit: m, least: 1.4, most: 1.4, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: planted-hang-length, says: "how far a hanging plant hangs under its balcony", scope: opening, draw: range, unit: m, least: 1.2, most: 4, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: planted-hang-width, says: "width of a hanging plant", scope: row, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- {element: planted-clear, says: "half the width, from the middle of a face, of the stretch of every balcony that is kept clear of shrubs and trees, to stand and sit in", scope: row, draw: range, unit: m, least: 2.5, most: 2.5, kind: picked, by: "balcony study, 2026-11-19, by eye"}
+- {element: planted-chair, says: "whether a balcony has a chair", scope: opening, draw: share, unit: chance, share: 0.5, kind: picked, by: "balcony study, 2026-11-19, picked"}
+- {element: planted-chair-at, says: "where along the face, from its middle, a chair stands", scope: row, draw: range, unit: m, least: 1.2, most: 1.2, kind: picked, by: "balcony study, 2026-11-19, by eye"}
+- {element: planted-chair-size, says: "side of a chair's seat", scope: row, draw: range, unit: m, least: 0.5, most: 0.5, kind: picked, by: "balcony study, 2026-11-19, by eye"}
+- {element: planted-chair-seat, says: "height of a chair's seat", scope: row, draw: range, unit: m, least: 0.43, most: 0.43, kind: picked, by: "balcony study, 2026-11-19, by eye"}
+- {element: planted-chair-back, says: "height of a chair's back over its seat", scope: row, draw: range, unit: m, least: 0.45, most: 0.45, kind: picked, by: "balcony study, 2026-11-19, by eye"}
+- {element: planted-chair-board, says: "thickness of a chair's seat, back and legs", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "balcony study, 2026-11-19, by eye"}
 # shapes
 - {element: lobe-share, says: "radius of the arc that fills each inner corner of a lobed plan, as a share of the side of its squares", scope: row, draw: range, unit: share, least: 0.15, most: 0.15, kind: picked, by: "skin study, 2026-11-19, by eye; the arc must stay inside the star's tips"}
 - {element: lobe-steps, says: "flat pieces each arc of a lobed plan is cut into", scope: row, draw: range, unit: pieces, whole: true, least: 5, most: 5, kind: picked, by: "skin study, 2026-11-19, picked"}
