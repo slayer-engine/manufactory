@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/thing"
 )
 
 // gargoyleCulture is the culture a gargoyle's corbel and cornice are drawn
@@ -17,49 +18,58 @@ const GargoyleKindPrefix = "gargoyle"
 
 // GargoyleKind is the name of the manufactory's kind for a gargoyle of a
 // creature and a stone, such as gargoyle-orca-granite. The creature is the
-// name of a creature option in the culture's data, and the stone the name
-// of a stone option.
+// name of an entry of gargoyle-creatures.yaml, and the stone the name of
+// a stone option of the culture's data.
 func GargoyleKind(creature, stone string) string {
 	return fmt.Sprintf("%s-%s-%s", GargoyleKindPrefix, creature, stone)
 }
 
-// GargoyleBlock is the stone a gargoyle is carved from the wall out of: a
-// corbel, a stone bracket that sticks out of a wall in steps, drawn as a
-// design, and the sizes the creature on it is posed by. Its frame has the
-// wall's face in the plane z is nought, the wall on the side of negative z,
-// and the top of the slab, which the creature crouches on, at y is nought.
+// GargoyleBlock is the stone a gargoyle is carved from: a panel set into
+// the wall, a corbel, which is a stone bracket that sticks out of a wall
+// in steps, under it, and the sizes the creature on it is posed by. Its
+// frame has the wall's face in the plane z is nought, the wall on the
+// side of negative z, and the top of the corbel's slab, which the
+// creature crouches on, at y is nought. The panel is the block's back: it
+// stands in the plane z is nought and goes into the wall behind, so the
+// creature comes out of one stone.
 type GargoyleBlock struct {
 	Design Design
 	// Width is the corbel's width along the wall, Proud how far its slab
 	// stands out of the wall, and Slab how thick the slab is.
 	Width, Proud, Slab float64
+	// Panel is the width of the panel the creature comes out of, Above how
+	// far the panel stands over the slab, and Back how far it goes into
+	// the wall, behind the plane z is nought.
+	Panel, Above, Back float64
 }
 
 // GargoyleStones are the names of the stones a gargoyle may be of, in the
 // order the data writes them.
 func GargoyleStones() ([]string, error) {
-	return gargoyleNames("stone")
+	drawing, err := newDrawer(gargoyleCulture, 0)
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, one := range drawing.options("stone") {
+		names = append(names, one.Name)
+	}
+	return names, drawing.trouble
 }
 
 // GargoyleCreatures are the names of the creatures a gargoyle may be
 // carved as, in the order the data writes them. Each is the name of a
 // creature the manufactory can carve.
 func GargoyleCreatures() ([]string, error) {
-	return gargoyleNames("creature")
-}
-
-// gargoyleNames are the names of the options of an element of the
-// gargoyle culture.
-func gargoyleNames(element string) ([]string, error) {
-	drawing, err := newDrawer(gargoyleCulture, 0)
+	rows, err := GargoyleCreatureRows()
 	if err != nil {
 		return nil, err
 	}
-	var names []string
-	for _, one := range drawing.options(element) {
-		names = append(names, one.Name)
+	names := make([]string, len(rows))
+	for index, each := range rows {
+		names[index] = each.Name
 	}
-	return names, drawing.trouble
+	return names, nil
 }
 
 // stoneOf is the stone option of a name: a gargoyle's stone is chosen by
@@ -90,10 +100,30 @@ func gargoyleOptionNames(from []option) []string {
 	return names
 }
 
+// chamfered is a rectangle's plan with its four corners cut off by cut,
+// wound as a box's is, from the origin corner out to width and depth: the
+// plan of a block whose upright edges a chisel has softened.
+func chamfered(width, depth, cut float64) []Corner {
+	return []Corner{{cut, 0}, {width - cut, 0}, {width, cut},
+		{width, depth - cut}, {width - cut, depth}, {cut, depth},
+		{0, depth - cut}, {0, cut}}
+}
+
+// carved is a block of stone of a size, its upright edges chamfered by
+// cut, with its corner at a place of its holder's frame.
+func carved(name string, size Box, cut float64, look *thing.Material,
+	at maths.Vec) Placed {
+	plan := Polygon{chamfered(size.Width, size.Depth, cut)}
+	return put(name, Prism{Bottom: plan, Top: plan, Height: size.Height},
+		look, at)
+}
+
 // Corbel is the corbel a gargoyle crouches on, in the stone of a name: a
-// slab standing out of the wall, and under it steps that each stand out
-// less than the one above, down to the wall. All of it is one stone, so a
-// creature carved on it reads as cut from one block.
+// panel set into the wall to hold the creature, a slab standing out of
+// the wall, and under it steps that each stand out less than the one
+// above and are each a little narrower, down to the wall. The upright
+// edges are chamfered, as a chisel leaves them. All of it is one stone,
+// so a creature carved on it reads as cut from one block.
 func Corbel(seed Seed, stone string) (GargoyleBlock, error) {
 	drawing, err := newDrawer(gargoyleCulture, seed)
 	if err != nil {
@@ -109,19 +139,28 @@ func Corbel(seed Seed, stone string) (GargoyleBlock, error) {
 	slab, rise := drawing.fixed("corbel-slab"),
 		drawing.fixed("corbel-step-height")
 	steps := drawing.count("corbel-steps", Place{})
-	across := -width / half
-	parts := []Placed{put("corbel slab", Box{width, slab, proud}, look,
-		maths.V(across, -slab, 0))}
-	for step := 1; step <= steps; step++ {
-		out := proud * (1 - float64(step)/float64(steps+1))
-		parts = append(parts, put("corbel step", Box{width, rise, out}, look,
-			maths.V(across, -slab-float64(step)*rise, 0)))
-	}
+	cut, narrow := drawing.fixed("corbel-chamfer"),
+		drawing.fixed("corbel-step-narrowing")
+	panel := width + 2*drawing.fixed("panel-margin")
+	above, back := drawing.fixed("panel-above"), drawing.fixed("panel-back")
 	if drawing.trouble != nil {
 		return GargoyleBlock{}, drawing.trouble
 	}
+	low := -slab - float64(steps)*rise
+	parts := []Placed{
+		carved("corbel panel", Box{panel, above - low, back}, cut, look,
+			maths.V(-panel/half, low, -back)),
+		carved("corbel slab", Box{width, slab, proud}, cut, look,
+			maths.V(-width/half, -slab, 0))}
+	for step := 1; step <= steps; step++ {
+		out := proud * (1 - float64(step)/float64(steps+1))
+		across := width - float64(step)*narrow
+		parts = append(parts, carved("corbel step", Box{across, rise, out},
+			cut, look, maths.V(-across/half, -slab-float64(step)*rise, 0)))
+	}
 	return GargoyleBlock{Design: Design{Name: "corbel", Elements: parts},
-		Width: width, Proud: proud, Slab: slab}, nil
+		Width: width, Proud: proud, Slab: slab, Panel: panel, Above: above,
+		Back: back}, nil
 }
 
 // GargoyleCornice is a wall with a row of gargoyles under its eave, in the
@@ -129,8 +168,10 @@ func Corbel(seed Seed, stone string) (GargoyleBlock, error) {
 // The wall stands with its face in the plane z is nought, on the side of
 // negative z, its foot at y nought and its middle at x nought. The
 // gargoyles are the design's mounts: each a kind of the manufactory, a
-// creature drawn for its place along the wall, standing on a corbel it
-// brings, and the wall holds the rest of the creature.
+// creature of gargoyle-creatures.yaml in the order it is written, standing
+// on a corbel it brings, its panel set into the wall a little out of its
+// face. A cornice of more gargoyles than there are creatures goes round
+// again.
 func GargoyleCornice(seed Seed, stone string) (Design, error) {
 	drawing, err := newDrawer(gargoyleCulture, seed)
 	if err != nil {
@@ -140,8 +181,11 @@ func GargoyleCornice(seed Seed, stone string) (Design, error) {
 	if err != nil {
 		return Design{}, err
 	}
-	at := Place{}
-	count := drawing.count("gargoyle-count", at)
+	creatures, err := GargoyleCreatures()
+	if err != nil {
+		return Design{}, err
+	}
+	count := drawing.count("gargoyle-count", Place{})
 	pitch, margin := drawing.fixed("gargoyle-pitch"),
 		drawing.fixed("end-margin")
 	length := 2*margin + float64(count)*pitch
@@ -161,14 +205,14 @@ func GargoyleCornice(seed Seed, stone string) (Design, error) {
 			maths.V(left, height-course-mould, 0)),
 	}
 	standing := height - course - drawing.fixed("gargoyle-drop")
+	boss := drawing.fixed("boss-proud")
 	var mounts []Mount
 	for index := range count {
-		one := drawing.pick("creature", drawing.options("creature"),
-			Place{Bay: index})
 		along := left + margin + (float64(index)+1/float64(half))*pitch
 		mounts = append(mounts, Mount{
-			Kind:  GargoyleKind(one.Name, chosen.Name),
-			Place: standingAt(maths.V(along, standing, 0))})
+			Kind: GargoyleKind(creatures[index%len(creatures)],
+				chosen.Name),
+			Place: standingAt(maths.V(along, standing, boss))})
 	}
 	if drawing.trouble != nil {
 		return Design{}, drawing.trouble
