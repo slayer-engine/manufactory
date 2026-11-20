@@ -28,6 +28,9 @@ type Extra struct {
 	// Awning, if given, is the cloth of an awning over a door, and Lamp,
 	// if given, the glowing box of a lamp beside it.
 	Awning, Lamp *thing.Material
+	// Portal says a door has a stone surround and an entry panel: it is
+	// the entrance to a stair core.
+	Portal bool
 }
 
 // Fixtures is what has been added to a whole bay of a facade, at the demo

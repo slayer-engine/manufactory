@@ -22,6 +22,10 @@ func (design Design) At(place maths.Subspace) Design {
 		placed.Place = placed.Place.Within(place)
 		moved.Elements = append(moved.Elements, placed)
 	}
+	for _, mount := range design.Mounts {
+		mount.Place = mount.Place.Within(place)
+		moved.Mounts = append(moved.Mounts, mount)
+	}
 	return moved
 }
 

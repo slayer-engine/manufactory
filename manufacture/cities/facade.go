@@ -40,6 +40,9 @@ type Opening struct {
 	Cover         float64
 	// Heat is the colour temperature of the lamp's light, in kelvin.
 	Heat float64
+	// Home, if given, is the household whose window this is: the windows
+	// of one dwelling share it, and it draws what stands before them.
+	Home *Household
 	// Extra is what has been added to the opening, at the demo level.
 	Extra Extra
 	// Arch says a door's head is a round arch, a half circle over the
@@ -80,7 +83,13 @@ type Facade struct {
 	// culture's data has for it. All are drawn at the demo level.
 	Fixtures Fixtures
 	Iron     *thing.Material
-	Measure  func(name string) float64
+	// System is the method the face is built by, and what shows of it, at
+	// the demo level. Its zero value shows nothing.
+	System System
+	// Upper says the face is a tier that stands on another's roof: it has
+	// no plinth.
+	Upper   bool
+	Measure func(name string) float64
 	// Storeys are the openings of each storey, the lowest first, each
 	// in order along the face and apart from the next.
 	Storeys [][]Opening
@@ -126,11 +135,15 @@ func (facade Facade) Parts() ([]Placed, error) {
 		wall = append(wall, within(facade.skin(openings, storey), stand)...)
 		filled = append(filled, within(facade.fill(openings, storey),
 			stand)...)
+		filled = append(filled, within(facade.system(openings, storey),
+			stand)...)
 	}
 	if facade.Level == demoLevel {
 		filled = append(filled, facade.cornice()...)
 		filled = append(filled, facade.fixtures()...)
-		filled = append(filled, facade.plinth()...)
+		if !facade.Upper {
+			filled = append(filled, facade.plinth()...)
+		}
 	}
 	return append(wall, filled...), nil
 }
@@ -214,6 +227,9 @@ func (facade Facade) fill(openings []Opening, storey float64) []Placed {
 		if facade.Level == demoLevel && opening.Arch {
 			parts = append(parts, facade.spandrels(opening)...)
 		}
+	}
+	if facade.Level == demoLevel {
+		parts = append(parts, facade.homes(openings)...)
 	}
 	return parts
 }

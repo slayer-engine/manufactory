@@ -60,6 +60,10 @@ type massShape struct {
 	// whatever else stands on the face, a stair core.
 	from  float64
 	tower bool
+	// reach is how far the front of the highest storeys stands back from
+	// the front of the lowest, where a building steps back: a stair core
+	// is as much deeper, to reach back to them.
+	reach float64
 }
 
 // doorKind is where a house has its door.
@@ -100,7 +104,9 @@ func (drawing *drawer) window(at Place) Opening {
 	}
 	if drawing.level == demoLevel {
 		drawing.furnish(&opening, at)
-		drawing.fitted(&opening, at)
+		if !drawing.homes {
+			drawing.fitted(&opening, at)
+		}
 	}
 	return opening
 }
@@ -148,6 +154,9 @@ const shopGaps = 3
 // windows are the windows of a storey, as many as the culture draws for
 // it, or the one bay window of a ground storey that has one.
 func (drawing *drawer) windows(at Place, shape massShape) []Opening {
+	if drawing.homes {
+		return drawing.dwellings(at)
+	}
 	if at.Storey == 0 && drawing.chance("bay-window", at) {
 		opening := drawing.window(at)
 		opening.Width = drawing.fixed("bay-window-width")
@@ -212,8 +221,12 @@ func (drawing *drawer) facade(at Place, shape massShape,
 	height := float64(shape.storeys) * drawing.number("storey-height", at)
 	storeys := make([][]Opening, shape.storeys)
 	for index := range storeys {
-		at.Storey = index
+		at.Storey = index + drawing.storeyBase
 		storeys[index] = drawing.storey(at, shape)
+	}
+	var system System
+	if drawing.homes {
+		system = drawing.system(at, wall)
 	}
 	wall = drawing.plastered(wall)
 	var ground float64
@@ -232,7 +245,7 @@ func (drawing *drawer) facade(at Place, shape massShape,
 	}
 	return Facade{Width: shape.width, Height: height, Level: drawing.level,
 		Finish: finish, Rooms: rooms, Fixtures: fixtures, Iron: iron,
-		Ground:           ground,
+		Ground: ground, System: system,
 		Measure:          drawing.fixed,
 		Recess:           drawing.recess(),
 		FrameWidth:       drawing.fixed("frame-width"),
