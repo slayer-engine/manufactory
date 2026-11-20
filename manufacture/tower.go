@@ -37,6 +37,9 @@ type TowerSpec struct {
 	// Cyber and Planted pin the cyberpunk layer and the planting on or
 	// off, and Spiral a tower of blocks that turn as they rise.
 	Cyber, Planted, Spiral *bool
+	// Signs pins the signs a tower carries on, glowing words on its roofs
+	// and walls; a tower is given none unless it is pinned on.
+	Signs *bool
 	// Storeys and Segments pin how many storeys a shaft has and how many
 	// segments it is cut into; Width is the width of the plan at its
 	// foot in metres. Each is nought if not pinned.
@@ -136,6 +139,9 @@ func (row towerRow) madeAt(from seed, detail string) (good, error) {
 	}
 	made, err := goodOfRendered(drawn)
 	if err != nil {
+		return good{}, err
+	}
+	if made, err = signed(made, row.spec, tower, from, detail); err != nil {
 		return good{}, err
 	}
 	return treed(made, tower.Trees(), detail)
