@@ -22,7 +22,8 @@ func (job faceJob) windowLight(index, column int) (*thing.Material, bool) {
 		if !drawing.chance("office-lit", floor) {
 			return nil, false
 		}
-		return drawing.lamp(drawing.fixed("office-heat")), true
+		return drawing.lamp(drawing.fixed("office-heat"),
+			drawing.fixed("office-glow")), true
 	}
 	at := Place{Bay: job.shaft, Storey: global,
 		Opening: job.face*faceStride + column}
@@ -31,7 +32,7 @@ func (job faceJob) windowLight(index, column int) (*thing.Material, bool) {
 	}
 	step := drawing.fixed("light-heat-step")
 	heat := math.Round(drawing.number("home-heat", at)/step) * step
-	return drawing.lamp(heat), true
+	return drawing.lamp(heat, drawing.fixed("home-glow")), true
 }
 
 // lit is the pane of a window that is alight, and its curtain if it has
@@ -222,7 +223,7 @@ func (job faceJob) punchedSpan(low, high, pitch float64,
 					return append(parts, lit...)
 				}
 				return append(parts, job.frame.onFace("window", Box{wide,
-					tall, job.pane}, job.looks.glass, at, foot+sill,
+					tall, job.pane}, job.looks.skin.window, at, foot+sill,
 					-job.recess))
 			})
 	})...)
@@ -249,7 +250,8 @@ func (job faceJob) ribbonSpan(low, high, pitch float64,
 			job.frame.onFace("stone band", Box{right - left, sill,
 				job.recess + proud}, stone, left, foot, -job.recess),
 			job.frame.onFace("ribbon window", Box{right - left, wide,
-				job.pane}, job.looks.glass, left, foot+sill, -job.recess)}
+				job.pane}, job.looks.skin.window, left, foot+sill,
+				-job.recess)}
 		if steel {
 			parts = append(parts, job.fin(left, right, foot+sill+wide))
 		}
@@ -292,7 +294,7 @@ func (job faceJob) concreteSpan(low, high, pitch float64,
 					return lit
 				}
 				return []Placed{job.frame.onFace("window", Box{end - start,
-					storey - slab, job.pane}, job.looks.glass, start,
+					storey - slab, job.pane}, job.looks.skin.window, start,
 					foot+slab, -job.recess)}
 			})...)
 	})...)

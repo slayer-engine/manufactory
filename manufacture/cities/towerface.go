@@ -159,14 +159,25 @@ func (job faceJob) dress() []Placed {
 	var parts []Placed
 	for _, span := range job.frame.spans {
 		low, high := span[0]+job.margin, span[1]-job.margin
-		if !(high-low >= job.module) {
+		if !(high-low >= job.least()) {
 			continue
 		}
-		columns := int(math.Floor((high - low) / job.module))
+		columns := max(1, int(math.Floor((high-low)/job.module)))
 		pitch := (high - low) / float64(columns)
 		parts = append(parts, job.span(low, high, pitch, columns)...)
 	}
 	return parts
+}
+
+// least is the least a run of face may be to be dressed: a window module,
+// but for a ribbon of glass, which needs only the width of a bar, so that
+// the narrow faces of an ellipse or an arc are dressed too.
+func (job faceJob) least() float64 {
+	if job.skin == SkinStainless ||
+		job.skin == SkinGranite && job.style == StyleRibbon {
+		return job.mullion
+	}
+	return job.module
 }
 
 // span is one run of a face dressed in the face's skin.

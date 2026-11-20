@@ -145,11 +145,19 @@ func (row towerRow) madeAt(from seed, detail string) (good, error) {
 // trees are not the seeds the catalogue's own plants are grown from.
 const treeSalt = 0x544f574552545245
 
+// treeDetail is the detail a planted tower's trees are grown at, short of
+// the demo level: foliage in clumps, because a tower holds hundreds of
+// trees and the scene keeps only so many faces.
+const treeDetail = "clumps"
+
 // treed is the good with the trees of a planted tower grown on it: each
 // by the kind the tower names in the catalogue, from the seed it names,
 // made as tall as the tower asks and stood where it says. A tree of a kind
 // and seed is grown once and placed wherever it is wanted.
 func treed(made good, trees []cities.Tree, detail string) (good, error) {
+	if detail != "demo" {
+		detail = treeDetail
+	}
 	grown := map[string]good{}
 	all := []good{made}
 	for _, tree := range trees {

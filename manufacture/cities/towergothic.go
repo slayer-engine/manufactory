@@ -35,7 +35,8 @@ func (job faceJob) gothicSpan(low, high, pitch float64,
 			func(column int, start, end float64) []Placed {
 				at := (start+end)/2 - lancet/2
 				made := []Placed{job.frame.onFace("lancet", Box{lancet, storey,
-					job.pane}, job.looks.glass, at, foot, -job.recess)}
+					job.pane}, job.looks.skin.window, at, foot,
+					-job.recess)}
 				return append(made, job.lit(index, column, at, lancet,
 					foot+job.spandrel/2, storey-job.spandrel,
 					-job.recess+job.pane)...)

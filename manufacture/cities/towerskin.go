@@ -204,6 +204,9 @@ func (tower *Tower) spiral(storeys int) []Segment {
 // Which of them a tower has depends on its skin: the rest are nil.
 type skinLooks struct {
 	panel, spandrel, cap, board, plate, cable, stone, figure *thing.Material
+	// window is the opaque dark glass set in a wall of stone, steel or
+	// concrete.
+	window *thing.Material
 	// steps are the bands of a gradient, from the foot to the top, and
 	// blocks the glass block that goes with each.
 	steps, blocks []*thing.Material
@@ -229,17 +232,21 @@ func (tower *Tower) skinned(made *towerLooks) error {
 			cap: pick("mirror-cap-colour"), panel: made.body}
 	case SkinGranite:
 		made.body = tower.granite(main)
-		made.skin = skinLooks{stone: made.body}
+		made.skin = skinLooks{stone: made.body,
+			window: pick("window-dark")}
 	case SkinStainless:
 		made.body = pick("stainless-colour")
-		made.skin = skinLooks{stone: made.body}
+		made.skin = skinLooks{stone: made.body,
+			window: pick("window-dark")}
 	case SkinConcrete:
 		made.body = paint("concrete", main)
 		made.skin = skinLooks{stone: made.body,
-			board: pick("concrete-board-colour")}
+			board:  pick("concrete-board-colour"),
+			window: pick("window-dark")}
 	case SkinGothic:
 		made.body = paint("gothic", main)
-		made.skin = skinLooks{stone: made.body, figure: made.body}
+		made.skin = skinLooks{stone: made.body, figure: made.body,
+			window: pick("window-dark")}
 	case SkinCantilever:
 		made.skin = skinLooks{plate: pick("cantilever-colour"),
 			cable: pick("cantilever-cable-colour")}
@@ -320,19 +327,20 @@ func (tower *Tower) wetted(made towerLooks) towerLooks {
 	return made
 }
 
-// lamp is the material of a window lit at a colour temperature: the
-// glazing, and the light of that temperature glowing from it. Windows
-// lit alike have one material, so a tower has a few and not a thousand.
-func (drawing *drawer) lamp(heat float64) *thing.Material {
+// lamp is the material of a window lit at a colour temperature, brighter
+// or dimmer by the share given: the glazing, and the light of that
+// temperature glowing from it. Windows lit alike have one material, so a
+// tower has a few and not a thousand.
+func (drawing *drawer) lamp(heat, share float64) *thing.Material {
 	dark, err := Material(RoleGlazing)
 	if err != nil {
 		drawing.fail(err)
 		return nil
 	}
 	lit := *dark
-	lit.Name = fmt.Sprintf("cities lit window %.0fK", heat)
+	lit.Name = fmt.Sprintf("cities lit window %.0fK by %.2f", heat, share)
 	lit.Glow = swatches.Light(swatch.Planckian(heat)).Scale(
-		drawing.fixed("window-glow"))
+		drawing.fixed("window-glow") * share)
 	return &lit
 }
 

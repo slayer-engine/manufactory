@@ -222,8 +222,19 @@ elements:
 # home window is lit alone, warm, and may have a curtain across it
 - {element: office-lit, says: "share of the floors of an office that are lit at night, every window of a lit floor together", scope: storey, draw: share, unit: chance, share: 0.6, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: office-heat, says: "colour temperature of an office's light", scope: row, draw: range, unit: K, least: 6500, most: 6500, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- {element: office-glow, says: "how bright an office's lit window is against the culture's window glow, so a cool white does not burn out to a flat white", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- {element: home-glow, says: "how bright a home's lit window is against the culture's window glow", scope: row, draw: range, unit: share, least: 0.6, most: 0.6, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: home-lit, says: "share of the windows of a home that are lit at night, each alone", scope: opening, draw: share, unit: chance, share: 0.3, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: home-heat, says: "colour temperature of the light in a home's window", scope: opening, draw: range, unit: K, least: 2300, most: 3000, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- element: window-dark
+  says: the dark glass of a window set in a wall of stone, steel or concrete, which is opaque, as the clear glazing of a curtain wall is not
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: dark, weight: 1, colour: [0.015, 0.02, 0.03], gloss: 0.7}
+  kind: picked
+  by: "skin study, 2026-11-19, by eye"
 # mirror glass curtain wall
 - element: mirror-colour
   says: the tint of mirror glass
@@ -432,8 +443,8 @@ elements:
   kind: picked
   by: "skin study, 2026-11-19, by eye"
 - {element: vapor-steps, says: "the steps the gradient from low to high is held to, so a tower has a few materials", scope: row, draw: range, unit: steps, whole: true, least: 6, most: 6, kind: picked, by: "skin study, 2026-11-19, picked"}
-- {element: vapor-glow, says: "how much of its colour a pastel band gives off, so it keeps its colour at night", scope: row, draw: range, unit: share, least: 0.18, most: 0.18, kind: picked, by: "skin study, 2026-11-19, by eye"}
-- {element: vapor-pane, says: "the colour of glass block as a share of the gradient's colour", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- {element: vapor-glow, says: "how much of its colour a pastel band gives off, so it keeps its colour at night", scope: row, draw: range, unit: share, least: 0.45, most: 0.45, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- {element: vapor-pane, says: "the colour of glass block as a share of the gradient's colour", scope: row, draw: range, unit: share, least: 0.5, most: 0.5, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: vapor-band-height, says: "height of the pastel band at each slab", scope: row, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: vapor-band-proud, says: "how far a pastel band stands out of the face", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: vapor-bar, says: "width of the bars between blocks of glass", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "skin study, 2026-11-19, by eye"}
@@ -519,7 +530,7 @@ elements:
   - {name: red, weight: 1, colour: [1, 0.12, 0.1]}
   kind: picked
   by: "skin study, 2026-11-19, by eye"
-- {element: cyber-neon-glow, says: "how brightly lit signs and bands glow, a scale on the colour", scope: row, draw: range, unit: scale, least: 4, most: 4, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- {element: cyber-neon-glow, says: "how brightly lit signs and bands glow, a scale on the colour", scope: row, draw: range, unit: scale, least: 1.6, most: 1.6, kind: picked, by: "skin study, 2026-11-19, by eye, from 4 which burned the colour out to white"}
 - element: cyber-board-colour
   says: the dark board a sign's cells are on
   scope: row
@@ -555,8 +566,8 @@ elements:
 - {element: planted-wall-thick, says: "thickness of the wall of a planter", scope: row, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: planted-hedge, says: "height of the shrubs along a balcony, drawn for each stretch of it", scope: opening, draw: range, unit: m, least: 0.8, most: 1.8, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: planted-hedge-run, says: "length of one stretch of shrubs along a balcony", scope: row, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "skin study, 2026-11-19, by eye"}
-- {element: planted-tree-spacing, says: "the gap between trees on a balcony", scope: row, draw: range, unit: m, least: 11, most: 11, kind: picked, by: "skin study, 2026-11-19, by eye"}
-- {element: planted-tree-height, says: "how tall a tree on a balcony is made, in metres", scope: row, draw: range, unit: m, least: 7, most: 7, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- {element: planted-tree-spacing, says: "the gap between trees on a balcony", scope: row, draw: range, unit: m, least: 16, most: 16, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- {element: planted-tree-height, says: "how tall a tree on a balcony is made, in metres", scope: row, draw: range, unit: m, least: 10, most: 10, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: planted-tree-seeds, says: "how many different trees of a kind a tower grows, so that they are shared", scope: row, draw: range, unit: trees, whole: true, least: 3, most: 3, kind: picked, by: "skin study, 2026-11-19, picked"}
 - element: planted-tree
   says: the kinds of tree on a terrace, by the names the catalogue gives them
@@ -599,6 +610,6 @@ elements:
 # shapes
 - {element: lobe-share, says: "radius of the arc that fills each inner corner of a lobed plan, as a share of the side of its squares", scope: row, draw: range, unit: share, least: 0.15, most: 0.15, kind: picked, by: "skin study, 2026-11-19, by eye; the arc must stay inside the star's tips"}
 - {element: lobe-steps, says: "flat pieces each arc of a lobed plan is cut into", scope: row, draw: range, unit: pieces, whole: true, least: 5, most: 5, kind: picked, by: "skin study, 2026-11-19, picked"}
-- {element: ellipse-sides, says: "flat sides of an elliptical plan", scope: row, draw: range, unit: sides, whole: true, least: 28, most: 28, kind: picked, by: "skin study, 2026-11-19, picked"}
+- {element: ellipse-sides, says: "flat sides of an elliptical plan", scope: row, draw: range, unit: sides, whole: true, least: 20, most: 20, kind: picked, by: "skin study, 2026-11-19, picked"}
 - {element: spiral-storeys, says: "storeys in each block of a tower whose floors turn as they rise", scope: row, draw: range, unit: storeys, whole: true, least: 4, most: 4, kind: picked, by: "skin study, 2026-11-19, picked"}
 - {element: spiral-turn, says: "degrees each block of a turning tower is turned on the one below", scope: row, draw: range, unit: deg, least: 3, most: 3, kind: picked, by: "skin study, 2026-11-19, by eye"}
