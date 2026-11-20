@@ -116,6 +116,7 @@ func table() map[string]maker {
 	rows["terrace-midwest"] = terraceRow{culture: "midwest"}
 	rows["condominium"] = condominiumRow{}
 	rows["tower"] = towerRow{}
+	rows["bridge"] = bridgeRow{}
 	rows["mariner-10"] = mariner10{}
 	rows["jimo"] = jimo{}
 	rows["optical-observatory"] = optical{Optical{
