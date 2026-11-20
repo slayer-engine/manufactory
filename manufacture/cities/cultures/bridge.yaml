@@ -16,6 +16,7 @@ elements:
 - {element: pylon-gap, says: "how far a pylon tower stands from the deck's edge, to its nearest face", scope: row, draw: range, unit: m, least: 18, most: 18, kind: picked, by: "bridge study, 2026-11-19, by eye"}
 - {element: deck-height, says: "height of the deck above the water", scope: row, draw: range, unit: m, least: 45, most: 70, kind: picked, by: "bridge study, 2026-11-19, by eye"}
 - {element: deck-width, says: "width of the deck, wide enough for a street and a block of buildings each side", scope: row, draw: range, unit: m, least: 150, most: 150, kind: picked, by: "bridge study, 2026-11-19, by eye"}
+- {element: bare-deck-width, says: "width of the deck of a bare bridge, a road and its walks and no buildings", scope: row, draw: range, unit: m, least: 28, most: 28, kind: picked, by: "bridge study, 2026-11-19, picked as a double-decked road's width"}
 - {element: deck-thickness, says: "thickness of the deck", scope: row, draw: range, unit: m, least: 6, most: 6, kind: picked, by: "bridge study, 2026-11-19, by eye"}
 - {element: street-width, says: "width of the street down the middle of the deck", scope: row, draw: range, unit: m, least: 16, most: 16, kind: picked, by: "bridge study, 2026-11-19, by eye"}
 - {element: sidewalk, says: "width of the walk between the street and the buildings", scope: row, draw: range, unit: m, least: 6, most: 6, kind: picked, by: "bridge study, 2026-11-19, by eye"}

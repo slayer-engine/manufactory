@@ -17,6 +17,10 @@ type BridgeSpec struct {
 	// Depth is how deep bridges may nest as lots of a deck, if DepthSaid.
 	Depth     int
 	DepthSaid bool
+	// Bare is a bridge with nothing built on its deck: the deck as wide
+	// as a road, the pylons and the cables. It has no lots, so it says
+	// no depth.
+	Bare bool
 }
 
 // bridgeRow is the kind bridge: a span whose structure is buildings,
@@ -39,6 +43,11 @@ func (row bridgeRow) drawn(from seed) (*cities.Bridge, error) {
 	depth := -1
 	if row.spec.DepthSaid {
 		depth = row.spec.Depth
+	}
+	if row.spec.Bare {
+		return cities.NewBareBridge(cities.Seed(from.number),
+			cities.Irregularity{Value: row.spec.Irregularity,
+				Drawn: row.spec.Drawn}, row.spec.Span)
 	}
 	return cities.NewBridge(cities.Seed(from.number),
 		cities.Irregularity{Value: row.spec.Irregularity,

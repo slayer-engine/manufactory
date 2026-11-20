@@ -118,11 +118,13 @@ func (bridge *Bridge) Design(level Detail, seconds float64) (Design, error) {
 	looks := bridge.looks()
 	stretches := bridge.stretches()
 	parts := bridge.deck(stretches, looks)
-	lots, err := bridge.lots(stretches, level)
-	if err != nil {
-		return Design{}, err
+	if !bridge.Bare {
+		lots, err := bridge.lots(stretches, level)
+		if err != nil {
+			return Design{}, err
+		}
+		parts = append(parts, lots...)
 	}
-	parts = append(parts, lots...)
 	towers, err := bridge.pylonParts(level, seconds)
 	if err != nil {
 		return Design{}, err
@@ -136,7 +138,7 @@ func (bridge *Bridge) Design(level Detail, seconds float64) (Design, error) {
 // the deck's level and the street just over it.
 func (bridge *Bridge) deck(stretches []stretch, looks deckLooks) []Placed {
 	drawing := bridge.drawing
-	width, thick := drawing.fixed("deck-width"), drawing.fixed("deck-thickness")
+	width, thick := bridge.deckWidth(), drawing.fixed("deck-thickness")
 	street := drawing.fixed("street-width")
 	var parts []Placed
 	for _, each := range stretches {
@@ -180,8 +182,18 @@ func (bridge *Bridge) pylonParts(level Detail, seconds float64) ([]Placed,
 // half the deck, the culture's gap, and the pylon's own radius.
 func (bridge *Bridge) pylonOffset(tower *Tower) float64 {
 	drawing := bridge.drawing
-	return drawing.fixed("deck-width")/2 + drawing.fixed("pylon-gap") +
+	return bridge.deckWidth()/2 + drawing.fixed("pylon-gap") +
 		tower.Shafts[0].radius()
+}
+
+// deckWidth is how wide the deck is: the culture's, wide enough for a
+// street and a block of buildings each side, or for a bare bridge the
+// culture's width of a road.
+func (bridge *Bridge) deckWidth() float64 {
+	if bridge.Bare {
+		return bridge.drawing.fixed("bare-deck-width")
+	}
+	return bridge.drawing.fixed("deck-width")
 }
 
 // chord is a bar between two points, a box of the thickness given laid
@@ -278,7 +290,7 @@ func (bridge *Bridge) hangers(stretches []stretch, supports []maths.Vec,
 	drawing := bridge.drawing
 	spacing := drawing.fixed("hanger-spacing")
 	thick := drawing.fixed("hanger-thickness")
-	edge := side * drawing.fixed("deck-width") / 2
+	edge := side * bridge.deckWidth() / 2
 	var parts []Placed
 	for index := 0; index+1 < len(supports); index++ {
 		from, to := supports[index], supports[index+1]
