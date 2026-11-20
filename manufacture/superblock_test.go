@@ -1,0 +1,140 @@
+package manufacture
+
+import (
+	"testing"
+)
+
+// roofMix is a set's mix for the roofs of a superblock: motorhomes, which
+// are small enough for a berth.
+var roofMix = map[string]float64{"winnebago": 1}
+
+// roofSeed is a seed whose roofs, on the test's parcel, keep berths: the
+// cities tests find them for it.
+const roofSeed = 6
+
+// roofParcel is a parcel big enough, 120 by 80 m, for roofs that take a
+// berth.
+var roofParcel = SuperblockAsk{Width: 120, Depth: 80, Ceiling: 8}
+
+// theParcel is the size of the parcel the manufactory tests build over,
+// 60 by 40 m and eight storeys.
+var theParcel = SuperblockAsk{Width: 60, Depth: 40, Ceiling: 8}
+
+// mixOf is an ask whose roofs take one kind of part at a weight.
+func mixOf(name string, weight float64) SuperblockAsk {
+	return SuperblockAsk{Parts: map[string]float64{name: weight}}
+}
+
+// asked is the superblock row with an ask, or the test's end.
+func asked(t *testing.T, ask SuperblockAsk) Kind {
+	t.Helper()
+	row, err := KindNamed(SuperblockKind)
+	if err != nil {
+		t.Fatal(err)
+	}
+	row, err = Superblocked(row, ask)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return row
+}
+
+func TestASuperblockIsOneGoodOfManyWindowsAndBands(t *testing.T) {
+	made, err := MakeWithComplexity(asked(t, theParcel), sow(1), "hull")
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]bool{}
+	for _, look := range made.dressed {
+		names[look.Name] = true
+	}
+	for _, want := range []string{"cities glazing", "cities lashing",
+		"cities roof tar"} {
+		if !names[want] {
+			t.Errorf("no material %q among %v", want, names)
+		}
+	}
+	if size := made.Bounds().Max.Sub(made.Bounds().Min); size.X < 59 ||
+		size.Z < 39 {
+		t.Errorf("a superblock of %v on a parcel of 60 by 40 m", size)
+	}
+}
+
+func TestASetThatSaysNothingGetsTheCulturesOwnParcel(t *testing.T) {
+	row, err := KindNamed(SuperblockKind)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := MakeWithComplexity(row, sow(1), "hull"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPartsFromTheSetStandInTheBerthsOfTheRoofs(t *testing.T) {
+	bare := asked(t, roofParcel)
+	withParts := roofParcel
+	withParts.Parts = roofMix
+	mixed := asked(t, withParts)
+	without, err := MakeWithComplexity(bare, sow(roofSeed), "hull")
+	if err != nil {
+		t.Fatal(err)
+	}
+	with, err := MakeWithComplexity(mixed, sow(roofSeed), "hull")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(with.slots()) <= len(without.slots()) {
+		t.Errorf("%d materials with parts and %d without: no part stands "+
+			"on a roof", len(with.slots()), len(without.slots()))
+	}
+}
+
+func TestASuperblockWithTheSameSeedIsTheSameGood(t *testing.T) {
+	first, err := MakeWithComplexity(asked(t, theParcel), sow(4), "hull")
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := MakeWithComplexity(asked(t, theParcel), sow(4), "hull")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.faces() != second.faces() || first.Bounds() != second.Bounds() {
+		t.Error("one seed made two different superblocks")
+	}
+}
+
+func TestASuperblockAskThatMakesNoSenseIsRefused(t *testing.T) {
+	superblock, err := KindNamed(SuperblockKind)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := KindNamed("yurt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	flawed := map[string]struct {
+		row Kind
+		ask SuperblockAsk
+	}{
+		"not a superblock": {other, theParcel},
+		"another habit":    {superblock, SuperblockAsk{Habit: "lattice"}},
+		"no such part":     {superblock, mixOf("atlantis", 1)},
+		"a cluster":        {superblock, mixOf(ClusterKind, 1)},
+		"itself":           {superblock, mixOf(SuperblockKind, 1)},
+		"no weight":        {superblock, mixOf("yurt", 0)},
+		"negative width":   {superblock, SuperblockAsk{Width: -1}},
+		"negative depth":   {superblock, SuperblockAsk{Depth: -1}},
+		"negative ceiling": {superblock, SuperblockAsk{Ceiling: -1}},
+	}
+	for name, flaw := range flawed {
+		if _, err := Superblocked(flaw.row, flaw.ask); err == nil {
+			t.Errorf("%s: %+v was taken", name, flaw.ask)
+		}
+	}
+}
+
+func TestAnUnsownSeedMakesNoSuperblock(t *testing.T) {
+	if _, err := (superblockRow{}).madeAt(seed{}, "hull"); err == nil {
+		t.Error("a superblock was made from a seed nobody sowed")
+	}
+}

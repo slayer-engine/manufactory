@@ -109,6 +109,14 @@ func table() map[string]maker {
 	rows["new-horizons-vtad"] = newHorizonsVTAD{}
 	rows["saguaro"] = saguaro{}
 	rows["human-scale-2m"] = scaleHuman{}
+	rows["yurt"] = yurtRow{}
+	rows["winnebago"] = winnebagoRow{}
+	rows[ClusterKind] = scavengedRow{}
+	rows["terrace-groningen"] = terraceRow{culture: "groningen"}
+	rows["terrace-portofino"] = terraceRow{culture: "portofino"}
+	rows["terrace-midwest"] = terraceRow{culture: "midwest"}
+	rows["condominium"] = condominiumRow{}
+	rows[SuperblockKind] = superblockRow{}
 	rows["mariner-10"] = mariner10{}
 	rows["jimo"] = jimo{}
 	rows["optical-observatory"] = optical{Optical{

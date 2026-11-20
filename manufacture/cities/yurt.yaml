@@ -1,0 +1,187 @@
+# The yurt, 2026-11-19. A typical Mongolian ger, drawn as a lattice wall, a
+# roof of poles under felt, a crown ring and a door. Every value is picked,
+# not measured. Dimensions are metres, except the door's heading, in
+# degrees; sides are counts; colours are shares of light, each channel from
+# zero to one, and gloss is how much of a mirror a surface is.
+numbers:
+- name: circle-sides-hull
+  value: 12
+  says: flat sides a circle is cut into, seen from far off
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: circle-sides-clumps
+  value: 16
+  says: flat sides a circle is cut into, where the thing stands in a clump
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: circle-sides-quick
+  value: 24
+  says: flat sides a circle is cut into, for a quick look
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: circle-sides-demo
+  value: 48
+  says: flat sides a circle is cut into, seen up close
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: wall-radius
+  value: 3
+  unit: m
+  says: radius of the lattice wall, so about six metres across
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: wall-height
+  value: 1.5
+  unit: m
+  says: height of the lattice wall
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: roof-top
+  value: 2.7
+  unit: m
+  says: height above the ground at which the roof meets the crown ring
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: crown-radius
+  value: 0.75
+  unit: m
+  says: radius of the crown ring, so about a metre and a half across
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: crown-lap
+  value: 0.05
+  unit: m
+  says: how far inside the crown ring's radius the roof ends, so the ring laps it
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: crown-seat
+  value: 0.1
+  unit: m
+  says: how far the crown ring sinks below the top of the roof
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: crown-rise
+  value: 0.25
+  unit: m
+  says: how far the crown ring stands above the top of the roof
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: door-width
+  value: 0.9
+  unit: m
+  says: width of the door
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: door-height
+  value: 1.3
+  unit: m
+  says: height of the door, a little under the wall's
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: door-thickness
+  value: 0.08
+  unit: m
+  says: thickness of the door, half of it standing out of the wall
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: door-heading
+  value: 0
+  unit: deg
+  says: turn of the door about the vertical from the south, the way a ger's door faces
+  kind: picked
+  by: "yurt study, 2026-11-19"
+# Gers are traditionally set with the door to the south, which is the warm
+# side and out of the wind. A habit turns each ger within a spread of it.
+# The bearing is the way the door looks, clockwise from north.
+- name: yurt-facing-heading
+  value: 180
+  unit: deg
+  says: bearing the door of a ger looks along, south, in a camp of gers
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: yurt-facing-spread
+  value: 15
+  unit: deg
+  says: how far either side of south the door of a ger may look
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: cover-red
+  value: 0.52
+  says: red of the felt cover, undyed wool
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: cover-green
+  value: 0.47
+  says: green of the felt cover, undyed wool
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: cover-blue
+  value: 0.37
+  says: blue of the felt cover, undyed wool
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: cover-gloss
+  value: 0
+  says: how much of a mirror the felt is, none
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: frame-red
+  value: 0.3
+  says: red of the lattice wall, wood
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: frame-green
+  value: 0.15
+  says: green of the lattice wall, wood
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: frame-blue
+  value: 0.07
+  says: blue of the lattice wall, wood
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: frame-gloss
+  value: 0.03
+  says: how much of a mirror the lattice wall is
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: door-red
+  value: 0.42
+  says: red of the door, painted
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: door-green
+  value: 0.08
+  says: green of the door, painted
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: door-blue
+  value: 0.04
+  says: blue of the door, painted
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: door-gloss
+  value: 0.08
+  says: how much of a mirror the painted door is
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: crown-red
+  value: 0.2
+  says: red of the crown ring, dark wood
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: crown-green
+  value: 0.1
+  says: green of the crown ring, dark wood
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: crown-blue
+  value: 0.05
+  says: blue of the crown ring, dark wood
+  kind: picked
+  by: "yurt study, 2026-11-19"
+- name: crown-gloss
+  value: 0.03
+  says: how much of a mirror the crown ring is
+  kind: picked
+  by: "yurt study, 2026-11-19"
