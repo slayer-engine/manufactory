@@ -26,6 +26,9 @@ func (growing *accretion) hang() {
 		}
 		growing.roofs(index)
 	}
+	for index, alley := range growing.out.Alleys {
+		growing.lane(index, alley)
+	}
 }
 
 // edgeOf is a rectangle's low and high edge along an axis.
@@ -80,14 +83,13 @@ func (growing *accretion) bridge(at Place, alley Rect, first,
 	least := drawing.fixed("bridge-least-storey")
 	top := min(plots[first].Storeys, plots[second].Storeys) - 1
 	if end-start < drawing.fixed("bridge-overlap") || float64(top) < least ||
-		!drawing.chance("bridge-chance", at) {
+		!drawing.gate("bridge-chance", at, growing.grown, nil) {
 		return
 	}
 	storey := int(least + math.Floor(drawing.number("bridge-high", at)*
 		(float64(top)-least+1)))
-	floor := float64(storey) * math.Min(plots[first].Height/float64(
-		plots[first].Storeys), plots[second].Height/float64(
-		plots[second].Storeys))
+	floor := math.Max(plots[first].floorOf(storey),
+		plots[second].floorOf(storey))
 	room := drawing.number("bridge-along", at) * (end - start - width)
 	growing.span(at, alley, axis, floor, start+room)
 }
@@ -115,18 +117,18 @@ func (growing *accretion) span(at Place, alley Rect, axis int, floor,
 }
 
 // hangings is what is hung on one wall of a building: for each storey
-// above the ground, a cage or a box by the draw, and a sign by another.
+// above the ground, a cage or a box by one gate, and a sign by another.
 func (growing *accretion) hangings(index, side int) {
+	drawing, grown := growing.drawing, growing.grown
 	plot := growing.out.Plots[index]
-	frame, length := wallFrame(plot.Lot, side,
-		growing.drawing.fixed("recess"))
+	frame, length := wallFrame(plot.Lot, side, drawing.fixed("recess"))
 	for storey := 1; storey < plot.Storeys; storey++ {
 		at := Place{Row: side, Bay: index, Storey: storey}
-		floor := float64(storey) * plot.Height / float64(plot.Storeys)
-		if growing.drawing.chance("addition-share", at) {
+		floor := plot.floorOf(storey)
+		if drawing.gate("addition-share", at, grown, nil) {
 			growing.addition(at, frame, length, floor)
 		}
-		if growing.drawing.chance("sign-share", at) {
+		if drawing.gate("sign-share", at, grown, nil) {
 			growing.sign(at, frame, length, floor)
 		}
 	}

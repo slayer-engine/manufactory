@@ -13,12 +13,41 @@ var roofMix = map[string]float64{"winnebago": 1}
 const roofSeed = 6
 
 // roofParcel is a parcel big enough, 120 by 80 m, for roofs that take a
-// berth.
-var roofParcel = SuperblockAsk{Width: 120, Depth: 80, Ceiling: 8}
+// berth, grown over.
+var roofParcel = SuperblockAsk{Width: 120, Depth: 80, Ceiling: 8,
+	Accretion: 1}
 
 // theParcel is the size of the parcel the manufactory tests build over,
-// 60 by 40 m and eight storeys.
-var theParcel = SuperblockAsk{Width: 60, Depth: 40, Ceiling: 8}
+// 60 by 40 m and eight storeys, grown over.
+var theParcel = SuperblockAsk{Width: 60, Depth: 40, Ceiling: 8,
+	Accretion: 1}
+
+func TestTheSetsAccretionAndPeopleReachTheBlock(t *testing.T) {
+	planned := theParcel
+	planned.Accretion = 0
+	fewer := planned
+	fewer.Occupants = theParcel.Ceiling
+	goods := map[string]SuperblockAsk{"grown": theParcel,
+		"planned": planned, "fewer": fewer}
+	sizes := map[string]float64{}
+	faces := map[string]int{}
+	for name, ask := range goods {
+		made, err := MakeWithComplexity(asked(t, ask), sow(2), "hull")
+		if err != nil {
+			t.Fatal(err)
+		}
+		sizes[name] = made.Bounds().Max.Sub(made.Bounds().Min).Y
+		faces[name] = made.faces()
+	}
+	if faces["grown"] == faces["planned"] {
+		t.Error("a block grown over and one planned made the same good")
+	}
+	if sizes["fewer"] >= sizes["planned"] {
+		t.Errorf("a block for %d people stands %v m, not under the %v m "+
+			"of one for the data's", fewer.Occupants, sizes["fewer"],
+			sizes["planned"])
+	}
+}
 
 // mixOf is an ask whose roofs take one kind of part at a weight.
 func mixOf(name string, weight float64) SuperblockAsk {
@@ -125,6 +154,10 @@ func TestASuperblockAskThatMakesNoSenseIsRefused(t *testing.T) {
 		"negative width":   {superblock, SuperblockAsk{Width: -1}},
 		"negative depth":   {superblock, SuperblockAsk{Depth: -1}},
 		"negative ceiling": {superblock, SuperblockAsk{Ceiling: -1}},
+		"negative people":  {superblock, SuperblockAsk{Occupants: -1}},
+		"negative crowd":   {superblock, SuperblockAsk{Crowding: -1}},
+		"overgrown":        {superblock, SuperblockAsk{Accretion: 1 + 1}},
+		"ungrown":          {superblock, SuperblockAsk{Accretion: -1}},
 	}
 	for name, flaw := range flawed {
 		if _, err := Superblocked(flaw.row, flaw.ask); err == nil {
