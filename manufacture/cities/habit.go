@@ -333,8 +333,24 @@ func taken(sites []Site, most int, seed Seed) []Site {
 // Scatter lays places evenly over the ground by the seed, as a stand
 // without a habit does, and turns each to face the way the item's people
 // prefer, within the spread, if the data says one. An item with no
-// preferred facing is left to face as the stand would have it.
+// preferred facing is left to face as the stand would have it. The
+// ground is a wedge about a centre, or a rectangle of the map.
 type Scatter struct{}
+
+// scattered is a place the seed's stream offers over the ground: in the
+// rectangle, if the ground is one, and else in the wedge, the bearing
+// drawn first and then how far out.
+func (ground Ground) scattered(places *rand.Rand) (east, north float64) {
+	if box := ground.Box; box != nil {
+		return box.West + places.Float64()*(box.East-box.West),
+			box.South + places.Float64()*(box.North-box.South)
+	}
+	bearing := ground.From + places.Float64()*ground.turn()
+	out := math.Sqrt(ground.Near*ground.Near +
+		places.Float64()*(ground.Far*ground.Far-ground.Near*ground.Near))
+	across, up := toward(bearing)
+	return ground.East + out*across, ground.North + out*up
+}
 
 // Sites is as many places as the stand asks for, which it must.
 func (Scatter) Sites(ground Ground, item Item, seed Seed,
@@ -345,15 +361,10 @@ func (Scatter) Sites(ground Ground, item Item, seed Seed,
 	}
 	places := rand.New(rand.NewPCG(uint64(seed), 1))
 	faces := rand.New(rand.NewPCG(uint64(seed), 2))
-	turn := ground.turn()
 	sites := make([]Site, most)
 	for index := range sites {
-		bearing := ground.From + places.Float64()*turn
-		out := math.Sqrt(ground.Near*ground.Near +
-			places.Float64()*(ground.Far*ground.Far-ground.Near*ground.Near))
-		east, north := toward(bearing)
-		sites[index] = Site{East: ground.East + out*east,
-			North: ground.North + out*north}
+		east, north := ground.scattered(places)
+		sites[index] = Site{East: east, North: north}
 		if item.Faced {
 			sites[index].Faced = true
 			sites[index].Heading = faced(item.Facing, faces.Float64())
