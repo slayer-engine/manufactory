@@ -83,7 +83,7 @@ elements:
 - {element: awning, says: "share of stair doors with a cloth awning: none, the signs bring theirs", scope: opening, draw: share, unit: chance, share: 0, kind: picked, by: "village study, 2026-11-20, picked"}
 - {element: wall-lamp, says: "share of doors with the facade's own lamp: none, the house hangs its door lamp", scope: opening, draw: share, unit: chance, share: 0, kind: picked, by: "village study, 2026-11-20, picked"}
 - element: under-window
-  says: what the facade hangs under a window: nothing, the house fits its own
+  says: "what the facade hangs under a window: nothing, the house fits its own"
   scope: opening
   draw: options
   unit: weight
