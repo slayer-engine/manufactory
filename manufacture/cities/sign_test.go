@@ -8,14 +8,28 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// signSeeds is how many seeds the sign tests look at.
-const signSeeds = 24
+// signSeeds is how many seeds the sign tests look at, and makeSeeds how
+// many the tests that want every make of a sign to turn up look at.
+const (
+	signSeeds = 24
+	makeSeeds = 120
+)
 
-// signKinds are the three ways a sign hangs.
-var signKinds = []MountKind{MountRoof, MountScreen, MountBlade}
+// signKinds are the four ways a sign hangs.
+var signKinds = []MountKind{MountRoof, MountScreen, MountBlade, MountAwning}
 
-// letterName is the name of the solid of one letter of a sign.
-const letterName = "sign letter"
+// letterName is the name of the solid of one letter of a sign, and tubeName
+// that of a tube bent to the edge of one ring of a letter.
+const (
+	letterName = "sign letter"
+	tubeName   = "sign tube"
+)
+
+// lettersOf is how many of the drawn parts are letters of a sign, solid or
+// tube.
+func lettersOf(drawn []Rendered) int {
+	return meshesNamed(drawn, letterName) + meshesNamed(drawn, tubeName)
+}
 
 // lampTolerance is how far the luminance of a sign's lamps, added up, may
 // be from the sign's: only rounding.
@@ -71,7 +85,7 @@ func TestAFreeSignOfEachKindHasLettersAndLampsOfItsColour(t *testing.T) {
 	for _, kind := range signKinds {
 		for seed := range Seed(signSeeds) {
 			drawn := drawnSign(t, kind, seed, "quick")
-			if meshesNamed(drawn, letterName) == 0 {
+			if lettersOf(drawn) == 0 {
 				t.Errorf("%s from seed %d has no letters", kind, seed)
 			}
 			lit := lamps(drawn)
@@ -99,7 +113,7 @@ func TestAFarSignIsAGlowingPanelWithNoLettersAndStillLightsTheStreet(t *testing.
 	for _, level := range []Detail{hullLevel, clumpsLevel} {
 		for _, kind := range signKinds {
 			drawn := drawnSign(t, kind, 3, level)
-			if got := meshesNamed(drawn, letterName); got != 0 {
+			if got := lettersOf(drawn); got != 0 {
 				t.Errorf("%s at %s has %d letters", kind, level, got)
 			}
 			if len(lamps(drawn)) == 0 {
@@ -121,16 +135,26 @@ func TestASignOfAKindThatIsNoMountIsRefusedAndSoIsNoLevel(t *testing.T) {
 func TestTheLampsOfASignShareItsLuminanceAndTakeItsColour(t *testing.T) {
 	drawing := drawerOf(t, signCulture, 1)
 	for seed := range Seed(signSeeds) {
-		for kind, name := range map[MountKind]string{
-			MountRoof: "sign-roof-luminance", MountBlade: "sign-blade-luminance",
-			MountScreen: "sign-screen-luminance"} {
+		for _, kind := range signKinds {
+			design, err := FreeSign(kind, seed, "quick")
+			if err != nil {
+				t.Fatal(err)
+			}
+			name := "sign-" + string(kind) + "-luminance"
+			if strings.HasSuffix(design.Name, lookLamped) {
+				name = "sign-lamped-luminance"
+			}
+			drawn, err := design.Rendered("quick")
+			if err != nil {
+				t.Fatal(err)
+			}
 			var total float64
-			for _, one := range lamps(drawnSign(t, kind, seed, "quick")) {
+			for _, one := range lamps(drawn) {
 				total += one.Lamp.Luminance
 			}
 			if want := drawing.fixed(name); math.Abs(total-want) > lampTolerance {
-				t.Errorf("%s from seed %d: lamps add to %v, want %v", kind,
-					seed, total, want)
+				t.Errorf("%s from seed %d: lamps add to %v, want %v",
+					design.Name, seed, total, want)
 			}
 		}
 	}
@@ -145,15 +169,25 @@ func TestABladeSignHasOneLetterForEachLetterOfItsWordOnBothFaces(t *testing.T) {
 		mount := SignMount{Kind: MountBlade, Out: maths.ZAxis,
 			Along: maths.XAxis, High: signing.drawing.fixed("sign-free-high"),
 			Reach: signing.drawing.fixed("sign-blade-reach")}
-		layers := len((signing.job(mount, 0)).layers(1, option{Name: "x",
+		job := signing.job(mount, 0)
+		layers := len(job.layers(1, option{Name: "x",
 			Colour: []float64{1, 1, 1}}))
 		parts := signing.hang(mount, 0)
 		word := strings.ReplaceAll(signing.used[0], " ", "")
-		got := 0
+		got, tubes := 0, 0
 		for _, part := range parts {
 			if solid, ok := part.Element.(Solid); ok && solid.Name == letterName {
 				got++
+			} else if ok && solid.Name == tubeName {
+				tubes++
 			}
+		}
+		if job.look == lookTube {
+			if tubes < 2*len([]rune(word)) {
+				t.Errorf("seed %d: %q has %d tubes, want at least two a "+
+					"letter", seed, word, tubes)
+			}
+			continue
 		}
 		if want := 2 * layers * len([]rune(word)); got != want {
 			t.Errorf("seed %d: %q has %d letter solids, want %d", seed, word,
@@ -189,31 +223,35 @@ func TestNoTwoSignsOfABuildingSayTheSameWords(t *testing.T) {
 	}
 }
 
-func TestTubeLettersAndChannelLettersAreOfDifferentMaterials(t *testing.T) {
+func TestTubeLettersAndChannelLettersAreMadeDifferently(t *testing.T) {
 	tube, channel := false, false
-	for seed := range Seed(signSeeds) {
-		drawn := drawnSign(t, MountRoof, seed, "quick")
-		var tubes, bodies, faces int
-		for _, one := range drawn {
-			if one.Mesh.Name != letterName {
-				continue
+	for seed := range Seed(makeSeeds) {
+		design, err := FreeSign(MountRoof, seed, "quick")
+		if err != nil {
+			t.Fatal(err)
+		}
+		drawn, err := design.Rendered("quick")
+		if err != nil {
+			t.Fatal(err)
+		}
+		tubes, solids := meshesNamed(drawn, tubeName),
+			meshesNamed(drawn, letterName)
+		switch {
+		case strings.HasSuffix(design.Name, lookTube):
+			tube = tube || tubes > 0
+			if solids > 0 {
+				t.Errorf("seed %d: tube letters with %d solid letters", seed,
+					solids)
 			}
-			switch {
-			case strings.HasPrefix(one.Material.Name, "cities sign tube"):
-				tubes++
-			case strings.HasPrefix(one.Material.Name, "cities sign channel"):
-				faces++
-			default:
-				bodies++
+		case strings.HasSuffix(design.Name, lookChannel):
+			channel = channel || solids > 0
+			if tubes > 0 {
+				t.Errorf("seed %d: channel letters with %d tubes", seed, tubes)
 			}
 		}
-		if tubes > 0 && (bodies > 0 || faces > 0) {
-			t.Errorf("seed %d mixes tube letters and channel letters", seed)
-		}
-		tube, channel = tube || tubes > 0, channel || (bodies > 0 && faces > 0)
 	}
 	if !tube || !channel {
-		t.Errorf("in %d seeds, tube %v and channel %v were drawn", signSeeds,
+		t.Errorf("in %d seeds, tube %v and channel %v were drawn", makeSeeds,
 			tube, channel)
 	}
 }
@@ -225,12 +263,12 @@ func TestALetterTheBevelCannotTakeIsSetFlatAndAGlyphTheFontLacksIsRefused(t *tes
 	}
 	mount := SignMount{Kind: MountRoof, Wide: 40, High: 14}
 	job := signing.job(mount, 0).tubed()
-	made, err := job.ink("KARAOKE", 2, maths.V(0, 0, 0), false, job.neon)
+	made, err := job.ink("KARAOKE", 2, maths.V(0, 0, 0), job.neon, -1)
 	if err != nil || len(made) != len("KARAOKE") {
 		t.Errorf("KARAOKE as tube neon: %d letters, %v", len(made), err)
 	}
-	if _, err := job.ink("拉面", 2, maths.V(0, 0, 0), false,
-		job.neon); err == nil {
+	if _, err := job.ink("拉面", 2, maths.V(0, 0, 0), job.neon,
+		-1); err == nil {
 		t.Error("letters the font does not have were set")
 	}
 }

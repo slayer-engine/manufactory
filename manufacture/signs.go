@@ -9,13 +9,14 @@ import "github.com/janearc/slayer/manufacture/cities"
 // its colour on what is near it.
 type signRow struct{ mount cities.MountKind }
 
-// signRows are the three signs, by the name of the kind: sign-roof,
-// sign-screen and sign-blade.
+// signRows are the four signs, by the name of the kind: sign-roof,
+// sign-screen, sign-blade and sign-awning.
 func signRows() map[string]signRow {
 	return map[string]signRow{
 		"sign-roof":   {cities.MountRoof},
 		"sign-screen": {cities.MountScreen},
 		"sign-blade":  {cities.MountBlade},
+		"sign-awning": {cities.MountAwning},
 	}
 }
 

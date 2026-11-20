@@ -35,28 +35,34 @@ func (form glyphForm) Mesh(Detail) (*Mesh, error) {
 
 // inkLayer is one solid layer of a letter: how deep it is, how far its
 // faces are stepped in, how far behind the front of the letter's depth it
-// starts, and what it is made of.
+// starts, what it is made of, and whether it is the layer that glows.
 type inkLayer struct {
 	depth, bevel, from float64
 	material           *thing.Material
+	lit                bool
 }
 
 // layers are the solid layers a letter of an em is made of, in the look
-// the job gives it and the colour given: for tube neon one layer that
-// glows, for a channel letter its dark body and the face that glows on
-// it.
+// the job gives it and the colour given: for a screen's pillowed letters
+// one layer that glows, for flat letters, painted on a board or dark on a
+// lit face, one layer of the job's ink, and for a channel letter its dark
+// body and the face that glows on it.
 func (job signJob) layers(em float64, neon option) []inkLayer {
 	drawing := job.drawing
-	if job.look == lookTube {
+	switch job.look {
+	case lookTube:
 		depth := em * drawing.fixed("sign-tube-depth")
 		return []inkLayer{{depth: depth,
 			bevel:    depth * drawing.fixed("sign-tube-bevel"),
-			material: job.glow(neon)}}
+			material: job.glow(neon), lit: true}}
+	case lookLamped, lookBox, lookValance:
+		return []inkLayer{{depth: em * drawing.fixed("sign-flat-depth"),
+			material: job.lettering}}
 	}
 	body := em * drawing.fixed("sign-channel-depth")
 	return []inkLayer{{depth: body, material: job.steel},
 		{depth: em * drawing.fixed("sign-channel-face"), from: body,
-			material: job.glow(neon)}}
+			material: job.glow(neon), lit: true}}
 }
 
 // width is how wide a line of words runs, in ems, as the font sets it.
@@ -105,14 +111,14 @@ func (job signJob) stand(em float64) float64 {
 
 // ink is a line of words set in letters of an em, with the middle of its
 // baseline at a point of the sign's frame, standing on the plane through
-// that point. A letter stands out of the plane toward +z; a line set for
-// the back of a board is turned half about the vertical through the
-// point, and stands out toward -z, to be read from behind the board.
+// that point. A letter stands out of the plane toward +z. Of the letters
+// that have a shape, the one numbered dark, counting from nought, has its
+// glowing layer out; a number below nought is none.
 func (job signJob) ink(words string, em float64, middle maths.Vec,
-	back bool, neon option) ([]Placed, error) {
+	neon option, dark int) ([]Placed, error) {
 	var parts []Placed
 	for _, layer := range job.layers(em, neon) {
-		made, err := job.solids(words, em, middle, back, layer)
+		made, err := job.solids(words, em, middle, layer, dark)
 		if err != nil {
 			return nil, err
 		}
@@ -122,30 +128,30 @@ func (job signJob) ink(words string, em float64, middle maths.Vec,
 }
 
 // solids is one layer of a line of letters, each placed where the font
-// sets it, in the layer's material.
+// sets it, in the layer's material, or dark if the layer glows and the
+// letter is the one that is out.
 func (job signJob) solids(words string, em float64, middle maths.Vec,
-	back bool, layer inkLayer) ([]Placed, error) {
+	layer inkLayer, dark int) ([]Placed, error) {
 	letters, err := job.letters(typography.Text{Words: words, Size: em,
 		Depth: layer.depth, Bevel: layer.bevel,
 		Tolerance: job.drawing.fixed("sign-curve-tolerance")})
 	if err != nil {
 		return nil, fmt.Errorf("cities: sign words %q: %w", words, err)
 	}
-	side, turn := 1.0, maths.Identity
-	if back {
-		side, turn = -1, maths.Orientation{X: maths.XAxis.Neg(),
-			Y: maths.YAxis, Z: maths.ZAxis.Neg()}
-	}
 	var parts []Placed
 	for _, letter := range letters {
 		if letter.Mesh == nil {
 			continue
 		}
-		at := maths.V(middle.X+side*letter.At.X, middle.Y+letter.At.Y,
-			middle.Z+side*(layer.from+layer.depth/float64(half)))
+		material := layer.material
+		if layer.lit && len(parts) == dark {
+			material = job.unlit("letter")
+		}
+		at := maths.V(middle.X+letter.At.X, middle.Y+letter.At.Y,
+			middle.Z+layer.from+layer.depth/float64(half))
 		parts = append(parts, Placed{Element: Solid{Name: "sign letter",
-			Form: glyphForm{letter.Mesh}, Material: layer.material},
-			Place: maths.NewSubspace(at, turn, 0)})
+			Form: glyphForm{letter.Mesh}, Material: material},
+			Place: standingAt(at)})
 	}
 	return parts, nil
 }
