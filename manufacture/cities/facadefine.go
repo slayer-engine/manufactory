@@ -1,6 +1,10 @@
 package cities
 
-import "github.com/janearc/slayer/maths"
+import (
+	"math"
+
+	"github.com/janearc/slayer/maths"
+)
 
 // demoLevel is the detail at which a facade is drawn part by part: the
 // window's lights and bars, its sill and head, the shutters' slats, the
@@ -176,7 +180,7 @@ func (facade Facade) leaf(opening Opening) []Placed {
 	left, foot := opening.Left+bar, opening.Sill+bar
 	panel := Box{width - 2*fine.PanelInset, height * doorPanelShare,
 		facade.GlassThickness / half}
-	return []Placed{
+	parts := []Placed{
 		put("door leaf", Box{width, height, facade.GlassThickness},
 			opening.Pane, maths.V(left, foot, back)),
 		put("door panel", panel, opening.Pane, maths.V(left+fine.PanelInset,
@@ -191,6 +195,49 @@ func (facade Facade) leaf(opening Opening) []Placed {
 		put("step", Box{opening.Width, fine.StepHeight, fine.StepDepth},
 			opening.Frame, maths.V(opening.Left, 0, 0)),
 	}
+	return append(parts, facade.stoop(opening)...)
+}
+
+// spandrels fill the upper corners of an arched opening: for each of a
+// run of slices up the arch, the wall between the opening's edge and the
+// half circle, on each side, in front of the door's leaf.
+func (facade Facade) spandrels(opening Opening) []Placed {
+	radius := opening.Width / half
+	centre := opening.Sill + opening.Height - radius
+	slice := radius / archSlices
+	depth := facade.Recess - facade.GlassThickness
+	var parts []Placed
+	for index := range archSlices {
+		foot := centre + float64(index)*slice
+		rise := foot + slice/half - centre
+		fill := radius - math.Sqrt(radius*radius-rise*rise)
+		if !(fill > archLeast) {
+			continue
+		}
+		parts = append(parts,
+			put("spandrel", Box{fill, slice, depth}, facade.Wall,
+				maths.V(opening.Left, foot, -depth)),
+			put("spandrel", Box{fill, slice, depth}, facade.Wall,
+				maths.V(opening.Left+opening.Width-fill, foot, -depth)))
+	}
+	return parts
+}
+
+// archSlices is how many steps the half circle of an arch is cut into, and
+// archLeast the least width in metres a corner filling has to be drawn.
+// Choices of the detail study, by eye.
+const (
+	archSlices = 10
+	archLeast  = 0.004
+)
+
+// stoop is the lower tread before a door, wider than the door and
+// beyond its step.
+func (facade Facade) stoop(opening Opening) []Placed {
+	fine, side := facade.Finish, facade.measured("stoop-side")
+	return []Placed{put("stoop", Box{opening.Width + 2*side,
+		fine.StepHeight / half, fine.StepDepth}, opening.Frame,
+		maths.V(opening.Left-side, 0, fine.StepDepth))}
 }
 
 // doorPanelShare is the share of a door's height a raised panel takes.

@@ -278,6 +278,7 @@ func (plan rowPlan) garaged(drawing *drawer, at Place,
 			drawing.options("frame-colour"), at))}
 	house := drawing.house(at, garage, wall)
 	house.Facade.Height = drawing.fixed("garage-height")
+	house.Facade.Ground = 0
 	house.Facade.Storeys = [][]Opening{{door}}
 	parts, err := house.Parts()
 	drawing.fail(err)
