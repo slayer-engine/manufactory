@@ -61,19 +61,20 @@ func CoreSide(storeys int) (float64, error) {
 	return math.Sqrt(area), drawing.trouble
 }
 
-// Design is the tower drawn at a level and at a time, in seconds. At
-// the hull level a tower is its massing only, with no windows, grid or
-// plant bands. The time moves only the lights of a lit crown.
-func (tower *Tower) Design(level Detail, seconds float64) (Design, error) {
+// Design is the tower at a time, in seconds, its segments nodes that are
+// drawn at the level they are drawn at. At the hull level a segment is
+// its massing only, with no windows, grid or plant bands. The level is
+// the one it is drawn at. The time moves only the lights of a lit crown.
+func (tower *Tower) Design(_ Detail, seconds float64) (Design, error) {
 	looks, err := tower.looks()
 	if err != nil {
 		return Design{}, err
 	}
 	base := tower.baseHeight()
 	parts := tower.podium(looks, base)
-	tower.trees = nil
+	tower.grown = nil
 	for index := range tower.Shafts {
-		shaft, err := tower.shaftParts(index, level, looks, base, seconds)
+		shaft, err := tower.shaftParts(index, looks, base, seconds)
 		if err != nil {
 			return Design{}, err
 		}
@@ -155,14 +156,13 @@ func (tower *Tower) podium(looks towerLooks, height float64) []Placed {
 		maths.V(left, 0, -deep-margin))}
 }
 
-// shaftParts is a shaft's body and, above the hull level, its faces
+// shaftParts is a shaft's spine, if it is nested, and a node for each of
+// its segments: the segment's body and, above the hull level, its faces
 // dressed. The body is a prism for each part of each segment, drawn in
-// from the face by the recess, in glass or in the wall of its skin. The
-// time moves only the signs of the cyberpunk layer.
-func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
+// from the face by the recess, in glass or in the wall of its skin.
+func (tower *Tower) shaftParts(index int, looks towerLooks,
 	base, seconds float64) ([]Placed, error) {
 	shaft := tower.Shafts[index]
-	storey := tower.storeyHeight()
 	var parts []Placed
 	if shaft.Nested {
 		spine, err := tower.spine(index, looks, base)
@@ -171,51 +171,42 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 		}
 		parts = spine
 	}
-	first, face := 0, 0
+	run := segmentRun{shaft: index, seconds: seconds, looks: looks,
+		base: base}
 	for number, segment := range shaft.Segments {
 		bottom, top, err := shaft.layer(number)
 		if err != nil {
 			return nil, err
 		}
-		height := float64(segment.Storeys) * storey
-		body, err := tower.body(bottom, top, base, height, looks)
+		run.number, run.bottom, run.top = number, bottom, top
+		run.height = float64(segment.Storeys) * tower.storeyHeight()
+		run.body, err = tower.body(bottom, top, run.base, run.height, looks)
 		if err != nil {
 			return nil, err
 		}
-		parts = append(parts, body...)
-		if level != "hull" {
-			for _, frame := range frames(bottom, top, base, height) {
-				job := tower.job(frame, index, face, first,
-					segment.Storeys, shaft.Storeys, looks)
-				job.segment, job.use, job.style = number, segment.Use,
-					segment.Style
-				job.last = number == len(shaft.Segments)-1
-				job.ledge = tower.ledge(shaft, number)
-				job.seconds = seconds
-				parts = append(parts, tower.faceParts(job)...)
-				face++
-			}
-		}
-		first += segment.Storeys
-		base += height
+		run.grown = len(tower.grown)
+		tower.grown = append(tower.grown, map[int][]Tree{})
+		parts = append(parts, deferred(tower.segmentNode(run)))
+		run.face += len(frames(bottom, top, run.base, run.height))
+		run.first += segment.Storeys
+		run.base += run.height
 	}
 	return parts, tower.drawing.trouble
 }
 
 // faceParts is one face dressed in the tower's skin, with the cyberpunk
-// layer over it and the planting on it, if the tower has them. The trees
-// of the planting are kept by the tower.
-func (tower *Tower) faceParts(job faceJob) []Placed {
+// layer over it and the planting on it, if the tower has them, and the
+// trees of the planting.
+func (tower *Tower) faceParts(job faceJob) ([]Placed, []Tree) {
 	parts := job.dress()
 	if tower.Cyber {
 		parts = append(parts, job.cyberFace()...)
 	}
-	if tower.Planted {
-		grown, trees := job.planted()
-		parts = append(parts, grown...)
-		tower.trees = append(tower.trees, trees...)
+	if !tower.Planted {
+		return parts, nil
 	}
-	return parts
+	grown, trees := job.planted()
+	return append(parts, grown...), trees
 }
 
 // ledge is how far the plan of a segment steps in from the top of the

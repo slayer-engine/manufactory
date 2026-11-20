@@ -1,0 +1,192 @@
+package cities
+
+import (
+	"math"
+	"slices"
+
+	"github.com/janearc/slayer/maths"
+)
+
+// A segment of a tower levelled is a node: whole, its body and, above
+// the hull, its faces dressed. When the storeys of one segment would be
+// drawn at different levels, its lower storeys near and its crown far,
+// it unfurls into bands of storeys, each dressed or bare on its own.
+
+// noBand is the key of a segment's trees when it is drawn whole.
+const noBand = -1
+
+// segmentRun is one segment of a shaft as its node draws it: which shaft
+// and segment, its first storey and first face counted up the shaft, the
+// slot of its trees, where it stands and how high it is, the time, its
+// plans at its foot and its head, its body, and the tower's looks.
+type segmentRun struct {
+	shaft, number, first, face, grown int
+	base, height, seconds             float64
+	bottom, top                       [][]Corner
+	body                              []Placed
+	looks                             towerLooks
+}
+
+// storeyBand is a run of a segment's storeys: its index among the bands,
+// or noBand for the whole, the storey it starts at counted from the
+// segment's foot, and how many storeys it holds.
+type storeyBand struct{ index, from, storeys int }
+
+// segmentNode is a segment as a node, in the tower's frame.
+func (tower *Tower) segmentNode(run segmentRun) *Node {
+	whole := storeyBand{index: noBand, storeys: tower.segment(run).Storeys}
+	return &Node{Bounds: tower.bandBox(run, whole),
+		Draw: func(level Detail) ([]Placed, error) {
+			tower.grown[run.grown] = map[int][]Tree{}
+			if level == hullLevel {
+				return slices.Clone(run.body), nil
+			}
+			faces := tower.bandFaces(run, whole)
+			return append(slices.Clone(run.body), faces...),
+				tower.drawing.trouble
+		},
+		Opens: func(level Detail, levelOf func(maths.Box) Detail) bool {
+			return level != hullLevel && tower.bandsDiffer(run, level, levelOf)
+		},
+		Unfurl: func(Detail) ([]Placed, error) { return tower.banded(run) }}
+}
+
+// segment is the segment a run draws.
+func (tower *Tower) segment(run segmentRun) Segment {
+	return tower.Shafts[run.shaft].Segments[run.number]
+}
+
+// bands are a segment's storeys cut into the bands the levels file says,
+// the last band taking what is left, or why they cannot be.
+func (tower *Tower) bands(run segmentRun) ([]storeyBand, error) {
+	per, err := band("tower-storeys")
+	if err != nil {
+		return nil, err
+	}
+	storeys := tower.segment(run).Storeys
+	var cut []storeyBand
+	for from := 0; from < storeys; from += per {
+		cut = append(cut, storeyBand{index: len(cut), from: from,
+			storeys: min(per, storeys-from)})
+	}
+	return cut, nil
+}
+
+// bandsDiffer is whether any band of a segment is drawn at another level
+// than the segment whole.
+func (tower *Tower) bandsDiffer(run segmentRun, level Detail,
+	levelOf func(maths.Box) Detail) bool {
+	cut, err := tower.bands(run)
+	if err != nil || len(cut) < 2 {
+		return false
+	}
+	for _, each := range cut {
+		if levelOf(tower.bandBox(run, each)) != level {
+			return true
+		}
+	}
+	return false
+}
+
+// banded is a segment's body and a node for each band of its storeys.
+func (tower *Tower) banded(run segmentRun) ([]Placed, error) {
+	cut, err := tower.bands(run)
+	if err != nil {
+		return nil, err
+	}
+	tower.grown[run.grown] = map[int][]Tree{}
+	parts := slices.Clone(run.body)
+	for _, each := range cut {
+		parts = append(parts, deferred(tower.bandNode(run, each)))
+	}
+	return parts, nil
+}
+
+// bandNode is one band of a segment as a node: bare at the hull, and its
+// faces dressed at any other level.
+func (tower *Tower) bandNode(run segmentRun, each storeyBand) *Node {
+	return &Node{Bounds: tower.bandBox(run, each),
+		Draw: func(level Detail) ([]Placed, error) {
+			delete(tower.grown[run.grown], each.index)
+			if level == hullLevel {
+				return nil, nil
+			}
+			return tower.bandFaces(run, each), tower.drawing.trouble
+		}}
+}
+
+// cut is a band's plans at its foot and its head, where it stands and
+// how high it is. The whole segment is its own plans, unchanged.
+func (tower *Tower) cut(run segmentRun, each storeyBand) (bottom,
+	top [][]Corner, base, height float64) {
+	storeys := float64(tower.segment(run).Storeys)
+	storey := tower.storeyHeight()
+	foot := float64(each.from) / storeys
+	head := float64(each.from+each.storeys) / storeys
+	return between(run.bottom, run.top, foot),
+		between(run.bottom, run.top, head),
+		run.base + float64(each.from)*storey,
+		float64(each.storeys) * storey
+}
+
+// between is the plan a share of the way from a segment's foot to its
+// head: the prism is straight between them, so a band of it is too.
+func between(bottom, top [][]Corner, share float64) [][]Corner {
+	switch share {
+	case 0:
+		return bottom
+	case 1:
+		return top
+	}
+	plan := make([][]Corner, len(bottom))
+	for part := range bottom {
+		plan[part] = make([]Corner, len(bottom[part]))
+		for index, low := range bottom[part] {
+			high := top[part][index]
+			plan[part][index] = Corner{low.X + (high.X-low.X)*share,
+				low.Z + (high.Z-low.Z)*share}
+		}
+	}
+	return plan
+}
+
+// bandFaces is a band's faces dressed, its trees kept by the band.
+func (tower *Tower) bandFaces(run segmentRun, each storeyBand) []Placed {
+	shaft, segment := tower.Shafts[run.shaft], tower.segment(run)
+	bottom, top, base, height := tower.cut(run, each)
+	crowned := each.from+each.storeys == segment.Storeys
+	var parts []Placed
+	var trees []Tree
+	for face, frame := range frames(bottom, top, base, height) {
+		job := tower.job(frame, run.shaft, run.face+face,
+			run.first+each.from, each.storeys, shaft.Storeys, run.looks)
+		job.segment, job.use, job.style = run.number, segment.Use,
+			segment.Style
+		job.last = crowned && run.number == len(shaft.Segments)-1
+		if crowned {
+			job.ledge = tower.ledge(shaft, run.number)
+		}
+		job.seconds = run.seconds
+		drawn, grown := tower.faceParts(job)
+		parts, trees = append(parts, drawn...), append(trees, grown...)
+	}
+	tower.grown[run.grown][each.index] = trees
+	return parts
+}
+
+// bandBox is the box a band of a segment fills, in the tower's frame.
+func (tower *Tower) bandBox(run segmentRun, each storeyBand) maths.Box {
+	bottom, top, base, height := tower.cut(run, each)
+	low, high := math.Inf(1), math.Inf(-1)
+	west, east := low, high
+	for _, plan := range [][][]Corner{bottom, top} {
+		for _, part := range plan {
+			for _, corner := range part {
+				west, east = math.Min(west, corner.X), math.Max(east, corner.X)
+				low, high = math.Min(low, corner.Z), math.Max(high, corner.Z)
+			}
+		}
+	}
+	return maths.Box{Min: maths.V(west, base, low),
+		Max: maths.V(east, base+height, high)}
+}

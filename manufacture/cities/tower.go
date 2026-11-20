@@ -153,8 +153,10 @@ type Tower struct {
 	seed           Seed
 	drawing        *drawer
 	colour, style  string
-	trees          []Tree
-	width          float64
+	// grown is the trees each segment held when it was last drawn, by
+	// the band of it they stand in, the whole segment as noBand.
+	grown []map[int][]Tree
+	width float64
 	// scale is how much narrower than drawn the plans are made to fit
 	// the room, and room the width of the block, or nought.
 	scale, room float64

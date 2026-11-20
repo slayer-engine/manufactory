@@ -1,0 +1,296 @@
+package cities
+
+import (
+	"slices"
+	"testing"
+
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/thing"
+)
+
+// countedNode is a node of a metre box that counts how often it is drawn
+// and unfurled, and opens at every level.
+func countedNode(drawn, unfurled *int) *Node {
+	part := put("box", Box{1, 1, 1}, &thing.Material{Name: "box"},
+		maths.Vec{})
+	return &Node{Bounds: maths.Box{Max: maths.V(1, 1, 1)},
+		Draw: func(Detail) ([]Placed, error) {
+			*drawn++
+			return []Placed{part}, nil
+		},
+		Opens: func(Detail, func(maths.Box) Detail) bool { return true },
+		Unfurl: func(Detail) ([]Placed, error) {
+			*unfurled++
+			return []Placed{part, part}, nil
+		}}
+}
+
+func TestANodeOutOfViewNeverUnfurls(t *testing.T) {
+	drawn, unfurled := 0, 0
+	pass := Pass{Leveller: Constant("demo"), Finest: "demo",
+		Sees: func(maths.Box) bool { return false }}
+	flat, err := pass.Levelled([]Placed{deferred(countedNode(&drawn,
+		&unfurled))}, standingAt(maths.Vec{}), "demo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if unfurled != 0 || drawn != 1 || len(flat) != 1 {
+		t.Errorf("unseen, a node unfurled %d times, drew %d and left %d",
+			unfurled, drawn, len(flat))
+	}
+}
+
+func TestANodeInViewUnfurlsOnceWhenItsLevelCallsForIt(t *testing.T) {
+	drawn, unfurled := 0, 0
+	pass := Pass{Leveller: Constant("demo"), Finest: "demo"}
+	flat, err := pass.Levelled([]Placed{deferred(countedNode(&drawn,
+		&unfurled))}, standingAt(maths.Vec{}), "demo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if unfurled != 1 || drawn != 0 || len(flat) != 2 {
+		t.Errorf("seen, a node unfurled %d times, drew %d and left %d",
+			unfurled, drawn, len(flat))
+	}
+}
+
+func TestAPassWithNoLevellerIsRefused(t *testing.T) {
+	if _, err := (Design{}).Levelled(Pass{}, maths.Subspace{}); err == nil {
+		t.Error("a pass with no leveller drew a design")
+	}
+	if _, err := (Deferred{}).Rendered("quick"); err == nil {
+		t.Error("a deferred node drew itself as one element")
+	}
+}
+
+// longFacade is a face four hundred metres long of one storey of the
+// culture's windows, made at the demo level.
+func longFacade(t *testing.T) Facade {
+	t.Helper()
+	drawing := drawerOf(t, "portofino", 1)
+	drawing.level = demoLevel
+	facade := drawing.facade(Place{}, massShape{width: 400, depth: 12,
+		storeys: 1}, &thing.Material{Name: "wall"})
+	if drawing.trouble != nil {
+		t.Fatal(drawing.trouble)
+	}
+	return facade
+}
+
+// streetEye is an eye in the street before a long facade's left end, at
+// a window's height, looking along it, with a film four thousand across.
+func streetEye() Eye {
+	from := maths.V(-5, 1.5, 4)
+	return Eye{Place: maths.Subspace{Origin: from,
+		Orientation: maths.LookAtUp(from, maths.V(400, 1.5, 0), maths.Up)},
+		Wide: 1.5, Across: 4000, Down: 2000}
+}
+
+// levelledParts is a node's parts levelled by an eye and a ladder.
+func levelledParts(t *testing.T, node *Node, eye Eye,
+	ladder string) []Levelled {
+	t.Helper()
+	rungs, err := Ladder(ladder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	leveller, err := NewLeveller(eye, rungs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pass := Pass{Leveller: leveller, Sees: eye.Sees,
+		Finest: rungs[len(rungs)-1].Level}
+	flat, err := pass.Levelled([]Placed{deferred(node)},
+		standingAt(maths.Vec{}), pass.Finest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return flat
+}
+
+func TestANearWindowIsDemoAndAFarOneHullUnderOneLeveller(t *testing.T) {
+	flat := levelledParts(t, longFacade(t).Node(), streetEye(),
+		"buildings")
+	var near, far []Detail
+	for _, part := range flat {
+		x := part.Place.Origin.X
+		if x < 10 {
+			near = append(near, part.Level)
+		}
+		if x > 300 {
+			far = append(far, part.Level)
+		}
+	}
+	if !slices.Contains(near, demoLevel) {
+		t.Errorf("the near windows are %v", near)
+	}
+	if len(far) == 0 || slices.ContainsFunc(far, func(level Detail) bool {
+		return level != hullLevel
+	}) {
+		t.Errorf("the far windows are %v", far)
+	}
+}
+
+func TestThePartsOfOneTerraceDifferInLevel(t *testing.T) {
+	design, err := TerraceAt("portofino", 1, nil, demoLevel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := &Node{Draw: func(Detail) ([]Placed, error) {
+		return design.Elements, nil
+	}}
+	levels := map[Detail]bool{}
+	for _, part := range levelledParts(t, root, streetEye(), "buildings") {
+		levels[part.Level] = true
+	}
+	if len(levels) < 2 {
+		t.Errorf("a terrace seen from its end is all at %v", levels)
+	}
+}
+
+func TestUnfurlingTwiceGivesTheSameParts(t *testing.T) {
+	design, err := TerraceAt("portofino", 2, nil, demoLevel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eye := streetEye()
+	rungs, err := Ladder("buildings")
+	if err != nil {
+		t.Fatal(err)
+	}
+	leveller, err := NewLeveller(eye, rungs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pass := Pass{Leveller: leveller, Sees: eye.Sees, Finest: demoLevel}
+	first, err := design.Levelled(pass, standingAt(maths.Vec{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := design.Levelled(pass, standingAt(maths.Vec{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if digestOf(t, first, nil) != digestOf(t, again, nil) {
+		t.Error("a terrace levelled twice is drawn two ways")
+	}
+}
+
+// trianglesOf is how many triangles drawn parts hold.
+func trianglesOf(drawn []Rendered) int {
+	count := 0
+	for _, one := range drawn {
+		count += len(one.Mesh.Triangles)
+	}
+	return count
+}
+
+// terracesSeen is the triangles of a number of terraces in a row along
+// the street, each levelled by the street eye, standing so far off.
+func terracesSeen(t *testing.T, count int, off float64) int {
+	t.Helper()
+	design, err := TerraceAt("portofino", 1, nil, demoLevel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eye := streetEye()
+	rungs, err := Ladder("buildings")
+	if err != nil {
+		t.Fatal(err)
+	}
+	leveller, err := NewLeveller(eye, rungs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pass := Pass{Leveller: leveller, Sees: eye.Sees, Finest: demoLevel}
+	total := 0
+	for index := range count {
+		place := standingAt(maths.V(off+float64(index)*100, 0, -off))
+		drawn, err := design.Levelled(pass, place)
+		if err != nil {
+			t.Fatal(err)
+		}
+		total += trianglesOf(drawn)
+	}
+	return total
+}
+
+func TestTrianglesGrowWithClosenessAndNotWithCount(t *testing.T) {
+	near := terracesSeen(t, 1, 0)
+	far := terracesSeen(t, 10, 3000)
+	if !(far < near) {
+		t.Errorf("ten terraces far off are %d triangles, one near %d",
+			far, near)
+	}
+}
+
+// towerSeen is the triangles of a tower of sixty storeys drawn by a pass.
+func towerSeen(t *testing.T, pass Pass) int {
+	t.Helper()
+	tower := towerOf(t, 1, 0, Pins{Storeys: 60})
+	design, err := tower.Design(pass.Finest, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	drawn, err := design.Levelled(pass, standingAt(maths.Vec{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return trianglesOf(drawn)
+}
+
+func TestATowerSeenFromItsFootIsDressedBelowAndBareAbove(t *testing.T) {
+	from := maths.V(30, 2, 30)
+	eye := Eye{Place: maths.Subspace{Origin: from,
+		Orientation: maths.LookAtUp(from, maths.V(0, 60, 0), maths.Up)},
+		Wide: 1.5, Across: 100, Down: 100}
+	rungs, err := Ladder("buildings")
+	if err != nil {
+		t.Fatal(err)
+	}
+	leveller, err := NewLeveller(eye, rungs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := towerSeen(t, Pass{Leveller: leveller, Sees: eye.Sees,
+		Finest: "quick"})
+	bare := towerSeen(t, Pass{Leveller: Constant(hullLevel),
+		Finest: "quick"})
+	dressed := towerSeen(t, Pass{Leveller: Constant("quick"),
+		Finest: "quick"})
+	if !(bare < seen && seen < dressed) {
+		t.Errorf("a tower from its foot is %d triangles, bare %d, "+
+			"dressed %d", seen, bare, dressed)
+	}
+}
+
+func TestAHandedRunOfNodesIsTheRunOfTheirParts(t *testing.T) {
+	part := put("box", Box{1, 2, 3}, &thing.Material{Name: "box"},
+		maths.V(0.25, 0, 0.5))
+	plain := Repeat{Count: 3, Spacing: 4, Axis: maths.XAxis, Handed: true,
+		Unit: func(int) ([]Placed, error) { return []Placed{part}, nil }}
+	nodes := plain
+	nodes.Unit = func(int) ([]Placed, error) {
+		node := &Node{Bounds: maths.Box{Max: maths.V(4, 2, 4)},
+			Draw: func(Detail) ([]Placed, error) {
+				return []Placed{part}, nil
+			}}
+		return []Placed{deferred(node)}, nil
+	}
+	var digests []string
+	for _, run := range []Repeat{plain, nodes} {
+		parts, err := run.Parts()
+		if err != nil {
+			t.Fatal(err)
+		}
+		design := Design{Name: "run", Elements: parts}
+		drawn, err := design.Rendered("quick")
+		if err != nil {
+			t.Fatal(err)
+		}
+		digests = append(digests, digestOf(t, drawn, nil))
+	}
+	if digests[0] != digests[1] {
+		t.Error("a handed run of nodes is not the run of their parts")
+	}
+}
