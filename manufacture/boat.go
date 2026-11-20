@@ -63,7 +63,10 @@ var boatNames = []string{"length", "slenderness", "freeboard", "draught",
 	"canopy-tarpaulin", "outboard", "tyre-fenders", "tyres", "crates",
 	"nets", "mast-height", "house-position", "house-length",
 	"house-width", "house-height", "funnel-height", "boom-length",
-	"floods", "window-spacing", "upper-deck", "lit-windows"}
+	"floods", "window-spacing", "upper-deck", "lit-windows", "rail",
+	"strakes", "hatches", "lifebuoys", "buckets", "ribs", "hoops",
+	"stanchion-pitch", "cleats", "seat-pitch", "floats", "coils",
+	"aerials"}
 
 // boatHullNames are the ranges every design must give: a hull cannot be
 // drawn without them.
@@ -74,7 +77,8 @@ var boatHullNames = []string{"length", "slenderness", "freeboard",
 // boatLookNames are the looks the data must give, by name.
 var boatLookNames = []string{"rubber", "steel", "glass", "house",
 	"matting", "tarpaulin", "crate", "net", "rust", "lit window",
-	"red lens", "green lens", "white lens", "warm lens"}
+	"red lens", "green lens", "white lens", "warm lens", "boot topping",
+	"lettering", "bamboo", "lifebuoy", "bucket", "seat"}
 
 // boatLampNames are the lamps the data must give, by name.
 var boatLampNames = []string{"port", "starboard", "stern", "masthead",
@@ -121,13 +125,27 @@ type boatLamp struct {
 	Basis                                string
 }
 
-// boatSizes is the file: the designs, the looks, the lamps, and where
-// the figures were read.
+// boatLettering is the painted letters: the face of the Latin letters and
+// digits, the names a stern may carry, and a place for Chinese, a face
+// and names, empty until a face of Simplified Chinese has landed.
+type boatLettering struct {
+	Face    string
+	Names   []string
+	Basis   string
+	Chinese struct {
+		Face  string
+		Names []string
+	}
+}
+
+// boatSizes is the file: the designs, the looks, the lamps, the lettering,
+// and where the figures were read.
 type boatSizes struct {
-	Kinds map[string]boatDesign
-	Looks map[string]boatLook
-	Lamps map[string]boatLamp
-	Read  string
+	Kinds     map[string]boatDesign
+	Looks     map[string]boatLook
+	Lamps     map[string]boatLamp
+	Lettering boatLettering
+	Read      string
 }
 
 // boatRead is the file read and checked. boatError is why it was not.
@@ -145,7 +163,7 @@ func readBoats(raw []byte) (boatSizes, error) {
 			"were read nowhere")
 	}
 	for _, check := range []func() error{read.designed, read.looked,
-		read.lamped} {
+		read.lamped, read.lettered} {
 		if err := check(); err != nil {
 			return boatSizes{}, err
 		}
@@ -240,6 +258,19 @@ func (sizes boatSizes) lamped() error {
 			return fmt.Errorf("manufacture: the boats' lamp %q is missing "+
 				"or cannot shine", name)
 		}
+	}
+	return nil
+}
+
+// lettered refuses lettering with no face, no names or no basis, and a
+// Chinese face that is named with no names to set in it.
+func (sizes boatSizes) lettered() error {
+	words := sizes.Lettering
+	if words.Face == "" || len(words.Names) == 0 || !based(words.Basis) ||
+		(words.Chinese.Face != "" && len(words.Chinese.Names) == 0) {
+		return fmt.Errorf("manufacture: the boats' lettering needs a face, "+
+			"names and a basis, and a Chinese face needs Chinese names: %+v",
+			words)
 	}
 	return nil
 }

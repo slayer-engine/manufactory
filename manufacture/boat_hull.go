@@ -48,6 +48,7 @@ var (
 type boatHull struct {
 	length, beam, freeboard, draught, spring, flare float64
 	transom, bilge, rake, camber, forefoot, bow     float64
+	rail                                            float64
 	stations, sides                                 int
 }
 
@@ -67,6 +68,7 @@ func newBoatHull(design boatDesign, from seed, rank int) boatHull {
 		camber:    design.pick("camber", from),
 		forefoot:  design.pick("forefoot", from),
 		bow:       design.pick("bow", from),
+		rail:      design.pick("rail", from),
 		stations:  boatStations[rank], sides: boatSections[rank]}
 }
 
