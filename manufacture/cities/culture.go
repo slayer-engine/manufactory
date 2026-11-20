@@ -296,6 +296,9 @@ type drawer struct {
 	seed     Seed
 	district uint64
 	trouble  error
+	// differed is whether the culture said, when the colours of a row
+	// were last drawn, that no two neighbours share one.
+	differed bool
 	// era is the era of the bay being drawn, or nothing. An element is
 	// looked for under its name and a hyphen and the era first, so that
 	// each era says its own storeys, roofs and windows.
