@@ -109,10 +109,13 @@ func levelledParts(t *testing.T, node *Node, eye Eye,
 }
 
 func TestANearWindowIsDemoAndAFarOneHullUnderOneLeveller(t *testing.T) {
-	flat := levelledParts(t, longFacade(t).Node(), streetEye(),
-		"buildings")
+	facade := longFacade(t)
+	flat := levelledParts(t, facade.Node(), streetEye(), "buildings")
 	var near, far []Detail
 	for _, part := range flat {
+		if solid, ok := part.Element.(Solid); ok && solid.Name == "wall" {
+			continue
+		}
 		x := part.Place.Origin.X
 		if x < 10 {
 			near = append(near, part.Level)
@@ -124,10 +127,75 @@ func TestANearWindowIsDemoAndAFarOneHullUnderOneLeveller(t *testing.T) {
 	if !slices.Contains(near, demoLevel) {
 		t.Errorf("the near windows are %v", near)
 	}
-	if len(far) == 0 || slices.ContainsFunc(far, func(level Detail) bool {
+	if slices.ContainsFunc(far, func(level Detail) bool {
 		return level != hullLevel
 	}) {
 		t.Errorf("the far windows are %v", far)
+	}
+	if !slices.ContainsFunc(facade.Storeys[0], func(opening Opening) bool {
+		return opening.Left > 300
+	}) {
+		t.Error("the long face has no window far along it")
+	}
+}
+
+// litAndDark are two windows of a face made at the demo level, one lit
+// with a lamp behind its glass and one dark.
+func litAndDark(t *testing.T) (Facade, Opening, Opening) {
+	t.Helper()
+	facade := longFacade(t)
+	facade.Finish.LampStrength = 1
+	glass := &thing.Material{Name: "glass"}
+	lit := Opening{Left: 1, Sill: 1, Width: 1, Height: 1.5, Pane: glass,
+		Lamp: &thing.Material{Name: "lamp", Glow: maths.Grey(1)},
+		Heat: 2700}
+	dark := lit
+	dark.Left, dark.Lamp = 3, nil
+	facade.Storeys = [][]Opening{{lit, dark}}
+	return facade, lit, dark
+}
+
+func TestALitWindowDrawnCoarseKeepsItsLightAndDarkGlassGoes(t *testing.T) {
+	facade, lit, dark := litAndDark(t)
+	parts := facade.panes([]Opening{lit, dark})
+	if len(parts) != 1 {
+		t.Fatalf("a lit and a dark window at the hull are %d parts",
+			len(parts))
+	}
+	pane, ok := parts[0].Element.(Solid)
+	if !ok || pane.Material != lit.Lamp || pane.Lamp == nil ||
+		pane.Lamp.Heat != lit.Heat {
+		t.Errorf("the lit window at the hull is %+v", parts[0].Element)
+	}
+	drawn, err := facade.whole(hullLevel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lamps := 0
+	for _, part := range drawn {
+		if solid, ok := part.Element.(Solid); ok && solid.Lamp != nil {
+			lamps++
+		}
+	}
+	if lamps == 0 {
+		t.Error("a face made at the demo level drawn whole at the hull " +
+			"keeps no window's light")
+	}
+}
+
+func TestAFaceMadeAtTheHullDrawsEveryPaneAsItDid(t *testing.T) {
+	facade, lit, dark := litAndDark(t)
+	facade.Level = hullLevel
+	parts := facade.panes([]Opening{lit, dark})
+	if len(parts) != 2 {
+		t.Fatalf("two windows on a face made at the hull are %d parts",
+			len(parts))
+	}
+	for _, part := range parts {
+		if solid, ok := part.Element.(Solid); !ok ||
+			solid.Material != lit.Pane || solid.Lamp != nil {
+			t.Errorf("a pane at the hull is %+v", part.Element)
+		}
 	}
 }
 

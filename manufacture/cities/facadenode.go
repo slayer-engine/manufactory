@@ -3,6 +3,7 @@ package cities
 import (
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/janearc/slayer/maths"
 )
@@ -22,9 +23,7 @@ func (facade Facade) at(level Detail) Facade {
 // Node is the facade as a node, in the facade's own frame.
 func (facade Facade) Node() *Node {
 	return &Node{Bounds: facade.box(0, facade.Width, 0, facade.Height),
-		Draw: func(level Detail) ([]Placed, error) {
-			return facade.at(level).Parts()
-		},
+		Draw:   facade.whole,
 		Opens:  aboveHull,
 		Unfurl: facade.unfurled}
 }
@@ -93,16 +92,80 @@ func (facade Facade) openingNode(opening Opening, storey float64) *Node {
 		}}
 }
 
-// panes are openings at the hull: each a pane as big as its opening at
-// the back of the cut, which fills the hole the wall leaves for it.
+// panes are openings at the hull. On a face made at the hull each is a
+// pane as big as its opening at the back of the cut. On a face made finer
+// and drawn coarse, as a city's distant lit level is, a lit window keeps
+// its light, a pane that glows with its lamp in it, and unlit glass is
+// left out, so the cut shows the dark wall behind it.
 func (facade Facade) panes(openings []Opening) []Placed {
-	parts := make([]Placed, len(openings))
-	for index, opening := range openings {
-		parts[index] = put("pane", Box{opening.Width, opening.Height,
-			facade.GlassThickness}, opening.Pane,
-			maths.V(opening.Left, opening.Sill, -facade.Recess))
+	var parts []Placed
+	for _, opening := range openings {
+		at := maths.V(opening.Left, opening.Sill, -facade.Recess)
+		if !facade.coarse(hullLevel) {
+			parts = append(parts, put("pane", Box{opening.Width,
+				opening.Height, facade.GlassThickness}, opening.Pane, at))
+			continue
+		}
+		parts = append(parts, facade.litPane(opening, at)...)
 	}
 	return parts
+}
+
+// litPane is a lit window drawn coarse, at a place: a pane as big as the
+// opening, glowing as the window did, and the light of the lamp behind
+// it, if it has one. An unlit window has none.
+func (facade Facade) litPane(opening Opening, at maths.Vec) []Placed {
+	look := opening.Lamp
+	if look == nil {
+		look = opening.Pane
+	}
+	if look == nil || look.Glow == (maths.Light{}) {
+		return nil
+	}
+	pane := Solid{Name: "lit pane", Material: look,
+		Form: Box{opening.Width, opening.Height, facade.GlassThickness}}
+	if opening.Lamp != nil {
+		pane.Lamp = &Lamp{Heat: opening.Heat,
+			Luminance: facade.Finish.LampStrength}
+	}
+	return []Placed{{Element: pane, Place: standingAt(at)}}
+}
+
+// whole is the facade drawn whole at a level: its parts as Parts draws
+// them, and, drawn at the hull when made finer, its slab with each lit
+// window's light on the slab's face.
+func (facade Facade) whole(level Detail) ([]Placed, error) {
+	parts, err := facade.at(level).Parts()
+	if err != nil || level != hullLevel || !facade.coarse(hullLevel) {
+		return parts, err
+	}
+	for index, openings := range facade.Storeys {
+		floor := facade.floorAt(index)
+		for _, opening := range openings {
+			parts = append(parts, facade.litPane(opening,
+				maths.V(opening.Left, floor+opening.Sill, 0))...)
+		}
+	}
+	return parts, nil
+}
+
+// facadeLevels are the levels a face is made and drawn at, coarsest
+// first.
+var facadeLevels = []Detail{hullLevel, quickLevel, demoLevel}
+
+// quickLevel is the level a face is drawn at when none is given.
+const quickLevel Detail = "quick"
+
+// coarse is whether a level is coarser than the one the facade was made
+// at, which is the quick level when it was given none.
+func (facade Facade) coarse(level Detail) bool {
+	rank := func(of Detail) int {
+		if index := slices.Index(facadeLevels, of); index >= 0 {
+			return index
+		}
+		return slices.Index(facadeLevels, quickLevel)
+	}
+	return rank(level) < rank(facade.Level)
 }
 
 // box is the box of a stretch of the face, from left to right and from
