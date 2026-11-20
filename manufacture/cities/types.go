@@ -33,8 +33,12 @@ type Rendered struct {
 
 // Lamp is a light a part carries: the heat of its colour in kelvin and its
 // luminance at a metre in the kit's relative light, the unit a set's lamp
-// is given in, shining every way.
-type Lamp struct{ Heat, Luminance float64 }
+// is given in, shining every way. Beyond is how far in metres from the
+// middle of the part the light starts, so that nothing nearer than that
+// shades what it lights: nought for the manufactory's own distance, and
+// more than the radius of a thin shell that the light is inside and
+// passes.
+type Lamp struct{ Heat, Luminance, Beyond float64 }
 
 // Element is the irreducible thing in a city.
 type Element interface {

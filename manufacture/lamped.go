@@ -24,8 +24,12 @@ func lamped(made good, lamps []cities.Rendered) (good, error) {
 		if err != nil {
 			return good{}, err
 		}
+		beyond := lampBeyond
+		if one.Lamp.Beyond > 0 {
+			beyond = one.Lamp.Beyond
+		}
 		made = made.lit(shining, middleOf(one), maths.Up,
-			measure.Metres(lampBeyond))
+			measure.Metres(beyond))
 	}
 	return made, nil
 }

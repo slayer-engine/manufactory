@@ -25,13 +25,15 @@ const lashedSignStream = 17
 // length in metres, nought for the culture's own; and the name of the kind
 // that stands in the slot of each sign, or nothing for plain glowing
 // panels. Any kind of the manufactory may be a sign, but a lashed street,
-// a cluster and a superblock.
+// a cluster and a superblock. Style is how it is hung, one of
+// cities.Styles, or nothing for the festival.
 type LashingsSpec struct {
 	Density     float64
 	DensitySaid bool
 	Street      float64
 	Length      float64
 	Sign        string
+	Style       string
 }
 
 // LashedStreet is the kind lashed-street with a recipe's density, street
@@ -74,7 +76,8 @@ func (row lashedStreetRow) drawn(from seed) (*cities.PlainRows,
 		}
 	}
 	lashings, err := cities.NewLashings(cities.LashingsAsk{Density: density,
-		Sign: row.spec.Sign}, rows.Volumes, cities.Seed(from.number))
+		Sign: row.spec.Sign, Style: row.spec.Style}, rows.Volumes,
+		cities.Seed(from.number))
 	return rows, lashings, err
 }
 

@@ -121,11 +121,19 @@ func (lantern Lantern) Mesh(level Detail) (*Mesh, error) {
 	if err != nil {
 		return nil, err
 	}
-	rings := max(sides/2, leastRings)
+	return bandMesh(max(sides/2, leastRings), sides, lantern.latitude), nil
+}
+
+// bandMesh is a closed surface cut into bands of latitude, each ring of
+// it given by a function of its number from the top, the rings there are
+// and the corners round, wound outward from the origin. A ring that is a
+// point at a pole makes no face of its own.
+func bandMesh(rings, sides int,
+	latitude func(band, rings, sides int) []maths.Vec) *Mesh {
 	mesh := &Mesh{}
 	for band := range rings {
-		upper, lower := lantern.latitude(band, rings, sides),
-			lantern.latitude(band+1, rings, sides)
+		upper, lower := latitude(band, rings, sides),
+			latitude(band+1, rings, sides)
 		for index := range sides {
 			next := (index + 1) % sides
 			for _, face := range []Triangle{
@@ -138,7 +146,7 @@ func (lantern Lantern) Mesh(level Detail) (*Mesh, error) {
 			}
 		}
 	}
-	return mesh, nil
+	return mesh
 }
 
 // latitude is the corners of the circle a number of bands down from the

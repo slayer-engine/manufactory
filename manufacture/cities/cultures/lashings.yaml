@@ -156,3 +156,65 @@ elements:
   - {name: orange, weight: 1, colour: [0.35, 0.1, 0.02], gloss: 0.3}
   kind: picked
   by: "lashings study, 2026-11-19, by eye"
+# lantern rows, 2026-11-20: tidy rows of one kind of lantern, as in a
+# photograph of a street of shops. Every number below is picked by eye
+# from that photograph, and says so; none is measured.
+- {element: row-pitch, says: "metres between one row and the next along the street", scope: district, draw: range, unit: m, least: 8, most: 8, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph: rows stack into a band down the street"}
+- {element: row-height, says: "the height of every row's anchors, between the second and third storey", scope: district, draw: range, unit: m, least: 9.2, most: 9.2, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph: all rows at about one height"}
+- {element: row-sag, says: "how far a row hangs at its middle, slight", scope: district, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-lantern-radius, says: "half the width of a lantern of a row", scope: district, draw: range, unit: m, least: 0.38, most: 0.38, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph: about three quarters of a metre across"}
+- {element: row-lantern-stretch, says: "how tall a lantern is against how wide, a scale under one for a squat globe", scope: district, draw: range, unit: scale, least: 0.8, most: 0.8, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-lantern-drop, says: "how far under the cable a lantern's cord lets it hang, to its top", scope: district, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-lantern-pitch, says: "how far apart the lanterns of a row hang, evenly", scope: district, draw: range, unit: m, least: 1.5, most: 1.5, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph: a lantern is a little over a third of the way to the next"}
+- {element: row-ribs, says: "ribs round a lantern, each a ridge with a groove under it", scope: district, draw: range, unit: ribs, whole: true, least: 5, most: 5, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-rib-depth, says: "how far a groove is drawn in from a ridge, as a share of the lantern's radius", scope: district, draw: range, unit: share, least: 0.05, most: 0.05, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-lantern-glow, says: "how brightly the paper of a lantern of a row glows, a scale on its colour; the same all over, as a material's glow is", scope: district, draw: range, unit: scale, least: 0.8, most: 0.8, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-lamp-every, says: "every how many lanterns of a row holds a lamp inside it", scope: district, draw: range, unit: lanterns, whole: true, least: 1, most: 1, kind: picked, by: "lashings study, 2026-11-20, picked: one lamp in each lantern, to see whether its light passes the paper"}
+- {element: row-lantern-heat, says: "colour temperature of the lamp in a lantern of a row, in kelvin", scope: district, draw: range, unit: K, least: 1900, most: 1900, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph: a red-orange glow"}
+- {element: row-lantern-luminance, says: "luminance at a metre of the lamp in a lantern of a row, in the kit's relative light", scope: district, draw: range, unit: luminance, least: 3, most: 3, kind: picked, by: "lashings study, 2026-11-20, by eye"}
+- {element: row-lantern-beyond, says: "how far from the middle of a lantern its lamp's light starts, past the paper, so that the paper does not shade what the lamp lights", scope: district, draw: range, unit: m, least: 0.5, most: 0.5, kind: picked, by: "lashings study, 2026-11-20, picked: more than the half width of a lantern and its cap, which a first draw showed shading its own lamp at the manufactory's 0.3"}
+- {element: row-cap-share, says: "the radius of a lantern's cap, as a share of the lantern's radius", scope: district, draw: range, unit: share, least: 0.4, most: 0.4, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-cap-narrow, says: "the outer end of a cap, as a share of its end at the globe", scope: district, draw: range, unit: share, least: 0.75, most: 0.75, kind: picked, by: "lashings study, 2026-11-20, by eye"}
+- {element: row-cap-height, says: "height of a lantern's cap", scope: district, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-tassel-length, says: "how far a tassel hangs under the bottom cap", scope: district, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-tassel-radius, says: "half the width of a tassel at its top, where it leaves the cap", scope: district, draw: range, unit: m, least: 0.02, most: 0.02, kind: picked, by: "lashings study, 2026-11-20, by eye"}
+- {element: row-tassel-spread, says: "how many times wider a tassel is at its foot than at its top", scope: district, draw: range, unit: scale, least: 2.5, most: 2.5, kind: picked, by: "lashings study, 2026-11-20, by eye"}
+- {element: row-bulbs, says: "small bulbs on the cable between each pair of lanterns", scope: district, draw: range, unit: bulbs, whole: true, least: 1, most: 1, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph: one, now and then two"}
+- {element: row-bulb-radius, says: "the radius of a small bulb", scope: district, draw: range, unit: m, least: 0.07, most: 0.07, kind: picked, by: "lashings study, 2026-11-20, by eye, from the reference photograph"}
+- {element: row-bulb-glow, says: "how brightly a small bulb glows, a scale on its colour", scope: district, draw: range, unit: scale, least: 1.2, most: 1.2, kind: picked, by: "lashings study, 2026-11-20, by eye"}
+- element: row-lantern-colour
+  says: the colour of the paper of a lantern of a row, one colour for the whole row
+  scope: district
+  draw: options
+  unit: share of light
+  options:
+  - {name: red, weight: 1, colour: [1, 0.08, 0.03]}
+  kind: picked
+  by: "lashings study, 2026-11-20, by eye, from the reference photograph: all red"
+- element: row-cap-colour
+  says: the colour of a lantern's caps
+  scope: district
+  draw: options
+  unit: share of light
+  options:
+  - {name: dark, weight: 1, colour: [0.03, 0.02, 0.015], gloss: 0.3}
+  kind: picked
+  by: "lashings study, 2026-11-20, by eye, from the reference photograph"
+- element: row-tassel-colour
+  says: the colour of a lantern's tassel
+  scope: district
+  draw: options
+  unit: share of light
+  options:
+  - {name: gold, weight: 1, colour: [0.9, 0.6, 0.1], gloss: 0.3}
+  kind: picked
+  by: "lashings study, 2026-11-20, by eye, from the reference photograph"
+- element: row-bulb-colour
+  says: the colour of a small bulb on a row
+  scope: district
+  draw: options
+  unit: share of light
+  options:
+  - {name: warm white, weight: 1, colour: [1, 0.92, 0.75]}
+  kind: picked
+  by: "lashings study, 2026-11-20, by eye, from the reference photograph"
