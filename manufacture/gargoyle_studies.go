@@ -24,6 +24,9 @@ func gargoyleStudies() map[string]func() ([]thing.Thing, error) {
 		"allosaurus": func() ([]thing.Thing, error) {
 			return AllosaurusStudy(0, rest)
 		},
+		"hatzegopteryx": func() ([]thing.Thing, error) {
+			return hatzGargoyleStudy()
+		},
 		"orca": func() ([]thing.Thing, error) { return OrcaClean05(0, rest) },
 		"pliosaur": func() ([]thing.Thing, error) {
 			return PliosaurStudy(0, rest)

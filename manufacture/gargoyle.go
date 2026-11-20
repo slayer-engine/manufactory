@@ -5,6 +5,7 @@ import (
 
 	"github.com/janearc/slayer/manufacture/cities"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -22,10 +23,8 @@ import (
 // every piece of it, so it and the corbel are the same material and the
 // same grain.
 //
-// to add a creature, such as the hatzegopteryx when it is here: write its
-// row as the others are, name it in gargoyleCreatures, and name it in the
-// creature element of cities/cultures/gargoyle.yaml. nothing else knows
-// the list.
+// to add a creature, write its row in cities/gargoyle-creatures.yaml and
+// name its study in gargoyle_studies.go. nothing else knows the list.
 
 // the places a gargoyle's pose is drawn from in its seed, and how far a
 // seed may stray from the row's pose. the numbers are picked by eye.
@@ -51,6 +50,17 @@ const (
 	pitchDraw
 )
 
+// spoutMaterial is the name of the material of the marker a gargoyle
+// carries at its spout. It is the name package weathering looks for to
+// find a place water runs from, and a test says the two are the same
+// words.
+const spoutMaterial = "gargoyle spout"
+
+// spoutRadius is the radius, in metres, of the marker at a spout. The
+// marker is hidden and only says where the spout is. picked: small
+// enough to be nothing, if it were drawn.
+const spoutRadius = 0.02
+
 // gargoyleStone is a stone a gargoyle is carved from: a rock with flecks
 // in it, in patches as wide as the grain, and how much of a mirror the cut
 // face is. picked by eye; none is measured.
@@ -61,6 +71,13 @@ type gargoyleStone struct {
 	// grain how wide a fleck is, in metres.
 	share, grain float64
 	gloss        float64
+	// board, if over nought, makes the stone board-marked concrete: how
+	// tall a board is, in metres, and joint how wide the seam between two
+	// boards is. The flecks are then the stain of the seams.
+	board, joint float64
+	// facet, if over nought, is how much a chisel's flat facets tip the
+	// normal, and facetSize how wide a facet is, in metres.
+	facet, facetSize float64
 }
 
 // look is the stone as a material of a name, for something at a scale: the
@@ -68,104 +85,79 @@ type gargoyleStone struct {
 // its own size is given a grain ten times as wide to look the same. The
 // diffuse colour is the average of rock and flecks, so a surface that is
 // too far off to show the grain is the stone's average, as the texture's
-// own band limit fades it to.
+// own band limit fades it to. A stone with facets has them cut in it.
 func (stone gargoyleStone) look(name string, number uint64,
 	scale float64) *thing.Material {
 	average := stone.rock.Scale(1 - stone.share).
 		Add(stone.flecks.Scale(stone.share))
-	return &thing.Material{Name: name, Colour: average, Gloss: stone.gloss,
-		Texture: texture.Dusted{Rock: stone.rock, Dust: stone.flecks,
-			Share: stone.share, Patch: stone.grain / scale, Seed: number}}
+	made := &thing.Material{Name: name, Colour: average, Gloss: stone.gloss,
+		Texture: stone.grained(number, scale)}
+	if stone.facet > 0 {
+		made.Crinkle = &thing.Crinkle{Size: stone.facetSize / scale,
+			Facet: stone.facet, Seed: uint32(number)}
+	}
+	return made
+}
+
+// grained is the texture of the stone: board-marked for concrete, dusted
+// with flecks for the rest.
+func (stone gargoyleStone) grained(number uint64,
+	scale float64) texture.Texture {
+	if stone.board > 0 {
+		return texture.Boarded{Concrete: stone.rock, Stain: stone.flecks,
+			Board: stone.board / scale, Joint: stone.joint / scale,
+			Seed: number}
+	}
+	return texture.Dusted{Rock: stone.rock, Dust: stone.flecks,
+		Share: stone.share, Patch: stone.grain / scale, Seed: number}
 }
 
 // gargoyleStones are the stones, by name: grey granite, with pale flecks
-// of feldspar a few centimetres across, and weathered concrete, with broad
-// dark stains where the water runs.
+// of feldspar a few centimetres across, and board-marked concrete, poured
+// against timber, with a dark seam between boards. Both are cut or cast
+// in facets. picked by eye; none is measured.
 func gargoyleStones() map[string]gargoyleStone {
 	return map[string]gargoyleStone{
-		"granite": {name: "granite", rock: maths.RGB(0.24, 0.24, 0.25),
-			flecks: maths.RGB(0.44, 0.4, 0.38), share: 0.4, grain: 0.025,
-			gloss: 0.12},
+		"granite": {name: "granite", rock: maths.RGB(0.3, 0.3, 0.31),
+			flecks: maths.RGB(0.5, 0.47, 0.45), share: 0.4, grain: 0.025,
+			gloss: 0.12, facet: 0.3, facetSize: 0.12},
 		"concrete": {name: "concrete", rock: maths.RGB(0.46, 0.45, 0.43),
-			flecks: maths.RGB(0.38, 0.37, 0.35), share: 0.5, grain: 0.45,
-			gloss: 0.04},
+			flecks: maths.RGB(0.28, 0.27, 0.26), share: 0.3, grain: 0.45,
+			gloss: 0.04, board: 0.2, joint: 0.012, facet: 0.15,
+			facetSize: 0.2},
 	}
 }
 
 // gargoyleCreature is how a creature of the catalogue is carved as a
-// gargoyle. Its own frame is the creature's: it faces along x for the
+// gargoyle: the data's row, whose numbers say where it is held and how it
+// is turned. Its own frame is the creature's: it faces along x for the
 // animals that swim or walk, and the pose says how that is turned to face
 // out of a wall.
-type gargoyleCreature struct {
-	// study is the creature at rest, in its own frame, in its own materials,
-	// which are set aside.
-	study func() ([]thing.Thing, error)
-	// scale is how large the creature is carved, as a share of its own size.
-	scale float64
-	// roll, pitch and yaw are the turns, in degrees, that take the creature
-	// from its own frame to the block's, in that order, the roll about its
-	// own x, the pitch about its z and the yaw about the vertical. lean is
-	// then how far the whole is tipped about the line along the wall,
-	// positive out of the wall.
-	roll, pitch, yaw, lean float64
-	// held is the point of the creature, in its own frame, that is held in
-	// place on the block: where it comes out of the wall, or where it grips.
-	held maths.Vec
-	// up is how high that point is over the top of the slab, in metres,
-	// and out how far from the wall's face, as a share of how far the slab
-	// stands out.
-	up, out float64
-	// mouth is the creature's spout, in its own frame: its mouth, or for a
-	// squid its funnel.
-	mouth maths.Vec
-}
+type gargoyleCreature struct{ cities.Creature }
 
-// allosaurusGargoyle is the allosaurus as a snarling head and shoulders:
-// its body goes into the wall, its neck rises from the slab, and its head
-// is tipped down over the edge with the lower jaw as the spout.
-func allosaurusGargoyle() gargoyleCreature {
-	return gargoyleCreature{
-		study: func() ([]thing.Thing, error) {
-			return AllosaurusStudy(0, maths.Local())
-		},
-		scale: 0.8, pitch: -14, yaw: -90,
-		held: maths.V(1.3, 1.65, 0), up: -0.12, out: 0,
-		mouth: maths.V(3.1, 2.14, 0),
+// pieces is the creature at rest, in its own frame and its own
+// materials, which the gargoyle sets aside.
+func (creature gargoyleCreature) pieces() ([]thing.Thing, error) {
+	study, err := gargoyleStudy(creature.Study)
+	if err != nil {
+		return nil, err
 	}
+	return study()
 }
 
-// orcaGargoyle is the orca as a blunt head and shoulders, nose down, its
-// body in the wall behind and its snout the spout.
-func orcaGargoyle() gargoyleCreature {
-	return gargoyleCreature{
-		study: func() ([]thing.Thing, error) {
-			return OrcaClean05(0, maths.Local())
-		},
-		scale: 0.8, pitch: -22, yaw: -90,
-		held: maths.V(1.4, -0.56, 0), up: -0.12, out: 0,
-		mouth: maths.V(2.95, -0.25, 0),
-	}
-}
-
-// squidGargoyle is the squid as a grotesque: its mantle up and leaning
-// back to the wall, its head at the edge of the slab, and its arms hanging
-// down into the corbel. Its funnel, which is a spout, faces out.
-func squidGargoyle() gargoyleCreature {
-	return gargoyleCreature{
-		study: func() ([]thing.Thing, error) {
-			return HumboldtSquidFive(0)
-		},
-		scale: 0.85, roll: -90, pitch: -90, lean: -20,
-		held: maths.V(0.06, 0, 0), up: 0.3, out: 0.5,
-		mouth: maths.V(0.035, -0.105, 0),
-	}
-}
-
-// gargoyleCreatures are the creatures, by the name the culture's data
-// gives them.
+// gargoyleCreatures are the creatures, by the name the data gives them.
+// If the data is refused there are none, and no gargoyle kind is made;
+// the data's own test says it is not refused.
 func gargoyleCreatures() map[string]gargoyleCreature {
-	return map[string]gargoyleCreature{"allosaurus": allosaurusGargoyle(),
-		"orca": orcaGargoyle(), "squid": squidGargoyle()}
+	rows, err := cities.GargoyleCreatureRows()
+	creatures := map[string]gargoyleCreature{}
+	if err != nil {
+		return creatures
+	}
+	for _, each := range rows {
+		creatures[each.Name] = gargoyleCreature{each}
+	}
+	return creatures
 }
 
 // pose is where the creature stands in the block's frame: scaled, turned,
@@ -174,34 +166,51 @@ func gargoyleCreatures() map[string]gargoyleCreature {
 // same.
 func (creature gargoyleCreature) pose(from seed,
 	block cities.GargoyleBlock) maths.Subspace {
-	size := creature.scale * (1 + sizeSwing*from.swing(carving, sizeDraw, 0))
-	yaw := creature.yaw + yawSwing*from.swing(carving, yawDraw, 0)
-	pitch := creature.pitch + pitchSwing*from.swing(carving, pitchDraw, 0)
-	turn := maths.Rotation(maths.XAxis, creature.lean*maths.Degree).Then(
+	size := creature.Scale * (1 + sizeSwing*from.swing(carving, sizeDraw, 0))
+	yaw := creature.Yaw + yawSwing*from.swing(carving, yawDraw, 0)
+	pitch := creature.Pitch + pitchSwing*from.swing(carving, pitchDraw, 0)
+	turn := maths.Rotation(maths.XAxis, creature.Lean*maths.Degree).Then(
 		maths.Rotation(maths.YAxis, yaw*maths.Degree).Then(
 			maths.Rotation(maths.ZAxis, pitch*maths.Degree).Then(
-				maths.Rotation(maths.XAxis, creature.roll*maths.Degree))))
-	hold := maths.V(0, creature.up, creature.out*block.Proud)
+				maths.Rotation(maths.XAxis, creature.Roll*maths.Degree))))
+	hold := maths.V(0, creature.Up, creature.Out*block.Proud)
 	return maths.NewSubspace(
-		hold.Sub(turn.Out(creature.held.Scale(size))), turn, size)
+		hold.Sub(turn.Out(creature.HeldAt().Scale(size))), turn, size)
 }
 
 // carve is the creature's shape in the stone, in the pose: every piece of
-// it with its own material set aside and the stone's put on.
+// it with its own material set aside and the stone's put on, the part of
+// it that is behind the wall cut away, and a hidden marker at its spout.
 func (creature gargoyleCreature) carve(pose maths.Subspace,
 	stone *thing.Material) (good, error) {
-	pieces, err := creature.study()
+	pieces, err := creature.pieces()
 	if err != nil {
 		return good{}, err
 	}
-	carved := make([]thing.Thing, len(pieces))
-	for index, piece := range pieces {
-		local := piece.At(0)
-		piece.Material = stone
-		piece.Motion = thing.Still(local.Within(pose))
-		carved[index] = piece
+	carved := make([]thing.Thing, 0, len(pieces)+1)
+	for _, piece := range pieces {
+		place := piece.At(0).Within(pose)
+		made, left, err := carvedPiece(piece, place, stone)
+		if err != nil {
+			return good{}, err
+		}
+		if left {
+			carved = append(carved, made)
+		}
 	}
+	carved = append(carved, creature.marker(pose))
 	return good{dressed: looks{}, native: carved}, nil
+}
+
+// marker is the hidden thing at a creature's spout, where the weathering
+// finds the place water runs from. It is drawn nowhere and casts no
+// shadow.
+func (creature gargoyleCreature) marker(pose maths.Subspace) thing.Thing {
+	return thing.Thing{Shape: shape.Sphere{Radius: spoutRadius},
+		Material: &thing.Material{Name: spoutMaterial},
+		Motion: thing.Still(maths.NewSubspace(pose.Out(creature.MouthAt()),
+			maths.Identity, 1)),
+		Attrs: thing.Attrs{Hidden: true}}
 }
 
 // gargoyleRow is the kind of one creature in one stone: a gargoyle, on its
@@ -236,7 +245,7 @@ func (row gargoyleRow) madeAt(from seed, detail string) (good, error) {
 	}
 	pose := row.creature.pose(from, block)
 	carved, err := row.creature.carve(pose, row.stone.look(
-		"gargoyle "+row.stone.name, from.number, pose.Scale))
+		"gargoyle "+row.stone.name, from.number, 1))
 	if err != nil {
 		return good{}, err
 	}
@@ -264,7 +273,7 @@ func (row gargoyleRow) spouts(from seed, detail string) ([]maths.Vec, error) {
 		return nil, err
 	}
 	pose := row.creature.pose(from, block)
-	return []maths.Vec{pose.Out(row.creature.mouth)}, nil
+	return []maths.Vec{pose.Out(row.creature.MouthAt())}, nil
 }
 
 // gargoyleRows is every gargoyle kind: each creature in each stone, named

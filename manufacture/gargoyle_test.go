@@ -73,17 +73,23 @@ func TestAGargoyleIsCarvedWhollyFromOneStoneAndNothingOfTheCreatureStays(t *test
 		if len(made.native) == 0 {
 			t.Fatalf("%s: no creature was carved", name)
 		}
+		stone := made.native[0].Material
 		for _, piece := range made.native {
-			if piece.Material != made.native[0].Material {
+			if piece.Material.Name == spoutMaterial {
+				continue
+			}
+			if piece.Material != stone {
 				t.Errorf("%s: a piece is %q, not the stone %q", name,
-					piece.Material.Name, made.native[0].Material.Name)
+					piece.Material.Name, stone.Name)
 			}
 		}
-		stone := made.native[0].Material
 		if !strings.Contains(name, strings.TrimPrefix(stone.Name, "gargoyle ")) {
 			t.Errorf("%s is carved of %q", name, stone.Name)
 		}
 		for _, look := range made.dressed {
+			if _, boarded := look.Texture.(texture.Boarded); boarded {
+				continue
+			}
 			if _, textured := look.Texture.(texture.Dusted); !textured {
 				t.Errorf("%s: the corbel's %q has no stone grain", name,
 					look.Name)
@@ -119,8 +125,8 @@ func TestACreaturesHeldPointIsWhereItsRowHoldsIt(t *testing.T) {
 	for name, creature := range gargoyleCreatures() {
 		for number := range uint64(gargoyleSeeds) {
 			pose := creature.pose(sow(number), block)
-			want := maths.V(0, creature.up, creature.out*block.Proud)
-			if got := pose.Out(creature.held); got.Sub(want).Len() > 1e-6 {
+			want := maths.V(0, creature.Up, creature.Out*block.Proud)
+			if got := pose.Out(creature.HeldAt()); got.Sub(want).Len() > 1e-6 {
 				t.Errorf("%s seed %d: held at %v, want %v", name, number, got,
 					want)
 			}

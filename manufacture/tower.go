@@ -37,6 +37,8 @@ type TowerSpec struct {
 	// Cyber and Planted pin the cyberpunk layer and the planting on or
 	// off, and Spiral a tower of blocks that turn as they rise.
 	Cyber, Planted, Spiral *bool
+	// Gargoyles pins the gargoyles under the tower's ledges on or off.
+	Gargoyles *bool
 	// Storeys and Segments pin how many storeys a shaft has and how many
 	// segments it is cut into; Width is the width of the plan at its
 	// foot in metres. Each is nought if not pinned.
@@ -143,6 +145,10 @@ func (row towerRow) madeLevelled(from seed, pass cities.Pass,
 		return good{}, err
 	}
 	made, err := goodOfRendered(drawn)
+	if err != nil {
+		return good{}, err
+	}
+	made, err = row.gargoyled(made, tower, from, string(pass.Finest))
 	if err != nil {
 		return good{}, err
 	}
