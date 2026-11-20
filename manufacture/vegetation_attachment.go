@@ -52,7 +52,7 @@ func (plant seasonalPlant) attachments(plan plantPlan, detail string) ([]plantAt
 func (plan plantPlan) bark(detail string) ([]part, error) {
 	var parts []part
 	fine := cut{around: int(plantValue("stem-sides-" + detail))}
-	for _, axis := range plan.axes {
+	for _, axis := range plan.woody() {
 		run := axis.end.Sub(axis.root)
 		length := measure.Metres(run.Len())
 		tube, err := newTube(length,
@@ -71,9 +71,10 @@ func (plan plantPlan) bark(detail string) ([]part, error) {
 
 // bounds encloses every possible roundness without manufacturing all details.
 func (plan plantPlan) bounds() maths.Box {
-	first := plan.axes[spaceZero]
+	woody := plan.woody()
+	first := woody[spaceZero]
 	box := maths.SegmentBox(first.root, first.end, first.radius)
-	for _, axis := range plan.axes[spaceOne:] {
+	for _, axis := range woody[spaceOne:] {
 		box = enclosing(box, maths.SegmentBox(axis.root, axis.end, axis.radius))
 	}
 	return box
