@@ -134,6 +134,7 @@ func (drawing *drawer) colours(bays int) []option {
 	spread := drawing.count("palette-spread", district)
 	palette := drawing.subset("palette", spread, district)
 	differ := drawing.chance("distinct-neighbours", district)
+	drawing.differed = differ
 	colours := make([]option, bays)
 	for index := range colours {
 		var skip []string
@@ -256,14 +257,24 @@ func (plan rowPlan) planted(drawing *drawer, index int, tower bool,
 
 // Run is the room a terrace takes before any of it is drawn: the length
 // of its row of bays, and how far it reaches from the line of its front
-// to the back of its deepest part.
-type Run struct{ Length, Depth float64 }
+// to the back of its deepest part. It also says the colours of the walls
+// of the first and the last bay, and whether the culture says that no two
+// neighbours share a colour, so that a row made of several terraces can
+// keep that rule where one ends and the next begins.
+type Run struct {
+	Length, Depth float64
+	// First and Last are the names of the colours of the first and the
+	// last bay of the terrace, along x from nought.
+	First, Last string
+	// Differ is whether the culture says no two neighbours share a colour.
+	Differ bool
+}
 
-// TerraceRun is the room the terrace of a culture and a seed takes. It
-// draws the row's plan and none of its bays, and is the room the same
-// seed's terrace has in TerraceAt. A tower stands against the front of
-// the row and as deep as a bay is wide, so it may reach further back than
-// the bays do.
+// TerraceRun is the room the terrace of a culture and a seed takes, and
+// the colours of its ends. It draws the row's plan and none of its bays,
+// and is the room the same seed's terrace has in TerraceAt. A tower stands
+// against the front of the row and as deep as a bay is wide, so it may
+// reach further back than the bays do.
 func TerraceRun(culture string, seed Seed) (Run, error) {
 	drawing, err := newDrawer(culture, seed)
 	if err != nil {
@@ -277,7 +288,13 @@ func TerraceRun(culture string, seed Seed) (Run, error) {
 	if plan.tower != noTower {
 		depth = math.Max(depth, plan.pitch)
 	}
-	return Run{Length: float64(plan.bays) * plan.pitch, Depth: depth}, nil
+	run := Run{Length: float64(plan.bays) * plan.pitch, Depth: depth,
+		Differ: drawing.differed}
+	if len(plan.colours) > 0 {
+		run.First = plan.colours[0].Name
+		run.Last = plan.colours[len(plan.colours)-1].Name
+	}
+	return run, nil
 }
 
 // crown is a tower's roof: a hip drawn in almost to a point, as high as
