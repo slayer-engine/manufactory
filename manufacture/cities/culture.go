@@ -272,6 +272,11 @@ type drawer struct {
 	// homes says the windows drawn belong to households: a dwelling's
 	// windows are lit, curtained and framed together, by its choices.
 	homes bool
+	// storeyBase is how many storeys stand under the tier being drawn, so
+	// that its storeys are drawn as those that follow, and onDecks the
+	// storeys of a building that stand on a deck, by bay and storey.
+	storeyBase int
+	onDecks    map[Place]bool
 }
 
 // newDrawer is a drawer of the culture of a name, for a seed.

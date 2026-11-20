@@ -76,7 +76,8 @@ func (drawing *drawer) household(at Place) *Household {
 			"home", at))
 		home.Cover = drawing.number("household-cover", at)
 	}
-	if at.Storey > 0 && drawing.chance("balcony-share", at) {
+	deck := drawing.onDecks[Place{Bay: at.Bay, Storey: at.Storey}]
+	if at.Storey > 0 && !deck && drawing.chance("balcony-share", at) {
 		home.balcony(drawing, at)
 	}
 	if home.Balcony == "" && drawing.chance("household-aircon", at) {

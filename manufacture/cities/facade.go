@@ -85,7 +85,10 @@ type Facade struct {
 	Iron     *thing.Material
 	// System is the method the face is built by, and what shows of it, at
 	// the demo level. Its zero value shows nothing.
-	System  System
+	System System
+	// Upper says the face is a tier that stands on another's roof: it has
+	// no plinth.
+	Upper   bool
 	Measure func(name string) float64
 	// Storeys are the openings of each storey, the lowest first, each
 	// in order along the face and apart from the next.
@@ -138,7 +141,9 @@ func (facade Facade) Parts() ([]Placed, error) {
 	if facade.Level == demoLevel {
 		filled = append(filled, facade.cornice()...)
 		filled = append(filled, facade.fixtures()...)
-		filled = append(filled, facade.plinth()...)
+		if !facade.Upper {
+			filled = append(filled, facade.plinth()...)
+		}
 	}
 	return append(wall, filled...), nil
 }

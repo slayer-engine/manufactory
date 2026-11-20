@@ -60,6 +60,10 @@ type massShape struct {
 	// whatever else stands on the face, a stair core.
 	from  float64
 	tower bool
+	// reach is how far the front of the highest storeys stands back from
+	// the front of the lowest, where a building steps back: a stair core
+	// is as much deeper, to reach back to them.
+	reach float64
 }
 
 // doorKind is where a house has its door.
@@ -217,7 +221,7 @@ func (drawing *drawer) facade(at Place, shape massShape,
 	height := float64(shape.storeys) * drawing.number("storey-height", at)
 	storeys := make([][]Opening, shape.storeys)
 	for index := range storeys {
-		at.Storey = index
+		at.Storey = index + drawing.storeyBase
 		storeys[index] = drawing.storey(at, shape)
 	}
 	var system System

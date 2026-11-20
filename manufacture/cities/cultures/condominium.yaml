@@ -534,3 +534,69 @@ elements:
   - {name: rubber, weight: 1, colour: [0.02, 0.02, 0.02], gloss: 0.1}
   kind: picked
   by: "condominium detail study, 2026-11-19, by eye"
+# Setbacks and decks, 2026-11-19: a tall building may step back every few
+# storeys, and each roof it leaves bare is a deck.
+- {element: tall-share, says: "share of buildings that are tall, of many storeys", scope: bay, draw: share, unit: chance, share: 0.45, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: tall-storeys, says: "storeys of a tall building", scope: bay, draw: range, unit: storeys, whole: true, least: 8, most: 12, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: setback-share, says: "share of buildings that step back as they rise", scope: bay, draw: share, unit: chance, share: 0.75, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: setback-every, says: "how many storeys a building rises before it steps back", scope: bay, draw: range, unit: storeys, whole: true, least: 3, most: 4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: setback-depth, says: "how far the front stands back at each step", scope: bay, draw: range, unit: m, least: 2.6, most: 3.2, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: setback-least-depth, says: "the least depth a tier may have, from its back to its front, before it stops stepping back", scope: district, draw: range, unit: m, least: 4.5, most: 4.5, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-margin, says: "how far a deck's usable floor stands off the face of the tier above", scope: district, draw: range, unit: m, least: 0.5, most: 0.5, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-thickness, says: "thickness of a deck's boards", scope: district, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- element: deck-colour
+  says: the boards of a deck
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: weathered, weight: 2, colour: [0.2, 0.15, 0.1], gloss: 0.05}
+  - {name: grey, weight: 1, colour: [0.15, 0.15, 0.15], gloss: 0.05}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"
+- {element: deck-rail-height, says: "height of a deck's railing", scope: district, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "condominium detail study, 2026-11-19, a guard's usual height"}
+- {element: deck-rail-post, says: "thickness of a deck railing's posts", scope: district, draw: range, unit: m, least: 0.06, most: 0.06, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-rail-pitch, says: "how far apart the posts of a deck's railing are", scope: district, draw: range, unit: m, least: 1.2, most: 1.2, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-planters, says: "how many planters stand along a deck's front", scope: bay, draw: range, unit: planters, whole: true, least: 3, most: 5, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-planter-width, says: "width of a deck planter", scope: district, draw: range, unit: m, least: 1, most: 1, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-planter-height, says: "height of a deck planter's trough", scope: district, draw: range, unit: m, least: 0.45, most: 0.45, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-planter-depth, says: "depth of a deck planter", scope: district, draw: range, unit: m, least: 0.5, most: 0.5, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-foliage-height, says: "height of the leaves in a deck planter", scope: district, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-gap, says: "the gap kept between things on a deck", scope: district, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-table-width, says: "width of a deck table", scope: district, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-table-height, says: "height of a deck table", scope: district, draw: range, unit: m, least: 0.75, most: 0.75, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-table-depth, says: "depth of a deck table", scope: district, draw: range, unit: m, least: 0.8, most: 0.8, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: deck-chairs, says: "how many chairs stand round a deck's table", scope: bay, draw: range, unit: chairs, whole: true, least: 2, most: 4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: pergola-share, says: "share of decks with a pergola over the table", scope: bay, draw: share, unit: chance, share: 0.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: pergola-width, says: "width of a pergola", scope: district, draw: range, unit: m, least: 4, most: 4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: pergola-height, says: "height of a pergola's posts", scope: district, draw: range, unit: m, least: 2.4, most: 2.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: pergola-post, says: "thickness of a pergola's posts and beams", scope: district, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: pergola-pitch, says: "how far apart the slats of a pergola are", scope: district, draw: range, unit: m, least: 0.4, most: 0.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+# Telescopes and billboards, 2026-11-19: the catalogue's domed optical
+# observatory, drawn small, on some roofs and decks; signs that glow.
+- {element: telescope-share, says: "share of roofs and decks with a telescope on them", scope: bay, draw: share, unit: chance, share: 0.35, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: telescope-scale, says: "how much of its catalogue size a telescope on a roof is drawn at", scope: district, draw: range, unit: share, least: 0.4, most: 0.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: telescope-diameter, says: "the width across of the catalogue's optical observatory at its own size", scope: district, draw: range, unit: m, least: 24, most: 24, kind: picked, by: "manufacture/kinds.go, the optical-observatory kind, 2026-11-19"}
+- {element: roof-board-share, says: "share of buildings with a billboard on the roof", scope: bay, draw: share, unit: chance, share: 0.4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: wall-board-share, says: "share of buildings with a billboard on a blank side wall", scope: bay, draw: share, unit: chance, share: 0.5, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: board-left, says: "share of wall billboards that are on the left end of the building, and not the right", scope: bay, draw: share, unit: chance, share: 0.5, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: board-width, says: "width of a roof billboard", scope: district, draw: range, unit: m, least: 6, most: 6, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: board-height, says: "height of a roof billboard", scope: district, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: board-post, says: "thickness of the posts a roof billboard stands on", scope: district, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: board-lift, says: "height of a roof billboard's foot over the roof", scope: district, draw: range, unit: m, least: 1.5, most: 1.5, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: board-thickness, says: "thickness of a billboard", scope: district, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: wall-board-rise, says: "height of the foot of a side-wall billboard over the ground", scope: district, draw: range, unit: m, least: 4, most: 4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: wall-board-height, says: "height of a side-wall billboard", scope: district, draw: range, unit: m, least: 4, most: 4, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- {element: wall-board-inset, says: "how far in from the front and the back of a side wall its billboard stands", scope: district, draw: range, unit: m, least: 1.5, most: 1.5, kind: picked, by: "condominium detail study, 2026-11-19, by eye"}
+- element: board-colour
+  says: the colour a billboard glows
+  scope: bay
+  draw: options
+  unit: share of light
+  options:
+  - {name: magenta, weight: 1, colour: [0.85, 0.15, 0.55], gloss: 0.2}
+  - {name: cyan, weight: 1, colour: [0.1, 0.65, 0.85], gloss: 0.2}
+  - {name: warm-white, weight: 1, colour: [0.9, 0.78, 0.55], gloss: 0.2}
+  - {name: green, weight: 1, colour: [0.2, 0.85, 0.35], gloss: 0.2}
+  kind: picked
+  by: "condominium detail study, 2026-11-19, by eye"

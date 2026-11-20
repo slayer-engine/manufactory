@@ -69,6 +69,17 @@ type Design struct {
 	Name     string
 	Massing  []Mass
 	Elements []Placed
+	// Mounts are places where the design keeps a thing the manufactory
+	// makes, which this package knows nothing of.
+	Mounts []Mount
+}
+
+// Mount is a place for a thing of a kind in the manufactory's catalogue,
+// a telescope on a roof: the kind's name, where it stands in the design's
+// frame, and how much of its usual size it is drawn at.
+type Mount struct {
+	Kind  string
+	Place maths.Subspace
 }
 
 // Lot is the ground a drawn building stands on.
