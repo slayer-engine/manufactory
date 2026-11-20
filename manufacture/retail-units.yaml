@@ -1,0 +1,319 @@
+# Street-level retail, 2026-11-19: the shopfronts at the foot of a city
+# street, as data. Each unit type below is one shopfront. A frontage is a
+# row of them, drawn from the seed with a rule that no two of a kind stand
+# side by side. Every value is picked, not measured, by eye.
+#
+# Places are metres in a unit's own frame. x runs along the front from the
+# unit's left edge as a person in the street sees it; y is up from the
+# pavement; z is out into the street, so the wall plane is z nought and a
+# room lies at negative z. A unit is a whole number of the city's bays
+# wide (manufacture/city-choices.yaml, bay-pitch) and a storey tall (its
+# storey-max), the height of a city building's ground floor.
+#
+# A part is a box [x0 y0 z0 x1 y1 z1] or a prism [x y z radius length], a
+# round solid about its middle with its axis y (up) unless axis says x or z.
+# count and step repeat a part. from is the first detail level that draws
+# it: hull (the default), quick or demo. At hull a shopfront is a lit
+# opening; at quick it has its counter, door and sign; at demo, its stools
+# and bowls.
+#
+# A light is a point: its kelvin heat and its luminance at a metre in the
+# kit's relative light, as a set's lamp is given. The tracer lights by
+# lamps and not by what glows, so every glowing thing that should throw
+# light on the pavement has a lamp with it.
+#
+# A unit's sign slot [x0 y0 x1 y1] is a named place on its wall plane for a
+# lettered sign made by another kind. The frontage draws nothing in it.
+run:
+  units: 8
+shell:
+  # floor is the height of a unit's floor above the pavement: a step.
+  floor: 0.15
+  # slab is the thickness of the ceiling slab under the storey above.
+  slab: 0.25
+  # wall is the thickness of the front wall.
+  wall: 0.3
+  # partition is the thickness of the back and side walls.
+  partition: 0.2
+materials:
+  plaster-dark: {colour: [0.05, 0.045, 0.05], gloss: 0.05}
+  brick-dark: {colour: [0.075, 0.035, 0.03], gloss: 0.08}
+  plaster-warm: {colour: [0.34, 0.21, 0.12]}
+  plaster-dim: {colour: [0.14, 0.08, 0.06]}
+  # the same look as plaster-dim, in its own slot: a ceiling and a back wall
+  # of one material share an edge the mesh refuses.
+  ceiling-dim: {colour: [0.14, 0.08, 0.06]}
+  # likewise the side walls of a room, which touch its back wall.
+  side-dim: {colour: [0.14, 0.08, 0.06]}
+  side-warm: {colour: [0.34, 0.21, 0.12]}
+  side-white: {colour: [0.62, 0.62, 0.64]}
+  plaster-white: {colour: [0.62, 0.62, 0.64]}
+  tile-dark: {colour: [0.05, 0.045, 0.04], gloss: 0.35}
+  tile-pale: {colour: [0.45, 0.45, 0.46], gloss: 0.3}
+  ceiling-warm: {colour: [0.24, 0.16, 0.1]}
+  ceiling-white: {colour: [0.5, 0.5, 0.52]}
+  wood: {colour: [0.17, 0.085, 0.04], gloss: 0.1}
+  wood-light: {colour: [0.36, 0.21, 0.11], gloss: 0.2}
+  steel: {colour: [0.5, 0.5, 0.52], gloss: 0.5}
+  stool-red: {colour: [0.33, 0.03, 0.03], gloss: 0.3}
+  bowl-white: {colour: [0.72, 0.72, 0.66], gloss: 0.4}
+  condiment: {colour: [0.3, 0.05, 0.03]}
+  indigo: {colour: [0.01, 0.04, 0.45]}
+  menu-glow: {colour: [0.05, 0.04, 0.02], glow: [0.8, 0.52, 0.2]}
+  lantern-red: {colour: [0.2, 0.02, 0.01], glow: [1.3, 0.12, 0.05]}
+  beer-red: {colour: [0.2, 0.01, 0.02], glow: [1.3, 0.07, 0.13]}
+  neon-blue: {colour: [0.01, 0.03, 0.2], glow: [0.15, 0.5, 2.2]}
+  bulb-amber: {colour: [0.2, 0.1, 0.02], glow: [1.6, 0.8, 0.25]}
+  amber-glow: {colour: [0.1, 0.05, 0.015], glow: [0.55, 0.26, 0.07]}
+  jukebox-glow: {colour: [0.02, 0.03, 0.1], glow: [0.2, 0.35, 1.1]}
+  door-steel: {colour: [0.05, 0.05, 0.055], gloss: 0.3}
+  bars-iron: {colour: [0.02, 0.02, 0.022], gloss: 0.3}
+  aluminium: {colour: [0.55, 0.56, 0.58], gloss: 0.6}
+  concrete: {colour: [0.17, 0.17, 0.165]}
+  sticker-a: {colour: [0.6, 0.05, 0.05]}
+  sticker-b: {colour: [0.05, 0.3, 0.6]}
+  sticker-c: {colour: [0.65, 0.55, 0.05]}
+  sticker-d: {colour: [0.7, 0.7, 0.68]}
+  sticker-e: {colour: [0.08, 0.5, 0.2]}
+  tag-pink: {colour: [0.7, 0.1, 0.35]}
+  tag-cyan: {colour: [0.05, 0.55, 0.6]}
+  shutter: {colour: [0.25, 0.26, 0.28], gloss: 0.4}
+  shutter-box: {colour: [0.14, 0.14, 0.15], gloss: 0.3}
+  security-glow: {colour: [0.3, 0.3, 0.3], glow: [1.2, 1.25, 1.4]}
+  vending-red: {colour: [0.33, 0.02, 0.02], gloss: 0.5}
+  vending-blue: {colour: [0.03, 0.08, 0.3], gloss: 0.5}
+  vending-glow-white: {colour: [0.3, 0.3, 0.3], glow: [1.1, 1.15, 1.2]}
+  vending-glow-cool: {colour: [0.2, 0.3, 0.4], glow: [0.5, 0.8, 1.3]}
+  vending-dark: {colour: [0.015, 0.015, 0.018], gloss: 0.4}
+  tube-light: {colour: [0.5, 0.5, 0.5], glow: [2.2, 2.3, 2.5]}
+  fridge-glow: {colour: [0.3, 0.35, 0.4], glow: [0.9, 1.2, 1.5]}
+  shelf-white: {colour: [0.6, 0.6, 0.6]}
+  counter-white: {colour: [0.55, 0.55, 0.56], gloss: 0.3}
+  register-glow: {colour: [0.02, 0.1, 0.05], glow: [0.1, 1.0, 0.4]}
+  product-red: {colour: [0.5, 0.05, 0.04]}
+  product-green: {colour: [0.05, 0.4, 0.1]}
+  product-yellow: {colour: [0.6, 0.5, 0.05]}
+  band-teal: {colour: [0.02, 0.2, 0.15], glow: [0.05, 0.9, 0.7]}
+  crate-yellow: {colour: [0.55, 0.38, 0.02], gloss: 0.2}
+  brown-glass: {colour: [0.1, 0.05, 0.02], gloss: 0.6}
+  condenser-grey: {colour: [0.3, 0.31, 0.32], gloss: 0.2}
+  fan-dark: {colour: [0.02, 0.02, 0.02], gloss: 0.3}
+  bike-dark: {colour: [0.02, 0.02, 0.025], gloss: 0.4}
+  bag-black: {colour: [0.012, 0.012, 0.014], gloss: 0.5}
+  drain-iron: {colour: [0.015, 0.015, 0.017], gloss: 0.3}
+  wall-blank: {colour: [0.22, 0.22, 0.23]}
+props:
+  # Beer crates stacked three high, two wide, with bottles on the top.
+  crates:
+    says: yellow plastic crates, stacked
+    parts:
+      - {material: crate-yellow, box: [0, 0, 0, 0.5, 0.32, 0.36], count: 2, step: [0.52, 0, 0]}
+      - {material: crate-yellow, box: [0.02, 0.34, 0.01, 0.48, 0.66, 0.35], count: 2, step: [0.52, 0, 0]}
+      - {material: crate-yellow, box: [0.28, 0.68, 0.0, 0.78, 1.0, 0.36]}
+      - {material: brown-glass, prism: [0.4, 1.14, 0.18, 0.035, 0.26], count: 4, step: [0.1, 0, 0], from: demo}
+  # An air conditioner's condenser on its bracket, its fan facing out.
+  condenser:
+    says: a condenser unit hung on the wall above the pavement
+    parts:
+      - {material: condenser-grey, box: [0, 2.6, 0.04, 0.9, 3.25, 0.4]}
+      - {material: steel, box: [0.1, 2.5, 0.0, 0.14, 2.62, 0.3]}
+      - {material: steel, box: [0.76, 2.5, 0.0, 0.8, 2.62, 0.3]}
+      - {material: fan-dark, prism: [0.45, 2.92, 0.4, 0.26, 0.02], axis: z, from: demo}
+  # A bicycle, leaning at the wall.
+  bicycle:
+    says: a bicycle, its wheels and a plain frame
+    parts:
+      - {material: bike-dark, prism: [0.0, 0.34, 0.0, 0.33, 0.03], axis: z}
+      - {material: bike-dark, prism: [1.05, 0.34, 0.0, 0.33, 0.03], axis: z}
+      - {material: bike-dark, box: [0.1, 0.6, -0.015, 1.0, 0.65, 0.015], from: demo}
+      - {material: bike-dark, box: [0.4, 0.34, -0.015, 0.45, 0.95, 0.015], from: demo}
+      - {material: bike-dark, box: [0.98, 0.34, -0.015, 1.03, 1.02, 0.015], from: demo}
+      - {material: bike-dark, box: [0.96, 1.02, -0.22, 1.05, 1.06, 0.22], from: demo}
+      - {material: bike-dark, box: [0.3, 0.95, -0.06, 0.58, 0.99, 0.06], from: demo}
+  # Black bin bags, slumped against each other.
+  bags:
+    says: three black bin bags
+    parts:
+      - {material: bag-black, prism: [0.2, 0.2, 0.2, 0.22, 0.4]}
+      - {material: bag-black, prism: [0.58, 0.17, 0.3, 0.19, 0.34]}
+      - {material: bag-black, prism: [0.35, 0.16, 0.6, 0.18, 0.32]}
+      - {material: bag-black, box: [0.16, 0.4, 0.16, 0.24, 0.5, 0.24], from: demo}
+  # A drain grate let into the pavement, a hair above it.
+  drain:
+    says: an iron drain grate
+    parts:
+      - {material: drain-iron, box: [0, 0.0, 0, 0.6, 0.012, 0.36]}
+      - {material: bars-iron, box: [0.05, 0.012, 0.04, 0.07, 0.02, 0.32], count: 10, step: [0.055, 0, 0], from: demo}
+units:
+  ramen:
+    says: a ramen counter with an open front, stools, pots and a noren
+    bays: 2
+    weight: 3
+    depth: 5.2
+    opening: [0.5, 0.15, 6.7, 2.75]
+    wall: plaster-dark
+    floor: tile-dark
+    ceiling: ceiling-warm
+    inner: plaster-warm
+    sides: side-warm
+    sign: [1.2, 2.85, 6.0, 3.4]
+    parts:
+      - {says: the counter's body, material: wood, box: [0.9, 0.15, -3.0, 5.3, 1.0, -2.2]}
+      - {says: menu board as a plain glowing panel, material: menu-glow, box: [3.9, 1.5, -4.99, 5.7, 2.5, -4.95]}
+      - {says: hood over the stove, material: steel, box: [0.9, 2.0, -4.7, 3.5, 2.35, -3.7], from: quick}
+      - {says: the vent duct, material: steel, box: [1.9, 2.35, -4.4, 2.5, 3.25, -3.9], from: quick}
+      - {says: the stove, material: steel, box: [1.0, 0.15, -4.6, 3.4, 0.95, -3.8], from: quick}
+      - {says: the counter's top, material: wood-light, box: [0.8, 1.0, -3.05, 5.4, 1.06, -2.15], from: quick}
+      - {says: menu cards, material: menu-glow, box: [0.5, 1.9, -4.99, 0.9, 2.4, -4.95], count: 3, step: [0.5, 0, 0], from: quick}
+      - {says: the noren over the door split in three, material: indigo, box: [5.5, 1.5, -0.05, 5.86, 2.65, 0.02], count: 3, step: [0.4, 0, 0], from: quick}
+      - {says: the noren's rod, material: wood, box: [5.4, 2.65, -0.06, 6.8, 2.7, 0.0], from: quick}
+      - {says: the exterior steam vent, material: steel, box: [6.85, 2.5, 0.0, 7.05, 3.4, 0.2], from: quick}
+      - {says: a paper lantern at each pier, material: lantern-red, prism: [0.25, 2.2, 0.2, 0.2, 0.45], from: quick}
+      - {says: the second lantern, material: lantern-red, prism: [6.95, 2.2, 0.2, 0.2, 0.45], from: quick}
+      - {says: stool legs, material: stool-red, prism: [1.1, 0.46, -1.55, 0.05, 0.62], count: 5, step: [0.9, 0, 0], from: demo}
+      - {says: stool seats, material: stool-red, prism: [1.1, 0.805, -1.55, 0.21, 0.07], count: 5, step: [0.9, 0, 0], from: demo}
+      - {says: bowls on the counter, material: bowl-white, prism: [1.4, 1.095, -2.6, 0.11, 0.07], count: 4, step: [1.0, 0, 0], from: demo}
+      - {says: condiments, material: condiment, box: [1.0, 1.06, -2.45, 1.12, 1.2, -2.35], count: 5, step: [0.9, 0, 0], from: demo}
+      - {says: pots on the stove, material: steel, prism: [1.6, 1.175, -4.2, 0.32, 0.45], count: 2, step: [1.0, 0, 0], from: demo}
+    lights:
+      - {at: [2.0, 3.0, -2.0], heat: 2700, luminance: 10}
+      - {at: [5.0, 3.0, -2.0], heat: 2700, luminance: 10}
+      - {at: [3.0, 1.8, -4.2], heat: 2400, luminance: 2}
+      - {at: [0.25, 2.2, 0.55], heat: 1900, luminance: 3}
+      - {at: [6.95, 2.2, 0.55], heat: 1900, luminance: 3}
+      - {at: [2.0, 2.5, 0.3], heat: 2400, luminance: 4}
+      - {at: [5.0, 2.5, 0.3], heat: 2400, luminance: 4}
+    props:
+      - {prop: bags, chance: 0.5, x: [0.3, 5.5], z: [0.8, 1.6], from: quick}
+      - {prop: crates, chance: 0.3, x: [0.3, 5.0], z: [0.8, 1.4], from: quick}
+      - {prop: bicycle, chance: 0.25, x: [0.3, 5.0], z: [0.9, 1.2], from: quick}
+      - {prop: drain, chance: 0.4, x: [0.5, 6.0], z: [1.5, 2.0], from: quick}
+  dive:
+    says: a narrow dark front, one small window with a beer sign, a heavy door
+    bays: 1
+    weight: 2
+    depth: 7
+    opening: [0.45, 1.05, 1.75, 2.05]
+    wall: brick-dark
+    floor: tile-dark
+    ceiling: ceiling-dim
+    inner: plaster-dim
+    sides: side-dim
+    sign: [0.5, 2.2, 3.1, 3.0]
+    parts:
+      - {says: the beer sign as a plain glowing panel, material: beer-red, box: [0.6, 1.3, -0.12, 1.6, 1.9, -0.06]}
+      - {says: a blue neon strip under it, material: neon-blue, box: [0.55, 1.15, -0.12, 1.65, 1.22, -0.06]}
+      - {says: bars across the window, material: bars-iron, box: [0.6, 1.05, 0.02, 0.64, 2.05, 0.06], count: 3, step: [0.34, 0, 0], from: quick}
+      - {says: the heavy door, material: door-steel, box: [2.15, 0.15, 0.0, 3.25, 2.3, 0.1], from: quick}
+      - {says: the door handle, material: aluminium, box: [2.3, 1.0, 0.1, 2.36, 1.45, 0.18], from: quick}
+      - {says: the step, material: concrete, box: [1.95, 0.0, 0.0, 3.45, 0.15, 0.5], from: quick}
+      - {says: the bulb over the door, material: bulb-amber, box: [2.6, 2.4, 0.1, 2.8, 2.5, 0.25], from: quick}
+      - {says: blank wall for paste-ups and paint, material: wall-blank, box: [0.1, 0.2, 0.0, 1.95, 0.95, 0.006], from: quick}
+      - {says: the bar, material: wood, box: [0.25, 0.15, -5.6, 0.9, 1.05, -1.4], from: quick}
+      - {says: the back bar glowing, material: amber-glow, box: [0.3, 1.55, -6.79, 3.3, 2.5, -6.77], from: quick}
+      - {says: the bar top, material: wood-light, box: [0.2, 1.05, -5.65, 0.95, 1.1, -1.35], from: demo}
+      - {says: the jukebox, material: door-steel, box: [1.1, 0.15, -1.6, 1.7, 1.7, -1.0], from: demo}
+      - {says: the jukebox's face, material: jukebox-glow, box: [1.15, 1.0, -1.0, 1.65, 1.65, -0.98], from: demo}
+      - {says: bar stool legs, material: stool-red, prism: [1.45, 0.46, -2.4, 0.04, 0.62], count: 3, step: [0, 0, -0.9], from: demo}
+      - {says: bar stool seats, material: stool-red, prism: [1.45, 0.805, -2.4, 0.18, 0.07], count: 3, step: [0, 0, -0.9], from: demo}
+      - {says: the back bar's shelf, material: wood, box: [0.3, 1.45, -6.78, 3.3, 1.52, -6.55], from: demo}
+      - {says: bottles on the shelf, material: brown-glass, prism: [0.45, 1.66, -6.65, 0.04, 0.28], count: 12, step: [0.24, 0, 0], from: demo}
+    lights:
+      - {at: [1.1, 1.6, 0.8], heat: 1900, luminance: 6}
+      - {at: [2.7, 2.55, 0.45], heat: 2300, luminance: 3}
+      - {at: [1.8, 3.0, -3.6], heat: 2200, luminance: 0.8}
+    scatter:
+      - {says: stickers on the low wall, region: [0.1, 0.2, 1.95, 0.95], z: 0.008, count: 5, size: [0.1, 0.17], materials: [sticker-a, sticker-b, sticker-c, sticker-d, sticker-e], from: quick}
+      - {says: stickers high on the wall, region: [0.1, 2.2, 3.5, 3.3], z: 0.0, count: 5, size: [0.1, 0.17], materials: [sticker-a, sticker-b, sticker-c, sticker-d, sticker-e], from: quick}
+    props:
+      - {prop: bags, chance: 0.6, x: [0.2, 1.4], z: [0.7, 1.2], from: quick}
+      - {prop: crates, chance: 0.5, x: [1.0, 2.0], z: [0.8, 1.2], from: quick}
+      - {prop: drain, chance: 0.4, x: [0.4, 2.4], z: [1.5, 2.0], from: quick}
+  shuttered:
+    says: a unit with its roller shutter down
+    bays: 1
+    weight: 1.5
+    depth: 4
+    opening: [0.3, 0.15, 3.3, 2.8]
+    wall: plaster-dark
+    floor: tile-dark
+    ceiling: ceiling-dim
+    inner: plaster-dim
+    sides: side-dim
+    parts:
+      - {says: the shutter, material: shutter, box: [0.25, 0.15, -0.2, 3.35, 2.8, -0.04]}
+      - {says: the shutter's housing, material: shutter-box, box: [0.2, 2.8, -0.1, 3.4, 3.15, 0.28], from: quick}
+      - {says: the shutter's bottom bar, material: shutter-box, box: [0.25, 0.15, -0.04, 3.35, 0.28, 0.1], from: quick}
+      - {says: the shutter's slats, material: shutter, box: [0.25, 0.3, -0.08, 3.35, 0.33, 0.02], count: 9, step: [0, 0.26, 0], from: quick}
+      - {says: a security light's housing, material: shutter-box, box: [1.65, 3.2, 0.0, 1.95, 3.3, 0.3], from: quick}
+      - {says: a security light's face, material: security-glow, box: [1.7, 3.16, 0.05, 1.9, 3.2, 0.25], from: quick}
+    lights:
+      - {at: [1.8, 3.05, 0.6], heat: 5200, luminance: 1.2}
+    scatter:
+      - {says: stickers on the shutter, region: [0.4, 0.4, 3.2, 2.6], z: 0.025, count: 8, size: [0.14, 0.2], materials: [sticker-a, sticker-b, sticker-c, sticker-d, sticker-e], from: quick}
+      - {says: tags on the shutter, region: [0.4, 0.5, 3.0, 2.4], z: 0.025, count: 3, size: [0.6, 0.12], materials: [tag-pink, tag-cyan], from: quick}
+    props:
+      - {prop: condenser, chance: 0.4, x: [0.2, 2.4], z: [0.0, 0.0], from: quick}
+      - {prop: crates, chance: 0.4, x: [0.3, 2.0], z: [0.6, 1.2], from: quick}
+      - {prop: bags, chance: 0.5, x: [0.3, 2.4], z: [0.7, 1.3], from: quick}
+  vending:
+    says: a blank wall with a pair of vending machines glowing on the pavement
+    bays: 1
+    weight: 1.5
+    depth: 0
+    wall: plaster-dark
+    floor: tile-dark
+    ceiling: plaster-dim
+    inner: plaster-dim
+    parts:
+      - {says: the red machine, material: vending-red, box: [0.4, 0.0, 0.0, 1.45, 1.95, 0.8]}
+      - {says: the blue machine, material: vending-blue, box: [1.75, 0.0, 0.0, 2.8, 1.95, 0.8]}
+      - {says: the red machine's lit face, material: vending-glow-white, box: [0.5, 0.5, 0.8, 1.35, 1.8, 0.82]}
+      - {says: the blue machine's lit face, material: vending-glow-cool, box: [1.85, 0.5, 0.8, 2.7, 1.8, 0.82]}
+      - {says: the red machine's chute, material: vending-dark, box: [0.6, 0.15, 0.8, 1.2, 0.4, 0.84], from: quick}
+      - {says: the blue machine's chute, material: vending-dark, box: [1.95, 0.15, 0.8, 2.55, 0.4, 0.84], from: quick}
+      - {says: the red machine's coin slot, material: vending-dark, box: [1.25, 1.0, 0.8, 1.32, 1.2, 0.84], from: demo}
+      - {says: the blue machine's coin slot, material: vending-dark, box: [2.6, 1.0, 0.8, 2.67, 1.2, 0.84], from: demo}
+    lights:
+      - {at: [0.9, 1.2, 1.15], heat: 5600, luminance: 2.2}
+      - {at: [2.3, 1.2, 1.15], heat: 7500, luminance: 2.2}
+    scatter:
+      - {says: stickers on the wall above, region: [0.1, 2.1, 3.5, 3.4], z: 0.0, count: 4, size: [0.1, 0.17], materials: [sticker-a, sticker-b, sticker-c, sticker-d, sticker-e], from: quick}
+    props:
+      - {prop: bags, chance: 0.4, x: [2.8, 2.8], z: [0.9, 1.3], from: quick}
+      - {prop: drain, chance: 0.5, x: [0.4, 2.4], z: [1.8, 2.2], from: quick}
+      - {prop: bicycle, chance: 0.3, x: [0.4, 2.0], z: [1.5, 1.8], from: quick}
+  konbini:
+    says: a convenience store with a bright glass front
+    bays: 2
+    weight: 1.5
+    depth: 7
+    opening: [0.35, 0.15, 6.85, 2.75]
+    wall: plaster-dark
+    floor: tile-pale
+    ceiling: ceiling-white
+    inner: plaster-white
+    sides: side-white
+    sign: [0.5, 3.05, 6.7, 3.45]
+    parts:
+      - {says: ceiling lights in the front row, material: tube-light, box: [0.8, 3.2, -3.0, 6.4, 3.25, -2.6]}
+      - {says: ceiling lights in the back row, material: tube-light, box: [0.8, 3.2, -5.0, 6.4, 3.25, -4.6]}
+      - {says: the chilled cases along the back, material: shelf-white, box: [0.4, 0.15, -6.75, 6.8, 2.45, -6.4], from: quick}
+      - {says: the chilled cases' lit doors, material: fridge-glow, box: [0.5, 0.4, -6.4, 6.7, 2.3, -6.38], from: quick}
+      - {says: a shelf gondola, material: shelf-white, box: [1.0, 0.15, -4.2, 2.6, 1.55, -3.4], from: quick}
+      - {says: a second shelf gondola, material: shelf-white, box: [4.2, 0.15, -4.2, 5.8, 1.55, -3.4], from: quick}
+      - {says: the till counter, material: counter-white, box: [4.6, 0.15, -1.8, 6.3, 1.05, -0.9], from: quick}
+      - {says: the till's screen, material: register-glow, box: [5.2, 1.05, -1.5, 5.6, 1.35, -1.46], from: quick}
+      - {says: the door's mullions, material: aluminium, box: [2.4, 0.15, -0.05, 2.5, 2.75, 0.05], count: 2, step: [2.3, 0, 0], from: quick}
+      - {says: a band of colour over the glass, material: band-teal, box: [0.3, 2.8, 0.0, 6.9, 3.0, 0.05], from: quick}
+      - {says: snacks on the near gondola, material: product-red, box: [1.1, 1.55, -4.1, 1.4, 1.85, -3.5], count: 4, step: [0.4, 0, 0], from: demo}
+      - {says: snacks on the far gondola, material: product-yellow, box: [4.3, 1.55, -4.1, 4.6, 1.85, -3.5], count: 4, step: [0.4, 0, 0], from: demo}
+      - {says: drinks on the shelves, material: product-green, box: [1.1, 0.6, -3.5, 1.26, 1.0, -3.4], count: 7, step: [0.2, 0, 0], from: demo}
+    lights:
+      - {at: [1.8, 3.0, -2.8], heat: 6500, luminance: 8}
+      - {at: [5.4, 3.0, -2.8], heat: 6500, luminance: 8}
+      - {at: [3.6, 3.0, -5.5], heat: 6000, luminance: 5}
+    props:
+      - {prop: bicycle, chance: 0.4, x: [0.4, 5.0], z: [0.9, 1.3], from: quick}
+      - {prop: bags, chance: 0.3, x: [0.4, 5.5], z: [0.8, 1.4], from: quick}
+      - {prop: drain, chance: 0.4, x: [0.5, 6.0], z: [1.6, 2.1], from: quick}
