@@ -45,6 +45,7 @@ func (tower *Tower) looks() (towerLooks, error) {
 	if drawing.level == demoLevel {
 		made.fine = tower.fined(made)
 		made.body = made.fine.wall
+		tower.surfaced(&made)
 	}
 	if tower.Cyber {
 		made = tower.wetted(made)

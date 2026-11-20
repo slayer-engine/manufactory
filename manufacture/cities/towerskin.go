@@ -307,6 +307,9 @@ func (tower *Tower) wet(look *thing.Material) *thing.Material {
 	wetted.Name += " wet"
 	wetted.Gloss = math.Max(look.Gloss,
 		tower.drawing.fixed("cyber-wet-gloss"))
+	if tower.drawing.level == demoLevel {
+		return tower.grimed(&wetted)
+	}
 	return &wetted
 }
 
