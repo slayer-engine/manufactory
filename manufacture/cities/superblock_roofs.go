@@ -26,13 +26,15 @@ type clutter struct {
 }
 
 // roofs is everything that stands on the roof of a building: a berth if
-// the set brings parts and the draw says so, a yard if the gate says so,
+// the set brings parts and the gate says so, a yard if the gate says so,
 // then the clutter, as many pieces as the accretion reaches, each piece
-// strapped to the next with the scavenged band.
+// strapped to the next with the scavenged band. Parts are added things,
+// so a planned block, at nought, keeps no berth.
 func (growing *accretion) roofs(index int) {
 	drawing := growing.drawing
 	at := Place{Bay: index}
-	if growing.ask.Berths && drawing.chance("berth-share", at) {
+	if growing.ask.Berths && drawing.gate("berth-share", at, growing.grown,
+		nil) {
 		growing.berth(index)
 	}
 	if drawing.gate("yard-share", at, growing.grown, nil) {

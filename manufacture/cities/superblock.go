@@ -271,15 +271,35 @@ func (growing *accretion) sound() error {
 
 // resolved is the accretion as a number from nought to one.
 func (growing *accretion) resolved() (float64, error) {
-	given := growing.ask.Accretion
+	return growing.ask.Accretion.number(growing.drawing)
+}
+
+// number is the accretion as a number from nought to one: the value
+// given, or the one the drawer's seed draws where it is Drawn.
+func (given Accretion) number(drawing *drawer) (float64, error) {
 	if given.Drawn {
-		return growing.drawing.number("accretion-draw", Place{}), nil
+		return drawing.number("accretion-draw", Place{}), nil
 	}
 	if !(given.Value >= 0 && given.Value <= 1) {
 		return 0, fmt.Errorf("cities: a superblock's accretion is from "+
 			"nought to one, not %v", given.Value)
 	}
 	return given.Value, nil
+}
+
+// AccretionOf is the accretion a superblock grown from a seed has, from
+// nought to one, without growing it: the value asked, or the one the seed
+// draws. It is what a weathering that follows the accretion reads.
+func AccretionOf(given Accretion, seed Seed) (float64, error) {
+	drawing, err := newDrawer(superblockCulture, seed)
+	if err != nil {
+		return 0, err
+	}
+	grown, err := given.number(drawing)
+	if err != nil {
+		return 0, err
+	}
+	return grown, drawing.trouble
 }
 
 // grow does the work, in the order a superblock is made: lay out the

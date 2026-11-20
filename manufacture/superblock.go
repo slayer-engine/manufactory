@@ -217,3 +217,12 @@ func (row superblockRow) stood(part scavengedPart, berth cities.Volume,
 
 // quarterTurn is a quarter of a whole turn, in radians.
 const quarterTurn = math.Pi / 2
+
+// SuperblockAccretion is how far a superblock of a seed is grown over,
+// from nought to one: the accretion the ask gives, or the one the seed
+// draws if the ask leaves it to the seed. It does not grow the block. The
+// seed is the number the block is made from.
+func SuperblockAccretion(ask SuperblockAsk, number uint64) (float64, error) {
+	return cities.AccretionOf(cities.Accretion{Value: ask.Accretion,
+		Drawn: ask.Drawn}, cities.Seed(number))
+}

@@ -665,7 +665,7 @@ elements:
   kind: picked
   by: "superblock study, 2026-11-19, by eye"
 - element: berth-share
-  says: the chance that a roof keeps a berth for a part from the set's own mix, where the set gives one
+  says: the chance, at an accretion of one, that a roof keeps a berth for a part from the set's own mix, where the set gives one; a planned block keeps none
   scope: bay
   draw: share
   unit: chance
