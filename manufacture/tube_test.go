@@ -103,7 +103,7 @@ func TestATubesWallIsNinjasOrientedTube(t *testing.T) {
 	for _, run := range runs {
 		want := orientedTube(run.from, run.to, run.foot, run.tip,
 			run.around, barkMaterial)
-		length := run.to.Sub(run.from).Length()
+		length := lengthOf(run.to.Sub(run.from))
 		space, err := spaceAlong(turned(run.from),
 			turned(run.to).Sub(turned(run.from)))
 		if err != nil {

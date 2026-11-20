@@ -11,7 +11,10 @@ import (
 	"github.com/janearc/slayer/geom"
 )
 
-func unitOf(v geom.Vec3) geom.Vec3 { return v.Scale(1 / v.Length()) }
+// lengthOf is the distance from the origin to v.
+func lengthOf(v geom.Vec3) float64 { return math.Sqrt(v.Dot(v)) }
+
+func unitOf(v geom.Vec3) geom.Vec3 { return v.Scale(1 / lengthOf(v)) }
 
 // angleBetween is the angle between two directions, in degrees, with no
 // regard to which way along its line each one points
@@ -56,7 +59,7 @@ func TestWayABranchPointsWhereItPoints(t *testing.T) {
 			}
 			for corner := range 3 {
 				edge := face.V[(corner+1)%3].Sub(face.V[corner])
-				if edge.Length() < 0.5*step {
+				if lengthOf(edge) < 0.5*step {
 					continue
 				}
 				checked++
@@ -186,7 +189,7 @@ func TestWayABranchIsOneConnectedThing(t *testing.T) {
 	}
 	reach := 0.0
 	for _, point := range barkPoints {
-		reach = math.Max(reach, point.Sub(b.Base).Length())
+		reach = math.Max(reach, lengthOf(point.Sub(b.Base)))
 	}
 	if reach < 2.5*step || reach > 3.4*step {
 		t.Errorf("the bark reaches %v from the trunk; a branch of length %v "+
