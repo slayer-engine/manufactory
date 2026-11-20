@@ -964,3 +964,41 @@ elements:
 - {element: billboard-post, says: "side of a billboard's post", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
 - {element: catwalk-depth, says: "depth of the catwalk behind a billboard", scope: row, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
 - {element: catwalk-thick, says: "thickness of the catwalk behind a billboard", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+# the cyberpunk layer at the demo level: air conditioners, ducts, sagging
+# cables and bolted boxes, over the quick level's greebles.
+- {element: cyber-fine-density, says: "demo greebles on a face for each hundred square metres of it", scope: row, draw: range, unit: per 100 m2, least: 2.5, most: 2.5, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- element: cyber-fine-greeble
+  says: the kinds of greeble the demo level adds
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: air, weight: 4}
+  - {name: duct, weight: 2}
+  - {name: cable, weight: 2}
+  - {name: bolted, weight: 3}
+  kind: picked
+  by: "tower detail study 2, 2026-11-19, picked"
+- {element: cyber-air-width, says: "width of an air conditioner hung on a wall", scope: row, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-air-height, says: "height of an air conditioner", scope: row, draw: range, unit: m, least: 0.65, most: 0.65, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-air-depth, says: "how far an air conditioner stands out of the wall", scope: row, draw: range, unit: m, least: 0.4, most: 0.4, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-air-fan, says: "radius of an air conditioner's fan grille", scope: row, draw: range, unit: m, least: 0.22, most: 0.22, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-air-sides, says: "flat sides a fan grille is cut into", scope: row, draw: range, unit: sides, whole: true, least: 12, most: 12, kind: picked, by: "tower detail study 2, 2026-11-19, picked"}
+- {element: cyber-air-grille, says: "how far a fan grille stands out of its box", scope: row, draw: range, unit: m, least: 0.02, most: 0.02, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-duct-side, says: "side of a duct's square section", scope: row, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-duct-length, says: "length of a run of duct along a wall", scope: opening, draw: range, unit: m, least: 4, most: 12, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-duct-drop, says: "how far a duct's elbow runs down the wall", scope: row, draw: range, unit: m, least: 2.5, most: 2.5, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-duct-flange, says: "thickness of a duct's flange and how far it stands round the duct", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-duct-pitch, says: "how far apart a duct's flanges are", scope: row, draw: range, unit: m, least: 1.5, most: 1.5, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-cable-length, says: "how far apart the two hooks a cable hangs between are", scope: opening, draw: range, unit: m, least: 3, most: 9, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-cable-sag, says: "how far a hung cable sags at its middle", scope: row, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-cable-runs, says: "straight runs a hung cable is drawn in", scope: row, draw: range, unit: runs, whole: true, least: 8, most: 8, kind: picked, by: "tower detail study 2, 2026-11-19, picked"}
+- {element: cyber-cable-thick, says: "thickness of a hung cable", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-cable-off, says: "how far a hung cable stands off the wall", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-bolted-width, says: "width of a box bolted to a wall", scope: row, draw: range, unit: m, least: 0.8, most: 0.8, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-bolted-height, says: "height of a box bolted to a wall", scope: row, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-bolted-depth, says: "how far a bolted box stands out of the wall", scope: row, draw: range, unit: m, least: 0.35, most: 0.35, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-conduit, says: "side of the conduit running down from a bolted box", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: cyber-conduit-length, says: "how far a conduit runs down from its box", scope: row, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: bolt-head, says: "side of a bolt's head", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
+- {element: bolt-inset, says: "how far in from a plate's edge its bolts are", scope: row, draw: range, unit: m, least: 0.06, most: 0.06, kind: picked, by: "tower detail study 2, 2026-11-19, by eye"}
