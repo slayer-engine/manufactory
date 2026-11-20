@@ -8,8 +8,8 @@ import (
 // slot.
 const signKind = "human-scale-2m"
 
-// streetOf is the lashed street of a spec, or the test's end.
-func streetOf(t *testing.T, spec LashingsSpec) Kind {
+// lashedStreetOf is the lashed street of a spec, or the test's end.
+func lashedStreetOf(t *testing.T, spec LashingsSpec) Kind {
 	t.Helper()
 	row, err := LashedStreet(spec)
 	if err != nil {
@@ -19,7 +19,7 @@ func streetOf(t *testing.T, spec LashingsSpec) Kind {
 }
 
 func TestALashedStreetIsOneGoodOfCablesAndLanterns(t *testing.T) {
-	made, err := MakeWithComplexity(streetOf(t, LashingsSpec{Density: 1,
+	made, err := MakeWithComplexity(lashedStreetOf(t, LashingsSpec{Density: 1,
 		DensitySaid: true}), sow(1), "hull")
 	if err != nil {
 		t.Fatal(err)
@@ -44,8 +44,8 @@ func TestTheKindIsKnownByItsName(t *testing.T) {
 }
 
 func TestASignKindStandsInTheSlots(t *testing.T) {
-	plain := streetOf(t, LashingsSpec{Density: 1, DensitySaid: true})
-	signed := streetOf(t, LashingsSpec{Density: 1, DensitySaid: true,
+	plain := lashedStreetOf(t, LashingsSpec{Density: 1, DensitySaid: true})
+	signed := lashedStreetOf(t, LashingsSpec{Density: 1, DensitySaid: true,
 		Sign: signKind})
 	one, err := MakeWithComplexity(plain, sow(1), "hull")
 	if err != nil {
