@@ -250,8 +250,11 @@ func (made good) skins() map[slot]surface {
 func (made good) faces() int {
 	faces := 0
 	for _, one := range made.native {
-		if mesh, ok := one.Shape.(interface{ FaceCount() int }); ok {
-			faces += mesh.FaceCount()
+		switch solid := one.Shape.(type) {
+		case *shape.Mesh:
+			faces += len(solid.Faces)
+		case interface{ FaceCount() int }:
+			faces += solid.FaceCount()
 		}
 	}
 	for of, skin := range made.skins() {
