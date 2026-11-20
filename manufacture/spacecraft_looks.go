@@ -92,6 +92,10 @@ func spacecraftLooks(design string) looks {
 		spacePanel:     panelLook,
 		spaceGold:      goldLook,
 	}
+	if design == "webb" {
+		made[solarCover] = thing.Polished("solar cell cover glass", solar,
+			spacecraftValue("gloss"), spacecraftValue("index"))
+	}
 	if design == "roman" {
 		made[romanShade] = thing.Polished("black aperture shade fabric",
 			maths.RGB(.024, .023, .028), .22, 1.55)
