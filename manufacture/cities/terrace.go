@@ -2,6 +2,7 @@ package cities
 
 import (
 	"fmt"
+	"math"
 	"slices"
 
 	"github.com/janearc/slayer/maths"
@@ -196,7 +197,7 @@ func (plan rowPlan) bay(drawing *drawer, index int,
 	if drawing.trouble != nil {
 		return nil, drawing.trouble
 	}
-	parts, err := house.Parts()
+	parts, err := house.Deferred()
 	if err != nil {
 		return nil, err
 	}
@@ -208,7 +209,16 @@ func (plan rowPlan) bay(drawing *drawer, index int,
 	if !tower {
 		parts = append(parts, plan.extras(drawing, at, shape, house)...)
 	}
-	return parts, drawing.trouble
+	return []Placed{deferred(plan.bayNode(parts, house))}, drawing.trouble
+}
+
+// bayNode is a bay as a node: the box of a pitch of the row as deep as
+// the row and as high as the house's ridge, holding the bay's parts.
+func (plan rowPlan) bayNode(parts []Placed, house House) *Node {
+	top := house.Facade.Height + house.Roof.Rise
+	return &Node{Bounds: maths.Box{Max: maths.V(plan.pitch, top,
+		math.Max(plan.depth, house.Depth))},
+		Draw: func(Detail) ([]Placed, error) { return parts, nil }}
 }
 
 // planted is a bay stood on the ground under its footprint, which is a
