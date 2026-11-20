@@ -52,18 +52,32 @@ type Brick struct {
 
 // At is the brick or the mortar at p.
 func (brick Brick) At(p maths.Vec) maths.Light {
-	row := math.Floor(p.Y / (brick.Height + brick.Joint))
+	row, course, joint := brick.course(p)
+	if joint {
+		return brick.Mortar
+	}
+	return brick.Brick.Scale(1 + brick.Tone*(hashed(row, course)-evenTone))
+}
+
+// InJoint is whether p is in a joint, which is what a weathering agent
+// asks of brick to lodge more of itself there.
+func (brick Brick) InJoint(p maths.Vec) bool {
+	_, _, joint := brick.course(p)
+	return joint
+}
+
+// course is which row and which brick of it p is in, and whether p is in
+// the mortar round it.
+func (brick Brick) course(p maths.Vec) (row, course float64, joint bool) {
+	row = math.Floor(p.Y / (brick.Height + brick.Joint))
 	up := p.Y - row*(brick.Height+brick.Joint)
 	along := p.X + p.Z
 	if math.Mod(row, half) == 1 {
 		along += brick.Length / half
 	}
-	course := math.Floor(along / (brick.Length + brick.Joint))
+	course = math.Floor(along / (brick.Length + brick.Joint))
 	across := along - course*(brick.Length+brick.Joint)
-	if up > brick.Height || across > brick.Length {
-		return brick.Mortar
-	}
-	return brick.Brick.Scale(1 + brick.Tone*(hashed(row, course)-evenTone))
+	return row, course, up > brick.Height || across > brick.Length
 }
 
 // evenTone is the middle of the range hashed gives, so that a brick or a
