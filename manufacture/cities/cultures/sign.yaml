@@ -1,0 +1,248 @@
+# The signs of a night street, 2026-11-19: what they say, in what colour,
+# in what hand, and how big. A sign is a roof sign, big words on a frame at
+# a roof's edge; a screen, lines of letters on a lit panel on a wall; or a
+# blade, letters one under the next on a bracket out from a wall. Letters
+# are Latin only, set in go's own fonts. Each sign is lit as tube neon,
+# thin and pillowed and glowing all through, or as channel letters, deep
+# dark bodies with a glowing face. A sign is a glowing surface and also a
+# light, as a lit window is: the tracer lights by lamps, not by glow.
+# Lengths are metres; colours are shares of light, each channel from
+# nought to one; heats are kelvin. Nothing here is measured.
+culture: sign
+says: the words, colours and sizes of the signs of a street
+elements:
+- element: sign-roof-word
+  says: what a roof sign says, on its own, in capitals
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: RAMEN, weight: 3}
+  - {name: BAR, weight: 3}
+  - {name: HOTEL, weight: 3}
+  - {name: NOODLES, weight: 3}
+  - {name: PACHINKO, weight: 3}
+  - {name: OPEN, weight: 2}
+  - {name: 24H, weight: 2}
+  - {name: KARAOKE, weight: 2}
+  - {name: ARCADE, weight: 2}
+  - {name: SAKE, weight: 2}
+  - {name: SUSHI, weight: 2}
+  - {name: IZAKAYA, weight: 2}
+  - {name: BILLIARDS, weight: 1}
+  - {name: CAPSULE, weight: 1}
+  - {name: DINER, weight: 1}
+  - {name: VELMORA, weight: 2}
+  - {name: ORBITEK, weight: 2}
+  - {name: NEOMART, weight: 2}
+  - {name: HAKARI, weight: 2}
+  - {name: ZENOVA, weight: 2}
+  - {name: SOLUNA, weight: 2}
+  - {name: MIRAGE 9, weight: 1}
+  - {name: AKARI, weight: 2}
+  - {name: HELIX, weight: 2}
+  - {name: ONYX CLUB, weight: 1}
+  - {name: KOSMO, weight: 2}
+  - {name: TANUKI, weight: 2}
+  - {name: SUMIRE, weight: 2}
+  - {name: NOVA PACHI, weight: 1}
+  - {name: UMBRA, weight: 2}
+  kind: picked
+  by: "signs study, 2026-11-19, picked"
+- element: sign-blade-word
+  says: what a blade sign says, a short word to read downward
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: BAR, weight: 3}
+  - {name: HOTEL, weight: 3}
+  - {name: RAMEN, weight: 3}
+  - {name: OPEN, weight: 3}
+  - {name: 24H, weight: 2}
+  - {name: SAKE, weight: 2}
+  - {name: CAFE, weight: 2}
+  - {name: SUSHI, weight: 2}
+  - {name: DINER, weight: 2}
+  - {name: ROOMS, weight: 2}
+  - {name: CLUB, weight: 2}
+  - {name: INN, weight: 2}
+  - {name: SPA, weight: 2}
+  - {name: PUB, weight: 2}
+  - {name: MOTEL, weight: 2}
+  - {name: PACHI, weight: 2}
+  - {name: UMBRA, weight: 1}
+  - {name: KOSMO, weight: 1}
+  - {name: AKARI, weight: 1}
+  - {name: NOVA, weight: 1}
+  kind: picked
+  by: "signs study, 2026-11-19, picked"
+- element: sign-screen-line
+  says: a line a screen carries, in capitals
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: NOW SHOWING, weight: 2}
+  - {name: HAPPY HOUR, weight: 2}
+  - {name: ALL NIGHT, weight: 2}
+  - {name: OPEN 24H, weight: 2}
+  - {name: LIVE, weight: 2}
+  - {name: NEW, weight: 2}
+  - {name: SALE, weight: 2}
+  - {name: VELMORA, weight: 2}
+  - {name: ORBITEK, weight: 2}
+  - {name: NEOMART, weight: 2}
+  - {name: HAKARI, weight: 2}
+  - {name: ZENOVA, weight: 2}
+  - {name: SOLUNA, weight: 2}
+  - {name: TOKYO CITY, weight: 1}
+  - {name: RAMEN 800, weight: 2}
+  - {name: DRINKS, weight: 2}
+  - {name: ARCADE, weight: 2}
+  - {name: KARAOKE, weight: 2}
+  - {name: 2 FOR 1, weight: 1}
+  - {name: TRY IT, weight: 1}
+  - {name: ENTER, weight: 1}
+  - {name: HELIX, weight: 2}
+  - {name: KOSMO, weight: 2}
+  - {name: TANUKI, weight: 2}
+  - {name: FREE WIFI, weight: 1}
+  - {name: SUMIRE, weight: 2}
+  - {name: UMBRA, weight: 2}
+  - {name: 03 44 AM, weight: 1}
+  kind: picked
+  by: "signs study, 2026-11-19, picked"
+- element: sign-screen-lines
+  says: how many lines a screen carries
+  scope: opening
+  draw: range
+  unit: lines
+  whole: true
+  least: 2
+  most: 4
+  kind: picked
+  by: "signs study, 2026-11-19, by eye"
+- element: sign-neon
+  says: the colours of lit letters, which is the colour the glass glows and the colour of the light the sign throws on what is near it
+  scope: opening
+  draw: options
+  unit: share of light
+  options:
+  - {name: magenta, weight: 4, colour: [1, 0.06, 0.5]}
+  - {name: cyan, weight: 4, colour: [0.04, 0.85, 1]}
+  - {name: amber, weight: 3, colour: [1, 0.5, 0.06]}
+  - {name: red, weight: 2, colour: [1, 0.07, 0.05]}
+  - {name: violet, weight: 2, colour: [0.5, 0.15, 1]}
+  - {name: ice, weight: 2, colour: [0.65, 0.88, 1]}
+  - {name: gold, weight: 2, colour: [1, 0.78, 0.18]}
+  kind: picked
+  by: "signs study, 2026-11-19, by eye"
+- element: sign-screen-colour
+  says: the dark tint a screen's panel glows between its letters
+  scope: opening
+  draw: options
+  unit: share of light
+  options:
+  - {name: indigo, weight: 3, colour: [0.1, 0.06, 0.45]}
+  - {name: teal, weight: 2, colour: [0.03, 0.3, 0.38]}
+  - {name: plum, weight: 2, colour: [0.35, 0.05, 0.3]}
+  - {name: ember, weight: 1, colour: [0.4, 0.12, 0.04]}
+  kind: picked
+  by: "signs study, 2026-11-19, by eye"
+- element: sign-body-colour
+  says: the dark metal of a sign's boards, frames and the bodies of its channel letters
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: steel, weight: 1, colour: [0.025, 0.025, 0.03], gloss: 0.5}
+  kind: picked
+  by: "signs study, 2026-11-19, by eye"
+- element: sign-look
+  says: whether a sign is tube neon or channel letters
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: tube, weight: 3}
+  - {name: channel, weight: 2}
+  kind: picked
+  by: "signs study, 2026-11-19, picked"
+- element: sign-tube-font
+  says: the font of tube neon letters, one of go's own
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: go-medium, weight: 3}
+  - {name: go, weight: 1}
+  kind: picked
+  by: "signs study, 2026-11-19, picked"
+- element: sign-channel-font
+  says: the font of channel letters, one of go's own
+  scope: opening
+  draw: options
+  unit: weight
+  options:
+  - {name: go-bold, weight: 1}
+  kind: picked
+  by: "signs study, 2026-11-19, picked"
+- {element: sign-roof-share, says: "chance that a roof edge a building offers carries a roof sign", scope: opening, draw: share, unit: chance, share: 0.6, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-share, says: "chance that a wall a building offers carries a screen", scope: opening, draw: share, unit: chance, share: 0.7, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-share, says: "chance that a corner a building offers carries a blade sign", scope: opening, draw: share, unit: chance, share: 0.6, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-cap-share, says: "how tall a capital is, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.72, most: 0.72, kind: picked, by: "signs study, 2026-11-19, from go's own metrics"}
+- {element: sign-curve-tolerance, says: "how far a straight step of a letter's outline may stray from the curve, in the font's units of 2048 to the em", scope: row, draw: range, unit: font units, least: 10, most: 10, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-tube-depth, says: "depth of a tube neon letter, front to back, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.1, most: 0.1, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-tube-bevel, says: "how far a tube letter's faces step in, as a share of its depth", scope: row, draw: range, unit: share of depth, least: 0.1, most: 0.1, kind: picked, by: "signs study, 2026-11-19, by eye; typography refuses a wider step on the letter M of go, and none at all on the letter K"}
+- {element: sign-tube-glow, says: "how many times brighter a tube letter glows than the colour it is drawn in", scope: row, draw: range, unit: scale, least: 1, most: 1, kind: picked, by: "signs study, 2026-11-19, by eye; at 2.4 the print clipped a letter to cream"}
+- {element: sign-channel-depth, says: "depth of a channel letter's dark body, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.28, most: 0.28, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-channel-face, says: "depth of the glowing face on a channel letter, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.03, most: 0.03, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-channel-glow, says: "how many times brighter a channel letter's face glows than the colour it is drawn in", scope: row, draw: range, unit: scale, least: 1, most: 1, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-panel-glow, says: "how many times brighter than its colour a sign glows as one flat panel, when it is too far off to read", scope: row, draw: range, unit: scale, least: 0.9, most: 0.9, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-glow, says: "how many times brighter than its tint a screen's panel glows", scope: row, draw: range, unit: scale, least: 0.3, most: 0.3, kind: picked, by: "signs study, 2026-11-19, by eye; lower, so that the letters on a panel are the bright thing"}
+- {element: sign-rim-width, says: "width of the neon tube round a sign's board, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.05, most: 0.05, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-rim-depth, says: "how far the neon tube round a board stands out of it, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.06, most: 0.06, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-lamp-size, says: "side of the lit box that marks a sign's lamp", scope: row, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-lamp-out, says: "how far in front of a sign's letters its lamps hang", scope: row, draw: range, unit: m, least: 1.6, most: 1.6, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-lamp-spacing, says: "how wide a stretch of sign one lamp serves", scope: row, draw: range, unit: m, least: 5, most: 5, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-lamp-most, says: "the most lamps one sign carries", scope: row, draw: range, unit: lamps, whole: true, least: 4, most: 4, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-roof-luminance, says: "luminance at a metre of all the light a roof sign throws, in the kit's relative light, shared among its lamps", scope: row, draw: range, unit: luminance, least: 320, most: 320, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-luminance, says: "luminance at a metre of all the light a screen throws, shared among its lamps", scope: row, draw: range, unit: luminance, least: 220, most: 220, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-luminance, says: "luminance at a metre of all the light a blade sign throws, shared among its lamps", scope: row, draw: range, unit: luminance, least: 60, most: 60, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-roof-em, says: "the em of a roof sign's letters, before it is fitted to the room", scope: opening, draw: range, unit: m, least: 3.5, most: 7, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-roof-lift, says: "how high a roof sign's board stands on its posts above the roof", scope: row, draw: range, unit: m, least: 2.4, most: 2.4, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-roof-margin, says: "the margin round a roof sign's letters on its board, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.3, most: 0.3, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-roof-panel-depth, says: "depth of a roof sign's board", scope: row, draw: range, unit: m, least: 0.45, most: 0.45, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-roof-post, says: "side of a post a roof sign stands on", scope: row, draw: range, unit: m, least: 0.45, most: 0.45, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-roof-fit, says: "how much of the room along an edge a roof sign's board may take", scope: row, draw: range, unit: share, least: 0.92, most: 0.92, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-bezel, says: "width of the dark frame round a screen's glowing panel", scope: row, draw: range, unit: m, least: 0.45, most: 0.45, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-depth, says: "depth of a screen's housing", scope: row, draw: range, unit: m, least: 0.5, most: 0.5, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-skin, says: "how far a screen's glowing panel stands out of its housing", scope: row, draw: range, unit: m, least: 0.06, most: 0.06, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-fit, says: "how much of a screen's width a line of its letters may take", scope: row, draw: range, unit: share, least: 0.86, most: 0.86, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-fill, says: "how much of a line's row of a screen its capitals may fill, from top to foot", scope: row, draw: range, unit: share, least: 0.62, most: 0.62, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-em, says: "the em of a blade sign's letters, before it is fitted to the room", scope: opening, draw: range, unit: m, least: 0.9, most: 1.4, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-pitch, says: "how far a blade sign's letters are apart from one to the next, as a share of the em", scope: row, draw: range, unit: share of em, least: 1.2, most: 1.2, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-margin, says: "the margin round a blade sign's letters on its board, as a share of the em", scope: row, draw: range, unit: share of em, least: 0.25, most: 0.25, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-width, says: "width of a blade sign's letters, as a share of the em, which its board is made to take", scope: row, draw: range, unit: share of em, least: 0.85, most: 0.85, kind: picked, by: "signs study, 2026-11-19, from go's own metrics"}
+- {element: sign-blade-depth, says: "thickness of a blade sign's board", scope: row, draw: range, unit: m, least: 0.35, most: 0.35, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-arm, says: "side of the arms of a blade sign's bracket", scope: row, draw: range, unit: m, least: 0.14, most: 0.14, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-hang, says: "how far the top arm of a blade sign's bracket is below its top", scope: row, draw: range, unit: m, least: 0.4, most: 0.4, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-roof-set-back, says: "how far in from the edge of a roof a roof sign stands, to the back of its board", scope: row, draw: range, unit: m, least: 1, most: 1, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-roof-high, says: "how much room a roof gives a roof sign above the roof, with its posts", scope: row, draw: range, unit: m, least: 14, most: 14, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-edge-margin, says: "how far a sign keeps from the end of a roof's edge", scope: row, draw: range, unit: m, least: 2, most: 2, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-least-wide, says: "the narrowest stretch of wall or roof edge a sign is offered", scope: row, draw: range, unit: m, least: 6, most: 6, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-least-high, says: "the lowest room a sign is offered", scope: row, draw: range, unit: m, least: 4, most: 4, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-rise, says: "how high up a wall the foot of a screen is", scope: row, draw: range, unit: m, least: 10, most: 10, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-high, says: "the most a wall gives a screen, from its foot up", scope: row, draw: range, unit: m, least: 10, most: 10, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-margin, says: "how far a screen keeps from the ends of a wall, wide enough that a blade sign at the end clears it", scope: row, draw: range, unit: m, least: 4.5, most: 4.5, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-screen-reach, says: "how far a screen may stand out of a wall", scope: row, draw: range, unit: m, least: 1, most: 1, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-inset, says: "how far in from the end of a wall the bracket of a blade sign is", scope: row, draw: range, unit: m, least: 1.4, most: 1.4, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-rise, says: "how high up a wall the foot of a blade sign is", scope: row, draw: range, unit: m, least: 5, most: 5, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-high, says: "the most a wall gives a blade sign, from its top down", scope: row, draw: range, unit: m, least: 16, most: 16, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-blade-reach, says: "how far out of a wall a blade sign's board stands, which its bracket spans", scope: row, draw: range, unit: m, least: 1.8, most: 1.8, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-vertical, says: "how upright a wall must be, as the share of its length that is height, for a sign to hang on it", scope: row, draw: range, unit: share, least: 0.98, most: 0.98, kind: picked, by: "signs study, 2026-11-19, picked"}
+- {element: sign-free-wide, says: "the width of room a sign made on its own is given", scope: row, draw: range, unit: m, least: 24, most: 24, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-free-high, says: "the height of room a sign made on its own is given", scope: row, draw: range, unit: m, least: 14, most: 14, kind: picked, by: "signs study, 2026-11-19, by eye"}
+- {element: sign-cover-slack, says: "how far inside another box a place must be to count as hidden by it", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "signs study, 2026-11-19, picked"}
+- {element: sign-unlit, says: "how much light a lit letter's glass reflects of what falls on it, the same in each colour channel", scope: row, draw: range, unit: share of light, least: 0.05, most: 0.05, kind: picked, by: "signs study, 2026-11-19, by eye, as the cyberpunk neon"}

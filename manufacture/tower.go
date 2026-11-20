@@ -39,6 +39,9 @@ type TowerSpec struct {
 	Cyber, Planted, Spiral *bool
 	// Gargoyles pins the gargoyles under the tower's ledges on or off.
 	Gargoyles *bool
+	// Signs pins the signs a tower carries on, glowing words on its roofs
+	// and walls; a tower is given none unless it is pinned on.
+	Signs *bool
 	// Storeys and Segments pin how many storeys a shaft has and how many
 	// segments it is cut into; Width is the width of the plan at its
 	// foot in metres. Each is nought if not pinned.
@@ -149,6 +152,10 @@ func (row towerRow) madeLevelled(from seed, pass cities.Pass,
 		return good{}, err
 	}
 	made, err = row.gargoyled(made, tower, from, string(pass.Finest))
+	if err != nil {
+		return good{}, err
+	}
+	made, err = signed(made, row.spec, tower, from, string(pass.Finest))
 	if err != nil {
 		return good{}, err
 	}

@@ -1,0 +1,303 @@
+package cities
+
+import (
+	"math"
+	"strings"
+	"testing"
+
+	"github.com/janearc/slayer/maths"
+)
+
+// signSeeds is how many seeds the sign tests look at.
+const signSeeds = 24
+
+// signKinds are the three ways a sign hangs.
+var signKinds = []MountKind{MountRoof, MountScreen, MountBlade}
+
+// letterName is the name of the solid of one letter of a sign.
+const letterName = "sign letter"
+
+// lampTolerance is how far the luminance of a sign's lamps, added up, may
+// be from the sign's: only rounding.
+const lampTolerance = 1e-9
+
+// drawnSign is a sign of a kind on its own, drawn at a detail, or the
+// test's end.
+func drawnSign(t *testing.T, kind MountKind, seed Seed,
+	level Detail) []Rendered {
+	t.Helper()
+	design, err := FreeSign(kind, seed, level)
+	if err != nil {
+		t.Fatalf("%s from seed %d: %v", kind, seed, err)
+	}
+	drawn, err := design.Rendered(level)
+	if err != nil {
+		t.Fatalf("%s from seed %d: %v", kind, seed, err)
+	}
+	return drawn
+}
+
+// meshesNamed is how many of the drawn parts have a mesh of the name.
+func meshesNamed(drawn []Rendered, name string) int {
+	var count int
+	for _, one := range drawn {
+		if one.Mesh.Name == name {
+			count++
+		}
+	}
+	return count
+}
+
+// lamps are the drawn parts that are lights.
+func lamps(drawn []Rendered) []Rendered {
+	var found []Rendered
+	for _, one := range drawn {
+		if one.Lamp != nil {
+			found = append(found, one)
+		}
+	}
+	return found
+}
+
+// boxOf is a design of one box of masses, a building of a size standing on
+// the ground at the origin.
+func boxOf(wide, high, deep float64) Design {
+	return Design{Name: "block", Massing: []Mass{{Name: "block",
+		Form:  Box{wide, high, deep},
+		Place: standingAt(maths.V(0, 0, 0)), Role: RoleBody}}}
+}
+
+func TestAFreeSignOfEachKindHasLettersAndLampsOfItsColour(t *testing.T) {
+	for _, kind := range signKinds {
+		for seed := range Seed(signSeeds) {
+			drawn := drawnSign(t, kind, seed, "quick")
+			if meshesNamed(drawn, letterName) == 0 {
+				t.Errorf("%s from seed %d has no letters", kind, seed)
+			}
+			lit := lamps(drawn)
+			if len(lit) == 0 {
+				t.Errorf("%s from seed %d has no lamp", kind, seed)
+			}
+			for _, one := range lit {
+				if one.Lamp.Tint == (maths.Light{}) ||
+					!(one.Lamp.Luminance > 0) {
+					t.Errorf("%s from seed %d: a lamp of %+v", kind, seed,
+						*one.Lamp)
+				}
+				glow, tint := one.Material.Glow, one.Lamp.Tint
+				if math.Abs(glow.R*tint.G-glow.G*tint.R) > lampTolerance ||
+					math.Abs(glow.G*tint.B-glow.B*tint.G) > lampTolerance {
+					t.Errorf("%s from seed %d: a lamp of %v in glass that "+
+						"glows %v", kind, seed, tint, glow)
+				}
+			}
+		}
+	}
+}
+
+func TestAFarSignIsAGlowingPanelWithNoLettersAndStillLightsTheStreet(t *testing.T) {
+	for _, level := range []Detail{hullLevel, clumpsLevel} {
+		for _, kind := range signKinds {
+			drawn := drawnSign(t, kind, 3, level)
+			if got := meshesNamed(drawn, letterName); got != 0 {
+				t.Errorf("%s at %s has %d letters", kind, level, got)
+			}
+			if len(lamps(drawn)) == 0 {
+				t.Errorf("%s at %s throws no light", kind, level)
+			}
+		}
+	}
+}
+
+func TestASignOfAKindThatIsNoMountIsRefusedAndSoIsNoLevel(t *testing.T) {
+	if _, err := FreeSign("banner", 1, "quick"); err == nil {
+		t.Error("a sign of kind banner was made")
+	}
+	if _, err := Signs(boxOf(60, 80, 40), 1, nil); err == nil {
+		t.Error("signs were drawn at no detail")
+	}
+}
+
+func TestTheLampsOfASignShareItsLuminanceAndTakeItsColour(t *testing.T) {
+	drawing := drawerOf(t, signCulture, 1)
+	for seed := range Seed(signSeeds) {
+		for kind, name := range map[MountKind]string{
+			MountRoof: "sign-roof-luminance", MountBlade: "sign-blade-luminance",
+			MountScreen: "sign-screen-luminance"} {
+			var total float64
+			for _, one := range lamps(drawnSign(t, kind, seed, "quick")) {
+				total += one.Lamp.Luminance
+			}
+			if want := drawing.fixed(name); math.Abs(total-want) > lampTolerance {
+				t.Errorf("%s from seed %d: lamps add to %v, want %v", kind,
+					seed, total, want)
+			}
+		}
+	}
+}
+
+func TestABladeSignHasOneLetterForEachLetterOfItsWordOnBothFaces(t *testing.T) {
+	for seed := range Seed(signSeeds) {
+		signing, err := newSigner(seed, ConstantLevel("quick"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		mount := SignMount{Kind: MountBlade, Out: maths.ZAxis,
+			Along: maths.XAxis, High: signing.drawing.fixed("sign-free-high"),
+			Reach: signing.drawing.fixed("sign-blade-reach")}
+		layers := len((signing.job(mount, 0)).layers(1, option{Name: "x",
+			Colour: []float64{1, 1, 1}}))
+		parts := signing.hang(mount, 0)
+		word := strings.ReplaceAll(signing.used[0], " ", "")
+		got := 0
+		for _, part := range parts {
+			if solid, ok := part.Element.(Solid); ok && solid.Name == letterName {
+				got++
+			}
+		}
+		if want := 2 * layers * len([]rune(word)); got != want {
+			t.Errorf("seed %d: %q has %d letter solids, want %d", seed, word,
+				got, want)
+		}
+	}
+}
+
+func TestNoTwoSignsOfABuildingSayTheSameWords(t *testing.T) {
+	design := boxOf(80, 120, 60)
+	mounts, err := design.SignMounts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for seed := range Seed(signSeeds) {
+		signing, err := newSigner(seed, ConstantLevel("quick"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for index, mount := range mounts {
+			signing.hang(mount, index)
+		}
+		seen := map[string]bool{}
+		for _, words := range signing.used {
+			if seen[words] {
+				t.Errorf("seed %d: %q is said twice", seed, words)
+			}
+			seen[words] = true
+		}
+		if signing.drawing.trouble != nil {
+			t.Fatal(signing.drawing.trouble)
+		}
+	}
+}
+
+func TestTubeLettersAndChannelLettersAreOfDifferentMaterials(t *testing.T) {
+	tube, channel := false, false
+	for seed := range Seed(signSeeds) {
+		drawn := drawnSign(t, MountRoof, seed, "quick")
+		var tubes, bodies, faces int
+		for _, one := range drawn {
+			if one.Mesh.Name != letterName {
+				continue
+			}
+			switch {
+			case strings.HasPrefix(one.Material.Name, "cities sign tube"):
+				tubes++
+			case strings.HasPrefix(one.Material.Name, "cities sign channel"):
+				faces++
+			default:
+				bodies++
+			}
+		}
+		if tubes > 0 && (bodies > 0 || faces > 0) {
+			t.Errorf("seed %d mixes tube letters and channel letters", seed)
+		}
+		tube, channel = tube || tubes > 0, channel || (bodies > 0 && faces > 0)
+	}
+	if !tube || !channel {
+		t.Errorf("in %d seeds, tube %v and channel %v were drawn", signSeeds,
+			tube, channel)
+	}
+}
+
+func TestALetterTheBevelCannotTakeIsSetFlatAndAGlyphTheFontLacksIsRefused(t *testing.T) {
+	signing, err := newSigner(1, ConstantLevel("quick"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mount := SignMount{Kind: MountRoof, Wide: 40, High: 14}
+	job := signing.job(mount, 0).tubed()
+	made, err := job.ink("KARAOKE", 2, maths.V(0, 0, 0), false, job.neon)
+	if err != nil || len(made) != len("KARAOKE") {
+		t.Errorf("KARAOKE as tube neon: %d letters, %v", len(made), err)
+	}
+	if _, err := job.ink("拉面", 2, maths.V(0, 0, 0), false,
+		job.neon); err == nil {
+		t.Error("letters the font does not have were set")
+	}
+}
+
+func TestABoxOffersAllThreeKindsOfPlaceAndAThinOneOffersNone(t *testing.T) {
+	mounts, err := boxOf(60, 80, 40).SignMounts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds := map[MountKind]int{}
+	for _, mount := range mounts {
+		kinds[mount.Kind]++
+		if math.Abs(mount.Out.Len()-1) > heightTol || mount.Out.Y != 0 {
+			t.Errorf("a %s mount faces %v, not a horizontal unit", mount.Kind,
+				mount.Out)
+		}
+	}
+	for _, kind := range signKinds {
+		if kinds[kind] == 0 {
+			t.Errorf("a box offers no %s place", kind)
+		}
+	}
+	thin, err := boxOf(4, 80, 4).SignMounts()
+	if err != nil || len(thin) != 0 {
+		t.Errorf("a box 4 m across offers %d places, %v", len(thin), err)
+	}
+}
+
+func TestAPlaceAnotherBoxCoversIsNotOffered(t *testing.T) {
+	alone := boxOf(40, 60, 40)
+	joined := alone
+	joined.Massing = append(append([]Mass{}, alone.Massing...), Mass{
+		Name: "next", Form: Box{40, 60, 40}, Role: RoleBody,
+		Place: standingAt(maths.V(40, 0, 0))})
+	one, err := alone.SignMounts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	two, err := joined.SignMounts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(two) >= 2*len(one) {
+		t.Errorf("two boxes side by side offer %d places, one offers %d: "+
+			"the wall they share is offered", len(two), len(one))
+	}
+}
+
+func TestATowerOffersPlacesAndDrawsSignsOnThem(t *testing.T) {
+	var offered, drawn int
+	for seed := range Seed(signSeeds) {
+		tower, err := NewTower(seed, Irregularity{Value: 0.3}, Pins{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		mounts, err := tower.SignMounts()
+		if err != nil {
+			t.Fatal(err)
+		}
+		parts, err := Signs(tower, seed, ConstantLevel("quick"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		offered, drawn = offered+len(mounts), drawn+len(parts)
+	}
+	if offered == 0 || drawn == 0 {
+		t.Errorf("%d towers offered %d places and drew %d parts", signSeeds,
+			offered, drawn)
+	}
+}

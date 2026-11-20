@@ -139,6 +139,9 @@ func table() map[string]maker {
 	for name, row := range stoneRows() {
 		rows[name] = row
 	}
+	for name, row := range signRows() {
+		rows[name] = row
+	}
 	for name, row := range plateRows() {
 		rows[name] = row
 	}
