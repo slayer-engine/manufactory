@@ -39,21 +39,7 @@ func (soho) made(from seed) (good, error) {
 	a.box(1.75, 2.0, 1.6, maths.V(-.875, .35, -.8), spaceFoil)
 	// A rail-framed pair of solar arrays; the outboard edges are 9.5 m apart.
 	for _, side := range []float64{-1, 1} {
-		start := 1.15
-		a.rod(maths.V(side*1.0, 0, 0), maths.V(side*1.2, 0, 0), .045, spaceStructure)
-		for section := 0; section < 2; section++ {
-			x := start + float64(section)*1.82
-			left := x
-			if side < 0 {
-				left = -x - 1.78
-			}
-			a.box(1.78, .07, 1.65, maths.V(left, -.035, -.825), spaceStructure)
-			for col := 0; col < 10; col++ {
-				for row := 0; row < 9; row++ {
-					a.box(.164, .012, .165, maths.V(left+.018+float64(col)*.175, .036, -.795+float64(row)*.175), leaf)
-				}
-			}
-		}
+		sohoWing(side).lay(a)
 	}
 	// ESA's front view shows a flat sunward deck, a large gold side barrel,
 	// smaller cylindrical housings and a largely dark insulated payload.
@@ -113,12 +99,60 @@ func (soho) made(from seed) (good, error) {
 		rim := maths.V(.36*math.Cos(angle), -1.27, .36*math.Sin(angle))
 		a.rod(rim, maths.V(0, -1.53, 0), .012, spaceStructure)
 	}
+	if err := a.shareSolar(leaf); err != nil {
+		return good{}, err
+	}
 	bounds := maths.SegmentBox(maths.V(-4.75, -1.8, -2.15), maths.V(4.75, 2.9, 2.15), 0)
 	object, err := a.finish(bounds)
 	if err != nil {
 		return good{}, err
 	}
 	return *object, nil
+}
+
+// SOHO's arrays, in metres, estimated from images like the rest of the
+// craft: where each yoke starts, how long it is, how far the first panel
+// is from its root, a panel's size and the gap between two, and the
+// cells, 10 along the wing and 9 across it.
+const (
+	sohoYokeRoot    = 1.0
+	sohoYokeLength  = .2
+	sohoYokeRadius  = .045
+	sohoPanelReach  = .15
+	sohoPanelLength = 1.78
+	sohoPanelWidth  = 1.65
+	sohoPanelThick  = .07
+	sohoPanelGap    = .04
+	sohoPanels      = 2
+	sohoCellColumns = 10
+	sohoCellRows    = 9
+	sohoCellWidth   = .164
+	sohoCellDepth   = .165
+	sohoCellHeight  = .012
+	sohoCellPitch   = .175
+	sohoBarShare    = .5
+)
+
+// sohoWing is one wing as an array: two panels in a row out from a short
+// yoke at the bus, hinged to each other, the cells facing up.
+func sohoWing(side float64) solarArray {
+	return solarArray{
+		frame: solarFrame(maths.V(side*sohoYokeRoot, 0, 0),
+			maths.V(side, 0, 0), maths.V(0, 1, 0)),
+		panels: solarPanels{along: sohoPanels, across: 1,
+			width: sohoPanelLength, depth: sohoPanelWidth,
+			thickness: sohoPanelThick, gap: sohoPanelGap,
+			reach: sohoPanelReach},
+		cells: solarCells{columns: sohoCellColumns, rows: sohoCellRows,
+			width: sohoCellWidth, depth: sohoCellDepth,
+			height: sohoCellHeight, pitchX: sohoCellPitch,
+			pitchZ: sohoCellPitch, barShare: sohoBarShare},
+		yoke: solarYoke{length: sohoYokeLength, radius: sohoYokeRadius,
+			across: []float64{0}},
+		looks: solarLooks{cell: leaf, bar: sohoGold,
+			substrate: spaceStructure, frame: spaceFoil,
+			hardware: spaceStructure},
+	}
 }
 
 // SOHO assembly photos inform these fittings. Their dimensions and routing
