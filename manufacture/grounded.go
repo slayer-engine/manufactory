@@ -8,14 +8,15 @@ import (
 
 // SlopeAware is whether a kind of building can be stood on a slope: it is
 // drawn by package cities with a plinth under each of its buildings, from
-// the ground it is told. The terraces and the condominium are.
+// the ground it is told. The terraces, the condominium, the village and
+// its house are.
 func SlopeAware(name string) bool {
 	row, err := kindNamed(name)
 	if err != nil {
 		return false
 	}
 	switch row.how.(type) {
-	case terraceRow, condominiumRow:
+	case terraceRow, condominiumRow, villageHouseRow, villageRow:
 		return true
 	}
 	return false
@@ -35,6 +36,12 @@ func Grounded(row Kind, ground cities.Terrain) (Kind, error) {
 		how.ground = ground
 		return Kind{name: row.name, how: how}, nil
 	case condominiumRow:
+		how.ground = ground
+		return Kind{name: row.name, how: how}, nil
+	case villageHouseRow:
+		how.ground = ground
+		return Kind{name: row.name, how: how}, nil
+	case villageRow:
 		how.ground = ground
 		return Kind{name: row.name, how: how}, nil
 	}

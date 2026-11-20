@@ -70,7 +70,7 @@ func ladderName(row Kind) string {
 	switch row.how.(type) {
 	case conifer, physicalSpruce:
 		return treeLadder
-	case towerRow, terraceRow, condominiumRow:
+	case towerRow, terraceRow, condominiumRow, villageHouseRow, villageRow:
 		return buildingLadder
 	}
 	if _, levels := row.how.(interface {
