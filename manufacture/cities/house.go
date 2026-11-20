@@ -103,9 +103,9 @@ func (drawing *drawer) door(at Place) Opening {
 	frames := drawing.options("frame-colour")
 	doors := drawing.options("door-colour")
 	return Opening{Width: drawing.fixed("door-width"),
-		Height: drawing.fixed("door-height"),
-		Pane:   paint("door", drawing.pick("door-colour", doors, at)),
-		Frame:  paint("frame", drawing.pick("frame-colour", frames, at))}
+		Height: drawing.fixed("door-height"), Door: true,
+		Pane:  paint("door", drawing.pick("door-colour", doors, at)),
+		Frame: paint("frame", drawing.pick("frame-colour", frames, at))}
 }
 
 // windows are the windows of a storey, as many as the culture draws for
@@ -172,7 +172,12 @@ func (drawing *drawer) facade(at Place, shape massShape,
 		at.Storey = index
 		storeys[index] = drawing.storey(at, shape)
 	}
-	return Facade{Width: shape.width, Height: height,
+	finish := Finish{}
+	if drawing.level == demoLevel {
+		finish = drawing.finish()
+	}
+	return Facade{Width: shape.width, Height: height, Level: drawing.level,
+		Finish:           finish,
 		Recess:           drawing.fixed("recess"),
 		FrameWidth:       drawing.fixed("frame-width"),
 		GlassThickness:   drawing.fixed("glass-thickness"),

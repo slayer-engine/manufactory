@@ -259,6 +259,9 @@ type drawer struct {
 	seed     Seed
 	district uint64
 	trouble  error
+	// level is the detail the faces drawn are made at: the hull, the
+	// quick level if it is not given, or the demo level.
+	level Detail
 }
 
 // newDrawer is a drawer of the culture of a name, for a seed.
