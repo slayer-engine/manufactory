@@ -10,9 +10,13 @@ import (
 
 // towerLooks are the materials of a tower, drawn once: the glass of its
 // body, the grid on it, the dark plant of its mechanical floors, its
-// podium, its beacons, and the panels of an unlit crown.
+// podium, its beacons, and the panels of an unlit crown. The body is what
+// the faces stand on, the glass unless the skin is a wall, and skin the
+// materials the skin dresses it in.
 type towerLooks struct {
 	glass, grid, plant, podium, beacon, panel *thing.Material
+	body                                      *thing.Material
+	skin                                      skinLooks
 }
 
 // looks draws the tower's materials from the culture.
@@ -33,6 +37,12 @@ func (tower *Tower) looks() (towerLooks, error) {
 		panel:  paint("crown panel", pick("crown-panel-colour")),
 		beacon: &thing.Material{Name: "cities beacon",
 			Colour: maths.Grey(0.05), Glow: glow}}
+	if err := tower.skinned(&made); err != nil {
+		return towerLooks{}, err
+	}
+	if tower.Cyber {
+		made = tower.wetted(made)
+	}
 	return made, drawing.trouble
 }
 
@@ -61,14 +71,18 @@ func (tower *Tower) Design(level Detail, seconds float64) (Design, error) {
 	}
 	base := tower.baseHeight()
 	parts := tower.podium(looks, base)
+	tower.trees = nil
 	for index := range tower.Shafts {
-		shaft, err := tower.shaftParts(index, level, looks, base)
+		shaft, err := tower.shaftParts(index, level, looks, base, seconds)
 		if err != nil {
 			return Design{}, err
 		}
 		parts = append(parts, shaft...)
 		parts = append(parts, tower.core(index, looks, base)...)
 		parts = append(parts, tower.top(index, looks, base, seconds)...)
+		if tower.Cyber {
+			parts = append(parts, tower.searchlights(index, looks)...)
+		}
 	}
 	parts = append(parts, tower.joins(looks, base)...)
 	return Design{Name: "tower", Elements: parts}, tower.drawing.trouble
@@ -143,9 +157,10 @@ func (tower *Tower) podium(looks towerLooks, height float64) []Placed {
 
 // shaftParts is a shaft's body and, above the hull level, its faces
 // dressed. The body is a prism for each part of each segment, drawn in
-// from the face by the recess, in glass.
+// from the face by the recess, in glass or in the wall of its skin. The
+// time moves only the signs of the cyberpunk layer.
 func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
-	base float64) ([]Placed, error) {
+	base, seconds float64) ([]Placed, error) {
 	shaft := tower.Shafts[index]
 	storey := tower.storeyHeight()
 	var parts []Placed
@@ -170,8 +185,14 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 		parts = append(parts, body...)
 		if level != "hull" {
 			for _, frame := range frames(bottom, top, base, height) {
-				parts = append(parts, tower.job(frame, index, face, first,
-					segment.Storeys, shaft.Storeys, looks).dress()...)
+				job := tower.job(frame, index, face, first,
+					segment.Storeys, shaft.Storeys, looks)
+				job.segment, job.use, job.style = number, segment.Use,
+					segment.Style
+				job.last = number == len(shaft.Segments)-1
+				job.ledge = tower.ledge(shaft, number)
+				job.seconds = seconds
+				parts = append(parts, tower.faceParts(job)...)
 				face++
 			}
 		}
@@ -179,6 +200,35 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 		base += height
 	}
 	return parts, tower.drawing.trouble
+}
+
+// faceParts is one face dressed in the tower's skin, with the cyberpunk
+// layer over it and the planting on it, if the tower has them. The trees
+// of the planting are kept by the tower.
+func (tower *Tower) faceParts(job faceJob) []Placed {
+	parts := job.dress()
+	if tower.Cyber {
+		parts = append(parts, job.cyberFace()...)
+	}
+	if tower.Planted {
+		grown, trees := job.planted()
+		parts = append(parts, grown...)
+		tower.trees = append(tower.trees, trees...)
+	}
+	return parts
+}
+
+// ledge is how far the plan of a segment steps in from the top of the
+// segment below, in metres, which is the width of the ledge the setback
+// leaves along its faces: nought for the first segment and for a segment
+// that is as wide as the one below.
+func (tower *Tower) ledge(shaft Shaft, number int) float64 {
+	if number == 0 {
+		return 0
+	}
+	drop := shaft.Segments[number-1].Top.radius() -
+		shaft.Segments[number].Bottom.radius()
+	return math.Max(0, drop)
 }
 
 // spine is the core a nested shaft's body is wrapped round: the core's
@@ -210,6 +260,10 @@ func (tower *Tower) spine(index int, looks towerLooks,
 func (tower *Tower) body(bottom, top [][]Corner, base, height float64,
 	looks towerLooks) ([]Placed, error) {
 	recess := tower.drawing.fixed("recess")
+	name := "glass"
+	if looks.body != looks.glass {
+		name = "body"
+	}
 	var parts []Placed
 	for index := range bottom {
 		low, err := inset(bottom[index], recess)
@@ -220,8 +274,8 @@ func (tower *Tower) body(bottom, top [][]Corner, base, height float64,
 		if err != nil {
 			return nil, err
 		}
-		parts = append(parts, put("glass", Prism{Bottom: Polygon{low},
-			Top: Polygon{high}, Height: height}, looks.glass,
+		parts = append(parts, put(name, Prism{Bottom: Polygon{low},
+			Top: Polygon{high}, Height: height}, looks.body,
 			maths.V(0, base, 0)))
 	}
 	return parts, nil
@@ -231,16 +285,20 @@ func (tower *Tower) body(bottom, top [][]Corner, base, height float64,
 func (tower *Tower) job(frame faceFrame, shaft, face, first, storeys,
 	total int, looks towerLooks) faceJob {
 	drawing := tower.drawing
+	module := drawing.fixed("window-module")
+	if tower.Skin == SkinGothic {
+		module = drawing.fixed("gothic-bay")
+	}
 	return faceJob{drawing: drawing, looks: looks, frame: frame,
 		shaft: shaft, face: face, storeys: storeys, firstStorey: first,
-		shaftStoreys: total,
-		mechEvery:    drawing.count("mechanical-every", Place{}),
-		module:       drawing.fixed("window-module"),
-		mullion:      drawing.fixed("mullion-width"),
-		spandrel:     drawing.fixed("spandrel-height"),
-		recess:       drawing.fixed("recess"),
-		margin:       drawing.fixed("edge-margin"),
-		pane:         drawing.fixed("glass-thickness")}
+		shaftStoreys: total, skin: tower.Skin,
+		mechEvery: drawing.count("mechanical-every", Place{}),
+		module:    module,
+		mullion:   drawing.fixed("mullion-width"),
+		spandrel:  drawing.fixed("spandrel-height"),
+		recess:    drawing.fixed("recess"),
+		margin:    drawing.fixed("edge-margin"),
+		pane:      drawing.fixed("glass-thickness")}
 }
 
 // lit is the material of a window's light, and whether it is on.

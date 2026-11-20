@@ -10,6 +10,9 @@ import (
 func (tower *Tower) baseShape(plan Plan) Shape {
 	drawing, at := tower.drawing, Place{}
 	width := drawing.number("plan-width", at) * tower.scale
+	if tower.width > 0 {
+		width = tower.width * tower.scale
+	}
 	depth := width * drawing.number("plan-aspect", at)
 	shape := Shape{Plan: plan, Width: width, Depth: depth,
 		Steps: int(drawing.fixed("arc-steps")),
@@ -17,6 +20,12 @@ func (tower *Tower) baseShape(plan Plan) Shape {
 		Sides: drawing.count("polygon-sides", at),
 		Bow:   width * drawing.number("sail-bow-share", at)}
 	switch plan {
+	case PlanEllipse:
+		shape.Sides = int(drawing.fixed("ellipse-sides"))
+	case PlanLobed:
+		shape.Width *= drawing.number("star-share", at)
+		shape.Lobe = shape.Width * drawing.fixed("lobe-share")
+		shape.Steps = int(drawing.fixed("lobe-steps"))
 	case PlanStar:
 		shape.Width *= drawing.number("star-share", at)
 	case PlanY:
@@ -59,6 +68,9 @@ func (tower *Tower) shaft(at Place, pins Pins, storeys int) (Shaft, error) {
 	least := int(drawing.fixed("least-segment-storeys"))
 	segments := max(1, min(drawing.reach("segments", at, reach),
 		storeys/least))
+	if pins.Segments > 0 {
+		segments = max(1, min(pins.Segments, storeys/least))
+	}
 	if storeys < least {
 		return Shaft{}, fmt.Errorf("cities: a shaft of %d storeys is "+
 			"under the least segment of %d", storeys, least)
@@ -73,6 +85,7 @@ func (tower *Tower) shaft(at Place, pins Pins, storeys int) (Shaft, error) {
 		shaft.Nested = true
 		tower.nested(&shaft, at)
 	}
+	tower.used(&shaft, at, pins)
 	tower.crowned(&shaft, at, pins)
 	return shaft, drawing.trouble
 }
@@ -82,6 +95,9 @@ func (tower *Tower) shaft(at Place, pins Pins, storeys int) (Shaft, error) {
 func (tower *Tower) segmented(at Place, pins Pins, segments,
 	storeys int) []Segment {
 	drawing, reach := tower.drawing, tower.Irregularity
+	if pins.Spiral != nil && *pins.Spiral {
+		return tower.spiral(storeys)
+	}
 	var made []Segment
 	bottom := tower.baseShape(tower.Plan)
 	for index, count := range tower.segmentStoreys(at, segments, storeys) {

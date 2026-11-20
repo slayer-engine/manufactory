@@ -515,7 +515,7 @@ func TestATallerTowerNeedsAMoreSpaciousCore(t *testing.T) {
 
 func TestEveryPlanHasConvexPartsThatAScalingKeepsCornerForCorner(t *testing.T) {
 	shape := Shape{Width: 40, Depth: 30, Round: 5, Bow: 4, Sides: 6, Steps: 3,
-		Wings: [wingCount]float64{20, 18, 16}, WingWidth: 12}
+		Lobe: 6, Wings: [wingCount]float64{20, 18, 16}, WingWidth: 12}
 	for _, plan := range PlanNames() {
 		shape.Plan = plan
 		parts, err := shape.Parts()

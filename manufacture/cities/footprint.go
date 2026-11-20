@@ -26,13 +26,39 @@ const (
 	PlanY Plan = "y"
 	// PlanSail is a rectangle with one face bowed out, like a sail.
 	PlanSail Plan = "sail"
+	// PlanLobed is an eight-pointed star whose inner corners are filled
+	// by arcs: two squares, one turned, and eight sectors of a circle.
+	PlanLobed Plan = "lobed"
+	// PlanEllipse is an ellipse, cut into flat sides.
+	PlanEllipse Plan = "ellipse"
 )
 
 // PlanNames are the plans there are.
 func PlanNames() []Plan {
 	return []Plan{PlanRectangle, PlanRounded, PlanPolygon, PlanStar, PlanY,
-		PlanSail}
+		PlanSail, PlanLobed, PlanEllipse}
 }
+
+// lobeCore is how far in from a notch of a lobed plan, as a share of the
+// notch's distance from the middle, the inner corner of its arc stands.
+// It stands inside both squares, so the arc's straight edges are hidden.
+const lobeCore = 0.5
+
+// lobeArc is the angle in degrees an arc of a lobed plan sweeps: the
+// whole of the angle outside the star at a notch, a hundred and thirty
+// five degrees, between the two edges that meet there.
+const lobeArc = 135
+
+// notchShare is how far out along a square's edge, as a share of half
+// its side, the other square's edge crosses it: the root of two, less one.
+var notchShare = math.Sqrt2 - 1
+
+// notchFirst is the angle in degrees of the first notch of a star from
+// the x axis, half way between its first two tips.
+const notchFirst = 22.5
+
+// notchEvery is the angle in degrees from one notch of a star to the next.
+const notchEvery = 45
 
 // wingCount is how many wings a Y has.
 const wingCount = 3
@@ -51,8 +77,11 @@ type Shape struct {
 	// Round is a rounded plan's corner radius, and Bow how far a sail's
 	// face stands out of its chord, in metres.
 	Round, Bow float64
-	// Sides is a polygon's side count, and Steps the flat pieces a
-	// rounded corner or a sail's bow is cut into.
+	// Lobe is the radius of the arcs of a lobed plan, in metres.
+	Lobe float64
+	// Sides is a polygon's or an ellipse's side count, and Steps the
+	// flat pieces a rounded corner, a sail's bow or a lobe's arc is cut
+	// into.
 	Sides, Steps int
 	// Wings are the lengths of a Y's wings from its middle, and
 	// WingWidth how wide each is.
@@ -66,6 +95,7 @@ func (shape Shape) scaled(by float64) Shape {
 	shape.Depth *= by
 	shape.Round *= by
 	shape.Bow *= by
+	shape.Lobe *= by
 	shape.WingWidth *= by
 	for index := range shape.Wings {
 		shape.Wings[index] *= by
@@ -80,10 +110,19 @@ func (shape Shape) scaled(by float64) Shape {
 func (shape Shape) Parts() ([][]Corner, error) {
 	if !(shape.Width > 0) || (!(shape.Depth > 0) &&
 		shape.Plan != PlanPolygon && shape.Plan != PlanStar &&
-		shape.Plan != PlanY) {
+		shape.Plan != PlanLobed && shape.Plan != PlanY) {
 		return nil, fmt.Errorf("cities: a plan needs a positive width and, "+
 			"unless it is round or a star, depth, not %v by %v",
 			shape.Width, shape.Depth)
+	}
+	if shape.Plan == PlanLobed && (!(shape.Lobe > 0) || shape.Steps < 1) {
+		return nil, fmt.Errorf("cities: a lobed plan needs a positive arc "+
+			"radius and at least one piece to cut it in, not %v and %d",
+			shape.Lobe, shape.Steps)
+	}
+	if shape.Plan == PlanEllipse && shape.Sides < leastSides {
+		return nil, fmt.Errorf("cities: an ellipse needs at least %d sides, "+
+			"not %d", leastSides, shape.Sides)
 	}
 	switch shape.Plan {
 	case PlanRectangle:
@@ -99,6 +138,10 @@ func (shape Shape) Parts() ([][]Corner, error) {
 		return shape.wings(), nil
 	case PlanSail:
 		return [][]Corner{shape.sail()}, nil
+	case PlanLobed:
+		return shape.lobes(), nil
+	case PlanEllipse:
+		return [][]Corner{shape.ellipse()}, nil
 	}
 	return nil, fmt.Errorf("cities: no plan %q, only %v", shape.Plan,
 		PlanNames())
@@ -171,6 +214,51 @@ func (shape Shape) sail() []Corner {
 	}
 	return append(corners, Corner{shape.Width / 2, shape.Depth / 2},
 		Corner{shape.Width / 2, -shape.Depth / 2})
+}
+
+// ellipse is an ellipse of the shape's width and depth, cut into Sides
+// flat sides, wound as a polygon is.
+func (shape Shape) ellipse() []Corner {
+	corners := make([]Corner, shape.Sides)
+	for index := range corners {
+		angle := math.Pi + fullTurn*float64(index)/float64(shape.Sides)
+		corners[index] = Corner{shape.Width / 2 * math.Sin(angle),
+			shape.Depth / 2 * math.Cos(angle)}
+	}
+	return corners
+}
+
+// lobes are the parts of a lobed plan: the two squares of a star, and
+// at each of its eight notches the sector of a circle of the shape's lobe
+// radius that fills the notch, from one edge round to the other. A
+// sector's inner corner stands inside both squares, so only its arc
+// shows, and no part reaches past the star's tips.
+func (shape Shape) lobes() [][]Corner {
+	square := boxCorners(shape.Width, shape.Width)
+	parts := [][]Corner{square, turned(square, starTurn)}
+	half := shape.Width / 2
+	notch := Corner{half, half * notchShare}
+	reach := math.Hypot(notch.X, notch.Z)
+	first := math.Atan2(notch.Z, notch.X)
+	for index := range 360 / notchEvery {
+		outward := first + float64(index)*notchEvery*math.Pi/halfTurn
+		centre := Corner{reach * math.Cos(outward),
+			reach * math.Sin(outward)}
+		sector := []Corner{{centre.X * lobeCore, centre.Z * lobeCore}}
+		start := outward - lobeArc/2*math.Pi/halfTurn
+		for step := 0; step <= shape.Steps; step++ {
+			angle := start + float64(step)*lobeArc*math.Pi/halfTurn/
+				float64(shape.Steps)
+			sector = append(sector, Corner{
+				centre.X + shape.Lobe*math.Cos(angle),
+				centre.Z + shape.Lobe*math.Sin(angle)})
+		}
+		if signedArea(sector) > 0 {
+			slices.Reverse(sector)
+		}
+		parts = append(parts, sector)
+	}
+	return parts
 }
 
 // turned is the corners turned about the origin by an angle in degrees,
