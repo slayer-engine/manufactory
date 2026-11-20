@@ -6,6 +6,10 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
+// crinkleSeedMask keeps a stucco seed below 2^24, as thing.Crinkle needs
+// for the GPU's floats to hold it whole.
+const crinkleSeedMask = 1<<24 - 1
+
 // plastered is a wall's material with the surface of plaster at the demo
 // level: the wall's own colour, with patches of a darker tone where it is
 // stained, laid across it by noise in the part's own space. At any other
@@ -25,6 +29,9 @@ func (drawing *drawer) plastered(base *thing.Material) *thing.Material {
 		Dust:  base.Colour.Scale(drawing.fixed("plaster-stain")),
 		Share: drawing.fixed("plaster-share"),
 		Patch: drawing.fixed("plaster-patch"), Seed: uint64(drawing.seed)}
+	surfaced.Crinkle = &thing.Crinkle{Size: drawing.fixed("stucco-size"),
+		Slope: drawing.fixed("stucco-slope"),
+		Seed:  uint32(drawing.seed) & crinkleSeedMask}
 	return &surfaced
 }
 

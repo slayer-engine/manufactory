@@ -186,7 +186,7 @@ func (drawing *drawer) facade(at Place, shape massShape,
 	}
 	return Facade{Width: shape.width, Height: height, Level: drawing.level,
 		Finish: finish, Rooms: rooms,
-		Recess:           drawing.fixed("recess"),
+		Recess:           drawing.recess(),
 		FrameWidth:       drawing.fixed("frame-width"),
 		GlassThickness:   drawing.fixed("glass-thickness"),
 		ShutterThickness: drawing.fixed("shutter-thickness"),

@@ -179,10 +179,10 @@ func (facade Facade) fill(openings []Opening, storey float64) []Placed {
 // recessed is an opening cut into the wall: four bars of frame as deep
 // as the cut, and the pane standing on the back of it.
 func (facade Facade) recessed(opening Opening) []Placed {
-	bar, recess := facade.FrameWidth, facade.Recess
+	bar, recess := facade.FrameWidth, facade.frameDepth()
 	left, foot := opening.Left, opening.Sill
 	inner := opening.Height - 2*bar
-	back := -recess
+	back := -facade.Recess
 	parts := []Placed{
 		put("frame", Box{opening.Width, bar, recess}, opening.Frame,
 			maths.V(left, foot, back)),

@@ -41,6 +41,8 @@ type Finish struct {
 	// LampSize is the side of a lamp, LampDrop how far it hangs below the
 	// ceiling, and CurtainThickness how thick a curtain is.
 	LampSize, LampDrop, CurtainThickness float64
+	// FrameDepth is how deep the bars of a window's frame are.
+	FrameDepth float64
 	// LampStrength is the luminance at a metre of the light in a lamp, in
 	// the kit's relative light.
 	LampStrength float64
@@ -78,8 +80,29 @@ func (fine Finish) rooms(drawing *drawer) Finish {
 	fine.LampSize = drawing.fixed("lamp-size")
 	fine.LampDrop = drawing.fixed("lamp-drop")
 	fine.LampStrength = drawing.fixed("lamp-strength")
+	fine.FrameDepth = drawing.fixed("frame-depth")
 	fine.CurtainThickness = drawing.fixed("curtain-thickness")
 	return fine
+}
+
+// recess is how deep the cuts in a wall are: at the demo level the wall's
+// whole thickness round a window, the reveal, which the sun shades, and
+// otherwise the shallow cut the frame fills.
+func (drawing *drawer) recess() float64 {
+	if drawing.level == demoLevel {
+		return drawing.fixed("reveal-depth")
+	}
+	return drawing.fixed("recess")
+}
+
+// frameDepth is how deep the bars of a window frame are: the whole cut
+// below the demo level, and at it a bar set at the back of the reveal, so
+// that the reveal is wall.
+func (facade Facade) frameDepth() float64 {
+	if facade.Level == demoLevel {
+		return facade.Finish.FrameDepth
+	}
+	return facade.Recess
 }
 
 // slab is the face at the hull: the wall in one box, with nothing cut.

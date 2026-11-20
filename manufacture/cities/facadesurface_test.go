@@ -31,6 +31,42 @@ func TestAtTheDemoLevelWallsArePlasterAndShuttersAndDoorsAreTimber(t *testing.T)
 	}
 }
 
+func TestPlasterHasABumpAndTheRevealIsDeeperThanTheFrame(t *testing.T) {
+	fine := drawerOf(t, "portofino", 1).finish()
+	drawn := terraceAt(t, "portofino", 3, "demo")
+	bumped := 0
+	for _, one := range drawn {
+		if _, plaster := one.Material.Texture.(texture.Dusted); plaster &&
+			one.Material.Crinkle != nil && one.Material.Crinkle.Slope > 0 {
+			bumped++
+		}
+	}
+	if bumped == 0 {
+		t.Error("no plaster has a bump")
+	}
+	reveal := drawerOf(t, "portofino", 1).fixed("reveal-depth")
+	for _, frame := range named(drawn, "frame") {
+		low, high := reach(frame)
+		if high.Z-low.Z > fine.FrameDepth+tolerance {
+			t.Fatalf("a frame bar %v deep, set back %v", high.Z-low.Z,
+				fine.FrameDepth)
+		}
+	}
+	_, topFront := reach(named(drawn, "cornice")[0])
+	front := topFront.Z - fine.CorniceProud
+	for _, light := range named(drawn, "light") {
+		if low, _ := reach(light); low.Z > front-reveal+tolerance {
+			t.Fatalf("a light at z %v, the face at %v, the reveal %v deep",
+				low.Z, front, reveal)
+		}
+	}
+	for _, one := range terraceAt(t, "portofino", 3, "quick") {
+		if one.Material.Crinkle != nil {
+			t.Fatal("a quick surface has a bump")
+		}
+	}
+}
+
 func TestBelowTheDemoLevelNoSurfaceHasATexture(t *testing.T) {
 	for _, level := range []Detail{"hull", "quick"} {
 		for _, one := range terraceAt(t, "portofino", 3, level) {
