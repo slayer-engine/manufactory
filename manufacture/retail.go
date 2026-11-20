@@ -208,7 +208,7 @@ func (builder *retailBuilder) shell(unit retailUnit) {
 		back+shell.Partition))
 	for _, side := range []float64{-retailBleed, builder.width -
 		shell.Partition} {
-		builder.solid(unit.Inner, maths.V(side, shell.Floor,
+		builder.solid(unit.Sides, maths.V(side, shell.Floor,
 			back+shell.Partition), maths.V(side+shell.Partition+retailBleed,
 			tall-shell.Slab, front+retailBleed))
 	}

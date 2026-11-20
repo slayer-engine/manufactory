@@ -138,6 +138,7 @@ type retailUnit struct {
 	Floor   string          `yaml:"floor"`
 	Ceiling string          `yaml:"ceiling"`
 	Inner   string          `yaml:"inner"`
+	Sides   string          `yaml:"sides"`
 	Sign    []float64       `yaml:"sign"`
 	Parts   []retailPart    `yaml:"parts"`
 	Lights  []retailLight   `yaml:"lights"`

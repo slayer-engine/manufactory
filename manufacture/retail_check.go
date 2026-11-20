@@ -116,7 +116,7 @@ func (book retailBook) checkUnit(unit retailUnit) error {
 func (book retailBook) checkShell(unit retailUnit) error {
 	names := []string{unit.Wall}
 	if len(unit.Opening) != 0 {
-		names = append(names, unit.Floor, unit.Ceiling, unit.Inner)
+		names = append(names, unit.Floor, unit.Ceiling, unit.Inner, unit.Sides)
 		wide, tall := unit.size()
 		open := unit.Opening
 		if len(open) != retailRectNumbers || !(open[0] >= 0 &&
