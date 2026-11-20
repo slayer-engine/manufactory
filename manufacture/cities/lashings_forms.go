@@ -161,7 +161,9 @@ func (lantern Lantern) latitude(band, rings, sides int) []maths.Vec {
 }
 
 // triangleHolds is whether a triangle has an area: two of its corners
-// that are the same one, as at a pole, make none.
+// that are the same one, as at a pole, make none. The corners are compared
+// themselves, as a cross of equal edges is not nought to the last digit on
+// a machine that fuses multiplies with adds.
 func triangleHolds(face Triangle) bool {
-	return face[1].Sub(face[0]).Cross(face[2].Sub(face[0])).Len() > 0
+	return face[0] != face[1] && face[1] != face[2] && face[0] != face[2]
 }

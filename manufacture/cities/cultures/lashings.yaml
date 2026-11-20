@@ -92,10 +92,10 @@ elements:
 - {element: cord-radius, says: "half the side of the cord a lantern or a sign hangs by", scope: district, draw: range, unit: m, least: 0.01, most: 0.01, kind: picked, by: "lashings study, 2026-11-19, by eye"}
 - {element: spacing-least, says: "the nearest lanterns hang along a cable, at density one", scope: district, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "lashings study, 2026-11-19, by eye"}
 - {element: spacing-most, says: "the farthest apart lanterns hang along a cable, at density nought", scope: district, draw: range, unit: m, least: 2.4, most: 2.4, kind: picked, by: "lashings study, 2026-11-19, by eye"}
-- {element: lantern-glow, says: "how brightly a lantern glows, a scale on its colour", scope: district, draw: range, unit: scale, least: 2.4, most: 2.4, kind: picked, by: "lashings study, 2026-11-19, by eye"}
+- {element: lantern-glow, says: "how brightly a lantern glows, a scale on its colour", scope: district, draw: range, unit: scale, least: 0.5, most: 0.5, kind: picked, by: "lashings study, 2026-11-19, by eye, from the first draw, which washed the colours to white at 2.4"}
 - {element: lamp-every, says: "every how many lanterns of a cable is also a light, for the tracer lights by lamps and not by what glows", scope: district, draw: range, unit: lanterns, whole: true, least: 6, most: 6, kind: picked, by: "lashings study, 2026-11-19, picked, so that a thousand lanterns are not a thousand lamps"}
 - {element: lantern-heat, says: "colour temperature of a lantern lamp's light, in kelvin", scope: district, draw: range, unit: K, least: 2300, most: 2300, kind: picked, by: "lashings study, 2026-11-19, by eye, candle and oil"}
-- {element: lantern-luminance, says: "luminance at a metre of a lantern lamp's light, in the kit's relative light", scope: district, draw: range, unit: luminance, least: 1.5, most: 1.5, kind: picked, by: "lashings study, 2026-11-19, by eye"}
+- {element: lantern-luminance, says: "luminance at a metre of a lantern lamp's light, in the kit's relative light", scope: district, draw: range, unit: luminance, least: 6, most: 6, kind: picked, by: "lashings study, 2026-11-19, by eye, from the first draw, whose walls took almost none of it at 1.5"}
 - element: lantern-colour
   says: the colours of paper lanterns
   scope: storey
@@ -115,9 +115,9 @@ elements:
 - {element: banner-drop, says: "how far under the cable a banner's top hangs", scope: district, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "lashings study, 2026-11-19, by eye"}
 - {element: banner-depth, says: "thickness of a banner", scope: district, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "lashings study, 2026-11-19, by eye"}
 - {element: banner-place, says: "how far along its cable a banner hangs, as a share of the span", scope: bay, draw: range, unit: share, least: 0.3, most: 0.7, kind: picked, by: "lashings study, 2026-11-19, by eye, across the middle"}
-- {element: banner-glow, says: "how brightly a banner glows, a scale on its colour", scope: district, draw: range, unit: scale, least: 1.6, most: 1.6, kind: picked, by: "lashings study, 2026-11-19, by eye, from the tower signs"}
+- {element: banner-glow, says: "how brightly a banner glows, a scale on its colour", scope: district, draw: range, unit: scale, least: 0.6, most: 0.6, kind: picked, by: "lashings study, 2026-11-19, by eye, from the first draw, whose banners were blown to cream at 1.6"}
 - {element: banner-heat, says: "colour temperature of a banner lamp's light, in kelvin", scope: district, draw: range, unit: K, least: 4500, most: 4500, kind: picked, by: "lashings study, 2026-11-19, by eye, from the tower signs"}
-- {element: banner-luminance, says: "luminance at a metre of a banner lamp's light, in the kit's relative light", scope: district, draw: range, unit: luminance, least: 4, most: 4, kind: picked, by: "lashings study, 2026-11-19, by eye"}
+- {element: banner-luminance, says: "luminance at a metre of a banner lamp's light, in the kit's relative light", scope: district, draw: range, unit: luminance, least: 8, most: 8, kind: picked, by: "lashings study, 2026-11-19, by eye, from the first draw"}
 - element: banner-colour
   says: the colours of glowing banners
   scope: bay
