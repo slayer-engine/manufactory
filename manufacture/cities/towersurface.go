@@ -27,6 +27,8 @@ func (tower *Tower) surfaced(made *towerLooks) {
 		skin.plate = tower.concreted(skin.plate)
 	case SkinMirror:
 		skin.cap = tower.metalled(skin.cap)
+	case SkinVaporwave:
+		tower.vaporised(skin)
 	}
 	made.grid, made.plant = tower.metalled(made.grid),
 		tower.metalled(made.plant)
