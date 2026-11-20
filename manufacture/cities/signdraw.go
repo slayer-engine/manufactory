@@ -31,18 +31,33 @@ func ConstantLevel(level Detail) SignLevel {
 
 // signer draws the signs of one building: the culture's draws for a seed,
 // the words already said, so that no two signs of a building say the same,
-// the make of each sign it has drawn, and the fonts it has loaded.
+// the make of each sign it has drawn, and the fonts it has loaded. Its
+// lettering is the script the words are in, the suffix that script adds to
+// the culture's names, the places given to the trades the building must
+// carry, by index, and which letters each face has refused.
 type signer struct {
-	drawing *drawer
-	levelOf SignLevel
-	used    []string
-	made    []string
-	faces   map[string]*typography.Font
+	drawing   *drawer
+	levelOf   SignLevel
+	used      []string
+	made      []string
+	faces     map[string]*typography.Font
+	lettering Lettering
+	suffix    string
+	owing     map[int]string
+	refused   map[string]map[rune]bool
 }
 
 // newSigner is a signer of a seed, which draws each sign's detail by a
-// level.
+// level, in Latin capitals.
 func newSigner(seed Seed, levelOf SignLevel) (*signer, error) {
+	return newLetteredSigner(seed, levelOf, Lettering{})
+}
+
+// newLetteredSigner is a signer of a seed, which draws each sign's detail
+// by a level, in the script of a lettering. It refuses a lettering the
+// culture cannot keep.
+func newLetteredSigner(seed Seed, levelOf SignLevel,
+	lettering Lettering) (*signer, error) {
 	if levelOf == nil {
 		return nil, fmt.Errorf("cities: signs are drawn at a detail, and " +
 			"none was given")
@@ -51,31 +66,54 @@ func newSigner(seed Seed, levelOf SignLevel) (*signer, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := lettering.refusal(drawing); err != nil {
+		return nil, err
+	}
 	return &signer{drawing: drawing, levelOf: levelOf,
-		faces: map[string]*typography.Font{}}, nil
+		faces: map[string]*typography.Font{}, lettering: lettering,
+		suffix: lettering.suffix(), refused: map[string]map[rune]bool{}}, nil
 }
 
 // Signs are the signs a building carries, as parts in the building's
 // frame: on each place it offers, a sign of that kind by the chance the
 // culture gives, drawn by the seed. The words of no two signs of a
-// building are the same.
+// building are the same. They are Latin capitals.
 func Signs(from Mounting, seed Seed, levelOf SignLevel) ([]Placed, error) {
+	return SignsIn(from, seed, levelOf, Lettering{})
+}
+
+// SignsIn is Signs in the script of a lettering, and with the trades the
+// lettering says the building must carry, each on a place that is made a
+// sign whatever chance the culture gives it. A lettering that says nothing
+// gives the signs Signs gives, part for part.
+func SignsIn(from Mounting, seed Seed, levelOf SignLevel,
+	lettering Lettering) ([]Placed, error) {
+	parts, _, err := signsSaying(from, seed, levelOf, lettering)
+	return parts, err
+}
+
+// signsSaying is SignsIn and the words the signs said, in the order they
+// were hung.
+func signsSaying(from Mounting, seed Seed, levelOf SignLevel,
+	lettering Lettering) ([]Placed, []string, error) {
 	mounts, err := from.SignMounts()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	signing, err := newSigner(seed, levelOf)
+	signing, err := newLetteredSigner(seed, levelOf, lettering)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
+	signing.owing = owing(mounts, lettering.Carries)
 	var parts []Placed
 	for index, mount := range mounts {
 		share := "sign-" + string(mount.Kind) + "-share"
-		if signing.drawing.chance(share, Place{Opening: index}) {
+		_, owes := signing.owing[index]
+		if owes || signing.drawing.chance(share, Place{Opening: index}) {
 			parts = append(parts, signing.hang(mount, index)...)
 		}
 	}
-	return parts, signing.drawing.trouble
+	return parts, signing.used, signing.drawing.trouble
 }
 
 // FreeSign is a sign of a kind on its own, standing at the origin of its
@@ -83,13 +121,24 @@ func Signs(from Mounting, seed Seed, levelOf SignLevel) ([]Placed, error) {
 // that hangs on nothing. A blade sign hangs from a bracket at the origin,
 // and an awning from the wall at the origin, over the ground. The design's
 // name says the kind and how the sign is made. It refuses a kind that is
-// not a way a sign hangs.
+// not a way a sign hangs. Its words are Latin capitals.
 func FreeSign(kind MountKind, seed Seed, level Detail) (Design, error) {
-	signing, err := newSigner(seed, ConstantLevel(level))
+	return FreeSignIn(kind, seed, level, Lettering{})
+}
+
+// FreeSignIn is FreeSign in the script of a lettering. A lettering that
+// carries a trade makes the sign that trade's; CheckFree says what it may
+// carry.
+func FreeSignIn(kind MountKind, seed Seed, level Detail,
+	lettering Lettering) (Design, error) {
+	signing, err := newLetteredSigner(seed, ConstantLevel(level), lettering)
 	if err != nil {
 		return Design{}, err
 	}
 	drawing := signing.drawing
+	if err := lettering.CheckFree(kind); err != nil {
+		return Design{}, err
+	}
 	mount := SignMount{Kind: kind, Out: maths.ZAxis, Along: maths.XAxis,
 		Wide: drawing.fixed("sign-free-wide"),
 		High: drawing.fixed("sign-free-high")}
@@ -109,6 +158,7 @@ func FreeSign(kind MountKind, seed Seed, level Detail) (Design, error) {
 			"as %q, %q, %q or %q", kind, MountRoof, MountScreen, MountBlade,
 			MountAwning)
 	}
+	signing.owing = owing([]SignMount{mount}, lettering.Carries)
 	parts := signing.hang(mount, 0)
 	if drawing.trouble != nil {
 		return Design{}, drawing.trouble
@@ -122,7 +172,7 @@ func (signing *signer) face(name string) *typography.Font {
 	if face, loaded := signing.faces[name]; loaded {
 		return face
 	}
-	face, err := typography.Named(name, "")
+	face, err := signing.load(name)
 	signing.drawing.fail(err)
 	signing.faces[name] = face
 	return face
@@ -153,7 +203,12 @@ func (signing *signer) hang(mount SignMount, index int) []Placed {
 // signJob is everything needed to draw one sign: the draws it has made
 // for its make, trade, colour, font and metal, the wear it shows, and the
 // detail it is drawn at. The paint is the board of a painted sign, and the
-// lettering what its letters are flat in, when they are.
+// lettering what its letters are flat in, when they are. The face is the
+// font its look is set in, faceName its name, and spares the names of the
+// other fonts the look may be set in, for a word the face cannot draw. The
+// said are the words the sign has said so far, shared by the jobs made of
+// this one. The cap is how tall a letter is, and the rise how far it is set
+// above its baseline, both shares of the em.
 type signJob struct {
 	signing   *signer
 	drawing   *drawer
@@ -164,12 +219,16 @@ type signJob struct {
 	trade     option
 	neon      option
 	face      *typography.Font
+	faceName  string
+	spares    []string
+	said      *[]string
 	steel     *thing.Material
 	frame     *thing.Material
 	paint     *thing.Material
 	lettering *thing.Material
 	spot      wornSpot
 	cap       float64
+	rise      float64
 }
 
 // job is the job of a sign at a place of the building's offer, with its
@@ -178,21 +237,19 @@ func (signing *signer) job(mount SignMount, index int) signJob {
 	drawing := signing.drawing
 	at := Place{Opening: index}
 	kind := "sign-make-" + string(mount.Kind)
-	look := drawing.pick(kind, drawing.options(kind), at).Name
-	font := "sign-" + look + "-font"
+	look := drawing.pick(kind, signing.inScript(kind), at).Name
 	return signJob{signing: signing, drawing: drawing, at: at,
 		level: signing.levelOf(mount.Point, math.Max(mount.Wide, mount.High)),
-		used:  &signing.used, look: look,
-		trade: drawing.pick("sign-trade", drawing.options("sign-trade"), at),
+		used:  &signing.used, look: look, said: new([]string),
+		trade: signing.trade(at, index),
 		neon:  drawing.pick("sign-neon", drawing.options("sign-neon"), at),
-		face: signing.face(drawing.pick(font, drawing.options(font),
-			at).Name),
 		steel: paint("sign body", drawing.pick("sign-body-colour",
 			drawing.options("sign-body-colour"), at)),
 		frame: paint("sign frame", drawing.pick("sign-frame-colour",
 			drawing.options("sign-frame-colour"), at)),
 		spot: drawing.wear(look, at),
-		cap:  drawing.fixed("sign-cap-share")}.painted()
+		cap:  drawing.fixed("sign-cap-share" + signing.suffix),
+		rise: signing.rise()}.faced(look).painted()
 }
 
 // painted is the job with the paint and ink its make needs: a painted
@@ -226,11 +283,8 @@ func (job signJob) painted() signJob {
 // tube font: a screen's letters are always so, whatever the make of the
 // sign.
 func (job signJob) tubed() signJob {
-	font := "sign-" + lookTube + "-font"
 	job.look = lookTube
-	job.face = job.signing.face(job.drawing.pick(font,
-		job.drawing.options(font), job.at).Name)
-	return job
+	return job.faced(lookTube)
 }
 
 // lettered is whether the sign is drawn with letters. Far off, at the hull
@@ -242,19 +296,21 @@ func (job signJob) lettered() bool {
 // word is words of a kind that no sign of the building says yet, drawn
 // from the culture's list for a place, which are then said.
 func (job signJob) word(kind string, at Place) string {
-	name := "sign-" + kind
+	name := "sign-" + kind + job.signing.suffix
 	one := job.drawing.pick(name, job.drawing.options(name), at, *job.used...)
 	*job.used = append(*job.used, one.Name)
+	*job.said = append(*job.said, one.Name)
 	return one.Name
 }
 
 // tradeWord is a word of a kind, a long one or a short one, from the
 // list of the sign's trade, that no sign of the building says yet.
 func (job signJob) tradeWord(kind string) string {
-	name := "sign-" + kind + "-" + job.trade.Name
+	name := "sign-" + kind + "-" + job.trade.Name + job.signing.suffix
 	one := job.drawing.pick(name, job.drawing.options(name), job.at,
 		*job.used...)
 	*job.used = append(*job.used, one.Name)
+	*job.said = append(*job.said, one.Name)
 	return one.Name
 }
 

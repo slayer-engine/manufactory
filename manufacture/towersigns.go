@@ -17,8 +17,8 @@ func signed(made good, spec TowerSpec, tower *cities.Tower, from seed,
 	if spec.Signs == nil || !*spec.Signs {
 		return made, nil
 	}
-	parts, err := cities.Signs(tower, cities.Seed(from.number^signSalt),
-		cities.ConstantLevel(cities.Detail(detail)))
+	parts, err := cities.SignsIn(tower, cities.Seed(from.number^signSalt),
+		cities.ConstantLevel(cities.Detail(detail)), spec.Lettering)
 	if err != nil || len(parts) == 0 {
 		return made, err
 	}

@@ -42,6 +42,10 @@ type TowerSpec struct {
 	// Signs pins the signs a tower carries on, glowing words on its roofs
 	// and walls; a tower is given none unless it is pinned on.
 	Signs *bool
+	// Lettering is the script of the signs, the trades each must carry,
+	// and the files of the fonts; see WithScript. It is nothing for Latin
+	// capitals of the trades the culture draws.
+	Lettering cities.Lettering
 	// Retail pins shops at the foot of the tower on or off: a podium of
 	// units from the retail data on each wall that fronts open ground.
 	Retail *bool
