@@ -59,7 +59,7 @@ const (
 func unit(seed uint64, a, b, c int) float64 {
 	z := seed + noise.Golden*uint64(a+1) +
 		0xbf58476d1ce4e5b9*uint64(b+1) + 0x94d049bb133111eb*uint64(c+1)
-	return noise.Unit(noise.Mix(z))
+	return noise.Stirred(z)
 }
 
 // across is unit moved to run from minus one to one.
