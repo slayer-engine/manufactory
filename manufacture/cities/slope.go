@@ -33,11 +33,37 @@ type Footing struct{ Base, Low float64 }
 // plinth, and nought on level ground.
 func (footing Footing) Drop() float64 { return footing.Base - footing.Low }
 
+// Founding is which ground a building's floor stands at, where the ground
+// under it is not level.
+type Founding int
+
+const (
+	// FoundHighest stands the floor at the highest ground under the
+	// footprint, so that no corner is buried. A building always was.
+	FoundHighest Founding = iota
+	// FoundAtDoor stands the floor at the highest ground along the front
+	// wall, which is the wall the door is in, so that the door is at the
+	// ground outside it. Ground that rises above the floor behind the
+	// front wall is the hill the building is cut into, and a plinth
+	// carries the front down to the lowest ground under the footprint
+	// where the ground falls away from it.
+	FoundAtDoor
+)
+
 // FootingOn reads the ground at places spread evenly over a footprint, no
 // further apart than the footing step and with one at each corner, and
 // gives the highest and the lowest. It refuses a footprint of no area and
 // a ground that gives a height that is not a number.
 func FootingOn(footprint Rect, ground Terrain) (Footing, error) {
+	return FootingFounded(footprint, ground, FoundHighest)
+}
+
+// FootingFounded is FootingOn with the floor founded as said: at the
+// highest ground under the footprint, or at the highest along its front
+// wall, the edge at the footprint's far z, where the door is. The lowest
+// ground is the lowest under the whole footprint either way.
+func FootingFounded(footprint Rect, ground Terrain,
+	founding Founding) (Footing, error) {
 	step, err := choice("footing-step")
 	if err != nil {
 		return Footing{}, err
@@ -49,6 +75,7 @@ func FootingOn(footprint Rect, ground Terrain) (Footing, error) {
 	across := int(math.Ceil(footprint.Width() / step))
 	along := int(math.Ceil(footprint.Depth() / step))
 	footing := Footing{Base: math.Inf(-1), Low: math.Inf(1)}
+	door := math.Inf(-1)
 	for column := range across + 1 {
 		for row := range along + 1 {
 			height := ground(
@@ -60,7 +87,13 @@ func FootingOn(footprint Rect, ground Terrain) (Footing, error) {
 			}
 			footing.Base = math.Max(footing.Base, height)
 			footing.Low = math.Min(footing.Low, height)
+			if row == along {
+				door = math.Max(door, height)
+			}
 		}
+	}
+	if founding == FoundAtDoor {
+		footing.Base = door
 	}
 	return footing, nil
 }
@@ -87,10 +120,16 @@ func Planted(parts []Placed, footprint Rect, footing Footing) ([]Placed,
 // leaves it as it is where there is no ground to stand it on.
 func plant(parts []Placed, footprint Rect, ground Terrain) ([]Placed,
 	error) {
+	return plantFounded(parts, footprint, ground, FoundHighest)
+}
+
+// plantFounded is plant with the floor founded as said.
+func plantFounded(parts []Placed, footprint Rect, ground Terrain,
+	founding Founding) ([]Placed, error) {
 	if ground == nil {
 		return parts, nil
 	}
-	footing, err := FootingOn(footprint, ground)
+	footing, err := FootingFounded(footprint, ground, founding)
 	if err != nil {
 		return nil, err
 	}

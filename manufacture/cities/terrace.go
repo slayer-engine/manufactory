@@ -53,6 +53,14 @@ func TerraceOn(culture string, seed Seed, ground Terrain) (Design, error) {
 // terrace as TerraceOn draws it.
 func TerraceAt(culture string, seed Seed, ground Terrain,
 	level Detail) (Design, error) {
+	return TerraceFounded(culture, seed, ground, level, FoundHighest)
+}
+
+// TerraceFounded is TerraceAt with the floor of each bay founded as said:
+// at the highest ground under it, or at the ground outside its front
+// door, the highest along its front wall.
+func TerraceFounded(culture string, seed Seed, ground Terrain,
+	level Detail, founding Founding) (Design, error) {
 	drawing, err := newDrawer(culture, seed)
 	if err != nil {
 		return Design{}, err
@@ -63,10 +71,10 @@ func TerraceAt(culture string, seed Seed, ground Terrain,
 		return Design{}, drawing.trouble
 	}
 	ordinary := func(index int) ([]Placed, error) {
-		return plan.planted(drawing, index, false, ground)
+		return plan.planted(drawing, index, false, ground, founding)
 	}
 	tower := func(index int) ([]Placed, error) {
-		return plan.planted(drawing, index, true, ground)
+		return plan.planted(drawing, index, true, ground, founding)
 	}
 	run := Repeat{Count: plan.bays, Spacing: plan.pitch, Axis: maths.XAxis,
 		Handed: plan.handed, Unit: ordinary}
@@ -228,7 +236,7 @@ func (plan rowPlan) bayNode(parts []Placed, house House) *Node {
 // against the front. The ground is in the row's frame, so it is read a
 // pitch further along for each bay. With no ground the bay is as drawn.
 func (plan rowPlan) planted(drawing *drawer, index int, tower bool,
-	ground Terrain) ([]Placed, error) {
+	ground Terrain, founding Founding) ([]Placed, error) {
 	parts, err := plan.bay(drawing, index, tower)
 	if err != nil || ground == nil {
 		return parts, err
@@ -242,8 +250,34 @@ func (plan rowPlan) planted(drawing *drawer, index int, tower bool,
 		front = back + plan.pitch
 	}
 	along := float64(index) * plan.pitch
-	return plant(parts, Rect{0, back, plan.pitch, front},
-		func(x, z float64) float64 { return ground(x+along, z) })
+	return plantFounded(parts, Rect{0, back, plan.pitch, front},
+		func(x, z float64) float64 { return ground(x+along, z) }, founding)
+}
+
+// Run is the room a terrace takes before any of it is drawn: the length
+// of its row of bays, and how far it reaches from the line of its front
+// to the back of its deepest part.
+type Run struct{ Length, Depth float64 }
+
+// TerraceRun is the room the terrace of a culture and a seed takes. It
+// draws the row's plan and none of its bays, and is the room the same
+// seed's terrace has in TerraceAt. A tower stands against the front of
+// the row and as deep as a bay is wide, so it may reach further back than
+// the bays do.
+func TerraceRun(culture string, seed Seed) (Run, error) {
+	drawing, err := newDrawer(culture, seed)
+	if err != nil {
+		return Run{}, err
+	}
+	plan := drawing.row()
+	if drawing.trouble != nil {
+		return Run{}, drawing.trouble
+	}
+	depth := plan.depth
+	if plan.tower != noTower {
+		depth = math.Max(depth, plan.pitch)
+	}
+	return Run{Length: float64(plan.bays) * plan.pitch, Depth: depth}, nil
 }
 
 // crown is a tower's roof: a hip drawn in almost to a point, as high as

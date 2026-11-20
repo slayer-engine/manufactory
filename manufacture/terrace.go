@@ -11,8 +11,9 @@ import (
 // for, terrace-groningen, terrace-portofino or terrace-midwest, because
 // the kind and the seed are all a set hands the manufactory.
 type terraceRow struct {
-	culture string
-	ground  cities.Terrain
+	culture  string
+	ground   cities.Terrain
+	founding cities.Founding
 }
 
 // made is the terrace at the quick detail level.
@@ -34,8 +35,8 @@ func (row terraceRow) madeLevelled(from seed, pass cities.Pass,
 	if !from.made() {
 		return good{}, errGood
 	}
-	design, err := cities.TerraceAt(row.culture, cities.Seed(from.number),
-		row.ground, pass.Finest)
+	design, err := cities.TerraceFounded(row.culture,
+		cities.Seed(from.number), row.ground, pass.Finest, row.founding)
 	if err != nil {
 		return good{}, err
 	}
