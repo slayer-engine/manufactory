@@ -17,6 +17,8 @@ type towerLooks struct {
 	glass, grid, plant, podium, beacon, panel *thing.Material
 	body                                      *thing.Material
 	skin                                      skinLooks
+	// fine is what the demo level draws its small parts in.
+	fine fineLooks
 }
 
 // looks draws the tower's materials from the culture.
@@ -39,6 +41,11 @@ func (tower *Tower) looks() (towerLooks, error) {
 			Colour: maths.Grey(0.05), Glow: glow}}
 	if err := tower.skinned(&made); err != nil {
 		return towerLooks{}, err
+	}
+	if drawing.level == demoLevel {
+		made.fine = tower.fined(made)
+		made.body = made.fine.wall
+		tower.surfaced(&made)
 	}
 	if tower.Cyber {
 		made = tower.wetted(made)
@@ -65,6 +72,7 @@ func CoreSide(storeys int) (float64, error) {
 // the hull level a tower is its massing only, with no windows, grid or
 // plant bands. The time moves only the lights of a lit crown.
 func (tower *Tower) Design(level Detail, seconds float64) (Design, error) {
+	tower.drawing.level = level
 	looks, err := tower.looks()
 	if err != nil {
 		return Design{}, err
@@ -178,7 +186,8 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 			return nil, err
 		}
 		height := float64(segment.Storeys) * storey
-		body, err := tower.body(bottom, top, base, height, looks)
+		cavity := tower.cavityOf(bottom, top)
+		body, err := tower.body(bottom, top, base, height, looks, cavity)
 		if err != nil {
 			return nil, err
 		}
@@ -187,6 +196,7 @@ func (tower *Tower) shaftParts(index int, level Detail, looks towerLooks,
 			for _, frame := range frames(bottom, top, base, height) {
 				job := tower.job(frame, index, face, first,
 					segment.Storeys, shaft.Storeys, looks)
+				job.cavity = cavity
 				job.segment, job.use, job.style = number, segment.Use,
 					segment.Style
 				job.last = number == len(shaft.Segments)-1
@@ -255,11 +265,24 @@ func (tower *Tower) spine(index int, looks towerLooks,
 	return parts, nil
 }
 
+// cavityOf is how deep the rooms behind the glass of a segment are at the
+// demo level, which is the culture's depth but never more than a share of
+// the segment's inradius, so that a narrow top is not hollowed out. Below
+// the demo level a segment has no rooms.
+func (tower *Tower) cavityOf(bottom, top [][]Corner) float64 {
+	drawing := tower.drawing
+	if drawing.level != demoLevel {
+		return 0
+	}
+	return min(drawing.fixed("room-cavity"),
+		drawing.fixed("room-cavity-share")*min(inradius(bottom), inradius(top)))
+}
+
 // body is the prisms of a segment's parts, each drawn in from its faces
-// by the recess.
+// by the recess and the cavity of its rooms.
 func (tower *Tower) body(bottom, top [][]Corner, base, height float64,
-	looks towerLooks) ([]Placed, error) {
-	recess := tower.drawing.fixed("recess")
+	looks towerLooks, cavity float64) ([]Placed, error) {
+	recess := tower.drawing.fixed("recess") + cavity
 	name := "glass"
 	if looks.body != looks.glass {
 		name = "body"
@@ -292,6 +315,7 @@ func (tower *Tower) job(frame faceFrame, shaft, face, first, storeys,
 	return faceJob{drawing: drawing, looks: looks, frame: frame,
 		shaft: shaft, face: face, storeys: storeys, firstStorey: first,
 		shaftStoreys: total, skin: tower.Skin,
+		demo:     drawing.level == demoLevel,
 		mechEvery: drawing.count("mechanical-every", Place{}),
 		module:    module,
 		mullion:   drawing.fixed("mullion-width"),

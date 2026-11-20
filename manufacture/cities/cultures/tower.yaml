@@ -607,9 +607,279 @@ elements:
 - {element: planted-hang-spacing, says: "the gap between hanging plants along a balcony's edge", scope: row, draw: range, unit: m, least: 1.4, most: 1.4, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: planted-hang-length, says: "how far a hanging plant hangs under its balcony", scope: opening, draw: range, unit: m, least: 1.2, most: 4, kind: picked, by: "skin study, 2026-11-19, by eye"}
 - {element: planted-hang-width, says: "width of a hanging plant", scope: row, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "skin study, 2026-11-19, by eye"}
+- {element: planted-clear, says: "half the width, from the middle of a face, of the stretch of every balcony that is kept clear of shrubs and trees, to stand and sit in", scope: row, draw: range, unit: m, least: 2.5, most: 2.5, kind: picked, by: "balcony study, 2026-11-19, by eye"}
+- {element: planted-chair, says: "whether a balcony has a chair", scope: opening, draw: share, unit: chance, share: 1, kind: picked, by: "balcony study, 2026-11-19, picked: every balcony has one"}
+- {element: planted-chair-at, says: "where along the face, from its middle, a chair stands", scope: row, draw: range, unit: m, least: 0, most: 0, kind: picked, by: "balcony study, 2026-11-19, by eye; the middle of the clear stretch"}
+- {element: planted-chair-size, says: "side of a chair's seat", scope: row, draw: range, unit: m, least: 0.5, most: 0.5, kind: picked, by: "balcony study, 2026-11-19, by eye"}
+- {element: planted-chair-seat, says: "height of a chair's seat", scope: row, draw: range, unit: m, least: 0.43, most: 0.43, kind: picked, by: "balcony study, 2026-11-19, by eye"}
+- {element: planted-chair-back, says: "height of a chair's back over its seat", scope: row, draw: range, unit: m, least: 0.45, most: 0.45, kind: picked, by: "balcony study, 2026-11-19, by eye"}
+- {element: planted-chair-board, says: "thickness of a chair's seat, back and legs", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "balcony study, 2026-11-19, by eye"}
 # shapes
 - {element: lobe-share, says: "radius of the arc that fills each inner corner of a lobed plan, as a share of the side of its squares", scope: row, draw: range, unit: share, least: 0.15, most: 0.15, kind: picked, by: "skin study, 2026-11-19, by eye; the arc must stay inside the star's tips"}
 - {element: lobe-steps, says: "flat pieces each arc of a lobed plan is cut into", scope: row, draw: range, unit: pieces, whole: true, least: 5, most: 5, kind: picked, by: "skin study, 2026-11-19, picked"}
 - {element: ellipse-sides, says: "flat sides of an elliptical plan", scope: row, draw: range, unit: sides, whole: true, least: 20, most: 20, kind: picked, by: "skin study, 2026-11-19, picked"}
 - {element: spiral-storeys, says: "storeys in each block of a tower whose floors turn as they rise", scope: row, draw: range, unit: storeys, whole: true, least: 4, most: 4, kind: picked, by: "skin study, 2026-11-19, picked"}
 - {element: spiral-turn, says: "degrees each block of a turning tower is turned on the one below", scope: row, draw: range, unit: deg, least: 3, most: 3, kind: picked, by: "skin study, 2026-11-19, by eye"}
+# The demo level of a tower: every skin cut into the parts its makers
+# build it from. Lengths are metres. Nothing here is read at the hull or
+# the quick level.
+# curtain wall: mullions with caps, transoms, spandrels with backpans
+- {element: cw-mullion-proud, says: "how far a curtain wall's mullion stands out of the face", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-cap-width, says: "width of the pressure cap on a mullion", scope: row, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-cap-proud, says: "how far a mullion's cap stands out of the mullion", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-transom-height, says: "height of a transom, the bar across a bay", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-transom-proud, says: "how far a transom stands out of the face", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-spandrel-height, says: "height of the spandrel panel at the foot of a storey, from the slab to the sill of the vision glass", scope: row, draw: range, unit: m, least: 1.15, most: 1.15, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-spandrel-through, says: "how much of the light a spandrel glass lets through to the backpan behind it", scope: row, draw: range, unit: share, least: 0.5, most: 0.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-backpan-gap, says: "the gap between a spandrel glass and the backpan behind it", scope: row, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-backpan-thick, says: "thickness of a backpan, the folded metal tray behind a spandrel", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-backpan-fold, says: "height of the fold stiffening a backpan across its middle", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-fold-proud, says: "how far a backpan's fold stands out of the pan", scope: row, draw: range, unit: m, least: 0.02, most: 0.02, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-slab-edge-height, says: "height of the slab edge seen through the foot of a spandrel", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-sill-thick, says: "thickness of the sill at the foot of a vision glass", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-sill-proud, says: "how far the sill at the foot of a vision glass stands out of the face", scope: row, draw: range, unit: m, least: 0.16, most: 0.16, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-vent-every, says: "every how many bays has an operable vent, counted along a storey", scope: row, draw: range, unit: bays, whole: true, least: 4, most: 4, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: cw-vent-width, says: "width of an operable vent in a bay", scope: row, draw: range, unit: m, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-vent-height, says: "height of an operable vent at the head of a bay", scope: row, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-vent-bar, says: "width of the bar of a vent's frame", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cw-vent-proud, says: "how far a vent's frame stands out of the glass", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- element: fine-metal-colour
+  says: the anodised aluminium of caps, sills and vents
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: anodised, weight: 1, colour: [0.3, 0.31, 0.33], gloss: 0.7}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+- element: backpan-colour
+  says: the galvanised tray behind a spandrel glass
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: galvanised, weight: 1, colour: [0.2, 0.21, 0.22], gloss: 0.3}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+- element: slab-edge-colour
+  says: the fire-stopped concrete edge of a floor slab, seen through a spandrel
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: slab, weight: 1, colour: [0.28, 0.27, 0.25], gloss: 0}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+# punched windows: aprons, sills, heads, frames
+- {element: ps-spandrel-proud, says: "how far the wall between punched windows, over and under them, stands out of the face; less than a pier, so the piers read as piers", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-head-height, says: "height of the lintel over a punched window", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-head-proud, says: "how far a lintel stands out of the face", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-head-lap, says: "how far a lintel reaches past each side of its window", scope: row, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-sill-lap, says: "how far a sill reaches past each side of its window", scope: row, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-frame-bar, says: "width of the bar of a window's frame", scope: row, draw: range, unit: m, least: 0.07, most: 0.07, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-frame-deep, says: "how deep the bars of a window's frame are", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ps-transom-share, says: "how far up a window its transom stands, as a share of the window's height", scope: row, draw: range, unit: share, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- element: precast-colour
+  says: the precast stone of lintels and sills, paler than the wall
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: precast, weight: 1, colour: [0.42, 0.4, 0.37], gloss: 0.1}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+- element: window-frame-colour
+  says: the dark metal of a window's frame
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: bronze, weight: 1, colour: [0.06, 0.05, 0.045], gloss: 0.5}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+# concrete: panels, tie holes, drip edges, cold joints
+- {element: cc-panel-gap, says: "the joint between two panels of a slab edge", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-drip-height, says: "height of the drip lip under a slab edge", scope: row, draw: range, unit: m, least: 0.07, most: 0.07, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-drip-proud, says: "how far a drip lip stands out of the slab edge", scope: row, draw: range, unit: m, least: 0.06, most: 0.06, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-tie-size, says: "side of a tie hole, left where a formwork tie ran through", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-tie-proud, says: "how far a tie hole's plug stands out of the face it is on", scope: row, draw: range, unit: m, least: 0.015, most: 0.015, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-tie-inset, says: "how far in from the end of a panel its first tie hole is", scope: row, draw: range, unit: m, least: 0.35, most: 0.35, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-joint-height, says: "height of the cold joint between two lifts of a pier", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+# gothic: offsets, pointed arches, spandrels with tracery, pinnacle shafts
+- {element: gt-offset-count, says: "how many steps a buttress widens in at its foot", scope: row, draw: range, unit: steps, whole: true, least: 2, most: 2, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: gt-offset-step, says: "how far each step of a buttress's foot reaches out on each side and stands out of it", scope: row, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-offset-height, says: "height of each step of a buttress's foot", scope: row, draw: range, unit: m, least: 1.6, most: 1.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-arch-sides, says: "flat pieces each side of a pointed arch is cut into", scope: row, draw: range, unit: pieces, whole: true, least: 5, most: 5, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: gt-arch-deep, says: "how deep a pointed arch is, front to back", scope: row, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-hood, says: "how far the stone hood round a pointed arch reaches past it", scope: row, draw: range, unit: m, least: 0.14, most: 0.14, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-panel-height, says: "height of the spandrel panel under a lancet, which holds a blind tracery", scope: row, draw: range, unit: m, least: 1.2, most: 1.2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-panel-proud, says: "how far a spandrel panel stands out of the face", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-foil, says: "side of the lozenge of tracery on a spandrel panel", scope: row, draw: range, unit: m, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-foil-proud, says: "how far the lozenge of tracery stands out of its panel", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-shaft-height, says: "height of the square shaft a pinnacle's point stands on", scope: row, draw: range, unit: m, least: 3.5, most: 3.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-shaft-side, says: "side of a pinnacle's shaft", scope: row, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gt-finial, says: "side of the finial on the point of a pinnacle", scope: row, draw: range, unit: m, least: 0.35, most: 0.35, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+# cantilevered floors: slab, soffit, balustrade, anchored cables
+- {element: cl-soffit-thick, says: "thickness of the lining under a floor plate", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-soffit-inset, says: "how far the lining under a plate stops short of its edge", scope: row, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-post-pitch, says: "how far apart the posts of a balustrade are", scope: row, draw: range, unit: m, least: 1.5, most: 1.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-post-size, says: "side of a balustrade post", scope: row, draw: range, unit: m, least: 0.07, most: 0.07, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-rail-height, says: "height of a balustrade over its plate", scope: row, draw: range, unit: m, least: 1.05, most: 1.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-rail-size, says: "side of a balustrade's handrail", scope: row, draw: range, unit: m, least: 0.06, most: 0.06, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-edge-inset, says: "how far in from a plate's edge a balustrade stands", scope: row, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-anchor, says: "side of the anchor a cable ends in, on a plate's edge", scope: row, draw: range, unit: m, least: 0.14, most: 0.14, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cl-mullion, says: "width of the slim mullion between a cantilevered plate's glass bays", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+# rooms behind the glass
+- {element: room-cavity, says: "how deep the rooms behind a face are, from the glass back to the core wall", scope: row, draw: range, unit: m, least: 2.4, most: 2.4, kind: picked, by: "tower detail study, 2026-11-19, by eye; a perimeter office is deeper, a tower's plan is not"}
+- {element: room-cavity-share, says: "the most of a segment's inradius the rooms may take, so a narrow top is not hollowed out", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: floor-thick, says: "thickness of a floor slab behind the glass", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: mirror-through, says: "how much of the light a mirror glass lets through to the room behind it", scope: row, draw: range, unit: share, least: 0.4, most: 0.4, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: partition-thick, says: "thickness of a partition between two rooms", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: partition-every, says: "every how many windows an office has a partition", scope: row, draw: range, unit: windows, whole: true, least: 4, most: 4, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: ceiling-light-size, says: "side of a square ceiling light of an office", scope: row, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ceiling-light-thick, says: "thickness of a ceiling light", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ceiling-lights-across, says: "how many ceiling lights an office has across each window", scope: row, draw: range, unit: lights, whole: true, least: 2, most: 2, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: ceiling-lights-deep, says: "how many rows of ceiling lights an office has from the glass to the core", scope: row, draw: range, unit: rows, whole: true, least: 2, most: 2, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: ceiling-light-gain, says: "how much brighter a ceiling light glows than the lit window of the quick level, which was a whole pane", scope: row, draw: range, unit: scale, least: 40, most: 40, kind: picked, by: "tower detail study, 2026-11-19, by eye, from 5 which drew a dark room"}
+- {element: office-lamp-every, says: "every how many windows a lit office floor has a lamp that lights the room, counted along a face", scope: row, draw: range, unit: windows, whole: true, least: 6, most: 6, kind: picked, by: "tower detail study, 2026-11-19, picked; each lamp is a light the tracer pays for"}
+- {element: office-lamp-strength, says: "luminance at a metre of an office lamp, in the kit's relative light", scope: row, draw: range, unit: relative light, least: 8, most: 8, kind: picked, by: "tower detail study, 2026-11-19, by eye, from 0.9 which drew a dark room"}
+- {element: home-lamp-every, says: "every how many windows a lit home has a lamp that lights the room", scope: row, draw: range, unit: windows, whole: true, least: 2, most: 2, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: home-lamp-strength, says: "luminance at a metre of a home's lamp, in the kit's relative light", scope: row, draw: range, unit: relative light, least: 4, most: 4, kind: picked, by: "tower detail study, 2026-11-19, by eye, from 0.45 which drew a dark room"}
+- {element: wall-wash-gain, says: "how brightly the core wall of a lit room glows against the lit window of the quick level", scope: row, draw: range, unit: scale, least: 1.2, most: 1.2, kind: picked, by: "tower detail study, 2026-11-19, by eye, from 4 which burnt the room out to white; the lamps are too few to light every room"}
+- {element: wall-wash-thick, says: "thickness of the sheet that glows on a lit room's core wall", scope: row, draw: range, unit: m, least: 0.01, most: 0.01, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: lamp-box, says: "side of the box a room's lamp is", scope: row, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: desk-width, says: "width of a desk", scope: row, draw: range, unit: m, least: 1.6, most: 1.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: desk-depth, says: "depth of a desk", scope: row, draw: range, unit: m, least: 0.75, most: 0.75, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: desk-height, says: "height of a desk's top", scope: row, draw: range, unit: m, least: 0.74, most: 0.74, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: desk-set-back, says: "how far a desk stands back from the glass", scope: row, draw: range, unit: m, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: desk-share, says: "share of the windows of a lit office floor with a desk and a screen behind them", scope: opening, draw: share, unit: chance, share: 0.85, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: screen-width, says: "width of a screen on a desk", scope: row, draw: range, unit: m, least: 0.55, most: 0.55, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: screen-height, says: "height of a screen on a desk", scope: row, draw: range, unit: m, least: 0.34, most: 0.34, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: screen-thick, says: "thickness of a screen", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: screen-gain, says: "how brightly a screen glows against the light of its floor", scope: row, draw: range, unit: scale, least: 2, most: 2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: chair-size, says: "side of an office chair's back, seat and height of its seat, as a block", scope: row, draw: range, unit: m, least: 0.5, most: 0.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: chair-height, says: "height of an office chair's back", scope: row, draw: range, unit: m, least: 1, most: 1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: blind-share, says: "share of windows with a blind drawn down some of the way", scope: opening, draw: share, unit: chance, share: 0.65, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: blind-drop, says: "how far down its window a blind is drawn, as a share of the window", scope: opening, draw: range, unit: share, least: 0.1, most: 0.95, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: blind-thick, says: "thickness of a blind", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: blind-set-back, says: "how far behind the glass a blind hangs", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: couch-share, says: "share of the windows of a home with a couch behind them", scope: opening, draw: share, unit: chance, share: 0.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: couch-width, says: "width of a couch", scope: row, draw: range, unit: m, least: 1.8, most: 1.8, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: couch-height, says: "height of a couch's back", scope: row, draw: range, unit: m, least: 0.85, most: 0.85, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: couch-depth, says: "depth of a couch", scope: row, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: couch-set-back, says: "how far a couch stands back from the glass", scope: row, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- element: desk-colour
+  says: the top and panels of an office desk
+  scope: row
+  draw: options
+  unit: share of light
+  options:
+  - {name: laminate, weight: 1, colour: [0.2, 0.18, 0.15], gloss: 0.1}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+- element: blind-colour
+  says: the fabric of a blind
+  scope: opening
+  draw: options
+  unit: share of light
+  options:
+  - {name: white, weight: 3, colour: [0.55, 0.55, 0.52], gloss: 0}
+  - {name: grey, weight: 2, colour: [0.28, 0.29, 0.3], gloss: 0}
+  - {name: sand, weight: 1, colour: [0.45, 0.4, 0.3], gloss: 0}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+- element: couch-colour
+  says: the cloth of a couch
+  scope: opening
+  draw: options
+  unit: share of light
+  options:
+  - {name: slate, weight: 2, colour: [0.1, 0.12, 0.16], gloss: 0}
+  - {name: rust, weight: 1, colour: [0.28, 0.12, 0.08], gloss: 0}
+  kind: picked
+  by: "tower detail study, 2026-11-19, by eye"
+# surfaces: stone in panels with joints and grain, concrete in boards with
+# aggregate and patches, metal in panels with seams and a brushed finish,
+# and grime under the cyberpunk layer. A tower is never smoother than a
+# row house's wall, which is brick at tone 0.3 and mortar at 0.4.
+- {element: granite-panel-length, says: "length of a panel of granite cladding", scope: row, draw: range, unit: m, least: 1.2, most: 1.2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: granite-panel-height, says: "height of a panel of granite cladding", scope: row, draw: range, unit: m, least: 0.75, most: 0.75, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: granite-joint, says: "thickness of the joint between two panels of granite", scope: row, draw: range, unit: m, least: 0.02, most: 0.02, kind: picked, by: "tower detail study, 2026-11-19, by eye; wider than a mason's so that it shows at twenty five metres"}
+- {element: granite-joint-tone, says: "how much of its light the joint between granite panels gives back, against the stone", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: granite-panel-tone, says: "how much one panel of granite differs from the next, as a share of its light", scope: row, draw: range, unit: share, least: 0.35, most: 0.35, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: granite-relief-size, says: "how wide the slight relief of a granite face is", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: granite-relief-slope, says: "how far the relief of a granite face tilts it", scope: row, draw: range, unit: share, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gothic-panel-length, says: "length of a block of gothic stone", scope: row, draw: range, unit: m, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gothic-panel-height, says: "height of a course of gothic stone", scope: row, draw: range, unit: m, least: 0.35, most: 0.35, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gothic-joint, says: "thickness of the joint between two blocks of gothic stone", scope: row, draw: range, unit: m, least: 0.025, most: 0.025, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gothic-joint-tone, says: "how much of its light a joint of gothic stone gives back, against the stone", scope: row, draw: range, unit: share, least: 0.35, most: 0.35, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gothic-panel-tone, says: "how much one block of gothic stone differs from the next, as a share of its light", scope: row, draw: range, unit: share, least: 0.35, most: 0.35, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gothic-relief-size, says: "how wide the relief of a gothic face is", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: gothic-relief-slope, says: "how far the relief of a gothic face tilts it", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: crystal-share, says: "how much of a stone face the darker crystals cover", scope: row, draw: range, unit: share, least: 0.5, most: 0.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: crystal-size, says: "how wide a patch of crystals in stone is", scope: row, draw: range, unit: m, least: 0.04, most: 0.04, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: crystal-tone, says: "how much of its light a patch of dark crystals gives back, against the clean stone", scope: row, draw: range, unit: share, least: 0.6, most: 0.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: vein-share, says: "how much of a stone face its veins and stains cover", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: vein-size, says: "how wide a vein or stain in stone is", scope: row, draw: range, unit: m, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: vein-tone, says: "how much of its light a vein or stain gives back, against the clean stone", scope: row, draw: range, unit: share, least: 0.75, most: 0.75, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-board-height, says: "height of a board of the formwork, so of a board mark", scope: row, draw: range, unit: m, least: 0.14, most: 0.14, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-board-shadow, says: "how much of its light the mark at the foot of a board gives back", scope: row, draw: range, unit: share, least: 0.6, most: 0.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-board-share, says: "how much of a board's height its mark takes", scope: row, draw: range, unit: share, least: 0.14, most: 0.14, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-board-tone, says: "how much one board of concrete differs from the next, as a share of its light", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-patch-share, says: "how much of a concrete face has been patched or stained", scope: row, draw: range, unit: share, least: 0.25, most: 0.25, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-patch-size, says: "how wide a patch of mended concrete is", scope: row, draw: range, unit: m, least: 0.8, most: 0.8, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-patch-tone, says: "how much of its light a patch of mended concrete gives back, against the rest", scope: row, draw: range, unit: share, least: 0.65, most: 0.65, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-aggregate-share, says: "how much of a concrete face the aggregate shows in", scope: row, draw: range, unit: share, least: 0.5, most: 0.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-aggregate-size, says: "how wide a speck of aggregate is", scope: row, draw: range, unit: m, least: 0.025, most: 0.025, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-aggregate-tone, says: "how much of its light a speck of aggregate gives back, against the cement", scope: row, draw: range, unit: share, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-relief-size, says: "how wide the relief of a concrete face is", scope: row, draw: range, unit: m, least: 0.03, most: 0.03, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: cc-relief-slope, says: "how far the relief of a concrete face tilts it", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: metal-panel-length, says: "length of a panel of metal cladding", scope: row, draw: range, unit: m, least: 1.2, most: 1.2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: metal-panel-height, says: "height of a panel of metal cladding", scope: row, draw: range, unit: m, least: 2.4, most: 2.4, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: metal-seam, says: "thickness of the seam between two panels of metal", scope: row, draw: range, unit: m, least: 0.015, most: 0.015, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: metal-seam-tone, says: "how much of its light a seam between metal panels gives back, against the panel", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: metal-panel-tone, says: "how much one metal panel differs from the next, as a share of its light", scope: row, draw: range, unit: share, least: 0.2, most: 0.2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: metal-brush-ring, says: "the distance between two lines of a brushed finish", scope: row, draw: range, unit: m, least: 0.006, most: 0.006, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: metal-brush-late, says: "how much of the distance between two brush lines is the darker part", scope: row, draw: range, unit: share, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: metal-brush-tone, says: "how much of its light the dark part of a brushed finish gives back", scope: row, draw: range, unit: share, least: 0.75, most: 0.75, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: metal-brush-wander, says: "how far the lines of a brushed finish wander, in line widths", scope: row, draw: range, unit: lines, least: 0.5, most: 0.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: grime-soot-share, says: "how much of a surface under the cyberpunk layer is sooted", scope: row, draw: range, unit: share, least: 0.5, most: 0.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: grime-soot-size, says: "how wide a patch of soot is", scope: row, draw: range, unit: m, least: 1.6, most: 1.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: grime-soot-tone, says: "how much of its light a sooted patch gives back, against the clean surface", scope: row, draw: range, unit: share, least: 0.4, most: 0.4, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: grime-streak-ring, says: "the distance between two streaks of grime running down a surface", scope: row, draw: range, unit: m, least: 0.4, most: 0.4, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: grime-streak-late, says: "how much of the distance between two streaks the dark part takes", scope: row, draw: range, unit: share, least: 0.35, most: 0.35, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: grime-streak-tone, says: "how much of its light the dark part of a streak gives back", scope: row, draw: range, unit: share, least: 0.45, most: 0.45, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: grime-streak-wander, says: "how far a streak wanders as it runs down, in streak widths", scope: row, draw: range, unit: streaks, least: 1.2, most: 1.2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+# the ground floor, a storey of its own: plinth, glass, lobby and shops,
+# the way in with its canopy and revolving door, a loading bay, bollards
+- {element: ground-plinth-height, says: "height of the stone plinth the ground floor's glass stands on", scope: row, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-plinth-proud, says: "how far the plinth stands out of the face", scope: row, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-glass-height, says: "height of the glass of a ground floor, from its plinth up", scope: row, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-lit, says: "share of the bays of a ground floor that are lit at night", scope: opening, draw: share, unit: chance, share: 0.75, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-heat, says: "colour temperature of the light in a lobby or a shop", scope: row, draw: range, unit: K, least: 3300, most: 3300, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-wash-gain, says: "how brightly a lit lobby or shop glows against the lit window of the quick level", scope: row, draw: range, unit: scale, least: 2, most: 2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-strip, says: "width of the strip of light along the ceiling of a lobby or a shop", scope: row, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-shelf-share, says: "how much of a bay's width the shelves along the back of a shop take", scope: row, draw: range, unit: share, least: 0.7, most: 0.7, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-shelf-height, says: "height of the shelves along the back of a shop", scope: row, draw: range, unit: m, least: 1.8, most: 1.8, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-shelf-deep, says: "depth of the shelves along the back of a shop", scope: row, draw: range, unit: m, least: 0.45, most: 0.45, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: ground-sign-glow, says: "how brightly a shop sign glows against its own colour", scope: row, draw: range, unit: scale, least: 1.2, most: 1.2, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: door-drum-radius, says: "radius of the drum of a revolving door", scope: row, draw: range, unit: m, least: 1.4, most: 1.4, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: door-drum-sides, says: "flat sides a revolving door's drum is cut into", scope: row, draw: range, unit: sides, whole: true, least: 12, most: 12, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: door-drum-height, says: "height of a revolving door and of the doors beside it", scope: row, draw: range, unit: m, least: 2.4, most: 2.4, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: door-leaf-thick, says: "thickness of the leaf of a revolving door", scope: row, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: door-swing-width, says: "width of a swing door beside a revolving door", scope: row, draw: range, unit: m, least: 1, most: 1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: canopy-width, says: "width of the canopy over the way in", scope: row, draw: range, unit: m, least: 9, most: 9, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: canopy-depth, says: "how far the canopy stands out of the face", scope: row, draw: range, unit: m, least: 3.5, most: 3.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: canopy-thick, says: "thickness of the canopy", scope: row, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: canopy-height, says: "height of the underside of the canopy over the pavement", scope: row, draw: range, unit: m, least: 3.6, most: 3.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: canopy-rod, says: "side of a rod the canopy hangs on", scope: row, draw: range, unit: m, least: 0.08, most: 0.08, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: canopy-strip, says: "side of the strip of light along the canopy's edge", scope: row, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: loading-height, says: "height of the loading bay's roller door", scope: row, draw: range, unit: m, least: 3.6, most: 3.6, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: loading-frame, says: "width of the frame round the roller door", scope: row, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: loading-slats, says: "how many slats the roller door is cut into, up it", scope: row, draw: range, unit: slats, whole: true, least: 18, most: 18, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: loading-slat, says: "thickness of the groove between two slats", scope: row, draw: range, unit: m, least: 0.04, most: 0.04, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: bollard-radius, says: "radius of a bollard", scope: row, draw: range, unit: m, least: 0.12, most: 0.12, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: bollard-height, says: "height of a bollard", scope: row, draw: range, unit: m, least: 0.95, most: 0.95, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: bollard-sides, says: "flat sides a bollard is cut into", scope: row, draw: range, unit: sides, whole: true, least: 8, most: 8, kind: picked, by: "tower detail study, 2026-11-19, picked"}
+- {element: bollard-pitch, says: "how far apart the bollards along a kerb are", scope: row, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "tower detail study, 2026-11-19, by eye"}
+- {element: bollard-out, says: "how far out of the face the line of bollards stands", scope: row, draw: range, unit: m, least: 4.5, most: 4.5, kind: picked, by: "tower detail study, 2026-11-19, by eye"}

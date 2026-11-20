@@ -141,6 +141,10 @@ type faceJob struct {
 	// seconds is the time the signs are drawn at.
 	last           bool
 	ledge, seconds float64
+	// demo says the face is drawn at the demo level, part by part, and
+	// cavity how deep the rooms behind its glass are, nought below it.
+	demo   bool
+	cavity float64
 }
 
 // mechanical is whether a storey of the shaft, counted from nought, is a
@@ -182,6 +186,22 @@ func (job faceJob) least() float64 {
 
 // span is one run of a face dressed in the face's skin.
 func (job faceJob) span(low, high, pitch float64, columns int) []Placed {
+	parts := job.skinSpan(low, high, pitch, columns)
+	if job.demo {
+		parts = append(parts, job.ground(low, high, pitch, columns)...)
+	}
+	return parts
+}
+
+// skinSpan is a span of a face in the face's skin, above its ground floor.
+func (job faceJob) skinSpan(low, high, pitch float64,
+	columns int) []Placed {
+	if job.demo {
+		if parts, drawn := job.fineSpan(low, high, pitch,
+			columns); drawn {
+			return parts
+		}
+	}
 	switch job.skin {
 	case SkinMirror:
 		return job.mirrorSpan(low, high, pitch, columns)
@@ -258,7 +278,7 @@ func (job faceJob) plant(left, right, foot, storey float64) []Placed {
 	drawing, frame := job.drawing, job.frame
 	proud := drawing.fixed("plant-proud")
 	slab := frame.onFace("plant", Box{right - left, storey,
-		job.recess + proud}, job.looks.plant, left, foot, -job.recess)
+		job.deep() + proud}, job.looks.plant, left, foot, -job.deep())
 	parts := []Placed{slab}
 	count := int(drawing.fixed("louvre-count"))
 	slat := drawing.fixed("louvre-height")

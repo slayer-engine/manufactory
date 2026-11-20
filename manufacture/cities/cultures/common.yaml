@@ -453,7 +453,7 @@ elements:
   kind: picked
   by: "terraces study, 2026-11-19, by eye"
 # The surfaces of walls and timber at the demo detail level.
-- {element: plaster-stain, says: "how much of its light a stained patch of plaster gives back, against clean plaster", scope: district, draw: range, unit: share, least: 0.72, most: 0.72, kind: picked, by: "detail study, 2026-11-19, by eye"}
+- {element: plaster-stain, says: "how much of its light a stained patch of plaster gives back, against clean plaster", scope: district, draw: range, unit: share, least: 0.86, most: 0.86, kind: picked, by: "detail study, 2026-11-19, by eye; from 0.72, which made a city of stucco blotchy"}
 - {element: plaster-share, says: "about how much of a wall is stained", scope: district, draw: range, unit: share, least: 0.35, most: 0.35, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: plaster-patch, says: "about how wide a stain on plaster is", scope: district, draw: range, unit: m, least: 1.4, most: 1.4, kind: picked, by: "detail study, 2026-11-19, by eye"}
 - {element: timber-ring, says: "width of a year's ring in painted timber", scope: district, draw: range, unit: m, least: 0.035, most: 0.035, kind: picked, by: "detail study, 2026-11-19, by eye"}

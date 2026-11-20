@@ -82,7 +82,7 @@ func (job faceJob) bar(name string, along, width, proud float64,
 		return Placed{}, false
 	}
 	return frame.onFace(name, Box{width, tall * frame.slope,
-		job.recess + proud}, look, along-width/2, 0, -job.recess), true
+		job.deep() + proud}, look, along-width/2, 0, -job.deep()), true
 }
 
 // bars are the bars of a name at each edge of each column of a span,
@@ -115,6 +115,9 @@ func (job faceJob) eachStorey(low, high float64, draw func(index int,
 			continue
 		}
 		foot := float64(index) * storey
+		if job.demo && job.firstStorey+index == 0 {
+			continue
+		}
 		if job.mechanical(job.firstStorey + index) {
 			parts = append(parts, job.plant(left, right, foot, storey)...)
 			continue
@@ -192,9 +195,13 @@ func (job faceJob) panel(index, column int, start, end, up,
 	out := along.Cross(rise).Unit()
 	rise = out.Cross(along).Unit()
 	origin := frame.at(start, up, -job.recess).Origin
+	look := job.looks.skin.panel
+	if job.demo && job.looks.fine.mirror != nil {
+		look = job.looks.fine.mirror
+	}
 	return Placed{Element: Solid{Name: "panel", Form: Box{end - start,
 		height, drawing.fixed("mirror-panel-depth")},
-		Material: job.looks.skin.panel}, Place: maths.NewSubspace(origin,
+		Material: look}, Place: maths.NewSubspace(origin,
 		maths.Orientation{X: along, Y: rise, Z: out}, 0)}
 }
 
