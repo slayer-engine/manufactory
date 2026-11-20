@@ -19,7 +19,10 @@ import (
 // made only by newGood and grow, dressed by in, lit by lit, and
 // gathered from others by gather.
 type good struct {
-	parts      []part
+	parts []part
+	// native keeps already indexed, locally placed surfaces intact, including
+	// their rest coordinates and material. They are immutable after making.
+	native     []thing.Thing
 	dressed    looks
 	lights     []lit
 	extent     *maths.Box
@@ -117,6 +120,7 @@ func gather(things ...good) (good, error) {
 			all.groups[renumbered[of]] = group
 			all.groupParts[renumbered[of]] = one.partCounts()[of]
 		}
+		all.native = append(all.native, one.native...)
 		all.lights = append(all.lights, one.lights...)
 	}
 	// Only assemblies with a prescribed physical extent need metadata.
@@ -163,6 +167,13 @@ func (made good) placed(space maths.Subspace) (good, error) {
 		shone[index] = one
 	}
 	made.parts, made.lights = moved, shone
+	if len(made.native) > 0 {
+		moved := append([]thing.Thing(nil), made.native...)
+		for i := range moved {
+			moved[i].Motion = thing.Still(moved[i].At(0).Within(space))
+		}
+		made.native = moved
+	}
 	if len(made.groups) > 0 {
 		groups := map[slot]*shape.MeshGroup{}
 		for of, group := range made.groups {
@@ -238,6 +249,11 @@ func (made good) skins() map[slot]surface {
 // faces is stored face cost: each prototype once within its material group.
 func (made good) faces() int {
 	faces := 0
+	for _, one := range made.native {
+		if mesh, ok := one.Shape.(interface{ FaceCount() int }); ok {
+			faces += mesh.FaceCount()
+		}
+	}
 	for of, skin := range made.skins() {
 		if made.groups[of] == nil {
 			faces += len(skin)
@@ -258,7 +274,7 @@ func (made good) things(at maths.Subspace) ([]thing.Thing, error) {
 	if !shape.ValidPlacement(at) {
 		return nil, errors.New("manufacture: invalid placement")
 	}
-	if len(made.parts) == 0 && len(made.groups) == 0 {
+	if len(made.parts) == 0 && len(made.groups) == 0 && len(made.native) == 0 {
 		return nil, errGood
 	}
 	skins, shadings := made.skins(), made.shadings()
@@ -274,6 +290,10 @@ func (made good) things(at maths.Subspace) ([]thing.Thing, error) {
 		return nil, errTooMany
 	}
 	var things []thing.Thing
+	for _, one := range made.native {
+		one.Motion = thing.Still(one.At(0).Within(at))
+		things = append(things, one)
+	}
 	for _, of := range made.slots() {
 		look, known := made.dressed[of]
 		if !known || look == nil {
