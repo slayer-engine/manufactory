@@ -37,25 +37,34 @@ type cutting struct {
 	lots, alleys []Rect
 }
 
-// cut cuts the parcel into plots and alleys, and finds which alleys do
-// not reach its edge.
+// cut leaves a lane round the court under the slabs' decks, cuts the rest
+// of the court into plots and alleys, and finds which alleys do not reach
+// the court's edge: the light wells. The plots are not yet built.
 func (growing *accretion) cut() {
 	drawing := growing.drawing
-	parcel := growing.out.Parcel
+	court := growing.out.Court
+	lane := drawing.fixed("lane-width")
+	inner := court.inset(lane)
 	cuts := &cutting{drawing: drawing,
 		least: drawing.fixed("plot-least"), most: drawing.fixed("plot-most"),
 		stop:    drawing.fixed("plot-stop-reach"),
 		reach:   drawing.fixed("alley-reach"),
-		budget:  drawing.fixed("alley-share-most") * parcel.Area(),
+		budget:  drawing.fixed("alley-share-most") * inner.Area(),
 		gapMost: drawing.most("alley-width")}
-	cuts.split(parcel, 0)
-	growing.out.Alleys = cuts.alleys
-	growing.out.Sealed = sealed(cuts.alleys, parcel,
+	cuts.split(inner, 0)
+	growing.out.Alleys = append(laneRound(court, inner), cuts.alleys...)
+	growing.out.Sealed = sealed(growing.out.Alleys, court,
 		drawing.fixed("alley-opening"))
-	growing.out.Plots = make([]Plot, len(cuts.lots))
-	for index, lot := range cuts.lots {
-		growing.out.Plots[index].Lot = lot
-	}
+	growing.lots = cuts.lots
+}
+
+// laneRound is the lane round the inside of a court, as four alleys: the
+// back and front as long as the court is wide, and the sides between them.
+func laneRound(court, inner Rect) []Rect {
+	return []Rect{{court.X0, court.Z0, court.X1, inner.Z0},
+		{court.X0, inner.Z1, court.X1, court.Z1},
+		{court.X0, inner.Z0, inner.X0, inner.Z1},
+		{inner.X1, inner.Z0, court.X1, inner.Z1}}
 }
 
 // split cuts one rectangle: it is left as a plot, or cut across its

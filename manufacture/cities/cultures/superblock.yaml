@@ -12,19 +12,19 @@ elements:
   scope: district
   draw: range
   unit: m
-  least: 48
-  most: 48
+  least: 60
+  most: 60
   kind: picked
-  by: "superblock study, 2026-11-19, picked"
+  by: "superblock study, 2026-11-19, picked; 60 so a podium, slabs and a court fit"
 - element: default-depth
   says: the depth of the parcel when a set does not say
   scope: district
   draw: range
   unit: m
-  least: 32
-  most: 32
+  least: 40
+  most: 40
   kind: picked
-  by: "superblock study, 2026-11-19, picked"
+  by: "superblock study, 2026-11-19, picked; 40 so a podium, slabs and a court fit"
 - element: default-ceiling
   says: the ceiling in storeys when a set does not say
   scope: district
@@ -699,3 +699,65 @@ elements:
   most: 4.5
   kind: picked
   by: "superblock study, 2026-11-19, by eye"
+# The planned block and its accretion, 2026-11-19, from Jane's design: one
+# kind, planned at nought and grown over at one. The planned block is a
+# podium of shops and parking with slabs of flats round a court; the
+# accretion grows the court full and the roofs and walls over.
+- {element: gate-power, says: "the power the accretion is raised to when it gates a feature, so that features come late and then fast", scope: district, draw: range, unit: power, least: 1, most: 1, kind: picked, by: "superblock planned study, 2026-11-19, picked so that a share at one is the share of the accreted study"}
+- {element: accretion-draw, says: "the accretion of a block that draws its own, from planned to grown over", scope: district, draw: range, unit: accretion, least: 0, most: 1, kind: picked, by: "superblock planned study, 2026-11-19, picked, every degree as likely"}
+- {element: default-occupants, says: "the people a block is planned for when a set does not say, which with the default parcel needs the default ceiling", scope: district, draw: range, unit: people, whole: true, least: 800, most: 800, kind: picked, by: "superblock planned study, 2026-11-19, picked: 960 square metres of slab at 7 a person, 6 storeys"}
+- {element: default-crowding, says: "the crowding a block's people tolerate when a set does not say: occupancy over design", scope: district, draw: range, unit: crowding, least: 1, most: 1, kind: picked, by: "superblock planned study, 2026-11-19, picked, as designed"}
+- {element: floor-per-person, says: "the floor of a flat a person is given at the design occupancy", scope: district, draw: range, unit: square metres a person, least: 7, most: 7, kind: picked, by: "superblock planned study, 2026-11-19, picked after the allocation standard Hong Kong public housing is said to use, 7 square metres a person; not checked against its source here"}
+- {element: crush-limit, says: "the most people a square metre of floor holds, standing, which no floor's crowding passes", scope: district, draw: range, unit: people a square metre, least: 6, most: 6, kind: picked, by: "superblock planned study, 2026-11-19, from the city density plan, about six standing; a source is owed"}
+- {element: apron-width, says: "the pavement between the parcel's edge and the podium, where the shops' canopies and the ramp stand", scope: district, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: podium-storey, says: "height of a storey of the podium, the shops and the parking over them", scope: district, draw: range, unit: m, least: 3.6, most: 3.6, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: podium-colour, says: "the concrete of the podium and the decks", scope: district, draw: options, unit: share of light, options: [{name: concrete, weight: 1, colour: [0.3, 0.3, 0.29], gloss: 0.05}], kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: court-paving, says: "the paving of the court on the podium's top", scope: district, draw: options, unit: share of light, options: [{name: tile, weight: 1, colour: [0.22, 0.2, 0.18], gloss: 0.1}], kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: paving-thickness, says: "thickness of the court's paving", scope: district, draw: range, unit: m, least: 0.1, most: 0.1, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: slab-depth, says: "depth of a slab of flats, street face to court face", scope: district, draw: range, unit: m, least: 10, most: 10, kind: picked, by: "superblock planned study, 2026-11-19, by eye, a flat each side of a spine wall"}
+- {element: slab-run-most, says: "the longest run of flats between two cores; a longer side gets cores between its runs", scope: district, draw: range, unit: m, least: 48, most: 48, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: core-length, says: "length along its slab of a stair and lift core that stands between two runs", scope: district, draw: range, unit: m, least: 6, most: 6, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: core-slit-width, says: "width of the narrow window at each landing of a core", scope: district, draw: range, unit: m, least: 0.6, most: 0.6, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: lane-width, says: "width of the lane round the court inside the slabs, under the decks", scope: district, draw: range, unit: m, least: 3, most: 3, kind: picked, by: "superblock planned study, 2026-11-19, by eye, wider than a deck"}
+- {element: slab-window-pitch, says: "the width of wall each window of a flat takes along a slab", scope: district, draw: range, unit: m, least: 3.2, most: 3.2, kind: picked, by: "superblock planned study, 2026-11-19, by eye, room for a window and its shutters"}
+- {element: deck-every, says: "how many storeys apart the access decks along the court face stand", scope: district, draw: range, unit: storeys, whole: true, least: 3, most: 3, kind: picked, by: "superblock planned study, 2026-11-19, from the brief, every third floor"}
+- {element: deck-depth, says: "how far an access deck stands out of the court face", scope: district, draw: range, unit: m, least: 1.8, most: 1.8, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: deck-thickness, says: "thickness of an access deck's slab", scope: district, draw: range, unit: m, least: 0.25, most: 0.25, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: rail-height, says: "height of the rail along a deck's edge or a roof's", scope: district, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: rail-bar, says: "thickness of a rail", scope: district, draw: range, unit: m, least: 0.06, most: 0.06, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: shop-pitch, says: "the length of podium front each shop takes", scope: district, draw: range, unit: m, least: 7.5, most: 7.5, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: shop-window-width, says: "width of a shop's window", scope: district, draw: range, unit: m, least: 5, most: 5, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: shop-window-height, says: "height of a shop's window", scope: district, draw: range, unit: m, least: 2.6, most: 2.6, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: shop-sill, says: "height of a shop window's foot over the pavement", scope: district, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: fascia-height, says: "height of a shop's fascia sign over its canopy", scope: district, draw: range, unit: m, least: 0.7, most: 0.7, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: fascia-proud, says: "how far a fascia sign stands out of the podium", scope: district, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: shop-canopy-depth, says: "how far a shop's canopy reaches over the pavement", scope: district, draw: range, unit: m, least: 1.4, most: 1.4, kind: picked, by: "superblock planned study, 2026-11-19, by eye, inside the apron"}
+- {element: shop-canopy-thickness, says: "thickness of a shop's canopy", scope: district, draw: range, unit: m, least: 0.15, most: 0.15, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: carpark-slot-width, says: "width of an opening in the parking storey's wall", scope: district, draw: range, unit: m, least: 4, most: 4, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: carpark-slot-height, says: "height of an opening in the parking storey's wall", scope: district, draw: range, unit: m, least: 1.2, most: 1.2, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: carpark-slot-sill, says: "height of a parking opening's foot over the parking floor", scope: district, draw: range, unit: m, least: 1.1, most: 1.1, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: carpark-dark, says: "the dark of the parking seen through its openings", scope: district, draw: options, unit: share of light, options: [{name: dark, weight: 1, colour: [0.02, 0.02, 0.02]}], kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: ramp-length, says: "length of the car ramp up the podium's back to the parking", scope: district, draw: range, unit: m, least: 24, most: 24, kind: picked, by: "superblock planned study, 2026-11-19, by eye, about one in seven"}
+- {element: ramp-width, says: "width of the car ramp, inside the apron", scope: district, draw: range, unit: m, least: 2.6, most: 2.6, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: ramp-thickness, says: "thickness of the car ramp's slab", scope: district, draw: range, unit: m, least: 0.3, most: 0.3, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: ramp-from, says: "how far along the podium's back the car ramp starts, from its west corner", scope: district, draw: range, unit: m, least: 4, most: 4, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: infill-share, says: "the chance, at an accretion of one, that a plot of the court is built over", scope: bay, draw: share, unit: chance, share: 0.9, kind: picked, by: "superblock planned study, 2026-11-19, by eye, a few yards left as light wells"}
+- {element: topping-share, says: "the chance, at an accretion of one, that a stretch of a slab's roof has floors added on it", scope: bay, draw: share, unit: chance, share: 0.55, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: topping-length, says: "length along its slab of a stretch of floors added on the roof", scope: bay, draw: range, unit: m, least: 5, most: 14, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: topping-storeys, says: "how many floors are added on a stretch of roof, the most reached only at an accretion of one", scope: bay, draw: range, unit: storeys, whole: true, least: 1, most: 4, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: topping-storey-height, says: "height of an added floor, which matches nothing below it", scope: bay, draw: range, unit: m, least: 2.3, most: 3.4, kind: picked, by: "superblock planned study, 2026-11-19, by eye, mismatched"}
+- {element: yard-share, says: "the chance, at an accretion of one, that a roof is used as a yard, railed with a line of washing", scope: bay, draw: share, unit: chance, share: 0.5, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: line-length, says: "length of a washing line on a roof", scope: bay, draw: range, unit: m, least: 2.5, most: 5, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: line-height, says: "height of a washing line over the roof", scope: district, draw: range, unit: m, least: 1.8, most: 1.8, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: cloth-pitch, says: "the length of line each thing hung on it takes", scope: district, draw: range, unit: m, least: 0.9, most: 0.9, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: cloth-drop, says: "how far a thing hung on a line hangs down from it", scope: opening, draw: range, unit: m, least: 0.5, most: 1, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: cloth-colour, says: "the colour of a thing hung on a line", scope: opening, draw: options, unit: share of light, options: [{name: white, weight: 3, colour: [0.7, 0.7, 0.68]}, {name: blue, weight: 2, colour: [0.15, 0.22, 0.45]}, {name: red, weight: 1, colour: [0.5, 0.1, 0.08]}, {name: yellow, weight: 1, colour: [0.6, 0.5, 0.12]}], kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: cable-count, says: "how many cables cross a lane, the most reached only at an accretion of one", scope: bay, draw: range, unit: cables, whole: true, least: 0, most: 9, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: cable-high, says: "how high over the lane's floor a cable crosses it", scope: opening, draw: range, unit: m, least: 3, most: 24, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: cable-along, says: "how far along its lane a cable crosses, as a share of the lane", scope: opening, draw: range, unit: share of the lane, least: 0.03, most: 0.97, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: cable-thickness, says: "thickness of a cable", scope: district, draw: range, unit: m, least: 0.05, most: 0.05, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: cable-colour, says: "the colour of a cable", scope: district, draw: options, unit: share of light, options: [{name: black, weight: 1, colour: [0.02, 0.02, 0.02], gloss: 0.2}], kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: pipe-share, says: "the chance, at an accretion of one, that a pipe runs along a lane", scope: bay, draw: share, unit: chance, share: 0.6, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: pipe-size, says: "width and height of a pipe run along a lane", scope: district, draw: range, unit: m, least: 0.2, most: 0.2, kind: picked, by: "superblock planned study, 2026-11-19, by eye"}
+- {element: pipe-high, says: "how high over the lane's floor a pipe runs", scope: bay, draw: range, unit: m, least: 2.4, most: 3.2, kind: picked, by: "superblock planned study, 2026-11-19, by eye, over a head"}
+- {element: pipe-colour, says: "the colour of a pipe", scope: bay, draw: options, unit: share of light, options: [{name: grey, weight: 2, colour: [0.25, 0.25, 0.24], gloss: 0.2}, {name: rust, weight: 1, colour: [0.28, 0.13, 0.07], gloss: 0.1}], kind: picked, by: "superblock planned study, 2026-11-19, by eye"}

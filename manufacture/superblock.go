@@ -26,22 +26,31 @@ const superblockPartStream = 13
 const turnsAround = 4
 
 // SuperblockAsk is what a set asks of a superblock: the size of its
-// parcel in metres, its ceiling in storeys, its habit, and the kinds the
-// parts on its roofs are drawn from, each with a weight. A size or a
-// ceiling that is nought is left to the culture's data, and a superblock
-// with no parts keeps no berths on its roofs.
+// parcel in metres, its ceiling in storeys, its habit, the kinds the
+// parts on its roofs are drawn from, each with a weight, the people it is
+// planned for and the crowding they tolerate, and its accretion, from
+// planned at nought to grown over at one, or Drawn from the seed.
+//
+// A size, a ceiling, a number of people or a crowding that is nought is
+// left to the culture's data, and a superblock with no parts keeps no
+// berths on its roofs.
 type SuperblockAsk struct {
 	Width, Depth float64
 	Ceiling      int
 	Habit        string
 	Parts        map[string]float64
+	Occupants    int
+	Crowding     float64
+	Accretion    float64
+	Drawn        bool
 }
 
 // Superblocked is the superblock kind as a set asks for it. It refuses a
 // row that is not the superblock, a habit that is not accreted, a part
 // that is not a kind the manufactory makes, is a cluster or is a
-// superblock, a weight that is not above nought, and a size or a ceiling
-// below nought.
+// superblock, a weight that is not above nought, a size, a ceiling, a
+// number of people or a crowding below nought, and an accretion outside
+// nought to one.
 func Superblocked(row Kind, ask SuperblockAsk) (Kind, error) {
 	if row.name != SuperblockKind {
 		return Kind{}, fmt.Errorf("manufacture: %s is not a superblock, "+
@@ -60,10 +69,16 @@ func Superblocked(row Kind, ask SuperblockAsk) (Kind, error) {
 				"weight", name, weight)
 		}
 	}
-	if ask.Width < 0 || ask.Depth < 0 || ask.Ceiling < 0 {
-		return Kind{}, fmt.Errorf("manufacture: a superblock has a parcel "+
-			"and a ceiling that are not below nought, not %v by %v and %d",
-			ask.Width, ask.Depth, ask.Ceiling)
+	if ask.Width < 0 || ask.Depth < 0 || ask.Ceiling < 0 ||
+		ask.Occupants < 0 || ask.Crowding < 0 {
+		return Kind{}, fmt.Errorf("manufacture: a superblock has a parcel, "+
+			"a ceiling, people and a crowding that are not below nought, "+
+			"not %v by %v, %d, %d and %v", ask.Width, ask.Depth,
+			ask.Ceiling, ask.Occupants, ask.Crowding)
+	}
+	if !(ask.Accretion >= 0 && ask.Accretion <= 1) {
+		return Kind{}, fmt.Errorf("manufacture: a superblock's accretion is "+
+			"from nought to one, not %v", ask.Accretion)
 	}
 	return Kind{name: row.name, how: superblockRow{ask: ask}}, nil
 }
@@ -85,7 +100,7 @@ func (row superblockRow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	ask, err := row.asked()
+	ask, err := row.asked(detail)
 	if err != nil {
 		return good{}, err
 	}
@@ -104,24 +119,34 @@ func (row superblockRow) madeAt(from seed, detail string) (good, error) {
 	return row.berthed(whole, block.Berths, from, detail)
 }
 
-// asked is the ask package cities takes: the culture's own parcel and
-// ceiling, where the set says none, and berths where the set has parts.
-func (row superblockRow) asked() (cities.SuperblockAsk, error) {
+// asked is the ask package cities takes at a detail level: the culture's
+// own parcel, ceiling, people and crowding, where the set says none, the
+// set's accretion, and berths where the set has parts.
+func (row superblockRow) asked(detail string) (cities.SuperblockAsk,
+	error) {
 	ask, err := cities.DefaultSuperblock()
 	if err != nil {
 		return ask, err
 	}
-	if row.ask.Width > 0 {
-		ask.Width = row.ask.Width
-	}
-	if row.ask.Depth > 0 {
-		ask.Depth = row.ask.Depth
-	}
-	if row.ask.Ceiling > 0 {
-		ask.Ceiling = row.ask.Ceiling
-	}
+	ask.Width = given(row.ask.Width, ask.Width)
+	ask.Depth = given(row.ask.Depth, ask.Depth)
+	ask.Ceiling = int(given(float64(row.ask.Ceiling), float64(ask.Ceiling)))
+	ask.Occupants = int(given(float64(row.ask.Occupants),
+		float64(ask.Occupants)))
+	ask.Crowding = given(row.ask.Crowding, ask.Crowding)
+	ask.Accretion = cities.Accretion{Value: row.ask.Accretion,
+		Drawn: row.ask.Drawn}
 	ask.Berths = len(row.ask.Parts) > 0
+	ask.Level = cities.Detail(detail)
 	return ask, nil
+}
+
+// given is a number the set gave, or the data's where it gave nought.
+func given(set, data float64) float64 {
+	if set > 0 {
+		return set
+	}
+	return data
 }
 
 // berthed is the superblock with a part of the set's mix in each berth
