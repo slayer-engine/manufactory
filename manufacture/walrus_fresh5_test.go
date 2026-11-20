@@ -126,5 +126,5 @@ func TestWalrusFresh5Attachments(t *testing.T) {
 		t.Fatalf("tusk length changes %.2f%%", err*100)
 	}
 	t.Logf("nearest skin vertex to eye %.4f m at rest / %.4f m at yaw .8; tusk endpoint length %.4f / %.4f m (%.3f%% change)", d0, d1, l0, l1, err*100)
-	t.Log("Tusk is bent by a spatial warp, not an exactly rigid frame; nearest vertex is a coarse attachment check, not a surface distance proof.")
+	t.Log("The tusk rides the head bone, which does not bend; the nearest vertex is a coarse attachment check, not a surface distance proof.")
 }
