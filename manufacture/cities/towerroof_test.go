@@ -12,7 +12,7 @@ var roofParts = []string{"roof", "parapet", "water tank", "tank lid",
 
 func TestADemoRoofHasItsParapetTankAndBillboardAndAQuickRoofNone(
 	t *testing.T) {
-	pins := plainPins(SkinConcrete)
+	pins := plainPins(skinConcrete)
 	quick := counts(drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0))
 	demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
 	for _, name := range roofParts {
@@ -30,7 +30,7 @@ func TestADemoRoofHasItsParapetTankAndBillboardAndAQuickRoofNone(
 
 func TestASpireCarriesNoTankOrBillboardButItsRoofHasAParapet(
 	t *testing.T) {
-	pins := plainPins(SkinConcrete)
+	pins := plainPins(skinConcrete)
 	pins.Spire = &yes
 	demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
 	if demo["water tank"] != 0 || demo["billboard back"] != 0 ||
@@ -42,11 +42,11 @@ func TestASpireCarriesNoTankOrBillboardButItsRoofHasAParapet(
 }
 
 func TestTheParapetStandsOnTheRoofInsideTheFaces(t *testing.T) {
-	pins := plainPins(SkinConcrete)
+	pins := plainPins(skinConcrete)
 	tower := towerOf(t, 3, 0, pins)
 	drawn := drawnTower(t, tower, "demo", 0)
 	_, outer := boundsOf(drawnTower(t, towerOf(t, 3, 0, pins), "hull", 0))
-	foot := tower.Height(0) + towerNumber(t, "roof-slab")
+	foot := tower.height(0) + towerNumber(t, "roof-slab")
 	for _, one := range named(drawn, "parapet") {
 		low, high := boundsOf([]Rendered{one})
 		if low.Y < foot-tolerance || high.Y > foot+
@@ -61,17 +61,17 @@ func TestTheParapetStandsOnTheRoofInsideTheFaces(t *testing.T) {
 }
 
 func TestOnlyAMirrorOrGraniteLobbyIsPolished(t *testing.T) {
-	for _, skin := range []Skin{SkinMirror, SkinGranite, SkinConcrete,
-		SkinCurtain} {
+	for _, skin := range []Skin{skinMirror, skinGranite, skinConcrete,
+		skinCurtain} {
 		pins := plainPins(skin)
-		pins.Style = StylePunched
+		pins.Style = stylePunched
 		drawn := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 		plinths := named(drawn, "plinth")
 		if len(plinths) == 0 {
 			t.Fatalf("%s: no plinth", skin)
 		}
 		polished := strings.Contains(plinths[0].Material.Name, "polished")
-		if want := skin == SkinMirror || skin == SkinGranite; polished != want {
+		if want := skin == skinMirror || skin == skinGranite; polished != want {
 			t.Errorf("%s: the lobby's plinth is %q", skin,
 				plinths[0].Material.Name)
 		}
@@ -79,7 +79,7 @@ func TestOnlyAMirrorOrGraniteLobbyIsPolished(t *testing.T) {
 }
 
 func TestOnlyADarkShopHasItsShutterDown(t *testing.T) {
-	pins := plainPins(SkinConcrete)
+	pins := plainPins(skinConcrete)
 	quick := counts(drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0))
 	demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
 	if quick["shutter"] != 0 {

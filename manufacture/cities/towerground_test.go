@@ -13,7 +13,7 @@ func TestEveryDemoSkinHasAGroundFloorOfItsOwnAndTheQuickLevelHasNone(
 	t *testing.T) {
 	for skin := range detailSkins {
 		pins := plainPins(skin)
-		pins.Style = StylePunched
+		pins.Style = stylePunched
 		quick := counts(drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0))
 		demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
 		for _, name := range groundParts {
@@ -27,8 +27,8 @@ func TestEveryDemoSkinHasAGroundFloorOfItsOwnAndTheQuickLevelHasNone(
 
 func TestNoSkinIsDressedOverTheGroundFloorButItsPiersRunDownBesideIt(
 	t *testing.T) {
-	pins := plainPins(SkinGranite)
-	pins.Style = StylePunched
+	pins := plainPins(skinGranite)
+	pins.Style = stylePunched
 	drawn := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 	storey := towerNumber(t, "storey-height")
 	for _, name := range []string{"apron", "lintel", "sill"} {
@@ -47,7 +47,7 @@ func TestNoSkinIsDressedOverTheGroundFloorButItsPiersRunDownBesideIt(
 }
 
 func TestOnlyOneFaceInFourHasTheWayInAndOnlyOneTheLoadingBay(t *testing.T) {
-	pins := plainPins(SkinConcrete)
+	pins := plainPins(skinConcrete)
 	counted := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
 	if counted["revolving drum"] != 1 || counted["canopy"] != 1 ||
 		counted["roller door"] != 1 {
@@ -58,7 +58,7 @@ func TestOnlyOneFaceInFourHasTheWayInAndOnlyOneTheLoadingBay(t *testing.T) {
 }
 
 func TestBollardsStandOutInFrontOfTheFaceAndNoneStandsInsideIt(t *testing.T) {
-	pins := plainPins(SkinCurtain)
+	pins := plainPins(skinCurtain)
 	drawn := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 	posts := named(drawn, "bollard")
 	if len(posts) == 0 {

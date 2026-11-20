@@ -18,7 +18,7 @@ type tier struct {
 // drawn, the roof the highest tier has, how far the highest tier's front
 // stands back from the lowest tier's, and the telescopes it keeps.
 type stack struct {
-	parts  []Placed
+	parts  []placedElement
 	top    roofArea
 	reach  float64
 	mounts []Mount
@@ -30,11 +30,11 @@ type stack struct {
 // roofTelescope is the telescope on a building's highest roof, if it
 // keeps one, which takes the left end of the roof from what else stands
 // there. At the quick level there is none: the building is not a home.
-func (drawing *drawer) roofTelescope(at Place, built *stack) []Mount {
+func (drawing *drawer) roofTelescope(at place, built *stack) []Mount {
 	if !drawing.homes {
 		return nil
 	}
-	mounts, taken := drawing.telescope(Place{Bay: at.Bay}, built.top)
+	mounts, taken := drawing.telescope(place{Bay: at.Bay}, built.top)
 	built.top.x0 += taken
 	return mounts
 }
@@ -44,7 +44,7 @@ func (drawing *drawer) roofTelescope(at Place, built *stack) []Mount {
 // its front stands back by the culture's step, and the roof it leaves
 // bare is a deck. It stops stepping back when a tier would be shallower
 // than the culture's least, and the storeys left go on the last tier.
-func (drawing *drawer) tiers(at Place, shape massShape) []tier {
+func (drawing *drawer) tiers(at place, shape massShape) []tier {
 	whole := []tier{{shape.storeys, shape.depth}}
 	if !drawing.homes || !drawing.chance("setback-share", at) {
 		return whole
@@ -73,7 +73,7 @@ func (drawing *drawer) tiers(at Place, shape massShape) []tier {
 // the one below, with a deck on every roof that is left bare. The upper
 // tiers have no ground storey, plinth or downpipe, and no balcony on the
 // storey that stands on a deck.
-func (shared court) stacked(drawing *drawer, at Place, shape massShape,
+func (shared court) stacked(drawing *drawer, at place, shape massShape,
 	wall *thing.Material) stack {
 	var built stack
 	tiers := drawing.tiers(at, shape)
@@ -84,7 +84,7 @@ func (shared court) stacked(drawing *drawer, at Place, shape massShape,
 		if !last {
 			house.Roof.Parapet = 0
 		}
-		parts, err := house.Parts()
+		parts, err := house.parts()
 		drawing.fail(err)
 		built.parts = append(built.parts, within(parts, standingAt(
 			maths.V(0, floor, 0)))...)
@@ -94,7 +94,7 @@ func (shared court) stacked(drawing *drawer, at Place, shape massShape,
 		}
 		if !last {
 			deck := drawing.deckArea(shape.width, each, tiers[index+1], top)
-			mounts, taken := drawing.telescope(Place{Bay: at.Bay,
+			mounts, taken := drawing.telescope(place{Bay: at.Bay,
 				Row: index + 1}, deck)
 			built.mounts = append(built.mounts, mounts...)
 			built.parts = append(built.parts, drawing.deck(at, index+1, deck,
@@ -110,16 +110,16 @@ func (shared court) stacked(drawing *drawer, at Place, shape massShape,
 
 // tierHouse is the house of one tier: its storeys drawn as the storeys
 // that follow those below, in the shape of the whole.
-func (drawing *drawer) tierHouse(at Place, shape massShape,
-	wall *thing.Material, each tier, done, index int) House {
+func (drawing *drawer) tierHouse(at place, shape massShape,
+	wall *thing.Material, each tier, done, index int) house {
 	sized := shape
 	sized.storeys, sized.depth = each.storeys, each.depth
 	drawing.storeyBase = done
 	if index > 0 {
 		if drawing.onDecks == nil {
-			drawing.onDecks = map[Place]bool{}
+			drawing.onDecks = map[place]bool{}
 		}
-		drawing.onDecks[Place{Bay: at.Bay, Storey: done}] = true
+		drawing.onDecks[place{Bay: at.Bay, Storey: done}] = true
 	}
 	house := drawing.house(at, sized, wall)
 	drawing.storeyBase = 0
@@ -127,7 +127,7 @@ func (drawing *drawer) tierHouse(at Place, shape massShape,
 		front := &house.Facade
 		front.Height -= front.Ground
 		front.Ground, front.Upper = 0, true
-		front.Fixtures = Fixtures{Stone: front.Fixtures.Stone}
+		front.Fixtures = fixtures{Stone: front.Fixtures.Stone}
 	}
 	return house
 }

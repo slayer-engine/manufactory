@@ -74,7 +74,7 @@ func NewPlainRows(ask RowsAsk, seed Seed) (*PlainRows, error) {
 func (rows *PlainRows) row(drawing *drawer, ask RowsAsk, side int) {
 	south, end := -ask.Length/2, ask.Length/2
 	for index, last := 0, false; !last && drawing.trouble == nil; index++ {
-		at := Place{Row: side, Bay: index}
+		at := place{Row: side, Bay: index}
 		width := drawing.number("block-width", at)
 		if last = end-south < width*lastShare; last {
 			width = end - south
@@ -87,7 +87,7 @@ func (rows *PlainRows) row(drawing *drawer, ask RowsAsk, side int) {
 // block is one block of a side of the street, from a south end and a
 // width along the street: its wall, its volume and the windows of its
 // face on the street.
-func (rows *PlainRows) block(drawing *drawer, ask RowsAsk, at Place,
+func (rows *PlainRows) block(drawing *drawer, ask RowsAsk, at place,
 	south, width float64) {
 	depth := drawing.fixed("block-depth")
 	height := drawing.fixed("block-ground") +
@@ -102,8 +102,8 @@ func (rows *PlainRows) block(drawing *drawer, ask RowsAsk, at Place,
 		High: [3]float64{east, height, south + width}})
 	wall := paint("plain wall", drawing.pick("block-wall",
 		drawing.options("block-wall"), at))
-	rows.design.Elements = append(rows.design.Elements, Placed{
-		Element: Solid{Name: "plain block", Form: Box{east - west, height,
+	rows.design.Elements = append(rows.design.Elements, placedElement{
+		Element: solid{Name: "plain block", Form: Box{east - west, height,
 			width}, Material: wall},
 		Place: standingAt(maths.V(west, 0, south))})
 	rows.windows(drawing, at, face, south, width)
@@ -112,7 +112,7 @@ func (rows *PlainRows) block(drawing *drawer, ask RowsAsk, at Place,
 // windows are the panes of a block's face on the street: a row of them
 // on every storey, evenly spaced and centred along the block, each lit or
 // dark as the culture's chance says.
-func (rows *PlainRows) windows(drawing *drawer, at Place, face, south,
+func (rows *PlainRows) windows(drawing *drawer, at place, face, south,
 	width float64) {
 	pitch, wide := drawing.fixed("window-pitch"), drawing.fixed("window-width")
 	high, proud := drawing.fixed("window-height"),
@@ -128,11 +128,11 @@ func (rows *PlainRows) windows(drawing *drawer, at Place, face, south,
 			floor += float64(storey-1) * drawing.fixed("block-storey")
 		}
 		for opening := range count {
-			glass, err := drawing.glass(Place{Row: at.Row, Bay: at.Bay,
+			glass, err := drawing.glass(place{Row: at.Row, Bay: at.Bay,
 				Storey: storey, Opening: opening})
 			drawing.fail(err)
-			rows.design.Elements = append(rows.design.Elements, Placed{
-				Element: Solid{Name: "pane", Form: Box{max(proud, -proud),
+			rows.design.Elements = append(rows.design.Elements, placedElement{
+				Element: solid{Name: "pane", Form: Box{max(proud, -proud),
 					high, wide}, Material: glass},
 				Place: standingAt(maths.V(min(face, face+proud),
 					floor+drawing.fixed("window-sill"),

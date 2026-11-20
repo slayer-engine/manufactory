@@ -40,9 +40,9 @@ type VillageAsk struct {
 // how many cables are hung across its lanes and its alleys.
 type Village struct {
 	Ask    VillageAsk
-	Houses []VillageHouse
+	Houses []villageHouse
 	Cables int
-	parts  []Placed
+	parts  []placedElement
 }
 
 // strip is one plot's run along an axis of the parcel, and whether a lane
@@ -86,9 +86,9 @@ func NewVillage(ask VillageAsk, seed Seed, ground Terrain) (Village, error) {
 func (drawing *drawer) strips(length float64, axis int) []strip {
 	var runs []strip
 	next, since, before := 0.0, 0, true
-	every := drawing.count("lane-every", Place{Row: axis})
+	every := drawing.count("lane-every", place{Row: axis})
 	for index := 0; drawing.trouble == nil; index++ {
-		at := Place{Row: axis, Bay: index}
+		at := place{Row: axis, Bay: index}
 		size := drawing.number("plot-size", at)
 		if next+size > length {
 			break
@@ -131,13 +131,13 @@ func (village *Village) build(drawing *drawer, across, along []strip,
 	for column, x := range across {
 		for row, z := range along {
 			index := column*len(along) + row
-			if drawing.chance("open-plot", Place{Row: index}) {
+			if drawing.chance("open-plot", place{Row: index}) {
 				continue
 			}
 			lanes := [sidesAround]bool{frontSide: z.laneAfter,
 				eastSide: x.laneAfter, backSide: z.laneBefore,
 				westSide: x.laneBefore}
-			lot := drawing.setBack(index, Rect{x.low, z.low, x.high, z.high})
+			lot := drawing.setBack(index, rect{x.low, z.low, x.high, z.high})
 			house, err := drawing.villageHouse(index, lot, lanes, ground,
 				seed)
 			if err != nil {
@@ -152,20 +152,20 @@ func (village *Village) build(drawing *drawer, across, along []strip,
 
 // setBack is a plot's lot drawn in from each of its edges by the draw for
 // that side, so that no two alleys are quite the same width.
-func (drawing *drawer) setBack(index int, plot Rect) Rect {
+func (drawing *drawer) setBack(index int, plot rect) rect {
 	back := func(side int) float64 {
-		return drawing.number("setback", Place{Row: index, Bay: side})
+		return drawing.number("setback", place{Row: index, Bay: side})
 	}
-	return Rect{X0: plot.X0 + back(westSide), Z0: plot.Z0 + back(backSide),
+	return rect{X0: plot.X0 + back(westSide), Z0: plot.Z0 + back(backSide),
 		X1: plot.X1 - back(eastSide), Z1: plot.Z1 - back(frontSide)}
 }
 
 // paving is the parcel's floor on flat ground: a thin slab under the
 // lanes, the alleys and the houses, wet.
-func (village *Village) paving(drawing *drawer) Placed {
+func (village *Village) paving(drawing *drawer) placedElement {
 	ask := village.Ask
 	look := paint("paving", drawing.pick("paving-colour",
-		drawing.options("paving-colour"), Place{}))
+		drawing.options("paving-colour"), place{}))
 	return put("paving", Box{ask.Width, drawing.fixed("paving-thickness"),
 		ask.Depth}, look, maths.V(-ask.Width/half, 0, -ask.Depth/half))
 }
@@ -180,7 +180,7 @@ func (village *Village) hang(seed Seed) error {
 	}
 	volumes := make([]Volume, len(village.Houses))
 	for index, house := range village.Houses {
-		volumes[index] = house.Volume(index)
+		volumes[index] = house.volume(index)
 	}
 	asks := []struct {
 		ask  LashingsAsk

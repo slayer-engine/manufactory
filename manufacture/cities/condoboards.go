@@ -15,7 +15,7 @@ const telescopeKind = "optical-observatory"
 // observatory. It stands at the left end of the area, with a gap to the
 // wall, at the middle of the area's depth. It also gives how much of the
 // area's length it takes from the left, which nothing else may stand in.
-func (drawing *drawer) telescope(at Place, area roofArea) (
+func (drawing *drawer) telescope(at place, area roofArea) (
 	mounts []Mount, taken float64) {
 	if !drawing.chance("telescope-share", at) {
 		return nil, 0
@@ -33,9 +33,9 @@ func (drawing *drawer) telescope(at Place, area roofArea) (
 
 // board is a sign of a colour the culture draws, that glows, a billboard
 // of the many a town has: drawn at a place of the board-colour element.
-func (drawing *drawer) board(name string, at Place, wide, high,
-	thick float64, foot maths.Vec) Placed {
-	look := drawing.choose("board-colour", ScopeBay, name,
+func (drawing *drawer) board(name string, at place, wide, high,
+	thick float64, foot maths.Vec) placedElement {
+	look := drawing.choose("board-colour", scopeBay, name,
 		drawing.options("board-colour"), at, nil)
 	return put(name, Box{wide, high, thick}, drawing.glowing(name, look),
 		foot)
@@ -44,7 +44,7 @@ func (drawing *drawer) board(name string, at Place, wide, high,
 // roofBoard is a billboard on a roof: a board on two posts at the back
 // edge of the roof, at its right end, facing the front, if the building
 // has one.
-func (drawing *drawer) roofBoard(at Place, area roofArea) []Placed {
+func (drawing *drawer) roofBoard(at place, area roofArea) []placedElement {
 	if !drawing.chance("roof-board-share", at) {
 		return nil
 	}
@@ -57,7 +57,7 @@ func (drawing *drawer) roofBoard(at Place, area roofArea) []Placed {
 	left := area.x1 - wide
 	steel := paint("board post", drawing.pick("roof-steel-colour",
 		drawing.options("roof-steel-colour"), at))
-	return []Placed{
+	return []placedElement{
 		put("board post", Box{post, lift, post}, steel,
 			maths.V(left+post, area.y, area.z0)),
 		put("board post", Box{post, lift, post}, steel,
@@ -71,8 +71,8 @@ func (drawing *drawer) roofBoard(at Place, area roofArea) []Placed {
 // building, over the height the culture gives it, spanning the middle of
 // the wall's depth, if the building has one. The low tier's height is as
 // high as the board may reach.
-func (drawing *drawer) wallBoard(at Place, shape massShape, low float64,
-	left bool) []Placed {
+func (drawing *drawer) wallBoard(at place, shape massShape, low float64,
+	left bool) []placedElement {
 	if !drawing.chance("wall-board-share", at) {
 		return nil
 	}
@@ -87,6 +87,6 @@ func (drawing *drawer) wallBoard(at Place, shape massShape, low float64,
 	if !left {
 		x = shape.width
 	}
-	return []Placed{drawing.board("wall board", at, thick, high,
+	return []placedElement{drawing.board("wall board", at, thick, high,
 		shape.depth-2*inset, maths.V(x, rise, inset))}
 }

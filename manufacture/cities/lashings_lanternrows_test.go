@@ -18,7 +18,7 @@ const (
 func rowsHung(t *testing.T, density float64) *Lashings {
 	t.Helper()
 	lashings, err := NewLashings(LashingsAsk{Density: density,
-		Style: StyleLanternRows}, facingBlocks(streetGap), loneSeed)
+		Style: styleLanternRows}, facingBlocks(streetGap), loneSeed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func rowsHung(t *testing.T, density float64) *Lashings {
 func alongOf(lashings *Lashings) []float64 {
 	var found []float64
 	for _, cable := range solidsNamed(lashings.Design(), "lashing cable") {
-		found = append(found, cable.Form.(Cable).Points[0].Z)
+		found = append(found, cable.Form.(lashingCable).Points[0].Z)
 	}
 	slices.Sort(found)
 	return found
@@ -50,7 +50,7 @@ func TestRowsAreOneEveryPitchAndAllAtOneHeight(t *testing.T) {
 		}
 	}
 	for _, cable := range solidsNamed(lashings.Design(), "lashing cable") {
-		points := cable.Form.(Cable).Points
+		points := cable.Form.(lashingCable).Points
 		if ends := []float64{points[0].Y, points[len(points)-1].Y}; ends[0] !=
 			rowHeight || ends[1] != rowHeight {
 			t.Errorf("a row is anchored at %v, not %v", ends, rowHeight)
@@ -62,7 +62,7 @@ func TestEachRowSagsSlightlyAndNoMoreThanItsSag(t *testing.T) {
 	for _, cable := range solidsNamed(rowsHung(t, 1).Design(),
 		"lashing cable") {
 		lowest := math.Inf(1)
-		for _, point := range cable.Form.(Cable).Points {
+		for _, point := range cable.Form.(lashingCable).Points {
 			lowest = math.Min(lowest, point.Y)
 		}
 		if drop := rowHeight - lowest; !(drop > 0 && drop < 0.5) {
@@ -79,7 +79,7 @@ func TestEveryLanternOfRowsIsRedAndOneSize(t *testing.T) {
 	}
 	for _, lantern := range lanterns {
 		if lantern.Material.Name != lanterns[0].Material.Name ||
-			lantern.Form.(RibbedLantern) != lanterns[0].Form.(RibbedLantern) {
+			lantern.Form.(ribbedLantern) != lanterns[0].Form.(ribbedLantern) {
 			t.Errorf("a lantern is %v in %s, not %v in %s", lantern.Form,
 				lantern.Material.Name, lanterns[0].Form,
 				lanterns[0].Material.Name)
@@ -101,7 +101,7 @@ func TestLanternsOfARowAreEvenlySpacedAlongIt(t *testing.T) {
 	var across []float64
 	row := math.NaN()
 	for _, placed := range rowsHung(t, 1).Design().Elements {
-		solid, is := placed.Element.(Solid)
+		solid, is := placed.Element.(solid)
 		if !is || solid.Name != "lantern" {
 			continue
 		}
@@ -129,7 +129,7 @@ func TestRowsDoNotReadDensityAndAFestivalIsTheDefault(t *testing.T) {
 			"and %d", few.Cables, few.Lanterns, many.Cables, many.Lanterns)
 	}
 	plain := hungOver(t, facingBlocks(streetGap), 1, loneSeed)
-	named, err := NewLashings(LashingsAsk{Density: 1, Style: StyleFestival},
+	named, err := NewLashings(LashingsAsk{Density: 1, Style: styleFestival},
 		facingBlocks(streetGap), loneSeed)
 	if err != nil {
 		t.Fatal(err)
@@ -151,7 +151,7 @@ func TestAStyleThatIsNoStyleIsRefused(t *testing.T) {
 }
 
 func TestARibbedLanternIsSquatRibbedAndClosed(t *testing.T) {
-	mesh, err := RibbedLantern{Radius: 0.38, Stretch: 0.8, Ribs: 5,
+	mesh, err := ribbedLantern{Radius: 0.38, Stretch: 0.8, Ribs: 5,
 		Depth: 0.05}.Mesh(Detail("quick"))
 	if err != nil {
 		t.Fatal(err)
@@ -175,7 +175,7 @@ func TestARibbedLanternIsSquatRibbedAndClosed(t *testing.T) {
 // Anti: a ribbed lantern with no rib, no depth in range, or no size is
 // refused.
 func TestARibbedLanternThatCannotBeMadeIsRefused(t *testing.T) {
-	for _, lantern := range []RibbedLantern{
+	for _, lantern := range []ribbedLantern{
 		{Radius: 0.3, Stretch: 0.8, Ribs: 0, Depth: 0.05},
 		{Radius: 0.3, Stretch: 0.8, Ribs: 5, Depth: 1},
 		{Radius: 0.3, Stretch: 0.8, Ribs: 5, Depth: -0.1},
@@ -192,7 +192,7 @@ func TestEachLanternOfRowsHoldsALampThatStartsPastItsPaper(t *testing.T) {
 	lanterns := solidsNamed(lashings.Design(), "lantern")
 	for _, lantern := range lanterns {
 		if lantern.Lamp == nil || !(lantern.Lamp.Beyond >
-			lantern.Form.(RibbedLantern).Radius) {
+			lantern.Form.(ribbedLantern).Radius) {
 			t.Errorf("a lantern holds the lamp %v, which starts inside its "+
 				"paper", lantern.Lamp)
 		}

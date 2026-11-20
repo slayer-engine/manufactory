@@ -23,8 +23,8 @@ const noBand = -1
 type segmentRun struct {
 	shaft, number, first, face, grown int
 	base, height, seconds, cavity     float64
-	bottom, top                       [][]Corner
-	body                              []Placed
+	bottom, top                       [][]outlineCorner
+	body                              []placedElement
 	looks                             towerLooks
 }
 
@@ -34,10 +34,10 @@ type segmentRun struct {
 type storeyBand struct{ index, from, storeys int }
 
 // segmentNode is a segment as a node, in the tower's frame.
-func (tower *Tower) segmentNode(run segmentRun) *Node {
+func (tower *Tower) segmentNode(run segmentRun) *node {
 	whole := storeyBand{index: noBand, storeys: tower.segment(run).Storeys}
-	return &Node{Bounds: tower.bandBox(run, whole),
-		Draw: func(level Detail) ([]Placed, error) {
+	return &node{Bounds: tower.bandBox(run, whole),
+		Draw: func(level Detail) ([]placedElement, error) {
 			tower.grown[run.grown] = map[int][]Tree{}
 			if level == hullLevel {
 				return append(slices.Clone(run.body),
@@ -50,11 +50,11 @@ func (tower *Tower) segmentNode(run segmentRun) *Node {
 		Opens: func(level Detail, levelOf func(maths.Box) Detail) bool {
 			return level != hullLevel && tower.bandsDiffer(run, level, levelOf)
 		},
-		Unfurl: func(Detail) ([]Placed, error) { return tower.banded(run) }}
+		Unfurl: func(Detail) ([]placedElement, error) { return tower.banded(run) }}
 }
 
 // segment is the segment a run draws.
-func (tower *Tower) segment(run segmentRun) Segment {
+func (tower *Tower) segment(run segmentRun) segment {
 	return tower.Shafts[run.shaft].Segments[run.number]
 }
 
@@ -91,7 +91,7 @@ func (tower *Tower) bandsDiffer(run segmentRun, level Detail,
 }
 
 // banded is a segment's body and a node for each band of its storeys.
-func (tower *Tower) banded(run segmentRun) ([]Placed, error) {
+func (tower *Tower) banded(run segmentRun) ([]placedElement, error) {
 	cut, err := tower.bands(run)
 	if err != nil {
 		return nil, err
@@ -106,9 +106,9 @@ func (tower *Tower) banded(run segmentRun) ([]Placed, error) {
 
 // bandNode is one band of a segment as a node: bare at the hull, and its
 // faces dressed at any other level.
-func (tower *Tower) bandNode(run segmentRun, each storeyBand) *Node {
-	return &Node{Bounds: tower.bandBox(run, each),
-		Draw: func(level Detail) ([]Placed, error) {
+func (tower *Tower) bandNode(run segmentRun, each storeyBand) *node {
+	return &node{Bounds: tower.bandBox(run, each),
+		Draw: func(level Detail) ([]placedElement, error) {
 			delete(tower.grown[run.grown], each.index)
 			if level == hullLevel {
 				return tower.lights(run, each), tower.drawing.trouble
@@ -121,15 +121,15 @@ func (tower *Tower) bandNode(run segmentRun, each storeyBand) *Node {
 // as a city's distant lit level keeps its lit panes: the parts that glow
 // and the lamps, without their trees. A tower drawn for the hull keeps
 // none, as it never had them.
-func (tower *Tower) lights(run segmentRun, each storeyBand) []Placed {
+func (tower *Tower) lights(run segmentRun, each storeyBand) []placedElement {
 	if tower.finest == hullLevel {
 		return nil
 	}
 	faces := tower.bandFaces(run, each, quickLevel)
 	delete(tower.grown[run.grown], each.index)
-	var lit []Placed
+	var lit []placedElement
 	for _, part := range faces {
-		solid, ok := part.Element.(Solid)
+		solid, ok := part.Element.(solid)
 		if ok && (solid.Lamp != nil || solid.Material != nil &&
 			solid.Material.Glow != (maths.Light{})) {
 			lit = append(lit, part)
@@ -141,7 +141,7 @@ func (tower *Tower) lights(run segmentRun, each storeyBand) []Placed {
 // cut is a band's plans at its foot and its head, where it stands and
 // how high it is. The whole segment is its own plans, unchanged.
 func (tower *Tower) cut(run segmentRun, each storeyBand) (bottom,
-	top [][]Corner, base, height float64) {
+	top [][]outlineCorner, base, height float64) {
 	storeys := float64(tower.segment(run).Storeys)
 	storey := tower.storeyHeight()
 	foot := float64(each.from) / storeys
@@ -154,19 +154,19 @@ func (tower *Tower) cut(run segmentRun, each storeyBand) (bottom,
 
 // between is the plan a share of the way from a segment's foot to its
 // head: the prism is straight between them, so a band of it is too.
-func between(bottom, top [][]Corner, share float64) [][]Corner {
+func between(bottom, top [][]outlineCorner, share float64) [][]outlineCorner {
 	switch share {
 	case 0:
 		return bottom
 	case 1:
 		return top
 	}
-	plan := make([][]Corner, len(bottom))
+	plan := make([][]outlineCorner, len(bottom))
 	for part := range bottom {
-		plan[part] = make([]Corner, len(bottom[part]))
+		plan[part] = make([]outlineCorner, len(bottom[part]))
 		for index, low := range bottom[part] {
 			high := top[part][index]
-			plan[part][index] = Corner{low.X + (high.X-low.X)*share,
+			plan[part][index] = outlineCorner{low.X + (high.X-low.X)*share,
 				low.Z + (high.Z-low.Z)*share}
 		}
 	}
@@ -178,11 +178,11 @@ func between(bottom, top [][]Corner, share float64) [][]Corner {
 // design are at the demo level, since only then are its fine materials
 // made; its rooms are as deep as the body was drawn for either way.
 func (tower *Tower) bandFaces(run segmentRun, each storeyBand,
-	level Detail) []Placed {
+	level Detail) []placedElement {
 	shaft, segment := tower.Shafts[run.shaft], tower.segment(run)
 	bottom, top, base, height := tower.cut(run, each)
 	crowned := each.from+each.storeys == segment.Storeys
-	var parts []Placed
+	var parts []placedElement
 	var trees []Tree
 	for face, frame := range frames(bottom, top, base, height) {
 		job := tower.job(frame, run.shaft, run.face+face,
@@ -212,7 +212,7 @@ func (tower *Tower) bandFaces(run segmentRun, each storeyBand,
 // is drawn in by the rooms' cavity, and only the demo level makes the
 // rooms, so without a wall at the recess the glass of the band would show
 // an empty cavity behind it. A design made for no rooms has none.
-func (tower *Tower) filling(run segmentRun, each storeyBand) []Placed {
+func (tower *Tower) filling(run segmentRun, each storeyBand) []placedElement {
 	if !(run.cavity > 0) {
 		return nil
 	}
@@ -227,7 +227,7 @@ func (tower *Tower) bandBox(run segmentRun, each storeyBand) maths.Box {
 	bottom, top, base, height := tower.cut(run, each)
 	low, high := math.Inf(1), math.Inf(-1)
 	west, east := low, high
-	for _, plan := range [][][]Corner{bottom, top} {
+	for _, plan := range [][][]outlineCorner{bottom, top} {
 		for _, part := range plan {
 			for _, corner := range part {
 				west, east = math.Min(west, corner.X), math.Max(east, corner.X)

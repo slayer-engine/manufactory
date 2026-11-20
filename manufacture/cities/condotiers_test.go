@@ -13,7 +13,7 @@ func TestTheTiersOfABuildingAreItsStoreysAndEachIsShallower(t *testing.T) {
 	for seed := range Seed(seeds) {
 		drawing := homeDrawer(t, seed)
 		for bay := range 4 {
-			at := Place{Bay: bay}
+			at := place{Bay: bay}
 			shape := tierShape(8 + bay)
 			tiers := drawing.tiers(at, shape)
 			total := 0
@@ -46,7 +46,7 @@ func TestTheTiersOfABuildingAreItsStoreysAndEachIsShallower(t *testing.T) {
 func TestABuildingThatDoesNotStepBackIsOneTierOfItsShape(t *testing.T) {
 	drawing := drawerOf(t, condominiumCulture, 1)
 	shape := tierShape(5)
-	tiers := drawing.tiers(Place{}, shape)
+	tiers := drawing.tiers(place{}, shape)
 	if len(tiers) != 1 || tiers[0].storeys != 5 || tiers[0].depth != 11.5 {
 		t.Errorf("at the quick level the tiers are %v", tiers)
 	}
@@ -58,7 +58,7 @@ func TestEverythingOnADeckStandsInsideTheDeck(t *testing.T) {
 	for seed := range Seed(seeds) {
 		drawing := homeDrawer(t, seed)
 		for level := 1; level <= 3; level++ {
-			for _, part := range drawing.deck(Place{Bay: level % 4}, level,
+			for _, part := range drawing.deck(place{Bay: level % 4}, level,
 				area, 0) {
 				low, high := reachOf(t, part)
 				carried++
@@ -77,8 +77,8 @@ func TestEverythingOnADeckStandsInsideTheDeck(t *testing.T) {
 func TestADeckHasARailingPlantingAndSeating(t *testing.T) {
 	area := roofArea{x0: 0.2, z0: 8.5, x1: 27.8, z1: 12, y: 15}
 	seen := map[string]int{}
-	for _, part := range homeDrawer(t, 1).deck(Place{}, 1, area, 0) {
-		seen[part.Element.(Solid).Name]++
+	for _, part := range homeDrawer(t, 1).deck(place{}, 1, area, 0) {
+		seen[part.Element.(solid).Name]++
 	}
 	for _, name := range []string{"decking", "deck rail", "deck post",
 		"deck planter", "deck table", "deck chair"} {
@@ -93,8 +93,8 @@ func TestSomeDecksHaveAPergolaAndSomeHaveNone(t *testing.T) {
 	with, without := 0, 0
 	for seed := range Seed(seeds) {
 		pergola := false
-		for _, part := range homeDrawer(t, seed).deck(Place{}, 1, area, 0) {
-			pergola = pergola || part.Element.(Solid).Name == "pergola beam"
+		for _, part := range homeDrawer(t, seed).deck(place{}, 1, area, 0) {
+			pergola = pergola || part.Element.(solid).Name == "pergola beam"
 		}
 		if pergola {
 			with++
@@ -113,16 +113,16 @@ func TestDecksStandOnlyOnTheRoofsASetbackLeavesBare(t *testing.T) {
 	for index := range Seed(homeSeeds) {
 		seed := index * district
 		drawing := homeDrawer(t, seed)
-		shared := court{width: drawing.number("court-width", Place{}),
-			depth: drawing.number("court-depth", Place{})}
+		shared := court{width: drawing.number("court-width", place{}),
+			depth: drawing.number("court-depth", place{})}
 		want := 0
-		for bay := range drawing.count("buildings", Place{}) {
+		for bay := range drawing.count("buildings", place{}) {
 			length := shared.width
 			if bay >= 2 {
 				length = shared.depth
 			}
-			shape := shared.shapeOf(drawing, Place{Bay: bay}, length)
-			want += len(drawing.tiers(Place{Bay: bay}, shape)) - 1
+			shape := shared.shapeOf(drawing, place{Bay: bay}, length)
+			want += len(drawing.tiers(place{Bay: bay}, shape)) - 1
 		}
 		design, err := CondominiumAt(seed, nil, demoLevel)
 		if err != nil {
@@ -145,9 +145,9 @@ func TestSomeCondominiumsHaveATallBuildingThatStepsBack(t *testing.T) {
 		seed := index * district
 		drawing := homeDrawer(t, seed)
 		shared := court{width: 30, depth: 26}
-		for bay := range drawing.count("buildings", Place{}) {
-			shape := shared.shapeOf(drawing, Place{Bay: bay}, shared.width)
-			if tiers := drawing.tiers(Place{Bay: bay}, shape); len(tiers) > 2 {
+		for bay := range drawing.count("buildings", place{}) {
+			shape := shared.shapeOf(drawing, place{Bay: bay}, shared.width)
+			if tiers := drawing.tiers(place{Bay: bay}, shape); len(tiers) > 2 {
 				tall++
 				t.Logf("seed %d bay %d: %d storeys in %v", seed, bay,
 					shape.storeys, tiers)
@@ -164,12 +164,12 @@ func TestAStairCoreReachesBackToTheHighestTier(t *testing.T) {
 	shared := court{width: 30, depth: 26, mounts: new([]Mount)}
 	shape := tierShape(10)
 	shape.reach = 8
-	parts := shared.stair(drawing, Place{}, shape, wall(
+	parts := shared.stair(drawing, place{}, shape, wall(
 		option{Name: "cream", Colour: []float64{1, 1, 1}},
 		option{Name: renderCladding, Colour: []float64{1, 1, 1}}))
 	front, back := 0.0, 1e9
 	for _, part := range parts {
-		if solid := part.Element.(Solid); solid.Name != "wall" {
+		if solid := part.Element.(solid); solid.Name != "wall" {
 			continue
 		}
 		low, high := reachOf(t, part)

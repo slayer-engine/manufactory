@@ -39,7 +39,7 @@ var herWords = []string{"妇女庇护所", "狗狗精品店", "WOMENS SHELTER",
 // lacks them.
 func shelfFaces(t *testing.T) map[string]string {
 	t.Helper()
-	keys, err := ScriptFaces(ScriptSimplifiedChinese)
+	keys, err := ScriptFaces(scriptSimplifiedChinese)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,12 +79,12 @@ func TestAZeroLetteringIsTheSignsSignsDraws(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		plain, err := Signs(tower, seed, ConstantLevel("quick"))
+		plain, err := signs(tower, seed, ConstantLevel("quick"))
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, lettering := range []Lettering{{},
-			{Script: ScriptLatin}} {
+			{Script: scriptLatin}} {
 			again, err := SignsIn(tower, seed, ConstantLevel("quick"),
 				lettering)
 			if err != nil {
@@ -166,11 +166,11 @@ func TestNoWordOfTheSimplifiedScriptIsTraditionalOrNotAHanCharacter(t *testing.T
 func TestEverySignOfTheSimplifiedScriptSetsWholeInOneFaceTheCultureNames(t *testing.T) {
 	faces := shelfFaces(t)
 	signing, err := newLetteredSigner(1, ConstantLevel("quick"),
-		Lettering{Script: ScriptSimplifiedChinese, Faces: faces})
+		Lettering{Script: scriptSimplifiedChinese, Faces: faces})
 	if err != nil {
 		t.Fatal(err)
 	}
-	names, err := ScriptFaces(ScriptSimplifiedChinese)
+	names, err := ScriptFaces(scriptSimplifiedChinese)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -264,7 +264,7 @@ func TestACharacterIsSquareAndItsInkStandsOnTheLineItIsSetBy(t *testing.T) {
 func TestEveryBuildingCarriesEachTradeItIsAskedToOnce(t *testing.T) {
 	faces := shelfFaces(t)
 	for _, lettering := range []Lettering{
-		{Script: ScriptSimplifiedChinese, Carries: herTrades, Faces: faces},
+		{Script: scriptSimplifiedChinese, Carries: herTrades, Faces: faces},
 		{Carries: herTrades}} {
 		wants := herWords[:2]
 		if lettering.Script == "" {
@@ -304,7 +304,7 @@ func TestEveryBuildingCarriesEachTradeItIsAskedToOnce(t *testing.T) {
 }
 
 func TestCarriedTradesAreGivenBladesThenAwningsThenRoofs(t *testing.T) {
-	mounts := []SignMount{{Kind: MountRoof}, {Kind: MountScreen},
+	mounts := []signMount{{Kind: MountRoof}, {Kind: MountScreen},
 		{Kind: MountBlade}, {Kind: MountAwning}, {Kind: MountBlade},
 		{Kind: MountRoof}}
 	got := owing(mounts, []string{"a", "b", "c", "d", "e", "f"})
@@ -322,16 +322,16 @@ func TestALetteringIsRefusedForWhatTheCultureDoesNotHave(t *testing.T) {
 	for _, lettering := range []Lettering{
 		{Script: "klingon"},
 		{Carries: []string{"bank"}},
-		{Script: ScriptSimplifiedChinese, Carries: []string{"pachinko"}},
+		{Script: scriptSimplifiedChinese, Carries: []string{"pachinko"}},
 		{Carries: []string{"ramen", "ramen"}},
 		{Carries: []string{"womens-shelter-hans"}}} {
 		if err := lettering.Check(); err == nil {
 			t.Errorf("lettering %+v was kept", lettering)
 		}
 	}
-	for _, lettering := range []Lettering{{}, {Script: ScriptLatin},
-		{Script: ScriptSimplifiedChinese},
-		{Script: ScriptSimplifiedChinese, Carries: herTrades},
+	for _, lettering := range []Lettering{{}, {Script: scriptLatin},
+		{Script: scriptSimplifiedChinese},
+		{Script: scriptSimplifiedChinese, Carries: herTrades},
 		{Carries: herTrades}} {
 		if err := lettering.Check(); err != nil {
 			t.Errorf("lettering %+v: %v", lettering, err)
@@ -365,7 +365,7 @@ func TestASignOnItsOwnCarriesOneTradeAndNotOnAScreen(t *testing.T) {
 
 func TestAScriptWithNoFileForItsFaceIsRefusedNamingTheFace(t *testing.T) {
 	_, err := FreeSignIn(MountBlade, 1, "quick",
-		Lettering{Script: ScriptSimplifiedChinese})
+		Lettering{Script: scriptSimplifiedChinese})
 	if err == nil || !strings.Contains(err.Error(), "noto-") {
 		t.Errorf("a script with no file was drawn, or refused without "+
 			"naming its face: %v", err)
@@ -377,7 +377,7 @@ func TestAFreeSignOfEachKindIsDrawnInSimplifiedChineseWithLettersAndLamps(t *tes
 	for _, kind := range signKinds {
 		for seed := range Seed(signSeeds) {
 			design, err := FreeSignIn(kind, seed, "quick", Lettering{
-				Script: ScriptSimplifiedChinese, Faces: faces})
+				Script: scriptSimplifiedChinese, Faces: faces})
 			if err != nil {
 				t.Fatalf("%s from seed %d: %v", kind, seed, err)
 			}
@@ -402,11 +402,11 @@ func TestASignKeepsItsTradeInEveryScriptThatHasTheTrade(t *testing.T) {
 			t.Fatal(err)
 		}
 		simplified, err := newLetteredSigner(seed, ConstantLevel("quick"),
-			Lettering{Script: ScriptSimplifiedChinese, Faces: faces})
+			Lettering{Script: scriptSimplifiedChinese, Faces: faces})
 		if err != nil {
 			t.Fatal(err)
 		}
-		at := Place{Opening: 0}
+		at := place{Opening: 0}
 		if one, other := latin.trade(at, 0), simplified.trade(at,
 			0); one.Name != other.Name {
 			t.Errorf("seed %d: a sign is for %s in Latin and %s in "+
@@ -422,11 +422,11 @@ func TestAHansCharacterSignStandsWithTheRiseOfItsScriptAndALatinOneDoesNot(t *te
 		t.Fatal(err)
 	}
 	simplified, err := newLetteredSigner(1, ConstantLevel("quick"),
-		Lettering{Script: ScriptSimplifiedChinese, Faces: faces})
+		Lettering{Script: scriptSimplifiedChinese, Faces: faces})
 	if err != nil {
 		t.Fatal(err)
 	}
-	mount := SignMount{Kind: MountRoof, Wide: 40, High: 14,
+	mount := signMount{Kind: MountRoof, Wide: 40, High: 14,
 		Out: maths.ZAxis, Along: maths.XAxis}
 	if got := latin.job(mount, 0).rise; got != 0 {
 		t.Errorf("a Latin sign is set %v up", got)

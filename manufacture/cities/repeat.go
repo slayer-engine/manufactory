@@ -7,12 +7,12 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// Unit is one thing a run repeats: given which one it is, counting from
+// unit is one thing a run repeats: given which one it is, counting from
 // nought, the parts it is made of, standing in the unit's own frame with
 // its own origin at the start of its space.
-type Unit func(index int) ([]Placed, error)
+type unit func(index int) ([]placedElement, error)
 
-// Repeat is a unit placed Count times along an axis, one Spacing after
+// repeat is a unit placed Count times along an axis, one Spacing after
 // the last. The same primitive makes a row of houses along a street, with
 // the axis along the street, and the storeys up a building, with the
 // axis up: a run is a run.
@@ -22,23 +22,23 @@ type Unit func(index int) ([]Placed, error)
 // pair is built. The ends of a run may differ: First, when given, is the
 // unit at index nought, and Last the unit at the end, in place of Unit.
 // When the run is one unit long that unit is First.
-type Repeat struct {
+type repeat struct {
 	Count   int
 	Spacing float64
 	Axis    maths.Vec
 	Handed  bool
-	Unit    Unit
-	First   Unit
-	Last    Unit
+	Unit    unit
+	First   unit
+	Last    unit
 }
 
 // errUnit is the refusal of a run that has no unit to repeat.
 var errUnit = errors.New("cities: a run needs a unit to repeat")
 
-// Parts is every unit of the run, each moved along the axis to its own
+// parts is every unit of the run, each moved along the axis to its own
 // place, the handed ones mirrored. It refuses a run of no units, one
 // with no spacing, and one with no unit.
-func (repeat Repeat) Parts() ([]Placed, error) {
+func (repeat repeat) parts() ([]placedElement, error) {
 	if repeat.Count < 1 || !(repeat.Spacing > 0) {
 		return nil, fmt.Errorf("cities: a run needs at least one unit and "+
 			"a positive spacing, not %d at %v", repeat.Count, repeat.Spacing)
@@ -46,7 +46,7 @@ func (repeat Repeat) Parts() ([]Placed, error) {
 	if repeat.Unit == nil {
 		return nil, errUnit
 	}
-	var parts []Placed
+	var parts []placedElement
 	for index := range repeat.Count {
 		unit, err := repeat.unitAt(index)(index)
 		if err != nil {
@@ -63,7 +63,7 @@ func (repeat Repeat) Parts() ([]Placed, error) {
 
 // unitAt is the unit that stands at an index: the first or the last
 // where the run has one for that end, else the repeated unit.
-func (repeat Repeat) unitAt(index int) Unit {
+func (repeat repeat) unitAt(index int) unit {
 	if index == 0 && repeat.First != nil {
 		return repeat.First
 	}
@@ -76,16 +76,16 @@ func (repeat Repeat) unitAt(index int) Unit {
 // mirrored is the parts of a unit reflected about the middle of its
 // space, across the axis. A node is mirrored as a node, each part it
 // draws or unfurls reflected as it comes.
-func (repeat Repeat) mirrored(parts []Placed) []Placed {
-	reflected := make([]Placed, len(parts))
+func (repeat repeat) mirrored(parts []placedElement) []placedElement {
+	reflected := make([]placedElement, len(parts))
 	for index, part := range parts {
 		mirror := reflection{inner: part, axis: repeat.Axis,
 			spacing: repeat.Spacing}
-		if node, ok := part.Element.(Deferred); ok {
+		if node, ok := part.Element.(deferredNode); ok {
 			reflected[index] = deferred(mirror.node(node, repeat))
 			continue
 		}
-		reflected[index] = Placed{Place: standingAt(maths.Vec{}),
+		reflected[index] = placedElement{Place: standingAt(maths.Vec{}),
 			Element: mirror}
 	}
 	return reflected
@@ -93,19 +93,19 @@ func (repeat Repeat) mirrored(parts []Placed) []Placed {
 
 // node is a deferred node mirrored: its box, and each part it draws or
 // unfurls, taken out through its frames and reflected.
-func (mirror reflection) node(inner Deferred, repeat Repeat) *Node {
-	out := func(parts []Placed, err error) ([]Placed, error) {
+func (mirror reflection) node(inner deferredNode, repeat repeat) *node {
+	out := func(parts []placedElement, err error) ([]placedElement, error) {
 		for _, parent := range inner.frames {
 			parts = within(parts, parent)
 		}
 		return repeat.mirrored(parts), err
 	}
 	box := func(each maths.Box) maths.Box { return mirror.box(inner, each) }
-	node := &Node{Bounds: box(inner.Node.Bounds),
-		Draw: func(level Detail) ([]Placed, error) {
+	node := &node{Bounds: box(inner.Node.Bounds),
+		Draw: func(level Detail) ([]placedElement, error) {
 			return out(inner.Node.Draw(level))
 		},
-		Unfurl: func(level Detail) ([]Placed, error) {
+		Unfurl: func(level Detail) ([]placedElement, error) {
 			return out(inner.Node.Unfurl(level))
 		}}
 	if opens := inner.Node.Opens; opens != nil {
@@ -120,7 +120,7 @@ func (mirror reflection) node(inner Deferred, repeat Repeat) *Node {
 
 // box is a box of a mirrored node's space, taken out through its frames
 // and reflected. An empty box stays empty.
-func (mirror reflection) box(inner Deferred, box maths.Box) maths.Box {
+func (mirror reflection) box(inner deferredNode, box maths.Box) maths.Box {
 	if !bounded(box) {
 		return box
 	}
@@ -133,7 +133,7 @@ func (mirror reflection) box(inner Deferred, box maths.Box) maths.Box {
 // reflection is a placed element drawn as its mirror image. The place
 // is baked into its mesh, so it stands at the origin of its holder.
 type reflection struct {
-	inner   Placed
+	inner   placedElement
 	axis    maths.Vec
 	spacing float64
 }

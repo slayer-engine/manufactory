@@ -10,24 +10,24 @@ import (
 // detailSkins are the skins the demo level cuts into parts, with the parts
 // each draws at that level that the quick level does not.
 var detailSkins = map[Skin][]string{
-	SkinCurtain: {"backpan", "backpan fold", "slab edge", "sill", "transom",
+	skinCurtain: {"backpan", "backpan fold", "slab edge", "sill", "transom",
 		"vent", "mullion cap"},
-	SkinMirror: {"backpan", "backpan fold", "slab edge", "sill", "transom",
+	skinMirror: {"backpan", "backpan fold", "slab edge", "sill", "transom",
 		"vent", "mullion cap"},
-	SkinGranite: {"apron", "sill", "lintel", "frame", "spandrel"},
-	SkinConcrete: {"cold joint", "drip", "tie hole", "slab edge", "frame",
+	skinGranite: {"apron", "sill", "lintel", "frame", "spandrel"},
+	skinConcrete: {"cold joint", "drip", "tie hole", "slab edge", "frame",
 		"pier"},
-	SkinGothic: {"offset", "hood", "lancet head", "spandrel panel",
+	skinGothic: {"offset", "hood", "lancet head", "spandrel panel",
 		"tracery lozenge", "pinnacle shaft", "finial"},
-	SkinCantilever: {"soffit", "post", "handrail", "balustrade glass",
+	skinCantilever: {"soffit", "post", "handrail", "balustrade glass",
 		"anchor", "cable"},
 }
 
 // sideAllowance is how far past the quick tower's walls a demo part may
 // stand, by skin, and topAllowance how far over its top: the deepest the
 // skin's parts stand out, a cantilevered plate the furthest.
-var sideAllowance = map[Skin]float64{SkinCurtain: 6, SkinMirror: 6,
-	SkinGranite: 6, SkinConcrete: 6, SkinGothic: 6, SkinCantilever: 8}
+var sideAllowance = map[Skin]float64{skinCurtain: 6, skinMirror: 6,
+	skinGranite: 6, skinConcrete: 6, skinGothic: 6, skinCantilever: 8}
 
 // topAllowance is how far over the quick tower's top the demo level may
 // reach: a gothic pinnacle stands on a shaft, and nothing else rises.
@@ -55,7 +55,7 @@ func TestTheDemoLevelHasMorePartsThanTheQuickLevelAndTheNamedOnes(
 	t *testing.T) {
 	for skin, wanted := range detailSkins {
 		pins := plainPins(skin)
-		pins.Style = StylePunched
+		pins.Style = stylePunched
 		quick := drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0)
 		demo := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 		if len(demo) <= len(quick) {
@@ -79,7 +79,7 @@ func TestTheDemoLevelHasMorePartsThanTheQuickLevelAndTheNamedOnes(
 func TestEveryPartOfADemoTowerIsInsideTheTowersEnvelope(t *testing.T) {
 	for skin := range detailSkins {
 		pins := plainPins(skin)
-		pins.Style = StylePunched
+		pins.Style = stylePunched
 		quickLow, quickHigh := boundsOf(drawnTower(t,
 			towerOf(t, 3, 0, pins), "quick", 0))
 		demoLow, demoHigh := boundsOf(drawnTower(t,
@@ -106,7 +106,7 @@ func TestTheSameSeedMakesTheSameDemoTowerAndAnotherSeedAnother(
 	t *testing.T) {
 	for skin := range detailSkins {
 		pins := plainPins(skin)
-		pins.Style = StylePunched
+		pins.Style = stylePunched
 		first := heldKey(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
 		again := heldKey(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
 		other := heldKey(drawnTower(t, towerOf(t, 4, 0, pins), "demo", 0))
@@ -136,7 +136,7 @@ func TestAPointedArchIsConvexAndRisesToItsApexInTheFace(t *testing.T) {
 	if !convex(corners) {
 		t.Errorf("the arch is not convex")
 	}
-	if _, err := (Prism{Bottom: Polygon{corners}, Top: Polygon{corners},
+	if _, err := (prism{Bottom: polygon{corners}, Top: polygon{corners},
 		Height: 0.2}).Mesh("demo"); err != nil {
 		t.Errorf("the arch is not a prism: %v", err)
 	}

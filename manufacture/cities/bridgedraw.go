@@ -23,7 +23,7 @@ type deckLooks struct{ steel, deck, street *thing.Material }
 
 // looks draws the bridge's materials.
 func (bridge *Bridge) looks() deckLooks {
-	drawing, at := bridge.drawing, Place{}
+	drawing, at := bridge.drawing, place{}
 	pick := func(name string) option {
 		return drawing.pick(name, drawing.options(name), at)
 	}
@@ -37,9 +37,9 @@ func (bridge *Bridge) looks() deckLooks {
 // stepped up and down at each station if the bridge steps.
 func (bridge *Bridge) level(span int) float64 {
 	drawing := bridge.drawing
-	height := drawing.number("deck-height", Place{})
+	height := drawing.number("deck-height", place{})
 	if bridge.Step && span%2 == 1 {
-		height += drawing.number("deck-step-height", Place{Bay: span})
+		height += drawing.number("deck-step-height", place{Bay: span})
 	}
 	return height
 }
@@ -53,7 +53,7 @@ func (bridge *Bridge) sagged(span int, height, share float64) float64 {
 	}
 	dip := math.Sin(math.Pi * share)
 	return height - bridge.drawing.number("deck-sag-depth",
-		Place{Bay: span})*dip*dip
+		place{Bay: span})*dip*dip
 }
 
 // stretches are the levels of the deck from one end to the other: the
@@ -136,11 +136,11 @@ func (bridge *Bridge) Design(level Detail, seconds float64) (Design, error) {
 
 // deck is a slab and a strip of street for each stretch, the slab under
 // the deck's level and the street just over it.
-func (bridge *Bridge) deck(stretches []stretch, looks deckLooks) []Placed {
+func (bridge *Bridge) deck(stretches []stretch, looks deckLooks) []placedElement {
 	drawing := bridge.drawing
 	width, thick := bridge.deckWidth(), drawing.fixed("deck-thickness")
 	street := drawing.fixed("street-width")
-	var parts []Placed
+	var parts []placedElement
 	for _, each := range stretches {
 		long := each.to - each.from
 		parts = append(parts,
@@ -151,7 +151,7 @@ func (bridge *Bridge) deck(stretches []stretch, looks deckLooks) []Placed {
 		if bridge.Second && !each.approach {
 			parts = append(parts, put("second deck", Box{long, thick, width},
 				looks.deck, maths.V(each.from, each.height+
-					drawing.number("second-deck-gap", Place{})-thick,
+					drawing.number("second-deck-gap", place{})-thick,
 					-width/2)))
 		}
 	}
@@ -160,9 +160,9 @@ func (bridge *Bridge) deck(stretches []stretch, looks deckLooks) []Placed {
 
 // pylonParts are the towers of the pylons: a pair at each station, one
 // each side of the deck, the same tower, standing on the water.
-func (bridge *Bridge) pylonParts(level Detail, seconds float64) ([]Placed,
+func (bridge *Bridge) pylonParts(level Detail, seconds float64) ([]placedElement,
 	error) {
-	var parts []Placed
+	var parts []placedElement
 	for index, at := range bridge.Stations {
 		tower := bridge.pylons[index]
 		design, err := tower.Design(level, seconds)
@@ -172,7 +172,7 @@ func (bridge *Bridge) pylonParts(level Detail, seconds float64) ([]Placed,
 		for _, side := range []float64{-1, 1} {
 			place := maths.NewSubspace(maths.V(at, 0,
 				side*bridge.pylonOffset(tower)), maths.Identity, 0)
-			parts = append(parts, design.At(place).Elements...)
+			parts = append(parts, design.at(place).Elements...)
 		}
 	}
 	return parts, nil
@@ -199,7 +199,7 @@ func (bridge *Bridge) deckWidth() float64 {
 // chord is a bar between two points, a box of the thickness given laid
 // along the line, centred on it.
 func chord(name string, from, to maths.Vec, thick float64,
-	look *thing.Material) Placed {
+	look *thing.Material) placedElement {
 	along := to.Sub(from)
 	axis := along.Unit()
 	up := maths.YAxis
@@ -209,7 +209,7 @@ func chord(name string, from, to maths.Vec, thick float64,
 	side := axis.Cross(up).Unit()
 	lift := side.Cross(axis)
 	origin := from.Sub(lift.Scale(thick / 2)).Sub(side.Scale(thick / 2))
-	return Placed{Element: Solid{Name: name, Material: look,
+	return placedElement{Element: solid{Name: name, Material: look,
 		Form: Box{along.Len(), thick, thick}},
 		Place: maths.NewSubspace(origin, maths.Orientation{X: axis, Y: lift,
 			Z: side}, 0)}
@@ -218,9 +218,9 @@ func chord(name string, from, to maths.Vec, thick float64,
 // cables are the main cables, each of its strands a chain of links hung
 // in a catenary between the shore and the pylon tops and on to the other
 // shore, with the hangers that drop from the middle strand to the deck.
-func (bridge *Bridge) cables(stretches []stretch, looks deckLooks) []Placed {
+func (bridge *Bridge) cables(stretches []stretch, looks deckLooks) []placedElement {
 	drawing := bridge.drawing
-	var parts []Placed
+	var parts []placedElement
 	for _, side := range []float64{-1, 1} {
 		z := side * bridge.pylonOffset(bridge.pylons[0])
 		supports := bridge.supports(stretches, z)
@@ -241,7 +241,7 @@ func (bridge *Bridge) supports(stretches []stretch, z float64) []maths.Vec {
 	points := []maths.Vec{maths.V(-bridge.Span/2, heightAt(stretches,
 		-bridge.Span/2), z)}
 	for index, at := range bridge.Stations {
-		points = append(points, maths.V(at, bridge.pylons[index].Height(0), z))
+		points = append(points, maths.V(at, bridge.pylons[index].height(0), z))
 	}
 	return append(points, maths.V(bridge.Span/2, heightAt(stretches,
 		bridge.Span/2), z))
@@ -259,14 +259,14 @@ func cableAt(from, to maths.Vec, sag, along float64) maths.Vec {
 // strand is one strand of a cable: a chain of links through the supports,
 // each stretch hung with its own sag, shifted along z by the strand's.
 func (bridge *Bridge) strand(supports []maths.Vec, shift float64,
-	looks deckLooks) []Placed {
+	looks deckLooks) []placedElement {
 	drawing := bridge.drawing
 	link := drawing.fixed("cable-segment")
 	thick := drawing.fixed("cable-thickness")
-	var parts []Placed
+	var parts []placedElement
 	for index := 0; index+1 < len(supports); index++ {
 		from, to := supports[index], supports[index+1]
-		sag := drawing.number("cable-sag-share", Place{Bay: index}) *
+		sag := drawing.number("cable-sag-share", place{Bay: index}) *
 			math.Hypot(to.X-from.X, to.Z-from.Z)
 		links := max(1, int(math.Ceil(math.Hypot(to.X-from.X,
 			to.Z-from.Z)/link)))
@@ -286,16 +286,16 @@ func (bridge *Bridge) strand(supports []maths.Vec, shift float64,
 // hangers are the bars that drop from a cable to the edge of the deck
 // beneath it, at the culture's spacing, along the stretch between shores.
 func (bridge *Bridge) hangers(stretches []stretch, supports []maths.Vec,
-	side float64, looks deckLooks) []Placed {
+	side float64, looks deckLooks) []placedElement {
 	drawing := bridge.drawing
 	spacing := drawing.fixed("hanger-spacing")
 	thick := drawing.fixed("hanger-thickness")
 	edge := side * bridge.deckWidth() / 2
-	var parts []Placed
+	var parts []placedElement
 	for index := 0; index+1 < len(supports); index++ {
 		from, to := supports[index], supports[index+1]
 		run := math.Hypot(to.X-from.X, to.Z-from.Z)
-		sag := drawing.number("cable-sag-share", Place{Bay: index}) * run
+		sag := drawing.number("cable-sag-share", place{Bay: index}) * run
 		for along := spacing; along < run-spacing/2; along += spacing {
 			top := cableAt(from, to, sag, along)
 			foot := maths.V(top.X, heightAt(stretches, top.X), edge)
@@ -309,11 +309,11 @@ func (bridge *Bridge) hangers(stretches []stretch, supports []maths.Vec,
 // check is a refusal of a bridge that cannot be drawn: here, one whose
 // pylons are not as tall as its deck.
 func (bridge *Bridge) check() error {
-	deck := bridge.drawing.number("deck-height", Place{})
+	deck := bridge.drawing.number("deck-height", place{})
 	for index, tower := range bridge.pylons {
-		if tower.Height(0) < deck {
+		if tower.height(0) < deck {
 			return fmt.Errorf("cities: pylon %d is %v m, under the deck at "+
-				"%v m", index, tower.Height(0), deck)
+				"%v m", index, tower.height(0), deck)
 		}
 	}
 	return nil

@@ -8,14 +8,14 @@ import (
 // at the demo level.
 func useTower(t *testing.T, use Use) []Rendered {
 	t.Helper()
-	pins := plainPins(SkinCurtain)
+	pins := plainPins(skinCurtain)
 	pins.Use = use
 	return drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 }
 
 func TestOfficeAndHomeBandsDifferAtNightBehindTheGlass(t *testing.T) {
-	offices, homes := counts(useTower(t, UseOffice)),
-		counts(useTower(t, UseHome))
+	offices, homes := counts(useTower(t, useOffice)),
+		counts(useTower(t, useHome))
 	for _, name := range []string{"ceiling light", "desk", "screen",
 		"chair", "blind", "partition"} {
 		if offices[name] == 0 || homes[name] != 0 {
@@ -49,8 +49,8 @@ func TestEveryLampOfARoomIsALightAndOnlyOnALitFloorOrHome(t *testing.T) {
 			}
 		}
 	}
-	offices := named(useTower(t, UseOffice), "lamp")
-	homes := named(useTower(t, UseHome), "lamp")
+	offices := named(useTower(t, useOffice), "lamp")
+	homes := named(useTower(t, useHome), "lamp")
 	if offices[0].Lamp.Heat <= homes[0].Lamp.Heat {
 		t.Errorf("an office lamp is %vK and a home's %vK: wanted the office "+
 			"cooler", offices[0].Lamp.Heat, homes[0].Lamp.Heat)
@@ -58,7 +58,7 @@ func TestEveryLampOfARoomIsALightAndOnlyOnALitFloorOrHome(t *testing.T) {
 }
 
 func TestTheRoomsAreHollowBehindTheGlassOnlyAtTheDemoLevel(t *testing.T) {
-	pins := plainPins(SkinCurtain)
+	pins := plainPins(skinCurtain)
 	quick := drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0)
 	demo := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 	if len(named(quick, "floor slab")) != 0 ||
@@ -77,7 +77,7 @@ func TestTheRoomsAreHollowBehindTheGlassOnlyAtTheDemoLevel(t *testing.T) {
 
 func TestTheRoomsOfANarrowSegmentAreNeverDeeperThanAShareOfItsPlan(
 	t *testing.T) {
-	pins := plainPins(SkinCurtain)
+	pins := plainPins(skinCurtain)
 	pins.Width = 8
 	drawn := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 	share := towerNumber(t, "room-cavity-share")

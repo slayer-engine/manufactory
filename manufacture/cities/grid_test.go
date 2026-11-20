@@ -22,7 +22,7 @@ func sanFrancisco(t *testing.T) Item {
 func TestAGridLaysTwoFacingRowsOnEveryBlock(t *testing.T) {
 	item := sanFrancisco(t)
 	box := Quarter{West: 0, South: 0, East: 2040, North: 760}
-	laid, err := Grid{}.Sites(Ground{Box: &box}, item, gridSeed, 0)
+	laid, err := grid{}.Sites(Ground{Box: &box}, item, gridSeed, 0)
 	if err != nil || len(laid.Sites) == 0 || len(laid.Sites)%2 != 0 {
 		t.Fatalf("%d rows, %v: want an even, nonzero number", len(laid.Sites),
 			err)
@@ -45,7 +45,7 @@ func TestNeighbouringQuartersLayEveryBlockOnceAndNoneTwice(t *testing.T) {
 	west := Quarter{West: 0, South: 0, East: 2040, North: 760}
 	east := Quarter{West: 0, South: 760, East: 2040, North: 1100}
 	each := func(box Quarter) []Site {
-		laid, err := Grid{}.Sites(Ground{Box: &box}, item, gridSeed, 0)
+		laid, err := grid{}.Sites(Ground{Box: &box}, item, gridSeed, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -66,8 +66,8 @@ func TestNeighbouringQuartersLayEveryBlockOnceAndNoneTwice(t *testing.T) {
 func TestAGridTakesFewerBySeedAndIsTheSameEachTime(t *testing.T) {
 	item := sanFrancisco(t)
 	box := Quarter{West: 0, South: 0, East: 2040, North: 760}
-	first, _ := Grid{}.Sites(Ground{Box: &box}, item, gridSeed, 10)
-	again, _ := Grid{}.Sites(Ground{Box: &box}, item, gridSeed, 10)
+	first, _ := grid{}.Sites(Ground{Box: &box}, item, gridSeed, 10)
+	again, _ := grid{}.Sites(Ground{Box: &box}, item, gridSeed, 10)
 	if len(first.Sites) != 10 || !slices.Equal(first.Sites, again.Sites) {
 		t.Errorf("%d rows, and the same again is %v", len(first.Sites),
 			slices.Equal(first.Sites, again.Sites))
@@ -89,7 +89,7 @@ func TestAGridRefusesWhatItCannotLay(t *testing.T) {
 		"a pitched item": {Ground{Box: &box}, Item{Kind: "winnebago", Pitched: true}},
 	}
 	for name, each := range cases {
-		if _, err := (Grid{}).Sites(each.ground, each.item, gridSeed,
+		if _, err := (grid{}).Sites(each.ground, each.item, gridSeed,
 			0); err == nil {
 			t.Errorf("%s: laid", name)
 		}
@@ -103,17 +103,17 @@ func TestEveryLotOfASanFranciscoRowHasAnEraAndNeighboursDiffer(t *testing.T) {
 	}
 	seen := map[string]bool{}
 	for bay := range 15 {
-		seen[drawing.eraAt(Place{Bay: bay})] = true
+		seen[drawing.eraAt(place{Bay: bay})] = true
 	}
 	delete(seen, "")
 	if len(seen) < 2 {
 		t.Errorf("a row of fifteen lots drew %v, want more than one era", seen)
 	}
-	if _, err := Terrace("san-francisco", 1000); err != nil {
+	if _, err := terraceAtDetail("san-francisco", 1000, nil, ""); err != nil {
 		t.Errorf("a row of San Francisco was not drawn: %v", err)
 	}
 	other, _ := newDrawer("portofino", 1000)
-	if other.eraAt(Place{}) != "" {
+	if other.eraAt(place{}) != "" {
 		t.Error("a culture with no eras drew one")
 	}
 }

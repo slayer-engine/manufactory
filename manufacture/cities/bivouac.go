@@ -12,16 +12,16 @@ import (
 
 // The roles of a bivouac's parts. What each is made of is in data.
 const (
-	// RoleNylon is the sack's coated nylon.
-	RoleNylon Role = "nylon"
-	// RoleAlloy is the hoop, the stakes and the stove.
-	RoleAlloy Role = "alloy"
-	// RoleCord is a guy line, and the tape over a seam.
-	RoleCord Role = "cord"
-	// RolePack is the pack.
-	RolePack Role = "pack"
-	// RoleBoot is a boot.
-	RoleBoot Role = "boot"
+	// roleNylon is the sack's coated nylon.
+	roleNylon partRole = "nylon"
+	// roleAlloy is the hoop, the stakes and the stove.
+	roleAlloy partRole = "alloy"
+	// roleCord is a guy line, and the tape over a seam.
+	roleCord partRole = "cord"
+	// rolePack is the pack.
+	rolePack partRole = "pack"
+	// roleBoot is a boot.
+	roleBoot partRole = "boot"
 )
 
 // stoveStream is the stream of numbers a bivouac's stove is drawn from,
@@ -151,10 +151,10 @@ func BivouacAt(level Detail, seed Seed) (Design, error) {
 		return Design{}, err
 	}
 	dress := bivouacDress{sizes: sizes, clothes: &wardrobe{}}
-	dress.nylon = dress.clothes.of(RoleNylon)
+	dress.nylon = dress.clothes.of(roleNylon)
 	if level == demoLevel {
-		dress.nylon = dress.clothes.dressed(RoleNylon, "ripstop",
-			texture.Canvas{Cloth: dress.clothes.colour(RoleNylon),
+		dress.nylon = dress.clothes.dressed(roleNylon, "ripstop",
+			texture.Canvas{Cloth: dress.clothes.colour(roleNylon),
 				Pitch: sizes.finish.pitch, Depth: sizes.finish.depth,
 				Radius: sizes.sack.width, SoilHeight: 1})
 	}
@@ -171,11 +171,11 @@ func BivouacAt(level Detail, seed Seed) (Design, error) {
 
 // archOf is the corners of an arched section, a width across and a height
 // up, cut into facets, from one side of its floor over to the other.
-func archOf(width, height float64, facets int) []Corner {
-	corners := make([]Corner, 0, facets+1)
+func archOf(width, height float64, facets int) []outlineCorner {
+	corners := make([]outlineCorner, 0, facets+1)
 	for index := range facets + 1 {
 		angle := math.Pi * float64(index) / float64(facets)
-		corners = append(corners, Corner{width / half * math.Cos(angle),
+		corners = append(corners, outlineCorner{width / half * math.Cos(angle),
 			height * math.Sin(angle)})
 	}
 	return corners
@@ -199,13 +199,13 @@ func (sack sackSizes) runs() []run {
 
 // sack is the bivy sack: three arched extrusions end to end along its
 // length, the foot, the shoulder and the hood, each higher than the last.
-func (dress bivouacDress) sack() []Placed {
+func (dress bivouacDress) sack() []placedElement {
 	sack := dress.sizes.sack
 	along := -sack.length / half
-	var parts []Placed
+	var parts []placedElement
 	for _, one := range sack.runs() {
-		form := Extrusion{Section: archOf(sack.width, one.height, sack.facets),
-			Length: one.length, Ridge: RidgeAlongZ}
+		form := extrusion{Section: archOf(sack.width, one.height, sack.facets),
+			Length: one.length, Ridge: ridgeAlongZ}
 		parts = append(parts, part(one.name, form, dress.nylon,
 			standingAt(maths.V(0, 0, along))))
 		along += one.length
@@ -228,8 +228,8 @@ func (sack sackSizes) outline(height, along, proud float64) []maths.Vec {
 // follow is a bar between each pair of points in turn, of a square
 // section, in a material.
 func follow(name string, points []maths.Vec, thickness float64,
-	material *thing.Material) []Placed {
-	var bars []Placed
+	material *thing.Material) []placedElement {
+	var bars []placedElement
 	for index := 1; index < len(points); index++ {
 		bars = append(bars, rod(name, points[index-1], points[index],
 			thickness, material))
@@ -239,32 +239,32 @@ func follow(name string, points []maths.Vec, thickness float64,
 
 // hoop is the low hoop over the head: a pole bent round the hood, as
 // straight bars from point to point, a little out of the cloth.
-func (dress bivouacDress) hoop() []Placed {
+func (dress bivouacDress) hoop() []placedElement {
 	sack, rig := dress.sizes.sack, dress.sizes.rig
 	hood := sack.runs()[2]
 	middle := sack.length/half - hood.length/half
 	return follow("hoop", sack.outline(hood.height, middle, rig.proud),
-		rig.hoop, dress.clothes.of(RoleAlloy))
+		rig.hoop, dress.clothes.of(roleAlloy))
 }
 
 // guy is a guy line from a point on the sack to the top of a stake driven
 // at a point on the ground, with the stake, which leans away from the sack.
-func (dress bivouacDress) guy(from, stake maths.Vec) []Placed {
+func (dress bivouacDress) guy(from, stake maths.Vec) []placedElement {
 	rig := dress.sizes.rig
 	away := maths.V(stake.X-from.X, 0, stake.Z-from.Z).Unit()
 	top := stake.Add(away.Scale(rig.lean)).Add(maths.V(0, rig.stakeHeight, 0))
-	return []Placed{
-		rod("guy", from, top, rig.guy, dress.clothes.of(RoleCord)),
-		rod("stake", stake, top, rig.stake, dress.clothes.of(RoleAlloy))}
+	return []placedElement{
+		rod("guy", from, top, rig.guy, dress.clothes.of(roleCord)),
+		rod("stake", stake, top, rig.stake, dress.clothes.of(roleAlloy))}
 }
 
 // guys are the guy lines: one from the top of the hood ahead, one from the
 // top of the foot behind, and one from each side of the shoulder.
-func (dress bivouacDress) guys() []Placed {
+func (dress bivouacDress) guys() []placedElement {
 	sack, rig := dress.sizes.sack, dress.sizes.rig
 	end := sack.length / half
 	shoulder := -end + sack.runs()[0].length + sack.shoulderLength/half
-	side := func(sign float64) []Placed {
+	side := func(sign float64) []placedElement {
 		return dress.guy(maths.V(sign*sack.width/half*math.Cos(archMiddle),
 			sack.shoulderHeight*math.Sin(archMiddle), shoulder),
 			maths.V(sign*(sack.width/half+rig.side), 0, shoulder))
@@ -278,19 +278,19 @@ func (dress bivouacDress) guys() []Placed {
 
 // kit is the pack standing beside the sack and the pair of boots by its
 // foot, on the other side.
-func (dress bivouacDress) kit() []Placed {
+func (dress bivouacDress) kit() []placedElement {
 	kit, clothes := dress.sizes.kit, dress.clothes
 	pack := Box{kit.packWidth, kit.packHeight, kit.packDepth}
 	sole := Box{kit.bootWidth, kit.sole, kit.bootLength}
 	upper := Box{kit.bootWidth, kit.upper, kit.heel}
-	parts := []Placed{part("pack", pack, clothes.of(RolePack),
+	parts := []placedElement{part("pack", pack, clothes.of(rolePack),
 		seated(pack, standingAt(maths.V(kit.packOffset, 0, kit.packAt))))}
 	for _, side := range []float64{kerbSide, offSide} {
 		across := -kit.bootOffset + side*(kit.gap/half+kit.bootWidth/half)
 		foot := maths.V(across-kit.bootWidth/half, 0, kit.bootAt)
-		parts = append(parts, part("sole", sole, clothes.of(RoleBoot),
+		parts = append(parts, part("sole", sole, clothes.of(roleBoot),
 			standingAt(foot)),
-			part("upper", upper, clothes.of(RoleBoot),
+			part("upper", upper, clothes.of(roleBoot),
 				standingAt(foot.Add(maths.V(0, kit.sole, 0)))))
 	}
 	return parts
@@ -298,30 +298,30 @@ func (dress bivouacDress) kit() []Placed {
 
 // stove is the small stove, if the seed gives the bivouac one: a burner
 // that is a flame's light, and the pot on it.
-func (dress bivouacDress) stove(seed Seed) []Placed {
-	stove, alloy := dress.sizes.stove, dress.clothes.of(RoleAlloy)
+func (dress bivouacDress) stove(seed Seed) []placedElement {
+	stove, alloy := dress.sizes.stove, dress.clothes.of(roleAlloy)
 	draw := rand.New(rand.NewPCG(uint64(seed), stoveStream)).Float64()
 	if draw >= stove.share {
 		return nil
 	}
-	burner := Circle{Radius: stove.burnerRadius}
-	pot := Circle{Radius: stove.potRadius}
+	burner := outlineCircle{Radius: stove.burnerRadius}
+	pot := outlineCircle{Radius: stove.potRadius}
 	at := maths.V(-stove.offset, 0, stove.at)
-	flame := Solid{Name: "burner", Material: alloy,
-		Form: Prism{Bottom: burner, Top: burner, Height: stove.burnerHeight},
+	flame := solid{Name: "burner", Material: alloy,
+		Form: prism{Bottom: burner, Top: burner, Height: stove.burnerHeight},
 		Lamp: &Lamp{Heat: stove.heat, Luminance: stove.strength}}
-	return []Placed{{Element: flame, Place: standingAt(at)},
-		part("pot", Prism{Bottom: pot, Top: pot, Height: stove.potHeight},
+	return []placedElement{{Element: flame, Place: standingAt(at)},
+		part("pot", prism{Bottom: pot, Top: pot, Height: stove.potHeight},
 			alloy, standingAt(at.Add(maths.V(0, stove.burnerHeight, 0))))}
 }
 
 // seams are the taped seams at the demo level: a tape along the top of
 // each run, and a tape round the arch where a run meets the next.
-func (dress bivouacDress) seams() []Placed {
+func (dress bivouacDress) seams() []placedElement {
 	sack, thread := dress.sizes.sack, dress.sizes.finish.thread
-	tape := dress.clothes.of(RoleCord)
+	tape := dress.clothes.of(roleCord)
 	along := -sack.length / half
-	var seams []Placed
+	var seams []placedElement
 	for index, one := range sack.runs() {
 		top := maths.V(0, one.height+thread/half, along)
 		seams = append(seams, rod("seam", top,
@@ -337,19 +337,19 @@ func (dress bivouacDress) seams() []Placed {
 
 // packFittings are the pack's lid and the two straps over it, at the demo
 // level.
-func (dress bivouacDress) packFittings() []Placed {
+func (dress bivouacDress) packFittings() []placedElement {
 	kit, clothes := dress.sizes.kit, dress.clothes
 	lid := Box{kit.packWidth, kit.lid, kit.packDepth}
 	base := maths.V(kit.packOffset, kit.packHeight, kit.packAt)
 	front := kit.packDepth / half
-	parts := []Placed{part("lid", lid, clothes.of(RolePack),
+	parts := []placedElement{part("lid", lid, clothes.of(rolePack),
 		seated(lid, standingAt(base)))}
 	for _, side := range []float64{kerbSide, offSide} {
 		across := side * kit.packWidth / half / half
 		parts = append(parts, rod("strap",
 			base.Add(maths.V(across, kit.lid, -front)),
 			base.Add(maths.V(across, kit.lid, front)),
-			bothSides*dress.sizes.finish.thread, clothes.of(RoleBoot)))
+			bothSides*dress.sizes.finish.thread, clothes.of(roleBoot)))
 	}
 	return parts
 }

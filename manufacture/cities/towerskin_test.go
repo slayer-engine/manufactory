@@ -28,12 +28,12 @@ func plainPins(skin Skin) Pins {
 
 // skinParts are the parts each skin draws that no other skin does.
 var skinParts = map[Skin][]string{
-	SkinMirror:     {"panel", "mullion cap", "spandrel"},
-	SkinConcrete:   {"slab edge", "board mark", "pier", "window"},
-	SkinGothic:     {"buttress", "lancet", "pinnacle", "tracery"},
-	SkinCantilever: {"floor plate", "cable"},
-	SkinVaporwave:  {"pastel band", "block bar", "glass block"},
-	SkinStainless:  {"fin", "stone band", "ribbon window"},
+	skinMirror:     {"panel", "mullion cap", "spandrel"},
+	skinConcrete:   {"slab edge", "board mark", "pier", "window"},
+	skinGothic:     {"buttress", "lancet", "pinnacle", "tracery"},
+	skinCantilever: {"floor plate", "cable"},
+	skinVaporwave:  {"pastel band", "block bar", "glass block"},
+	skinStainless:  {"fin", "stone band", "ribbon window"},
 }
 
 // partKey is where a part stands and how it is turned and sized, so that
@@ -79,7 +79,7 @@ func counts(drawn []Rendered) map[string]int {
 func TestEverySkinDrawsOnAPlainTowerWithoutOverlap(t *testing.T) {
 	for _, skin := range SkinNames()[1:] {
 		wanted := skinParts[skin]
-		if skin == SkinGranite {
+		if skin == skinGranite {
 			continue
 		}
 		drawn := drawnTower(t, towerOf(t, 3, 0, plainPins(skin)), "quick", 0)
@@ -97,10 +97,10 @@ func TestEverySkinDrawsOnAPlainTowerWithoutOverlap(t *testing.T) {
 }
 
 func TestGraniteIsPunchedOrRibbonAndEachDrawsWithoutOverlap(t *testing.T) {
-	styles := map[string][]string{StylePunched: {"pier", "sill", "window"},
-		StyleRibbon: {"stone band", "ribbon window"}}
+	styles := map[string][]string{stylePunched: {"pier", "sill", "window"},
+		styleRibbon: {"stone band", "ribbon window"}}
 	for style, wanted := range styles {
-		pins := plainPins(SkinGranite)
+		pins := plainPins(skinGranite)
 		pins.Style = style
 		drawn := drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0)
 		for _, name := range wanted {
@@ -113,8 +113,8 @@ func TestGraniteIsPunchedOrRibbonAndEachDrawsWithoutOverlap(t *testing.T) {
 		}
 	}
 	other := counts(drawnTower(t, towerOf(t, 3, 0, func() Pins {
-		pins := plainPins(SkinGranite)
-		pins.Style = StyleRibbon
+		pins := plainPins(skinGranite)
+		pins.Style = styleRibbon
 		return pins
 	}()), "quick", 0))
 	if other["pier"] != 0 {
@@ -123,7 +123,7 @@ func TestGraniteIsPunchedOrRibbonAndEachDrawsWithoutOverlap(t *testing.T) {
 }
 
 func TestAMirrorPanelLeansOutOfTrueByAboutADegreeAndNoTwoAlike(t *testing.T) {
-	drawn := drawnTower(t, towerOf(t, 3, 0, plainPins(SkinMirror)), "quick", 0)
+	drawn := drawnTower(t, towerOf(t, 3, 0, plainPins(skinMirror)), "quick", 0)
 	leans := map[string]bool{}
 	for _, one := range named(drawn, "panel") {
 		leans[fmt.Sprintf("%.5f",
@@ -135,8 +135,8 @@ func TestAMirrorPanelLeansOutOfTrueByAboutADegreeAndNoTwoAlike(t *testing.T) {
 }
 
 func TestALobedOutlineIsClosedAndInsideItsBoundingStar(t *testing.T) {
-	shape := Shape{Plan: PlanLobed, Width: 40, Lobe: 6, Steps: 5}
-	parts, err := shape.Parts()
+	shape := footprintShape{Plan: planLobed, Width: 40, Lobe: 6, Steps: 5}
+	parts, err := shape.parts()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -161,8 +161,8 @@ func TestALobedOutlineIsClosedAndInsideItsBoundingStar(t *testing.T) {
 }
 
 func TestALobedTowerAndAnEllipticalOneAreClosedSolids(t *testing.T) {
-	for _, plan := range []Plan{PlanLobed, PlanEllipse} {
-		pins := plainPins(SkinMirror)
+	for _, plan := range []Plan{planLobed, planEllipse} {
+		pins := plainPins(skinMirror)
 		pins.Plan = plan
 		drawn := drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0)
 		bodies := named(drawn, "body")
@@ -202,20 +202,20 @@ func openEdges(mesh *Mesh) int {
 
 func TestALobedPlanWithNoArcAndAnEllipseWithTooFewSidesAreRefused(
 	t *testing.T) {
-	for name, shape := range map[string]Shape{
-		"no arc":    {Plan: PlanLobed, Width: 40, Steps: 5},
-		"no pieces": {Plan: PlanLobed, Width: 40, Lobe: 6},
-		"two sides": {Plan: PlanEllipse, Width: 40, Depth: 20, Sides: 2},
+	for name, shape := range map[string]footprintShape{
+		"no arc":    {Plan: planLobed, Width: 40, Steps: 5},
+		"no pieces": {Plan: planLobed, Width: 40, Lobe: 6},
+		"two sides": {Plan: planEllipse, Width: 40, Depth: 20, Sides: 2},
 	} {
-		if _, err := shape.Parts(); err == nil {
+		if _, err := shape.parts(); err == nil {
 			t.Errorf("%s: a plan was drawn", name)
 		}
 	}
 }
 
 func TestAnEllipseIsClosedAndWithinItsWidthAndDepth(t *testing.T) {
-	shape := Shape{Plan: PlanEllipse, Width: 60, Depth: 30, Sides: 28}
-	parts, err := shape.Parts()
+	shape := footprintShape{Plan: planEllipse, Width: 60, Depth: 30, Sides: 28}
+	parts, err := shape.parts()
 	if err != nil || len(parts) != 1 {
 		t.Fatalf("%d parts, %v", len(parts), err)
 	}
@@ -252,7 +252,7 @@ func TestTheCyberLayerAddsPartsAndNeverRemovesTheSkinsOwn(t *testing.T) {
 }
 
 func TestTheCyberLayerHasGreeblesAndSignsAndItsSearchlightsAreLamps(t *testing.T) {
-	pins := plainPins(SkinConcrete)
+	pins := plainPins(skinConcrete)
 	pins.Cyber = &yes
 	var found map[string]int
 	var lamps int
@@ -289,7 +289,7 @@ func signPattern(drawn []Rendered) string {
 }
 
 func TestASignsPatternChangesWithTheTimeAndHoldsForTheSameTime(t *testing.T) {
-	pins := plainPins(SkinConcrete)
+	pins := plainPins(skinConcrete)
 	pins.Cyber = &yes
 	var tower *Tower
 	for seed := Seed(1); seed < 30 && tower == nil; seed++ {
@@ -356,8 +356,8 @@ func litMaterials(drawn []Rendered) map[string]maths.Light {
 
 func TestNightLightingDiffersByUseOfficesCoolAndEvenHomesWarmAndCurtained(
 	t *testing.T) {
-	office, home := plainPins(SkinCurtain), plainPins(SkinCurtain)
-	office.Use, home.Use = UseOffice, UseHome
+	office, home := plainPins(skinCurtain), plainPins(skinCurtain)
+	office.Use, home.Use = useOffice, useHome
 	offices := drawnTower(t, towerOf(t, 3, 0, office), "quick", 0)
 	homes := drawnTower(t, towerOf(t, 3, 0, home), "quick", 0)
 	cool, warm := litMaterials(offices), litMaterials(homes)
@@ -388,8 +388,8 @@ func TestNightLightingDiffersByUseOfficesCoolAndEvenHomesWarmAndCurtained(
 }
 
 func TestAnOfficeFloorIsLitAcrossOrNotAtAll(t *testing.T) {
-	pins := plainPins(SkinCurtain)
-	pins.Use = UseOffice
+	pins := plainPins(skinCurtain)
+	pins.Use = useOffice
 	tower := towerOf(t, 3, 0, pins)
 	storey := tower.storeyHeight()
 	floors := map[int]int{}
@@ -411,7 +411,7 @@ func TestAnOfficeFloorIsLitAcrossOrNotAtAll(t *testing.T) {
 
 func TestAPlantFloorIsNeverLitInAnyUse(t *testing.T) {
 	for _, use := range UseNames() {
-		pins := plainPins(SkinCurtain)
+		pins := plainPins(skinCurtain)
 		pins.Use = use
 		tower := towerOf(t, 3, 0, pins)
 		storey := tower.storeyHeight()
@@ -434,7 +434,7 @@ func TestAPlantFloorIsNeverLitInAnyUse(t *testing.T) {
 }
 
 func TestATowerWhoseFloorsTurnAsItRisesTurnsMoreEachBlock(t *testing.T) {
-	pins := Pins{Spiral: &yes, Storeys: 60, Width: 24, Skin: SkinMirror}
+	pins := Pins{Spiral: &yes, Storeys: 60, Width: 24, Skin: skinMirror}
 	tower := towerOf(t, 3, 0, pins)
 	segments := tower.Shafts[0].Segments
 	if len(segments) < 10 {
@@ -454,9 +454,9 @@ func TestATowerWhoseFloorsTurnAsItRisesTurnsMoreEachBlock(t *testing.T) {
 }
 
 func TestGothicFiguresStandOnlyOnTheLedgesOfSetbacks(t *testing.T) {
-	plain := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(SkinGothic)),
+	plain := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(skinGothic)),
 		"quick", 0))
-	stepped := plainPins(SkinGothic)
+	stepped := plainPins(skinGothic)
 	stepped.Setbacks, stepped.Segments = &yes, 3
 	with := counts(drawnTower(t, towerOf(t, 3, 0, stepped), "quick", 0))
 	if plain["figure"] != 0 || plain["pinnacle"] == 0 {
@@ -470,7 +470,7 @@ func TestGothicFiguresStandOnlyOnTheLedgesOfSetbacks(t *testing.T) {
 }
 
 func TestAPlantedTowerHoldsTreesOfTheCataloguesKindsOnItsBalconies(t *testing.T) {
-	pins := plainPins(SkinConcrete)
+	pins := plainPins(skinConcrete)
 	pins.Planted = &yes
 	tower := towerOf(t, 3, 0, pins)
 	drawn := drawnTower(t, tower, "quick", 0)
@@ -493,7 +493,7 @@ func TestAPlantedTowerHoldsTreesOfTheCataloguesKindsOnItsBalconies(t *testing.T)
 			t.Errorf("no %q on a planted tower: %v", name, found)
 		}
 	}
-	bare := towerOf(t, 3, 0, plainPins(SkinConcrete))
+	bare := towerOf(t, 3, 0, plainPins(skinConcrete))
 	drawnTower(t, bare, "quick", 0)
 	if len(bare.Trees()) != 0 {
 		t.Errorf("a tower that is not planted holds %d trees",
@@ -503,10 +503,10 @@ func TestAPlantedTowerHoldsTreesOfTheCataloguesKindsOnItsBalconies(t *testing.T)
 
 func TestTheLipstickStudyIsAnEllipseInThreeRedGraniteTiersOfRibbons(
 	t *testing.T) {
-	tower := towerOf(t, 1, 0, Pins{Plan: PlanEllipse, Segments: 3,
-		Setbacks: &yes, Taper: &no, Twist: &no, Skin: SkinGranite,
-		Style: StyleRibbon, Colour: "red", Storeys: 34, Spire: &no})
-	if len(tower.Shafts[0].Segments) != 3 || tower.Plan != PlanEllipse {
+	tower := towerOf(t, 1, 0, Pins{Plan: planEllipse, Segments: 3,
+		Setbacks: &yes, Taper: &no, Twist: &no, Skin: skinGranite,
+		Style: styleRibbon, Colour: "red", Storeys: 34, Spire: &no})
+	if len(tower.Shafts[0].Segments) != 3 || tower.Plan != planEllipse {
 		t.Fatalf("%d segments of %s", len(tower.Shafts[0].Segments),
 			tower.Plan)
 	}
@@ -528,15 +528,15 @@ func TestATowerRefusesASkinAUseAStyleOrAColourThereIsNot(t *testing.T) {
 	cases := map[string]Pins{
 		"no skin": {Skin: "chrome"}, "no use": {Use: "factory"},
 		"no style":  {Style: "arched"},
-		"no colour": {Skin: SkinGranite, Colour: "chartreuse"},
-		"no mirror": {Skin: SkinMirror, Colour: "red"},
+		"no colour": {Skin: skinGranite, Colour: "chartreuse"},
+		"no mirror": {Skin: skinMirror, Colour: "red"},
 	}
 	for name, pins := range cases {
 		if _, err := NewTower(1, Irregularity{}, pins); err == nil {
 			t.Errorf("%s: a tower was drawn", name)
 		}
 	}
-	if _, err := NewTower(1, Irregularity{}, Pins{Skin: SkinStainless,
+	if _, err := NewTower(1, Irregularity{}, Pins{Skin: skinStainless,
 		Colour: "anything"}); err != nil {
 		t.Errorf("a skin with one colour reads no colour pin: %v", err)
 	}

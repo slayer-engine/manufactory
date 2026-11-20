@@ -32,7 +32,7 @@ type clutter struct {
 // so a planned block, at nought, keeps no berth.
 func (growing *accretion) roofs(index int) {
 	drawing := growing.drawing
-	at := Place{Bay: index}
+	at := place{Bay: index}
 	if growing.ask.Berths && drawing.gate("berth-share", at, growing.grown,
 		nil) {
 		growing.berth(index)
@@ -51,12 +51,12 @@ func (growing *accretion) roofs(index int) {
 
 // roofOf is the ground of a roof's top: the lot less the parapet round
 // it, and the height of the slab the clutter stands on.
-func (growing *accretion) roofOf(index int) (Rect, float64) {
+func (growing *accretion) roofOf(index int) (rect, float64) {
 	drawing := growing.drawing
 	plot := growing.out.Plots[index]
 	wall := drawing.fixed("parapet-wall")
 	lot := plot.Lot
-	return Rect{lot.X0 + wall, lot.Z0 + wall, lot.X1 - wall, lot.Z1 - wall},
+	return rect{lot.X0 + wall, lot.Z0 + wall, lot.X1 - wall, lot.Z1 - wall},
 		plot.Height + drawing.fixed("slab-thickness")
 }
 
@@ -69,10 +69,10 @@ func (growing *accretion) berth(index int) {
 	length, width := drawing.fixed("berth-length"),
 		drawing.fixed("berth-width")
 	sizeX, sizeZ := length, width
-	if roof.Width() < roof.Depth() {
+	if roof.width() < roof.depth() {
 		sizeX, sizeZ = width, length
 	}
-	if sizeX > roof.Width() || sizeZ > roof.Depth() {
+	if sizeX > roof.width() || sizeZ > roof.depth() {
 		return
 	}
 	low := [3]float64{(roof.X0+roof.X1)/half - sizeX/half, top,
@@ -90,18 +90,18 @@ func (growing *accretion) berth(index int) {
 func (growing *accretion) stand(index, piece int) (maths.Vec, bool) {
 	drawing := growing.drawing
 	roof, top := growing.roofOf(index)
-	one := growing.piece(Place{Bay: index, Storey: piece, Opening: piece})
-	if one.width > roof.Width() || one.depth > roof.Depth() {
+	one := growing.piece(place{Bay: index, Storey: piece, Opening: piece})
+	if one.width > roof.width() || one.depth > roof.depth() {
 		return maths.Vec{}, false
 	}
 	for try := range int(drawing.fixed("clutter-tries")) {
-		at := Place{Bay: index, Storey: try, Opening: piece}
+		at := place{Bay: index, Storey: try, Opening: piece}
 		centre := maths.V(
 			roof.X0+one.width/half+drawing.number("clutter-place", at)*
-				(roof.Width()-one.width), top,
+				(roof.width()-one.width), top,
 			roof.Z0+one.depth/half+drawing.number("clutter-place",
-				Place{Row: 1, Bay: index, Storey: try, Opening: piece})*
-				(roof.Depth()-one.depth))
+				place{Row: 1, Bay: index, Storey: try, Opening: piece})*
+				(roof.depth()-one.depth))
 		if growing.settle(one.volume(index, centre)) {
 			growing.parts = append(growing.parts, growing.lay(one, centre)...)
 			return centre, true
@@ -112,7 +112,7 @@ func (growing *accretion) stand(index, piece int) (maths.Vec, bool) {
 
 // piece is a piece of clutter drawn, as the culture says its kind, its
 // size and its look.
-func (growing *accretion) piece(at Place) clutter {
+func (growing *accretion) piece(at place) clutter {
 	drawing := growing.drawing
 	kind := drawing.pick("clutter-kind", drawing.options("clutter-kind"),
 		at).Name
@@ -148,7 +148,7 @@ func (one clutter) volume(index int, centre maths.Vec) Volume {
 }
 
 // lay draws a piece, its bands where it has them, standing on a roof.
-func (growing *accretion) lay(one clutter, centre maths.Vec) []Placed {
+func (growing *accretion) lay(one clutter, centre maths.Vec) []placedElement {
 	switch one.kind {
 	case clutterTank:
 		return growing.drum(one, centre)
@@ -160,13 +160,13 @@ func (growing *accretion) lay(one clutter, centre maths.Vec) []Placed {
 
 // drum is a water tank: a cylinder with two bands round it, drawn a
 // band's thickness larger so that they stand out of it.
-func (growing *accretion) drum(one clutter, centre maths.Vec) []Placed {
+func (growing *accretion) drum(one clutter, centre maths.Vec) []placedElement {
 	thick, wide := growing.straps.Thickness, growing.straps.Width
-	parts := []Placed{put("tank", Prism{Circle{one.radius},
-		Circle{one.radius}, one.height}, one.material, centre)}
+	parts := []placedElement{put("tank", prism{outlineCircle{one.radius},
+		outlineCircle{one.radius}, one.height}, one.material, centre)}
 	for _, share := range growing.bandShares() {
-		parts = append(parts, put("band", Prism{Circle{one.radius + thick},
-			Circle{one.radius + thick}, wide}, growing.lashing,
+		parts = append(parts, put("band", prism{outlineCircle{one.radius + thick},
+			outlineCircle{one.radius + thick}, wide}, growing.lashing,
 			centre.Add(maths.V(0, one.height*share, 0))))
 	}
 	return parts
@@ -180,10 +180,10 @@ func (growing *accretion) bandShares() [2]float64 {
 }
 
 // mast is an antenna: a thin mast with a cross bar near its top.
-func (growing *accretion) mast(one clutter, centre maths.Vec) []Placed {
+func (growing *accretion) mast(one clutter, centre maths.Vec) []placedElement {
 	thin := one.mastWidth
 	bar := growing.drawing.fixed("bar-height")
-	return []Placed{
+	return []placedElement{
 		put("mast", Box{thin, one.height, thin}, one.material,
 			centre.Add(maths.V(-thin/half, 0, -thin/half))),
 		put("mast", Box{one.barLength, thin, thin}, one.material,
@@ -192,10 +192,10 @@ func (growing *accretion) mast(one clutter, centre maths.Vec) []Placed {
 }
 
 // hut is a shack: a box with two bands round it.
-func (growing *accretion) hut(one clutter, centre maths.Vec) []Placed {
+func (growing *accretion) hut(one clutter, centre maths.Vec) []placedElement {
 	thick, wide := growing.straps.Thickness, growing.straps.Width
 	corner := centre.Add(maths.V(-one.width/half, 0, -one.depth/half))
-	parts := []Placed{put("shack", Box{one.width, one.height, one.depth},
+	parts := []placedElement{put("shack", Box{one.width, one.height, one.depth},
 		one.material, corner)}
 	for _, share := range growing.bandShares() {
 		parts = append(parts, put("band", Box{one.width + 2*thick, wide,
@@ -213,7 +213,7 @@ func (growing *accretion) strap(index int, centres []maths.Vec) {
 		from, to := centres[at-1], centres[at]
 		run := math.Hypot(to.X-from.X, to.Z-from.Z)
 		turn := maths.Rotation(maths.YAxis, math.Atan2(from.Z-to.Z, to.X-from.X))
-		growing.parts = append(growing.parts, Placed{Element: Solid{
+		growing.parts = append(growing.parts, placedElement{Element: solid{
 			Name: "band", Form: Box{run, thick, wide}, Material: growing.lashing},
 			Place: maths.NewSubspace(from, turn, 0)})
 	}

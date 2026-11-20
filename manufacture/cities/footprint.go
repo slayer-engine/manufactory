@@ -13,30 +13,30 @@ type Plan string
 // prism's caps are fans: a star is two squares, one turned an eighth of a
 // turn, and a Y is three wings.
 const (
-	// PlanRectangle is a rectangle.
-	PlanRectangle Plan = "rectangle"
-	// PlanRounded is a rectangle with its corners rounded.
-	PlanRounded Plan = "rounded"
-	// PlanPolygon is a regular polygon.
-	PlanPolygon Plan = "polygon"
-	// PlanStar is an eight-pointed star: two squares, one turned.
-	PlanStar Plan = "star"
-	// PlanY is three wings round a core, a hundred and twenty degrees
+	// planRectangle is a rectangle.
+	planRectangle Plan = "rectangle"
+	// planRounded is a rectangle with its corners rounded.
+	planRounded Plan = "rounded"
+	// planPolygon is a regular polygon.
+	planPolygon Plan = "polygon"
+	// planStar is an eight-pointed star: two squares, one turned.
+	planStar Plan = "star"
+	// planY is three wings round a core, a hundred and twenty degrees
 	// apart.
-	PlanY Plan = "y"
-	// PlanSail is a rectangle with one face bowed out, like a sail.
-	PlanSail Plan = "sail"
-	// PlanLobed is an eight-pointed star whose inner corners are filled
+	planY Plan = "y"
+	// planSail is a rectangle with one face bowed out, like a sail.
+	planSail Plan = "sail"
+	// planLobed is an eight-pointed star whose inner corners are filled
 	// by arcs: two squares, one turned, and eight sectors of a circle.
-	PlanLobed Plan = "lobed"
-	// PlanEllipse is an ellipse, cut into flat sides.
-	PlanEllipse Plan = "ellipse"
+	planLobed Plan = "lobed"
+	// planEllipse is an ellipse, cut into flat sides.
+	planEllipse Plan = "ellipse"
 )
 
 // PlanNames are the plans there are.
 func PlanNames() []Plan {
-	return []Plan{PlanRectangle, PlanRounded, PlanPolygon, PlanStar, PlanY,
-		PlanSail, PlanLobed, PlanEllipse}
+	return []Plan{planRectangle, planRounded, planPolygon, planStar, planY,
+		planSail, planLobed, planEllipse}
 }
 
 // lobeCore is how far in from a notch of a lobed plan, as a share of the
@@ -67,10 +67,10 @@ const wingCount = 3
 // an eighth of a turn, so that the eight points are evenly spaced.
 const starTurn = 45
 
-// Shape is a plan with its measures. Which measures it uses depends on
+// footprintShape is a plan with its measures. Which measures it uses depends on
 // the plan: a rectangle uses Width and Depth; a star's Width is the side
 // of each of its squares; a polygon's Width is across its corners.
-type Shape struct {
+type footprintShape struct {
 	Plan Plan
 	// Width and Depth are the size across and along, in metres.
 	Width, Depth float64
@@ -90,7 +90,7 @@ type Shape struct {
 }
 
 // scaled is the shape with every measure of size multiplied.
-func (shape Shape) scaled(by float64) Shape {
+func (shape footprintShape) scaled(by float64) footprintShape {
 	shape.Width *= by
 	shape.Depth *= by
 	shape.Round *= by
@@ -103,45 +103,45 @@ func (shape Shape) scaled(by float64) Shape {
 	return shape
 }
 
-// Parts are the convex parts of the plan, each a list of corners on the
+// parts are the convex parts of the plan, each a list of corners on the
 // ground, centred on the origin, wound so that the outward side of each
 // edge is the side a face looks out of. Every part of a shape and of a
 // scaling of it has the same number of corners, corner for corner.
-func (shape Shape) Parts() ([][]Corner, error) {
+func (shape footprintShape) parts() ([][]outlineCorner, error) {
 	if !(shape.Width > 0) || (!(shape.Depth > 0) &&
-		shape.Plan != PlanPolygon && shape.Plan != PlanStar &&
-		shape.Plan != PlanLobed && shape.Plan != PlanY) {
+		shape.Plan != planPolygon && shape.Plan != planStar &&
+		shape.Plan != planLobed && shape.Plan != planY) {
 		return nil, fmt.Errorf("cities: a plan needs a positive width and, "+
 			"unless it is round or a star, depth, not %v by %v",
 			shape.Width, shape.Depth)
 	}
-	if shape.Plan == PlanLobed && (!(shape.Lobe > 0) || shape.Steps < 1) {
+	if shape.Plan == planLobed && (!(shape.Lobe > 0) || shape.Steps < 1) {
 		return nil, fmt.Errorf("cities: a lobed plan needs a positive arc "+
 			"radius and at least one piece to cut it in, not %v and %d",
 			shape.Lobe, shape.Steps)
 	}
-	if shape.Plan == PlanEllipse && shape.Sides < leastSides {
+	if shape.Plan == planEllipse && shape.Sides < leastSides {
 		return nil, fmt.Errorf("cities: an ellipse needs at least %d sides, "+
 			"not %d", leastSides, shape.Sides)
 	}
 	switch shape.Plan {
-	case PlanRectangle:
-		return [][]Corner{boxCorners(shape.Width, shape.Depth)}, nil
-	case PlanRounded:
-		return [][]Corner{shape.rounded()}, nil
-	case PlanPolygon:
-		return [][]Corner{shape.polygon()}, nil
-	case PlanStar:
+	case planRectangle:
+		return [][]outlineCorner{boxCorners(shape.Width, shape.Depth)}, nil
+	case planRounded:
+		return [][]outlineCorner{shape.rounded()}, nil
+	case planPolygon:
+		return [][]outlineCorner{shape.polygon()}, nil
+	case planStar:
 		square := boxCorners(shape.Width, shape.Width)
-		return [][]Corner{square, turned(square, starTurn)}, nil
-	case PlanY:
+		return [][]outlineCorner{square, turned(square, starTurn)}, nil
+	case planY:
 		return shape.wings(), nil
-	case PlanSail:
-		return [][]Corner{shape.sail()}, nil
-	case PlanLobed:
+	case planSail:
+		return [][]outlineCorner{shape.sail()}, nil
+	case planLobed:
 		return shape.lobes(), nil
-	case PlanEllipse:
-		return [][]Corner{shape.ellipse()}, nil
+	case planEllipse:
+		return [][]outlineCorner{shape.ellipse()}, nil
 	}
 	return nil, fmt.Errorf("cities: no plan %q, only %v", shape.Plan,
 		PlanNames())
@@ -150,25 +150,25 @@ func (shape Shape) Parts() ([][]Corner, error) {
 // boxCorners is a rectangle's corners about the origin, wound so that
 // each edge's outward side is on its left as an edge is walked from above
 // with z toward the viewer.
-func boxCorners(width, depth float64) []Corner {
-	return []Corner{{-width / 2, -depth / 2}, {-width / 2, depth / 2},
+func boxCorners(width, depth float64) []outlineCorner {
+	return []outlineCorner{{-width / 2, -depth / 2}, {-width / 2, depth / 2},
 		{width / 2, depth / 2}, {width / 2, -depth / 2}}
 }
 
 // rounded is the rectangle with each corner cut into Steps flat pieces
 // of a quarter circle of the shape's radius.
-func (shape Shape) rounded() []Corner {
+func (shape footprintShape) rounded() []outlineCorner {
 	halfWide, halfDeep := shape.Width/2, shape.Depth/2
-	centres := []Corner{{-halfWide + shape.Round, -halfDeep + shape.Round},
+	centres := []outlineCorner{{-halfWide + shape.Round, -halfDeep + shape.Round},
 		{-halfWide + shape.Round, halfDeep - shape.Round},
 		{halfWide - shape.Round, halfDeep - shape.Round},
 		{halfWide - shape.Round, -halfDeep + shape.Round}}
-	var corners []Corner
+	var corners []outlineCorner
 	for index, centre := range centres {
 		start := -math.Pi/2 - float64(index)*math.Pi/2
 		for step := 0; step <= shape.Steps; step++ {
 			angle := start - float64(step)*math.Pi/2/float64(shape.Steps)
-			corners = append(corners, Corner{
+			corners = append(corners, outlineCorner{
 				centre.X + shape.Round*math.Cos(angle),
 				centre.Z + shape.Round*math.Sin(angle)})
 		}
@@ -178,11 +178,11 @@ func (shape Shape) rounded() []Corner {
 
 // polygon is a regular polygon of the shape's sides, across its corners
 // the shape's width.
-func (shape Shape) polygon() []Corner {
-	corners := make([]Corner, shape.Sides)
+func (shape footprintShape) polygon() []outlineCorner {
+	corners := make([]outlineCorner, shape.Sides)
 	for index := range corners {
 		angle := math.Pi + fullTurn*float64(index)/float64(shape.Sides)
-		corners[index] = Corner{shape.Width / 2 * math.Sin(angle),
+		corners[index] = outlineCorner{shape.Width / 2 * math.Sin(angle),
 			shape.Width / 2 * math.Cos(angle)}
 	}
 	return corners
@@ -190,11 +190,11 @@ func (shape Shape) polygon() []Corner {
 
 // wings are the three rectangles of a Y, each from a little behind the
 // middle out to the wing's length, turned a third of a turn from the last.
-func (shape Shape) wings() [][]Corner {
-	parts := make([][]Corner, wingCount)
+func (shape footprintShape) wings() [][]outlineCorner {
+	parts := make([][]outlineCorner, wingCount)
 	for index, length := range shape.Wings {
 		behind := shape.WingWidth / 2
-		wing := []Corner{{-behind, -shape.WingWidth / 2},
+		wing := []outlineCorner{{-behind, -shape.WingWidth / 2},
 			{-behind, shape.WingWidth / 2},
 			{length, shape.WingWidth / 2}, {length, -shape.WingWidth / 2}}
 		parts[index] = turned(wing, float64(index)*360/wingCount)
@@ -204,25 +204,25 @@ func (shape Shape) wings() [][]Corner {
 
 // sail is a rectangle whose front face is bowed outward in Steps flat
 // pieces, by the shape's bow at its middle.
-func (shape Shape) sail() []Corner {
-	corners := []Corner{{-shape.Width / 2, -shape.Depth / 2},
+func (shape footprintShape) sail() []outlineCorner {
+	corners := []outlineCorner{{-shape.Width / 2, -shape.Depth / 2},
 		{-shape.Width / 2, shape.Depth / 2}}
 	for step := 1; step < shape.Steps; step++ {
 		across := float64(step)/float64(shape.Steps)*2 - 1
-		corners = append(corners, Corner{across * shape.Width / 2,
+		corners = append(corners, outlineCorner{across * shape.Width / 2,
 			shape.Depth/2 + shape.Bow*(1-across*across)})
 	}
-	return append(corners, Corner{shape.Width / 2, shape.Depth / 2},
-		Corner{shape.Width / 2, -shape.Depth / 2})
+	return append(corners, outlineCorner{shape.Width / 2, shape.Depth / 2},
+		outlineCorner{shape.Width / 2, -shape.Depth / 2})
 }
 
 // ellipse is an ellipse of the shape's width and depth, cut into Sides
 // flat sides, wound as a polygon is.
-func (shape Shape) ellipse() []Corner {
-	corners := make([]Corner, shape.Sides)
+func (shape footprintShape) ellipse() []outlineCorner {
+	corners := make([]outlineCorner, shape.Sides)
 	for index := range corners {
 		angle := math.Pi + fullTurn*float64(index)/float64(shape.Sides)
-		corners[index] = Corner{shape.Width / 2 * math.Sin(angle),
+		corners[index] = outlineCorner{shape.Width / 2 * math.Sin(angle),
 			shape.Depth / 2 * math.Cos(angle)}
 	}
 	return corners
@@ -233,23 +233,23 @@ func (shape Shape) ellipse() []Corner {
 // radius that fills the notch, from one edge round to the other. A
 // sector's inner corner stands inside both squares, so only its arc
 // shows, and no part reaches past the star's tips.
-func (shape Shape) lobes() [][]Corner {
+func (shape footprintShape) lobes() [][]outlineCorner {
 	square := boxCorners(shape.Width, shape.Width)
-	parts := [][]Corner{square, turned(square, starTurn)}
+	parts := [][]outlineCorner{square, turned(square, starTurn)}
 	half := shape.Width / 2
-	notch := Corner{half, half * notchShare}
+	notch := outlineCorner{half, half * notchShare}
 	reach := math.Hypot(notch.X, notch.Z)
 	first := math.Atan2(notch.Z, notch.X)
 	for index := range 360 / notchEvery {
 		outward := first + float64(index)*notchEvery*math.Pi/halfTurn
-		centre := Corner{reach * math.Cos(outward),
+		centre := outlineCorner{reach * math.Cos(outward),
 			reach * math.Sin(outward)}
-		sector := []Corner{{centre.X * lobeCore, centre.Z * lobeCore}}
+		sector := []outlineCorner{{centre.X * lobeCore, centre.Z * lobeCore}}
 		start := outward - lobeArc/2*math.Pi/halfTurn
 		for step := 0; step <= shape.Steps; step++ {
 			angle := start + float64(step)*lobeArc*math.Pi/halfTurn/
 				float64(shape.Steps)
-			sector = append(sector, Corner{
+			sector = append(sector, outlineCorner{
 				centre.X + shape.Lobe*math.Cos(angle),
 				centre.Z + shape.Lobe*math.Sin(angle)})
 		}
@@ -263,29 +263,29 @@ func (shape Shape) lobes() [][]Corner {
 
 // turned is the corners turned about the origin by an angle in degrees,
 // counterclockwise looking down from above.
-func turned(corners []Corner, degrees float64) []Corner {
+func turned(corners []outlineCorner, degrees float64) []outlineCorner {
 	angle := degrees * math.Pi / halfTurn
 	sin, cos := math.Sin(angle), math.Cos(angle)
-	out := make([]Corner, len(corners))
+	out := make([]outlineCorner, len(corners))
 	for index, corner := range corners {
-		out[index] = Corner{corner.X*cos + corner.Z*sin,
+		out[index] = outlineCorner{corner.X*cos + corner.Z*sin,
 			corner.Z*cos - corner.X*sin}
 	}
 	return out
 }
 
 // moved is the corners shifted along x and z.
-func moved(corners []Corner, along Corner) []Corner {
-	out := make([]Corner, len(corners))
+func moved(corners []outlineCorner, along outlineCorner) []outlineCorner {
+	out := make([]outlineCorner, len(corners))
 	for index, corner := range corners {
-		out[index] = Corner{corner.X + along.X, corner.Z + along.Z}
+		out[index] = outlineCorner{corner.X + along.X, corner.Z + along.Z}
 	}
 	return out
 }
 
 // signedArea is the shoelace sum of the corners: negative for the
 // winding the plans are made in.
-func signedArea(corners []Corner) float64 {
+func signedArea(corners []outlineCorner) float64 {
 	var sum float64
 	for index, corner := range corners {
 		next := corners[(index+1)%len(corners)]
@@ -297,7 +297,7 @@ func signedArea(corners []Corner) float64 {
 // inset is a convex polygon drawn in by a distance on every side: each
 // edge moved inward, and the corners found where the moved edges meet. It
 // refuses a polygon with no room left.
-func inset(corners []Corner, by float64) ([]Corner, error) {
+func inset(corners []outlineCorner, by float64) ([]outlineCorner, error) {
 	sign := math.Copysign(1, signedArea(corners))
 	lines := make([][3]float64, len(corners))
 	for index, corner := range corners {
@@ -308,7 +308,7 @@ func inset(corners []Corner, by float64) ([]Corner, error) {
 		lines[index] = [3]float64{normalX, normalZ,
 			normalX*corner.X + normalZ*corner.Z - by}
 	}
-	out := make([]Corner, len(corners))
+	out := make([]outlineCorner, len(corners))
 	for index := range corners {
 		before := lines[(index+len(corners)-1)%len(corners)]
 		after := lines[index]
@@ -317,7 +317,7 @@ func inset(corners []Corner, by float64) ([]Corner, error) {
 			return nil, fmt.Errorf("cities: cannot draw in an edge that "+
 				"runs on from the one before it, at corner %d", index)
 		}
-		out[index] = Corner{(before[2]*after[1] - before[1]*after[2]) / det,
+		out[index] = outlineCorner{(before[2]*after[1] - before[1]*after[2]) / det,
 			(before[0]*after[2] - before[2]*after[0]) / det}
 	}
 	if math.Signbit(signedArea(out)) != math.Signbit(signedArea(corners)) {
@@ -334,7 +334,7 @@ const parallelLimit = 1e-9
 // spans are the stretches of an edge, as shares from nought to one along
 // it, that no part of the others covers, given the others as polygons at
 // the height the edge is seen at.
-func spans(from, to Corner, others [][]Corner) [][2]float64 {
+func spans(from, to outlineCorner, others [][]outlineCorner) [][2]float64 {
 	free := [][2]float64{{0, 1}}
 	for _, other := range others {
 		low, high, covered := coverage(from, to, other)
@@ -361,7 +361,7 @@ func spans(from, to Corner, others [][]Corner) [][2]float64 {
 
 // coverage is the stretch of the edge from one corner to another that
 // lies inside a convex polygon, as shares along it, and whether any does.
-func coverage(from, to Corner, polygon []Corner) (low, high float64, ok bool) {
+func coverage(from, to outlineCorner, polygon []outlineCorner) (low, high float64, ok bool) {
 	sign := math.Copysign(1, signedArea(polygon))
 	low, high = 0, 1
 	for index, corner := range polygon {

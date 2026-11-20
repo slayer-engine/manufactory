@@ -11,7 +11,7 @@ import (
 
 func TestTheGeneratorMakesATransamericaATaperToASpire(t *testing.T) {
 	for seed := range Seed(6) {
-		tower := towerOf(t, seed, 1, Pins{Plan: PlanRectangle, Shafts: 1,
+		tower := towerOf(t, seed, 1, Pins{Plan: planRectangle, Shafts: 1,
 			Taper: &yes, Setbacks: &no, Twist: &no, Spire: &yes,
 			Stack: &no, Nest: &no})
 		segment := tower.Shafts[0].Segments[0]
@@ -24,7 +24,7 @@ func TestTheGeneratorMakesATransamericaATaperToASpire(t *testing.T) {
 		}
 		spire, _ := reach(named(drawn, "spire")[0])
 		_, top := reach(named(drawn, "spire")[0])
-		if top.Y <= tower.Height(0) || spire.Y < tower.Height(0)-1 {
+		if top.Y <= tower.height(0) || spire.Y < tower.height(0)-1 {
 			t.Errorf("seed %d: the spire is not on top of the tower", seed)
 		}
 	}
@@ -32,7 +32,7 @@ func TestTheGeneratorMakesATransamericaATaperToASpire(t *testing.T) {
 
 func TestTheGeneratorMakesAPetronasTwoStarsStepsAndASkybridge(t *testing.T) {
 	for seed := range Seed(6) {
-		tower := towerOf(t, seed, 1, Pins{Plan: PlanStar, Shafts: 2,
+		tower := towerOf(t, seed, 1, Pins{Plan: planStar, Shafts: 2,
 			Span: SpanSkybridge, Setbacks: &yes, Taper: &no, Twist: &no})
 		if len(tower.Shafts) != 2 || tower.Span != SpanSkybridge {
 			t.Fatalf("seed %d: %d shafts joined by %s", seed,
@@ -62,7 +62,7 @@ func TestTheGeneratorMakesAPetronasTwoStarsStepsAndASkybridge(t *testing.T) {
 func TestTheGeneratorMakesABurjAYWithItsWingsSteppingBackInTurn(t *testing.T) {
 	spiralled := 0
 	for seed := range Seed(6) {
-		tower := towerOf(t, seed, 1, Pins{Plan: PlanY, Shafts: 1,
+		tower := towerOf(t, seed, 1, Pins{Plan: planY, Shafts: 1,
 			Setbacks: &yes, Taper: &no, Twist: &no})
 		shaft := tower.Shafts[0]
 		bottom, _, err := shaft.layer(0)
@@ -83,7 +83,7 @@ func TestTheGeneratorMakesABurjAYWithItsWingsSteppingBackInTurn(t *testing.T) {
 
 func TestTheGeneratorMakesAMarinaBayThreeSlabsAndADeckAcrossTheirTops(t *testing.T) {
 	for seed := range Seed(6) {
-		tower := towerOf(t, seed, 1, Pins{Plan: PlanRectangle, Shafts: 3,
+		tower := towerOf(t, seed, 1, Pins{Plan: planRectangle, Shafts: 3,
 			Span: SpanDeck, Taper: &no, Setbacks: &no, Twist: &no})
 		drawn := drawnTower(t, tower, "hull", 0)
 		decks := named(drawn, "deck")
@@ -93,13 +93,13 @@ func TestTheGeneratorMakesAMarinaBayThreeSlabsAndADeckAcrossTheirTops(t *testing
 		low, high := xRange(decks[0])
 		first, last := tower.Shafts[0], tower.Shafts[2]
 		if !(low < first.Centre.X && high > last.Centre.X) ||
-			math.Abs(tower.Height(0)-tower.Height(2)) > tolerance {
+			math.Abs(tower.height(0)-tower.height(2)) > tolerance {
 			t.Errorf("seed %d: a deck from %v to %v over shafts at %v and "+
 				"%v, heights %v and %v", seed, low, high, first.Centre.X,
-				last.Centre.X, tower.Height(0), tower.Height(2))
+				last.Centre.X, tower.height(0), tower.height(2))
 		}
 		_, deckTop := reach(decks[0])
-		if deckTop.Y < tower.Height(0) {
+		if deckTop.Y < tower.height(0) {
 			t.Errorf("seed %d: the deck is under the tops", seed)
 		}
 	}

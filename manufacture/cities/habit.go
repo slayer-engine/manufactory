@@ -51,9 +51,9 @@ type Ground struct {
 	Climb *Climb
 }
 
-// Pitch is the ground one item takes in a layout in lanes, and which way
+// pitch is the ground one item takes in a layout in lanes, and which way
 // the lanes run. All are in the item's data.
-type Pitch struct {
+type pitch struct {
 	// Width is how wide a pitch is across its lane, in metres.
 	Width float64
 	// Depth is how long a pitch is along its lane, in metres.
@@ -65,9 +65,9 @@ type Pitch struct {
 	Heading float64
 }
 
-// Facing is the way a people prefer an item to face, and how far they
+// habitFacing is the way a people prefer an item to face, and how far they
 // stray from it, as the item's data says.
-type Facing struct {
+type habitFacing struct {
 	// Heading is the preferred bearing of the item's front.
 	Heading float64
 	// Spread is how far either side of it an item may face, in degrees.
@@ -80,13 +80,13 @@ type Item struct {
 	// Kind is the manufactory's kind of the item, for messages.
 	Kind string
 	// Pitch is the ground one takes, if Pitched.
-	Pitch   Pitch
+	Pitch   pitch
 	Pitched bool
 	// Block is the room it takes in a grid of blocks, if Blocked.
-	Block   Block
+	Block   block
 	Blocked bool
 	// Facing is the way it is preferred to face, if Faced.
-	Facing Facing
+	Facing habitFacing
 	Faced  bool
 	// Run is the room the item numbered from nought takes, for the habits
 	// that lay items end to end; a row of terraces is one. It is nothing
@@ -120,13 +120,13 @@ type Habit interface {
 
 // The names of the habits, as a stand's habit key says them.
 const (
-	// HabitLattice is the habit of rows of pitches along lanes.
-	HabitLattice = "lattice"
+	// habitLattice is the habit of rows of pitches along lanes.
+	habitLattice = "lattice"
 	// HabitGrid is the habit of rows of houses fronting the streets
 	// round blocks.
 	HabitGrid = "grid"
-	// HabitScatter is the habit of places spread evenly over the ground.
-	HabitScatter = "scatter"
+	// habitScatter is the habit of places spread evenly over the ground.
+	habitScatter = "scatter"
 	// HabitContour is the habit of rows of terraces climbing a slope
 	// along its contours.
 	HabitContour = "contour"
@@ -134,20 +134,20 @@ const (
 
 // HabitNames are the names a stand may give its habit.
 func HabitNames() []string {
-	return []string{HabitLattice, HabitGrid, HabitScatter, HabitContour}
+	return []string{habitLattice, HabitGrid, habitScatter, HabitContour}
 }
 
 // HabitNamed is the habit of a name, or why there is none.
 func HabitNamed(name string) (Habit, error) {
 	switch name {
-	case HabitLattice:
-		return Lattice{}, nil
+	case habitLattice:
+		return lattice{}, nil
 	case HabitGrid:
-		return Grid{}, nil
-	case HabitScatter:
-		return Scatter{}, nil
+		return grid{}, nil
+	case habitScatter:
+		return scatter{}, nil
 	case HabitContour:
-		return Contour{}, nil
+		return contour{}, nil
 	}
 	return nil, fmt.Errorf("cities: no habit named %q, only %v", name,
 		HabitNames())
@@ -184,14 +184,14 @@ func ItemOf(kind string) (Item, error) {
 	item := Item{Kind: kind}
 	if reader.has(kind + pitchWidthName) {
 		item.Pitched = true
-		item.Pitch = Pitch{Width: reader.of(kind + pitchWidthName),
+		item.Pitch = pitch{Width: reader.of(kind + pitchWidthName),
 			Depth:   reader.of(kind + pitchDepthName),
 			Lane:    reader.of(kind + laneWidthName),
 			Heading: reader.of(kind + laneHeadingName)}
 	}
 	if reader.has(kind + blockLengthName) {
 		item.Blocked = true
-		item.Block = Block{Length: reader.of(kind + blockLengthName),
+		item.Block = block{Length: reader.of(kind + blockLengthName),
 			Depth:     reader.of(kind + blockDepthName),
 			Street:    reader.of(kind + streetWidthName),
 			RowLength: reader.of(kind + rowLengthName),
@@ -200,7 +200,7 @@ func ItemOf(kind string) (Item, error) {
 	}
 	if reader.has(kind + facingHeadName) {
 		item.Faced = true
-		item.Facing = Facing{Heading: reader.of(kind + facingHeadName),
+		item.Facing = habitFacing{Heading: reader.of(kind + facingHeadName),
 			Spread: reader.of(kind + facingSpreadName)}
 	}
 	if reader.trouble != nil {
@@ -242,9 +242,9 @@ func (ground Ground) turn() float64 {
 	return turned
 }
 
-// Contains is whether a place is in the region: no nearer than Near, no
+// contains is whether a place is in the region: no nearer than Near, no
 // farther than Far, and inside the wedge's bearings.
-func (ground Ground) Contains(east, north float64) bool {
+func (ground Ground) contains(east, north float64) bool {
 	across, up := east-ground.East, north-ground.North
 	out := math.Hypot(across, up)
 	if out < ground.Near || out > ground.Far {
@@ -258,16 +258,16 @@ func (ground Ground) Contains(east, north float64) bool {
 	return round <= ground.turn()
 }
 
-// Lattice lays pitches in rows. A lane runs between every pair of rows,
+// lattice lays pitches in rows. A lane runs between every pair of rows,
 // and every item stands along its lane, facing the same way, so that all
 // their doors are on the same side. It lays as many pitches as fit
 // wholly inside the ground, and if the stand asks for fewer takes that
 // many of them, by seed, and if for more says that not so many fit.
-type Lattice struct{}
+type lattice struct{}
 
 // Sites is the pitches that fit in the ground, one site at the middle of
 // each, or why the item cannot be laid in lanes.
-func (Lattice) Sites(ground Ground, item Item, seed Seed,
+func (lattice) Sites(ground Ground, item Item, seed Seed,
 	most int) (Laid, error) {
 	if !item.Pitched {
 		return Laid{}, fmt.Errorf("cities: a lattice lays out pitches, and "+
@@ -292,7 +292,7 @@ func (Lattice) Sites(ground Ground, item Item, seed Seed,
 // pitches is every pitch of the lattice that lies wholly in the ground,
 // row by row. The lattice is pinned to the ground's centre: one pitch is
 // centred there.
-func pitches(ground Ground, pitch Pitch) []Site {
+func pitches(ground Ground, pitch pitch) []Site {
 	laneEast, laneNorth := toward(pitch.Heading)
 	rowEast, rowNorth := toward(pitch.Heading + quarterDegrees)
 	rowStep := pitch.Width + pitch.Lane
@@ -315,13 +315,13 @@ func pitches(ground Ground, pitch Pitch) []Site {
 
 // holds is whether the ground holds the whole of a pitch at a site: its
 // four corners and the middles of its four sides.
-func holds(ground Ground, site Site, pitch Pitch) bool {
+func holds(ground Ground, site Site, pitch pitch) bool {
 	laneEast, laneNorth := toward(pitch.Heading)
 	rowEast, rowNorth := toward(pitch.Heading + quarterDegrees)
 	for _, along := range []float64{-1, 0, 1} {
 		for _, across := range []float64{-1, 0, 1} {
 			deep, wide := along*pitch.Depth/2, across*pitch.Width/2
-			if !ground.Contains(site.East+deep*laneEast+wide*rowEast,
+			if !ground.contains(site.East+deep*laneEast+wide*rowEast,
 				site.North+deep*laneNorth+wide*rowNorth) {
 				return false
 			}
@@ -346,12 +346,12 @@ func taken(sites []Site, most int, seed Seed) []Site {
 	return chosen
 }
 
-// Scatter lays places evenly over the ground by the seed, as a stand
+// scatter lays places evenly over the ground by the seed, as a stand
 // without a habit does, and turns each to face the way the item's people
 // prefer, within the spread, if the data says one. An item with no
 // preferred facing is left to face as the stand would have it. The
 // ground is a wedge about a centre, or a rectangle of the map.
-type Scatter struct{}
+type scatter struct{}
 
 // scattered is a place the seed's stream offers over the ground: in the
 // rectangle, if the ground is one, and else in the wedge, the bearing
@@ -369,7 +369,7 @@ func (ground Ground) scattered(places *rand.Rand) (east, north float64) {
 }
 
 // Sites is as many places as the stand asks for, which it must.
-func (Scatter) Sites(ground Ground, item Item, seed Seed,
+func (scatter) Sites(ground Ground, item Item, seed Seed,
 	most int) (Laid, error) {
 	if most < 1 {
 		return Laid{}, fmt.Errorf("cities: a scatter lays out as many as " +
@@ -392,7 +392,7 @@ func (Scatter) Sites(ground Ground, item Item, seed Seed,
 // faced is a bearing within the spread of the preferred one, a share of
 // the way across the spread from zero to one, kept from zero up to a
 // whole turn.
-func faced(facing Facing, share float64) float64 {
+func faced(facing habitFacing, share float64) float64 {
 	heading := facing.Heading + (2*share-1)*facing.Spread
 	return math.Mod(heading+fullDegrees, fullDegrees)
 }

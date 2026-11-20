@@ -29,10 +29,10 @@ const (
 	bulgeMiddle = 0.5
 )
 
-// Marbled is veined marble: stone of a colour with veins of another, each
+// marbled is veined marble: stone of a colour with veins of another, each
 // a wave through the stone so many metres apart, as wide as a share of
 // that, wandered by noise as far as the turbulence says.
-type Marbled struct {
+type marbled struct {
 	Stone, Vein              maths.Light
 	Apart, Width, Turbulence float64
 	Seed                     uint64
@@ -40,13 +40,13 @@ type Marbled struct {
 
 // At is the marble at p: the vein's colour where a vein runs, softening
 // into the stone either side of it.
-func (marble Marbled) At(p maths.Vec) maths.Light {
+func (marble marbled) At(p maths.Vec) maths.Light {
 	return mixed(marble.Stone, marble.Vein, marble.vein(p))
 }
 
 // Within is the marble at p for a pixel footprint wide: veins narrower
 // than the pixel fade to the share of the stone they cover.
-func (marble Marbled) Within(p maths.Vec, footprint float64) maths.Light {
+func (marble marbled) Within(p maths.Vec, footprint float64) maths.Light {
 	shown := texture.Detail(footprint, marble.Apart*marble.Width)
 	average := mixed(marble.Stone, marble.Vein, marble.Width/2)
 	return marble.At(p).Scale(shown).Add(average.Scale(1 - shown))
@@ -54,7 +54,7 @@ func (marble Marbled) Within(p maths.Vec, footprint float64) maths.Light {
 
 // vein is how much of a vein lies at p, from nought in clear stone to one
 // on the vein's middle line.
-func (marble Marbled) vein(p maths.Vec) float64 {
+func (marble marbled) vein(p maths.Vec) float64 {
 	if !(marble.Apart > 0) || !(marble.Width > 0) {
 		return 0
 	}
@@ -71,17 +71,17 @@ func mixed(from, to maths.Light, share float64) maths.Light {
 	return from.Scale(1 - share).Add(to.Scale(share))
 }
 
-// GlassBlock is a wall of glass blocks seen from outside: square blocks a
+// glassBlock is a wall of glass blocks seen from outside: square blocks a
 // side across in the surface's x and y, each set in a joint of a width,
 // brighter at its middle and darker toward its rim by the rim's share.
-type GlassBlock struct {
+type glassBlock struct {
 	Glass, Joint     maths.Light
 	Side, Width, Rim float64
 }
 
 // At is the glass block at p: the joint's colour in a joint, and the
 // glass, dimmed toward each block's rim, elsewhere.
-func (block GlassBlock) At(p maths.Vec) maths.Light {
+func (block glassBlock) At(p maths.Vec) maths.Light {
 	if !(block.Side > 0) {
 		return block.Glass
 	}
@@ -97,7 +97,7 @@ func (block GlassBlock) At(p maths.Vec) maths.Light {
 
 // Within is the glass block at p for a pixel footprint wide: once a block
 // is smaller than the pixel it fades to the average of glass and joint.
-func (block GlassBlock) Within(p maths.Vec, footprint float64) maths.Light {
+func (block glassBlock) Within(p maths.Vec, footprint float64) maths.Light {
 	shown := texture.Detail(footprint, block.Side)
 	joint := math.Min(1, block.Width/math.Max(block.Side, tinyBlock))
 	average := mixed(block.Glass.Scale(1-block.Rim/2), block.Joint, joint)
@@ -128,7 +128,7 @@ func (tower *Tower) vaporised(skin *skinLooks) {
 // darker tone of it.
 func (tower *Tower) veined(base *thing.Material) *thing.Material {
 	drawing := tower.drawing
-	return laid(base, "veined", Marbled{Stone: base.Colour,
+	return laid(base, "veined", marbled{Stone: base.Colour,
 		Vein:       base.Colour.Scale(drawing.fixed("marble-vein-tone")),
 		Apart:      drawing.fixed("marble-vein-apart"),
 		Width:      drawing.fixed("marble-vein-width"),
@@ -139,7 +139,7 @@ func (tower *Tower) veined(base *thing.Material) *thing.Material {
 // blocked is a step of glass block laid in blocks, its joints of the
 // marble it stands in.
 func blocked(block, marble *thing.Material, drawing *drawer) *thing.Material {
-	return laid(block, "blocks", GlassBlock{Glass: block.Colour,
+	return laid(block, "blocks", glassBlock{Glass: block.Colour,
 		Joint: marble.Colour.Scale(drawing.fixed("glass-block-joint-tone")),
 		Side:  drawing.fixed("glass-block-side"),
 		Width: drawing.fixed("glass-block-joint"),

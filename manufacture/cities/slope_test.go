@@ -20,7 +20,7 @@ const (
 // flatWall is a material for a wall the test draws.
 func flatWall(t *testing.T) *thing.Material {
 	t.Helper()
-	look, err := Material(RoleGlazing)
+	look, err := material(roleGlazing)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,12 +66,12 @@ func plinthsOf(t *testing.T, design Design) []Rendered {
 }
 
 func TestFootingIsTheHighestAndLowestGroundUnderTheFootprint(t *testing.T) {
-	footing, err := FootingOn(Rect{0, 0, 10, 6}, incline(0.2, 0.1))
+	footing, err := footingOn(rect{0, 0, 10, 6}, incline(0.2, 0.1))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if math.Abs(footing.Base-2.6) > heightTol || footing.Low != 0 ||
-		math.Abs(footing.Drop()-2.6) > heightTol {
+		math.Abs(footing.drop()-2.6) > heightTol {
 		t.Errorf("footing %+v, want a base of 2.6 over a low of 0", footing)
 	}
 }
@@ -80,7 +80,7 @@ func TestAMoundUnderTheMiddleOfAFootprintRaisesTheFloor(t *testing.T) {
 	mound := func(x, z float64) float64 {
 		return math.Max(0, 3-math.Hypot(x-5, z-5))
 	}
-	footing, err := FootingOn(Rect{0, 0, 10, 10}, mound)
+	footing, err := footingOn(rect{0, 0, 10, 10}, mound)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,19 +90,19 @@ func TestAMoundUnderTheMiddleOfAFootprintRaisesTheFloor(t *testing.T) {
 }
 
 func TestLevelGroundNeedsNoPlinthAndLeavesTheBuildingAsDrawn(t *testing.T) {
-	footprint := Rect{0, 0, 8, 6}
-	parts := []Placed{put("wall", Box{8, 3, 6}, nil, maths.Vec{})}
-	footing, err := FootingOn(footprint, incline(0, 0))
+	footprint := rect{0, 0, 8, 6}
+	parts := []placedElement{put("wall", Box{8, 3, 6}, nil, maths.Vec{})}
+	footing, err := footingOn(footprint, incline(0, 0))
 	if err != nil {
 		t.Fatal(err)
 	}
-	planted, err := Planted(parts, footprint, footing)
+	planted, err := planted(parts, footprint, footing)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if footing.Drop() != 0 || len(planted) != 1 {
+	if footing.drop() != 0 || len(planted) != 1 {
 		t.Errorf("a drop of %v and %d parts on level ground",
-			footing.Drop(), len(planted))
+			footing.drop(), len(planted))
 	}
 }
 
@@ -112,14 +112,14 @@ func TestNoBuildingFloatsAndNoneIsBuriedPastItsPlinth(t *testing.T) {
 		width, depth := 4+20*random.Float64(), 4+20*random.Float64()
 		ground := incline(0.4*random.Float64()-0.2,
 			0.4*random.Float64()-0.2)
-		footprint := Rect{-width / 2, -depth / 2, width / 2, depth / 2}
-		footing, err := FootingOn(footprint, ground)
+		footprint := rect{-width / 2, -depth / 2, width / 2, depth / 2}
+		footing, err := footingOn(footprint, ground)
 		if err != nil {
 			t.Fatal(err)
 		}
-		parts := []Placed{put("wall", Box{width, 3, depth}, flatWall(t),
+		parts := []placedElement{put("wall", Box{width, 3, depth}, flatWall(t),
 			maths.V(footprint.X0, 0, footprint.Z0))}
-		planted, err := Planted(parts, footprint, footing)
+		planted, err := planted(parts, footprint, footing)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -155,7 +155,7 @@ func TestNoBuildingFloatsAndNoneIsBuriedPastItsPlinth(t *testing.T) {
 
 func TestATerraceOnASlopeStepsDownItOneBayAtATime(t *testing.T) {
 	for _, culture := range []string{"groningen", "portofino", "midwest"} {
-		design, err := TerraceOn(culture, 1, incline(rise, 0))
+		design, err := terraceAtDetail(culture, 1, incline(rise, 0), "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -177,13 +177,13 @@ func TestATerraceOnASlopeStepsDownItOneBayAtATime(t *testing.T) {
 }
 
 func TestACondominiumOnASlopeStandsEachBuildingOnItsOwnGround(t *testing.T) {
-	design, err := CondominiumOn(1, incline(rise, 0))
+	design, err := CondominiumAt(1, incline(rise, 0), "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	plinths := plinthsOf(t, design)
 	buildings := drawerOf(t, condominiumCulture, 1).count("buildings",
-		Place{})
+		place{})
 	if len(plinths) != buildings+1 {
 		t.Fatalf("%d plinths for a court and %d buildings", len(plinths),
 			buildings)
@@ -199,11 +199,11 @@ func TestACondominiumOnASlopeStandsEachBuildingOnItsOwnGround(t *testing.T) {
 }
 
 func TestOnFlatGroundTheSlopeKindsAreWhatTheyWere(t *testing.T) {
-	flat, err := TerraceOn("groningen", 3, incline(0, 0))
+	flat, err := terraceAtDetail("groningen", 3, incline(0, 0), "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	bare, err := Terrace("groningen", 3)
+	bare, err := terraceAtDetail("groningen", 3, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -228,14 +228,14 @@ func TestAGroundThatIsNoHeightOrAFootprintOfNoAreaIsRefused(t *testing.T) {
 	endless := func(float64, float64) float64 { return math.Inf(1) }
 	for name, ground := range map[string]Terrain{"nan": notANumber,
 		"infinite": endless} {
-		if _, err := FootingOn(Rect{0, 0, 4, 4}, ground); err == nil {
+		if _, err := footingOn(rect{0, 0, 4, 4}, ground); err == nil {
 			t.Errorf("a %s ground was read", name)
 		}
-		if _, err := TerraceOn("groningen", 1, ground); err == nil {
+		if _, err := terraceAtDetail("groningen", 1, ground, ""); err == nil {
 			t.Errorf("a terrace was stood on a %s ground", name)
 		}
 	}
-	if _, err := FootingOn(Rect{0, 0, 0, 4}, incline(0, 0)); err == nil {
+	if _, err := footingOn(rect{0, 0, 0, 4}, incline(0, 0)); err == nil {
 		t.Error("a footprint of no width was read")
 	}
 }

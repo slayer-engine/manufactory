@@ -11,7 +11,7 @@ func TestAPlantedTowersTreesAreKindsTheCatalogueHasAndGrowOnTheTower(
 	yes := true
 	planted := TowerSpec{Skin: "concrete", Planted: &yes, Storeys: 30}
 	tower, err := cities.NewTower(3, cities.Irregularity{},
-		cities.Pins{Skin: cities.SkinConcrete, Planted: &yes, Storeys: 30})
+		cities.Pins{Skin: "concrete", Planted: &yes, Storeys: 30})
 	if err != nil {
 		t.Fatal(err)
 	}

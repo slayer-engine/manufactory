@@ -8,13 +8,13 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// CrownLight is how bright a panel of a crown is, from nought to one, at
+// crownLight is how bright a panel of a crown is, from nought to one, at
 // a time in seconds. A band of light travels once round the crown's
 // panels every period, and is as wide as the band says, in panels: a
 // panel is at full brightness at the band's middle and dark a band's
 // width away, either way round. The same panel at the same time is always
 // the same brightness; the band is what moves.
-func CrownLight(panel, panels int, seconds, period, band float64) float64 {
+func crownLight(panel, panels int, seconds, period, band float64) float64 {
 	if panels < 1 || !(period > 0) || !(band > 0) {
 		return 0
 	}
@@ -27,7 +27,7 @@ func CrownLight(panel, panels int, seconds, period, band float64) float64 {
 // inradius is how far the centre of a plan is from the nearest edge of
 // its part with the most room: the radius of the roundest crown it will
 // hold.
-func inradius(parts [][]Corner) float64 {
+func inradius(parts [][]outlineCorner) float64 {
 	var best float64
 	for _, part := range parts {
 		centre, nearest := centroid(part), math.Inf(1)
@@ -48,7 +48,7 @@ func inradius(parts [][]Corner) float64 {
 // the shaft is tall enough. A deck laid across the tops replaces all of
 // them.
 func (tower *Tower) top(index int, looks towerLooks, base,
-	seconds float64) []Placed {
+	seconds float64) []placedElement {
 	if tower.Span == SpanDeck {
 		return nil
 	}
@@ -58,9 +58,9 @@ func (tower *Tower) top(index int, looks towerLooks, base,
 	if err != nil {
 		return nil
 	}
-	at := maths.V(shaft.Centre.X, tower.Height(index), shaft.Centre.Z)
+	at := maths.V(shaft.Centre.X, tower.height(index), shaft.Centre.Z)
 	room := inradius(ends)
-	var parts []Placed
+	var parts []placedElement
 	if shaft.Deck {
 		parts, at = tower.observation(parts, at, room, looks, index)
 	}
@@ -75,7 +75,7 @@ func (tower *Tower) top(index int, looks towerLooks, base,
 		return append(parts, tower.beacons(looks, at.Y,
 			[]maths.Vec{at})...)
 	}
-	half := room * tower.drawing.number("crown-fill", Place{Bay: index})
+	half := room * tower.drawing.number("crown-fill", place{Bay: index})
 	parts = append(parts, tower.roofworks(tower.highest(shaft, at),
 		tower.roofSpan(shaft, half, index))...)
 	return append(parts, tower.beacons(looks, at.Y, []maths.Vec{
@@ -86,10 +86,10 @@ func (tower *Tower) top(index int, looks towerLooks, base,
 
 // observation is a deck, a wide plate, on the shaft's top: wider than
 // the crown it carries by an overhang all round.
-func (tower *Tower) observation(parts []Placed, at maths.Vec, room float64,
-	looks towerLooks, index int) ([]Placed, maths.Vec) {
+func (tower *Tower) observation(parts []placedElement, at maths.Vec, room float64,
+	looks towerLooks, index int) ([]placedElement, maths.Vec) {
 	drawing := tower.drawing
-	half := room*drawing.number("crown-fill", Place{Bay: index}) +
+	half := room*drawing.number("crown-fill", place{Bay: index}) +
 		drawing.fixed("observation-overhang")
 	thick := drawing.fixed("observation-thickness")
 	parts = append(parts, put("observation deck", Box{2 * half, thick,
@@ -99,9 +99,9 @@ func (tower *Tower) observation(parts []Placed, at maths.Vec, room float64,
 
 // penthouse is a slab for a terrace and, set back on it, a few storeys of
 // glass, with the terrace left round it.
-func (tower *Tower) penthouse(parts []Placed, at maths.Vec, room float64,
-	looks towerLooks, index int) ([]Placed, maths.Vec) {
-	drawing, place := tower.drawing, Place{Bay: index}
+func (tower *Tower) penthouse(parts []placedElement, at maths.Vec, room float64,
+	looks towerLooks, index int) ([]placedElement, maths.Vec) {
+	drawing, place := tower.drawing, place{Bay: index}
 	half := room * drawing.number("crown-fill", place)
 	slab := drawing.fixed("terrace-thickness")
 	inner := half * drawing.number("penthouse-fill", place)
@@ -118,9 +118,9 @@ func (tower *Tower) penthouse(parts []Placed, at maths.Vec, room float64,
 // crown is a block on the top, square, with panels set on its four
 // faces. A lit crown's panels glow, each as bright as CrownLight says at
 // the time; an unlit crown's do not.
-func (tower *Tower) crown(parts []Placed, at maths.Vec, room float64,
-	looks towerLooks, index int, seconds float64) ([]Placed, maths.Vec) {
-	drawing, place := tower.drawing, Place{Bay: index}
+func (tower *Tower) crown(parts []placedElement, at maths.Vec, room float64,
+	looks towerLooks, index int, seconds float64) ([]placedElement, maths.Vec) {
+	drawing, place := tower.drawing, place{Bay: index}
 	half := room * drawing.number("crown-fill", place)
 	height := drawing.number("crown-height", place)
 	parts = append(parts, put("crown", Box{2 * half, height, 2 * half},
@@ -134,20 +134,20 @@ func (tower *Tower) crown(parts []Placed, at maths.Vec, room float64,
 // brightness of each is held to the culture's steps, so a crown has a few
 // materials and not one for each panel.
 func (tower *Tower) panels(at maths.Vec, half, height float64,
-	looks towerLooks, index int, seconds float64) []Placed {
-	drawing, place := tower.drawing, Place{Bay: index}
+	looks towerLooks, index int, seconds float64) []placedElement {
+	drawing, place := tower.drawing, place{Bay: index}
 	gap := drawing.fixed("crown-gap")
 	count := max(1, min(drawing.count("crown-panels", place),
 		int(2*half/(gap*drawing.fixed("crown-panel-least")))))
 	width := 2 * half / float64(count)
 	lamps := tower.Shafts[index].LitCrown
-	var parts []Placed
+	var parts []placedElement
 	for face := range 4 {
-		var ring []Placed
+		var ring []placedElement
 		for step := range count {
 			look := looks.panel
 			if lamps {
-				look = tower.glow(looks.panel, CrownLight(face*count+step,
+				look = tower.glow(looks.panel, crownLight(face*count+step,
 					4*count, seconds, drawing.fixed("crown-period"),
 					drawing.fixed("crown-band")))
 			}
@@ -171,20 +171,20 @@ func (tower *Tower) glow(panel *thing.Material, share float64) *thing.Material {
 	lit := *panel
 	lit.Name = fmt.Sprintf("cities lit crown %.2f", held)
 	colour := drawing.pick("crown-glow-colour",
-		drawing.options("crown-glow-colour"), Place{})
+		drawing.options("crown-glow-colour"), place{})
 	lit.Glow = colourOf(colour).Scale(held * drawing.fixed("crown-glow"))
 	return &lit
 }
 
 // spire is a thin square pyramid on the top, as tall as a share of the
 // shaft's height, from a base of a share of the room to a thin tip.
-func (tower *Tower) spire(parts []Placed, at maths.Vec, room float64,
-	looks towerLooks, index int) ([]Placed, maths.Vec) {
-	drawing, place := tower.drawing, Place{Bay: index}
+func (tower *Tower) spire(parts []placedElement, at maths.Vec, room float64,
+	looks towerLooks, index int) ([]placedElement, maths.Vec) {
+	drawing, place := tower.drawing, place{Bay: index}
 	base := room * drawing.number("spire-base-share", place)
 	tip := drawing.fixed("spire-tip")
-	height := tower.Height(index) * drawing.number("spire-share", place)
-	form := Prism{Bottom: rectangle(-base, -base, base, base),
+	height := tower.height(index) * drawing.number("spire-share", place)
+	form := prism{Bottom: rectangle(-base, -base, base, base),
 		Top: rectangle(-tip, -tip, tip, tip), Height: height}
 	parts = append(parts, put("spire", form, looks.grid,
 		maths.V(at.X, at.Y, at.Z)))

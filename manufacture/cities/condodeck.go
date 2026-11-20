@@ -10,7 +10,7 @@ import (
 type deckKit struct{ boards, rail, planter, leaf, furniture *thing.Material }
 
 // deckKitOf draws the materials of a deck.
-func (drawing *drawer) deckKitOf(at Place) deckKit {
+func (drawing *drawer) deckKitOf(at place) deckKit {
 	return deckKit{
 		boards: paint("decking", drawing.pick("deck-colour",
 			drawing.options("deck-colour"), at)),
@@ -30,12 +30,12 @@ func (drawing *drawer) deckKitOf(at Place) deckKit {
 // anew. In the building's frame, everything inside the area. The boards
 // and the railing run its whole length; what stands on it keeps clear of
 // the first part of it, as far as the taken gives, where a telescope is.
-func (drawing *drawer) deck(at Place, level int, area roofArea,
-	taken float64) []Placed {
+func (drawing *drawer) deck(at place, level int, area roofArea,
+	taken float64) []placedElement {
 	at.Row = level
 	kit := drawing.deckKitOf(at)
 	thick := drawing.fixed("deck-thickness")
-	parts := []Placed{put("decking", Box{area.x1 - area.x0, thick,
+	parts := []placedElement{put("decking", Box{area.x1 - area.x0, thick,
 		area.z1 - area.z0}, kit.boards, maths.V(area.x0, area.y, area.z0))}
 	area.y += thick
 	parts = append(parts, drawing.railing(kit, area)...)
@@ -50,12 +50,12 @@ func (drawing *drawer) deck(at Place, level int, area roofArea,
 
 // railing is the rail round a deck's front and two sides: a top bar on
 // each, and a post a pitch apart along the front.
-func (drawing *drawer) railing(kit deckKit, area roofArea) []Placed {
+func (drawing *drawer) railing(kit deckKit, area roofArea) []placedElement {
 	high, bar := drawing.fixed("deck-rail-height"), drawing.fixed("rail-bar")
 	post, pitch := drawing.fixed("deck-rail-post"),
 		drawing.fixed("deck-rail-pitch")
 	top := area.y + high - bar
-	parts := []Placed{
+	parts := []placedElement{
 		put("deck rail", Box{area.x1 - area.x0, bar, bar}, kit.rail,
 			maths.V(area.x0, top, area.z1-bar)),
 		put("deck rail", Box{bar, bar, area.z1 - area.z0}, kit.rail,
@@ -72,15 +72,15 @@ func (drawing *drawer) railing(kit deckKit, area roofArea) []Placed {
 
 // planters are a row of troughs with leaves in them along the inside of a
 // deck's front rail, as many as the culture draws, spread along it.
-func (drawing *drawer) planters(at Place, kit deckKit,
-	area roofArea) []Placed {
+func (drawing *drawer) planters(at place, kit deckKit,
+	area roofArea) []placedElement {
 	count := drawing.count("deck-planters", at)
 	wide, high := drawing.fixed("deck-planter-width"),
 		drawing.fixed("deck-planter-height")
 	deep := drawing.fixed("deck-planter-depth")
 	lefts, _ := spread(area.x0, area.x1, repeated(wide, count))
 	front := area.z1 - drawing.fixed("deck-rail-post") - deep
-	var parts []Placed
+	var parts []placedElement
 	for _, left := range lefts {
 		parts = append(parts,
 			put("deck planter", Box{wide, high, deep}, kit.planter,
@@ -102,7 +102,7 @@ func (drawing *drawer) bandOf() float64 {
 // seating is a table at the middle of the deck's free depth, and the
 // chairs the culture draws round it, half behind it and half before it,
 // or all behind it where the deck is too shallow for both.
-func (drawing *drawer) seating(at Place, kit deckKit, area roofArea) []Placed {
+func (drawing *drawer) seating(at place, kit deckKit, area roofArea) []placedElement {
 	wide, high := drawing.fixed("deck-table-width"),
 		drawing.fixed("deck-table-height")
 	deep, gap := drawing.fixed("deck-table-depth"), drawing.fixed("deck-gap")
@@ -111,7 +111,7 @@ func (drawing *drawer) seating(at Place, kit deckKit, area roofArea) []Placed {
 	both := free >= deep+2*(gap+size)
 	middle := maths.V((area.x0+area.x1)/half, area.y,
 		(area.z0+area.z1-drawing.bandOf())/half)
-	parts := []Placed{put("deck table", Box{wide, high, deep}, kit.furniture,
+	parts := []placedElement{put("deck table", Box{wide, high, deep}, kit.furniture,
 		middle.Sub(maths.V(wide/half, 0, deep/half)))}
 	for index := range drawing.count("deck-chairs", at) {
 		along := float64(index/half)*(size+gap) - wide/half
@@ -131,14 +131,14 @@ func (drawing *drawer) seating(at Place, kit deckKit, area roofArea) []Placed {
 
 // pergola is four posts with a beam along each side and slats across,
 // over the table at the middle of the deck.
-func (drawing *drawer) pergola(kit deckKit, area roofArea) []Placed {
+func (drawing *drawer) pergola(kit deckKit, area roofArea) []placedElement {
 	wide, high := drawing.fixed("pergola-width"), drawing.fixed(
 		"pergola-height")
 	post, pitch := drawing.fixed("pergola-post"), drawing.fixed(
 		"pergola-pitch")
 	deep := area.z1 - area.z0 - drawing.bandOf()
 	left := (area.x0+area.x1)/half - wide/half
-	var parts []Placed
+	var parts []placedElement
 	for _, across := range []float64{0, wide - post} {
 		for _, back := range []float64{0, deep - post} {
 			parts = append(parts, put("pergola post", Box{post, high, post},

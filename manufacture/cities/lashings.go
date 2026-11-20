@@ -47,12 +47,12 @@ const (
 // by density; lantern rows are tidy rows of one kind of lantern, level
 // across the street, one every so many metres along it.
 const (
-	StyleFestival    = "festival"
-	StyleLanternRows = "lantern-rows"
+	styleFestival    = "festival"
+	styleLanternRows = "lantern-rows"
 )
 
 // Styles are the names of the styles a street may be hung in.
-func Styles() []string { return []string{StyleFestival, StyleLanternRows} }
+func Styles() []string { return []string{styleFestival, styleLanternRows} }
 
 // LashingsAsk is what a set asks of the lashings over a group: how thickly
 // it is hung, from nought to one, the name of the kind that stands in
@@ -80,15 +80,15 @@ type Slot struct {
 // Lashings are the cables over a group, and what hangs from them.
 type Lashings struct {
 	// Streets are the stretches of the group the cables cross.
-	Streets []Street
+	Streets []street
 	// Slots are the places for signs, one for each banner.
 	Slots []Slot
 	// Cables and Lanterns are how many of each there are.
 	Cables, Lanterns int
 
 	ask    LashingsAsk
-	parts  []Placed
-	panels []Placed
+	parts  []placedElement
+	panels []placedElement
 }
 
 // NewLashings is the lashings over a group of buildings, drawn from the
@@ -112,7 +112,7 @@ func NewLashings(ask LashingsAsk, group []Volume,
 	for index, street := range lashings.Streets {
 		job := stringing{drawing: drawing, out: lashings, street: street,
 			index: index, density: ask.Density}
-		if ask.Style == StyleLanternRows {
+		if ask.Style == styleLanternRows {
 			job.hangRows()
 		} else {
 			job.hang()
@@ -139,7 +139,7 @@ func (lashings *Lashings) Design() Design {
 type stringing struct {
 	drawing *drawer
 	out     *Lashings
-	street  Street
+	street  street
 	index   int
 	density float64
 }
@@ -156,13 +156,13 @@ func (job *stringing) hang() {
 	rate := numberBetween(drawing.fixed("cable-rate-least"),
 		drawing.fixed("cable-rate-most"),
 		math.Pow(job.density, drawing.fixed("density-power")))
-	long := job.street.Length()
+	long := job.street.length()
 	count := int(rate*long + drawing.number("cable-round",
-		Place{Row: job.index}))
+		place{Row: job.index}))
 	margin := drawing.fixed("edge-margin")
 	slot := (long - 2*margin) / float64(max(count, 1))
 	for cable := range count {
-		at := Place{Row: job.index, Bay: cable}
+		at := place{Row: job.index, Bay: cable}
 		job.cable(at, job.street.Start+margin+
 			(float64(cable)+drawing.number("cable-jitter", at))*slot)
 	}
@@ -170,7 +170,7 @@ func (job *stringing) hang() {
 
 // cable is one cable across the street at a place along it, with its
 // plates and what it carries.
-func (job *stringing) cable(at Place, along float64) {
+func (job *stringing) cable(at place, along float64) {
 	drawing := job.drawing
 	hung, from, to, err := job.hanging(at, along)
 	if err != nil {
@@ -191,11 +191,11 @@ func (job *stringing) cable(at Place, along float64) {
 // lay is a cable laid across the street as it hangs, of a radius and a
 // look, with its plates at the heights of its two ends, a distance along
 // the street. It counts the cable.
-func (job *stringing) lay(hung Hung, along, nearHeight, farHeight,
+func (job *stringing) lay(hung hung, along, nearHeight, farHeight,
 	radius float64, look *thing.Material) {
 	links := int(job.drawing.fixed("cable-links"))
-	job.out.parts = append(job.out.parts, Placed{Element: Solid{
-		Name: "lashing cable", Form: Cable{hung.Points(links), radius},
+	job.out.parts = append(job.out.parts, placedElement{Element: solid{
+		Name: "lashing cable", Form: lashingCable{hung.points(links), radius},
 		Material: look}, Place: standingAt(maths.Vec{})})
 	job.out.parts = append(job.out.parts,
 		job.plates(along, nearHeight, farHeight)...)
@@ -206,10 +206,10 @@ func (job *stringing) lay(hung Hung, along, nearHeight, farHeight,
 // and how it hangs between them. Its anchors favour the upper storeys, the
 // second differs from the first by the cable's offset, and it is lifted if
 // it would hang under the floor.
-func (job *stringing) hanging(at Place, along float64) (hung Hung,
+func (job *stringing) hanging(at place, along float64) (hung hung,
 	from, to maths.Vec, err error) {
 	drawing, street := job.drawing, job.street
-	sag := drawing.number("sag-share", at) * street.Width()
+	sag := drawing.number("sag-share", at) * street.width()
 	offset := drawing.number("end-offset", at)
 	low := street.Floor + sag
 	high := math.Max(street.Top-math.Abs(offset), low)
@@ -219,17 +219,17 @@ func (job *stringing) hanging(at Place, along float64) (hung Hung,
 	thick := drawing.fixed("plate-thick")
 	from = street.point(street.Near+thick, along, height)
 	to = street.point(street.Far-thick, along, height+offset)
-	hung, err = Hang(from, to, sag)
-	if lift := street.Floor - hung.Lowest(); err == nil && lift > 0 {
+	hung, err = hang(from, to, sag)
+	if lift := street.Floor - hung.lowest(); err == nil && lift > 0 {
 		from.Y, to.Y = from.Y+lift, to.Y+lift
-		hung, err = Hang(from, to, sag)
+		hung, err = hang(from, to, sag)
 	}
 	return hung, from, to, err
 }
 
 // point is a place from how far across the street it is, how far along
 // the street and how high, in the group's frame.
-func (street Street) point(across, along, height float64) maths.Vec {
+func (street street) point(across, along, height float64) maths.Vec {
 	if street.Across == crossingX {
 		return maths.V(across, height, along)
 	}
@@ -239,31 +239,31 @@ func (street Street) point(across, along, height float64) maths.Vec {
 // steel is the material of cables and plates.
 func (job *stringing) steel() *thing.Material {
 	return paint("lashing steel", job.drawing.pick("steel-colour",
-		job.drawing.options("steel-colour"), Place{}))
+		job.drawing.options("steel-colour"), place{}))
 }
 
 // plates are the two plates a cable is anchored to, one on each wall, at
 // the height of each end of the cable.
-func (job *stringing) plates(along, nearHeight, farHeight float64) []Placed {
+func (job *stringing) plates(along, nearHeight, farHeight float64) []placedElement {
 	drawing, street := job.drawing, job.street
 	wide, high, thick := drawing.fixed("plate-width"),
 		drawing.fixed("plate-height"), drawing.fixed("plate-thick")
-	plate := func(across, height float64) Placed {
+	plate := func(across, height float64) placedElement {
 		size := Box{thick, high, wide}
 		if street.Across == crossingZ {
 			size = Box{wide, high, thick}
 		}
-		return Placed{Element: Solid{Name: "anchor plate", Form: size,
+		return placedElement{Element: solid{Name: "anchor plate", Form: size,
 			Material: job.steel()}, Place: standingAt(street.point(across,
 			along-wide/2, height-high/2))}
 	}
-	return []Placed{plate(street.Near, nearHeight),
+	return []placedElement{plate(street.Near, nearHeight),
 		plate(street.Far-thick, farHeight)}
 }
 
 // dressed is what a cable carries, or nothing: whether it carries
 // anything is a chance that grows with density, and what, by weight.
-func (job *stringing) dressed(at Place) string {
+func (job *stringing) dressed(at place) string {
 	drawing := job.drawing
 	share := numberBetween(drawing.fixed("dress-share-least"),
 		drawing.fixed("dress-share-most"), job.density)
@@ -275,7 +275,7 @@ func (job *stringing) dressed(at Place) string {
 
 // carry hangs what a cable carries from it. A bundle is the cable itself,
 // thickened, and nothing more.
-func (job *stringing) carry(dress string, at Place, hung Hung) {
+func (job *stringing) carry(dress string, at place, hung hung) {
 	switch dress {
 	case dressLanterns:
 		job.lanterns(at, hung)

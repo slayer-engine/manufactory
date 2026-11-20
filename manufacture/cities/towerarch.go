@@ -17,18 +17,18 @@ const archAngle = 60.0
 // the plane of the face with x along it and z down it, so that the arch
 // rises to negative z: the springing line at nought, the two arcs cut into
 // the number of pieces given.
-func archCorners(width float64, pieces int) []Corner {
-	var corners []Corner
+func archCorners(width float64, pieces int) []outlineCorner {
+	var corners []outlineCorner
 	for step := 0; step <= pieces; step++ {
 		angle := (halfTurn - archAngle*float64(step)/float64(pieces)) *
 			radiansPerDegree
-		corners = append(corners, Corner{width/2 + width*math.Cos(angle),
+		corners = append(corners, outlineCorner{width/2 + width*math.Cos(angle),
 			-width * math.Sin(angle)})
 	}
 	for step := 1; step <= pieces; step++ {
 		angle := (archAngle - archAngle*float64(step)/float64(pieces)) *
 			radiansPerDegree
-		corners = append(corners, Corner{-width/2 + width*math.Cos(angle),
+		corners = append(corners, outlineCorner{-width/2 + width*math.Cos(angle),
 			-width * math.Sin(angle)})
 	}
 	return corners
@@ -48,10 +48,10 @@ func (frame faceFrame) facing(along, up, out float64) maths.Subspace {
 // springing line at a height, its middle at a place along, reaching from
 // out of the face to out plus depth.
 func (job faceJob) arch(name string, width, depth float64,
-	look *thing.Material, along, up, out float64) Placed {
+	look *thing.Material, along, up, out float64) placedElement {
 	corners := archCorners(width, int(job.drawing.fixed("gt-arch-sides")))
-	return Placed{Element: Solid{Name: name, Form: Prism{
-		Bottom: Polygon{corners}, Top: Polygon{corners}, Height: depth},
+	return placedElement{Element: solid{Name: name, Form: prism{
+		Bottom: polygon{corners}, Top: polygon{corners}, Height: depth},
 		Material: look}, Place: job.frame.facing(along, up, out)}
 }
 
@@ -61,17 +61,17 @@ func (job faceJob) arch(name string, width, depth float64,
 // The top segment has pinnacles on shafts, tracery under its crown, and a
 // figure on every ledge, as the quick level draws them.
 func (job faceJob) gothicFine(low, high, pitch float64,
-	columns int) []Placed {
+	columns int) []placedElement {
 	drawing, stone := job.drawing, job.looks.skin.stone
 	parts := job.bars("buttress", low, pitch, columns,
 		drawing.fixed("gothic-pier-width"),
 		drawing.fixed("gothic-pier-proud"), stone)
 	parts = append(parts, job.offsets(low, pitch, columns)...)
 	parts = append(parts, job.eachStorey(low, high, func(index int,
-		foot, storey, left, right float64) []Placed {
+		foot, storey, left, right float64) []placedElement {
 		floor := job.floorSlab(left, right, foot)
 		return append(floor, job.eachWindow(index, low, pitch, columns,
-			func(column int, start, end float64) []Placed {
+			func(column int, start, end float64) []placedElement {
 				return job.gothicBay(index, column, (start+end)/2, foot,
 					storey, pitch)
 			})...)
@@ -88,7 +88,7 @@ func (job faceJob) gothicFine(low, high, pitch float64,
 
 // offsets are the steps at the foot of each buttress of the first storeys
 // of a face: each wider and further out than the one above it.
-func (job faceJob) offsets(low, pitch float64, columns int) []Placed {
+func (job faceJob) offsets(low, pitch float64, columns int) []placedElement {
 	drawing, stone := job.drawing, job.looks.skin.stone
 	if job.firstStorey > 0 {
 		return nil
@@ -97,7 +97,7 @@ func (job faceJob) offsets(low, pitch float64, columns int) []Placed {
 		drawing.fixed("gothic-pier-proud")
 	step, rise := drawing.fixed("gt-offset-step"),
 		drawing.fixed("gt-offset-height")
-	var parts []Placed
+	var parts []placedElement
 	for level := range int(drawing.fixed("gt-offset-count")) {
 		grown := float64(int(drawing.fixed("gt-offset-count"))-level) * step
 		for column := 0; column <= columns; column++ {
@@ -117,7 +117,7 @@ func (job faceJob) offsets(low, pitch float64, columns int) []Placed {
 // face and the floor foot up it: the spandrel panel with its tracery, the
 // lancet and the arch over it, in its hood.
 func (job faceJob) gothicBay(index, column int, middle, foot,
-	storey, pitch float64) []Placed {
+	storey, pitch float64) []placedElement {
 	drawing, stone := job.drawing, job.looks.skin.stone
 	lancet := drawing.fixed("gothic-lancet-width")
 	panel := drawing.fixed("gt-panel-height")
@@ -140,7 +140,7 @@ func (job faceJob) gothicBay(index, column int, middle, foot,
 // jambs are the stone on either side of a lancet, from the lancet's edge
 // to the inside of the buttress beside it, a storey high and standing out
 // a little past the hood, so the window is set into the wall.
-func (job faceJob) jambs(middle, foot, storey, pitch float64) []Placed {
+func (job faceJob) jambs(middle, foot, storey, pitch float64) []placedElement {
 	drawing, stone := job.drawing, job.looks.skin.stone
 	lancet := drawing.fixed("gothic-lancet-width")
 	width := (pitch-lancet)/2 - drawing.fixed("gothic-pier-width")/2
@@ -148,7 +148,7 @@ func (job faceJob) jambs(middle, foot, storey, pitch float64) []Placed {
 		return nil
 	}
 	size := Box{width, storey, job.deep() + drawing.fixed("gt-arch-deep")}
-	return []Placed{
+	return []placedElement{
 		job.frame.onFace("jamb", size, stone, middle-lancet/2-width, foot,
 			-job.deep()),
 		job.frame.onFace("jamb", size, stone, middle+lancet/2, foot,
@@ -157,18 +157,18 @@ func (job faceJob) jambs(middle, foot, storey, pitch float64) []Placed {
 
 // spandrelTracery is the spandrel panel at the foot of a lancet, a block of
 // stone standing out of the face, with a lozenge of tracery on it.
-func (job faceJob) spandrelTracery(middle, foot, panel float64) []Placed {
+func (job faceJob) spandrelTracery(middle, foot, panel float64) []placedElement {
 	drawing, stone := job.drawing, job.looks.skin.stone
 	wide := drawing.fixed("gothic-lancet-width")
 	proud := drawing.fixed("gt-panel-proud")
 	foil, stand := drawing.fixed("gt-foil"), drawing.fixed("gt-foil-proud")
-	lozenge := []Corner{{-foil / 2, 0}, {0, -foil / 2}, {foil / 2, 0},
+	lozenge := []outlineCorner{{-foil / 2, 0}, {0, -foil / 2}, {foil / 2, 0},
 		{0, foil / 2}}
-	return []Placed{
+	return []placedElement{
 		job.frame.onFace("spandrel panel", Box{wide, panel, job.deep() +
 			proud}, stone, middle-wide/2, foot, -job.deep()),
-		{Element: Solid{Name: "tracery lozenge", Form: Prism{
-			Bottom: Polygon{lozenge}, Top: Polygon{lozenge}, Height: stand},
+		{Element: solid{Name: "tracery lozenge", Form: prism{
+			Bottom: polygon{lozenge}, Top: polygon{lozenge}, Height: stand},
 			Material: stone}, Place: job.frame.facing(middle,
 			foot+panel/2, proud)}}
 }
@@ -176,7 +176,7 @@ func (job faceJob) spandrelTracery(middle, foot, panel float64) []Placed {
 // shafts are the pinnacles of a span with the shaft each stands on: a
 // square shaft up from the top of the buttress, the pyramid on it and a
 // finial on its point.
-func (job faceJob) shafts(low, pitch float64, columns int) []Placed {
+func (job faceJob) shafts(low, pitch float64, columns int) []placedElement {
 	drawing, frame, stone := job.drawing, job.frame, job.looks.skin.stone
 	side, high := drawing.fixed("gt-shaft-side"),
 		drawing.fixed("gt-shaft-height")
@@ -184,10 +184,10 @@ func (job faceJob) shafts(low, pitch float64, columns int) []Placed {
 		drawing.fixed("gothic-pinnacle-tip")
 	finial := drawing.fixed("gt-finial")
 	out := (drawing.fixed("gothic-pier-proud") - job.recess) / 2
-	cone := Prism{Bottom: Polygon{boxCorners(base, base)},
-		Top:    Polygon{boxCorners(tip, tip)},
+	cone := prism{Bottom: polygon{boxCorners(base, base)},
+		Top:    polygon{boxCorners(tip, tip)},
 		Height: drawing.fixed("gothic-pinnacle-height")}
-	var parts []Placed
+	var parts []placedElement
 	for column := 0; column <= columns; column++ {
 		along := low + float64(column)*pitch
 		tall := job.tallAt(along)
@@ -198,7 +198,7 @@ func (job faceJob) shafts(low, pitch float64, columns int) []Placed {
 		parts = append(parts,
 			frame.onFace("pinnacle shaft", Box{side, high, side}, stone,
 				along-side/2, top, out-side/2),
-			Placed{Element: Solid{Name: "pinnacle", Form: cone,
+			placedElement{Element: solid{Name: "pinnacle", Form: cone,
 				Material: stone}, Place: frame.at(along, top+high, out)},
 			frame.onFace("finial", Box{finial, finial, finial}, stone,
 				along-finial/2, top+high+cone.Height, out-finial/2))

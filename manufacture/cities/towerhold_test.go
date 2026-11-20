@@ -11,11 +11,11 @@ import (
 // layer, as the close-up study has them.
 func heldPins() map[string]Pins {
 	held := map[string]Pins{}
-	for _, skin := range []Skin{SkinCurtain, SkinMirror, SkinGranite,
-		SkinConcrete, SkinGothic, SkinCantilever} {
+	for _, skin := range []Skin{skinCurtain, skinMirror, skinGranite,
+		skinConcrete, skinGothic, skinCantilever} {
 		held[string(skin)] = plainPins(skin)
 	}
-	cyber := plainPins(SkinCurtain)
+	cyber := plainPins(skinCurtain)
 	cyber.Cyber = &yes
 	held["cyber"] = cyber
 	return held

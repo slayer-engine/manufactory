@@ -10,24 +10,24 @@ import (
 // level. What each is made of is in data. The mirrors' glass is of the
 // glazing role.
 const (
-	// RoleSeam is a seam between two body panels.
-	RoleSeam Role = "seam"
-	// RoleTrim is the frame round a window.
-	RoleTrim Role = "trim"
-	// RoleFitting is a fitting: a mirror's arm, the ladder, the bumper.
-	RoleFitting Role = "fitting"
-	// RolePlant is the air-conditioner's shroud.
-	RolePlant Role = "plant"
-	// RoleAwning is the awning's fabric.
-	RoleAwning Role = "awning"
-	// RoleStep is the step before the entry door.
-	RoleStep Role = "step"
-	// RoleArch is a wheel arch.
-	RoleArch Role = "arch"
-	// RoleHeadlamp is the lens of a headlamp.
-	RoleHeadlamp Role = "headlamp"
-	// RoleTaillamp is the lens of a tail lamp.
-	RoleTaillamp Role = "taillamp"
+	// roleSeam is a seam between two body panels.
+	roleSeam partRole = "seam"
+	// roleTrim is the frame round a window.
+	roleTrim partRole = "trim"
+	// roleFitting is a fitting: a mirror's arm, the ladder, the bumper.
+	roleFitting partRole = "fitting"
+	// rolePlant is the air-conditioner's shroud.
+	rolePlant partRole = "plant"
+	// roleAwning is the awning's fabric.
+	roleAwning partRole = "awning"
+	// roleStep is the step before the entry door.
+	roleStep partRole = "step"
+	// roleArch is a wheel arch.
+	roleArch partRole = "arch"
+	// roleHeadlamp is the lens of a headlamp.
+	roleHeadlamp partRole = "headlamp"
+	// roleTaillamp is the lens of a tail lamp.
+	roleTaillamp partRole = "taillamp"
 )
 
 // noseSizes are how the cab's front corners are rounded: the radius, and
@@ -207,7 +207,7 @@ type winnebagoDress struct {
 // door a handle and a step, and it has mirrors, a ladder, an
 // air-conditioner, an awning, wheel arches, a bumper and lamps.
 func WinnebagoAt(level Detail) (Design, error) {
-	design, err := Winnebago()
+	design, err := winnebago()
 	if err != nil || level != demoLevel {
 		return design, err
 	}
@@ -232,11 +232,11 @@ func WinnebagoAt(level Detail) (Design, error) {
 // wheels, the side windows and the entry door as they were, and the rest
 // of the detail. The windscreen is drawn again, narrower, for the
 // rounded nose.
-func (dress winnebagoDress) elements() []Placed {
+func (dress winnebagoDress) elements() []placedElement {
 	sizes := dress.sizes
 	elements := append(sizes.wheelElements(), sizes.windowElements()...)
 	elements = append(elements, sizes.entryElement())
-	for _, more := range [][]Placed{dress.screen(), dress.windowFrames(),
+	for _, more := range [][]placedElement{dress.screen(), dress.windowFrames(),
 		dress.cabWindows(), dress.rearWindow(), dress.doorFittings(),
 		dress.seams(), dress.arches(), dress.mirrors(), dress.ladder(),
 		dress.conditioner(), dress.awning(), dress.lamps()} {
@@ -247,11 +247,11 @@ func (dress winnebagoDress) elements() []Placed {
 
 // masses are the demo winnebago's two closed volumes: the body as it
 // was, and the cab with its front corners rounded.
-func (dress winnebagoDress) masses() []Mass {
+func (dress winnebagoDress) masses() []mass {
 	masses := dress.sizes.masses()
 	body := dress.sizes.body
-	nose := Polygon{Corners: dress.noseOutline()}
-	masses[1].Form = Prism{Bottom: nose, Top: nose,
+	nose := polygon{Corners: dress.noseOutline()}
+	masses[1].Form = prism{Bottom: nose, Top: nose,
 		Height: body.cabRoof - body.clearance}
 	masses[1].Place = standingAt(maths.V(0, body.clearance, 0))
 	return masses
@@ -259,11 +259,11 @@ func (dress winnebagoDress) masses() []Mass {
 
 // arc is the corners of a quarter of a circle about a centre, from an
 // angle, cut into facets, both ends included.
-func arc(centre Corner, radius, start float64, facets int) []Corner {
-	corners := make([]Corner, 0, facets+1)
+func arc(centre outlineCorner, radius, start float64, facets int) []outlineCorner {
+	corners := make([]outlineCorner, 0, facets+1)
 	for index := range facets + 1 {
 		angle := start + quarterTurn*float64(index)/float64(facets)
-		corners = append(corners, Corner{centre.X + radius*math.Cos(angle),
+		corners = append(corners, outlineCorner{centre.X + radius*math.Cos(angle),
 			centre.Z + radius*math.Sin(angle)})
 	}
 	return corners
@@ -271,25 +271,25 @@ func arc(centre Corner, radius, start float64, facets int) []Corner {
 
 // noseOutline is the cab seen from above: straight at the back and sides,
 // and rounded at the two front corners.
-func (dress winnebagoDress) noseOutline() []Corner {
+func (dress winnebagoDress) noseOutline() []outlineCorner {
 	body, nose := dress.sizes.body, dress.fine.nose
 	across, front := body.cabWidth/half, dress.sizes.frontFace()
-	right := Corner{across - nose.radius, front - nose.radius}
-	left := Corner{nose.radius - across, front - nose.radius}
-	corners := []Corner{{across, body.length / half}}
+	right := outlineCorner{across - nose.radius, front - nose.radius}
+	left := outlineCorner{nose.radius - across, front - nose.radius}
+	corners := []outlineCorner{{across, body.length / half}}
 	corners = append(corners, arc(right, nose.radius, 0, nose.facets)...)
 	corners = append(corners, arc(left, nose.radius, quarterTurn,
 		nose.facets)...)
-	return append(corners, Corner{-across, body.length / half})
+	return append(corners, outlineCorner{-across, body.length / half})
 }
 
 // belts are the belt seam along the middle of one side of the body, and
 // the rail along its roof's edge.
-func (dress winnebagoDress) belts(side float64) []Placed {
+func (dress winnebagoDress) belts(side float64) []placedElement {
 	body, seam := dress.sizes.body, dress.fine.seams
-	paint := dress.clothes.of(RoleSeam)
+	paint := dress.clothes.of(roleSeam)
 	wall := side * body.width / half
-	return []Placed{
+	return []placedElement{
 		part("belt", Box{bothSides * seam.proud, seam.belt, body.length},
 			paint, standingAt(maths.V(wall-seam.proud, seam.beltAt,
 				-body.length/half))),
@@ -301,9 +301,9 @@ func (dress winnebagoDress) belts(side float64) []Placed {
 // wallSeams are the seams on one side of the body: a vertical one
 // between each pair of panels, the belt along the middle, and the rail
 // along the roof's edge.
-func (dress winnebagoDress) wallSeams(side float64) []Placed {
+func (dress winnebagoDress) wallSeams(side float64) []placedElement {
 	body, seam := dress.sizes.body, dress.fine.seams
-	paint := dress.clothes.of(RoleSeam)
+	paint := dress.clothes.of(roleSeam)
 	panels := int(math.Round(body.length / seam.panel))
 	wall := side*body.width/half - seam.proud
 	upright := Box{bothSides * seam.proud, body.roof - body.clearance,
@@ -319,9 +319,9 @@ func (dress winnebagoDress) wallSeams(side float64) []Placed {
 }
 
 // seams are the body's panel seams: down each side and across the rear.
-func (dress winnebagoDress) seams() []Placed {
+func (dress winnebagoDress) seams() []placedElement {
 	body, seam := dress.sizes.body, dress.fine.seams
-	paint := dress.clothes.of(RoleSeam)
+	paint := dress.clothes.of(roleSeam)
 	behind := -body.length/half - seam.proud
 	seams := append(dress.wallSeams(kerbSide), dress.wallSeams(offSide)...)
 	return append(seams,
@@ -345,19 +345,19 @@ func (dress winnebagoDress) archAt(along float64) float64 {
 // arches are the plates behind the top of each wheel: a half circle
 // standing out of the wall, a little bigger than the tyre, so the tyre
 // stands in front of a dark arch.
-func (dress winnebagoDress) arches() []Placed {
+func (dress winnebagoDress) arches() []placedElement {
 	ends, wheels := dress.fine.ends, dress.sizes.wheels
 	radius := wheels.radius + ends.archGap
-	section := make([]Corner, 0, ends.archFacets+1)
+	section := make([]outlineCorner, 0, ends.archFacets+1)
 	for index := range ends.archFacets + 1 {
 		angle := math.Pi * float64(index) / float64(ends.archFacets)
-		section = append(section, Corner{radius * math.Cos(angle),
+		section = append(section, outlineCorner{radius * math.Cos(angle),
 			radius * math.Sin(angle)})
 	}
-	plate := Extrusion{Section: section, Length: ends.archProud,
-		Ridge: RidgeAlongX}
-	dark := dress.clothes.of(RoleArch)
-	var arches []Placed
+	plate := extrusion{Section: section, Length: ends.archProud,
+		Ridge: ridgeAlongX}
+	dark := dress.clothes.of(roleArch)
+	var arches []placedElement
 	for _, along := range dress.sizes.axles() {
 		wall := dress.archAt(along)
 		for _, side := range []float64{kerbSide, offSide} {

@@ -7,16 +7,16 @@ package cities
 // transom and a mullion. The piers stand out further than the wall between
 // them, so the window is reached through a reveal as deep as a pier.
 func (job faceJob) punchedFine(low, high, pitch float64,
-	columns int) []Placed {
+	columns int) []placedElement {
 	drawing, stone := job.drawing, job.looks.skin.stone
 	wide := drawing.fixed("granite-window-width")
 	parts := job.bars("pier", low, pitch, columns, pitch-wide,
 		drawing.fixed("granite-pier-proud"), stone)
 	return append(parts, job.eachStorey(low, high, func(index int,
-		foot, storey, left, right float64) []Placed {
+		foot, storey, left, right float64) []placedElement {
 		floor := job.floorSlab(left, right, foot)
 		return append(floor, job.eachWindow(index, low, pitch, columns,
-			func(column int, start, end float64) []Placed {
+			func(column int, start, end float64) []placedElement {
 				return job.punchedBay(index, column, (start+end)/2-wide/2,
 					foot)
 			})...)
@@ -25,7 +25,7 @@ func (job faceJob) punchedFine(low, high, pitch float64,
 
 // punchedBay is one punched window of one storey, with the stone round
 // it, its left edge at a place along the face and the floor foot up it.
-func (job faceJob) punchedBay(index, column int, at, foot float64) []Placed {
+func (job faceJob) punchedBay(index, column int, at, foot float64) []placedElement {
 	drawing, stone, fine := job.drawing, job.looks.skin.stone,
 		job.looks.fine
 	wide, tall := drawing.fixed("granite-window-width"),
@@ -37,7 +37,7 @@ func (job faceJob) punchedBay(index, column int, at, foot float64) []Placed {
 	lap := drawing.fixed("ps-head-lap")
 	hang := drawing.fixed("ps-sill-lap")
 	top := foot + sill + tall
-	parts := []Placed{
+	parts := []placedElement{
 		job.frame.onFace("apron", Box{wide, sill - lift, wall}, stone, at,
 			foot, -job.deep()),
 		job.frame.onFace("sill", Box{wide + 2*hang, lift, job.deep() +

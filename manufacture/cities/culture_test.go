@@ -18,7 +18,7 @@ func drawerOf(t *testing.T, culture string, seed Seed) *drawer {
 }
 
 func TestEveryCultureLoadsAndEveryElementIsPicked(t *testing.T) {
-	names := CultureNames()
+	names := cultureNames()
 	for _, want := range []string{"groningen", "portofino", "midwest",
 		"condominium"} {
 		if !slices.Contains(names, want) {
@@ -26,7 +26,7 @@ func TestEveryCultureLoadsAndEveryElementIsPicked(t *testing.T) {
 		}
 	}
 	for _, name := range names {
-		culture, err := LoadCulture(name)
+		culture, err := loadCulture(name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -42,14 +42,14 @@ func TestEveryCultureLoadsAndEveryElementIsPicked(t *testing.T) {
 
 func TestACultureThatIsNotOneIsRefused(t *testing.T) {
 	for _, name := range []string{commonCulture, "atlantis", ""} {
-		if _, err := LoadCulture(name); err == nil {
+		if _, err := loadCulture(name); err == nil {
 			t.Errorf("%q was loaded as a culture", name)
 		}
 	}
 }
 
 func TestAnElementWithoutItsProvenanceIsRefused(t *testing.T) {
-	good := element{Name: "x", Says: "x", Scope: ScopeRow, Draw: DrawShare,
+	good := element{Name: "x", Says: "x", Scope: scopeRow, Draw: drawShare,
 		Unit: "chance", Share: 0.5, Kind: pickedKind, By: "test"}
 	if err := good.check(); err != nil {
 		t.Fatal(err)
@@ -62,11 +62,11 @@ func TestAnElementWithoutItsProvenanceIsRefused(t *testing.T) {
 		"unknown draw":  func(each *element) { each.Draw = "dice" },
 		"chance over 1": func(each *element) { each.Share = 1.5 },
 		"backwards": func(each *element) {
-			each.Draw, each.Least, each.Most = DrawRange, 2, 1
+			each.Draw, each.Least, each.Most = drawRange, 2, 1
 		},
-		"no options": func(each *element) { each.Draw = DrawOptions },
+		"no options": func(each *element) { each.Draw = drawOptions },
 		"bad colour": func(each *element) {
-			each.Draw = DrawOptions
+			each.Draw = drawOptions
 			each.Options = []option{{Name: "a", Weight: 1,
 				Colour: []float64{2, 0, 0}}}
 		},
@@ -84,7 +84,7 @@ func TestADrawIsTheSameForTheSameSeedAndPlace(t *testing.T) {
 	first := drawerOf(t, "portofino", 7)
 	second := drawerOf(t, "portofino", 7)
 	for bay := range 10 {
-		at := Place{Bay: bay}
+		at := place{Bay: bay}
 		if first.count("storeys", at) != second.count("storeys", at) {
 			t.Errorf("bay %d has different storeys on the same seed", bay)
 		}
@@ -96,17 +96,17 @@ func TestADrawIsTheSameForTheSameSeedAndPlace(t *testing.T) {
 
 func TestADrawAtACoarseScopeIgnoresTheFinerPlace(t *testing.T) {
 	drawing := drawerOf(t, "portofino", 3)
-	row := drawing.number("storey-height", Place{Bay: 1, Storey: 4})
-	if row != drawing.number("storey-height", Place{Bay: 9}) {
+	row := drawing.number("storey-height", place{Bay: 1, Storey: 4})
+	if row != drawing.number("storey-height", place{Bay: 9}) {
 		t.Error("a row's element changed from bay to bay")
 	}
-	bay := drawing.count("storeys", Place{Bay: 2, Storey: 0})
-	if bay != drawing.count("storeys", Place{Bay: 2, Storey: 5}) {
+	bay := drawing.count("storeys", place{Bay: 2, Storey: 0})
+	if bay != drawing.count("storeys", place{Bay: 2, Storey: 5}) {
 		t.Error("a bay's element changed from storey to storey")
 	}
 	varied := map[int]bool{}
 	for index := range 30 {
-		varied[drawing.count("storeys", Place{Bay: index})] = true
+		varied[drawing.count("storeys", place{Bay: index})] = true
 	}
 	if len(varied) < 2 {
 		t.Errorf("a bay's storeys never varied across bays: %v", varied)
@@ -116,7 +116,7 @@ func TestADrawAtACoarseScopeIgnoresTheFinerPlace(t *testing.T) {
 func TestADistrictIsSharedByTheSeedsThatAgreeButInTheLastDigits(t *testing.T) {
 	names := func(seed Seed) string {
 		drawing := drawerOf(t, "midwest", seed)
-		return fmt.Sprint(namesOf(drawing.subset("palette", 1, Place{})))
+		return fmt.Sprint(namesOf(drawing.subset("palette", 1, place{})))
 	}
 	if names(256) != names(257) || names(256) != names(511) {
 		t.Error("seeds in one district drew different palettes")
@@ -132,24 +132,24 @@ func TestADistrictIsSharedByTheSeedsThatAgreeButInTheLastDigits(t *testing.T) {
 
 func TestAnElementTheCultureLacksIsRefusedWhenAsked(t *testing.T) {
 	drawing := drawerOf(t, "midwest", 1)
-	drawing.count("flying-buttresses", Place{})
+	drawing.count("flying-buttresses", place{})
 	if drawing.trouble == nil ||
 		!strings.Contains(drawing.trouble.Error(), "flying-buttresses") {
 		t.Errorf("an unknown element was drawn: %v", drawing.trouble)
 	}
-	if drawing.number("bay-width", Place{}) != 0 {
+	if drawing.number("bay-width", place{}) != 0 {
 		t.Error("a drawer that had failed went on drawing")
 	}
 }
 
 func TestAnElementAskedForTheWrongWayIsRefused(t *testing.T) {
 	drawing := drawerOf(t, "midwest", 1)
-	drawing.count("bay-width", Place{})
+	drawing.count("bay-width", place{})
 	if drawing.trouble == nil {
 		t.Error("a range of metres was drawn as a count")
 	}
 	other := drawerOf(t, "midwest", 1)
-	other.chance("bay-width", Place{})
+	other.chance("bay-width", place{})
 	if other.trouble == nil {
 		t.Error("a range was drawn as a chance")
 	}
@@ -159,13 +159,13 @@ func TestAWeightedPickSkipsWhatItIsToldToAndOnlyThat(t *testing.T) {
 	drawing := drawerOf(t, "groningen", 5)
 	options := drawing.options("palette")
 	for bay := range 40 {
-		if drawing.pick("palette", options, Place{Bay: bay},
+		if drawing.pick("palette", options, place{Bay: bay},
 			"blue", "red", "grey").Name != "orange" {
 			t.Fatal("a skipped option was picked")
 		}
 	}
 	all := namesOf(options)
-	if drawing.pick("palette", options, Place{}, all...).Name == "" {
+	if drawing.pick("palette", options, place{}, all...).Name == "" {
 		t.Error("with every option skipped, nothing was picked")
 	}
 }

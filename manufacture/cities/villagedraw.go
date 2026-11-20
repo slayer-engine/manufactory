@@ -17,8 +17,8 @@ import (
 func (job *houseJob) roofed() {
 	drawing, house := job.drawing, job.house
 	lot := house.Lot
-	shape := massShape{width: lot.Width(), depth: lot.Depth()}
-	roof, err := drawing.roof(job.at, shape, house.wall).Parts()
+	shape := massShape{width: lot.width(), depth: lot.depth()}
+	roof, err := drawing.roof(job.at, shape, house.wall).parts()
 	drawing.fail(err)
 	job.add(tiers(within(roof, standingAt(maths.V(lot.X0, house.Height,
 		lot.Z0))), hullLevel))
@@ -38,7 +38,7 @@ func (job *houseJob) roofed() {
 // shack is a room built on the roof at its front left corner, as deep as
 // the draw gives and no deeper than the front third of the roof, clear of
 // what stands along the roof's middle.
-func (job *houseJob) shack(area roofArea) []Placed {
+func (job *houseJob) shack(area roofArea) []placedElement {
 	drawing := job.drawing
 	deep := min(drawing.number("shack-depth", job.at),
 		(area.z1-area.z0)/shackShare)
@@ -49,7 +49,7 @@ func (job *houseJob) shack(area roofArea) []Placed {
 	}
 	sheet := paint("shack", drawing.pick("shack-colour",
 		drawing.options("shack-colour"), job.at))
-	return []Placed{put("shack", size, sheet,
+	return []placedElement{put("shack", size, sheet,
 		maths.V(area.x0, area.y, area.z1-deep))}
 }
 
@@ -59,7 +59,7 @@ const shackShare = 3
 
 // planters are boxes of earth along the back of the roof, the same gap
 // apart, each with its leaves standing out of it.
-func (job *houseJob) planters(area roofArea) []Placed {
+func (job *houseJob) planters(area roofArea) []placedElement {
 	drawing := job.drawing
 	box := Box{drawing.fixed("planter-length"),
 		drawing.fixed("planter-height"), drawing.fixed("planter-depth")}
@@ -77,7 +77,7 @@ func (job *houseJob) planters(area roofArea) []Placed {
 	}
 	earth := paint("planter", drawing.pick("planter-colour",
 		drawing.options("planter-colour"), job.at))
-	var parts []Placed
+	var parts []placedElement
 	for _, left := range lefts {
 		corner := maths.V(left, area.y, area.z0)
 		parts = append(parts, put("planter", box, earth, corner),
@@ -89,14 +89,14 @@ func (job *houseJob) planters(area roofArea) []Placed {
 }
 
 // placed is the house as a node standing in the frame of what holds it.
-func (house VillageHouse) placed() Placed {
-	return deferred(&Node{Bounds: house.Bounds(), Draw: house.drawn})
+func (house villageHouse) placed() placedElement {
+	return deferred(&node{Bounds: house.bounds(), Draw: house.drawn})
 }
 
-// Bounds is the box the house fills, from the lowest ground under it to
+// bounds is the box the house fills, from the lowest ground under it to
 // the top of the most that may stand on its roof, in the frame of what
 // holds it.
-func (house VillageHouse) Bounds() maths.Box {
+func (house villageHouse) bounds() maths.Box {
 	lot, footing := house.Lot, house.Footing
 	return maths.Box{Min: maths.V(lot.X0, footing.Low, lot.Z0),
 		Max: maths.V(lot.X1, footing.Base+house.Height+roofAllowance,
@@ -108,9 +108,9 @@ func (house VillageHouse) Bounds() maths.Box {
 // holds all of it.
 const roofAllowance = 8
 
-// Volume is the box of air the house's walls fill, for what is hung
+// volume is the box of air the house's walls fill, for what is hung
 // between houses: from its floor to its top, over its lot.
-func (house VillageHouse) Volume(plot int) Volume {
+func (house villageHouse) volume(plot int) Volume {
 	lot, base := house.Lot, house.Footing.Base
 	return Volume{Kind: "village house", Plot: plot,
 		Low:  [3]float64{lot.X0, base, lot.Z0},
@@ -120,31 +120,31 @@ func (house VillageHouse) Volume(plot int) Volume {
 // drawn is the house at a level: its walls, every part kept for the level
 // or a coarser one, and the signs on its lanes above the hull, all stood
 // on its footing.
-func (house VillageHouse) drawn(level Detail) ([]Placed, error) {
+func (house villageHouse) drawn(level Detail) ([]placedElement, error) {
 	parts, err := house.walled(level)
 	if err != nil {
 		return nil, err
 	}
 	for _, one := range house.tiers {
 		if rank(level) >= rank(one.least) {
-			parts = append(parts, one.Placed)
+			parts = append(parts, one.placedElement)
 		}
 	}
 	signs, err := house.signed(level)
 	if err != nil {
 		return nil, err
 	}
-	return Planted(append(parts, signs...), house.Lot, house.Footing)
+	return planted(append(parts, signs...), house.Lot, house.Footing)
 }
 
 // walled is the house's walls at a level: at the hull one box over its
 // lot with its lit windows on it, and at any other its body behind the
 // cuts of its faces and each face as it is drawn at the level.
-func (house VillageHouse) walled(level Detail) ([]Placed, error) {
+func (house villageHouse) walled(level Detail) ([]placedElement, error) {
 	lot := house.Lot
 	if level == hullLevel {
-		parts := []Placed{put("wall", Box{lot.Width(), house.Height,
-			lot.Depth()}, house.wall, maths.V(lot.X0, 0, lot.Z0))}
+		parts := []placedElement{put("wall", Box{lot.width(), house.Height,
+			lot.depth()}, house.wall, maths.V(lot.X0, 0, lot.Z0))}
 		for side, face := range house.faces {
 			frame, _ := wallFrame(lot, side, house.shell)
 			parts = append(parts, within(face.lit(), frame)...)
@@ -152,8 +152,8 @@ func (house VillageHouse) walled(level Detail) ([]Placed, error) {
 		return parts, nil
 	}
 	inset := house.shell
-	parts := []Placed{put("wall", Box{lot.Width() - 2*inset, house.Height,
-		lot.Depth() - 2*inset}, house.wall, maths.V(lot.X0+inset, 0,
+	parts := []placedElement{put("wall", Box{lot.width() - 2*inset, house.Height,
+		lot.depth() - 2*inset}, house.wall, maths.V(lot.X0+inset, 0,
 		lot.Z0+inset))}
 	for side, face := range house.faces {
 		frame, _ := wallFrame(lot, side, inset)
@@ -169,8 +169,8 @@ func (house VillageHouse) walled(level Detail) ([]Placed, error) {
 // lit is the lit windows of a face on the plane of its wall, each a pane
 // that glows with the light of its lamp, if it has one; a dark window is
 // none.
-func (facade Facade) lit() []Placed {
-	var parts []Placed
+func (facade facade) lit() []placedElement {
+	var parts []placedElement
 	for index, openings := range facade.Storeys {
 		floor := facade.floorAt(index)
 		for _, opening := range openings {
@@ -192,21 +192,21 @@ func rank(level Detail) int {
 
 // signed is the signs the house hangs on its lanes at a level: none at the
 // hull, where a sign is not seen.
-func (house VillageHouse) signed(level Detail) ([]Placed, error) {
+func (house villageHouse) signed(level Detail) ([]placedElement, error) {
 	if level == hullLevel || !slices.Contains(house.Lanes[:], true) {
 		return nil, nil
 	}
-	return Signs(house, house.signs, ConstantLevel(level))
+	return signs(house, house.signs, ConstantLevel(level))
 }
 
 // SignMounts is the places a house offers a sign: on each wall that faces
 // a lane, a blade sign at its start and an awning over its foot.
-func (house VillageHouse) SignMounts() ([]SignMount, error) {
+func (house villageHouse) SignMounts() ([]signMount, error) {
 	drawing, err := newDrawer(signCulture, 0)
 	if err != nil {
 		return nil, err
 	}
-	var mounts []SignMount
+	var mounts []signMount
 	for side, lane := range house.Lanes {
 		if !lane {
 			continue

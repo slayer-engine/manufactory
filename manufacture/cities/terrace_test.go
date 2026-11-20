@@ -16,7 +16,7 @@ const seeds = 24
 // level, or the test's end.
 func drawnDesign(t *testing.T, culture string, seed Seed) []Rendered {
 	t.Helper()
-	design, err := Terrace(culture, seed)
+	design, err := terraceAtDetail(culture, seed, nil, "")
 	if err != nil {
 		t.Fatalf("%s from seed %d: %v", culture, seed, err)
 	}
@@ -110,22 +110,22 @@ func TestEveryBayOfARowIsDrawnFromTheDistrictsPalette(t *testing.T) {
 }
 
 func TestAFlatRoofHasNoEavesAndBothFormsAreMet(t *testing.T) {
-	seen := map[RoofForm]bool{}
+	seen := map[roofForm]bool{}
 	for seed := range Seed(seeds) {
 		drawing, plan := planOf(t, "portofino", seed)
 		for bay := range plan.bays {
-			shape := plan.shape(drawing, Place{Bay: bay}, false)
-			roof := drawing.roof(Place{Bay: bay}, shape, nil)
+			shape := plan.shape(drawing, place{Bay: bay}, false)
+			roof := drawing.roof(place{Bay: bay}, shape, nil)
 			seen[roof.Form] = true
-			if roof.Form == Flat && roof.Eave != 0 {
+			if roof.Form == roofFlat && roof.Eave != 0 {
 				t.Errorf("a flat roof with eaves of %v", roof.Eave)
 			}
-			if roof.Form == Hip && !(roof.Eave > 0) {
+			if roof.Form == hip && !(roof.Eave > 0) {
 				t.Errorf("a hip with no eaves")
 			}
 		}
 	}
-	if !seen[Flat] || !seen[Hip] {
+	if !seen[roofFlat] || !seen[hip] {
 		t.Errorf("portofino drew only %v", seen)
 	}
 }
@@ -267,7 +267,7 @@ func TestADetachedMidwestHouseHasAGarageBesideIt(t *testing.T) {
 func TestATerraceOfACultureThatIsNotOneIsRefused(t *testing.T) {
 	for _, name := range []string{"atlantis", commonCulture,
 		condominiumCulture} {
-		if _, err := Terrace(name, 1); err == nil {
+		if _, err := terraceAtDetail(name, 1, nil, ""); err == nil {
 			t.Errorf("a terrace was drawn of %q", name)
 		}
 	}

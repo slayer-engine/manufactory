@@ -39,7 +39,7 @@ func rowHouseCladding(t *testing.T) texture.Texture {
 	t.Helper()
 	drawing := drawerOf(t, "portofino", 1)
 	tone := drawing.fixed("mortar-tone")
-	return Brick{Brick: maths.RGB(0.45, 0.25, 0.2),
+	return brick{Brick: maths.RGB(0.45, 0.25, 0.2),
 		Mortar: maths.RGB(tone, tone, tone),
 		Length: drawing.fixed("brick-length"),
 		Height: drawing.fixed("brick-height"),
@@ -52,7 +52,7 @@ func rowHouseCladding(t *testing.T) texture.Texture {
 func mainSurface(t *testing.T, skin Skin, names []string) float64 {
 	t.Helper()
 	pins := plainPins(skin)
-	pins.Style = StylePunched
+	pins.Style = stylePunched
 	most := 0.0
 	for _, name := range names {
 		for _, one := range named(drawnTower(t, towerOf(t, 3, 0, pins),
@@ -67,9 +67,9 @@ func mainSurface(t *testing.T, skin Skin, names []string) float64 {
 }
 
 // wallParts are the parts that make the wall of a skin, by skin.
-var wallParts = map[Skin][]string{SkinGranite: {"pier", "apron"},
-	SkinConcrete: {"pier", "slab edge"}, SkinGothic: {"buttress", "jamb"},
-	SkinCantilever: {"floor plate"}, SkinCurtain: {"mullion", "plant"}}
+var wallParts = map[Skin][]string{skinGranite: {"pier", "apron"},
+	skinConcrete: {"pier", "slab edge"}, skinGothic: {"buttress", "jamb"},
+	skinCantilever: {"floor plate"}, skinCurtain: {"mullion", "plant"}}
 
 func TestNoTowerSkinButMirrorIsSmootherThanARowHousesBrick(t *testing.T) {
 	least := variation(rowHouseCladding(t))
@@ -82,7 +82,7 @@ func TestNoTowerSkinButMirrorIsSmootherThanARowHousesBrick(t *testing.T) {
 }
 
 func TestOnlyTheMirrorIsLeftSmoothAndItsMetalIsSeamed(t *testing.T) {
-	pins := plainPins(SkinMirror)
+	pins := plainPins(skinMirror)
 	drawn := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 	for _, one := range named(drawn, "mullion cap") {
 		if one.Material.Texture == nil {
@@ -98,17 +98,17 @@ func TestOnlyTheMirrorIsLeftSmoothAndItsMetalIsSeamed(t *testing.T) {
 
 func TestStoneHasJointsAGrainAndAReliefAndConcreteHasBoardsAndPatches(
 	t *testing.T) {
-	granite := plainPins(SkinGranite)
-	granite.Style = StylePunched
+	granite := plainPins(skinGranite)
+	granite.Style = stylePunched
 	for name, pins := range map[string]Pins{"granite": granite,
-		"concrete": plainPins(SkinConcrete)} {
+		"concrete": plainPins(skinConcrete)} {
 		drawn := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 		piers := named(drawn, "pier")
 		if len(piers) == 0 {
 			t.Fatalf("%s: no piers", name)
 		}
 		look := piers[0].Material
-		if _, product := look.Texture.(Product); !product ||
+		if _, product := look.Texture.(product); !product ||
 			look.Crinkle == nil || !(look.Crinkle.Slope > 0) {
 			t.Errorf("%s: a pier is %T with relief %v", name, look.Texture,
 				look.Crinkle)
@@ -118,10 +118,10 @@ func TestStoneHasJointsAGrainAndAReliefAndConcreteHasBoardsAndPatches(
 
 func TestEverySurfaceFadesToItsAverageWhenFarOffAndIsItselfUpClose(
 	t *testing.T) {
-	look := Ashlar{Brick{Brick: maths.Grey(0.5), Mortar: maths.Grey(0.1),
+	look := ashlar{brick{Brick: maths.Grey(0.5), Mortar: maths.Grey(0.1),
 		Length: 1, Height: 0.5, Joint: 0.02, Tone: 0}}
 	for _, surface := range []texture.Texture{look,
-		Coursed{Lap{Board: maths.Grey(0.5), Height: 0.14, Shadow: 0.5,
+		coursed{lap{Board: maths.Grey(0.5), Height: 0.14, Shadow: 0.5,
 			Share: 0.14, Tone: 0}}} {
 		near := texture.Sample(surface, maths.V(0.5, 0.25, 0), 0)
 		far := texture.Sample(surface, maths.V(0.5, 0.25, 0), 10)
@@ -136,8 +136,8 @@ func TestEverySurfaceFadesToItsAverageWhenFarOffAndIsItselfUpClose(
 }
 
 func TestAProductMultipliesItsSurfaceByItsGrain(t *testing.T) {
-	product := Product{Surface: Uniform{Colour: maths.RGB(0.8, 0.4, 0.2)},
-		Grain: Uniform{Colour: maths.Grey(0.5)}}
+	product := product{Surface: uniform{Colour: maths.RGB(0.8, 0.4, 0.2)},
+		Grain: uniform{Colour: maths.Grey(0.5)}}
 	want := maths.RGB(0.4, 0.2, 0.1)
 	if got := product.At(maths.Vec{}); got != want {
 		t.Errorf("At is %v, wanted %v", got, want)
@@ -148,8 +148,8 @@ func TestAProductMultipliesItsSurfaceByItsGrain(t *testing.T) {
 }
 
 func TestCyberSurfacesAreGrimedAndWetAndOthersAreNot(t *testing.T) {
-	plain := plainPins(SkinConcrete)
-	cyber := plainPins(SkinConcrete)
+	plain := plainPins(skinConcrete)
+	cyber := plainPins(skinConcrete)
 	cyber.Cyber = &yes
 	for _, one := range named(drawnTower(t, towerOf(t, 3, 0, plain), "demo",
 		0), "pier") {
@@ -163,7 +163,7 @@ func TestCyberSurfacesAreGrimedAndWetAndOthersAreNot(t *testing.T) {
 		towerNumber(t, "cyber-wet-gloss")-tolerance {
 		t.Fatalf("a wet pier does not shine")
 	}
-	if _, product := piers[0].Material.Texture.(Product); !product {
+	if _, product := piers[0].Material.Texture.(product); !product {
 		t.Errorf("a wet pier is %T, not grime over its surface",
 			piers[0].Material.Texture)
 	}

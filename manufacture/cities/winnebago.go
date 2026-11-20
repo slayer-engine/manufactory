@@ -9,16 +9,16 @@ import (
 
 // The roles of a winnebago's parts. What each is made of is in data.
 const (
-	// RoleBody is the box the people live in.
-	RoleBody Role = "body"
-	// RoleCab is the lower box at the front, where it is driven from.
-	RoleCab Role = "cab"
-	// RoleGlazing is the glass of the windscreen and the side windows.
-	RoleGlazing Role = "glazing"
-	// RoleTyre is the rubber of a wheel.
-	RoleTyre Role = "tyre"
-	// RoleEntry is the door people go in by.
-	RoleEntry Role = "entry"
+	// roleBody is the box the people live in.
+	roleBody partRole = "body"
+	// roleCab is the lower box at the front, where it is driven from.
+	roleCab partRole = "cab"
+	// roleGlazing is the glass of the windscreen and the side windows.
+	roleGlazing partRole = "glazing"
+	// roleTyre is the rubber of a wheel.
+	roleTyre partRole = "tyre"
+	// roleEntry is the door people go in by.
+	roleEntry partRole = "entry"
 )
 
 // quarterTurn is a quarter of a turn, in radians. It is how a wheel is
@@ -34,23 +34,23 @@ const (
 	offSide  = 1.0
 )
 
-// Pane is a flat box standing proud of a wall: a window or a door. It is
+// pane is a flat box standing proud of a wall: a window or a door. It is
 // centred across at its place and stands on it, half its thickness out of
 // the wall, facing along its own positive z. What it is made of is its
 // role.
-type Pane struct {
+type pane struct {
 	Width, Height, Thickness float64
-	Role                     Role
+	Role                     partRole
 }
 
 // Rendered is the pane's box, with its place in its own space and the
 // look of its role.
-func (pane Pane) Rendered(level Detail) (Rendered, error) {
+func (pane pane) Rendered(level Detail) (Rendered, error) {
 	mesh, err := Box{pane.Width, pane.Height, pane.Thickness}.Mesh(level)
 	if err != nil {
 		return Rendered{}, err
 	}
-	material, err := Material(pane.Role)
+	material, err := material(pane.Role)
 	if err != nil {
 		return Rendered{}, err
 	}
@@ -60,25 +60,25 @@ func (pane Pane) Rendered(level Detail) (Rendered, error) {
 		Place: maths.NewSubspace(centred, maths.Identity, 0)}, nil
 }
 
-// Wheel is a tyre: a circle prism laid on its side, its axle along x. In
+// wheel is a tyre: a circle prism laid on its side, its axle along x. In
 // its own space its centre is the origin, and it reaches from there
 // toward negative x by its width.
-type Wheel struct{ Radius, Width float64 }
+type wheel struct{ Radius, Width float64 }
 
 // Rendered is the wheel's prism, turned on its side, in the look of the
 // tyre role.
-func (wheel Wheel) Rendered(level Detail) (Rendered, error) {
-	round := Circle{Radius: wheel.Radius}
-	mesh, err := Prism{Bottom: round, Top: round,
+func (wheel wheel) Rendered(level Detail) (Rendered, error) {
+	round := outlineCircle{Radius: wheel.Radius}
+	mesh, err := prism{Bottom: round, Top: round,
 		Height: wheel.Width}.Mesh(level)
 	if err != nil {
 		return Rendered{}, err
 	}
-	material, err := Material(RoleTyre)
+	material, err := material(roleTyre)
 	if err != nil {
 		return Rendered{}, err
 	}
-	mesh.Name = string(RoleTyre)
+	mesh.Name = string(roleTyre)
 	onItsSide := maths.Rotation(maths.ZAxis, quarterTurn)
 	return Rendered{Mesh: mesh, Material: material,
 		Place: maths.NewSubspace(maths.Vec{}, onItsSide, 0)}, nil
@@ -227,14 +227,14 @@ func standingAt(at maths.Vec) maths.Subspace {
 // masses are the winnebago's two closed volumes: the body, centred on
 // the vehicle's origin in plan, and the lower cab standing against its
 // front face. Both stand clear of the ground by the clearance.
-func (sizes winnebagoSizes) masses() []Mass {
+func (sizes winnebagoSizes) masses() []mass {
 	body := sizes.body
-	return []Mass{
-		{Name: "body", Role: RoleBody,
+	return []mass{
+		{Name: "body", Role: roleBody,
 			Form: Box{body.width, body.roof - body.clearance, body.length},
 			Place: standingAt(maths.V(-body.width/2, body.clearance,
 				-body.length/2))},
-		{Name: "cab", Role: RoleCab,
+		{Name: "cab", Role: roleCab,
 			Form: Box{body.cabWidth, body.cabRoof - body.clearance,
 				body.cabLength},
 			Place: standingAt(maths.V(-body.cabWidth/2, body.clearance,
@@ -256,15 +256,15 @@ func (sizes winnebagoSizes) axles() []float64 {
 // wheelElements is a wheel at each end of each axle, on the ground. The
 // wheel reaches toward negative x from its place, so the one on the off
 // side is turned half a turn about the vertical to reach outward there.
-func (sizes winnebagoSizes) wheelElements() []Placed {
+func (sizes winnebagoSizes) wheelElements() []placedElement {
 	wheels := sizes.wheels
-	var placed []Placed
+	var placed []placedElement
 	for _, along := range sizes.axles() {
 		for _, side := range []float64{kerbSide, offSide} {
 			turn := maths.Rotation(maths.YAxis, (1+side)*quarterTurn)
 			at := maths.V(side*wheels.track/2, wheels.radius, along)
-			placed = append(placed, Placed{
-				Element: Wheel{Radius: wheels.radius, Width: wheels.width},
+			placed = append(placed, placedElement{
+				Element: wheel{Radius: wheels.radius, Width: wheels.width},
 				Place:   maths.NewSubspace(at, turn, 0)})
 		}
 	}
@@ -280,21 +280,21 @@ func (sizes winnebagoSizes) onSide(side, sill, along float64) maths.Subspace {
 }
 
 // paneOf is a pane of an opening's size and a role.
-func paneOf(shape opening, role Role) Pane {
-	return Pane{Width: shape.width, Height: shape.height,
+func paneOf(shape opening, role partRole) pane {
+	return pane{Width: shape.width, Height: shape.height,
 		Thickness: shape.thickness, Role: role}
 }
 
 // windowElements is the side windows: the same number each side, at the
 // same places along the length.
-func (sizes winnebagoSizes) windowElements() []Placed {
+func (sizes winnebagoSizes) windowElements() []placedElement {
 	openings := sizes.openings
-	var placed []Placed
+	var placed []placedElement
 	for index := range openings.windowCount {
 		along := openings.windowFirst + float64(index)*openings.windowGap
 		for _, side := range []float64{kerbSide, offSide} {
-			placed = append(placed, Placed{
-				Element: paneOf(openings.window, RoleGlazing),
+			placed = append(placed, placedElement{
+				Element: paneOf(openings.window, roleGlazing),
 				Place:   sizes.onSide(side, openings.window.sill, along)})
 		}
 	}
@@ -307,32 +307,32 @@ func (sizes winnebagoSizes) frontFace() float64 {
 }
 
 // screenElement is the windscreen, on the cab's front face.
-func (sizes winnebagoSizes) screenElement() Placed {
+func (sizes winnebagoSizes) screenElement() placedElement {
 	openings := sizes.openings
-	return Placed{Element: paneOf(openings.screen, RoleGlazing),
+	return placedElement{Element: paneOf(openings.screen, roleGlazing),
 		Place: standingAt(maths.V(0, openings.screen.sill,
 			sizes.frontFace()))}
 }
 
 // entryElement is the entry door, on the kerb side of the body.
-func (sizes winnebagoSizes) entryElement() Placed {
+func (sizes winnebagoSizes) entryElement() placedElement {
 	openings := sizes.openings
-	return Placed{Element: paneOf(openings.entry, RoleEntry),
+	return placedElement{Element: paneOf(openings.entry, roleEntry),
 		Place: sizes.onSide(kerbSide, openings.entry.sill, openings.entryAt)}
 }
 
 // frontElements is the windscreen, on the cab's front face, and the
 // entry door, on the kerb side of the body.
-func (sizes winnebagoSizes) frontElements() []Placed {
-	return []Placed{sizes.screenElement(), sizes.entryElement()}
+func (sizes winnebagoSizes) frontElements() []placedElement {
+	return []placedElement{sizes.screenElement(), sizes.entryElement()}
 }
 
-// Winnebago is a motorhome of the common American kind as a design: a
+// winnebago is a motorhome of the common American kind as a design: a
 // tall box body with a lower box cab in front of it, six wheels, a
 // windscreen, windows down each side and an entry door on the kerb side.
 // It faces along positive z and stands on the ground at its origin's
 // height. Every dimension, count and colour is data, and picked.
-func Winnebago() (Design, error) {
+func winnebago() (Design, error) {
 	sizes, err := readWinnebago()
 	if err != nil {
 		return Design{}, err

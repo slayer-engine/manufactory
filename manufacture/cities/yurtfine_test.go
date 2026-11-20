@@ -21,7 +21,7 @@ func drawnYurt(t *testing.T, level Detail) []Rendered {
 
 // yurtRoles are the roles of the four parts a yurt has below the demo
 // level, in order: the wall, the roof, the crown and the door.
-var yurtRoles = []Role{RoleFrame, RoleCover, RoleCrown, RoleDoor}
+var yurtRoles = []partRole{roleFrame, roleCover, roleCrown, roleDoor}
 
 // outermost and innermost are how far out and in from the yurt's axis any
 // corner of a drawn part stands, once placed.
@@ -46,7 +46,7 @@ func TestTheDemoYurtIsDrawnInMorePartsThanTheQuickOne(t *testing.T) {
 }
 
 func TestTheYurtBelowTheDemoLevelIsTheYurtAsItWas(t *testing.T) {
-	old, err := Yurt()
+	old, err := yurt()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +63,7 @@ func TestTheYurtBelowTheDemoLevelIsTheYurtAsItWas(t *testing.T) {
 				level, len(yurtRoles))
 		}
 		for index, role := range yurtRoles {
-			want, err := Material(role)
+			want, err := material(role)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -238,9 +238,9 @@ func TestEveryMaterialAtTheDemoLevelThatSaysItIsTexturedIsAndOthersAreNot(
 			}
 		}
 	}
-	for _, role := range []Role{RoleCanvas, RoleCover, RoleRope, RoleBand,
-		RolePole, RoleCrown, RoleDoor, RolePaint, RoleCarpet} {
-		plain, err := Material(role)
+	for _, role := range []partRole{roleCanvas, roleCover, roleRope, roleBand,
+		rolePole, roleCrown, roleDoor, rolePaint, roleCarpet} {
+		plain, err := material(role)
 		if err != nil {
 			t.Fatal(err)
 		}

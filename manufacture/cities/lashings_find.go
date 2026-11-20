@@ -15,10 +15,10 @@ const (
 	bothAxes   = 2
 )
 
-// Street is a stretch of the ground between two walls that face each
+// street is a stretch of the ground between two walls that face each
 // other, with room over it to string cables across. The walls are faces
 // of two volumes of the group, and the cables run between them.
-type Street struct {
+type street struct {
 	// Across is the axis the cables run along: crossingX or crossingZ.
 	Across int
 	// Near and Far are where the two walls stand on that axis, the
@@ -34,23 +34,23 @@ type Street struct {
 	Floor, Top float64
 }
 
-// Along is the horizontal axis the street runs along, the one that is
+// along is the horizontal axis the street runs along, the one that is
 // not across it.
-func (street Street) Along() int { return bothAxes - street.Across }
+func (street street) along() int { return bothAxes - street.Across }
 
-// Width is how far the walls stand apart, in metres.
-func (street Street) Width() float64 { return street.Far - street.Near }
+// width is how far the walls stand apart, in metres.
+func (street street) width() float64 { return street.Far - street.Near }
 
-// Length is how far the walls face each other along the street, in
+// length is how far the walls face each other along the street, in
 // metres.
-func (street Street) Length() float64 { return street.End - street.Start }
+func (street street) length() float64 { return street.End - street.Start }
 
 // streets is every stretch of the group where two walls face across a
 // gap the culture strings, in the order of the group: for each volume,
 // those it faces on the way up each axis. A pair with another volume
 // standing between its faces in the way of the cables is not a street.
-func streets(group []Volume, drawing *drawer) []Street {
-	var found []Street
+func streets(group []Volume, drawing *drawer) []street {
+	var found []street
 	for index, near := range group {
 		for other, far := range group {
 			for _, across := range []int{crossingX, crossingZ} {
@@ -72,24 +72,24 @@ func streets(group []Volume, drawing *drawer) []Street {
 // culture strings across, they face each other along the street for as
 // far as it needs, and there is room between the retail level and the
 // lower roof.
-func facing(near, far Volume, across int, drawing *drawer) (Street, bool) {
+func facing(near, far Volume, across int, drawing *drawer) (street, bool) {
 	along := bothAxes - across
-	one := Street{Across: across, Near: near.High[across],
+	one := street{Across: across, Near: near.High[across],
 		Far:   far.Low[across],
 		Start: math.Max(near.Low[along], far.Low[along]),
 		End:   math.Min(near.High[along], far.High[along]),
 		Floor: drawing.fixed("clear-floor"),
 		Top: math.Min(near.High[heightAxis], far.High[heightAxis]) -
 			drawing.fixed("top-margin")}
-	return one, one.Width() >= drawing.fixed("span-least") &&
-		one.Width() <= drawing.fixed("span-most") &&
-		one.Length() >= drawing.fixed("run-least") &&
+	return one, one.width() >= drawing.fixed("span-least") &&
+		one.width() <= drawing.fixed("span-most") &&
+		one.length() >= drawing.fixed("run-least") &&
 		one.Top-one.Floor >= drawing.fixed("hang-least")
 }
 
 // streetBlocked is whether a volume of the group other than the street's
 // two stands in the air over the street where cables would hang.
-func streetBlocked(group []Volume, one Street) bool {
+func streetBlocked(group []Volume, one street) bool {
 	for index, other := range group {
 		if !slices.Contains(one.Faces[:], index) && other.reaches(one) {
 			return true
@@ -101,9 +101,9 @@ func streetBlocked(group []Volume, one Street) bool {
 // reaches is whether a volume has some of its own in the air a street's
 // cables hang in: between the walls, along the stretch they face and
 // between the floor and the top.
-func (volume Volume) reaches(one Street) bool {
+func (volume Volume) reaches(one street) bool {
 	return overlaps(volume, one.Across, one.Near, one.Far) &&
-		overlaps(volume, one.Along(), one.Start, one.End) &&
+		overlaps(volume, one.along(), one.Start, one.End) &&
 		overlaps(volume, heightAxis, one.Floor, one.Top)
 }
 

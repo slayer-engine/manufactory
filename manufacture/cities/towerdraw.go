@@ -25,8 +25,8 @@ type towerLooks struct {
 
 // looks draws the tower's materials from the culture.
 func (tower *Tower) looks() (towerLooks, error) {
-	drawing, at := tower.drawing, Place{}
-	glass, err := Material(RoleGlazing)
+	drawing, at := tower.drawing, place{}
+	glass, err := material(roleGlazing)
 	if err != nil {
 		return towerLooks{}, err
 	}
@@ -56,12 +56,12 @@ func (tower *Tower) looks() (towerLooks, error) {
 	return made, drawing.trouble
 }
 
-// CoreSide is the side of the square core of a tower of this many
+// coreSide is the side of the square core of a tower of this many
 // storeys, in metres. A taller tower needs more lifts, because a lift
 // serves only so many storeys before its journeys are too long to wait
 // for, and each lift needs its shaft, so the core grows with the storeys:
 // the lifts, and a fixed area for stairs, as a square.
-func CoreSide(storeys int) (float64, error) {
+func coreSide(storeys int) (float64, error) {
 	drawing, err := newDrawer(towerCulture, 0)
 	if err != nil {
 		return 0, err
@@ -107,9 +107,9 @@ func (tower *Tower) Design(level Detail, seconds float64) (Design,
 // core is the shaft's core, a square box in the middle of it, sized from
 // the shaft's storeys by CoreSide, from the base to a lift overrun above
 // the roof. It is inside the glass but for the overrun.
-func (tower *Tower) core(index int, looks towerLooks, base float64) []Placed {
+func (tower *Tower) core(index int, looks towerLooks, base float64) []placedElement {
 	shaft := tower.Shafts[index]
-	side, err := CoreSide(shaft.Storeys)
+	side, err := coreSide(shaft.Storeys)
 	tower.drawing.fail(err)
 	storey, rise, whole := tower.storeyHeight(), 0.0, true
 	for number, segment := range shaft.Segments {
@@ -127,7 +127,7 @@ func (tower *Tower) core(index int, looks towerLooks, base float64) []Placed {
 	if !(rise > 0) {
 		return nil
 	}
-	return []Placed{put("core", Box{side, rise, side}, looks.plant,
+	return []placedElement{put("core", Box{side, rise, side}, looks.plant,
 		maths.V(shaft.Centre.X-side/2, base, shaft.Centre.Z-side/2))}
 }
 
@@ -142,18 +142,18 @@ func (tower *Tower) baseHeight() float64 {
 
 // storeyHeight is the height of every storey of the tower.
 func (tower *Tower) storeyHeight() float64 {
-	return tower.drawing.number("storey-height", Place{})
+	return tower.drawing.number("storey-height", place{})
 }
 
-// Height is the height of a shaft's roof above the ground, in metres.
-func (tower *Tower) Height(shaft int) float64 {
+// height is the height of a shaft's roof above the ground, in metres.
+func (tower *Tower) height(shaft int) float64 {
 	return tower.baseHeight() + float64(tower.Shafts[shaft].Storeys)*
 		tower.storeyHeight()
 }
 
 // podium is the base the shafts stand on, a box a margin wider than all
 // of them together, when there is more than one shaft.
-func (tower *Tower) podium(looks towerLooks, height float64) []Placed {
+func (tower *Tower) podium(looks towerLooks, height float64) []placedElement {
 	if len(tower.Shafts) < 2 || !(height > 0) {
 		return nil
 	}
@@ -166,7 +166,7 @@ func (tower *Tower) podium(looks towerLooks, height float64) []Placed {
 	}
 	left := first.Centre.X - radius - margin
 	right := last.Centre.X + last.radius() + margin
-	return []Placed{put("podium", Box{right - left, height,
+	return []placedElement{put("podium", Box{right - left, height,
 		2 * (deep + margin)}, looks.podium,
 		maths.V(left, 0, -deep-margin))}
 }
@@ -176,9 +176,9 @@ func (tower *Tower) podium(looks towerLooks, height float64) []Placed {
 // dressed. The body is a prism for each part of each segment, drawn in
 // from the face by the recess, in glass or in the wall of its skin.
 func (tower *Tower) shaftParts(index int, looks towerLooks,
-	base, seconds float64) ([]Placed, error) {
+	base, seconds float64) ([]placedElement, error) {
 	shaft := tower.Shafts[index]
-	var parts []Placed
+	var parts []placedElement
 	if shaft.Nested {
 		spine, err := tower.spine(index, looks, base)
 		if err != nil {
@@ -214,7 +214,7 @@ func (tower *Tower) shaftParts(index int, looks towerLooks,
 // faceParts is one face dressed in the tower's skin, with the cyberpunk
 // layer over it and the planting on it, if the tower has them, and the
 // trees of the planting.
-func (tower *Tower) faceParts(job faceJob) ([]Placed, []Tree) {
+func (tower *Tower) faceParts(job faceJob) ([]placedElement, []Tree) {
 	parts := job.dress()
 	if tower.Cyber {
 		parts = append(parts, job.cyberFace()...)
@@ -230,7 +230,7 @@ func (tower *Tower) faceParts(job faceJob) ([]Placed, []Tree) {
 // segment below, in metres, which is the width of the ledge the setback
 // leaves along its faces: nought for the first segment and for a segment
 // that is as wide as the one below.
-func (tower *Tower) ledge(shaft Shaft, number int) float64 {
+func (tower *Tower) ledge(shaft shaft, number int) float64 {
 	if number == 0 {
 		return 0
 	}
@@ -243,7 +243,7 @@ func (tower *Tower) ledge(shaft Shaft, number int) float64 {
 // plan, run up from the foot through all of the body to where the core
 // itself rises out of it.
 func (tower *Tower) spine(index int, looks towerLooks,
-	base float64) ([]Placed, error) {
+	base float64) ([]placedElement, error) {
 	shaft := tower.Shafts[index]
 	last := len(shaft.Segments) - 1
 	plan, _, err := shaft.layer(last)
@@ -254,10 +254,10 @@ func (tower *Tower) spine(index int, looks towerLooks,
 	for _, segment := range shaft.Segments[:last] {
 		storeys += segment.Storeys
 	}
-	var parts []Placed
+	var parts []placedElement
 	for _, corners := range plan {
-		parts = append(parts, put("spine", Prism{Bottom: Polygon{corners},
-			Top: Polygon{corners}, Height: float64(storeys) *
+		parts = append(parts, put("spine", prism{Bottom: polygon{corners},
+			Top: polygon{corners}, Height: float64(storeys) *
 				tower.storeyHeight()}, looks.podium, maths.V(0, base, 0)))
 	}
 	return parts, nil
@@ -267,7 +267,7 @@ func (tower *Tower) spine(index int, looks towerLooks,
 // demo level, which is the culture's depth but never more than a share of
 // the segment's inradius, so that a narrow top is not hollowed out. Below
 // the demo level a segment has no rooms.
-func (tower *Tower) cavityOf(bottom, top [][]Corner) float64 {
+func (tower *Tower) cavityOf(bottom, top [][]outlineCorner) float64 {
 	drawing := tower.drawing
 	if drawing.level != demoLevel {
 		return 0
@@ -278,14 +278,14 @@ func (tower *Tower) cavityOf(bottom, top [][]Corner) float64 {
 
 // body is the prisms of a segment's parts, each drawn in from its faces
 // by the recess and the cavity of its rooms.
-func (tower *Tower) body(bottom, top [][]Corner, base, height float64,
-	looks towerLooks, cavity float64) ([]Placed, error) {
+func (tower *Tower) body(bottom, top [][]outlineCorner, base, height float64,
+	looks towerLooks, cavity float64) ([]placedElement, error) {
 	recess := tower.drawing.fixed("recess") + cavity
 	name := "glass"
 	if looks.body != looks.glass {
 		name = "body"
 	}
-	var parts []Placed
+	var parts []placedElement
 	for index := range bottom {
 		low, err := inset(bottom[index], recess)
 		if err != nil {
@@ -295,8 +295,8 @@ func (tower *Tower) body(bottom, top [][]Corner, base, height float64,
 		if err != nil {
 			return nil, err
 		}
-		parts = append(parts, put(name, Prism{Bottom: Polygon{low},
-			Top: Polygon{high}, Height: height}, looks.body,
+		parts = append(parts, put(name, prism{Bottom: polygon{low},
+			Top: polygon{high}, Height: height}, looks.body,
 			maths.V(0, base, 0)))
 	}
 	return parts, nil
@@ -307,14 +307,14 @@ func (tower *Tower) job(frame faceFrame, shaft, face, first, storeys,
 	total int, looks towerLooks) faceJob {
 	drawing := tower.drawing
 	module := drawing.fixed("window-module")
-	if tower.Skin == SkinGothic {
+	if tower.Skin == skinGothic {
 		module = drawing.fixed("gothic-bay")
 	}
 	return faceJob{drawing: drawing, looks: looks, frame: frame,
 		shaft: shaft, face: face, storeys: storeys, firstStorey: first,
 		shaftStoreys: total, skin: tower.Skin,
 		demo:      drawing.level == demoLevel,
-		mechEvery: drawing.count("mechanical-every", Place{}),
+		mechEvery: drawing.count("mechanical-every", place{}),
 		module:    module,
 		mullion:   drawing.fixed("mullion-width"),
 		spandrel:  drawing.fixed("spandrel-height"),
@@ -324,7 +324,7 @@ func (tower *Tower) job(frame faceFrame, shaft, face, first, storeys,
 }
 
 // lit is the material of a window's light, and whether it is on.
-func (drawing *drawer) lit(at Place) (*thing.Material, bool) {
+func (drawing *drawer) lit(at place) (*thing.Material, bool) {
 	look, err := drawing.glass(at)
 	drawing.fail(err)
 	return look, drawing.chance("lit-share", at)
@@ -334,7 +334,7 @@ func (drawing *drawer) lit(at Place) (*thing.Material, bool) {
 // above the ground, from the lowest corner to the highest, and whether
 // the shaft stands at that height. The plan is the plan at that share of
 // the segment's height between its bottom and its top.
-func (shaft Shaft) extent(at, base, storey float64) (low, high float64,
+func (shaft shaft) extent(at, base, storey float64) (low, high float64,
 	ok bool) {
 	low, high = math.Inf(1), math.Inf(-1)
 	for index, segment := range shaft.Segments {
@@ -361,7 +361,7 @@ func (shaft Shaft) extent(at, base, storey float64) (low, high float64,
 
 // joins are what joins the shafts: a skybridge between each neighbouring
 // pair at one storey, or a deck across all their tops.
-func (tower *Tower) joins(looks towerLooks, base float64) []Placed {
+func (tower *Tower) joins(looks towerLooks, base float64) []placedElement {
 	switch tower.Span {
 	case SpanSkybridge:
 		return tower.bridges(looks, base)
@@ -373,13 +373,13 @@ func (tower *Tower) joins(looks towerLooks, base float64) []Placed {
 
 // bridges are the skybridges: from the face of one shaft at the storey
 // to the face of the next, lapping into each so that it touches both.
-func (tower *Tower) bridges(looks towerLooks, base float64) []Placed {
+func (tower *Tower) bridges(looks towerLooks, base float64) []placedElement {
 	drawing, storey := tower.drawing, tower.storeyHeight()
 	at := base + float64(tower.SpanStorey)*storey
 	lap, deep := drawing.fixed("bridge-lap"), drawing.fixed("bridge-depth")
 	height := drawing.fixed("bridge-storeys") * storey
 	plate := drawing.fixed("bridge-plate")
-	var parts []Placed
+	var parts []placedElement
 	for index := 0; index+1 < len(tower.Shafts); index++ {
 		_, from, _ := tower.Shafts[index].extent(at, base, storey)
 		to, _, _ := tower.Shafts[index+1].extent(at, base, storey)
@@ -398,7 +398,7 @@ func (tower *Tower) bridges(looks towerLooks, base float64) []Placed {
 // deck is the deck laid across the tops of the shafts, which stand level
 // under it: from past the outer face of the first to past that of the
 // last, by the overhang the culture draws, with the beacons on its ends.
-func (tower *Tower) deck(looks towerLooks, base float64) []Placed {
+func (tower *Tower) deck(looks towerLooks, base float64) []placedElement {
 	drawing, storey := tower.drawing, tower.storeyHeight()
 	top := base + float64(tower.Shafts[0].Storeys)*storey
 	left, right, deep := math.Inf(1), math.Inf(-1), 0.0
@@ -410,7 +410,7 @@ func (tower *Tower) deck(looks towerLooks, base float64) []Placed {
 	overhang := drawing.fixed("deck-overhang")
 	thick := drawing.fixed("deck-thickness")
 	left, right = left-overhang, right+overhang
-	parts := []Placed{put("deck", Box{right - left, thick, 2 * deep},
+	parts := []placedElement{put("deck", Box{right - left, thick, 2 * deep},
 		looks.grid, maths.V(left, top, -deep))}
 	return append(parts, tower.beacons(looks, top+thick, []maths.Vec{
 		maths.V(left, 0, -deep), maths.V(right, 0, deep)})...)
@@ -420,13 +420,13 @@ func (tower *Tower) deck(looks towerLooks, base float64) []Placed {
 // if that height is over the least the culture says a tower must be to
 // carry them. A beacon is a small box that glows.
 func (tower *Tower) beacons(looks towerLooks, height float64,
-	at []maths.Vec) []Placed {
+	at []maths.Vec) []placedElement {
 	drawing := tower.drawing
 	if height < drawing.fixed("beacon-height") {
 		return nil
 	}
 	size := drawing.fixed("beacon-size")
-	var lamps []Placed
+	var lamps []placedElement
 	for _, place := range at {
 		lamps = append(lamps, put("beacon", Box{size, size, size},
 			looks.beacon, maths.V(place.X-size/2, height, place.Z-size/2)))

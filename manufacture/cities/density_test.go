@@ -84,11 +84,11 @@ func TestFactsThatAreNoPlaceAreRefused(t *testing.T) {
 }
 
 func TestCrowdingForcesHeightAsThePlanSays(t *testing.T) {
-	demand := Demand{Occupants: sixtyFour, Footprint: 1, PerPerson: 1,
+	demand := demand{Occupants: sixtyFour, Footprint: 1, PerPerson: 1,
 		Crush: crushStanding}
 	for crowding, want := range map[float64]int{1: 64, 4: 16, 3: 22} {
 		demand.Crowding = crowding
-		storeys, err := demand.Storeys()
+		storeys, err := demand.storeys()
 		if err != nil || storeys != want {
 			t.Errorf("crowding %v: %d storeys, %v, want %d", crowding,
 				storeys, err, want)
@@ -97,12 +97,12 @@ func TestCrowdingForcesHeightAsThePlanSays(t *testing.T) {
 }
 
 func TestStoreysNeverFallAsDemandRises(t *testing.T) {
-	demand := Demand{Footprint: 340, PerPerson: 7, Crowding: 1.5,
+	demand := demand{Footprint: 340, PerPerson: 7, Crowding: 1.5,
 		Crush: crushStanding}
 	last := 0
 	for people := 1; people < 5000; people += 37 {
 		demand.Occupants = people
-		storeys, err := demand.Storeys()
+		storeys, err := demand.storeys()
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -110,38 +110,38 @@ func TestStoreysNeverFallAsDemandRises(t *testing.T) {
 			t.Fatalf("%d people need %d storeys, fewer than %d", people,
 				storeys, last)
 		}
-		if demand.Held(storeys) < people {
+		if demand.held(storeys) < people {
 			t.Fatalf("%d storeys hold %d, not the %d asked", storeys,
-				demand.Held(storeys), people)
+				demand.held(storeys), people)
 		}
 		last = storeys
 	}
 }
 
 func TestNoFloorIsCrowdedPastTheCrush(t *testing.T) {
-	demand := Demand{Occupants: sixtyFour, Footprint: 1, PerPerson: 1,
+	demand := demand{Occupants: sixtyFour, Footprint: 1, PerPerson: 1,
 		Crowding: crushStanding + 1, Crush: crushStanding}
-	if storeys, err := demand.Storeys(); err == nil {
+	if storeys, err := demand.storeys(); err == nil {
 		t.Errorf("a crowding over the crush limit gave %d storeys", storeys)
 	}
 	demand.Crowding = crushStanding
-	if _, err := demand.Storeys(); err != nil {
+	if _, err := demand.storeys(); err != nil {
 		t.Errorf("a crowding at the crush limit was refused: %v", err)
 	}
 }
 
 func TestADemandOfNoOneOrOnNothingIsRefused(t *testing.T) {
-	sound := Demand{Occupants: 1, Footprint: 1, PerPerson: 1, Crowding: 1,
+	sound := demand{Occupants: 1, Footprint: 1, PerPerson: 1, Crowding: 1,
 		Crush: crushStanding}
-	for name, flaw := range map[string]func(*Demand){
-		"no one":       func(demand *Demand) { demand.Occupants = 0 },
-		"no footprint": func(demand *Demand) { demand.Footprint = 0 },
-		"no crowding":  func(demand *Demand) { demand.Crowding = 0 },
-		"no floor":     func(demand *Demand) { demand.PerPerson = 0.5 },
+	for name, flaw := range map[string]func(*demand){
+		"no one":       func(demand *demand) { demand.Occupants = 0 },
+		"no footprint": func(demand *demand) { demand.Footprint = 0 },
+		"no crowding":  func(demand *demand) { demand.Crowding = 0 },
+		"no floor":     func(demand *demand) { demand.PerPerson = 0.5 },
 	} {
 		demand := sound
 		flaw(&demand)
-		if _, err := demand.Storeys(); err == nil {
+		if _, err := demand.storeys(); err == nil {
 			t.Errorf("%s: %+v gave storeys", name, demand)
 		}
 	}

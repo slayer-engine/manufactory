@@ -89,11 +89,11 @@ const (
 	SpanDeck SpanKind = "deck"
 )
 
-// Segment is a stretch of a shaft with one outline at its bottom and
+// segment is a stretch of a shaft with one outline at its bottom and
 // another at its top, built as a prism of the two, so a taper or a
 // setback is only a top smaller than the bottom.
-type Segment struct {
-	Bottom, Top Shape
+type segment struct {
+	Bottom, Top footprintShape
 	// Storeys is how many floors the segment has.
 	Storeys int
 	// Turn is how many degrees about the vertical axis the segment's
@@ -105,11 +105,11 @@ type Segment struct {
 	Style string
 }
 
-// Shaft is one stack of segments on a base, standing on its own centre
+// shaft is one stack of segments on a base, standing on its own centre
 // and ending at its own height.
-type Shaft struct {
-	Centre   Corner
-	Segments []Segment
+type shaft struct {
+	Centre   outlineCorner
+	Segments []segment
 	// Storeys is all the shaft's floors.
 	Storeys int
 	// Crown, Penthouse, Deck, Spire and LitCrown say what is on top.
@@ -141,7 +141,7 @@ type Shaft struct {
 type Tower struct {
 	Irregularity float64
 	Plan         Plan
-	Shafts       []Shaft
+	Shafts       []shaft
 	Span         SpanKind
 	// SpanStorey is the storey of the skybridges, counted from the
 	// shaft's own first floor.
@@ -171,12 +171,12 @@ type Tower struct {
 // gate is whether a feature that comes with a share, at an irregularity
 // of one, comes at this irregularity: the share, taken down by the
 // irregularity raised to the culture's gate power.
-func (drawing *drawer) gate(name string, at Place, irregularity float64,
+func (drawing *drawer) gate(name string, at place, irregularity float64,
 	pinned *bool) bool {
 	if pinned != nil {
 		return *pinned
 	}
-	each, found := drawing.found(name, DrawShare)
+	each, found := drawing.found(name, drawShare)
 	power := drawing.fixed("gate-power")
 	reachable := each.Share * math.Pow(irregularity, power)
 	return found && drawing.share(each, each.Scope, "", at) < reachable
@@ -184,9 +184,9 @@ func (drawing *drawer) gate(name string, at Place, irregularity float64,
 
 // reach is a count drawn from the least of its range up to as far toward
 // the most as the irregularity takes it: at nought always the least.
-func (drawing *drawer) reach(name string, at Place,
+func (drawing *drawer) reach(name string, at place,
 	irregularity float64) int {
-	each, found := drawing.found(name, DrawRange)
+	each, found := drawing.found(name, drawRange)
 	if !found {
 		return 0
 	}
@@ -205,8 +205,8 @@ func (drawing *drawer) resolved(given Irregularity) (float64, error) {
 		}
 		return given.Value, nil
 	}
-	each, found := drawing.found("skyline-draw", DrawRange)
-	share := drawing.share(each, each.Scope, "", Place{})
+	each, found := drawing.found("skyline-draw", drawRange)
+	share := drawing.share(each, each.Scope, "", place{})
 	value := each.Least + (each.Most-each.Least)*
 		math.Pow(share, drawing.fixed("skyline-power"))
 	return value, boolError(found, "skyline-draw")
@@ -253,7 +253,7 @@ func (tower *Tower) draw(pins Pins) error {
 	if err := tower.dressed(pins); err != nil {
 		return err
 	}
-	count := drawing.reach("shafts", Place{}, reach)
+	count := drawing.reach("shafts", place{}, reach)
 	if pins.Shafts != 0 {
 		count = pins.Shafts
 	}
@@ -302,10 +302,10 @@ func (tower *Tower) planOf(pins Pins) Plan {
 	if pins.Plan != "" {
 		return pins.Plan
 	}
-	if !drawing.gate("plan-irregular", Place{}, tower.Irregularity, nil) {
-		return PlanRectangle
+	if !drawing.gate("plan-irregular", place{}, tower.Irregularity, nil) {
+		return planRectangle
 	}
-	return Plan(drawing.pick("plan", drawing.options("plan"), Place{}).Name)
+	return Plan(drawing.pick("plan", drawing.options("plan"), place{}).Name)
 }
 
 // spanOf is what joins the shafts, which is nothing for a single shaft.
@@ -317,24 +317,24 @@ func (tower *Tower) spanOf(pins Pins, shafts int) SpanKind {
 	if pins.Span != "" {
 		return pins.Span
 	}
-	if !drawing.gate("span", Place{}, tower.Irregularity, nil) {
+	if !drawing.gate("span", place{}, tower.Irregularity, nil) {
 		return SpanNone
 	}
 	kinds := drawing.options("span-kind")
-	return SpanKind(drawing.pick("span-kind", kinds, Place{}).Name)
+	return SpanKind(drawing.pick("span-kind", kinds, place{}).Name)
 }
 
 // stack draws each shaft's segments. Shafts end at their own heights,
 // except under a deck, which needs them level.
 func (tower *Tower) stack(pins Pins, count int) error {
 	drawing, reach := tower.drawing, tower.Irregularity
-	total := drawing.count("base-storeys", Place{}) +
-		drawing.reach("extra-storeys", Place{}, reach)
+	total := drawing.count("base-storeys", place{}) +
+		drawing.reach("extra-storeys", place{}, reach)
 	if pins.Storeys > 0 {
 		total = pins.Storeys
 	}
 	for index := range count {
-		at := Place{Bay: index}
+		at := place{Bay: index}
 		storeys := total
 		if index > 0 && tower.Span != SpanDeck {
 			storeys = int(float64(total) * drawing.number("shaft-height-share",
@@ -346,7 +346,7 @@ func (tower *Tower) stack(pins Pins, count int) error {
 		}
 		tower.Shafts = append(tower.Shafts, shaft)
 	}
-	tower.SpanStorey = int(drawing.number("span-height", Place{}) *
+	tower.SpanStorey = int(drawing.number("span-height", place{}) *
 		float64(tower.lowest()))
 	return drawing.trouble
 }

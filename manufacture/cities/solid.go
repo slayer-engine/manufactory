@@ -12,13 +12,13 @@ import (
 // errNoMaterial is the refusal of a solid that has no material.
 var errNoMaterial = errors.New("cities: a solid needs a material")
 
-// Solid is a form in a material it is given. A mass takes its material
+// solid is a form in a material it is given. A mass takes its material
 // from a role; a solid is for the parts whose material a culture draws,
 // a wall painted this colour, a window lit at that heat. It stands where
 // its place says, in the frame of whatever holds it.
-type Solid struct {
+type solid struct {
 	Name     string
-	Form     Form
+	Form     form
 	Material *thing.Material
 	// Lamp, if given, makes the solid a light as well.
 	Lamp *Lamp
@@ -26,7 +26,7 @@ type Solid struct {
 
 // Rendered is the solid's form meshed at the level, in its material, at
 // the origin of its own frame.
-func (solid Solid) Rendered(level Detail) (Rendered, error) {
+func (solid solid) Rendered(level Detail) (Rendered, error) {
 	if solid.Material == nil {
 		return Rendered{}, fmt.Errorf("cities: %s: %w", solid.Name,
 			errNoMaterial)
@@ -42,49 +42,49 @@ func (solid Solid) Rendered(level Detail) (Rendered, error) {
 
 // put is a solid placed with its own origin at a point of its holder's
 // frame.
-func put(name string, form Form, material *thing.Material,
-	at maths.Vec) Placed {
-	return Placed{Element: Solid{Name: name, Form: form,
+func put(name string, form form, material *thing.Material,
+	at maths.Vec) placedElement {
+	return placedElement{Element: solid{Name: name, Form: form,
 		Material: material}, Place: standingAt(at)}
 }
 
 // within is the parts as they stand in a parent frame: each place taken
 // out through the parent's. The parts given are not changed.
-func within(parts []Placed, parent maths.Subspace) []Placed {
-	moved := make([]Placed, len(parts))
+func within(parts []placedElement, parent maths.Subspace) []placedElement {
+	moved := make([]placedElement, len(parts))
 	for index, part := range parts {
 		moved[index] = liftedInto(part, parent)
 	}
 	return moved
 }
 
-// Ridge is the way a roof's ridge, or an extrusion's length, runs on
+// ridge is the way a roof's ridge, or an extrusion's length, runs on
 // the ground: along the x axis or along the z axis.
-type Ridge int
+type ridge int
 
 const (
-	// RidgeAlongX runs the length along the x axis, and the section
+	// ridgeAlongX runs the length along the x axis, and the section
 	// across the z axis.
-	RidgeAlongX Ridge = iota
-	// RidgeAlongZ runs the length along the z axis, and the section
+	ridgeAlongX ridge = iota
+	// ridgeAlongZ runs the length along the z axis, and the section
 	// across the x axis.
-	RidgeAlongZ
+	ridgeAlongZ
 )
 
-// Extrusion is a convex section carried a length along its ridge: a
+// extrusion is a convex section carried a length along its ridge: a
 // triangle laid on its side is a gable. A corner of the section says how
 // far across the ridge it stands, in X, and how high, in Z; the section
 // is flat in that plane, and its height stands on the ground.
-type Extrusion struct {
-	Section []Corner
+type extrusion struct {
+	Section []outlineCorner
 	Length  float64
-	Ridge   Ridge
+	Ridge   ridge
 }
 
 // Mesh makes the extrusion's two ends and the walls between them, wound
 // outward. It refuses a length that is not positive and a section that
 // is not convex with at least three corners.
-func (extrusion Extrusion) Mesh(Detail) (*Mesh, error) {
+func (extrusion extrusion) Mesh(Detail) (*Mesh, error) {
 	if !(extrusion.Length > 0) || len(extrusion.Section) < leastSides {
 		return nil, fmt.Errorf("cities: an extrusion needs a positive "+
 			"length and at least %d corners in its section, not %v and %d",
@@ -105,7 +105,7 @@ func (extrusion Extrusion) Mesh(Detail) (*Mesh, error) {
 }
 
 // ends is the section laid at the start of the length and at its end.
-func (extrusion Extrusion) ends() (near, far []maths.Vec) {
+func (extrusion extrusion) ends() (near, far []maths.Vec) {
 	for _, corner := range extrusion.Section {
 		near = append(near, extrusion.lay(corner, 0))
 		far = append(far, extrusion.lay(corner, extrusion.Length))
@@ -115,8 +115,8 @@ func (extrusion Extrusion) ends() (near, far []maths.Vec) {
 
 // lay is a corner of the section, at a distance along the ridge, as a
 // point on the ground and above it.
-func (extrusion Extrusion) lay(corner Corner, along float64) maths.Vec {
-	if extrusion.Ridge == RidgeAlongX {
+func (extrusion extrusion) lay(corner outlineCorner, along float64) maths.Vec {
+	if extrusion.Ridge == ridgeAlongX {
 		return maths.V(along, corner.Z, corner.X)
 	}
 	return maths.V(corner.X, corner.Z, along)

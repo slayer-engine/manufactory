@@ -13,7 +13,7 @@ import (
 // the wall, each face made as the sign's make says. Its frame has its x out
 // of the wall, its y up from the top of the bracket, and its z across, the
 // cabinet between the two faces, from the top of the bracket down.
-func (job signJob) blade(mount SignMount) []Placed {
+func (job signJob) blade(mount signMount) []placedElement {
 	drawing := job.drawing
 	word := strings.ReplaceAll(job.tradeWord("short"), " ", "")
 	cells := float64(len([]rune(word)))
@@ -52,12 +52,12 @@ func (job signJob) blade(mount SignMount) []Placed {
 // bracket is the two arms a blade sign's cabinet hangs from, which run out
 // of the wall, one near the top of the cabinet and one near its foot, each
 // on a plate bolted to the wall.
-func (job signJob) bracket(reach, high, arm float64) []Placed {
+func (job signJob) bracket(reach, high, arm float64) []placedElement {
 	drawing := job.drawing
 	hang, plate := drawing.fixed("sign-blade-hang"),
 		drawing.fixed("sign-plate-side")
 	across := -arm / half
-	var parts []Placed
+	var parts []placedElement
 	for _, low := range []float64{-hang - arm, hang - high} {
 		parts = append(parts, put("sign arm", Box{reach, arm, arm}, job.frame,
 			maths.V(0, low, across)))
@@ -73,7 +73,7 @@ func (job signJob) bracket(reach, high, arm float64) []Placed {
 // the top and the foot of the cabinet, wider than it, a stay from the wall
 // above the bracket down to the top arm, and the feed: a conduit up from
 // the cabinet's top, along to the wall, and into a junction box.
-func (job signJob) bladeRig(reach, wide, high, thick, arm float64) []Placed {
+func (job signJob) bladeRig(reach, wide, high, thick, arm float64) []placedElement {
 	if !job.lettered() {
 		return nil
 	}
@@ -87,7 +87,7 @@ func (job signJob) bladeRig(reach, wide, high, thick, arm float64) []Placed {
 	arm0 := -hang - arm/half
 	anchor := maths.V(0, arm0+drawing.fixed("sign-stay-rise"), 0)
 	level := lid + drawing.fixed("sign-blade-riser")
-	parts := []Placed{
+	parts := []placedElement{
 		put("sign cap", Box{wide + 2*over, lid, thick + 2*over}, job.frame,
 			maths.V(left, 0, -thick/half-over)),
 		put("sign cap", Box{wide + 2*over, lid, thick + 2*over}, job.frame,

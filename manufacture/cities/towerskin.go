@@ -21,35 +21,35 @@ type Skin string
 
 // The skins a tower may wear.
 const (
-	// SkinCurtain is the plain grid of mullions, spandrels and glass.
-	SkinCurtain Skin = "curtain"
-	// SkinMirror is a mirror glass curtain wall: unitized panels, caps on
+	// skinCurtain is the plain grid of mullions, spandrels and glass.
+	skinCurtain Skin = "curtain"
+	// skinMirror is a mirror glass curtain wall: unitized panels, caps on
 	// the mullions, opaque bands at each slab, panels a little out of true.
-	SkinMirror Skin = "mirror"
-	// SkinGranite is stone, polished or flamed, with windows punched in
+	skinMirror Skin = "mirror"
+	// skinGranite is stone, polished or flamed, with windows punched in
 	// it or ribbon windows between bands of it.
-	SkinGranite Skin = "granite"
-	// SkinConcrete is board-marked poured concrete: slabs expressed on the
+	skinGranite Skin = "granite"
+	// skinConcrete is board-marked poured concrete: slabs expressed on the
 	// face, piers standing out, windows set deep between them.
-	SkinConcrete Skin = "concrete"
-	// SkinGothic is stone buttresses unbroken to the top, pinnacles on
+	skinConcrete Skin = "concrete"
+	// skinGothic is stone buttresses unbroken to the top, pinnacles on
 	// them, tracery under the crown, and figures on the ledges.
-	SkinGothic Skin = "gothic"
-	// SkinCantilever is floor plates thrown out past the glass, and a
+	skinGothic Skin = "gothic"
+	// skinCantilever is floor plates thrown out past the glass, and a
 	// cable net across it.
-	SkinCantilever Skin = "cantilever"
-	// SkinVaporwave is pastel bands that run from one colour at the foot to
+	skinCantilever Skin = "cantilever"
+	// skinVaporwave is pastel bands that run from one colour at the foot to
 	// another at the top, marble, and glass block.
-	SkinVaporwave Skin = "vaporwave"
-	// SkinStainless is stainless steel, with a ribbon of glass and a
+	skinVaporwave Skin = "vaporwave"
+	// skinStainless is stainless steel, with a ribbon of glass and a
 	// horizontal fin at the head of every window.
-	SkinStainless Skin = "stainless"
+	skinStainless Skin = "stainless"
 )
 
 // SkinNames are the skins there are.
 func SkinNames() []Skin {
-	return []Skin{SkinCurtain, SkinMirror, SkinGranite, SkinConcrete,
-		SkinGothic, SkinCantilever, SkinVaporwave, SkinStainless}
+	return []Skin{skinCurtain, skinMirror, skinGranite, skinConcrete,
+		skinGothic, skinCantilever, skinVaporwave, skinStainless}
 }
 
 // Use is what a segment of a shaft is for, which says how its windows are
@@ -59,21 +59,21 @@ type Use string
 
 // The uses a segment may have.
 const (
-	// UseOffice lights whole floors, in a cool white.
-	UseOffice Use = "office"
-	// UseHome lights single windows, in a warm light, some curtained.
-	UseHome Use = "home"
+	// useOffice lights whole floors, in a cool white.
+	useOffice Use = "office"
+	// useHome lights single windows, in a warm light, some curtained.
+	useHome Use = "home"
 )
 
 // UseNames are the uses there are.
-func UseNames() []Use { return []Use{UseOffice, UseHome} }
+func UseNames() []Use { return []Use{useOffice, useHome} }
 
 // The two ways a segment of granite is windowed.
 const (
-	// StylePunched is windows cut into a wall of stone, between piers.
-	StylePunched = "punched"
-	// StyleRibbon is a ribbon of glass between bands of stone.
-	StyleRibbon = "ribbon"
+	// stylePunched is windows cut into a wall of stone, between piers.
+	stylePunched = "punched"
+	// styleRibbon is a ribbon of glass between bands of stone.
+	styleRibbon = "ribbon"
 )
 
 // Tree is a tree a planted tower holds: the kind the catalogue calls it,
@@ -113,14 +113,14 @@ func (tower *Tower) dressed(pins Pins) error {
 	if pins.Use != "" && !slices.Contains(UseNames(), pins.Use) {
 		return fmt.Errorf("cities: no use %q, only %v", pins.Use, UseNames())
 	}
-	if pins.Style != "" && pins.Style != StylePunched &&
-		pins.Style != StyleRibbon {
+	if pins.Style != "" && pins.Style != stylePunched &&
+		pins.Style != styleRibbon {
 		return fmt.Errorf("cities: no style %q, only %s and %s", pins.Style,
-			StylePunched, StyleRibbon)
+			stylePunched, styleRibbon)
 	}
 	tower.Skin = tower.skinOf(pins)
-	tower.Cyber = drawing.gate("cyber", Place{}, reach, pins.Cyber)
-	tower.Planted = drawing.gate("planted", Place{}, reach, pins.Planted)
+	tower.Cyber = drawing.gate("cyber", place{}, reach, pins.Cyber)
+	tower.Planted = drawing.gate("planted", place{}, reach, pins.Planted)
 	tower.colour, tower.style, tower.width = pins.Colour, pins.Style,
 		pins.Width
 	if _, err := tower.paletteOf(); err != nil {
@@ -136,16 +136,16 @@ func (tower *Tower) skinOf(pins Pins) Skin {
 	if pins.Skin != "" {
 		return pins.Skin
 	}
-	if !drawing.gate("skin-change", Place{}, tower.Irregularity, nil) {
-		return SkinCurtain
+	if !drawing.gate("skin-change", place{}, tower.Irregularity, nil) {
+		return skinCurtain
 	}
-	return Skin(drawing.pick("skin", drawing.options("skin"), Place{}).Name)
+	return Skin(drawing.pick("skin", drawing.options("skin"), place{}).Name)
 }
 
 // paletteElements are the elements that name the main colour of a skin.
-var paletteElements = map[Skin]string{SkinMirror: "mirror-colour",
-	SkinGranite: "granite-colour", SkinConcrete: "concrete-colour",
-	SkinGothic: "gothic-stone", SkinVaporwave: "vapor-low"}
+var paletteElements = map[Skin]string{skinMirror: "mirror-colour",
+	skinGranite: "granite-colour", skinConcrete: "concrete-colour",
+	skinGothic: "gothic-stone", skinVaporwave: "vapor-low"}
 
 // paletteOf is the main colour of the skin: the option the pin names, or
 // the one the draw gives. A skin with no colour to choose has none, and a
@@ -158,7 +158,7 @@ func (tower *Tower) paletteOf() (option, error) {
 	drawing := tower.drawing
 	options := drawing.options(name)
 	if tower.colour == "" {
-		return drawing.pick(name, options, Place{}), drawing.trouble
+		return drawing.pick(name, options, place{}), drawing.trouble
 	}
 	for _, one := range options {
 		if one.Name == tower.colour {
@@ -171,7 +171,7 @@ func (tower *Tower) paletteOf() (option, error) {
 
 // used draws what each segment of a shaft is used for, and how a granite
 // segment is windowed, unless a pin says.
-func (tower *Tower) used(shaft *Shaft, at Place, pins Pins) {
+func (tower *Tower) used(shaft *shaft, at place, pins Pins) {
 	drawing := tower.drawing
 	for index := range shaft.Segments {
 		at.Storey = index
@@ -191,20 +191,20 @@ func (tower *Tower) used(shaft *Shaft, at Place, pins Pins) {
 
 // spiral is a shaft cut into blocks of a few storeys, each turned a few
 // degrees on the one below, so its floors rotate as it rises.
-func (tower *Tower) spiral(storeys int) []Segment {
+func (tower *Tower) spiral(storeys int) []segment {
 	drawing := tower.drawing
 	block := int(drawing.fixed("spiral-storeys"))
 	turn := drawing.fixed("spiral-turn")
 	shape := tower.baseShape(tower.Plan)
 	count := max(1, storeys/block)
-	made := make([]Segment, count)
+	made := make([]segment, count)
 	left := storeys
 	for index := range made {
 		each := storeys / count
 		if index == count-1 {
 			each = left
 		}
-		made[index] = Segment{Bottom: shape, Top: shape, Storeys: each,
+		made[index] = segment{Bottom: shape, Top: shape, Storeys: each,
 			Turn: turn}
 		left -= each
 	}
@@ -233,37 +233,37 @@ func (tower *Tower) skinned(made *towerLooks) error {
 	}
 	pick := func(name string) *thing.Material {
 		return paint(name, drawing.pick(name, drawing.options(name),
-			Place{}))
+			place{}))
 	}
 	made.body = made.glass
 	switch tower.Skin {
-	case SkinMirror:
+	case skinMirror:
 		made.body = paint("mirror", main)
 		made.skin = skinLooks{spandrel: pick("mirror-spandrel-colour"),
 			cap: pick("mirror-cap-colour"), panel: made.body}
-	case SkinGranite:
+	case skinGranite:
 		made.body = tower.granite(main)
 		made.skin = skinLooks{stone: made.body,
 			window: pick("window-dark")}
-	case SkinStainless:
+	case skinStainless:
 		made.body = pick("stainless-colour")
 		made.skin = skinLooks{stone: made.body,
 			window: pick("window-dark")}
-	case SkinConcrete:
+	case skinConcrete:
 		made.body = paint("concrete", main)
 		made.skin = skinLooks{stone: made.body,
 			board:  pick("concrete-board-colour"),
 			window: pick("window-dark")}
-	case SkinGothic:
+	case skinGothic:
 		made.body = paint("gothic", main)
 		made.skin = skinLooks{stone: made.body, figure: made.body,
 			window: pick("window-dark")}
-	case SkinCantilever:
+	case skinCantilever:
 		made.skin = skinLooks{plate: pick("cantilever-colour"),
 			cable: pick("cantilever-cable-colour")}
-	case SkinVaporwave:
+	case skinVaporwave:
 		made.body = paint("marble", drawing.pick("vapor-marble",
-			drawing.options("vapor-marble"), Place{}))
+			drawing.options("vapor-marble"), place{}))
 		made.skin = tower.pastels(main, made.body)
 	}
 	return drawing.trouble
@@ -274,7 +274,7 @@ func (tower *Tower) skinned(made *towerLooks) error {
 func (tower *Tower) granite(colour option) *thing.Material {
 	drawing := tower.drawing
 	finish := drawing.pick("granite-finish",
-		drawing.options("granite-finish"), Place{})
+		drawing.options("granite-finish"), place{})
 	return &thing.Material{Name: fmt.Sprintf("cities granite %s %s",
 		colour.Name, finish.Name), Colour: colourOf(colour),
 		Gloss: finish.Gloss}
@@ -285,8 +285,8 @@ func (tower *Tower) granite(colour option) *thing.Material {
 func (tower *Tower) pastels(low option, marble *thing.Material) skinLooks {
 	drawing := tower.drawing
 	high := drawing.pick("vapor-high", drawing.options("vapor-high"),
-		Place{})
-	steps := drawing.count("vapor-steps", Place{})
+		place{})
+	steps := drawing.count("vapor-steps", place{})
 	glow, tint := drawing.fixed("vapor-glow"), drawing.fixed("vapor-pane")
 	looks := skinLooks{stone: marble}
 	for step := range steps {
@@ -346,7 +346,7 @@ func (tower *Tower) wetted(made towerLooks) towerLooks {
 // temperature glowing from it. Windows lit alike have one material, so a
 // tower has a few and not a thousand.
 func (drawing *drawer) lamp(heat, share float64) *thing.Material {
-	dark, err := Material(RoleGlazing)
+	dark, err := material(roleGlazing)
 	if err != nil {
 		drawing.fail(err)
 		return nil
@@ -360,7 +360,7 @@ func (drawing *drawer) lamp(heat, share float64) *thing.Material {
 
 // spot is a draw from nought to one for a place, which is a place, a size
 // or whether a cell is lit. The salt makes the stream of one use another's.
-func (drawing *drawer) spot(salt int, at Place) float64 {
+func (drawing *drawer) spot(salt int, at place) float64 {
 	at.Row = salt
 	return drawing.number("cyber-spot", at)
 }

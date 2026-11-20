@@ -168,7 +168,7 @@ func TestABandEnclosesBothPartsCrossSectionsAtItsStation(t *testing.T) {
 			for _, band := range join.Bands {
 				at := band.Station.Dot(band.Axis)
 				for _, piece := range []int{join.Piece, join.To} {
-					for _, point := range Slice(pieces[piece],
+					for _, point := range slice(pieces[piece],
 						offsets[piece], band.Axis, at) {
 						if !insideOutline(band.Hull, band.Axis, point) {
 							t.Fatalf("seed %d: a band of part %d leaves "+
@@ -227,7 +227,7 @@ func TestTheHullOfTwoSeparateSquaresIsTheRectangleAroundThem(t *testing.T) {
 		}
 	}
 	points = append(points, maths.V(0.5, 0.5, 5), maths.V(2.5, 0.5, 5))
-	outline := Hull(points, maths.ZAxis, 5)
+	outline := hull(points, maths.ZAxis, 5)
 	if len(outline) != 4 {
 		t.Fatalf("the hull has %d corners, want 4: %v", len(outline), outline)
 	}
@@ -255,7 +255,7 @@ func TestTheHullOfManyPointsHoldsThemAllAndTurnsOneWay(t *testing.T) {
 			points = append(points, across.Scale(radius*math.Cos(angle)).
 				Add(up.Scale(radius*math.Sin(angle))).Add(axis.Scale(3)))
 		}
-		outline := Hull(points, axis, 3)
+		outline := hull(points, axis, 3)
 		for index, corner := range outline {
 			next := outline[(index+1)%len(outline)]
 			after := outline[(index+2)%len(outline)]
@@ -332,22 +332,21 @@ func TestTheEnclosedVolumeOfABoxIsItsVolume(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, err := EnclosedVolume(mesh)
-		if err != nil || math.Abs(got-want) > tolerance {
-			t.Errorf("%v encloses %v, %v; want %v", box, got, err, want)
+		if got := signedVolume(mesh.Triangles); math.Abs(got-want) > tolerance {
+			t.Errorf("%v encloses %v; want %v", box, got, want)
 		}
 	}
 }
 
 func TestTheVolumeOfAPrismIsItsAreaOverItsHeight(t *testing.T) {
-	mesh, err := Prism{Bottom: Circle{2}, Top: Circle{2},
+	mesh, err := prism{Bottom: outlineCircle{2}, Top: outlineCircle{2},
 		Height: 3}.Mesh("demo")
 	if err != nil {
 		t.Fatal(err)
 	}
 	sides := mustChoose(t, "circle-sides-demo")
 	area := sides * math.Sin(fullTurn/sides) / 2 * 4
-	if got, _ := EnclosedVolume(mesh); math.Abs(got-area*3) > tolerance {
+	if got := signedVolume(mesh.Triangles); math.Abs(got-area*3) > tolerance {
 		t.Errorf("the prism encloses %v, want %v", got, area*3)
 	}
 }
@@ -360,17 +359,11 @@ func TestAnInwardMeshHasANegativeVolumeAndIsRefused(t *testing.T) {
 	for index, triangle := range mesh.Triangles {
 		mesh.Triangles[index] = Triangle{triangle[0], triangle[2], triangle[1]}
 	}
-	if got := SignedVolume(mesh.Triangles); math.Abs(got+1) > tolerance {
+	if got := signedVolume(mesh.Triangles); math.Abs(got+1) > tolerance {
 		t.Errorf("a box wound inward has a volume of %v, want -1", got)
-	}
-	if _, err := EnclosedVolume(mesh); err == nil {
-		t.Error("a mesh wound inward was taken as enclosing a volume")
 	}
 	if _, err := NewPiece("inward", mesh.Triangles, maths.XAxis, 1); err == nil {
 		t.Error("a part wound inward was taken as a piece")
-	}
-	if _, err := EnclosedVolume(&Mesh{}); err == nil {
-		t.Error("a mesh of no faces was taken as enclosing a volume")
 	}
 }
 
@@ -380,13 +373,13 @@ func TestAnInteriorTurnsVolumeIntoFloorAndPeople(t *testing.T) {
 	floor := 1000 * plan.Interior.Share / plan.Interior.Storey
 	if math.Abs(have.FloorArea-floor) > tolerance ||
 		math.Abs(have.Occupants-floor/plan.Interior.PerPerson) > tolerance ||
-		math.Abs(have.Density()-have.Occupants/1000) > tolerance {
+		math.Abs(have.density()-have.Occupants/1000) > tolerance {
 		t.Errorf("1000 m^3 holds %v", have)
 	}
-	if double := plan.Interior.Occupancy(2000); math.Abs(double.Density()-
-		have.Density()) > tolerance {
-		t.Errorf("density changed with size: %v, %v", have.Density(),
-			double.Density())
+	if double := plan.Interior.Occupancy(2000); math.Abs(double.density()-
+		have.density()) > tolerance {
+		t.Errorf("density changed with size: %v, %v", have.density(),
+			double.density())
 	}
 }
 
@@ -427,7 +420,7 @@ func TestAPlanThatCannotMakeAClusterIsRefused(t *testing.T) {
 	} {
 		plan := good
 		change(&plan)
-		if plan.Sound() == nil {
+		if plan.sound() == nil {
 			t.Errorf("a plan with %s was taken", name)
 		}
 	}

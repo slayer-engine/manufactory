@@ -10,16 +10,16 @@ import (
 // unitBox is a unit of one box a metre wide, standing a fifth of a
 // metre from the start of its space, of a height the test gives, so a
 // run of them shows where each one went and which way it faces.
-func unitBox(height float64) Unit {
-	return func(int) ([]Placed, error) {
-		return []Placed{put("unit", Box{1, height, 1}, plainLook(),
+func unitBox(height float64) unit {
+	return func(int) ([]placedElement, error) {
+		return []placedElement{put("unit", Box{1, height, 1}, plainLook(),
 			maths.V(0.2, 0, 0))}, nil
 	}
 }
 
 // rendered is a placed part drawn, with its place taken out through the
 // part's own, so that its corners are where the run put them.
-func rendered(t *testing.T, part Placed) Rendered {
+func rendered(t *testing.T, part placedElement) Rendered {
 	t.Helper()
 	one, err := part.Element.Rendered("quick")
 	if err != nil {
@@ -30,9 +30,9 @@ func rendered(t *testing.T, part Placed) Rendered {
 }
 
 // runOf is the parts of a run, or the test's end.
-func runOf(t *testing.T, repeat Repeat) []Placed {
+func runOf(t *testing.T, repeat repeat) []placedElement {
 	t.Helper()
-	parts, err := repeat.Parts()
+	parts, err := repeat.parts()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func runOf(t *testing.T, repeat Repeat) []Placed {
 }
 
 func TestARunPlacesItsUnitCountTimesAtItsSpacing(t *testing.T) {
-	parts := runOf(t, Repeat{Count: 5, Spacing: 2, Axis: maths.XAxis,
+	parts := runOf(t, repeat{Count: 5, Spacing: 2, Axis: maths.XAxis,
 		Unit: unitBox(1)})
 	if len(parts) != 5 {
 		t.Fatalf("%d parts, want 5", len(parts))
@@ -55,7 +55,7 @@ func TestARunPlacesItsUnitCountTimesAtItsSpacing(t *testing.T) {
 }
 
 func TestARunAlongTheAxisUpStacksStoreys(t *testing.T) {
-	parts := runOf(t, Repeat{Count: 3, Spacing: 3, Axis: maths.YAxis,
+	parts := runOf(t, repeat{Count: 3, Spacing: 3, Axis: maths.YAxis,
 		Unit: unitBox(2)})
 	_, high := reach(rendered(t, parts[2]))
 	if math.Abs(high.Y-8) > tolerance {
@@ -64,7 +64,7 @@ func TestARunAlongTheAxisUpStacksStoreys(t *testing.T) {
 }
 
 func TestHandingMirrorsEveryOtherUnit(t *testing.T) {
-	parts := runOf(t, Repeat{Count: 4, Spacing: 2, Axis: maths.XAxis,
+	parts := runOf(t, repeat{Count: 4, Spacing: 2, Axis: maths.XAxis,
 		Handed: true, Unit: unitBox(1)})
 	for index, part := range parts {
 		low, high := reach(rendered(t, part))
@@ -81,7 +81,7 @@ func TestHandingMirrorsEveryOtherUnit(t *testing.T) {
 }
 
 func TestAReflectedUnitStillFacesOutward(t *testing.T) {
-	parts := runOf(t, Repeat{Count: 2, Spacing: 2, Axis: maths.XAxis,
+	parts := runOf(t, repeat{Count: 2, Spacing: 2, Axis: maths.XAxis,
 		Handed: true, Unit: unitBox(1)})
 	for index, part := range parts {
 		if got := volume(rendered(t, part).Mesh); math.Abs(got-1) >
@@ -92,7 +92,7 @@ func TestAReflectedUnitStillFacesOutward(t *testing.T) {
 }
 
 func TestARunWithoutHandingMirrorsNothing(t *testing.T) {
-	parts := runOf(t, Repeat{Count: 2, Spacing: 2, Axis: maths.XAxis,
+	parts := runOf(t, repeat{Count: 2, Spacing: 2, Axis: maths.XAxis,
 		Unit: unitBox(1)})
 	low, _ := reach(rendered(t, parts[1]))
 	if math.Abs(low.X-2.2) > tolerance {
@@ -101,7 +101,7 @@ func TestARunWithoutHandingMirrorsNothing(t *testing.T) {
 }
 
 func TestTheEndUnitsOfARunMayDiffer(t *testing.T) {
-	parts := runOf(t, Repeat{Count: 4, Spacing: 2, Axis: maths.XAxis,
+	parts := runOf(t, repeat{Count: 4, Spacing: 2, Axis: maths.XAxis,
 		Unit: unitBox(1), First: unitBox(5), Last: unitBox(3)})
 	heights := make([]float64, len(parts))
 	for index, part := range parts {
@@ -118,7 +118,7 @@ func TestTheEndUnitsOfARunMayDiffer(t *testing.T) {
 }
 
 func TestARunOfOneIsItsFirstUnit(t *testing.T) {
-	parts := runOf(t, Repeat{Count: 1, Spacing: 2, Axis: maths.XAxis,
+	parts := runOf(t, repeat{Count: 1, Spacing: 2, Axis: maths.XAxis,
 		Unit: unitBox(1), First: unitBox(5), Last: unitBox(3)})
 	if _, high := reach(rendered(t, parts[0])); high.Y != 5 {
 		t.Errorf("a run of one is %v high, want the first unit's 5", high.Y)
@@ -126,21 +126,21 @@ func TestARunOfOneIsItsFirstUnit(t *testing.T) {
 }
 
 func TestARunThatCannotBeMadeIsRefused(t *testing.T) {
-	for name, repeat := range map[string]Repeat{
+	for name, repeat := range map[string]repeat{
 		"no units":   {Count: 0, Spacing: 1, Unit: unitBox(1)},
 		"no spacing": {Count: 2, Spacing: 0, Unit: unitBox(1)},
 		"no unit":    {Count: 2, Spacing: 1},
 	} {
-		if _, err := repeat.Parts(); err == nil {
+		if _, err := repeat.parts(); err == nil {
 			t.Errorf("%s: a run was made", name)
 		}
 	}
 }
 
 func TestAUnitThatFailsFailsTheRun(t *testing.T) {
-	failing := func(int) ([]Placed, error) { return nil, errUnit }
-	repeat := Repeat{Count: 2, Spacing: 1, Axis: maths.XAxis, Unit: failing}
-	if _, err := repeat.Parts(); err == nil {
+	failing := func(int) ([]placedElement, error) { return nil, errUnit }
+	repeat := repeat{Count: 2, Spacing: 1, Axis: maths.XAxis, Unit: failing}
+	if _, err := repeat.parts(); err == nil {
 		t.Error("a run of failing units was made")
 	}
 }

@@ -28,7 +28,7 @@ const squaresPerCount = 100
 // band up its corner, greebles stuck to its wall, and stacks of signs and
 // screens, whose pattern changes with the time. At the demo level the
 // finer greebles are on it too.
-func (job faceJob) cyberFace() []Placed {
+func (job faceJob) cyberFace() []placedElement {
 	parts := job.cornerBand()
 	parts = append(parts, job.greebles()...)
 	if job.demo {
@@ -48,15 +48,15 @@ func (job faceJob) neon(one option) *thing.Material {
 // cornerBand is the band of light up the corner at the start of a face,
 // the same colour all the way up the shaft, if no other part of the plan
 // covers that corner. It leans with the face.
-func (job faceJob) cornerBand() []Placed {
+func (job faceJob) cornerBand() []placedElement {
 	frame, drawing := job.frame, job.drawing
 	if len(frame.spans) == 0 ||
 		frame.spans[0][0] > -frame.length/2+job.margin {
 		return nil
 	}
 	one := drawing.pick("cyber-neon", drawing.options("cyber-neon"),
-		Place{Bay: job.shaft})
-	return []Placed{job.strip("corner band", -frame.length/2, 0,
+		place{Bay: job.shaft})
+	return []placedElement{job.strip("corner band", -frame.length/2, 0,
 		-frame.topLength/2, frame.slope, drawing.fixed("cyber-band-width"),
 		job.recess+drawing.fixed("cyber-band-proud"), job.neon(one))}
 }
@@ -65,7 +65,7 @@ func (job faceJob) cornerBand() []Placed {
 // face and up its slope, as wide across its run as given and as deep as
 // given from the body, standing on it.
 func (job faceJob) strip(name string, fromAlong, fromUp, toAlong, toUp,
-	wide, deep float64, look *thing.Material) Placed {
+	wide, deep float64, look *thing.Material) placedElement {
 	frame := job.frame
 	run := frame.along.Scale(toAlong - fromAlong).Add(
 		frame.up.Scale(toUp - fromUp))
@@ -73,7 +73,7 @@ func (job faceJob) strip(name string, fromAlong, fromUp, toAlong, toUp,
 	rise := frame.out.Cross(along).Unit()
 	origin := frame.at(fromAlong, fromUp, -job.recess).Origin.Sub(
 		rise.Scale(wide / 2))
-	return Placed{Element: Solid{Name: name, Form: Box{run.Len(), wide,
+	return placedElement{Element: solid{Name: name, Form: Box{run.Len(), wide,
 		deep}, Material: look}, Place: maths.NewSubspace(origin,
 		maths.Orientation{X: along, Y: rise, Z: frame.out}, 0)}
 }
@@ -88,7 +88,7 @@ func (job faceJob) within(along, up, wide, tall float64) bool {
 
 // somewhere is a place on one of the stretches of the face that nothing
 // covers, drawn for a place: along the face and up it.
-func (job faceJob) somewhere(at Place) (along, up float64, ok bool) {
+func (job faceJob) somewhere(at place) (along, up float64, ok bool) {
 	frame, drawing := job.frame, job.drawing
 	if len(frame.spans) == 0 {
 		return 0, 0, false
@@ -103,14 +103,14 @@ func (job faceJob) somewhere(at Place) (along, up float64, ok bool) {
 // culture's density gives the face: pipes, vents, utility boxes and
 // gantries, each of metal drawn for its place, wherever it fits wholly on
 // the face.
-func (job faceJob) greebles() []Placed {
+func (job faceJob) greebles() []placedElement {
 	frame, drawing := job.frame, job.drawing
 	area := (frame.length + frame.topLength) / 2 * frame.slope
 	count := int(math.Round(area / squaresPerCount *
 		drawing.fixed("cyber-greeble-density")))
-	var parts []Placed
+	var parts []placedElement
 	for index := range count {
-		at := Place{Bay: job.shaft, Storey: job.segment,
+		at := place{Bay: job.shaft, Storey: job.segment,
 			Opening: job.face*faceStride + index}
 		along, up, ok := job.somewhere(at)
 		if !ok {
@@ -127,21 +127,21 @@ func (job faceJob) greebles() []Placed {
 
 // greeble is one greeble of a kind at a place, or nothing if it does not
 // fit on the face there.
-func (job faceJob) greeble(kind string, at Place, along, up float64,
-	look *thing.Material) []Placed {
+func (job faceJob) greeble(kind string, at place, along, up float64,
+	look *thing.Material) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	switch kind {
 	case "pipe":
 		radius := drawing.fixed("cyber-pipe-radius")
 		length := math.Min(drawing.number("cyber-pipe-length", at),
 			frame.slope-up)
-		round := Shape{Plan: PlanPolygon, Width: 2 * radius,
+		round := footprintShape{Plan: planPolygon, Width: 2 * radius,
 			Sides: drawing.count("cyber-pipe-sides", at)}.polygon()
 		if !job.within(along, up, 2*radius, length) {
 			return nil
 		}
-		return []Placed{{Element: Solid{Name: "pipe", Form: Prism{
-			Bottom: Polygon{round}, Top: Polygon{round}, Height: length},
+		return []placedElement{{Element: solid{Name: "pipe", Form: prism{
+			Bottom: polygon{round}, Top: polygon{round}, Height: length},
 			Material: look}, Place: frame.at(along, up, radius/2)}}
 	case "vent":
 		wide, tall := drawing.fixed("cyber-vent-width"),
@@ -149,7 +149,7 @@ func (job faceJob) greeble(kind string, at Place, along, up float64,
 		if !job.within(along, up, wide, tall) {
 			return nil
 		}
-		return []Placed{frame.onFace("vent", Box{wide, tall, job.recess +
+		return []placedElement{frame.onFace("vent", Box{wide, tall, job.recess +
 			drawing.fixed("cyber-vent-depth")}, look, along-wide/2, up,
 			-job.recess)}
 	case "box":
@@ -158,7 +158,7 @@ func (job faceJob) greeble(kind string, at Place, along, up float64,
 		if !job.within(along, up, wide, tall) {
 			return nil
 		}
-		return []Placed{frame.onFace("utility box", Box{wide, tall,
+		return []placedElement{frame.onFace("utility box", Box{wide, tall,
 			job.recess + drawing.fixed("cyber-box-depth")}, look,
 			along-wide/2, up, -job.recess)}
 	}
@@ -168,7 +168,7 @@ func (job faceJob) greeble(kind string, at Place, along, up float64,
 // gantry is a catwalk stuck to the wall, a floor and a rail along its
 // outer edge, with its middle at a place along the face.
 func (job faceJob) gantry(along, up float64,
-	look *thing.Material) []Placed {
+	look *thing.Material) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	long, deep := drawing.fixed("cyber-gantry-length"),
 		drawing.fixed("cyber-gantry-width")
@@ -178,7 +178,7 @@ func (job faceJob) gantry(along, up float64,
 	if !job.within(along, up, long, thick+rail) {
 		return nil
 	}
-	return []Placed{frame.onFace("gantry", Box{long, thick, job.recess +
+	return []placedElement{frame.onFace("gantry", Box{long, thick, job.recess +
 		deep}, look, along-long/2, up, -job.recess),
 		frame.onFace("gantry rail", Box{long, rail, post}, look,
 			along-long/2, up+thick, deep-post)}
@@ -187,9 +187,9 @@ func (job faceJob) gantry(along, up float64,
 // signs are a stack of signs and screens up one face, if the culture gives
 // the face any, one above the next with a gap between, from the start the
 // culture draws, as far up as the face holds them.
-func (job faceJob) signs() []Placed {
+func (job faceJob) signs() []placedElement {
 	frame, drawing := job.frame, job.drawing
-	face := Place{Bay: job.shaft, Storey: job.segment,
+	face := place{Bay: job.shaft, Storey: job.segment,
 		Opening: job.face * faceStride}
 	if !drawing.chance("cyber-sign-share", face) {
 		return nil
@@ -197,7 +197,7 @@ func (job faceJob) signs() []Placed {
 	edge, gap := drawing.fixed("cyber-sign-edge"),
 		drawing.fixed("cyber-sign-gap")
 	up := drawing.number("cyber-sign-start", face) * frame.slope
-	var parts []Placed
+	var parts []placedElement
 	for index := range drawing.count("cyber-sign-count", face) {
 		at := face
 		at.Opening += index
@@ -221,15 +221,15 @@ func (job faceJob) signs() []Placed {
 // cells, each lit or dark. A sign is one colour and its pattern scrolls up
 // at each step of the time; a screen's cells are each a colour of their own,
 // and its pattern is another at each step.
-func (job faceJob) sign(at Place, kind string, along, up, wide,
-	tall float64) []Placed {
+func (job faceJob) sign(at place, kind string, along, up, wide,
+	tall float64) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	board := paint("cyber board", drawing.pick("cyber-board-colour",
 		drawing.options("cyber-board-colour"), at))
 	lamp := &Lamp{Heat: drawing.fixed("cyber-sign-heat"),
 		Luminance: drawing.fixed("cyber-sign-luminance")}
 	depth := drawing.fixed("cyber-board-depth")
-	parts := []Placed{{Element: Solid{Name: "sign board", Form: Box{wide,
+	parts := []placedElement{{Element: solid{Name: "sign board", Form: Box{wide,
 		tall, depth}, Material: board, Lamp: lamp},
 		Place: frame.at(along-wide/2, up, -job.recess)}}
 	colours := drawing.options("cyber-neon")
@@ -240,7 +240,7 @@ func (job faceJob) sign(at Place, kind string, along, up, wide,
 	neons := map[string]*thing.Material{}
 	for row := range int(tall / cell) {
 		for column := range int(wide / cell) {
-			spot, salt := Place{Bay: job.shaft, Storey: column,
+			spot, salt := place{Bay: job.shaft, Storey: column,
 				Opening: at.Opening*faceStride + row + step}, spotCell
 			if kind == "screen" {
 				spot.Opening, salt = at.Opening*faceStride+row, spotCell+step
@@ -255,7 +255,7 @@ func (job faceJob) sign(at Place, kind string, along, up, wide,
 			if neons[one.Name] == nil {
 				neons[one.Name] = job.neon(one)
 			}
-			parts = append(parts, Placed{Element: Solid{Name: kind + " cell",
+			parts = append(parts, placedElement{Element: solid{Name: kind + " cell",
 				Form:     Box{cell - gap, cell - gap, proud},
 				Material: neons[one.Name]}, Place: frame.at(
 				along-wide/2+float64(column)*cell+gap/2,
@@ -269,26 +269,26 @@ func (job faceJob) sign(at Place, kind string, along, up, wide,
 // shaft: a dark housing at some corners of its top plan, drawn in from the
 // corner, and on each a lens that glows and is a light. No beam is drawn:
 // the haze that would show one is the scene's, not the tower's.
-func (tower *Tower) searchlights(index int, looks towerLooks) []Placed {
+func (tower *Tower) searchlights(index int, looks towerLooks) []placedElement {
 	drawing, shaft := tower.drawing, tower.Shafts[index]
 	_, ends, err := shaft.layer(len(shaft.Segments) - 1)
 	drawing.fail(err)
 	if err != nil {
 		return nil
 	}
-	corners, roof := ends[0], tower.Height(index)
+	corners, roof := ends[0], tower.height(index)
 	size, lens := drawing.fixed("cyber-searchlight-size"),
 		drawing.fixed("cyber-searchlight-lens")
 	glass := &thing.Material{Name: "cities searchlight lens",
 		Colour: maths.Grey(0.05), Glow: colourOf(drawing.pick(
 			"cyber-searchlight-colour", drawing.options(
-				"cyber-searchlight-colour"), Place{})).Scale(
+				"cyber-searchlight-colour"), place{})).Scale(
 			drawing.fixed("cyber-searchlight-glow"))}
 	lamp := &Lamp{Heat: drawing.fixed("cyber-sign-heat"),
 		Luminance: drawing.fixed("cyber-searchlight-luminance")}
 	count := int(drawing.fixed("cyber-searchlights"))
 	middle := centroid(corners)
-	var parts []Placed
+	var parts []placedElement
 	for each := range count {
 		corner := corners[each*len(corners)/count]
 		away := math.Hypot(middle.X-corner.X, middle.Z-corner.Z)
@@ -297,7 +297,7 @@ func (tower *Tower) searchlights(index int, looks towerLooks) []Placed {
 		z := corner.Z + (middle.Z-corner.Z)*share
 		parts = append(parts, put("searchlight", Box{size, size, size},
 			looks.plant, maths.V(x-size/2, roof, z-size/2)),
-			Placed{Element: Solid{Name: "searchlight lens", Form: Box{lens,
+			placedElement{Element: solid{Name: "searchlight lens", Form: Box{lens,
 				lens, lens}, Material: glass, Lamp: lamp},
 				Place: standingAt(maths.V(x-lens/2, roof+size, z-lens/2))})
 	}

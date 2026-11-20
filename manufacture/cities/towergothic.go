@@ -23,18 +23,18 @@ func (job faceJob) tallAt(along float64) float64 {
 // and tracery under its crown, and a setback leaves a ledge that holds a
 // figure in every bay.
 func (job faceJob) gothicSpan(low, high, pitch float64,
-	columns int) []Placed {
+	columns int) []placedElement {
 	drawing, stone := job.drawing, job.looks.skin.stone
 	width, proud := drawing.fixed("gothic-pier-width"),
 		drawing.fixed("gothic-pier-proud")
 	lancet := drawing.fixed("gothic-lancet-width")
 	parts := job.bars("buttress", low, pitch, columns, width, proud, stone)
 	parts = append(parts, job.eachStorey(low, high, func(index int,
-		foot, storey, left, right float64) []Placed {
+		foot, storey, left, right float64) []placedElement {
 		return job.eachWindow(index, low, pitch, columns,
-			func(column int, start, end float64) []Placed {
+			func(column int, start, end float64) []placedElement {
 				at := (start+end)/2 - lancet/2
-				made := []Placed{job.frame.onFace("lancet", Box{lancet, storey,
+				made := []placedElement{job.frame.onFace("lancet", Box{lancet, storey,
 					job.pane}, job.looks.skin.window, at, foot,
 					-job.recess)}
 				return append(made, job.lit(index, column, at, lancet,
@@ -54,19 +54,19 @@ func (job faceJob) gothicSpan(low, high, pitch float64,
 
 // pinnacles are the pinnacles on the tops of the buttresses of a span:
 // a square pyramid on each, from its foot to its point.
-func (job faceJob) pinnacles(low, pitch float64, columns int) []Placed {
+func (job faceJob) pinnacles(low, pitch float64, columns int) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	base, tip := drawing.fixed("gothic-pinnacle-base"),
 		drawing.fixed("gothic-pinnacle-tip")
-	form := Prism{Bottom: Polygon{boxCorners(base, base)},
-		Top:    Polygon{boxCorners(tip, tip)},
+	form := prism{Bottom: polygon{boxCorners(base, base)},
+		Top:    polygon{boxCorners(tip, tip)},
 		Height: drawing.fixed("gothic-pinnacle-height")}
 	out := (drawing.fixed("gothic-pier-proud") - job.recess) / 2
-	var parts []Placed
+	var parts []placedElement
 	for column := 0; column <= columns; column++ {
 		along := low + float64(column)*pitch
 		if tall := job.tallAt(along); tall > 0 {
-			parts = append(parts, Placed{Element: Solid{Name: "pinnacle",
+			parts = append(parts, placedElement{Element: solid{Name: "pinnacle",
 				Form: form, Material: job.looks.skin.stone},
 				Place: frame.at(along, tall*frame.slope, out)})
 		}
@@ -76,7 +76,7 @@ func (job faceJob) pinnacles(low, pitch float64, columns int) []Placed {
 
 // tracery is the band of tracery under a crown: in each bay two slim
 // lancets and a transom across them, in stone standing out of the face.
-func (job faceJob) tracery(low, pitch float64, columns int) []Placed {
+func (job faceJob) tracery(low, pitch float64, columns int) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	deep := drawing.fixed("gothic-tracery-height")
 	bar, depth := drawing.fixed("gothic-tracery-bar"),
@@ -85,7 +85,7 @@ func (job faceJob) tracery(low, pitch float64, columns int) []Placed {
 	if !(frame.slope > 2*deep) {
 		return nil
 	}
-	var parts []Placed
+	var parts []placedElement
 	for column := range columns {
 		start := low + float64(column)*pitch
 		if start+pitch > frame.half(1) || start < -frame.half(1) {
@@ -107,7 +107,7 @@ func (job faceJob) tracery(low, pitch float64, columns int) []Placed {
 
 // figures are the figures on the ledge a setback leaves, one in the middle
 // of every bay: a plinth, a body on it and a head on that, each a box.
-func (job faceJob) figures(low, pitch float64, columns int) []Placed {
+func (job faceJob) figures(low, pitch float64, columns int) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	plinth, rise := drawing.fixed("gothic-plinth"),
 		drawing.fixed("gothic-plinth-height")
@@ -117,7 +117,7 @@ func (job faceJob) figures(low, pitch float64, columns int) []Placed {
 		drawing.fixed("gothic-figure-head")
 	ledge := drawing.fixed("gothic-figure-ledge")
 	stone := job.looks.skin.figure
-	var parts []Placed
+	var parts []placedElement
 	for column := range columns {
 		middle := low + (float64(column)+0.5)*pitch
 		if math.Abs(middle)+plinth > frame.half(0) {

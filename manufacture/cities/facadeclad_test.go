@@ -24,7 +24,7 @@ func TestGroningenIsTimberLapAndMidwestIsVinylAndNeitherIsStucco(
 	for culture, want := range map[string]string{"groningen": "timber",
 		"midwest": "vinyl"} {
 		drawn := terraceAt(t, culture, 1, "demo")
-		if walled[Lap](drawn) == 0 {
+		if walled[lap](drawn) == 0 {
 			t.Errorf("%s (%s): no wall in courses of boards", culture, want)
 		}
 		for _, one := range drawn {
@@ -46,19 +46,19 @@ func TestACondominiumMayBeBrickAndAPortofinoWallIsStillRender(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		bricked += walled[Brick](drawn)
+		bricked += walled[brick](drawn)
 	}
 	if bricked == 0 {
 		t.Error("no condominium of twelve has a brick wall")
 	}
-	if walled[Lap](terraceAt(t, "portofino", 3, "demo")) != 0 {
+	if walled[lap](terraceAt(t, "portofino", 3, "demo")) != 0 {
 		t.Error("a Portofino wall is in courses of boards")
 	}
 }
 
 func TestBrickIsInCoursesWithMortarBetweenAndEachCourseOffsetByHalf(
 	t *testing.T) {
-	brick := Brick{Brick: maths.RGB(0.5, 0.2, 0.1), Mortar: maths.RGB(0.4, 0.4,
+	brick := brick{Brick: maths.RGB(0.5, 0.2, 0.1), Mortar: maths.RGB(0.4, 0.4,
 		0.4), Length: 0.2, Height: 0.06, Joint: 0.01}
 	if got := brick.At(maths.V(0.1, 0.03, 0)); got == brick.Mortar {
 		t.Error("the middle of a brick is mortar")
@@ -78,7 +78,7 @@ func TestBrickIsInCoursesWithMortarBetweenAndEachCourseOffsetByHalf(
 }
 
 func TestBrickSaysWhereItsJointsAre(t *testing.T) {
-	brick := Brick{Brick: maths.RGB(0.5, 0.2, 0.1), Mortar: maths.RGB(0.4, 0.4,
+	brick := brick{Brick: maths.RGB(0.5, 0.2, 0.1), Mortar: maths.RGB(0.4, 0.4,
 		0.4), Length: 0.2, Height: 0.06, Joint: 0.01}
 	for _, at := range []maths.Vec{maths.V(0.1, 0.03, 0),
 		maths.V(0.205, 0.03, 0), maths.V(0.1, 0.065, 0),
@@ -90,7 +90,7 @@ func TestBrickSaysWhereItsJointsAre(t *testing.T) {
 }
 
 func TestLapHasAShadowLineAtTheFootOfEachCourse(t *testing.T) {
-	lap := Lap{Board: maths.RGB(0.6, 0.6, 0.6), Height: 0.16, Shadow: 0.5,
+	lap := lap{Board: maths.RGB(0.6, 0.6, 0.6), Height: 0.16, Shadow: 0.5,
 		Share: 0.2}
 	foot, face := lap.At(maths.V(0, 0.01, 0)), lap.At(maths.V(0, 0.1, 0))
 	if !(foot.R < face.R) || math.Abs(foot.R-0.5*face.R) > tolerance {

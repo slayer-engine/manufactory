@@ -8,22 +8,22 @@ import (
 // fullTurn is a whole turn about a point, in radians.
 const fullTurn = 2 * math.Pi
 
-// Corner is one corner of an outline, on the ground plane: how far along
+// outlineCorner is one corner of an outline, on the ground plane: how far along
 // the x axis and the z axis it stands from the outline's own origin.
-type Corner struct{ X, Z float64 }
+type outlineCorner struct{ X, Z float64 }
 
-// Outline is a closed shape on the ground plane, said as the corners a
+// outline is a closed shape on the ground plane, said as the corners a
 // renderer joins in order. A level says how many a curved outline has.
-type Outline interface {
-	Points(level Detail) ([]Corner, error)
+type outline interface {
+	Points(level Detail) ([]outlineCorner, error)
 }
 
-// Circle is a circle about its own origin. Its side count is data: each
+// outlineCircle is a circle about its own origin. Its side count is data: each
 // detail level is cut into as many flat sides as the data names.
-type Circle struct{ Radius float64 }
+type outlineCircle struct{ Radius float64 }
 
 // Points is the circle's corners, counter-clockwise from its x axis.
-func (circle Circle) Points(level Detail) ([]Corner, error) {
+func (circle outlineCircle) Points(level Detail) ([]outlineCorner, error) {
 	if !(circle.Radius > 0) {
 		return nil, fmt.Errorf("cities: a circle needs a positive radius, "+
 			"not %v", circle.Radius)
@@ -32,32 +32,32 @@ func (circle Circle) Points(level Detail) ([]Corner, error) {
 	if err != nil {
 		return nil, err
 	}
-	corners := make([]Corner, sides)
+	corners := make([]outlineCorner, sides)
 	for index := range corners {
 		angle := fullTurn * float64(index) / float64(sides)
-		corners[index] = Corner{circle.Radius * math.Cos(angle),
+		corners[index] = outlineCorner{circle.Radius * math.Cos(angle),
 			circle.Radius * math.Sin(angle)}
 	}
 	return corners, nil
 }
 
-// Polygon is an outline of the corners it is given, the same at every
+// polygon is an outline of the corners it is given, the same at every
 // level.
-type Polygon struct{ Corners []Corner }
+type polygon struct{ Corners []outlineCorner }
 
 // Points is the polygon's corners, a copy of those it was given. A
 // polygon of fewer than three corners encloses nothing and is refused.
-func (polygon Polygon) Points(Detail) ([]Corner, error) {
+func (polygon polygon) Points(Detail) ([]outlineCorner, error) {
 	if len(polygon.Corners) < leastSides {
 		return nil, fmt.Errorf("cities: a polygon needs at least %d "+
 			"corners, not %d", leastSides, len(polygon.Corners))
 	}
-	return append([]Corner(nil), polygon.Corners...), nil
+	return append([]outlineCorner(nil), polygon.Corners...), nil
 }
 
 // convex is whether every turn of the outline, corner to corner, is the
 // same way. A straight run of corners is no turn either way.
-func convex(corners []Corner) bool {
+func convex(corners []outlineCorner) bool {
 	var turn float64
 	for index := range corners {
 		first := corners[index]

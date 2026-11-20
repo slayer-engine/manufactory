@@ -28,10 +28,10 @@ const (
 // shrubs and trees, with plants climbing the wall from it and hanging
 // below its edge. It gives the parts, and the trees as the catalogue's
 // kinds, to be grown by whoever has the catalogue.
-func (job faceJob) planted() ([]Placed, []Tree) {
+func (job faceJob) planted() ([]placedElement, []Tree) {
 	drawing, frame := job.drawing, job.frame
 	every := int(drawing.fixed("planted-every"))
-	var parts []Placed
+	var parts []placedElement
 	var trees []Tree
 	for spanned, span := range frame.spans {
 		for index := range job.storeys {
@@ -56,7 +56,7 @@ func (job faceJob) planted() ([]Placed, []Tree) {
 // slab, if it is a balcony, a planter along its edge with shrubs in it,
 // climbing and hanging plants, and trees at a spacing.
 func (job faceJob) garden(index, key int, left, right float64,
-	terrace bool) ([]Placed, []Tree) {
+	terrace bool) ([]placedElement, []Tree) {
 	drawing, frame := job.drawing, job.frame
 	depth := drawing.fixed("planted-depth")
 	thick, wall := drawing.fixed("planted-thick"),
@@ -71,13 +71,13 @@ func (job faceJob) garden(index, key int, left, right float64,
 	if !(depth > 2*lip) {
 		return nil, nil
 	}
-	at := func(offset int) Place {
-		return Place{Bay: job.shaft, Storey: job.firstStorey + index,
+	at := func(offset int) place {
+		return place{Bay: job.shaft, Storey: job.firstStorey + index,
 			Opening: key + offset}
 	}
 	soil := paint("soil", drawing.pick("planted-soil",
-		drawing.options("planted-soil"), Place{}))
-	parts := []Placed{
+		drawing.options("planted-soil"), place{}))
+	parts := []placedElement{
 		frame.onFace("planter wall", Box{right - left, wall, lip},
 			job.looks.podium, left, base, depth-lip),
 		frame.onFace("planter soil", Box{right - left, wall - lip,
@@ -94,7 +94,7 @@ func (job faceJob) garden(index, key int, left, right float64,
 }
 
 // leaf is the material of green things drawn for a place.
-func (job faceJob) leaf(at Place) *thing.Material {
+func (job faceJob) leaf(at place) *thing.Material {
 	drawing := job.drawing
 	return paint("leaf", drawing.pick("planted-leaf",
 		drawing.options("planted-leaf"), at))
@@ -102,12 +102,12 @@ func (job faceJob) leaf(at Place) *thing.Material {
 
 // shrubs are the stretches of shrubs along a planter, each a box of green
 // as high as its place draws and as long as the culture says.
-func (job faceJob) shrubs(at func(int) Place, left, right, top,
-	depth float64) []Placed {
+func (job faceJob) shrubs(at func(int) place, left, right, top,
+	depth float64) []placedElement {
 	drawing := job.drawing
 	run, lip := drawing.fixed("planted-hedge-run"),
 		drawing.fixed("planted-wall-thick")
-	var parts []Placed
+	var parts []placedElement
 	clear := drawing.fixed("planted-clear")
 	for each := 0; left+float64(each)*run < right; each++ {
 		start := left + float64(each)*run
@@ -127,8 +127,8 @@ func (job faceJob) shrubs(at func(int) Place, left, right, top,
 // in the clear stretch in the middle of the face, off to one side: a
 // seat, a back and a leg at each side, in the tower's grid metal, standing
 // on the planter's soil.
-func (job faceJob) chair(at func(int) Place, left, right, top,
-	depth float64) []Placed {
+func (job faceJob) chair(at func(int) place, left, right, top,
+	depth float64) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	place := at(plantChair)
 	along := drawing.fixed("planted-chair-at")
@@ -142,7 +142,7 @@ func (job faceJob) chair(at func(int) Place, left, right, top,
 		drawing.fixed("planted-chair-board")
 	out := depth/2 - size/2
 	metal := job.looks.grid
-	return []Placed{
+	return []placedElement{
 		frame.onFace("chair seat", Box{size, board, size}, metal,
 			along-size/2, top+seat, out),
 		frame.onFace("chair back", Box{size, back, board}, metal,
@@ -156,14 +156,14 @@ func (job faceJob) chair(at func(int) Place, left, right, top,
 // climbers are the plants that climb the wall from a planter, one at each
 // spacing along it, as many storeys up as their place draws, as far as the
 // face holds them.
-func (job faceJob) climbers(at func(int) Place, left, right,
-	base float64) []Placed {
+func (job faceJob) climbers(at func(int) place, left, right,
+	base float64) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	width, proud := drawing.fixed("planted-vine-width"),
 		drawing.fixed("planted-vine-proud")
 	spacing := drawing.fixed("planted-vine-spacing")
 	storey := frame.slope / float64(job.storeys)
-	var parts []Placed
+	var parts []placedElement
 	for each := 0; left+float64(each)*spacing < right; each++ {
 		along := left + float64(each)*spacing
 		place := at(plantVine + each)
@@ -180,12 +180,12 @@ func (job faceJob) climbers(at func(int) Place, left, right,
 
 // hangings are the plants that hang below the edge of a balcony, one at
 // each spacing along it, as long as their place draws.
-func (job faceJob) hangings(at func(int) Place, left, right, foot,
-	depth float64) []Placed {
+func (job faceJob) hangings(at func(int) place, left, right, foot,
+	depth float64) []placedElement {
 	drawing := job.drawing
 	width, spacing := drawing.fixed("planted-hang-width"),
 		drawing.fixed("planted-hang-spacing")
-	var parts []Placed
+	var parts []placedElement
 	for each := 0; left+float64(each)*spacing < right; each++ {
 		place := at(plantHang + each)
 		long := math.Min(drawing.number("planted-hang-length", place),
@@ -200,11 +200,11 @@ func (job faceJob) hangings(at func(int) Place, left, right, foot,
 // trees are the trees of a planter, one at each spacing along it, of a
 // kind the catalogue names, drawn for the place, one of a few of its kind
 // by the seed, standing in the middle of the planter on its soil.
-func (job faceJob) trees(at func(int) Place, left, right, top,
+func (job faceJob) trees(at func(int) place, left, right, top,
 	depth float64) []Tree {
 	drawing, frame := job.drawing, job.frame
 	spacing := drawing.fixed("planted-tree-spacing")
-	seeds := float64(drawing.count("planted-tree-seeds", Place{}))
+	seeds := float64(drawing.count("planted-tree-seeds", place{}))
 	var found []Tree
 	for each := 0; left+(float64(each)+0.5)*spacing < right; each++ {
 		place := at(plantTree + each)

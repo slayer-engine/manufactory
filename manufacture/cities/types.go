@@ -46,39 +46,39 @@ type Lamp struct {
 	Tint                    maths.Light
 }
 
-// Element is the irreducible thing in a city.
-type Element interface {
+// designElement is the irreducible thing in a city.
+type designElement interface {
 	Rendered(level Detail) (Rendered, error)
 }
 
-// Role is what a part of a building is for: wall, glazing, trim, roof.
+// partRole is what a part of a building is for: wall, glazing, trim, roof.
 // A role chooses a material from data; it is never a number.
-type Role string
+type partRole string
 
-// Mass is one closed volume of a building: a podium, a storey, a crown.
-type Mass struct {
+// mass is one closed volume of a building: a podium, a storey, a crown.
+type mass struct {
 	Name  string
-	Form  Form
+	Form  form
 	Place maths.Subspace
-	Role  Role
+	Role  partRole
 }
 
-// Form is a closed solid that can mesh itself at a detail level.
-type Form interface {
+// form is a closed solid that can mesh itself at a detail level.
+type form interface {
 	Mesh(level Detail) (*Mesh, error)
 }
 
-// Placed is one design element at one place on a building.
-type Placed struct {
-	Element Element
+// placedElement is one design element at one place on a building.
+type placedElement struct {
+	Element designElement
 	Place   maths.Subspace
 }
 
 // Design is a building as separable design elements, not yet geometry.
 type Design struct {
 	Name     string
-	Massing  []Mass
-	Elements []Placed
+	Massing  []mass
+	Elements []placedElement
 	// Mounts are places where the design keeps a thing the manufactory
 	// makes, which this package knows nothing of.
 	Mounts []Mount
@@ -90,18 +90,6 @@ type Design struct {
 type Mount struct {
 	Kind  string
 	Place maths.Subspace
-}
-
-// Lot is the ground a drawn building stands on.
-type Lot struct {
-	Place        maths.Subspace
-	Width, Depth float64
-}
-
-// District is the distributions a drawn building is chosen from: the
-// masses, elements and materials it may have, and how likely each is.
-type District struct {
-	Name string
 }
 
 // Seed decides every draw a building's design makes, so the same seed at

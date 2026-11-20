@@ -11,7 +11,7 @@ const detailSeeds = 6
 func terraceAt(t *testing.T, culture string, seed Seed,
 	level Detail) []Rendered {
 	t.Helper()
-	design, err := TerraceAt(culture, seed, nil, level)
+	design, err := terraceAtDetail(culture, seed, nil, level)
 	if err != nil {
 		t.Fatalf("%s seed %d at %s: %v", culture, seed, level, err)
 	}
@@ -48,7 +48,7 @@ func TestAtTheHullAFacadeIsTheWallAloneWithNoOpeningDrawn(t *testing.T) {
 
 func TestTheQuickLevelIsTheTerraceAsItWasBeforeLevelsWereGiven(t *testing.T) {
 	for _, culture := range []string{"groningen", "portofino", "midwest"} {
-		old, err := Terrace(culture, 3)
+		old, err := terraceAtDetail(culture, 3, nil, "")
 		if err != nil {
 			t.Fatal(err)
 		}

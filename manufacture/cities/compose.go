@@ -7,12 +7,12 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// At is the design stood at a place in a bigger design: every mass and
+// at is the design stood at a place in a bigger design: every mass and
 // every placed element taken out through the place. It is how any kind is
 // a part of a bigger kind, a tower on a bridge's deck or a bridge on
 // another's. A design that is made in its own space, and reads no world
 // coordinate, can be stood anywhere; the tests hold every kind to that.
-func (design Design) At(place maths.Subspace) Design {
+func (design Design) at(place maths.Subspace) Design {
 	moved := Design{Name: design.Name}
 	for _, mass := range design.Massing {
 		mass.Place = mass.Place.Within(place)
@@ -28,9 +28,9 @@ func (design Design) At(place maths.Subspace) Design {
 	return moved
 }
 
-// Extent is the lowest and the highest corner of a design along each
+// extent is the lowest and the highest corner of a design along each
 // axis, drawn at the level, or why it cannot be drawn.
-func (design Design) Extent(level Detail) (low, high maths.Vec, err error) {
+func (design Design) extent(level Detail) (low, high maths.Vec, err error) {
 	drawn, err := design.Rendered(level)
 	if err != nil {
 		return maths.Vec{}, maths.Vec{}, err

@@ -29,12 +29,12 @@ func homeDrawer(t *testing.T, seed Seed) *drawer {
 }
 
 // homeFacade is a front drawn from a seed's households.
-func homeFacade(t *testing.T, seed Seed) Facade {
+func homeFacade(t *testing.T, seed Seed) facade {
 	t.Helper()
 	drawing := homeDrawer(t, seed)
 	cover := option{Name: "render", Colour: []float64{1, 1, 1}}
 	tone := option{Name: "tone", Colour: []float64{0.5, 0.5, 0.5}}
-	facade := drawing.facade(Place{}, massShape{width: homeFront,
+	facade := drawing.facade(place{}, massShape{width: homeFront,
 		depth: homeDepth, storeys: homeStoreys, from: homeFrom},
 		wall(tone, cover))
 	if drawing.trouble != nil {
@@ -44,16 +44,16 @@ func homeFacade(t *testing.T, seed Seed) Facade {
 }
 
 // signature is what a household chose, as one string.
-func signature(home *Household) string {
+func signature(home *household) string {
 	return fmt.Sprint(home.Blind != nil, home.Drop, home.Curtain != nil,
 		home.Cover, home.Balcony, len(home.Pieces), home.Unit != nil,
 		home.Replaced != nil)
 }
 
 // boxReach is the corners of a placed box, in the frame it is placed in.
-func boxReach(t *testing.T, part Placed) (low, high maths.Vec) {
+func boxReach(t *testing.T, part placedElement) (low, high maths.Vec) {
 	t.Helper()
-	solid, isSolid := part.Element.(Solid)
+	solid, isSolid := part.Element.(solid)
 	box, isBox := solid.Form.(Box)
 	if !isSolid || !isBox {
 		t.Fatalf("a placed part that is not a box: %T", part.Element)
@@ -68,7 +68,7 @@ func TestTwoDwellingsDrawnFromDifferentSeedsDiffer(t *testing.T) {
 		drawing := homeDrawer(t, seed*Seed(drawerOf(t, condominiumCulture,
 			1).district))
 		for dwelling := range 20 {
-			at := Place{Storey: 1 + dwelling%homeStoreys, Dwelling: dwelling}
+			at := place{Storey: 1 + dwelling%homeStoreys, Dwelling: dwelling}
 			seen[signature(drawing.household(at))] = true
 		}
 	}
@@ -86,7 +86,7 @@ func drawingsAgree(t *testing.T) bool {
 	t.Helper()
 	first, second := homeDrawer(t, 1), homeDrawer(t, 77)
 	for dwelling := range 20 {
-		at := Place{Storey: 2, Dwelling: dwelling}
+		at := place{Storey: 2, Dwelling: dwelling}
 		if signature(first.household(at)) != signature(second.household(at)) {
 			return false
 		}
@@ -98,7 +98,7 @@ func TestTheWindowsOfOneDwellingShareTheirLights(t *testing.T) {
 	for seed := range Seed(homeSeeds) {
 		facade := homeFacade(t, seed)
 		for _, openings := range facade.Storeys {
-			lit := map[*Household]bool{}
+			lit := map[*household]bool{}
 			for _, opening := range openings {
 				if opening.Home == nil {
 					continue
@@ -144,7 +144,7 @@ func TestEveryThingOnABalconyIsInsideItsDwelling(t *testing.T) {
 }
 
 func TestADwellingWithNoBalconyDrawsNone(t *testing.T) {
-	run := flat{home: &Household{}, left: 1, right: 4}
+	run := flat{home: &household{}, left: 1, right: 4}
 	if parts := homeFacade(t, 1).balconyOf(run); len(parts) != 0 {
 		t.Errorf("%d parts of a balcony that is not there", len(parts))
 	}

@@ -26,11 +26,11 @@ func TestABareBridgeHasNothingBuiltOnItsDeck(t *testing.T) {
 		t.Errorf("bare has %d parts, built %d", len(bareDesign.Elements),
 			len(builtDesign.Elements))
 	}
-	low, high, err := bareDesign.Extent(hullLevel)
+	low, high, err := bareDesign.extent(hullLevel)
 	if err != nil {
 		t.Fatal(err)
 	}
-	builtLow, builtHigh, err := builtDesign.Extent(hullLevel)
+	builtLow, builtHigh, err := builtDesign.extent(hullLevel)
 	if err != nil {
 		t.Fatal(err)
 	}

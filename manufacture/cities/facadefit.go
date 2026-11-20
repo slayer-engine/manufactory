@@ -15,10 +15,10 @@ const wallLampHeat = 2700
 // data would write it. A choice of the detail study, by eye.
 var foliage = option{Name: "foliage", Colour: []float64{0.04, 0.18, 0.05}}
 
-// Extra is what has been added to one opening of a facade, at the demo
+// extra is what has been added to one opening of a facade, at the demo
 // level: what stands under a window, a door's awning and the lamp beside
 // it. The materials are those the culture drew for it.
-type Extra struct {
+type extra struct {
 	// Under is what is under a window: nothing, a flower-box, a balcony
 	// or an aircon.
 	Under string
@@ -33,10 +33,10 @@ type Extra struct {
 	Portal bool
 }
 
-// Fixtures is what has been added to a whole bay of a facade, at the demo
+// fixtures is what has been added to a whole bay of a facade, at the demo
 // level: each flag says it has the thing, and the materials are those the
 // culture drew.
-type Fixtures struct {
+type fixtures struct {
 	Dish, Pipe, Cable, Laundry, Sign bool
 	Board, Receiver, Stone           *thing.Material
 	Cloth                            []*thing.Material
@@ -44,13 +44,13 @@ type Fixtures struct {
 
 // fitted gives a window at the demo level what the culture says is under
 // it. A balcony on the ground floor is a flower box.
-func (drawing *drawer) fitted(opening *Opening, at Place) {
+func (drawing *drawer) fitted(opening *facadeOpening, at place) {
 	under := drawing.pick("under-window", drawing.options("under-window"),
 		at).Name
 	if under == "balcony" && at.Storey == 0 {
 		under = "flower-box"
 	}
-	extra := Extra{Under: under}
+	extra := extra{Under: under}
 	switch under {
 	case "flower-box":
 		extra.Planter = paint("planter", drawing.pick("planter-colour",
@@ -67,7 +67,7 @@ func (drawing *drawer) fitted(opening *Opening, at Place) {
 
 // fittedDoor gives a door at the demo level its awning and its lamp, if
 // the culture says it has them.
-func (drawing *drawer) fittedDoor(opening *Opening, at Place) {
+func (drawing *drawer) fittedDoor(opening *facadeOpening, at place) {
 	if drawing.chance("awning", at) {
 		opening.Extra.Awning = paint("awning", drawing.pick("awning-colour",
 			drawing.options("awning-colour"), at))
@@ -82,8 +82,8 @@ func (drawing *drawer) fittedDoor(opening *Opening, at Place) {
 }
 
 // fixtures draws what a bay has added to it as a whole.
-func (drawing *drawer) fixtures(at Place) Fixtures {
-	fit := Fixtures{Dish: drawing.chance("dish", at),
+func (drawing *drawer) fixtures(at place) fixtures {
+	fit := fixtures{Dish: drawing.chance("dish", at),
 		Pipe: drawing.chance("pipe", at), Cable: drawing.chance("cable", at),
 		Laundry: drawing.chance("laundry", at),
 		Sign:    drawing.chance("shop-sign", at)}

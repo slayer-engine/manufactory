@@ -28,7 +28,7 @@ type court struct {
 	mounts *[]Mount
 }
 
-// Condominium is two to four buildings of stacked flats, four or five
+// CondominiumAt is two to four buildings of stacked flats, four or five
 // storeys each, drawn together around one court. The buildings stand on
 // its sides, north first, then south, east and west, each with its front
 // turned to the court. Each has a stair core, a vertical mass standing
@@ -39,20 +39,12 @@ type court struct {
 // north and south buildings are as long as the court is wide, and the
 // east and west buildings as long as it is deep, so that the four make a
 // block with the court at its middle.
-func Condominium(seed Seed) (Design, error) {
-	return CondominiumOn(seed, nil)
-}
-
-// CondominiumOn is a condominium on a slope: the court and each building
-// stood on the ground under its own footprint, so that they step down a
-// hillside. The ground is in the condominium's frame, its court's middle
-// at the origin. With no ground it is the condominium on flat ground.
-func CondominiumOn(seed Seed, ground Terrain) (Design, error) {
-	return CondominiumAt(seed, ground, "")
-}
-
-// CondominiumAt is a condominium on a slope with its faces drawn at a
-// detail level, as TerraceAt draws a terrace's.
+//
+// The court and each building stand on the ground under their own
+// footprint, so that they step down a hillside. The ground is in the
+// condominium's frame, its court's middle at the origin; with no ground
+// it is on flat ground. Its faces are drawn at a detail level, as a
+// terrace's are.
 func CondominiumAt(seed Seed, ground Terrain, level Detail) (Design, error) {
 	drawing, err := newDrawer(condominiumCulture, seed)
 	if err != nil {
@@ -60,7 +52,7 @@ func CondominiumAt(seed Seed, ground Terrain, level Detail) (Design, error) {
 	}
 	drawing.level = level
 	drawing.homes = level == demoLevel
-	at := Place{}
+	at := place{}
 	shared := court{width: drawing.number("court-width", at),
 		depth: drawing.number("court-depth", at), ground: ground,
 		mounts: new([]Mount)}
@@ -80,17 +72,17 @@ func CondominiumAt(seed Seed, ground Terrain, level Detail) (Design, error) {
 }
 
 // paving is the court's floor: a thin slab, in the paving's colour.
-func (shared court) paving(drawing *drawer) []Placed {
+func (shared court) paving(drawing *drawer) []placedElement {
 	slab := drawing.options("paving-colour")
-	look := paint("paving", drawing.pick("paving-colour", slab, Place{}))
+	look := paint("paving", drawing.pick("paving-colour", slab, place{}))
 	form := Box{shared.width, drawing.fixed("paving-thickness"),
 		shared.depth}
-	paved := []Placed{put("court", form, look,
+	paved := []placedElement{put("court", form, look,
 		maths.V(-shared.width/half, 0, -shared.depth/half))}
 	if drawing.homes {
 		paved = append(paved, shared.furnish(drawing)...)
 	}
-	parts, err := plant(paved, Rect{-shared.width / half,
+	parts, err := plant(paved, rect{-shared.width / half,
 		-shared.depth / half, shared.width / half, shared.depth / half},
 		shared.ground)
 	drawing.fail(err)
@@ -100,8 +92,8 @@ func (shared court) paving(drawing *drawer) []Placed {
 // building is the index'th building of the court: drawn in its own
 // frame, with its front to positive z, and then stood on its side of the
 // court, turned to face it.
-func (shared court) building(drawing *drawer, index int) []Placed {
-	at := Place{Bay: index}
+func (shared court) building(drawing *drawer, index int) []placedElement {
+	at := place{Bay: index}
 	length := shared.width
 	if index >= 2 {
 		length = shared.depth
@@ -123,7 +115,7 @@ func (shared court) building(drawing *drawer, index int) []Placed {
 // from the culture: its length, depth and storeys, with its stair core
 // at the left. A tall building, at the demo level, has more storeys and
 // stands back from its front as it rises.
-func (shared court) shapeOf(drawing *drawer, at Place,
+func (shared court) shapeOf(drawing *drawer, at place,
 	length float64) massShape {
 	shape := massShape{width: length, door: doorNone,
 		depth:   drawing.number("building-depth", at),
@@ -143,7 +135,7 @@ func (shared court) shapeOf(drawing *drawer, at Place,
 // catalogue's observatory does not mesh when it is turned (see the
 // manufactory's test of it).
 func (shared court) stood(drawing *drawer, index int, shape massShape,
-	parts []Placed, built stack) []Placed {
+	parts []placedElement, built stack) []placedElement {
 	turn := 0.0
 	if index > 0 {
 		turn = []float64{0, math.Pi, -quarterTurn, quarterTurn}[index]
@@ -181,8 +173,8 @@ func (shared court) corner(index int, depth float64) maths.Vec {
 // the culture's proud, one storey taller than the building, with the
 // entrance in the lowest storey and a narrow window in each of the rest
 // but the top, the stair head. It is drawn as a house of its own.
-func (shared court) stair(drawing *drawer, at Place, shape massShape,
-	wall *thing.Material) []Placed {
+func (shared court) stair(drawing *drawer, at place, shape massShape,
+	wall *thing.Material) []placedElement {
 	width := drawing.fixed("core-width")
 	proud := drawing.fixed("core-proud")
 	sunk := drawing.fixed("core-sunk")
@@ -190,7 +182,7 @@ func (shared court) stair(drawing *drawer, at Place, shape massShape,
 		storeys: shape.storeys + 1, door: doorNone}
 	core := drawing.house(at, narrow, wall)
 	core.Facade.Storeys = shared.landings(drawing, at, narrow)
-	parts, err := core.Parts()
+	parts, err := core.parts()
 	drawing.fail(err)
 	place := maths.V(drawing.fixed("core-offset"), 0,
 		shape.depth-sunk-shape.reach)
@@ -204,21 +196,21 @@ func (shared court) stair(drawing *drawer, at Place, shape massShape,
 
 // landings are the openings of a stair core's front: the entrance, then
 // a narrow window for each landing, and none in the stair head.
-func (shared court) landings(drawing *drawer, at Place,
-	shape massShape) [][]Opening {
-	storeys := make([][]Opening, shape.storeys)
+func (shared court) landings(drawing *drawer, at place,
+	shape massShape) [][]facadeOpening {
+	storeys := make([][]facadeOpening, shape.storeys)
 	door := drawing.door(at)
 	door.Left = (shape.width - door.Width) / half
 	door.Extra.Portal = true
-	storeys[0] = []Opening{door}
+	storeys[0] = []facadeOpening{door}
 	for index := 1; index < shape.storeys-1; index++ {
 		here := at
 		here.Storey = index
 		slit := drawing.window(here)
 		slit.Width = drawing.fixed("landing-window-width")
 		slit.Left = (shape.width - slit.Width) / half
-		slit.Extra = Extra{Under: guardUnder}
-		storeys[index] = []Opening{slit}
+		slit.Extra = extra{Under: guardUnder}
+		storeys[index] = []facadeOpening{slit}
 	}
 	return storeys
 }

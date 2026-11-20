@@ -40,8 +40,8 @@ func (frame faceFrame) half(share float64) float64 {
 
 // onFace is a box standing on the face, its corner at a place on it.
 func (frame faceFrame) onFace(name string, size Box, look *thing.Material,
-	along, up, out float64) Placed {
-	return Placed{Element: Solid{Name: name, Form: size, Material: look},
+	along, up, out float64) placedElement {
+	return placedElement{Element: solid{Name: name, Form: size, Material: look},
 		Place: frame.at(along, up, out)}
 }
 
@@ -49,10 +49,10 @@ func (frame faceFrame) onFace(name string, size Box, look *thing.Material,
 // of its plan, from the bottom edge to the matching edge of the top. A
 // part is seen in the middle height of the others, so a face covered by
 // another part of the plan is left with only what shows.
-func frames(bottom, top [][]Corner, base, height float64) []faceFrame {
+func frames(bottom, top [][]outlineCorner, base, height float64) []faceFrame {
 	var found []faceFrame
 	for index, part := range bottom {
-		var others [][]Corner
+		var others [][]outlineCorner
 		for other := range bottom {
 			if other != index {
 				others = append(others, halfway(bottom[other], top[other]))
@@ -68,10 +68,10 @@ func frames(bottom, top [][]Corner, base, height float64) []faceFrame {
 }
 
 // halfway is the plan midway between a part's bottom and top.
-func halfway(bottom, top []Corner) []Corner {
-	middle := make([]Corner, len(bottom))
+func halfway(bottom, top []outlineCorner) []outlineCorner {
+	middle := make([]outlineCorner, len(bottom))
 	for index := range bottom {
-		middle[index] = Corner{(bottom[index].X + top[index].X) / 2,
+		middle[index] = outlineCorner{(bottom[index].X + top[index].X) / 2,
 			(bottom[index].Z + top[index].Z) / 2}
 	}
 	return middle
@@ -79,8 +79,8 @@ func halfway(bottom, top []Corner) []Corner {
 
 // buildFrame is the face on the edge of a part from one corner to the
 // next, and on the same edge of the top.
-func buildFrame(part, top []Corner, from, to int, base, height float64,
-	others [][]Corner) faceFrame {
+func buildFrame(part, top []outlineCorner, from, to int, base, height float64,
+	others [][]outlineCorner) faceFrame {
 	foot0 := maths.V(part[from].X, base, part[from].Z)
 	foot1 := maths.V(part[to].X, base, part[to].Z)
 	head0 := maths.V(top[from].X, base+height, top[from].Z)
@@ -109,14 +109,14 @@ func buildFrame(part, top []Corner, from, to int, base, height float64,
 }
 
 // centroid is the mean of the corners.
-func centroid(corners []Corner) Corner {
-	var sum Corner
+func centroid(corners []outlineCorner) outlineCorner {
+	var sum outlineCorner
 	for _, corner := range corners {
 		sum.X += corner.X
 		sum.Z += corner.Z
 	}
 	count := float64(len(corners))
-	return Corner{sum.X / count, sum.Z / count}
+	return outlineCorner{sum.X / count, sum.Z / count}
 }
 
 // faceJob is everything needed to dress one face: the measures the
@@ -163,8 +163,8 @@ func (job faceJob) mechanical(storey int) bool {
 // louvres in place of glass and spandrel on a plant floor, and a lit
 // pane in every window that is alight. The glass itself is the face of
 // the body behind, drawn in by the recess, so every window is recessed.
-func (job faceJob) dress() []Placed {
-	var parts []Placed
+func (job faceJob) dress() []placedElement {
+	var parts []placedElement
 	for _, span := range job.frame.spans {
 		low, high := span[0]+job.margin, span[1]-job.margin
 		if !(high-low >= job.least()) {
@@ -181,15 +181,15 @@ func (job faceJob) dress() []Placed {
 // but for a ribbon of glass, which needs only the width of a bar, so that
 // the narrow faces of an ellipse or an arc are dressed too.
 func (job faceJob) least() float64 {
-	if job.skin == SkinStainless ||
-		job.skin == SkinGranite && job.style == StyleRibbon {
+	if job.skin == skinStainless ||
+		job.skin == skinGranite && job.style == styleRibbon {
 		return job.mullion
 	}
 	return job.module
 }
 
 // span is one run of a face dressed in the face's skin.
-func (job faceJob) span(low, high, pitch float64, columns int) []Placed {
+func (job faceJob) span(low, high, pitch float64, columns int) []placedElement {
 	parts := job.skinSpan(low, high, pitch, columns)
 	if job.demo {
 		parts = append(parts, job.ground(low, high, pitch, columns)...)
@@ -200,7 +200,7 @@ func (job faceJob) span(low, high, pitch float64, columns int) []Placed {
 
 // skinSpan is a span of a face in the face's skin, above its ground floor.
 func (job faceJob) skinSpan(low, high, pitch float64,
-	columns int) []Placed {
+	columns int) []placedElement {
 	if job.demo {
 		if parts, drawn := job.fineSpan(low, high, pitch,
 			columns); drawn {
@@ -208,22 +208,22 @@ func (job faceJob) skinSpan(low, high, pitch float64,
 		}
 	}
 	switch job.skin {
-	case SkinMirror:
+	case skinMirror:
 		return job.mirrorSpan(low, high, pitch, columns)
-	case SkinGranite:
-		if job.style == StyleRibbon {
+	case skinGranite:
+		if job.style == styleRibbon {
 			return job.ribbonSpan(low, high, pitch, columns)
 		}
 		return job.punchedSpan(low, high, pitch, columns)
-	case SkinStainless:
+	case skinStainless:
 		return job.ribbonSpan(low, high, pitch, columns)
-	case SkinConcrete:
+	case skinConcrete:
 		return job.concreteSpan(low, high, pitch, columns)
-	case SkinGothic:
+	case skinGothic:
 		return job.gothicSpan(low, high, pitch, columns)
-	case SkinCantilever:
+	case skinCantilever:
 		return job.cantileverSpan(low, high, pitch, columns)
-	case SkinVaporwave:
+	case skinVaporwave:
 		return job.vaporSpan(low, high, pitch, columns)
 	}
 	parts := job.mullions(low, pitch, columns)
@@ -233,8 +233,8 @@ func (job faceJob) skinSpan(low, high, pitch float64,
 
 // mullions are the vertical bars between the windows of a span, one at
 // each end of each window, as tall as the face is wide enough for.
-func (job faceJob) mullions(low, pitch float64, columns int) []Placed {
-	var bars []Placed
+func (job faceJob) mullions(low, pitch float64, columns int) []placedElement {
+	var bars []placedElement
 	frame := job.frame
 	for column := 0; column <= columns; column++ {
 		along := low + float64(column)*pitch
@@ -255,8 +255,8 @@ func (job faceJob) mullions(low, pitch float64, columns int) []Placed {
 
 // floors are the spandrels at the foot of each storey of a span, and the
 // plant bands of the plant floors, each as wide as the face is there.
-func (job faceJob) floors(low, high float64) []Placed {
-	var parts []Placed
+func (job faceJob) floors(low, high float64) []placedElement {
+	var parts []placedElement
 	frame := job.frame
 	storey := frame.slope / float64(job.storeys)
 	for index := range job.storeys {
@@ -279,12 +279,12 @@ func (job faceJob) floors(low, high float64) []Placed {
 
 // plant is a plant floor on a span: a slab over the whole storey and
 // the louvres stood on it, in the dark plant material and never lit.
-func (job faceJob) plant(left, right, foot, storey float64) []Placed {
+func (job faceJob) plant(left, right, foot, storey float64) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	proud := drawing.fixed("plant-proud")
 	slab := frame.onFace("plant", Box{right - left, storey,
 		job.deep() + proud}, job.looks.plant, left, foot, -job.deep())
-	parts := []Placed{slab}
+	parts := []placedElement{slab}
 	count := int(drawing.fixed("louvre-count"))
 	slat := drawing.fixed("louvre-height")
 	for index := range count {
@@ -300,8 +300,8 @@ func (job faceJob) plant(left, right, foot, storey float64) []Placed {
 // that is not a plant floor, a pane of the window's size in the colour
 // of its light if the culture says its light is on. A window that
 // would stand off the face at the storey's top is left out.
-func (job faceJob) panes(low, pitch float64, columns int) []Placed {
-	var lit []Placed
+func (job faceJob) panes(low, pitch float64, columns int) []placedElement {
+	var lit []placedElement
 	frame := job.frame
 	storey := frame.slope / float64(job.storeys)
 	for index := range job.storeys {

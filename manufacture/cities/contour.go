@@ -37,7 +37,7 @@ type Climb struct {
 // point is a place on the map, or a direction on it, east and north.
 type point struct{ east, north float64 }
 
-// Contour lays rows of terraces along the contours of a slope. The first
+// contour lays rows of terraces along the contours of a slope. The first
 // row starts at the centre of the ground and each row after it stands
 // above the last, so that a hillside reads as a town climbing it.
 //
@@ -49,7 +49,7 @@ type point struct{ east, north float64 }
 // terrace is drawn from, and the bearing its front looks along. A run
 // extends to the left of someone looking along its front, as a terrace
 // does.
-type Contour struct{}
+type contour struct{}
 
 // contoured is a contour being laid: what it is laid on, the sites so
 // far, and how finely the ground is read.
@@ -67,7 +67,7 @@ type contoured struct {
 // Sites is the runs of the rows, in the order they are laid, row by row
 // from the lowest and run by run along each. most is the most runs, or
 // nought for every run of every row that is within reach.
-func (Contour) Sites(ground Ground, item Item, _ Seed, most int) (Laid,
+func (contour) Sites(ground Ground, item Item, _ Seed, most int) (Laid,
 	error) {
 	if ground.Height == nil || ground.Climb == nil || item.Run == nil ||
 		ground.Climb.Rows < 1 || ground.Climb.Runs < 1 {

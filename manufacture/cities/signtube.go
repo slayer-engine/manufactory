@@ -35,7 +35,7 @@ func opened(ring []maths.Vec, gap float64) []maths.Vec {
 // at an origin in the face's frame, standing off the board's front by the
 // culture's share of the em, with its posts and its electrodes.
 func (job signJob) tubeRing(line textLine, origin maths.Vec,
-	ring []maths.Vec, glass *thing.Material) []Placed {
+	ring []maths.Vec, glass *thing.Material) []placedElement {
 	drawing := job.drawing
 	stand := line.em * drawing.fixed("sign-tube-stand")
 	path := make([]maths.Vec, len(ring))
@@ -43,7 +43,7 @@ func (job signJob) tubeRing(line textLine, origin maths.Vec,
 		path[index] = maths.V(origin.X+at.X, origin.Y+at.Y, stand)
 	}
 	open := opened(path, line.em*drawing.fixed("sign-tube-gap"))
-	parts := []Placed{{Element: Solid{Name: "sign tube", Form: meshForm{
+	parts := []placedElement{{Element: solid{Name: "sign tube", Form: meshForm{
 		sweep(open, false, line.em*drawing.fixed("sign-tube-radius"))},
 		Material: glass}, Place: standingAt(maths.Vec{})}}
 	parts = append(parts, job.standoffs(open, line.em, stand)...)
@@ -53,11 +53,11 @@ func (job signJob) tubeRing(line textLine, origin maths.Vec,
 // standoffs are the posts that hold a tube off its board: one at the start
 // of the path and another each time the path has gone the culture's pitch
 // further, each a square post from the board's front to the tube's middle.
-func (job signJob) standoffs(path []maths.Vec, em, stand float64) []Placed {
+func (job signJob) standoffs(path []maths.Vec, em, stand float64) []placedElement {
 	drawing := job.drawing
 	post, pitch := em*drawing.fixed("sign-tube-post"),
 		em*drawing.fixed("sign-tube-pitch")
-	var parts []Placed
+	var parts []placedElement
 	gone, next := 0.0, 0.0
 	for index, at := range path {
 		if index > 0 {
@@ -76,12 +76,12 @@ func (job signJob) standoffs(path []maths.Vec, em, stand float64) []Placed {
 // electrodes are the two ends of an open tube: at each end a short dark
 // housing that carries on along the tube, and a lead from its tip back
 // into the board.
-func (job signJob) electrodes(path []maths.Vec, em float64) []Placed {
+func (job signJob) electrodes(path []maths.Vec, em float64) []placedElement {
 	drawing := job.drawing
 	size, length := em*drawing.fixed("sign-electrode-size"),
 		em*drawing.fixed("sign-electrode-length")
 	last := len(path) - 1
-	var parts []Placed
+	var parts []placedElement
 	for _, end := range [][2]maths.Vec{{path[0], path[1]},
 		{path[last], path[last-1]}} {
 		tip := end[0].Add(end[0].Sub(end[1]).Unit().Scale(length))

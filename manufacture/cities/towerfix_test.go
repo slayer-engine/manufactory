@@ -15,7 +15,7 @@ const strangeIrregularity = 0.5
 func TestAStackIsModulesEachFlaringAndEachSteppingInFromTheLast(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 0, Pins{Shafts: 1, Stack: &yes,
-			Nest: &no, Plan: PlanRectangle})
+			Nest: &no, Plan: planRectangle})
 		shaft := tower.Shafts[0]
 		if !shaft.Stacked || len(shaft.Segments) < 3 {
 			t.Fatalf("seed %d: stacked %v with %d modules", seed,
@@ -72,9 +72,9 @@ func TestANestCarriesASlimCoreOnAboveTheBodyAndAddsHeight(t *testing.T) {
 			t.Errorf("seed %d: nested %v, core %v wide on a body %v wide",
 				seed, shaft.Nested, core.Bottom.Width, body.Top.Width)
 		}
-		if !(nested.Height(0) > plain.Height(0)) {
+		if !(nested.height(0) > plain.height(0)) {
 			t.Errorf("seed %d: a nest is %v high, plain %v", seed,
-				nested.Height(0), plain.Height(0))
+				nested.height(0), plain.height(0))
 		}
 	}
 }

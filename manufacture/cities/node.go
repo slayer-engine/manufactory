@@ -14,25 +14,25 @@ import (
 // node draws itself whole. What the pass leaves is plain parts, each with
 // its level, so nothing deferred reaches a renderer.
 
-// Node is a part of a design drawn as finely as a pass asks. Bounds is
+// node is a part of a design drawn as finely as a pass asks. Bounds is
 // the box it fills in its own space; a node whose box is empty takes the
 // level of what holds it. Draw is the node whole at a level. Opens says
 // whether a level calls for its children, and Unfurl makes them.
-type Node struct {
+type node struct {
 	Bounds maths.Box
-	Draw   func(level Detail) ([]Placed, error)
+	Draw   func(level Detail) ([]placedElement, error)
 	// Opens is asked with the node's level and the level the pass gives
 	// a box in the node's own space. Nil never opens.
 	Opens  func(level Detail, levelOf func(maths.Box) Detail) bool
-	Unfurl func(level Detail) ([]Placed, error)
+	Unfurl func(level Detail) ([]placedElement, error)
 }
 
-// Deferred is a node standing in a design as one of its elements. It
+// deferredNode is a node standing in a design as one of its elements. It
 // keeps every frame it has been taken out through, in order, so that a
 // pass stands its parts exactly where the frames would have stood them
 // had they been drawn when it was made.
-type Deferred struct {
-	Node   *Node
+type deferredNode struct {
+	Node   *node
 	frames []maths.Subspace
 }
 
@@ -41,21 +41,21 @@ var errDeferred = errors.New("cities: a deferred node is drawn by a " +
 	"pass, not as one element")
 
 // Rendered refuses: a node is many parts, and a pass draws it.
-func (Deferred) Rendered(Detail) (Rendered, error) {
+func (deferredNode) Rendered(Detail) (Rendered, error) {
 	return Rendered{}, errDeferred
 }
 
 // deferred is a node placed at the origin of what holds it.
-func deferred(node *Node) Placed {
-	return Placed{Element: Deferred{Node: node},
+func deferred(node *node) placedElement {
+	return placedElement{Element: deferredNode{Node: node},
 		Place: standingAt(maths.Vec{})}
 }
 
 // liftedInto is a part as it stands in a parent frame: its place taken
 // out through the parent's, and a node's frames kept.
-func liftedInto(part Placed, parent maths.Subspace) Placed {
-	moved := Placed{Element: part.Element, Place: part.Place.Within(parent)}
-	if node, ok := part.Element.(Deferred); ok {
+func liftedInto(part placedElement, parent maths.Subspace) placedElement {
+	moved := placedElement{Element: part.Element, Place: part.Place.Within(parent)}
+	if node, ok := part.Element.(deferredNode); ok {
 		node.frames = append(slices.Clone(node.frames), parent)
 		moved.Element = node
 	}
@@ -90,9 +90,9 @@ func corners(box maths.Box, move func(maths.Vec) maths.Vec) maths.Box {
 	return held
 }
 
-// Levelled is one plain part as a pass leaves it, and its level.
-type Levelled struct {
-	Placed
+// levelled is one plain part as a pass leaves it, and its level.
+type levelled struct {
+	placedElement
 	Level Detail
 }
 
@@ -109,16 +109,16 @@ type Pass struct {
 // errPass is the refusal of a pass with no leveller.
 var errPass = errors.New("cities: a pass needs a leveller")
 
-// Levelled is the parts with every node in them drawn or unfurled, each
+// levelled is the parts with every node in them drawn or unfurled, each
 // part at its level. Outer is where the parts' frame stands in the world
 // the leveller sees, and level the level of what holds them.
-func (pass Pass) Levelled(parts []Placed, outer maths.Subspace,
-	level Detail) ([]Levelled, error) {
-	var flat []Levelled
+func (pass Pass) levelled(parts []placedElement, outer maths.Subspace,
+	level Detail) ([]levelled, error) {
+	var flat []levelled
 	for _, part := range parts {
-		node, ok := part.Element.(Deferred)
+		node, ok := part.Element.(deferredNode)
 		if !ok {
-			flat = append(flat, Levelled{Placed: part, Level: level})
+			flat = append(flat, levelled{placedElement: part, Level: level})
 			continue
 		}
 		inner, err := pass.node(*node.Node, part.Place.Within(outer), level)
@@ -134,7 +134,7 @@ func (pass Pass) Levelled(parts []Placed, outer maths.Subspace,
 }
 
 // raise takes every part out through a parent frame, in place.
-func raise(flat []Levelled, parent maths.Subspace) {
+func raise(flat []levelled, parent maths.Subspace) {
 	for index := range flat {
 		flat[index].Place = flat[index].Place.Within(parent)
 	}
@@ -142,8 +142,8 @@ func raise(flat []Levelled, parent maths.Subspace) {
 
 // node is one node drawn whole, or unfurled where it is seen and its
 // level calls for its children, in the node's own frame.
-func (pass Pass) node(node Node, world maths.Subspace,
-	level Detail) ([]Levelled, error) {
+func (pass Pass) node(node node, world maths.Subspace,
+	level Detail) ([]levelled, error) {
 	seen := true
 	if bounded(node.Bounds) {
 		box := boxOut(node.Bounds, world)
@@ -158,13 +158,13 @@ func (pass Pass) node(node Node, world maths.Subspace,
 		if err != nil {
 			return nil, err
 		}
-		return pass.Levelled(children, world, level)
+		return pass.levelled(children, world, level)
 	}
 	drawn, err := node.Draw(level)
 	if err != nil {
 		return nil, err
 	}
-	return pass.Levelled(drawn, world, level)
+	return pass.levelled(drawn, world, level)
 }
 
 // level is the level the leveller gives a box in the world.

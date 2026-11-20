@@ -89,23 +89,3 @@ func GargoyleCreatureRows() ([]Creature, error) {
 	}
 	return data.Creatures, nil
 }
-
-// CreatureNamed is the creature of a name, or a refusal naming the
-// creatures there are.
-func CreatureNamed(name string) (Creature, error) {
-	rows, err := GargoyleCreatureRows()
-	if err != nil {
-		return Creature{}, err
-	}
-	for _, each := range rows {
-		if each.Name == name {
-			return each, nil
-		}
-	}
-	names := make([]string, len(rows))
-	for index, each := range rows {
-		names[index] = each.Name
-	}
-	return Creature{}, fmt.Errorf("cities: no gargoyle creature named %q, "+
-		"only %v", name, names)
-}

@@ -67,10 +67,10 @@ func hungOver(t *testing.T, group []Volume, density float64,
 }
 
 // solidsNamed are the solids of a design that have a name.
-func solidsNamed(design Design, name string) []Solid {
-	var found []Solid
+func solidsNamed(design Design, name string) []solid {
+	var found []solid
 	for _, placed := range design.Elements {
-		if solid, is := placed.Element.(Solid); is && solid.Name == name {
+		if solid, is := placed.Element.(solid); is && solid.Name == name {
 			found = append(found, solid)
 		}
 	}
@@ -79,13 +79,13 @@ func solidsNamed(design Design, name string) []Solid {
 
 func TestAHangingCablePassesThroughBothEnds(t *testing.T) {
 	from, to := maths.V(-6, 12, 5), maths.V(6, 13, 5)
-	hung, err := Hang(from, to, 0.6)
+	hung, err := hang(from, to, 0.6)
 	if err != nil {
 		t.Fatal(err)
 	}
 	ends := map[float64]maths.Vec{0: from, 1: to}
 	for share, point := range ends {
-		if got := hung.At(share); got.Sub(point).Len() > closeEnough {
+		if got := hung.at(share); got.Sub(point).Len() > closeEnough {
 			t.Errorf("at %v the cable is at %v, not %v", share, got, point)
 		}
 	}
@@ -94,14 +94,14 @@ func TestAHangingCablePassesThroughBothEnds(t *testing.T) {
 func TestAHangingCableSagsByWhatItWasGiven(t *testing.T) {
 	from, to := maths.V(-6, 12, 5), maths.V(6, 12, 5)
 	const sag = 0.6
-	hung, err := Hang(from, to, sag)
+	hung, err := hang(from, to, sag)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if low := hung.Lowest(); math.Abs(low-(from.Y-sag)) > closeEnough {
+	if low := hung.lowest(); math.Abs(low-(from.Y-sag)) > closeEnough {
 		t.Errorf("the cable is lowest at %v, not %v", low, from.Y-sag)
 	}
-	for _, point := range hung.Points(16) {
+	for _, point := range hung.points(16) {
 		if point.Y > from.Y+closeEnough {
 			t.Errorf("the cable rises to %v over its ends at %v", point.Y,
 				from.Y)
@@ -111,11 +111,11 @@ func TestAHangingCableSagsByWhatItWasGiven(t *testing.T) {
 
 func TestACableBetweenUnequalHeightsStillSagsUnderTheLine(t *testing.T) {
 	from, to := maths.V(-6, 10, 0), maths.V(6, 12, 0)
-	hung, err := Hang(from, to, 0.5)
+	hung, err := hang(from, to, 0.5)
 	if err != nil {
 		t.Fatal(err)
 	}
-	middle := hung.At(0.5)
+	middle := hung.at(0.5)
 	if line := (from.Y + to.Y) / 2; !(middle.Y < line) {
 		t.Errorf("the middle is at %v, not under the line at %v", middle.Y,
 			line)
@@ -125,11 +125,11 @@ func TestACableBetweenUnequalHeightsStillSagsUnderTheLine(t *testing.T) {
 // Anti: points one above the other, and a sag that is not above nought,
 // are refused.
 func TestACableRefusesWhatCannotHang(t *testing.T) {
-	if _, err := Hang(maths.V(0, 10, 0), maths.V(0, 12, 0), 0.5); err == nil {
+	if _, err := hang(maths.V(0, 10, 0), maths.V(0, 12, 0), 0.5); err == nil {
 		t.Error("points one above the other were taken")
 	}
 	for _, sag := range []float64{0, -1, math.NaN()} {
-		if _, err := Hang(maths.V(-6, 10, 0), maths.V(6, 10, 0),
+		if _, err := hang(maths.V(-6, 10, 0), maths.V(6, 10, 0),
 			sag); err == nil {
 			t.Errorf("a sag of %v was taken", sag)
 		}
@@ -144,7 +144,7 @@ func TestNoCableHangsUnderTheFloor(t *testing.T) {
 			t.Fatalf("seed %d: no cables to look at", seed)
 		}
 		for _, cable := range cables {
-			for _, point := range cable.Form.(Cable).Points {
+			for _, point := range cable.Form.(lashingCable).Points {
 				if point.Y < floorClear-closeEnough {
 					t.Errorf("seed %d: a cable hangs at %v, under %v", seed,
 						point.Y, floorClear)
@@ -220,10 +220,10 @@ func TestStreetsAreFoundOnBothAxes(t *testing.T) {
 			t.Fatalf("no street across axis %d", axis)
 		}
 		for _, street := range lashings.Streets {
-			if street.Across != axis || math.Abs(street.Width()-
+			if street.Across != axis || math.Abs(street.width()-
 				streetGap) > closeEnough {
 				t.Errorf("across %d, a street across %d and %v wide", axis,
-					street.Across, street.Width())
+					street.Across, street.width())
 			}
 		}
 		if lashings.Cables == 0 {
@@ -235,7 +235,7 @@ func TestStreetsAreFoundOnBothAxes(t *testing.T) {
 func TestEveryCableEndsOnTheTwoWalls(t *testing.T) {
 	lashings := hungOver(t, turnedBlocks(streetGap), 1, loneSeed)
 	for _, cable := range solidsNamed(lashings.Design(), "lashing cable") {
-		points := cable.Form.(Cable).Points
+		points := cable.Form.(lashingCable).Points
 		first, last := points[0].Z, points[len(points)-1].Z
 		if math.Abs(first+streetGap/2) > 0.2 ||
 			math.Abs(last-streetGap/2) > 0.2 {
@@ -321,7 +321,7 @@ func closedMesh(mesh *Mesh) bool {
 }
 
 func TestALanternIsClosedAndWoundOutward(t *testing.T) {
-	mesh, err := Lantern{Radius: 0.3, Stretch: 1.25}.Mesh(Detail("quick"))
+	mesh, err := lashingLantern{Radius: 0.3, Stretch: 1.25}.Mesh(Detail("quick"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -338,7 +338,7 @@ func TestALanternIsClosedAndWoundOutward(t *testing.T) {
 
 func TestACableIsClosedAndWoundOutward(t *testing.T) {
 	line := []maths.Vec{maths.V(-2, 0, 0), maths.V(0, 0, 0), maths.V(2, 0, 0)}
-	mesh, err := Cable{Points: line, Radius: 0.05}.Mesh(Detail("quick"))
+	mesh, err := lashingCable{Points: line, Radius: 0.05}.Mesh(Detail("quick"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -362,7 +362,7 @@ func TestACableIsClosedAndWoundOutward(t *testing.T) {
 // a point, and a lantern with no size, are refused.
 func TestACableOrLanternThatCannotBeMadeIsRefused(t *testing.T) {
 	line := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0)}
-	for name, cable := range map[string]Cable{
+	for name, cable := range map[string]lashingCable{
 		"one point": {Points: line[:1], Radius: 0.05},
 		"no radius": {Points: line},
 		"doubled":   {Points: []maths.Vec{line[0], line[0]}, Radius: 0.05}} {
@@ -370,7 +370,7 @@ func TestACableOrLanternThatCannotBeMadeIsRefused(t *testing.T) {
 			t.Errorf("a cable of %s was made", name)
 		}
 	}
-	for _, lantern := range []Lantern{{0, 1}, {1, 0}, {-1, 1}} {
+	for _, lantern := range []lashingLantern{{0, 1}, {1, 0}, {-1, 1}} {
 		if _, err := lantern.Mesh(Detail("quick")); err == nil {
 			t.Errorf("the lantern %v was made", lantern)
 		}

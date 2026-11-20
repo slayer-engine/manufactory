@@ -31,7 +31,7 @@ var testLadder = []Rung{{Level: "hull"}, {Level: "quick", Pixels: 10},
 func ahead() Eye { return testEye(maths.Vec{}, maths.V(0, 0, -1)) }
 
 func TestASpanIsTheExtentOverTheDistanceToItsNearSide(t *testing.T) {
-	got := ahead().Span(maths.V(0, 0, -100), 2)
+	got := ahead().span(maths.V(0, 0, -100), 2)
 	want := 2.0 * testFocal / 99
 	if math.Abs(got-want) > 1e-9 {
 		t.Errorf("a span of %v pixels, not %v", got, want)

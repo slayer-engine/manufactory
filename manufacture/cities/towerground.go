@@ -23,7 +23,7 @@ const (
 // between two swing doors; on another a loading bay with its roller door;
 // signs and awnings over the shops, and bollards along the kerb. The
 // skin's storeys start over it, and its piers run down beside it.
-func (job faceJob) ground(low, high, pitch float64, columns int) []Placed {
+func (job faceJob) ground(low, high, pitch float64, columns int) []placedElement {
 	if !job.demo || job.firstStorey != 0 {
 		return nil
 	}
@@ -45,9 +45,9 @@ func (job faceJob) storeyOf() float64 {
 
 // plinth is the course of stone, in the lobby's stone, that the glass of
 // the ground floor stands on, across a span.
-func (job faceJob) plinth(low, high float64) []Placed {
+func (job faceJob) plinth(low, high float64) []placedElement {
 	drawing := job.drawing
-	return []Placed{job.frame.onFace("plinth", Box{high - low,
+	return []placedElement{job.frame.onFace("plinth", Box{high - low,
 		drawing.fixed("ground-plinth-height"), job.deep() +
 			drawing.fixed("ground-plinth-proud")}, job.looks.lobby, low,
 		0, -job.deep())}
@@ -59,10 +59,10 @@ func (job faceJob) plinth(low, high float64) []Placed {
 func (tower *Tower) lobbyOf(made towerLooks) *thing.Material {
 	var stone *thing.Material
 	switch tower.Skin {
-	case SkinMirror:
+	case skinMirror:
 		stone = tower.stone(paintOf(tower.drawing, "lobby-stone-colour",
-			Place{}), "granite")
-	case SkinGranite:
+			place{}), "granite")
+	case skinGranite:
 		stone = made.skin.stone
 	default:
 		return made.podium
@@ -75,10 +75,10 @@ func (tower *Tower) lobbyOf(made towerLooks) *thing.Material {
 // shutter is the roller shutter pulled down over a dark shop's glass, of
 // slats, between two places along the face and from a foot up as tall
 // as given.
-func (job faceJob) shutter(at Place, left, wide, foot,
-	tall float64) []Placed {
+func (job faceJob) shutter(at place, left, wide, foot,
+	tall float64) []placedElement {
 	look := paintOf(job.drawing, "shutter-colour", at)
-	parts := []Placed{job.frame.onFace("shutter", Box{wide, tall, job.pane},
+	parts := []placedElement{job.frame.onFace("shutter", Box{wide, tall, job.pane},
 		look, left, foot, 0)}
 	return append(parts, job.slats(left, wide, foot, tall,
 		int(job.drawing.fixed("shutter-slats")))...)
@@ -88,10 +88,10 @@ func (job faceJob) shutter(at Place, left, wide, foot,
 // places along the face, from a foot up as tall as given, so many of
 // them, standing on its face.
 func (job faceJob) slats(left, wide, foot, tall float64,
-	count int) []Placed {
+	count int) []placedElement {
 	drawing, fine := job.drawing, job.looks.fine
 	groove := drawing.fixed("loading-slat")
-	var parts []Placed
+	var parts []placedElement
 	for slat := 1; slat < count; slat++ {
 		parts = append(parts, job.frame.onFace("roller slat", Box{wide,
 			groove, groove}, fine.metal, left,
@@ -101,14 +101,14 @@ func (job faceJob) slats(left, wide, foot, tall float64,
 }
 
 // floorOf is the slab of the ground floor across a span, on the ground.
-func (job faceJob) floorOf(low, high float64) []Placed {
+func (job faceJob) floorOf(low, high float64) []placedElement {
 	return job.floorSlab(low, high, 0)
 }
 
 // groundBay is one bay of the ground floor, between two places along the
 // face: the way in, the loading bay or a shop, as its face and its place
 // along it say.
-func (job faceJob) groundBay(column, columns int, start, end float64) []Placed {
+func (job faceJob) groundBay(column, columns int, start, end float64) []placedElement {
 	middle := columns / 2
 	switch job.face % groundKinds {
 	case faceEntrance:
@@ -126,13 +126,13 @@ func (job faceJob) groundBay(column, columns int, start, end float64) []Placed {
 // shopfront is a bay of glass over the plinth, the shop or lobby behind it
 // lit or dark by chance, and a sign and an awning over it on the faces
 // that are shops.
-func (job faceJob) shopfront(column int, start, end float64) []Placed {
+func (job faceJob) shopfront(column int, start, end float64) []placedElement {
 	drawing := job.drawing
 	at := job.place(0, column)
 	up := drawing.fixed("ground-plinth-height")
 	tall := drawing.fixed("ground-glass-height")
 	wide := end - start - job.mullion
-	parts := []Placed{job.frame.onFace("shop glass", Box{wide, tall,
+	parts := []placedElement{job.frame.onFace("shop glass", Box{wide, tall,
 		job.pane}, job.looks.fine.glazing, start+job.mullion/2, up,
 		-job.recess)}
 	parts = append(parts, job.shopInside(at, start, end)...)
@@ -150,7 +150,7 @@ func (job faceJob) shopfront(column int, start, end float64) []Placed {
 // shopInside is the room behind a bay of glass on the ground: shelves along
 // its back, and if its light is on a glowing wall, a strip of light along
 // the ceiling and a warm light.
-func (job faceJob) shopInside(at Place, start, end float64) []Placed {
+func (job faceJob) shopInside(at place, start, end float64) []placedElement {
 	drawing := job.drawing
 	storey := job.storeyOf()
 	wide := end - start - job.mullion
@@ -160,12 +160,12 @@ func (job faceJob) shopInside(at Place, start, end float64) []Placed {
 		start+job.mullion/2+wide*(1-drawing.fixed("ground-shelf-share"))/2,
 		drawing.fixed("floor-thick"), -job.deep())
 	if !drawing.chance("ground-lit", at) {
-		return []Placed{shelf}
+		return []placedElement{shelf}
 	}
 	light := glowing(drawing.lamp(drawing.fixed("ground-heat"), 1),
 		drawing.fixed("ground-wash-gain"), "ground")
 	strip := drawing.fixed("ground-strip")
-	return []Placed{shelf,
+	return []placedElement{shelf,
 		job.frame.onFace("lit wall", Box{wide, storey -
 			drawing.fixed("floor-thick"), drawing.fixed("wall-wash-thick")},
 			light, start+job.mullion/2, drawing.fixed("floor-thick"),
@@ -178,7 +178,7 @@ func (job faceJob) shopInside(at Place, start, end float64) []Placed {
 
 // shopSign is the sign over a shop's glass, in a colour and glowing, and an
 // awning under it that reaches out over the pavement.
-func (job faceJob) shopSign(at Place, start, end, up float64) []Placed {
+func (job faceJob) shopSign(at place, start, end, up float64) []placedElement {
 	drawing := job.drawing
 	middle := (start + end) / 2
 	wide := drawing.fixed("sign-width")
@@ -189,7 +189,7 @@ func (job faceJob) shopSign(at Place, start, end, up float64) []Placed {
 	sign.Glow = paint.Colour.Scale(drawing.fixed("ground-sign-glow"))
 	cloth := paintOf(drawing, "awning-colour", at)
 	reach := drawing.fixed("awning-depth")
-	return []Placed{
+	return []placedElement{
 		job.frame.onFace("shop sign", Box{wide, drawing.fixed("sign-height"),
 			drawing.fixed("sign-thick")}, &sign, middle-wide/2,
 			up+drawing.fixed("sign-rise"), 0),
@@ -199,13 +199,13 @@ func (job faceJob) shopSign(at Place, start, end, up float64) []Placed {
 }
 
 // paintOf is the material of a role named for an option drawn at a place.
-func paintOf(drawing *drawer, name string, at Place) *thing.Material {
+func paintOf(drawing *drawer, name string, at place) *thing.Material {
 	return paint(name, drawing.pick(name, drawing.options(name), at))
 }
 
 // entrance is the way in: a revolving door in a drum of glass, a swing door
 // on each side of it, and the canopy over all three, hung on rods.
-func (job faceJob) entrance(start, end float64) []Placed {
+func (job faceJob) entrance(start, end float64) []placedElement {
 	drawing, fine := job.drawing, job.looks.fine
 	middle := (start + end) / 2
 	radius := drawing.fixed("door-drum-radius")
@@ -213,10 +213,10 @@ func (job faceJob) entrance(start, end float64) []Placed {
 	sides := int(drawing.fixed("door-drum-sides"))
 	up := drawing.fixed("ground-plinth-height")
 	round := circle(radius, sides)
-	drum := Prism{Bottom: Polygon{round}, Top: Polygon{round}, Height: tall}
+	drum := prism{Bottom: polygon{round}, Top: polygon{round}, Height: tall}
 	leaf := drawing.fixed("door-leaf-thick")
-	parts := []Placed{
-		{Element: Solid{Name: "revolving drum", Form: drum,
+	parts := []placedElement{
+		{Element: solid{Name: "revolving drum", Form: drum,
 			Material: fine.glazing}, Place: job.frame.at(middle, up,
 			radius/2)},
 		job.frame.onFace("revolving leaf", Box{2 * radius, tall, leaf},
@@ -237,14 +237,14 @@ func (job faceJob) entrance(start, end float64) []Placed {
 // canopy is the canopy over the way in, a slab standing out of the face
 // over the doors, with a strip of light along its edge and a rod at each
 // outer corner up to the face.
-func (job faceJob) canopy(middle float64) []Placed {
+func (job faceJob) canopy(middle float64) []placedElement {
 	drawing, fine := job.drawing, job.looks.fine
 	wide, deep := drawing.fixed("canopy-width"), drawing.fixed("canopy-depth")
 	thick, high := drawing.fixed("canopy-thick"), drawing.fixed("canopy-height")
 	rod, strip := drawing.fixed("canopy-rod"), drawing.fixed("canopy-strip")
 	light := glowing(drawing.lamp(drawing.fixed("ground-heat"), 1),
 		drawing.fixed("ground-wash-gain"), "canopy")
-	parts := []Placed{
+	parts := []placedElement{
 		job.frame.onFace("canopy", Box{wide, thick, deep}, fine.metal,
 			middle-wide/2, high, 0),
 		job.frame.onFace("canopy light", Box{wide, strip, strip}, light,
@@ -259,7 +259,7 @@ func (job faceJob) canopy(middle float64) []Placed {
 // loading is a bay of the loading door, over two bays: a roller door of
 // slats in a frame, and a lamp over it. The first of its two bays draws
 // the door, the second only its frame's other half.
-func (job faceJob) loading(column, middle int, start, end float64) []Placed {
+func (job faceJob) loading(column, middle int, start, end float64) []placedElement {
 	drawing, fine := job.drawing, job.looks.fine
 	if column != middle {
 		return job.shopfront(column, start, end)
@@ -268,7 +268,7 @@ func (job faceJob) loading(column, middle int, start, end float64) []Placed {
 	frame := drawing.fixed("loading-frame")
 	wide := end - start + (end - start)
 	left := start - (end - start)
-	parts := []Placed{
+	parts := []placedElement{
 		job.frame.onFace("loading frame", Box{wide, tall + frame,
 			job.recess + drawing.fixed("ps-frame-deep")}, fine.frame,
 			left, 0, -job.recess),
@@ -280,16 +280,16 @@ func (job faceJob) loading(column, middle int, start, end float64) []Placed {
 
 // bollards are the bollards along the kerb in front of a span: a post of
 // steel every so often, standing out from the face.
-func (job faceJob) bollards(low, high float64) []Placed {
+func (job faceJob) bollards(low, high float64) []placedElement {
 	drawing, fine := job.drawing, job.looks.fine
 	radius, tall := drawing.fixed("bollard-radius"),
 		drawing.fixed("bollard-height")
 	round := circle(radius, int(drawing.fixed("bollard-sides")))
-	post := Prism{Bottom: Polygon{round}, Top: Polygon{round}, Height: tall}
+	post := prism{Bottom: polygon{round}, Top: polygon{round}, Height: tall}
 	pitch, out := drawing.fixed("bollard-pitch"), drawing.fixed("bollard-out")
-	var parts []Placed
+	var parts []placedElement
 	for along := low + pitch/2; along < high; along += pitch {
-		parts = append(parts, Placed{Element: Solid{Name: "bollard",
+		parts = append(parts, placedElement{Element: solid{Name: "bollard",
 			Form: post, Material: fine.metal},
 			Place: job.frame.at(along, 0, out)})
 	}
@@ -298,11 +298,11 @@ func (job faceJob) bollards(low, high float64) []Placed {
 
 // circle is the corners of a circle of a radius, cut into a number of flat
 // sides, about its middle.
-func circle(radius float64, sides int) []Corner {
-	corners := make([]Corner, sides)
+func circle(radius float64, sides int) []outlineCorner {
+	corners := make([]outlineCorner, sides)
 	for index := range corners {
 		angle := 2 * math.Pi * float64(index) / float64(sides)
-		corners[index] = Corner{radius * math.Cos(angle),
+		corners[index] = outlineCorner{radius * math.Cos(angle),
 			radius * math.Sin(angle)}
 	}
 	return corners

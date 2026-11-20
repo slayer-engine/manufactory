@@ -19,7 +19,7 @@ const detailTolerance = 1e-9
 func madeSign(t *testing.T, kind MountKind, seed Seed,
 	level Detail) (Design, []Rendered) {
 	t.Helper()
-	design, err := FreeSign(kind, seed, level)
+	design, err := FreeSignIn(kind, seed, level, Lettering{})
 	if err != nil {
 		t.Fatalf("%s from seed %d: %v", kind, seed, err)
 	}
@@ -195,7 +195,7 @@ func TestABarRunsBetweenItsEndsWhateverWayItPoints(t *testing.T) {
 		{maths.V(2, 1, 0), maths.V(-2, 1, 0)},
 		{maths.V(0, 5, 0), maths.V(0, 2, 3)}} {
 		placed := strut("bar", ends[0], ends[1], 0.2, steel)
-		box, isBox := placed.Element.(Solid).Form.(Box)
+		box, isBox := placed.Element.(solid).Form.(Box)
 		length := ends[1].Sub(ends[0]).Len()
 		if !isBox || math.Abs(box.Width-length) > detailTolerance {
 			t.Errorf("a bar from %v to %v is %+v long", ends[0], ends[1], box)

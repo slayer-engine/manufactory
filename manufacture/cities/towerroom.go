@@ -17,8 +17,8 @@ func glowing(look *thing.Material, gain float64,
 }
 
 // place is where a window is in the tower for the culture's draws.
-func (job faceJob) place(index, column int) Place {
-	return Place{Bay: job.shaft, Storey: job.firstStorey + index,
+func (job faceJob) place(index, column int) place {
+	return place{Bay: job.shaft, Storey: job.firstStorey + index,
 		Opening: job.face*faceStride + column}
 }
 
@@ -31,13 +31,13 @@ func (job faceJob) place(index, column int) Place {
 // is given by where it stands along the face, the floor of its storey, and
 // the foot and height of the glass.
 func (job faceJob) room(index, column int, start, end, floor, up,
-	tall float64) []Placed {
+	tall float64) []placedElement {
 	if !(job.cavity > 0) {
 		return nil
 	}
 	ceiling := floor + job.frame.slope/float64(job.storeys)
 	look, on := job.windowLight(index, column)
-	if job.use == UseOffice {
+	if job.use == useOffice {
 		parts := job.office(index, column, start, end, floor, ceiling, look,
 			on)
 		return append(parts, job.blind(index, column, start, end, up,
@@ -53,7 +53,7 @@ func (job faceJob) room(index, column int, start, end, floor, up,
 // rooms near it; this lights every lit room's wall, which a lamp that far
 // off does not.
 func (job faceJob) wash(start, end, floor, ceiling float64,
-	look *thing.Material) Placed {
+	look *thing.Material) placedElement {
 	drawing := job.drawing
 	slab := drawing.fixed("floor-thick")
 	return job.frame.onFace("lit wall", Box{end - start,
@@ -64,7 +64,7 @@ func (job faceJob) wash(start, end, floor, ceiling float64,
 
 // wall is a thin wall between a place along the face and the next, from
 // a floor to a ceiling, as deep as the rooms.
-func (job faceJob) wall(name string, along, floor, ceiling float64) Placed {
+func (job faceJob) wall(name string, along, floor, ceiling float64) placedElement {
 	drawing := job.drawing
 	slab := drawing.fixed("floor-thick")
 	return job.frame.onFace(name, Box{drawing.fixed("partition-thick"),
@@ -76,8 +76,8 @@ func (job faceJob) wall(name string, along, floor, ceiling float64) Placed {
 // its floor is lit the ceiling lights, a lamp every so many windows, and a
 // desk with its screen and chair, by chance.
 func (job faceJob) office(index, column int, start, end, floor, ceiling float64,
-	look *thing.Material, on bool) []Placed {
-	var parts []Placed
+	look *thing.Material, on bool) []placedElement {
+	var parts []placedElement
 	if column%int(job.drawing.fixed("partition-every")) == 0 {
 		parts = append(parts, job.wall("partition", start, floor, ceiling))
 	}
@@ -100,14 +100,14 @@ func (job faceJob) office(index, column int, start, end, floor, ceiling float64,
 // ceilingLights are the square lights of an office ceiling over one
 // window: a few across it, and rows of them from the glass to the core.
 func (job faceJob) ceilingLights(start, end, ceiling float64,
-	look *thing.Material) []Placed {
+	look *thing.Material) []placedElement {
 	drawing := job.drawing
 	size, thick := drawing.fixed("ceiling-light-size"),
 		drawing.fixed("ceiling-light-thick")
 	across, rows := int(drawing.fixed("ceiling-lights-across")),
 		int(drawing.fixed("ceiling-lights-deep"))
 	panel := glowing(look, drawing.fixed("ceiling-light-gain"), "panel")
-	var parts []Placed
+	var parts []placedElement
 	for column := range across {
 		along := start + (float64(column)+0.5)*(end-start)/float64(across)
 		for row := range rows {
@@ -124,9 +124,9 @@ func (job faceJob) ceilingLights(start, end, ceiling float64,
 // middle of the depth of the rooms: a box that glows, which is a light of
 // the heat and luminance given as well.
 func (job faceJob) lamp(along, ceiling float64, look *thing.Material,
-	heat, strength float64) Placed {
+	heat, strength float64) placedElement {
 	size := job.drawing.fixed("lamp-box")
-	return Placed{Element: Solid{Name: "lamp", Form: Box{size, size, size},
+	return placedElement{Element: solid{Name: "lamp", Form: Box{size, size, size},
 		Material: glowing(look, 1, "lamp"),
 		Lamp:     &Lamp{Heat: heat, Luminance: strength}},
 		Place: job.frame.at(along-size/2, ceiling-2*size,
@@ -136,7 +136,7 @@ func (job faceJob) lamp(along, ceiling float64, look *thing.Material,
 // desk is a desk of an office behind a window, standing back from the
 // glass, with a screen on it that glows and a chair behind it.
 func (job faceJob) desk(start, end, floor float64,
-	look *thing.Material) []Placed {
+	look *thing.Material) []placedElement {
 	drawing, fine := job.drawing, job.looks.fine
 	middle := (start + end) / 2
 	wide := min(drawing.fixed("desk-width"), end-start-drawing.fixed(
@@ -147,7 +147,7 @@ func (job faceJob) desk(start, end, floor float64,
 	screen, tall := drawing.fixed("screen-width"),
 		drawing.fixed("screen-height")
 	seat, rise := drawing.fixed("chair-size"), drawing.fixed("chair-height")
-	return []Placed{
+	return []placedElement{
 		job.frame.onFace("desk", Box{wide, high, deep}, fine.desk,
 			middle-wide/2, top, back-deep),
 		job.frame.onFace("screen", Box{screen, tall,
@@ -162,7 +162,7 @@ func (job faceJob) desk(start, end, floor float64,
 // window has one, each as far down as its place draws, in a fabric of its
 // own, hanging just behind the glass.
 func (job faceJob) blind(index, column int, start, end, up,
-	tall float64) []Placed {
+	tall float64) []placedElement {
 	drawing := job.drawing
 	at := job.place(index, column)
 	if !drawing.chance("blind-share", at) {
@@ -171,7 +171,7 @@ func (job faceJob) blind(index, column int, start, end, up,
 	drop := drawing.number("blind-drop", at) * tall
 	cloth := paint("blind", drawing.pick("blind-colour",
 		drawing.options("blind-colour"), at))
-	return []Placed{job.frame.onFace("blind", Box{end - start, drop,
+	return []placedElement{job.frame.onFace("blind", Box{end - start, drop,
 		drawing.fixed("blind-thick")}, cloth, start, up+tall-drop,
 		-job.recess-drawing.fixed("blind-set-back"))}
 }
@@ -180,12 +180,12 @@ func (job faceJob) blind(index, column int, start, end, up,
 // boards under it, a couch by chance, a lamp every so many windows if it
 // is lit, and a curtain behind the glass by the culture's chance.
 func (job faceJob) home(index, column int, start, end, floor, ceiling float64,
-	look *thing.Material, on bool, up, tall float64) []Placed {
+	look *thing.Material, on bool, up, tall float64) []placedElement {
 	drawing, fine := job.drawing, job.looks.fine
 	at := job.place(index, column)
 	slab, thin := drawing.fixed("floor-thick"),
 		drawing.fixed("partition-thick")
-	parts := []Placed{
+	parts := []placedElement{
 		job.wall("side wall", start, floor, ceiling),
 		job.wall("side wall", end-thin, floor, ceiling),
 		job.frame.onFace("room floor", Box{end - start, thin, job.cavity},
@@ -206,7 +206,7 @@ func (job faceJob) home(index, column int, start, end, floor, ceiling float64,
 
 // couch is a couch in a home, standing back from the glass in the middle of
 // its window, in the cloth its place draws.
-func (job faceJob) couch(at Place, start, end, top float64) Placed {
+func (job faceJob) couch(at place, start, end, top float64) placedElement {
 	drawing := job.drawing
 	wide := min(drawing.fixed("couch-width"), end-start-
 		2*drawing.fixed("partition-thick"))

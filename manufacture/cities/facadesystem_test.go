@@ -13,10 +13,10 @@ func systemMaterial(name string) *thing.Material {
 
 // systemFacade is a front drawn from a seed's households, built by the
 // method of a kind.
-func systemFacade(t *testing.T, seed Seed, kind string) Facade {
+func systemFacade(t *testing.T, seed Seed, kind string) facade {
 	t.Helper()
 	facade := homeFacade(t, seed)
-	facade.System = System{Kind: kind, Joint: systemMaterial("joint"),
+	facade.System = system{Kind: kind, Joint: systemMaterial("joint"),
 		Spandrel: systemMaterial("spandrel"),
 		Mullion:  systemMaterial("mullion")}
 	return facade
@@ -88,7 +88,7 @@ func TestEveryBuildingIsBuiltByOneMethodAndBrickByNone(t *testing.T) {
 	for index := range Seed(seeds) {
 		drawing := homeDrawer(t, index*district)
 		for bay := range 4 {
-			at := Place{Bay: bay}
+			at := place{Bay: bay}
 			plain := wall(option{Name: "cream", Colour: []float64{1, 1, 1}},
 				option{Name: renderCladding, Colour: []float64{1, 1, 1}})
 			brick := wall(option{Name: "cream", Colour: []float64{1, 1, 1}},
@@ -160,5 +160,5 @@ func TestSomeCondominiumsShowSeamsAndSomeShowCurtainWalls(t *testing.T) {
 // mustCount is how many buildings a seed's condominium has.
 func mustCount(t *testing.T, seed Seed) int {
 	t.Helper()
-	return drawerOf(t, condominiumCulture, seed).count("buildings", Place{})
+	return drawerOf(t, condominiumCulture, seed).count("buildings", place{})
 }

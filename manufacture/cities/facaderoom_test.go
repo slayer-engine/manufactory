@@ -103,7 +103,7 @@ func TestEveryPartOfARoomIsClosedAndAShallowHouseHasNoRoom(t *testing.T) {
 			t.Fatalf("%s is not closed", one.Mesh.Name)
 		}
 	}
-	facade := Facade{Recess: 0.15, Finish: Finish{RoomDepth: 3, BackWall: 0.6}}
+	facade := facade{Recess: 0.15, Finish: finish{RoomDepth: 3, BackWall: 0.6}}
 	if got := facade.cavityFor(0.5); got != 0 {
 		t.Errorf("a house 0.5 m deep has rooms %v deep", got)
 	}

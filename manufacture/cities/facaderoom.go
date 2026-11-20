@@ -5,14 +5,14 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// Rooms are the surfaces of the rooms behind a facade's windows at the
+// rooms are the surfaces of the rooms behind a facade's windows at the
 // demo level: the walls and ceiling, and the floor.
-type Rooms struct{ Wall, Floor *thing.Material }
+type rooms struct{ Wall, Floor *thing.Material }
 
 // rooms draws the surfaces of the rooms behind a face from the culture.
-func (drawing *drawer) rooms() Rooms {
-	at := Place{}
-	return Rooms{
+func (drawing *drawer) rooms() rooms {
+	at := place{}
+	return rooms{
 		Wall: paint("room wall", drawing.pick("room-wall-colour",
 			drawing.options("room-wall-colour"), at)),
 		Floor: drawing.timbered(paint("room floor", drawing.pick(
@@ -31,7 +31,7 @@ func (drawing *drawer) glazing() *thing.Material {
 // its light is on, a lamp that glows as the window did, and, by chance, a
 // curtain over part of it. The glass is clear, so the room is seen
 // through it.
-func (drawing *drawer) furnish(opening *Opening, at Place) {
+func (drawing *drawer) furnish(opening *facadeOpening, at place) {
 	if glow := opening.Pane.Glow; glow != (maths.Light{}) {
 		opening.Lamp = &thing.Material{Name: opening.Pane.Name + " lamp",
 			Colour: maths.RGB(1, 1, 1),
@@ -49,20 +49,20 @@ func (drawing *drawer) furnish(opening *Opening, at Place) {
 // cavityFor is how deep the rooms behind a face are cut into a house of a
 // depth: the culture's depth, less if the house is shallow, and nothing
 // if the house has not that and a back wall.
-func (facade Facade) cavityFor(depth float64) float64 {
+func (facade facade) cavityFor(depth float64) float64 {
 	room := min(facade.Finish.RoomDepth,
 		depth-facade.Recess-facade.Finish.BackWall)
 	return max(room, 0)
 }
 
 // shell is how deep the wall of a face is: the recess and the rooms.
-func (facade Facade) shell() float64 { return facade.Recess + facade.Cavity }
+func (facade facade) shell() float64 { return facade.Recess + facade.Cavity }
 
 // behind is what stands in the cut of an opening, behind the recess: a
 // room, if the opening is a window that has one, else a plug of wall.
-func (facade Facade) behind(opening Opening) []Placed {
+func (facade facade) behind(opening facadeOpening) []placedElement {
 	if opening.Door || opening.Proud > 0 {
-		return []Placed{put("wall", Box{opening.Width, opening.Height,
+		return []placedElement{put("wall", Box{opening.Width, opening.Height,
 			facade.Cavity}, facade.Wall, maths.V(opening.Left, opening.Sill,
 			-facade.shell()))}
 	}
@@ -72,13 +72,13 @@ func (facade Facade) behind(opening Opening) []Placed {
 // interior is the room behind a window, in the cut: a floor, a ceiling, a
 // back wall and two side walls, as thick as the finish says, with the lamp
 // hung from the ceiling and the curtain just behind the glass.
-func (facade Facade) interior(opening Opening) []Placed {
+func (facade facade) interior(opening facadeOpening) []placedElement {
 	fine, rooms := facade.Finish, facade.Rooms
 	slab, deep := fine.RoomSlab, facade.Cavity
 	left, foot := opening.Left, opening.Sill
 	back := -facade.shell()
 	tall := opening.Height - 2*slab
-	parts := []Placed{
+	parts := []placedElement{
 		put("floor", Box{opening.Width, slab, deep}, rooms.Floor,
 			maths.V(left, foot, back)),
 		put("ceiling", Box{opening.Width, slab, deep}, rooms.Wall,
@@ -95,7 +95,7 @@ func (facade Facade) interior(opening Opening) []Placed {
 }
 
 // lamp is the light hung from a room's ceiling, if the window's is on.
-func (facade Facade) lamp(opening Opening) []Placed {
+func (facade facade) lamp(opening facadeOpening) []placedElement {
 	if opening.Lamp == nil {
 		return nil
 	}
@@ -103,7 +103,7 @@ func (facade Facade) lamp(opening Opening) []Placed {
 	at := maths.V(opening.Left+(opening.Width-fine.LampSize)/half,
 		opening.Sill+opening.Height-fine.RoomSlab-fine.LampDrop-fine.LampSize,
 		-facade.Recess-facade.Cavity/half)
-	return []Placed{{Place: standingAt(at), Element: Solid{Name: "lamp",
+	return []placedElement{{Place: standingAt(at), Element: solid{Name: "lamp",
 		Form:     Box{fine.LampSize, fine.LampSize, fine.LampSize},
 		Material: opening.Lamp,
 		Lamp:     &Lamp{Heat: opening.Heat, Luminance: fine.LampStrength}}}}
@@ -112,7 +112,7 @@ func (facade Facade) lamp(opening Opening) []Placed {
 // curtain is a drape just behind the glass, from one side of the window
 // over the share of its width the opening says. Which side is by where
 // the window stands along the face, so neighbours differ.
-func (facade Facade) curtain(opening Opening) []Placed {
+func (facade facade) curtain(opening facadeOpening) []placedElement {
 	if opening.Curtain == nil {
 		return nil
 	}
@@ -123,7 +123,7 @@ func (facade Facade) curtain(opening Opening) []Placed {
 	if int(opening.Left*curtainSideScale)%half == 1 {
 		left += inner - width
 	}
-	return []Placed{put("curtain", Box{width, opening.Height - 2*bar,
+	return []placedElement{put("curtain", Box{width, opening.Height - 2*bar,
 		fine.CurtainThickness}, opening.Curtain, maths.V(left,
 		opening.Sill+bar, -facade.Recess-fine.CurtainThickness))}
 }

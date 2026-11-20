@@ -15,7 +15,7 @@ func TestATelescopeStandsInsideItsRoofAndOnlyWhereItsDomeFits(t *testing.T) {
 		for bay := range 4 {
 			for _, depth := range []float64{3, 8, 11} {
 				area := roofArea{x0: 0.2, z0: 0.2, x1: 28, z1: depth, y: 14}
-				mounts, taken := drawing.telescope(Place{Bay: bay}, area)
+				mounts, taken := drawing.telescope(place{Bay: bay}, area)
 				for _, mount := range mounts {
 					mounted++
 					at := mount.Place.Origin
@@ -57,7 +57,7 @@ func TestADesignCarriesItsTelescopesAndTheyMoveWithIt(t *testing.T) {
 		}
 		found = true
 		by := maths.V(100, 0, -50)
-		moved := design.At(standingAt(by))
+		moved := design.at(standingAt(by))
 		if len(moved.Mounts) != len(design.Mounts) ||
 			moved.Mounts[0].Place.Origin != design.Mounts[0].Place.Origin.Add(
 				by) {
@@ -72,7 +72,7 @@ func TestADesignCarriesItsTelescopesAndTheyMoveWithIt(t *testing.T) {
 
 func TestACondominiumBelowTheDemoLevelKeepsNoTelescope(t *testing.T) {
 	for index := range Seed(homeSeeds) {
-		design, err := Condominium(index)
+		design, err := CondominiumAt(index, nil, "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -89,7 +89,7 @@ func TestARoofBoardStandsInsideItsRoofOnItsPosts(t *testing.T) {
 	for seed := range Seed(seeds) {
 		drawing := homeDrawer(t, seed)
 		for bay := range 4 {
-			for _, part := range drawing.roofBoard(Place{Bay: bay}, area) {
+			for _, part := range drawing.roofBoard(place{Bay: bay}, area) {
 				low, high := reachOf(t, part)
 				boards++
 				if !insideArea(low, high, area) {
@@ -112,7 +112,7 @@ func TestAWallBoardCoversOnlyTheBlankEndOfTheLowTier(t *testing.T) {
 		rise := drawing.fixed("wall-board-rise")
 		for bay := range 4 {
 			for _, left := range []bool{true, false} {
-				for _, part := range drawing.wallBoard(Place{Bay: bay}, shape,
+				for _, part := range drawing.wallBoard(place{Bay: bay}, shape,
 					12, left) {
 					low, high := reachOf(t, part)
 					boards++
@@ -131,7 +131,7 @@ func TestAWallBoardCoversOnlyTheBlankEndOfTheLowTier(t *testing.T) {
 	if boards == 0 {
 		t.Error("no wall board in any seed")
 	}
-	if got := homeDrawer(t, 1).wallBoard(Place{}, shape, 5, true); len(got) != 0 {
+	if got := homeDrawer(t, 1).wallBoard(place{}, shape, 5, true); len(got) != 0 {
 		t.Errorf("a board on a wall too low for it: %d parts", len(got))
 	}
 }

@@ -20,14 +20,14 @@ const fineOpening = faceStride / 2
 
 // fineGreebles are the demo level's greebles on a face, as many as the
 // culture's density gives it, each where it fits wholly on the face.
-func (job faceJob) fineGreebles() []Placed {
+func (job faceJob) fineGreebles() []placedElement {
 	frame, drawing := job.frame, job.drawing
 	area := (frame.length + frame.topLength) / 2 * frame.slope
 	count := int(math.Round(area / squaresPerCount *
 		drawing.fixed("cyber-fine-density")))
-	var parts []Placed
+	var parts []placedElement
 	for index := range count {
-		at := Place{Bay: job.shaft, Storey: job.segment,
+		at := place{Bay: job.shaft, Storey: job.segment,
 			Opening: job.face*faceStride + fineOpening + index}
 		along, up, ok := job.somewhere(at)
 		if !ok {
@@ -44,8 +44,8 @@ func (job faceJob) fineGreebles() []Placed {
 
 // fineGreeble is one demo greeble of a kind at a place, or nothing if it
 // does not fit on the face there.
-func (job faceJob) fineGreeble(kind string, at Place, along, up float64,
-	look *thing.Material) []Placed {
+func (job faceJob) fineGreeble(kind string, at place, along, up float64,
+	look *thing.Material) []placedElement {
 	switch kind {
 	case "air":
 		return job.conditioner(along, up, look)
@@ -60,7 +60,7 @@ func (job faceJob) fineGreeble(kind string, at Place, along, up float64,
 // conditioner is an air conditioner hung on the wall: a box standing out
 // of the face, and on its front the dark disc of its fan's grille.
 func (job faceJob) conditioner(along, up float64,
-	look *thing.Material) []Placed {
+	look *thing.Material) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	wide, tall := drawing.fixed("cyber-air-width"),
 		drawing.fixed("cyber-air-height")
@@ -72,10 +72,10 @@ func (job faceJob) conditioner(along, up float64,
 	grille := paint("greeble grille", option{Name: "dark",
 		Colour: []float64{fanDark, fanDark, fanDark}})
 	round := circle(radius, int(drawing.fixed("cyber-air-sides")))
-	return []Placed{frame.onFace("air conditioner", Box{wide, tall,
+	return []placedElement{frame.onFace("air conditioner", Box{wide, tall,
 		job.recess + deep}, look, along-wide/2, up, -job.recess),
-		{Element: Solid{Name: "fan grille", Form: Prism{Bottom: Polygon{
-			round}, Top: Polygon{round}, Height: drawing.fixed(
+		{Element: solid{Name: "fan grille", Form: prism{Bottom: polygon{
+			round}, Top: polygon{round}, Height: drawing.fixed(
 			"cyber-air-grille")}, Material: grille},
 			Place: frame.facing(along, up+tall/2, deep)}}
 }
@@ -86,8 +86,8 @@ const fanDark = 0.02
 
 // duct is a run of duct along the face with a flange every so often and
 // an elbow at its end that runs down the face.
-func (job faceJob) duct(at Place, along, up float64,
-	look *thing.Material) []Placed {
+func (job faceJob) duct(at place, along, up float64,
+	look *thing.Material) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	side, long := drawing.fixed("cyber-duct-side"),
 		drawing.number("cyber-duct-length", at)
@@ -97,7 +97,7 @@ func (job faceJob) duct(at Place, along, up float64,
 		return nil
 	}
 	left := along - long/2
-	parts := []Placed{
+	parts := []placedElement{
 		frame.onFace("duct", Box{long, side, job.recess + side}, look, left,
 			up, -job.recess),
 		frame.onFace("duct", Box{side, drop, job.recess + side}, look,
@@ -114,8 +114,8 @@ func (job faceJob) duct(at Place, along, up float64,
 
 // sagging is a cable hung between two hooks on the face at one height,
 // sagging between them in short straight runs.
-func (job faceJob) sagging(at Place, along, up float64,
-	look *thing.Material) []Placed {
+func (job faceJob) sagging(at place, along, up float64,
+	look *thing.Material) []placedElement {
 	drawing := job.drawing
 	long, sag := drawing.number("cyber-cable-length", at),
 		drawing.fixed("cyber-cable-sag")
@@ -128,7 +128,7 @@ func (job faceJob) sagging(at Place, along, up float64,
 	height := func(share float64) float64 {
 		return up - sag*4*share*(1-share)
 	}
-	var parts []Placed
+	var parts []placedElement
 	for each := range runs {
 		from, to := float64(each)/float64(runs), float64(each+1)/float64(runs)
 		parts = append(parts, job.strip("hung cable", along-long/2+long*from,
@@ -140,7 +140,7 @@ func (job faceJob) sagging(at Place, along, up float64,
 
 // bolted is a box bolted to the wall, a bolt head at each corner of its
 // front, and a conduit running down the face from its foot.
-func (job faceJob) bolted(along, up float64, look *thing.Material) []Placed {
+func (job faceJob) bolted(along, up float64, look *thing.Material) []placedElement {
 	drawing, frame := job.drawing, job.frame
 	wide, tall := drawing.fixed("cyber-bolted-width"),
 		drawing.fixed("cyber-bolted-height")
@@ -150,7 +150,7 @@ func (job faceJob) bolted(along, up float64, look *thing.Material) []Placed {
 	if !job.within(along, up-run, wide, tall+run) {
 		return nil
 	}
-	parts := []Placed{
+	parts := []placedElement{
 		frame.onFace("bolted box", Box{wide, tall, job.recess + deep}, look,
 			along-wide/2, up, -job.recess),
 		frame.onFace("conduit", Box{conduit, run, job.recess + conduit},

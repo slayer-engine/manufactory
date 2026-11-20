@@ -24,23 +24,23 @@ const capSink = 0.5
 func (job *stringing) hangRows() {
 	drawing := job.drawing
 	pitch, margin := drawing.fixed("row-pitch"), drawing.fixed("edge-margin")
-	room := job.street.Length() - 2*margin
+	room := job.street.length() - 2*margin
 	rows := int(room/pitch) + 1
 	first := job.street.Start + margin + (room-float64(rows-1)*pitch)/2
 	for row := range rows {
-		job.row(Place{Row: job.index, Bay: row}, first+float64(row)*pitch)
+		job.row(place{Row: job.index, Bay: row}, first+float64(row)*pitch)
 	}
 }
 
 // row is one row across the street at a distance along it: a cable between
 // plates at one height, sagging slightly, with its lanterns and bulbs.
-func (job *stringing) row(at Place, along float64) {
+func (job *stringing) row(at place, along float64) {
 	drawing, street := job.drawing, job.street
 	height := math.Min(drawing.fixed("row-height"), street.Top)
 	thick := drawing.fixed("plate-thick")
 	from := street.point(street.Near+thick, along, height)
 	to := street.point(street.Far-thick, along, height)
-	hung, err := Hang(from, to, drawing.fixed("row-sag"))
+	hung, err := hang(from, to, drawing.fixed("row-sag"))
 	if err != nil {
 		drawing.fail(err)
 		return
@@ -52,19 +52,19 @@ func (job *stringing) row(at Place, along float64) {
 
 // strung hangs the lanterns of a row evenly along its cable, and the bulbs
 // between each pair of them on the cable.
-func (job *stringing) strung(at Place, hung Hung) {
+func (job *stringing) strung(at place, hung hung) {
 	drawing := job.drawing
 	count := int(hung.run / drawing.fixed("row-lantern-pitch"))
 	bulbs := int(drawing.fixed("row-bulbs"))
 	for index := range count {
 		whole := float64(index) + hangMiddle
-		job.redLantern(Place{Row: at.Row, Bay: at.Bay, Storey: index},
-			hung.At(whole/float64(count)), index)
+		job.redLantern(place{Row: at.Row, Bay: at.Bay, Storey: index},
+			hung.at(whole/float64(count)), index)
 		if index+1 == count {
 			break
 		}
 		for bulb := 1; bulb <= bulbs; bulb++ {
-			job.bulb(hung.At((whole + float64(bulb)/float64(bulbs+1)) /
+			job.bulb(hung.at((whole + float64(bulb)/float64(bulbs+1)) /
 				float64(count)))
 		}
 	}
@@ -74,7 +74,7 @@ func (job *stringing) strung(at Place, hung Hung) {
 // ribbed globe of glowing red paper with a lamp in it, a dark cap on its
 // top and its bottom, and a gold tassel under it. Every row-lamp-every
 // lanterns, counted along the row, hold the lamp.
-func (job *stringing) redLantern(at Place, top maths.Vec, number int) {
+func (job *stringing) redLantern(at place, top maths.Vec, number int) {
 	drawing := job.drawing
 	radius := drawing.fixed("row-lantern-radius")
 	stretch := drawing.fixed("row-lantern-stretch")
@@ -92,9 +92,9 @@ func (job *stringing) redLantern(at Place, top maths.Vec, number int) {
 			Luminance: drawing.fixed("row-lantern-luminance"),
 			Beyond:    drawing.fixed("row-lantern-beyond")}
 	}
-	job.out.parts = append(job.out.parts, Placed{Element: Solid{
+	job.out.parts = append(job.out.parts, placedElement{Element: solid{
 		Name: "lantern", Material: shell, Lamp: lamp,
-		Form: RibbedLantern{Radius: radius, Stretch: stretch,
+		Form: ribbedLantern{Radius: radius, Stretch: stretch,
 			Ribs:  int(drawing.fixed("row-ribs")),
 			Depth: drawing.fixed("row-rib-depth")}},
 		Place: standingAt(middle)}, job.cord(top, drop))
@@ -106,27 +106,27 @@ func (job *stringing) redLantern(at Place, top maths.Vec, number int) {
 // caps are the dark caps on the top and the bottom of a globe of a height
 // above and below its middle: a short taper, narrow toward the globe's
 // outside and wide at the globe, standing a little way into it.
-func (job *stringing) caps(at Place, middle maths.Vec, half float64) []Placed {
+func (job *stringing) caps(at place, middle maths.Vec, half float64) []placedElement {
 	drawing := job.drawing
 	wide := drawing.fixed("row-lantern-radius") * drawing.fixed("row-cap-share")
 	high := drawing.fixed("row-cap-height")
 	dark := paint("lantern cap", drawing.pick("row-cap-colour",
 		drawing.options("row-cap-colour"), at))
 	sunk := high * capSink
-	return []Placed{
-		{Element: Solid{Name: "lantern cap", Material: dark, Form: Prism{
-			Bottom: Circle{wide}, Top: Circle{wide * drawing.fixed(
+	return []placedElement{
+		{Element: solid{Name: "lantern cap", Material: dark, Form: prism{
+			Bottom: outlineCircle{wide}, Top: outlineCircle{wide * drawing.fixed(
 				"row-cap-narrow")}, Height: high}},
 			Place: standingAt(middle.Add(maths.V(0, half-sunk, 0)))},
-		{Element: Solid{Name: "lantern cap", Material: dark, Form: Prism{
-			Bottom: Circle{wide * drawing.fixed("row-cap-narrow")},
-			Top:    Circle{wide}, Height: high}},
+		{Element: solid{Name: "lantern cap", Material: dark, Form: prism{
+			Bottom: outlineCircle{wide * drawing.fixed("row-cap-narrow")},
+			Top:    outlineCircle{wide}, Height: high}},
 			Place: standingAt(middle.Sub(maths.V(0, half+high-sunk, 0)))}}
 }
 
 // tassel is the gold tassel under a globe: a cord from the bottom cap and
 // a skirt of strands that is wide at its foot.
-func (job *stringing) tassel(at Place, middle maths.Vec, half float64) []Placed {
+func (job *stringing) tassel(at place, middle maths.Vec, half float64) []placedElement {
 	drawing := job.drawing
 	gold := paint("lantern tassel", drawing.pick("row-tassel-colour",
 		drawing.options("row-tassel-colour"), at))
@@ -134,9 +134,9 @@ func (job *stringing) tassel(at Place, middle maths.Vec, half float64) []Placed 
 	thin := drawing.fixed("row-tassel-radius")
 	start := middle.Y - half - drawing.fixed("row-cap-height")*(1-capSink)
 	foot := maths.V(middle.X, start-long, middle.Z)
-	return []Placed{{Element: Solid{Name: "lantern tassel", Material: gold,
-		Form: Prism{Bottom: Circle{thin * drawing.fixed("row-tassel-spread")},
-			Top: Circle{thin}, Height: long}}, Place: standingAt(foot)}}
+	return []placedElement{{Element: solid{Name: "lantern tassel", Material: gold,
+		Form: prism{Bottom: outlineCircle{thin * drawing.fixed("row-tassel-spread")},
+			Top: outlineCircle{thin}, Height: long}}, Place: standingAt(foot)}}
 }
 
 // bulb hangs one small white bulb on a cable at a point: a glowing ball
@@ -145,11 +145,11 @@ func (job *stringing) bulb(on maths.Vec) {
 	drawing := job.drawing
 	radius := drawing.fixed("row-bulb-radius")
 	white := drawing.pick("row-bulb-colour", drawing.options("row-bulb-colour"),
-		Place{})
+		place{})
 	glass := &thing.Material{Name: "cities bulb " + white.Name,
 		Colour: colourOf(white).Scale(paperShare),
 		Glow:   colourOf(white).Scale(drawing.fixed("row-bulb-glow"))}
-	job.out.parts = append(job.out.parts, Placed{Element: Solid{Name: "bulb",
-		Form: Lantern{radius, 1}, Material: glass},
+	job.out.parts = append(job.out.parts, placedElement{Element: solid{Name: "bulb",
+		Form: lashingLantern{radius, 1}, Material: glass},
 		Place: standingAt(on.Sub(maths.V(0, radius, 0)))})
 }

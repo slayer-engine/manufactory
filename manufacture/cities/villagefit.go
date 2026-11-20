@@ -16,16 +16,16 @@ import (
 // times, and an air conditioner one box for the whole village.
 
 // quick is a part drawn at the quick level and finer.
-func quick(part Placed) tiered { return tiered{Placed: part, least: quickLevel} }
+func quick(part placedElement) tiered { return tiered{placedElement: part, least: quickLevel} }
 
 // fine is a part drawn at the demo level only.
-func fine(part Placed) tiered { return tiered{Placed: part, least: demoLevel} }
+func fine(part placedElement) tiered { return tiered{placedElement: part, least: demoLevel} }
 
 // tiers is each part given, drawn at a level and finer.
-func tiers(parts []Placed, least Detail) []tiered {
+func tiers(parts []placedElement, least Detail) []tiered {
 	out := make([]tiered, len(parts))
 	for index, part := range parts {
-		out[index] = tiered{Placed: part, least: least}
+		out[index] = tiered{placedElement: part, least: least}
 	}
 	return out
 }
@@ -37,7 +37,7 @@ func (job *houseJob) add(parts []tiered) {
 
 // fit is what is fitted to each opening of a wall, in the wall's frame,
 // kept in the house's.
-func (job *houseJob) fit(side int, frame maths.Subspace, face Facade) {
+func (job *houseJob) fit(side int, frame maths.Subspace, face facade) {
 	for storey, openings := range face.Storeys {
 		floor := face.floorAt(storey)
 		for index, opening := range openings {
@@ -45,10 +45,10 @@ func (job *houseJob) fit(side int, frame maths.Subspace, face Facade) {
 			if index+1 < len(openings) {
 				right = openings[index+1].Left
 			}
-			at := Place{Row: job.at.Row, Bay: side, Storey: storey,
+			at := place{Row: job.at.Row, Bay: side, Storey: storey,
 				Opening: index}
 			for _, one := range job.fitted(at, opening, floor, right) {
-				one.Placed = liftedInto(one.Placed, frame)
+				one.placedElement = liftedInto(one.placedElement, frame)
 				job.add([]tiered{one})
 			}
 		}
@@ -59,7 +59,7 @@ func (job *houseJob) fit(side int, frame maths.Subspace, face Facade) {
 // stair door, a light over an open shop, and at a window what the draws
 // give it of a cage, an air conditioner and clothes poles. Right is where
 // the next opening along begins, or the end of the wall.
-func (job *houseJob) fitted(at Place, opening Opening, floor,
+func (job *houseJob) fitted(at place, opening facadeOpening, floor,
 	right float64) []tiered {
 	drawing := job.drawing
 	switch {
@@ -86,7 +86,7 @@ func (job *houseJob) fitted(at Place, opening Opening, floor,
 // cage is the steel cage over a window, standing out of the wall: a plate
 // under it and one over it, and bars up its front, at the quick level;
 // and at the demo level bars up its sides and a rail across its middle.
-func (job *houseJob) cage(opening Opening, floor float64) []tiered {
+func (job *houseJob) cage(opening facadeOpening, floor float64) []tiered {
 	drawing, steel := job.drawing, job.steel
 	side, rise := drawing.fixed("cage-side"), drawing.fixed("cage-rise")
 	deep, bar := drawing.fixed("cage-depth"), drawing.fixed("cage-bar")
@@ -127,7 +127,7 @@ func evenly(length, pitch float64) []float64 {
 // window: under it, under its cage if it has one, or beside it if there
 // is room before the next opening and the draw says so. At the demo level
 // it has its fan's grille, two brackets and its drip pipe.
-func (job *houseJob) aircon(at Place, opening Opening, floor float64,
+func (job *houseJob) aircon(at place, opening facadeOpening, floor float64,
 	caged bool, right float64) []tiered {
 	drawing := job.drawing
 	size := Box{drawing.fixed("unit-width"), drawing.fixed("unit-height"),
@@ -156,7 +156,7 @@ func (job *houseJob) aircon(at Place, opening Opening, floor float64,
 // airconDetail is what an air conditioner has at the demo level: the
 // grille of its fan on its front, two brackets under it, and its drip
 // pipe hanging from under one end, of a length held to steps.
-func (job *houseJob) airconDetail(at Place, size Box,
+func (job *houseJob) airconDetail(at place, size Box,
 	corner maths.Vec) []tiered {
 	drawing := job.drawing
 	radius, bracket := drawing.fixed("grille-radius"),
@@ -166,9 +166,9 @@ func (job *houseJob) airconDetail(at Place, size Box,
 	face := maths.NewSubspace(corner.Add(maths.V(size.Width*grilleAlong,
 		size.Height/half, size.Depth)), maths.Rotation(maths.XAxis,
 		quarterTurn), 0)
-	parts := []tiered{fine(Placed{Place: face, Element: Solid{
-		Name: "grille", Material: grille, Form: Prism{Bottom: Circle{radius},
-			Top: Circle{radius}, Height: bracket}}})}
+	parts := []tiered{fine(placedElement{Place: face, Element: solid{
+		Name: "grille", Material: grille, Form: prism{Bottom: outlineCircle{radius},
+			Top: outlineCircle{radius}, Height: bracket}}})}
 	for _, along := range []float64{bracket, size.Width - 2*bracket} {
 		parts = append(parts, fine(put("bracket", Box{bracket, bracket,
 			size.Depth}, job.steel, corner.Add(maths.V(along, -bracket,
@@ -192,7 +192,7 @@ func roundTo(value, step float64) float64 {
 
 // poles are the clothes poles out over the alley from over a window, one
 // near each side of it, and the washing hung along them.
-func (job *houseJob) poles(at Place, opening Opening,
+func (job *houseJob) poles(at place, opening facadeOpening,
 	floor float64) []tiered {
 	drawing := job.drawing
 	reach, size := drawing.fixed("pole-reach"), drawing.fixed("pole-size")
@@ -213,7 +213,7 @@ func (job *houseJob) poles(at Place, opening Opening,
 
 // washing is the clothes hung on hangers along a pole, each across it,
 // spread along its reach, each a cloth the draw gives.
-func (job *houseJob) washing(at Place, middle, high,
+func (job *houseJob) washing(at place, middle, high,
 	reach float64) []tiered {
 	drawing := job.drawing
 	wide, drop := drawing.fixed("cloth-width"), drawing.fixed("cloth-drop")
@@ -223,7 +223,7 @@ func (job *houseJob) washing(at Place, middle, high,
 	var parts []tiered
 	for index := range count {
 		along := reach * float64(index+1) / float64(count+1)
-		cloth := drawing.choose("cloth-colour", ScopeDwelling,
+		cloth := drawing.choose("cloth-colour", scopeDwelling,
 			fmt.Sprint(index), cloths, at, nil)
 		parts = append(parts, quick(put("washing", Box{wide, drop, thin},
 			paint("cloth", cloth), maths.V(middle-wide/half, high-drop,
@@ -235,17 +235,17 @@ func (job *houseJob) washing(at Place, middle, high,
 // glowLamp is a part that glows at a heat and is a light of a luminance:
 // a lamp at a door or over a shop.
 func glowLamp(name string, form Box, heat, glow, luminance float64,
-	at maths.Vec) Placed {
+	at maths.Vec) placedElement {
 	look := &thing.Material{Name: fmt.Sprintf("cities %s %.0fK", name, heat),
 		Colour: maths.RGB(1, 1, 1),
 		Glow:   swatches.Light(swatch.Planckian(heat)).Scale(glow)}
-	return Placed{Place: standingAt(at), Element: Solid{Name: name,
+	return placedElement{Place: standingAt(at), Element: solid{Name: name,
 		Form: form, Material: look,
 		Lamp: &Lamp{Heat: heat, Luminance: luminance}}}
 }
 
 // doorLamp is the lamp over the stair door, which lights the alley.
-func (job *houseJob) doorLamp(opening Opening, floor float64) tiered {
+func (job *houseJob) doorLamp(opening facadeOpening, floor float64) tiered {
 	drawing := job.drawing
 	size := drawing.fixed("door-lamp-size")
 	return quick(glowLamp("door lamp", Box{size, size / half, size},
@@ -257,7 +257,7 @@ func (job *houseJob) doorLamp(opening Opening, floor float64) tiered {
 
 // shopLamp is the strip of light over an open shop, at the heat of its
 // lit glass; a shuttered shop has none.
-func (job *houseJob) shopLamp(at Place, opening Opening,
+func (job *houseJob) shopLamp(at place, opening facadeOpening,
 	floor float64) []tiered {
 	lit := opening.Pane != nil && opening.Pane.Glow != (maths.Light{})
 	if !lit && opening.Lamp == nil {

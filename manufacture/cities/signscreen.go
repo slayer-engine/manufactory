@@ -12,14 +12,14 @@ import (
 // with the letters on it, a lit box, or a board with a border of bulbs. Its
 // frame has its x along the wall, middle at the mount's point, its y up
 // from the screen's foot, its z out of the wall.
-func (job signJob) screen(mount SignMount) []Placed {
+func (job signJob) screen(mount signMount) []placedElement {
 	drawing := job.drawing
 	stand, depth := drawing.fixed("sign-screen-stand"),
 		drawing.fixed("sign-screen-depth")
 	plan := facePlan{wide: mount.Wide, high: mount.High, depth: depth,
 		lines: job.screenRows(mount), spot: job.spot, sides: 1,
 		luminance: drawing.fixed("sign-screen-luminance")}
-	var face []Placed
+	var face []placedElement
 	var err error
 	if job.look == lookLED {
 		face, err = job.ledFace(plan)
@@ -39,7 +39,7 @@ func (job signJob) screen(mount SignMount) []Placed {
 // its panel down, each in the middle of a row of its own and each as tall
 // as the culture fills a row, made smaller to fit its width. Every line is
 // said before any is measured, so that the sign is set in one face.
-func (job signJob) screenRows(mount SignMount) []textLine {
+func (job signJob) screenRows(mount signMount) []textLine {
 	drawing := job.drawing
 	bezel := drawing.fixed("sign-screen-bezel")
 	rows := drawing.count("sign-screen-lines", job.at)
@@ -72,7 +72,7 @@ func (job signJob) screenRows(mount SignMount) []textLine {
 // with a panel in it that glows a dark tint of its own, a frame round the
 // panel, seams between its tiles, and on it the lines of letters in
 // pillowed tube neon. One tile may be dead.
-func (job signJob) ledFace(plan facePlan) ([]Placed, error) {
+func (job signJob) ledFace(plan facePlan) ([]placedElement, error) {
 	drawing := job.drawing
 	bezel, skin := drawing.fixed("sign-screen-bezel"),
 		drawing.fixed("sign-screen-skin")
@@ -80,7 +80,7 @@ func (job signJob) ledFace(plan facePlan) ([]Placed, error) {
 		drawing.options("sign-screen-colour"), job.at)
 	glass := job.shining("screen", tint.Name, colourOf(tint),
 		"sign-screen-glow")
-	parts := []Placed{job.slab(plan, job.steel),
+	parts := []placedElement{job.slab(plan, job.steel),
 		put("screen face", Box{plan.wide - 2*bezel, plan.high - 2*bezel, skin},
 			glass, maths.V(bezel, bezel, 0))}
 	parts = append(parts, job.trims(plan, bezel,
@@ -105,14 +105,14 @@ func (job signJob) ledFace(plan facePlan) ([]Placed, error) {
 // tiles are the seams between the tiles of a screen's panel, dark strips
 // across it each way at the culture's tile size, and a dead tile, dark,
 // if the wear is one.
-func (job signJob) tiles(plan facePlan, bezel, skin float64) []Placed {
+func (job signJob) tiles(plan facePlan, bezel, skin float64) []placedElement {
 	drawing := job.drawing
 	seam, out := drawing.fixed("sign-seam-width"),
 		drawing.fixed("sign-seam-depth")
 	wide, high := plan.wide-2*bezel, plan.high-2*bezel
 	across := max(1, int(math.Round(wide/drawing.fixed("sign-tile-wide"))))
 	up := max(1, int(math.Round(high/drawing.fixed("sign-tile-high"))))
-	var parts []Placed
+	var parts []placedElement
 	for index := 1; index < across; index++ {
 		parts = append(parts, put("sign seam", Box{seam, high, out},
 			job.steel, maths.V(bezel+wide*float64(index)/float64(across)-
@@ -138,7 +138,7 @@ func (job signJob) tiles(plan facePlan, bezel, skin float64) []Placed {
 // housing off the wall, each on a bolted plate, along its top and its foot,
 // and the feed: a junction box on the wall beside it, a conduit from the
 // box to the housing, and another running up the wall with clips.
-func (job signJob) screenRig(mount SignMount, stand, depth float64) []Placed {
+func (job signJob) screenRig(mount signMount, stand, depth float64) []placedElement {
 	if !job.lettered() {
 		return nil
 	}
@@ -147,7 +147,7 @@ func (job signJob) screenRig(mount SignMount, stand, depth float64) []Placed {
 		drawing.fixed("sign-plate-side")
 	count := max(2, int(math.Ceil(mount.Wide/drawing.fixed(
 		"sign-post-pitch")))+1)
-	var parts []Placed
+	var parts []placedElement
 	for index := range count {
 		x := -mount.Wide/half + side + (mount.Wide-2*side)*float64(index)/
 			float64(count-1)
@@ -164,7 +164,7 @@ func (job signJob) screenRig(mount SignMount, stand, depth float64) []Placed {
 // screenFeed is the junction box on the wall beside a screen, the conduit
 // from it out to the screen's housing, and the conduit up the wall with a
 // clip at each end of it.
-func (job signJob) screenFeed(mount SignMount, stand, depth float64) []Placed {
+func (job signJob) screenFeed(mount signMount, stand, depth float64) []placedElement {
 	drawing := job.drawing
 	pipe, junction := drawing.fixed("sign-conduit-side"),
 		drawing.fixed("sign-junction-side")
@@ -172,7 +172,7 @@ func (job signJob) screenFeed(mount SignMount, stand, depth float64) []Placed {
 	y := mount.High * drawing.fixed("sign-feed-share")
 	run := drawing.fixed("sign-feed-run")
 	into := stand + depth/half
-	return []Placed{
+	return []placedElement{
 		put("sign junction", Box{junction, junction, junction}, job.steel,
 			maths.V(x-junction/half, y-junction/half, 0)),
 		strut("sign conduit", maths.V(x, y, junction),

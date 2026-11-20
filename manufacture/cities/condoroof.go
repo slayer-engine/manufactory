@@ -23,7 +23,7 @@ type roofArea struct{ x0, z0, x1, z1, y float64 }
 type roofKit struct{ steel, housing, tank *thing.Material }
 
 // roofKitOf draws the materials of a building's roof furniture.
-func (drawing *drawer) roofKitOf(at Place) roofKit {
+func (drawing *drawer) roofKitOf(at place) roofKit {
 	return roofKit{
 		steel: paint("roof steel", drawing.pick("roof-steel-colour",
 			drawing.options("roof-steel-colour"), at)),
@@ -43,11 +43,11 @@ func (drawing *drawer) roofWidth(kind string) float64 {
 // crown is what a building carries on its roof: the plant room, tanks,
 // antennas and a gantry the culture draws for it, spread along the roof
 // with the same gap between each and at the ends, on its middle line.
-func (drawing *drawer) crown(at Place, area roofArea) []Placed {
+func (drawing *drawer) crown(at place, area roofArea) []placedElement {
 	kit := drawing.roofKitOf(at)
 	var kinds []string
 	for index := range drawing.count("roof-items", at) {
-		kinds = append(kinds, drawing.choose("roof-item", ScopeBay,
+		kinds = append(kinds, drawing.choose("roof-item", scopeBay,
 			string(rune('a'+index)), drawing.options("roof-item"), at,
 			nil).Name)
 	}
@@ -57,7 +57,7 @@ func (drawing *drawer) crown(at Place, area roofArea) []Placed {
 	}
 	lefts, _ := spread(area.x0, area.x1, widths)
 	middle := (area.z0 + area.z1) / half
-	var parts []Placed
+	var parts []placedElement
 	for index, kind := range kinds {
 		base := maths.V(lefts[index], area.y, middle)
 		parts = append(parts, drawing.roofThing(kind, kit, base)...)
@@ -68,7 +68,7 @@ func (drawing *drawer) crown(at Place, area roofArea) []Placed {
 // roofThing is one thing a roof carries, standing with its left foot at
 // a point of the roof and its depth centred on it.
 func (drawing *drawer) roofThing(kind string, kit roofKit,
-	base maths.Vec) []Placed {
+	base maths.Vec) []placedElement {
 	switch kind {
 	case roofTank:
 		return drawing.roofTanks(kit, base)
@@ -82,12 +82,12 @@ func (drawing *drawer) roofThing(kind string, kit roofKit,
 
 // roofPlantRooms is the lift motor room and its vent stack: a box with a
 // narrower stack on its top.
-func (drawing *drawer) roofPlantRooms(kit roofKit, base maths.Vec) []Placed {
+func (drawing *drawer) roofPlantRooms(kit roofKit, base maths.Vec) []placedElement {
 	wide, high := drawing.fixed("roof-plant-width"),
 		drawing.fixed("roof-plant-height")
 	deep, stack := drawing.fixed("roof-plant-depth"),
 		drawing.fixed("vent-stack")
-	return []Placed{
+	return []placedElement{
 		put("plant room", Box{wide, high, deep}, kit.housing,
 			base.Sub(maths.V(0, 0, deep/half))),
 		put("vent stack", Box{stack, stack, stack}, kit.steel,
@@ -96,13 +96,13 @@ func (drawing *drawer) roofPlantRooms(kit roofKit, base maths.Vec) []Placed {
 }
 
 // roofTanks is a water tank on four legs: a drum on a stand.
-func (drawing *drawer) roofTanks(kit roofKit, base maths.Vec) []Placed {
+func (drawing *drawer) roofTanks(kit roofKit, base maths.Vec) []placedElement {
 	radius, stand := drawing.fixed("tank-width")/half,
 		drawing.fixed("tank-stand")
 	leg := drawing.fixed("tank-leg")
-	parts := []Placed{{Place: standingAt(base.Add(maths.V(radius, stand, 0))),
-		Element: Solid{Name: "water tank", Material: kit.tank,
-			Form: Prism{Bottom: Circle{radius}, Top: Circle{radius},
+	parts := []placedElement{{Place: standingAt(base.Add(maths.V(radius, stand, 0))),
+		Element: solid{Name: "water tank", Material: kit.tank,
+			Form: prism{Bottom: outlineCircle{radius}, Top: outlineCircle{radius},
 				Height: drawing.fixed("tank-height")}}}}
 	for _, across := range []float64{0, 2*radius - leg} {
 		for _, back := range []float64{-radius, radius - leg} {
@@ -115,11 +115,11 @@ func (drawing *drawer) roofTanks(kit roofKit, base maths.Vec) []Placed {
 
 // roofAntennas is a mast with two cross bars near its top and a dish
 // standing off its side.
-func (drawing *drawer) roofAntennas(kit roofKit, base maths.Vec) []Placed {
+func (drawing *drawer) roofAntennas(kit roofKit, base maths.Vec) []placedElement {
 	span, mast := drawing.fixed("antenna-span"), drawing.fixed("mast-width")
 	high, bar := drawing.fixed("mast-height"), drawing.fixed("antenna-bar")
 	middle := base.Add(maths.V(span/half-mast/half, 0, -mast/half))
-	return []Placed{
+	return []placedElement{
 		put("mast", Box{mast, high, mast}, kit.steel, middle),
 		put("antenna bar", Box{span, bar, bar}, kit.steel,
 			middle.Add(maths.V(-span/half+mast/half, high*antennaUpper, 0))),
@@ -141,10 +141,10 @@ const (
 
 // roofGantries is the gantry a building cleans its face from: two posts
 // and a beam between them, with a cradle hung from it.
-func (drawing *drawer) roofGantries(kit roofKit, base maths.Vec) []Placed {
+func (drawing *drawer) roofGantries(kit roofKit, base maths.Vec) []placedElement {
 	span, post := drawing.fixed("gantry-span"), drawing.fixed("gantry-post")
 	high := drawing.fixed("gantry-height")
-	return []Placed{
+	return []placedElement{
 		put("gantry post", Box{post, high, post}, kit.steel,
 			base.Sub(maths.V(0, 0, post/half))),
 		put("gantry post", Box{post, high, post}, kit.steel,
