@@ -101,8 +101,21 @@ func Tower(spec TowerSpec) (Kind, error) {
 	return Kind{name: "tower", how: row}, nil
 }
 
-// drawn is the tower of a seed, before it is made a good.
+// drawn is the tower of a seed, before it is made a good, with a storey
+// at its foot left open for shops if its recipe pins retail on and it is a
+// tower that can have them (see towerfeet.go).
 func (row towerRow) drawn(from seed) (*cities.Tower, error) {
+	spec := row.spec
+	tower, err := row.grown(from)
+	if err != nil || spec.Retail == nil || !*spec.Retail {
+		return tower, err
+	}
+	_, err = tower.Footed(cityValue("storey-max"))
+	return tower, err
+}
+
+// grown is the tower of a seed as its pins draw it, and nothing more.
+func (row towerRow) grown(from seed) (*cities.Tower, error) {
 	spec := row.spec
 	return cities.NewTower(cities.Seed(from.number),
 		cities.Irregularity{Value: spec.Irregularity, Drawn: spec.Drawn},

@@ -131,11 +131,11 @@ func (tower *Tower) core(index int, looks towerLooks, base float64) []Placed {
 		maths.V(shaft.Centre.X-side/2, base, shaft.Centre.Z-side/2))}
 }
 
-// baseHeight is the height of the podium the shafts stand on: nothing
-// for a single shaft.
+// baseHeight is the height of the podium the shafts stand on: for a single
+// shaft, the open storey at its foot if it has one, and otherwise nothing.
 func (tower *Tower) baseHeight() float64 {
 	if len(tower.Shafts) < 2 {
-		return 0
+		return tower.foot
 	}
 	return tower.drawing.fixed("podium-height")
 }
@@ -154,7 +154,7 @@ func (tower *Tower) Height(shaft int) float64 {
 // podium is the base the shafts stand on, a box a margin wider than all
 // of them together, when there is more than one shaft.
 func (tower *Tower) podium(looks towerLooks, height float64) []Placed {
-	if !(height > 0) {
+	if len(tower.Shafts) < 2 || !(height > 0) {
 		return nil
 	}
 	margin := tower.drawing.fixed("podium-margin")

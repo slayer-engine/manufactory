@@ -163,6 +163,9 @@ type Tower struct {
 	// scale is how much narrower than drawn the plans are made to fit
 	// the room, and room the width of the block, or nought.
 	scale, room float64
+	// foot is the height of a storey at the foot of a single shaft left
+	// open for shops to fill, which the shaft stands on: nought for none.
+	foot float64
 }
 
 // gate is whether a feature that comes with a share, at an irregularity
