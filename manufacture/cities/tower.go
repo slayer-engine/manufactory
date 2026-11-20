@@ -153,8 +153,13 @@ type Tower struct {
 	seed           Seed
 	drawing        *drawer
 	colour, style  string
-	trees          []Tree
-	width          float64
+	// grown is the trees each segment held when it was last drawn, by
+	// the band of it they stand in, the whole segment as noBand.
+	grown []map[int][]Tree
+	// finest is the level the design was made for, the finest any part is
+	// drawn at; a part drawn coarser keeps its lights.
+	finest Detail
+	width  float64
 	// scale is how much narrower than drawn the plans are made to fit
 	// the room, and room the width of the block, or nought.
 	scale, room float64

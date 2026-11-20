@@ -76,6 +76,8 @@ func (tower *Tower) top(index int, looks towerLooks, base,
 			[]maths.Vec{at})...)
 	}
 	half := room * tower.drawing.number("crown-fill", Place{Bay: index})
+	parts = append(parts, tower.roofworks(tower.highest(shaft, at),
+		tower.roofSpan(shaft, half, index))...)
 	return append(parts, tower.beacons(looks, at.Y, []maths.Vec{
 		maths.V(at.X-half, 0, at.Z-half), maths.V(at.X+half, 0, at.Z-half),
 		maths.V(at.X-half, 0, at.Z+half),

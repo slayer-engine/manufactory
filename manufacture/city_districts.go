@@ -51,6 +51,9 @@ type ClusteredCitySpec struct {
 	// the cached default. An explicit mode requires Trees.
 	VacantLotIndex CityVacantLotIndexMode
 	Night          bool
+	// DetailView optionally simplifies small night buildings before batching.
+	// Its eye and building bounds must be in the same city coordinate space.
+	DetailView *CityDetailView
 }
 
 // DefaultClusteredCity reserves large parks and a diagonal freeway while
@@ -78,6 +81,10 @@ func ClusteredCity(spec ClusteredCitySpec) (Kind, error) {
 	if spec.Trees != nil {
 		copy := *spec.Trees
 		spec.Trees = &copy
+	}
+	if spec.DetailView != nil {
+		copy := *spec.DetailView
+		spec.DetailView = &copy
 	}
 	spec.Parks = slices.Clone(spec.Parks)
 	spec.Highways = slices.Clone(spec.Highways)

@@ -215,6 +215,8 @@ func familyOf(how maker) string {
 		return "scale reference"
 	case orcaClean05Kind, baySealKind, walrusFresh5Kind:
 		return "animal"
+	case hatzGargoyleKind:
+		return "architectural ornament"
 	case stack:
 		return "launch stack"
 	case groundObservatory, owlObservatory, civicObservatory, optical:

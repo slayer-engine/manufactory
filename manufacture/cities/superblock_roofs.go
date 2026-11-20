@@ -26,7 +26,8 @@ type clutter struct {
 }
 
 // roofs is everything that stands on the roof of a building: a berth if
-// the set brings parts and the draw says so, then the clutter, each piece
+// the set brings parts and the draw says so, a yard if the gate says so,
+// then the clutter, as many pieces as the accretion reaches, each piece
 // strapped to the next with the scavenged band.
 func (growing *accretion) roofs(index int) {
 	drawing := growing.drawing
@@ -34,8 +35,11 @@ func (growing *accretion) roofs(index int) {
 	if growing.ask.Berths && drawing.chance("berth-share", at) {
 		growing.berth(index)
 	}
+	if drawing.gate("yard-share", at, growing.grown, nil) {
+		growing.yard(index)
+	}
 	var centres []maths.Vec
-	for piece := range drawing.count("clutter-count", at) {
+	for piece := range drawing.reach("clutter-count", at, growing.grown) {
 		if centre, stood := growing.stand(index, piece); stood {
 			centres = append(centres, centre)
 		}

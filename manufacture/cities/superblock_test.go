@@ -55,16 +55,57 @@ func growSuperblock(t *testing.T, ask SuperblockAsk, seed Seed) Superblock {
 	return block
 }
 
-// kowloon is the ask of the picture: the whole parcel, no berths.
+// The people the tests plan for: nine thousand on the picture's parcel,
+// which its slabs hold in thirteen storeys, and eight hundred on the
+// small one, in six.
+const (
+	parcelPeople = 9000
+	smallPeople  = 800
+)
+
+// crushing is a hundred: a crowding past the crush limit at any floor a
+// person, and as many times the people as no ceiling holds.
+const crushing = 100
+
+// grownOver is the accretion of a block grown over the whole way.
+var grownOver = Accretion{Value: 1}
+
+// kowloon is the ask of the picture: the whole parcel grown over, no
+// berths.
 func kowloon() SuperblockAsk {
 	return SuperblockAsk{Width: parcelWidth, Depth: parcelDepth,
-		Ceiling: parcelCeiling}
+		Ceiling: parcelCeiling, Occupants: parcelPeople, Crowding: 1,
+		Accretion: grownOver}
 }
 
-// small is the ask of a parcel a test can draw whole.
+// small is the ask of a parcel a test can draw whole, grown over.
 func small(berths bool) SuperblockAsk {
 	return SuperblockAsk{Width: smallWidth, Depth: smallDepth,
-		Ceiling: smallCeiling, Berths: berths}
+		Ceiling: smallCeiling, Berths: berths, Occupants: smallPeople,
+		Crowding: 1, Accretion: grownOver}
+}
+
+// at is an ask at another accretion.
+func (ask SuperblockAsk) at(grown float64) SuperblockAsk {
+	ask.Accretion = Accretion{Value: grown}
+	return ask
+}
+
+// usedAs are a superblock's plots that are built as one thing.
+func usedAs(block Superblock, use string) []Plot {
+	var plots []Plot
+	for _, plot := range block.Plots {
+		if plot.Use == use {
+			plots = append(plots, plot)
+		}
+	}
+	return plots
+}
+
+// cut are the alleys of the court's cuts: all but the four of the lane
+// round it.
+func cut(block Superblock) []Rect {
+	return block.Alleys[sidesAround:]
 }
 
 // drawnSuperblock is a superblock drawn at the hull level.
@@ -93,18 +134,22 @@ func TestNoTwoVolumesOfASuperblockMeet(t *testing.T) {
 
 func TestNothingStandsOverTheCeiling(t *testing.T) {
 	block := growSuperblock(t, small(true), 3)
-	ceiling := float64(smallCeiling) * drawerOf(t, superblockCulture,
-		1).most("storey-height")
-	limit := ceiling + drawerOf(t, superblockCulture, 1).fixed(
-		"clutter-allowance")
-	if block.Ceiling != ceiling || block.Allowance != limit-ceiling {
+	blocks, homes := drawerOf(t, superblockCulture, 1),
+		drawerOf(t, condominiumCulture, 1)
+	ceiling := block.Deck + float64(smallCeiling+1)*max(
+		blocks.most("storey-height"), homes.most("storey-height"))
+	limit := ceiling + blocks.fixed("clutter-allowance")
+	if block.Ceiling > ceiling || block.Allowance != limit-ceiling {
 		t.Errorf("ceiling %v and allowance %v, want %v and %v",
 			block.Ceiling, block.Allowance, ceiling, limit-ceiling)
 	}
 	for _, plot := range block.Plots {
-		if plot.Storeys > smallCeiling || plot.Height > ceiling {
-			t.Errorf("a building of %d storeys, %v m, over the ceiling",
-				plot.Storeys, plot.Height)
+		over := plot.Storeys > smallCeiling+1 ||
+			(plot.Use != useCore && plot.Use != useTopping &&
+				plot.Storeys > smallCeiling)
+		if over || plot.Height > ceiling {
+			t.Errorf("a %s of %d storeys, %v m, over the ceiling",
+				plot.Use, plot.Storeys, plot.Height)
 		}
 	}
 	for _, one := range drawnSuperblock(t, block) {
@@ -120,16 +165,16 @@ func TestNothingStandsOverTheCeiling(t *testing.T) {
 }
 
 func TestMostBuildingsStandNearTheCeiling(t *testing.T) {
-	block := growSuperblock(t, kowloon(), 1)
+	court := usedAs(growSuperblock(t, kowloon(), 1), useInfill)
 	near := 0
-	for _, plot := range block.Plots {
+	for _, plot := range court {
 		if plot.Storeys >= parcelCeiling-1 {
 			near++
 		}
 	}
-	if share := float64(near) / float64(len(block.Plots)); share < 0.5 {
-		t.Errorf("%d of %d buildings near the ceiling, not most", near,
-			len(block.Plots))
+	if share := float64(near) / float64(len(court)); share < 0.5 {
+		t.Errorf("%d of %d buildings of the court near the ceiling, not "+
+			"most", near, len(court))
 	}
 }
 
@@ -198,14 +243,16 @@ func TestAlleysAreAMinorityAndEveryOneThatIsSealedIsReported(t *testing.T) {
 	for seed := range Seed(superblockSeeds) {
 		block := growSuperblock(t, kowloon(), seed)
 		var area float64
-		for _, alley := range block.Alleys {
+		for _, alley := range cut(block) {
 			area += alley.Area()
 		}
-		if share := area / block.Parcel.Area(); share > most {
-			t.Errorf("seed %d: alleys are %v of the parcel, over %v", seed,
+		inner := block.Court.inset(drawerOf(t, superblockCulture,
+			1).fixed("lane-width"))
+		if share := area / inner.Area(); share > most {
+			t.Errorf("seed %d: alleys are %v of the court, over %v", seed,
 				share, most)
 		}
-		unreached := unreachedBy(block.Parcel, block.Alleys)
+		unreached := unreachedBy(block.Court, block.Alleys)
 		for index, alley := range block.Alleys {
 			if unreached[index] && !slices.Contains(block.Sealed, alley) {
 				t.Errorf("seed %d: an alley %+v reaches nothing on the "+
@@ -262,7 +309,7 @@ func opens(first, second Rect, doorway float64) bool {
 func TestSealedAlleysAreThoseThatReachNoEdgeByADoorway(t *testing.T) {
 	for seed := range Seed(superblockSeeds) {
 		block := growSuperblock(t, kowloon(), seed)
-		if got, want := block.Sealed, strewn(t, block.Parcel,
+		if got, want := block.Sealed, strewn(t, block.Court,
 			block.Alleys); !slices.Equal(got, want) {
 			t.Errorf("seed %d: %d alleys reported sealed, and the count "+
 				"by doorways is %d", seed, len(got), len(want))
@@ -273,7 +320,7 @@ func TestSealedAlleysAreThoseThatReachNoEdgeByADoorway(t *testing.T) {
 func TestAlleysAreNarrow(t *testing.T) {
 	widest := drawerOf(t, superblockCulture, 1).most("alley-width")
 	for seed := range Seed(superblockSeeds) {
-		for _, alley := range growSuperblock(t, kowloon(), seed).Alleys {
+		for _, alley := range cut(growSuperblock(t, kowloon(), seed)) {
 			if thin := math.Min(alley.Width(), alley.Depth()); thin > widest+
 				meeting {
 				t.Errorf("seed %d: an alley %v m wide, over %v", seed, thin,
@@ -283,12 +330,16 @@ func TestAlleysAreNarrow(t *testing.T) {
 	}
 }
 
-func TestPlotsAndAlleysTileTheParcelAndPlotsAreIrregular(t *testing.T) {
+func TestPlotsYardsAndAlleysTileTheCourtAndPlotsAreIrregular(
+	t *testing.T) {
 	least := drawerOf(t, superblockCulture, 1).fixed("plot-least")
 	block := growSuperblock(t, kowloon(), 2)
 	var area float64
+	for _, yard := range block.Yards {
+		area += yard.Area()
+	}
 	widths := map[int]bool{}
-	for _, plot := range block.Plots {
+	for _, plot := range usedAs(block, useInfill) {
 		area += plot.Lot.Area()
 		widths[int(plot.Lot.Width())] = true
 		if plot.Lot.Width() < least-meeting || plot.Lot.Depth() < least-meeting {
@@ -299,9 +350,9 @@ func TestPlotsAndAlleysTileTheParcelAndPlotsAreIrregular(t *testing.T) {
 	for _, alley := range block.Alleys {
 		area += alley.Area()
 	}
-	if math.Abs(area-block.Parcel.Area()) > areaSlack {
-		t.Errorf("plots and alleys cover %v of %v square metres", area,
-			block.Parcel.Area())
+	if math.Abs(area-block.Court.Area()) > areaSlack {
+		t.Errorf("plots, yards and alleys cover %v of %v square metres",
+			area, block.Court.Area())
 	}
 	if len(widths) < 5 {
 		t.Errorf("plots of only %d different widths: not irregular",
@@ -364,7 +415,8 @@ func TestAccretionHangsWalkwaysCagesBoxesJetties(t *testing.T) {
 		}
 	}
 	for _, kind := range []string{"bridge", "jetty", "cage", "box", "sign",
-		"clutter"} {
+		"clutter", "cable", "pipe", "rail", "line", "deck", "canopy",
+		"ramp"} {
 		if counts[kind] == 0 {
 			t.Errorf("no %s in %d superblocks: %v", kind, superblockSeeds,
 				counts)
@@ -388,8 +440,8 @@ func TestBridgesCrossAlleys(t *testing.T) {
 		if !across {
 			t.Errorf("a bridge %+v is not over an alley", volume)
 		}
-		if volume.Low[1] <= 0 {
-			t.Errorf("a bridge on the ground: %+v", volume)
+		if volume.Low[1] <= block.Deck {
+			t.Errorf("a bridge on the podium: %+v", volume)
 		}
 	}
 }
@@ -471,14 +523,24 @@ func TestRoofBerthsAreKeptOnlyWhereAPartIsAsked(t *testing.T) {
 }
 
 func TestAParcelTooSmallOrACeilingOfNoStoreysIsRefused(t *testing.T) {
-	flawed := map[string]SuperblockAsk{
-		"narrow":     {Width: 5, Depth: parcelDepth, Ceiling: parcelCeiling},
-		"shallow":    {Width: parcelWidth, Depth: 5, Ceiling: parcelCeiling},
-		"no parcel":  {Ceiling: parcelCeiling},
-		"no ceiling": {Width: parcelWidth, Depth: parcelDepth},
-		"negative":   {Width: parcelWidth, Depth: parcelDepth, Ceiling: -2},
+	flawed := map[string]func(*SuperblockAsk){
+		"narrow":     func(ask *SuperblockAsk) { ask.Width = 5 },
+		"shallow":    func(ask *SuperblockAsk) { ask.Depth = 5 },
+		"no parcel":  func(ask *SuperblockAsk) { ask.Width, ask.Depth = 0, 0 },
+		"no ceiling": func(ask *SuperblockAsk) { ask.Ceiling = 0 },
+		"negative":   func(ask *SuperblockAsk) { ask.Ceiling = -2 },
+		"no one":     func(ask *SuperblockAsk) { ask.Occupants = 0 },
+		"no crowd":   func(ask *SuperblockAsk) { ask.Crowding = 0 },
+		"crushed":    func(ask *SuperblockAsk) { ask.Crowding = crushing },
+		"too many": func(ask *SuperblockAsk) {
+			ask.Occupants = crushing * parcelPeople
+		},
+		"overgrown": func(ask *SuperblockAsk) { ask.Accretion.Value = 1 + 1 },
+		"ungrown":   func(ask *SuperblockAsk) { ask.Accretion.Value = -1 },
 	}
-	for name, ask := range flawed {
+	for name, flaw := range flawed {
+		ask := kowloon()
+		flaw(&ask)
 		if _, err := NewSuperblock(ask, 1); err == nil {
 			t.Errorf("%s: a superblock of %+v was grown", name, ask)
 		}
