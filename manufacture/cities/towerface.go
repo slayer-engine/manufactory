@@ -193,6 +193,7 @@ func (job faceJob) span(low, high, pitch float64, columns int) []Placed {
 	parts := job.skinSpan(low, high, pitch, columns)
 	if job.demo {
 		parts = append(parts, job.ground(low, high, pitch, columns)...)
+		parts = append(parts, job.fasteners(low, pitch, columns)...)
 	}
 	return parts
 }
