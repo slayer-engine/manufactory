@@ -42,12 +42,26 @@ const (
 	dressTarpaulin = "tarpaulin"
 )
 
+// The styles a street is hung in. The festival is the mixed dress above,
+// by density; lantern rows are tidy rows of one kind of lantern, level
+// across the street, one every so many metres along it.
+const (
+	StyleFestival    = "festival"
+	StyleLanternRows = "lantern-rows"
+)
+
+// Styles are the names of the styles a street may be hung in.
+func Styles() []string { return []string{StyleFestival, StyleLanternRows} }
+
 // LashingsAsk is what a set asks of the lashings over a group: how thickly
-// it is hung, from nought to one, and the name of the kind that stands in
-// each sign's slot, or nothing for plain glowing panels.
+// it is hung, from nought to one, the name of the kind that stands in
+// each sign's slot, or nothing for plain glowing panels, and the style,
+// or nothing for the festival. Lantern rows are hung by their own numbers
+// in the culture and not by density, which they do not read.
 type LashingsAsk struct {
 	Density float64
 	Sign    string
+	Style   string
 }
 
 // Slot is a place for a sign hung from a cable: its middle in the group's
@@ -82,6 +96,10 @@ func NewLashings(ask LashingsAsk, group []Volume,
 		return nil, fmt.Errorf("cities: lashings are hung at a density "+
 			"from nought to one, not %v", ask.Density)
 	}
+	if ask.Style != "" && !slices.Contains(Styles(), ask.Style) {
+		return nil, fmt.Errorf("cities: lashings are hung in one of %v, "+
+			"not %q", Styles(), ask.Style)
+	}
 	drawing, err := newDrawer(lashingsCulture, seed)
 	if err != nil {
 		return nil, err
@@ -90,7 +108,11 @@ func NewLashings(ask LashingsAsk, group []Volume,
 	for index, street := range lashings.Streets {
 		job := stringing{drawing: drawing, out: lashings, street: street,
 			index: index, density: ask.Density}
-		job.hang()
+		if ask.Style == StyleLanternRows {
+			job.hangRows()
+		} else {
+			job.hang()
+		}
 	}
 	return lashings, drawing.trouble
 }
@@ -158,13 +180,22 @@ func (job *stringing) cable(at Place, along float64) {
 		look = paint("lashing bundle", drawing.pick("bundle-colour",
 			drawing.options("bundle-colour"), at))
 	}
-	links := int(drawing.fixed("cable-links"))
+	job.lay(hung, along, from.Y, to.Y, radius, look)
+	job.carry(dress, at, hung)
+}
+
+// lay is a cable laid across the street as it hangs, of a radius and a
+// look, with its plates at the heights of its two ends, a distance along
+// the street. It counts the cable.
+func (job *stringing) lay(hung Hung, along, nearHeight, farHeight,
+	radius float64, look *thing.Material) {
+	links := int(job.drawing.fixed("cable-links"))
 	job.out.parts = append(job.out.parts, Placed{Element: Solid{
 		Name: "lashing cable", Form: Cable{hung.Points(links), radius},
 		Material: look}, Place: standingAt(maths.Vec{})})
-	job.out.parts = append(job.out.parts, job.plates(along, from.Y, to.Y)...)
+	job.out.parts = append(job.out.parts,
+		job.plates(along, nearHeight, farHeight)...)
 	job.out.Cables++
-	job.carry(dress, at, hung)
 }
 
 // hanging is the cable at a place along the street: where its anchors are

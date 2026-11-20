@@ -87,8 +87,8 @@ func facing(near, far Volume, across int, drawing *drawer) (Street, bool) {
 		one.Top-one.Floor >= drawing.fixed("hang-least")
 }
 
-// streetBlocked is whether a volume of the group other than the street's two
-// stands in the air over the street where cables would hang.
+// streetBlocked is whether a volume of the group other than the street's
+// two stands in the air over the street where cables would hang.
 func streetBlocked(group []Volume, one Street) bool {
 	for index, other := range group {
 		if !slices.Contains(one.Faces[:], index) && other.reaches(one) {
