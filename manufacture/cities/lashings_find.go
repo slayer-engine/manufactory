@@ -57,7 +57,7 @@ func streets(group []Volume, drawing *drawer) []Street {
 				one, faces := facing(near, far, across, drawing)
 				one.Faces = [2]int{index, other}
 				if faces && drawing.trouble == nil &&
-					!blocked(group, one) {
+					!streetBlocked(group, one) {
 					found = append(found, one)
 				}
 			}
@@ -87,9 +87,9 @@ func facing(near, far Volume, across int, drawing *drawer) (Street, bool) {
 		one.Top-one.Floor >= drawing.fixed("hang-least")
 }
 
-// blocked is whether a volume of the group other than the street's two
-// stands in the air over the street where cables would hang.
-func blocked(group []Volume, one Street) bool {
+// streetBlocked is whether a volume of the group other than the street's
+// two stands in the air over the street where cables would hang.
+func streetBlocked(group []Volume, one Street) bool {
 	for index, other := range group {
 		if !slices.Contains(one.Faces[:], index) && other.reaches(one) {
 			return true

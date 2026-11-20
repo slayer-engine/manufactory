@@ -33,7 +33,7 @@ func (hung Hung) flat() maths.Vec {
 // together the denser the street.
 func (job *stringing) lanterns(at Place, hung Hung) {
 	drawing := job.drawing
-	spacing := between(drawing.fixed("spacing-most"),
+	spacing := numberBetween(drawing.fixed("spacing-most"),
 		drawing.fixed("spacing-least"), job.density)
 	if !(spacing > 0) {
 		return
