@@ -119,6 +119,14 @@ func (row towerRow) made(from seed) (good, error) {
 // is where a lit crown's band starts. It returns errGood when the seed is
 // not made.
 func (row towerRow) madeAt(from seed, detail string) (good, error) {
+	return row.madeLevelled(from, constantPass(detail), maths.Subspace{})
+}
+
+// madeLevelled is the tower drawn by a pass, standing at a place in the
+// world the pass sees: each segment, or each band of its storeys, at the
+// level the pass gives it, and its trees at the pass's finest.
+func (row towerRow) madeLevelled(from seed, pass cities.Pass,
+	place maths.Subspace) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
@@ -126,11 +134,11 @@ func (row towerRow) madeAt(from seed, detail string) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	design, err := tower.Design(cities.Detail(detail), 0)
+	design, err := tower.Design(pass.Finest, 0)
 	if err != nil {
 		return good{}, err
 	}
-	drawn, err := design.Rendered(cities.Detail(detail))
+	drawn, err := design.Levelled(pass, place)
 	if err != nil {
 		return good{}, err
 	}
@@ -138,7 +146,7 @@ func (row towerRow) madeAt(from seed, detail string) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	return treed(made, tower.Trees(), detail)
+	return treed(made, tower.Trees(), string(pass.Finest))
 }
 
 // treeSalt is mixed into the seed of every tree a tower holds, so that its
