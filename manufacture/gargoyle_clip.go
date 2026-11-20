@@ -107,16 +107,22 @@ func carvedPiece(piece thing.Thing, place maths.Subspace,
 	switch shaped := piece.Shape.(type) {
 	case *mesh.Mesh:
 		kept, left := soupOfMesh(shaped).within(place)
+		if !left {
+			return piece, false, nil
+		}
 		piece.Motion = nil
 		piece.Shape, err = mesh.New(kept.corners, kept.faces,
 			kept.normals, kept.smooth)
-		return piece, left && err == nil, err
+		return piece, err == nil, err
 	case *shape.Mesh:
 		kept, left := soupOfShape(shaped).within(place)
+		if !left {
+			return piece, false, nil
+		}
 		piece.Motion = nil
 		piece.Shape, err = shape.NewMesh(kept.corners, kept.faces,
 			kept.normals, kept.smooth)
-		return piece, left && err == nil, err
+		return piece, err == nil, err
 	}
 	piece.Motion = thing.Still(place)
 	return piece, place.Out(maths.Vec{}).Z > -clipDepth, nil
