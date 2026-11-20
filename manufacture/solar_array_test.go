@@ -95,7 +95,8 @@ func TestSolarCellsAreSeparatedByTheGap(t *testing.T) {
 		t.Fatalf("first cell at %v, want %v", centres[0], first)
 	}
 	gap := centres[1] - centres[0] - array.cells.width
-	if want := array.cells.pitchX - array.cells.width; math.Abs(gap-want) > solarTolerance {
+	want := array.cells.pitchX - array.cells.width
+	if math.Abs(gap-want) > solarTolerance {
 		t.Fatalf("gap %v, want %v", gap, want)
 	}
 }
@@ -191,9 +192,10 @@ func TestSolarArrayRefusesWhatCannotBeBuilt(t *testing.T) {
 		array := smallSolarArray()
 		spoil(&array)
 		assembly := laid(array)
-		if assembly.trouble != errSolarArray || len(assembly.object.parts) != 0 {
-			t.Errorf("%s: trouble %v with %d parts", name, assembly.trouble,
-				len(assembly.object.parts))
+		made := len(assembly.object.parts)
+		if assembly.trouble != errSolarArray || made != 0 {
+			t.Errorf("%s: trouble %v with %d parts", name,
+				assembly.trouble, made)
 		}
 	}
 }
