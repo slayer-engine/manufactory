@@ -17,7 +17,7 @@ const (
 // or the test's end.
 func drawnCondominium(t *testing.T, seed Seed) []Rendered {
 	t.Helper()
-	design, err := CondominiumAt(seed, nil, "")
+	design, err := Condominium(seed)
 	if err != nil {
 		t.Fatal(err)
 	}

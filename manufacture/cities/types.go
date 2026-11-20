@@ -92,6 +92,18 @@ type Mount struct {
 	Place maths.Subspace
 }
 
+// Lot is the ground a drawn building stands on.
+type Lot struct {
+	Place        maths.Subspace
+	Width, Depth float64
+}
+
+// District is the distributions a drawn building is chosen from: the
+// masses, elements and materials it may have, and how likely each is.
+type District struct {
+	Name string
+}
+
 // Seed decides every draw a building's design makes, so the same seed at
 // the same place always makes the same building.
 type Seed uint64

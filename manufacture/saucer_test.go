@@ -24,7 +24,7 @@ func TestTheLarsonCarriesARedCabinLightInsideItsDome(t *testing.T) {
 		t.Fatal(err)
 	}
 	made := mustMake(t, "mcrn-larson", 5)
-	lights, err := PlaceLights(made.lights, maths.Local())
+	lights, err := made.Lights(maths.Local())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +57,7 @@ func TestTheLarsonCarriesARedCabinLightInsideItsDome(t *testing.T) {
 // a light with no name is still a light, and says it has none.
 func TestALightWithNoNameSaysSo(t *testing.T) {
 	made := mustMake(t, "campfire", 5)
-	lights, err := PlaceLights(made.lights, maths.Local())
+	lights, err := made.Lights(maths.Local())
 	if err != nil {
 		t.Fatal(err)
 	}

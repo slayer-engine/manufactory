@@ -82,7 +82,7 @@ func boxesOverlapXZ(a, b maths.Box) bool {
 
 // parkInfillTreeBuckets sorts the tree bounds into grid buckets, so a box is
 // checked only against the trees near it.
-func parkInfillTreeBuckets(trees []cityTree) map[[2]int][]maths.Box {
+func parkInfillTreeBuckets(trees []CityTree) map[[2]int][]maths.Box {
 	buckets := map[[2]int][]maths.Box{}
 	for _, tree := range trees {
 		b := tree.Bounds
@@ -187,7 +187,7 @@ func (city ClusteredCityLayout) addParkInfill(batch *cityBatch, from seed, detai
 func (city ClusteredCityLayout) urbanVacantLots(from seed) ([]cityVacantLot, error) {
 	vacant := city.vacant
 	if !city.vacantIndexed || len(vacant) == 0 {
-		all, err := planCity(city.base.grid, from)
+		all, err := PlanCity(city.base.grid, from)
 		if err != nil {
 			return nil, err
 		}

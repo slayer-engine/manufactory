@@ -212,13 +212,13 @@ func kindsAtOrigin(t *testing.T) map[string]Design {
 	t.Helper()
 	made := map[string]Design{}
 	for _, culture := range []string{"groningen", "portofino", "midwest"} {
-		terrace, err := terraceAtDetail(culture, 3, nil, "")
+		terrace, err := Terrace(culture, 3)
 		if err != nil {
 			t.Fatal(err)
 		}
 		made["terrace "+culture] = terrace
 	}
-	condominium, err := CondominiumAt(4, nil, "")
+	condominium, err := Condominium(4)
 	if err != nil {
 		t.Fatal(err)
 	}

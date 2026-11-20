@@ -72,7 +72,7 @@ func TestADesignCarriesItsTelescopesAndTheyMoveWithIt(t *testing.T) {
 
 func TestACondominiumBelowTheDemoLevelKeepsNoTelescope(t *testing.T) {
 	for index := range Seed(homeSeeds) {
-		design, err := CondominiumAt(index, nil, "")
+		design, err := Condominium(index)
 		if err != nil {
 			t.Fatal(err)
 		}

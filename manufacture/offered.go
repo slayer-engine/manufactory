@@ -103,6 +103,11 @@ func (made good) Things(at maths.Subspace) ([]thing.Thing, error) {
 	return made.things(at)
 }
 
+// Lights returns attached lights transformed to the object's scene placement.
+func (made good) Lights(at maths.Subspace) ([]lit, error) {
+	return PlaceLights(made.lights, at)
+}
+
 // Descriptions returns an owned copy of the local light descriptions. It
 // allows placement caches to release the specimen's construction geometry.
 func (made good) Descriptions() []AttachedLight {

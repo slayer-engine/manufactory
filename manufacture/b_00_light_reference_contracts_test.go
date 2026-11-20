@@ -64,7 +64,7 @@ func TestAuthoredLampSourcesKeepTheirPlacementBeamSpectrumAndFlicker(t *testing.
 		if err != nil {
 			t.Fatal(err)
 		}
-		lights, err := manufacture.PlaceLights(made.Descriptions(), poses[row.Pose])
+		lights, err := made.Lights(poses[row.Pose])
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -117,7 +117,7 @@ func TestManufacturedLogPyresHaveNoImplicitAttachedLamp(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		lights, err := manufacture.PlaceLights(made.Descriptions(), maths.Subspace{})
+		lights, err := made.Lights(maths.Subspace{})
 		if err != nil {
 			t.Fatal(err)
 		}

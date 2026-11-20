@@ -9,40 +9,43 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// clusterPattern selects offspring displacement in a Neyman–Scott process.
-type clusterPattern string
+// ClusterPattern selects offspring displacement in a Neyman–Scott process.
+type ClusterPattern string
 
 const (
-	thomasGaussian  clusterPattern = "thomas-gaussian"
-	neymanScottDisk clusterPattern = "neyman-scott-disk"
+	ThomasGaussian  ClusterPattern = "thomas-gaussian"
+	NeymanScottDisk ClusterPattern = "neyman-scott-disk"
 )
 
-// neymanScottSpec defines Poisson parents in a finite rectangular window,
+// NeymanScottSpec defines Poisson parents in a finite rectangular window,
 // with Poisson offspring per parent. Parent intensity is 1/ParentSpacing².
 // Gaussian Spread is standard deviation per axis; disk Spread is radius.
 // Offspring are not clipped to the parent window. This finite-parent model
 // does not claim the infinite-plane stationary process or a road network.
-type neymanScottSpec struct {
-	Pattern                             clusterPattern
+type NeymanScottSpec struct {
+	Pattern                             ClusterPattern
 	Width, Depth, ParentSpacing, Spread measure.Length
 	MeanOffspring                       float64
 }
 
-// clusterPoint retains an independent seed, parent identity and metre position.
-type clusterPoint struct {
+// ClusterPoint retains an independent seed, parent identity and metre position.
+type ClusterPoint struct {
 	At           maths.Vec
 	Seed, Parent uint64
 }
 
-// clusterSample owns genuine unconstrained cluster parents and offspring.
-type clusterSample struct{ parents, offspring []clusterPoint }
+// ClusterSample owns genuine unconstrained cluster parents and offspring.
+type ClusterSample struct{ parents, offspring []ClusterPoint }
 
-// ownedParents returns the Poisson parent points in their stable sample order.
-func (sample clusterSample) ownedParents() []clusterPoint { return slices.Clone(sample.parents) }
+// Parents returns the Poisson parent points in their stable sample order.
+func (sample ClusterSample) Parents() []ClusterPoint { return slices.Clone(sample.parents) }
+
+// Offspring returns unbounded offspring without road/lot conditioning.
+func (sample ClusterSample) Offspring() []ClusterPoint { return slices.Clone(sample.offspring) }
 
 // check bounds expected populations before any random allocation.
-func (spec neymanScottSpec) check() error {
-	if spec.Pattern != thomasGaussian && spec.Pattern != neymanScottDisk {
+func (spec NeymanScottSpec) check() error {
+	if spec.Pattern != ThomasGaussian && spec.Pattern != NeymanScottDisk {
 		return fmt.Errorf("manufacture: unknown Neyman–Scott offspring rule")
 	}
 	for _, length := range []measure.Length{spec.Width, spec.Depth, spec.ParentSpacing, spec.Spread} {
@@ -57,37 +60,37 @@ func (spec neymanScottSpec) check() error {
 	return nil
 }
 
-// sampleNeymanScott draws actual Poisson parents and offspring. Thomas uses
+// SampleNeymanScott draws actual Poisson parents and offspring. Thomas uses
 // independent Gaussian axis displacements; the disk alternative is uniform
 // in disk area. Evaluation neither reads a clock nor shares a random stream.
-func sampleNeymanScott(spec neymanScottSpec, from seed) (clusterSample, error) {
+func SampleNeymanScott(spec NeymanScottSpec, from seed) (ClusterSample, error) {
 	if err := spec.check(); err != nil {
-		return clusterSample{}, err
+		return ClusterSample{}, err
 	}
 	if !from.made() {
-		return clusterSample{}, errGood
+		return ClusterSample{}, errGood
 	}
 	mean := spec.Width.InMetres() * spec.Depth.InMetres() / math.Pow(spec.ParentSpacing.InMetres(), 2)
 	parents := clusterPoisson(from, 0, mean)
-	sample := clusterSample{}
+	sample := ClusterSample{}
 	for i := range parents {
 		own := sow(citySeed(from.number ^ uint64(i) ^ 0x4e534350))
 		at := maths.V(own.swing(0, 0, 0)*spec.Width.InMetres()/2, 0, own.swing(0, 0, 1)*spec.Depth.InMetres()/2)
-		parent := clusterPoint{At: at, Seed: own.number, Parent: own.number}
+		parent := ClusterPoint{At: at, Seed: own.number, Parent: own.number}
 		sample.parents = append(sample.parents, parent)
 		count := clusterPoisson(own, 1, spec.MeanOffspring)
 		if len(sample.offspring)+count > 100_000 {
-			return clusterSample{}, fmt.Errorf("manufacture: sampled cluster population exceeds budget")
+			return ClusterSample{}, fmt.Errorf("manufacture: sampled cluster population exceeds budget")
 		}
 		for child := range count {
 			one := sow(citySeed(from.number ^ (uint64(i) << 32) ^ uint64(child) ^ 0x4f464653))
 			u, v := one.draw(2, 0, 0), one.draw(2, 0, 1)
 			radius := spec.Spread.InMetres() * math.Sqrt(u)
-			if spec.Pattern == thomasGaussian {
+			if spec.Pattern == ThomasGaussian {
 				radius = spec.Spread.InMetres() * math.Sqrt(-2*math.Log(math.Max(u, 1e-15)))
 			}
 			angle := 2 * math.Pi * v
-			sample.offspring = append(sample.offspring, clusterPoint{
+			sample.offspring = append(sample.offspring, ClusterPoint{
 				At: at.Add(maths.V(radius*math.Cos(angle), 0, radius*math.Sin(angle))), Seed: one.number, Parent: own.number})
 		}
 	}

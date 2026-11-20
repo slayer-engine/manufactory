@@ -66,7 +66,7 @@ func TestTheLandedLarsonStandsOnItsGear(t *testing.T) {
 			flying.extent.Max.Y+held)
 	}
 	// every light is above the ground, and the belly light under the hull
-	lights, err := PlaceLights(landed.lights, maths.Local())
+	lights, err := landed.Lights(maths.Local())
 	if err != nil {
 		t.Fatal(err)
 	}

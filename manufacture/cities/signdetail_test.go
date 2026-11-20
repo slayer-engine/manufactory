@@ -19,7 +19,7 @@ const detailTolerance = 1e-9
 func madeSign(t *testing.T, kind MountKind, seed Seed,
 	level Detail) (Design, []Rendered) {
 	t.Helper()
-	design, err := FreeSignIn(kind, seed, level, Lettering{})
+	design, err := FreeSign(kind, seed, level)
 	if err != nil {
 		t.Fatalf("%s from seed %d: %v", kind, seed, err)
 	}

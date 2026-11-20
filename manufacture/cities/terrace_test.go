@@ -16,7 +16,7 @@ const seeds = 24
 // level, or the test's end.
 func drawnDesign(t *testing.T, culture string, seed Seed) []Rendered {
 	t.Helper()
-	design, err := terraceAtDetail(culture, seed, nil, "")
+	design, err := Terrace(culture, seed)
 	if err != nil {
 		t.Fatalf("%s from seed %d: %v", culture, seed, err)
 	}
@@ -267,7 +267,7 @@ func TestADetachedMidwestHouseHasAGarageBesideIt(t *testing.T) {
 func TestATerraceOfACultureThatIsNotOneIsRefused(t *testing.T) {
 	for _, name := range []string{"atlantis", commonCulture,
 		condominiumCulture} {
-		if _, err := terraceAtDetail(name, 1, nil, ""); err == nil {
+		if _, err := Terrace(name, 1); err == nil {
 			t.Errorf("a terrace was drawn of %q", name)
 		}
 	}

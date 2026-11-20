@@ -17,7 +17,7 @@ func TestPublicPlacementRefusesInvalidTransformsWithoutPanicking(t *testing.T) {
 		{Orientation: maths.Orientation{X: maths.XAxis.Scale(2), Y: maths.YAxis, Z: maths.ZAxis}},
 		{Orientation: maths.Orientation{X: maths.XAxis, Y: maths.YAxis, Z: maths.ZAxis.Neg()}},
 	} {
-		if _, err := PlaceLights(made.lights, space); err == nil {
+		if _, err := made.Lights(space); err == nil {
 			t.Fatal("invalid light placement accepted", space)
 		}
 		if _, err := made.Things(space); err == nil {
@@ -28,7 +28,7 @@ func TestPublicPlacementRefusesInvalidTransformsWithoutPanicking(t *testing.T) {
 		}
 	}
 	plain := good{}
-	if lights, err := PlaceLights(plain.lights, maths.Subspace{}); err != nil || len(lights) != 0 {
+	if lights, err := plain.Lights(maths.Subspace{}); err != nil || len(lights) != 0 {
 		t.Fatal("unlit valid placement changed", lights, err)
 	}
 }

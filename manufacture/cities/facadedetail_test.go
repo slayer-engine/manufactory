@@ -48,7 +48,7 @@ func TestAtTheHullAFacadeIsTheWallAloneWithNoOpeningDrawn(t *testing.T) {
 
 func TestTheQuickLevelIsTheTerraceAsItWasBeforeLevelsWereGiven(t *testing.T) {
 	for _, culture := range []string{"groningen", "portofino", "midwest"} {
-		old, err := terraceAtDetail(culture, 3, nil, "")
+		old, err := Terrace(culture, 3)
 		if err != nil {
 			t.Fatal(err)
 		}

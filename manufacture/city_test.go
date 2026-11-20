@@ -15,17 +15,17 @@ import (
 // A square kilometre count cannot substitute for ten thousand actual lots.
 func TestCityPlacesTenThousandBuildingsWithStreetAndCircleClearance(t *testing.T) {
 	started := time.Now()
-	grid := defaultCityGrid()
-	layout, err := planCity(grid, Sow(31))
+	grid := DefaultCityGrid()
+	layout, err := PlanCity(grid, Sow(31))
 	if err != nil {
 		t.Fatal(err)
 	}
-	buildings := layout.ownedBuildings()
+	buildings := layout.Buildings()
 	if len(buildings) != 10_000 {
 		t.Fatalf("buildings: %d", len(buildings))
 	}
-	if len(layout.circles) != 16 {
-		t.Fatalf("roundabouts: %d", len(layout.circles))
+	if len(layout.Roundabouts()) != 16 {
+		t.Fatalf("roundabouts: %d", len(layout.Roundabouts()))
 	}
 	seen := map[uint64]bool{}
 	families := map[string]int{}
@@ -66,7 +66,7 @@ func TestCityPlacesTenThousandBuildingsWithStreetAndCircleClearance(t *testing.T
 				t.Fatalf("building %d intrudes on access alley", b.Seed)
 			}
 		}
-		for _, circle := range layout.circles {
+		for _, circle := range layout.Roundabouts() {
 			dx := math.Max(b.Bounds.Min.X-circle.At.X, math.Max(0, circle.At.X-b.Bounds.Max.X))
 			dz := math.Max(b.Bounds.Min.Z-circle.At.Z, math.Max(0, circle.At.Z-b.Bounds.Max.Z))
 			if math.Hypot(dx, dz) < circle.Radius.InMetres()+setback {
@@ -95,57 +95,57 @@ func TestCityPlacesTenThousandBuildingsWithStreetAndCircleClearance(t *testing.T
 
 // anti-test of TestCityPlacesTenThousandBuildingsWithStreetAndCircleClearance
 func TestCityRefusesImpossibleLotsAndUncheckedInputs(t *testing.T) {
-	cases := []func(*cityGrid){
-		func(g *cityGrid) { g.BlocksX = 0 },
-		func(g *cityGrid) { g.BlocksZ = -1 },
-		func(g *cityGrid) { g.BlocksX = 100_000 },
-		func(g *cityGrid) { g.LotsAcross = 3 },
-		func(g *cityGrid) { g.BlockLength = measure.Metres(50) },
-		func(g *cityGrid) { g.RoadWidth = measure.Metres(0) },
-		func(g *cityGrid) { g.AlleyWidth = measure.Metres(-1) },
-		func(g *cityGrid) { g.Setback = measure.Metres(math.NaN()) },
-		func(g *cityGrid) { g.RoundaboutRadius = measure.Metres(8) },
-		func(g *cityGrid) { g.RoundaboutEvery = -1 },
-		func(g *cityGrid) { g.BlockLength = measure.Metres(1e308) },
+	cases := []func(*CityGrid){
+		func(g *CityGrid) { g.BlocksX = 0 },
+		func(g *CityGrid) { g.BlocksZ = -1 },
+		func(g *CityGrid) { g.BlocksX = 100_000 },
+		func(g *CityGrid) { g.LotsAcross = 3 },
+		func(g *CityGrid) { g.BlockLength = measure.Metres(50) },
+		func(g *CityGrid) { g.RoadWidth = measure.Metres(0) },
+		func(g *CityGrid) { g.AlleyWidth = measure.Metres(-1) },
+		func(g *CityGrid) { g.Setback = measure.Metres(math.NaN()) },
+		func(g *CityGrid) { g.RoundaboutRadius = measure.Metres(8) },
+		func(g *CityGrid) { g.RoundaboutEvery = -1 },
+		func(g *CityGrid) { g.BlockLength = measure.Metres(1e308) },
 	}
 	for i, change := range cases {
-		grid := defaultCityGrid()
+		grid := DefaultCityGrid()
 		change(&grid)
-		if err := grid.check(); err == nil {
+		if _, err := City(grid); err == nil {
 			t.Fatalf("accepted invalid city %d", i)
 		}
-		if _, err := planCity(grid, Sow(1)); err == nil {
+		if _, err := PlanCity(grid, Sow(1)); err == nil {
 			t.Fatalf("planned invalid city %d", i)
 		}
 	}
-	if _, err := planCity(defaultCityGrid(), seed{}); err == nil {
+	if _, err := PlanCity(DefaultCityGrid(), seed{}); err == nil {
 		t.Fatal("accepted unsown seed")
 	}
 }
 
 func TestCityVariationIsDeterministicAndIndependentOfGridExtent(t *testing.T) {
-	grid := defaultCityGrid()
-	first, _ := planCity(grid, Sow(21))
-	same, _ := planCity(grid, Sow(21))
-	other, _ := planCity(grid, Sow(22))
-	if !reflect.DeepEqual(first.ownedBuildings(), same.ownedBuildings()) {
+	grid := DefaultCityGrid()
+	first, _ := PlanCity(grid, Sow(21))
+	same, _ := PlanCity(grid, Sow(21))
+	other, _ := PlanCity(grid, Sow(22))
+	if !reflect.DeepEqual(first.Buildings(), same.Buildings()) {
 		t.Fatal("same seed changed")
 	}
-	if reflect.DeepEqual(first.ownedBuildings(), other.ownedBuildings()) {
+	if reflect.DeepEqual(first.Buildings(), other.Buildings()) {
 		t.Fatal("different seeds agree")
 	}
 	grid.BlocksZ++
-	extended, _ := planCity(grid, Sow(21))
-	extendedBuildings := extended.ownedBuildings()
-	for i, b := range first.ownedBuildings() {
+	extended, _ := PlanCity(grid, Sow(21))
+	extendedBuildings := extended.Buildings()
+	for i, b := range first.Buildings() {
 		next := extendedBuildings[i]
 		if next.Seed != b.Seed || next.Kind != b.Kind || next.Bounds.Max.Y != b.Bounds.Max.Y {
 			t.Fatalf("extension changed existing lot %d", i)
 		}
 	}
-	leaked := first.ownedBuildings()
+	leaked := first.Buildings()
 	leaked[0].Kind = "broken"
-	if first.ownedBuildings()[0].Kind == "broken" {
+	if first.Buildings()[0].Kind == "broken" {
 		t.Fatal("layout exposed its storage")
 	}
 }
@@ -216,7 +216,7 @@ func TestCityBuildingFamiliesHaveValidOutwardGeometryAndSeededVariation(t *testi
 
 // Streets join all four approaches without drawing asphalt across islands.
 func TestCityRoundaboutsConnectApproachesAndKeepTheCentreRoadFree(t *testing.T) {
-	layout, err := planCity(defaultCityGrid(), Sow(31))
+	layout, err := PlanCity(DefaultCityGrid(), Sow(31))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -227,7 +227,7 @@ func TestCityRoundaboutsConnectApproachesAndKeepTheCentreRoadFree(t *testing.T) 
 		t.Fatal(err)
 	}
 	road, island := made.groups[cityRoad], made.groups[cityIsland]
-	at := layout.circles[0].At
+	at := layout.Roundabouts()[0].At
 	hit := func(group *shape.MeshGroup, x, z float64) bool {
 		_, found := group.Hit(maths.Ray{At: at.Add(maths.V(x, 10, z)), Dir: maths.V(0, -1,
 			0)}, 0, 20)
@@ -298,15 +298,18 @@ func TestCityRecipeRefusesInvalidDimensionsUnitsCountsAndBudgets(t *testing.T) {
 }
 
 func TestCityCustomRecipeAndHullKeepBuildingIdentities(t *testing.T) {
-	grid := defaultCityGrid()
+	grid := DefaultCityGrid()
 	grid.BlocksX, grid.BlocksZ, grid.LotsAcross = 2, 3, 2
 	grid.RoundaboutEvery = 0
-	row := kind{name: "city-grid", how: cityMaker{grid}}
-	layout, err := planCity(grid, Sow(42))
+	row, err := City(grid)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(layout.ownedBuildings()) != 24 || len(layout.circles) != 0 {
+	layout, err := PlanCity(grid, Sow(42))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(layout.Buildings()) != 24 || len(layout.Roundabouts()) != 0 {
 		t.Fatal("custom population or junctions")
 	}
 	hull, err := MakeWithComplexity(row, Sow(42), "hull")
@@ -320,7 +323,7 @@ func TestCityCustomRecipeAndHullKeepBuildingIdentities(t *testing.T) {
 	if hull.Bounds() != quick.Bounds() || len(quick.Descriptions()) != 0 {
 		t.Fatal("custom envelope or lights")
 	}
-	for _, building := range layout.ownedBuildings() {
+	for _, building := range layout.Buildings() {
 		family, _ := KindNamed(building.Kind)
 		made, err := Make(family, Sow(building.Seed))
 		if err != nil {

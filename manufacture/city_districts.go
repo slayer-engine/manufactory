@@ -35,9 +35,9 @@ type cityRamp struct {
 // highways. Count is exact; this weighted fixed-count realization is not the
 // unconstrained Thomas/Neyman–Scott offspring process returned by its sampler.
 type ClusteredCitySpec struct {
-	Grid     cityGrid
+	Grid     CityGrid
 	Count    int
-	Process  neymanScottSpec
+	Process  NeymanScottSpec
 	Parks    []CityPark
 	Highways []cityHighway
 	Trees    *CityTreeSpec
@@ -59,11 +59,11 @@ type ClusteredCitySpec struct {
 // DefaultClusteredCity reserves large parks and a diagonal freeway while
 // leaving room for exactly ten thousand clustered, individually seeded lots.
 func DefaultClusteredCity() ClusteredCitySpec {
-	grid := defaultCityGrid()
+	grid := DefaultCityGrid()
 	grid.BlocksX, grid.BlocksZ = int(districtValue("blocks-across")), int(districtValue("blocks-across"))
 	extent := grid.BlockLength.Times(float64(grid.BlocksX))
 	return ClusteredCitySpec{Grid: grid, Count: int(districtValue("building-count")),
-		Process: neymanScottSpec{Pattern: thomasGaussian, Width: extent, Depth: extent,
+		Process: NeymanScottSpec{Pattern: ThomasGaussian, Width: extent, Depth: extent,
 			ParentSpacing: measure.Metres(districtValue("parent-spacing")), Spread: measure.Metres(districtValue("cluster-spread")), MeanOffspring: districtValue("mean-offspring")},
 		Parks: []CityPark{
 			{Name: "long central park", At: maths.V(-900, 0, 200), Width: measure.Metres(districtValue("long-park-width")), Depth: measure.Metres(districtValue("long-park-depth"))},
@@ -93,7 +93,7 @@ func ClusteredCity(spec ClusteredCitySpec) (Kind, error) {
 
 // ClusteredCityLayout owns selected lots and reserved features for inspection.
 type ClusteredCityLayout struct {
-	base          cityLayout
+	base          CityLayout
 	vacant        []cityVacantLot
 	vacantIndexed bool
 	parks         []CityPark
@@ -101,8 +101,8 @@ type ClusteredCityLayout struct {
 	parkPathWidth measure.Length
 	highways      []cityHighway
 	ramps         []cityRamp
-	parents       []clusterPoint
-	trees         []cityTree
+	parents       []ClusterPoint
+	trees         []CityTree
 }
 
 type cityVacantLot struct {
@@ -111,7 +111,7 @@ type cityVacantLot struct {
 }
 
 // Buildings returns exactly the admitted population in stable seed order.
-func (city ClusteredCityLayout) Buildings() []CityBuilding { return city.base.ownedBuildings() }
+func (city ClusteredCityLayout) Buildings() []CityBuilding { return city.base.Buildings() }
 
 // check validates feature dimensions before sampling or geometry allocation.
 func (spec ClusteredCitySpec) check() error {
@@ -166,15 +166,15 @@ func PlanClusteredCity(spec ClusteredCitySpec, from seed) (ClusteredCityLayout, 
 	if err := spec.check(); err != nil {
 		return ClusteredCityLayout{}, err
 	}
-	base, err := planCity(spec.Grid, from)
+	base, err := PlanCity(spec.Grid, from)
 	if err != nil {
 		return ClusteredCityLayout{}, err
 	}
-	process, err := sampleNeymanScott(spec.Process, from)
+	process, err := SampleNeymanScott(spec.Process, from)
 	if err != nil {
 		return ClusteredCityLayout{}, err
 	}
-	city := ClusteredCityLayout{base: base, parks: slices.Clone(spec.Parks), parkRelief: spec.ParkRelief, parkPathWidth: spec.ParkPathWidth, highways: slices.Clone(spec.Highways), parents: process.ownedParents(),
+	city := ClusteredCityLayout{base: base, parks: slices.Clone(spec.Parks), parkRelief: spec.ParkRelief, parkPathWidth: spec.ParkPathWidth, highways: slices.Clone(spec.Highways), parents: process.Parents(),
 		vacantIndexed: spec.VacantLotIndex != CityVacantLotIndexOff}
 	for _, road := range city.highways {
 		city.ramps = append(city.ramps, city.highwayRamps(road)...)
@@ -193,7 +193,7 @@ func PlanClusteredCity(spec ClusteredCitySpec, from seed) (ClusteredCityLayout, 
 		for _, parent := range city.parents {
 			distance := building.Place.Origin.Sub(parent.At).Len()
 			nearest = math.Min(nearest, distance)
-			if spec.Process.Pattern == thomasGaussian {
+			if spec.Process.Pattern == ThomasGaussian {
 				weight += math.Exp(-.5 * distance * distance / (spread * spread))
 			} else if distance < spread {
 				weight++

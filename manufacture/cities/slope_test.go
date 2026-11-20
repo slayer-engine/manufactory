@@ -155,7 +155,7 @@ func TestNoBuildingFloatsAndNoneIsBuriedPastItsPlinth(t *testing.T) {
 
 func TestATerraceOnASlopeStepsDownItOneBayAtATime(t *testing.T) {
 	for _, culture := range []string{"groningen", "portofino", "midwest"} {
-		design, err := terraceAtDetail(culture, 1, incline(rise, 0), "")
+		design, err := TerraceOn(culture, 1, incline(rise, 0))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -177,7 +177,7 @@ func TestATerraceOnASlopeStepsDownItOneBayAtATime(t *testing.T) {
 }
 
 func TestACondominiumOnASlopeStandsEachBuildingOnItsOwnGround(t *testing.T) {
-	design, err := CondominiumAt(1, incline(rise, 0), "")
+	design, err := CondominiumOn(1, incline(rise, 0))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -199,11 +199,11 @@ func TestACondominiumOnASlopeStandsEachBuildingOnItsOwnGround(t *testing.T) {
 }
 
 func TestOnFlatGroundTheSlopeKindsAreWhatTheyWere(t *testing.T) {
-	flat, err := terraceAtDetail("groningen", 3, incline(0, 0), "")
+	flat, err := TerraceOn("groningen", 3, incline(0, 0))
 	if err != nil {
 		t.Fatal(err)
 	}
-	bare, err := terraceAtDetail("groningen", 3, nil, "")
+	bare, err := Terrace("groningen", 3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -231,7 +231,7 @@ func TestAGroundThatIsNoHeightOrAFootprintOfNoAreaIsRefused(t *testing.T) {
 		if _, err := footingOn(rect{0, 0, 4, 4}, ground); err == nil {
 			t.Errorf("a %s ground was read", name)
 		}
-		if _, err := terraceAtDetail("groningen", 1, ground, ""); err == nil {
+		if _, err := TerraceOn("groningen", 1, ground); err == nil {
 			t.Errorf("a terrace was stood on a %s ground", name)
 		}
 	}

@@ -109,7 +109,7 @@ func TestEveryLotOfASanFranciscoRowHasAnEraAndNeighboursDiffer(t *testing.T) {
 	if len(seen) < 2 {
 		t.Errorf("a row of fifteen lots drew %v, want more than one era", seen)
 	}
-	if _, err := terraceAtDetail("san-francisco", 1000, nil, ""); err != nil {
+	if _, err := Terrace("san-francisco", 1000); err != nil {
 		t.Errorf("a row of San Francisco was not drawn: %v", err)
 	}
 	other, _ := newDrawer("portofino", 1000)

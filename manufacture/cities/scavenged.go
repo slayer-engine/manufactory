@@ -194,6 +194,18 @@ func signedVolume(triangles []Triangle) float64 {
 // of the tetrahedron it spans from the origin.
 const signedSixth = 6
 
+// EnclosedVolume is the volume a mesh encloses. A mesh wound inward has a
+// negative volume and one that encloses nothing has none, and both are
+// refused.
+func EnclosedVolume(mesh *Mesh) (float64, error) {
+	volume := signedVolume(mesh.Triangles)
+	if !(volume > 0) {
+		return 0, fmt.Errorf("cities: mesh %q encloses %v, so it is wound "+
+			"inward or encloses nothing", mesh.Name, volume)
+	}
+	return volume, nil
+}
+
 // Occupancy is the people a volume holds: its usable share, over a
 // storey, is floor, and floor over what each has is people.
 func (interior Interior) Occupancy(volume float64) occupancy {

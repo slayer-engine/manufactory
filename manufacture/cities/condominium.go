@@ -28,7 +28,7 @@ type court struct {
 	mounts *[]Mount
 }
 
-// CondominiumAt is two to four buildings of stacked flats, four or five
+// Condominium is two to four buildings of stacked flats, four or five
 // storeys each, drawn together around one court. The buildings stand on
 // its sides, north first, then south, east and west, each with its front
 // turned to the court. Each has a stair core, a vertical mass standing
@@ -39,12 +39,20 @@ type court struct {
 // north and south buildings are as long as the court is wide, and the
 // east and west buildings as long as it is deep, so that the four make a
 // block with the court at its middle.
-//
-// The court and each building stand on the ground under their own
-// footprint, so that they step down a hillside. The ground is in the
-// condominium's frame, its court's middle at the origin; with no ground
-// it is on flat ground. Its faces are drawn at a detail level, as a
-// terrace's are.
+func Condominium(seed Seed) (Design, error) {
+	return CondominiumOn(seed, nil)
+}
+
+// CondominiumOn is a condominium on a slope: the court and each building
+// stood on the ground under its own footprint, so that they step down a
+// hillside. The ground is in the condominium's frame, its court's middle
+// at the origin. With no ground it is the condominium on flat ground.
+func CondominiumOn(seed Seed, ground Terrain) (Design, error) {
+	return CondominiumAt(seed, ground, "")
+}
+
+// CondominiumAt is a condominium on a slope with its faces drawn at a
+// detail level, as terraceAtDetail draws a terrace's.
 func CondominiumAt(seed Seed, ground Terrain, level Detail) (Design, error) {
 	drawing, err := newDrawer(condominiumCulture, seed)
 	if err != nil {

@@ -32,6 +32,17 @@ func TestEveryCreatureHasASizeASpoutAndAHeldPointOfItsOwn(t *testing.T) {
 	}
 }
 
+func TestACreatureNamedIsFoundAndOneThatIsNotIsRefusedBySayingWhichThereAre(t *testing.T) {
+	found, err := CreatureNamed("hatzegopteryx")
+	if err != nil || found.Name != "hatzegopteryx" {
+		t.Fatalf("%+v, %v", found, err)
+	}
+	_, err = CreatureNamed("dodo")
+	if err == nil || !strings.Contains(err.Error(), "hatzegopteryx") {
+		t.Errorf("a dodo was found, or the refusal names no creature: %v", err)
+	}
+}
+
 func TestEveryCreatureMakesAKindName(t *testing.T) {
 	names, _ := GargoyleCreatures()
 	for _, name := range names {

@@ -116,14 +116,19 @@ func signsSaying(from Mounting, seed Seed, levelOf SignLevel,
 	return parts, signing.used, signing.drawing.trouble
 }
 
-// FreeSignIn is a sign of a kind on its own, standing at the origin of its
+// FreeSign is a sign of a kind on its own, standing at the origin of its
 // design with its foot on the ground, in the room the culture gives a sign
 // that hangs on nothing. A blade sign hangs from a bracket at the origin,
 // and an awning from the wall at the origin, over the ground. The design's
 // name says the kind and how the sign is made. It refuses a kind that is
-// not a way a sign hangs. Its words are in the script of a lettering; a
-// lettering that carries a trade makes the sign that trade's, and
-// CheckFree says what it may carry.
+// not a way a sign hangs. Its words are Latin capitals.
+func FreeSign(kind MountKind, seed Seed, level Detail) (Design, error) {
+	return FreeSignIn(kind, seed, level, Lettering{})
+}
+
+// FreeSignIn is FreeSign in the script of a lettering. A lettering that
+// carries a trade makes the sign that trade's; CheckFree says what it may
+// carry.
 func FreeSignIn(kind MountKind, seed Seed, level Detail,
 	lettering Lettering) (Design, error) {
 	signing, err := newLetteredSigner(seed, ConstantLevel(level), lettering)

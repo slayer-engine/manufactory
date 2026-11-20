@@ -26,23 +26,31 @@ type rowPlan struct {
 	cladding     option
 }
 
-// terraceAtDetail is a row of bays drawn from a culture by a seed: houses
-// side by side, a unit repeated along the row with its handing and its
-// ends, each bay with its own colour, storeys, roof and openings. The row's
+// Terrace is a row of bays drawn from a culture by a seed: houses side
+// by side, a unit repeated along the row with its handing and its ends,
+// each bay with its own colour, storeys, roof and openings. The row's
 // front faces along positive z and it runs along x from nought.
 //
 // A culture's rules are kept in the drawing. No two adjacent bays share
 // a colour where the culture says so. A flat roof has no eaves. A tower
 // stands only at an end of the row. A chimney stands on a party wall.
-//
-// Each bay stands on the ground under its own footprint, so that a row on
-// a hillside steps down it one bay at a time. The ground is in the row's
-// frame; with no ground the row is on flat ground.
-//
-// Its faces are drawn at a detail level: at the hull only the wall of
-// each; at the demo level each window of its lights, bars, sill and head,
-// each shutter of its slats, each door of its panels and step, and a
-// cornice. Any other level is the row without them.
+func Terrace(culture string, seed Seed) (Design, error) {
+	return TerraceOn(culture, seed, nil)
+}
+
+// TerraceOn is a terrace on a slope: the same row, each bay stood on the
+// ground under its own footprint, so that a row on a hillside steps down
+// it one bay at a time. The ground is in the row's frame. With no ground
+// it is the terrace on flat ground.
+func TerraceOn(culture string, seed Seed, ground Terrain) (Design, error) {
+	return terraceAtDetail(culture, seed, ground, "")
+}
+
+// terraceAtDetail is a terrace on a slope with its faces drawn at a detail
+// level: at the hull only the wall of each; at the demo level each window
+// of its lights, bars, sill and head, each shutter of its slats, each
+// door of its panels and step, and a cornice. Any other level is the
+// terrace as TerraceOn draws it.
 func terraceAtDetail(culture string, seed Seed, ground Terrain,
 	level Detail) (Design, error) {
 	return TerraceFounded(culture, seed, ground, level, FoundHighest)

@@ -3,6 +3,7 @@ package manufacture
 import (
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/maths"
@@ -38,13 +39,16 @@ func DefaultCityTrees() CityTreeSpec {
 	}
 }
 
-// cityTree records planting identity separately from its shared geometry seed.
-type cityTree struct {
+// CityTree records planting identity separately from its shared geometry seed.
+type CityTree struct {
 	Kind                string
 	Seed, PrototypeSeed uint64
 	Place               maths.Subspace
 	Bounds              maths.Box
 }
+
+// Trees returns owned native tree placements for inspection or scene reuse.
+func (city ClusteredCityLayout) Trees() []CityTree { return slices.Clone(city.trees) }
 
 // check admits bounded, supported tree rows before generating the city.
 func (spec CityTreeSpec) check() error {
@@ -208,7 +212,7 @@ func (city *ClusteredCityLayout) plantTrees(spec CityTreeSpec, from seed) error 
 				}
 			}
 		}
-		city.trees = append(city.trees, cityTree{Kind: prototype.kind, Seed: own.number, PrototypeSeed: prototype.seed, Place: place, Bounds: box})
+		city.trees = append(city.trees, CityTree{Kind: prototype.kind, Seed: own.number, PrototypeSeed: prototype.seed, Place: place, Bounds: box})
 		if enriched {
 			for x := int(math.Floor(box.Min.X / 64)); x <= int(math.Floor(box.Max.X/64)); x++ {
 				for z := int(math.Floor(box.Min.Z / 64)); z <= int(math.Floor(box.Max.Z/64)); z++ {

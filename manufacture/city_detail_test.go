@@ -34,7 +34,7 @@ const detailSeeds = 40
 func TestCityExistingLevelsKeepTheirGeometry(t *testing.T) {
 	night := DefaultClusteredCity()
 	night.Night = true
-	makers := map[string]cityLevelMaker{"grid": cityMaker{defaultCityGrid()},
+	makers := map[string]cityLevelMaker{"grid": cityMaker{DefaultCityGrid()},
 		"clustered day":   clusteredCityMaker{DefaultClusteredCity()},
 		"clustered night": clusteredCityMaker{night}}
 	for name, row := range makers {
@@ -98,9 +98,12 @@ func cityWithin(t *testing.T, made good, envelope maths.Box) {
 
 // A street-level city places each module many times and pools it once.
 func TestCityStreetLevelSharesItsModules(t *testing.T) {
-	grid := defaultCityGrid()
+	grid := DefaultCityGrid()
 	grid.BlocksX, grid.BlocksZ, grid.RoundaboutEvery = 2, 3, 0
-	row := kind{name: "city-grid", how: cityMaker{grid}}
+	row, err := City(grid)
+	if err != nil {
+		t.Fatal(err)
+	}
 	made, err := MakeWithComplexity(row, Sow(42), cityStreetLevel)
 	if err != nil {
 		t.Fatal(err)

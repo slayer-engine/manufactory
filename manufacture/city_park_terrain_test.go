@@ -167,7 +167,7 @@ func TestParkTerrainParksDoNotRepeatTheSameHills(t *testing.T) {
 
 func TestParkTerrainUrbanSurfacePreservesGrovePathsTreesAndRelief(t *testing.T) {
 	park := CityPark{Name: "small", At: maths.V(0, 0, 0), Width: measure.Metres(128), Depth: measure.Metres(160)}
-	trees := []cityTree{{Bounds: maths.Box{Min: maths.V(39, 0, 39), Max: maths.V(41, 10, 41)}}}
+	trees := []CityTree{{Bounds: maths.Box{Min: maths.V(39, 0, 39), Max: maths.V(41, 10, 41)}}}
 	buckets := parkInfillTreeBuckets(trees)
 	paths := parkPaths(park)
 	nx, nz, sx, sz := parkTerrainGrid(park)

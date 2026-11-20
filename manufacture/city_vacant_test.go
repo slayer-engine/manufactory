@@ -32,7 +32,7 @@ func TestClusteredCityVacantLandscapeMatchesFullGridScan(t *testing.T) {
 		!reflect.DeepEqual(defaultLayout.Buildings(), offLayout.Buildings()) {
 		t.Fatal("vacant-lot caching changed selected buildings")
 	}
-	all, err := planCity(defaultLayout.base.grid, seed)
+	all, err := PlanCity(defaultLayout.base.grid, seed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,10 @@ func TestCityVacantLotIndexRejectsUnsupportedModesAndKinds(t *testing.T) {
 	if _, err := WithCityVacantLotIndex(plain, CityVacantLotIndexOff); err == nil {
 		t.Fatal("tree-free clustered city accepted the setting")
 	}
-	grid := kind{name: "city-grid", how: cityMaker{defaultCityGrid()}}
+	grid, err := City(DefaultCityGrid())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := WithCityVacantLotIndex(grid, CityVacantLotIndexOff); err == nil {
 		t.Fatal("grid city accepted the setting")
 	}

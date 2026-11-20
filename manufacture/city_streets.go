@@ -9,7 +9,7 @@ import (
 // paving builds one connected street fabric. Straight road sections stop at
 // each junction. A circle's necks meet its four approaches along chords;
 // its central island is a separate raised solid, never a through road.
-func (city cityLayout) paving(batch *cityBatch) {
+func (city CityLayout) paving(batch *cityBatch) {
 	grid := city.grid
 	pitch, half := grid.BlockLength.InMetres(), grid.RoadWidth.InMetres()/2
 	startX, startZ := -float64(grid.BlocksX)*pitch/2, -float64(grid.BlocksZ)*pitch/2
@@ -53,7 +53,7 @@ func (batch *cityBatch) rectangle(material slot, x, z, width, depth, y float64) 
 
 // blockPaving leaves a cross of four-metre access alleys between lot groups.
 // Paving lies below road surfaces and buildings to avoid coincident floors.
-func (city cityLayout) blockPaving(batch *cityBatch, at maths.Vec) {
+func (city CityLayout) blockPaving(batch *cityBatch, at maths.Vec) {
 	pitch := city.grid.BlockLength.InMetres()
 	half := city.grid.RoadWidth.InMetres() / 2
 	alley := city.grid.AlleyWidth.InMetres()
@@ -72,7 +72,7 @@ func (city cityLayout) blockPaving(batch *cityBatch, at maths.Vec) {
 // trafficCircle clips four circular arcs to exact approach-width chords.
 // Angular subdivision is an authored distance-detail budget. The radius
 // describes the circular outside envelope, independent of those chords.
-func (city cityLayout) trafficCircle(batch *cityBatch, at maths.Vec) {
+func (city CityLayout) trafficCircle(batch *cityBatch, at maths.Vec) {
 	radius := city.grid.RoundaboutRadius.InMetres()
 	half := city.grid.RoadWidth.InMetres() / 2
 	angle := math.Asin(half / radius)

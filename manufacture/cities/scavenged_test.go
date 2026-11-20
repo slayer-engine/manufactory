@@ -332,8 +332,9 @@ func TestTheEnclosedVolumeOfABoxIsItsVolume(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := signedVolume(mesh.Triangles); math.Abs(got-want) > tolerance {
-			t.Errorf("%v encloses %v; want %v", box, got, want)
+		got, err := EnclosedVolume(mesh)
+		if err != nil || math.Abs(got-want) > tolerance {
+			t.Errorf("%v encloses %v, %v; want %v", box, got, err, want)
 		}
 	}
 }
@@ -346,7 +347,7 @@ func TestTheVolumeOfAPrismIsItsAreaOverItsHeight(t *testing.T) {
 	}
 	sides := mustChoose(t, "circle-sides-demo")
 	area := sides * math.Sin(fullTurn/sides) / 2 * 4
-	if got := signedVolume(mesh.Triangles); math.Abs(got-area*3) > tolerance {
+	if got, _ := EnclosedVolume(mesh); math.Abs(got-area*3) > tolerance {
 		t.Errorf("the prism encloses %v, want %v", got, area*3)
 	}
 }
@@ -362,8 +363,14 @@ func TestAnInwardMeshHasANegativeVolumeAndIsRefused(t *testing.T) {
 	if got := signedVolume(mesh.Triangles); math.Abs(got+1) > tolerance {
 		t.Errorf("a box wound inward has a volume of %v, want -1", got)
 	}
+	if _, err := EnclosedVolume(mesh); err == nil {
+		t.Error("a mesh wound inward was taken as enclosing a volume")
+	}
 	if _, err := NewPiece("inward", mesh.Triangles, maths.XAxis, 1); err == nil {
 		t.Error("a part wound inward was taken as a piece")
+	}
+	if _, err := EnclosedVolume(&Mesh{}); err == nil {
+		t.Error("a mesh of no faces was taken as enclosing a volume")
 	}
 }
 

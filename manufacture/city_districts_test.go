@@ -15,45 +15,45 @@ func TestNeymanScottUsesPoissonParentsAndCorrectOffspringDispersions(t *testing.
 	spec.Width, spec.Depth = measure.Metres(4000), measure.Metres(4000)
 	spec.ParentSpacing, spec.Spread = measure.Metres(500), measure.Metres(100)
 	spec.MeanOffspring = 120
-	for _, pattern := range []clusterPattern{thomasGaussian, neymanScottDisk} {
+	for _, pattern := range []ClusterPattern{ThomasGaussian, NeymanScottDisk} {
 		spec.Pattern = pattern
-		sample, err := sampleNeymanScott(spec, Sow(17))
+		sample, err := SampleNeymanScott(spec, Sow(17))
 		if err != nil {
 			t.Fatal(err)
 		}
 		parents := map[uint64]maths.Vec{}
-		for _, parent := range sample.ownedParents() {
+		for _, parent := range sample.Parents() {
 			parents[parent.Seed] = parent.At
 		}
 		radial2 := 0.0
 		seen := map[uint64]bool{}
-		for _, child := range sample.offspring {
+		for _, child := range sample.Offspring() {
 			if seen[child.Seed] {
 				t.Fatal("duplicate child seed")
 			}
 			seen[child.Seed] = true
 			distance := child.At.Sub(parents[child.Parent]).Len()
 			radial2 += distance * distance
-			if pattern == neymanScottDisk && distance > 100.0000001 {
+			if pattern == NeymanScottDisk && distance > 100.0000001 {
 				t.Fatal("disk offspring outside radius")
 			}
 		}
 		radial2 /= float64(len(sample.offspring))
 		expected := 20000.0
-		if pattern == neymanScottDisk {
+		if pattern == NeymanScottDisk {
 			expected = 5000
 		}
 		if math.Abs(radial2/expected-1) > .08 {
 			t.Fatalf("%s radial second moment %v, expected %v", pattern, radial2, expected)
 		}
-		same, _ := sampleNeymanScott(spec, Sow(17))
+		same, _ := SampleNeymanScott(spec, Sow(17))
 		if !reflect.DeepEqual(sample, same) {
 			t.Fatal("unstable process")
 		}
 	}
 	parentCounts := map[int]bool{}
 	for seed := uint64(0); seed < 8; seed++ {
-		sample, _ := sampleNeymanScott(spec, Sow(seed))
+		sample, _ := SampleNeymanScott(spec, Sow(seed))
 		parentCounts[len(sample.parents)] = true
 	}
 	if len(parentCounts) < 3 {
@@ -147,7 +147,7 @@ func TestClusteredNativeTreesAndNightWindowsStayBatchedAndVaried(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	trees := layout.trees
+	trees := layout.Trees()
 	if len(trees) < 1000 {
 		t.Fatal("missing street rows and park groves", len(trees))
 	}

@@ -40,7 +40,7 @@ const lampTolerance = 1e-9
 func drawnSign(t *testing.T, kind MountKind, seed Seed,
 	level Detail) []Rendered {
 	t.Helper()
-	design, err := FreeSignIn(kind, seed, level, Lettering{})
+	design, err := FreeSign(kind, seed, level)
 	if err != nil {
 		t.Fatalf("%s from seed %d: %v", kind, seed, err)
 	}
@@ -124,7 +124,7 @@ func TestAFarSignIsAGlowingPanelWithNoLettersAndStillLightsTheStreet(t *testing.
 }
 
 func TestASignOfAKindThatIsNoMountIsRefusedAndSoIsNoLevel(t *testing.T) {
-	if _, err := FreeSignIn("banner", 1, "quick", Lettering{}); err == nil {
+	if _, err := FreeSign("banner", 1, "quick"); err == nil {
 		t.Error("a sign of kind banner was made")
 	}
 	if _, err := signs(boxOf(60, 80, 40), 1, nil); err == nil {
@@ -136,7 +136,7 @@ func TestTheLampsOfASignShareItsLuminanceAndTakeItsColour(t *testing.T) {
 	drawing := drawerOf(t, signCulture, 1)
 	for seed := range Seed(signSeeds) {
 		for _, kind := range signKinds {
-			design, err := FreeSignIn(kind, seed, "quick", Lettering{})
+			design, err := FreeSign(kind, seed, "quick")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -226,7 +226,7 @@ func TestNoTwoSignsOfABuildingSayTheSameWords(t *testing.T) {
 func TestTubeLettersAndChannelLettersAreMadeDifferently(t *testing.T) {
 	tube, channel := false, false
 	for seed := range Seed(makeSeeds) {
-		design, err := FreeSignIn(MountRoof, seed, "quick", Lettering{})
+		design, err := FreeSign(MountRoof, seed, "quick")
 		if err != nil {
 			t.Fatal(err)
 		}
