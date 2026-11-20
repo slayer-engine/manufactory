@@ -56,9 +56,13 @@ var squidFourRest = sync.OnceValues(func() (*shape.Mesh, error) {
 		d := blend(mantle, head, .10)
 		// Broad, thin terminal fin bounded by an independently authored rounded
 		// diamond; its body overlap is unioned with the skin.
-		v := math.Abs((p.X + 1.24) / .36)
-		span := .47 * math.Pow(math.Max(0, 1-v), .72)
-		fin := math.Max(math.Abs(p.Y)-.027, math.Max(math.Abs(p.Z)-span, math.Abs(p.X+1.24)-.36))
+		// A rounded superelliptic planform, independently chosen to reach
+		// the tail tip and blend across the mantle rather than the prior
+		// study's linearly clipped diamond field.
+		fx := math.Abs((p.X + 1.22) / .38)
+		fz := math.Abs(p.Z / .46)
+		outline := (math.Pow(math.Pow(fx, 1.35)+math.Pow(fz, 1.35), 1/1.35) - 1) * .27
+		fin := math.Max(math.Abs(p.Y)-.027, outline)
 		d = blend(d, fin, .03)
 		for _, path := range paths {
 			best := math.Inf(1)
