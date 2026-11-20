@@ -181,6 +181,17 @@ func (drawing *drawer) windows(at Place, shape massShape) []Opening {
 	return windows
 }
 
+// garageDoor is the door of a garage that takes the front of the ground
+// storey, standing on the floor in its frame.
+func (drawing *drawer) garageDoor(at Place) Opening {
+	frames := drawing.options("frame-colour")
+	doors := drawing.options("door-colour")
+	return Opening{Width: drawing.fixed("garage-door-width"),
+		Height: drawing.fixed("garage-door-height"),
+		Pane:   paint("door", drawing.pick("door-colour", doors, at)),
+		Frame:  paint("frame", drawing.pick("frame-colour", frames, at))}
+}
+
 // span is the width an opening takes along the face, shutters and all.
 func (opening Opening) span() float64 {
 	return opening.Width + 2*opening.ShutterWidth
@@ -195,6 +206,10 @@ func (drawing *drawer) storey(at Place, shape massShape) []Opening {
 	items := drawing.windows(at, shape)
 	if at.Storey == 0 && shape.door == doorFront {
 		items = append([]Opening{drawing.door(at)}, items...)
+	}
+	if at.Storey == 0 && drawing.has("garage-under") &&
+		drawing.chance("garage-under", at) {
+		items = append([]Opening{drawing.garageDoor(at)}, items...)
 	}
 	least := drawing.fixed("min-gap")
 	for ; len(items) > 0; items = items[:len(items)-1] {

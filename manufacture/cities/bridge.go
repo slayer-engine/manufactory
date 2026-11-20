@@ -49,9 +49,12 @@ type Bridge struct {
 	// deck over it. Strands is how many strands each cable has.
 	Sag, Step, Second bool
 	Strands           int
-	seed              Seed
-	drawing           *drawer
-	pylons            []*Tower
+	// Bare says the bridge has no lots on its deck and a deck as wide as
+	// a road, as a bridge that carries traffic and not a district does.
+	Bare    bool
+	seed    Seed
+	drawing *drawer
+	pylons  []*Tower
 }
 
 // NewBridge draws a bridge of a span in metres from a seed at an
@@ -60,6 +63,20 @@ type Bridge struct {
 // outside nought to one.
 func NewBridge(seed Seed, irregularity Irregularity, span float64,
 	depth int) (*Bridge, error) {
+	return newBridge(seed, irregularity, span, depth, false)
+}
+
+// NewBareBridge draws a bridge as NewBridge does, but a plain one: a deck
+// as wide as a road, with the pylons and the cables and nothing built on
+// it, and no lots to nest, so it has no depth.
+func NewBareBridge(seed Seed, irregularity Irregularity,
+	span float64) (*Bridge, error) {
+	return newBridge(seed, irregularity, span, 0, true)
+}
+
+// newBridge is the bridge of either kind, bare or built on.
+func newBridge(seed Seed, irregularity Irregularity, span float64,
+	depth int, bare bool) (*Bridge, error) {
 	drawing, err := newDrawer(bridgeCulture, seed)
 	if err != nil {
 		return nil, err
@@ -75,7 +92,7 @@ func NewBridge(seed Seed, irregularity Irregularity, span float64,
 		depth = int(drawing.fixed("default-depth"))
 	}
 	bridge := &Bridge{Irregularity: reach, Span: span, Depth: depth,
-		seed: seed, drawing: drawing}
+		Bare: bare, seed: seed, drawing: drawing}
 	if err := bridge.draw(); err != nil {
 		return nil, err
 	}
