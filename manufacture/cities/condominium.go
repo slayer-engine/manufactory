@@ -45,10 +45,17 @@ func Condominium(seed Seed) (Design, error) {
 // hillside. The ground is in the condominium's frame, its court's middle
 // at the origin. With no ground it is the condominium on flat ground.
 func CondominiumOn(seed Seed, ground Terrain) (Design, error) {
+	return CondominiumAt(seed, ground, "")
+}
+
+// CondominiumAt is a condominium on a slope with its faces drawn at a
+// detail level, as TerraceAt draws a terrace's.
+func CondominiumAt(seed Seed, ground Terrain, level Detail) (Design, error) {
 	drawing, err := newDrawer(condominiumCulture, seed)
 	if err != nil {
 		return Design{}, err
 	}
+	drawing.level = level
 	at := Place{}
 	shared := court{width: drawing.number("court-width", at),
 		depth: drawing.number("court-depth", at), ground: ground}

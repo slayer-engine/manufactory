@@ -148,7 +148,10 @@ type light struct {
 	half, soft measure.Angle
 	flicker    seed
 	depth      float64
-	part       signal
+	// luminance, if above nought, is the light's strength in the kit's
+	// relative light, and power only a stand-in.
+	luminance float64
+	part      signal
 }
 
 // signal is a light's part in a programme that a set of lights keeps
@@ -219,6 +222,27 @@ func newLight(colour spectrum, power measure.Power,
 	}
 	return light{colour: colour, power: power, half: half,
 		soft: soft}, nil
+}
+
+// newRelativeLight is a bare light of a heat whose strength is given in
+// the kit's relative light, as a set's lamp is: its luminance at a metre.
+// It shines every way. Its power, which a light of watts has, is the
+// luminance, only so that it has one.
+func newRelativeLight(heat measure.Temperature, luminance float64) (light,
+	error) {
+	colour, err := newThermal(heat)
+	if err != nil {
+		return light{}, err
+	}
+	made, err := newLight(colour, measure.Watts(luminance), everyway{})
+	made.luminance = luminance
+	return made, err
+}
+
+// Relative is the heat of the light in kelvin and its luminance at a
+// metre, if its strength is given in the kit's relative light.
+func (made light) Relative() (kelvin, luminance float64, relative bool) {
+	return made.colour.heat.InKelvin(), made.luminance, made.luminance > 0
 }
 
 // flickering is the light flickering by a seed: down to as little as

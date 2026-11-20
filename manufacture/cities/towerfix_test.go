@@ -1,6 +1,9 @@
 package cities
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 // skylineSize is how many towers a skyline test draws.
 const skylineSize = 30
@@ -72,6 +75,34 @@ func TestANestCarriesASlimCoreOnAboveTheBodyAndAddsHeight(t *testing.T) {
 		if !(nested.Height(0) > plain.Height(0)) {
 			t.Errorf("seed %d: a nest is %v high, plain %v", seed,
 				nested.Height(0), plain.Height(0))
+		}
+	}
+}
+
+func TestANestsBodyIsWrappedRoundACoreThatRunsUpThroughIt(t *testing.T) {
+	for seed := range Seed(6) {
+		nested := towerOf(t, seed, 0, Pins{Shafts: 1, Nest: &yes, Stack: &no})
+		plain := towerOf(t, seed, 0, Pins{Shafts: 1, Nest: &no, Stack: &no})
+		spines := named(drawnTower(t, nested, "quick", 0), "spine")
+		if len(spines) == 0 {
+			t.Fatalf("seed %d: a nest with no core through its body", seed)
+		}
+		shaft := nested.Shafts[0]
+		body := nested.baseHeight()
+		for _, segment := range shaft.Segments[:len(shaft.Segments)-1] {
+			body += float64(segment.Storeys) * nested.storeyHeight()
+		}
+		for _, spine := range spines {
+			low, high := reach(spine)
+			if !closed(spine.Mesh) || math.Abs(high.Y-body) > tolerance ||
+				!(low.Y < body) {
+				t.Errorf("seed %d: a spine from %v to %v, the body ends at %v",
+					seed, low.Y, high.Y, body)
+			}
+		}
+		if got := len(named(drawnTower(t, plain, "quick", 0),
+			"spine")); got != 0 {
+			t.Errorf("seed %d: a tower with no nest has %d spines", seed, got)
 		}
 	}
 }

@@ -23,8 +23,8 @@ func (row terraceRow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	design, err := cities.TerraceOn(row.culture, cities.Seed(from.number),
-		row.ground)
+	design, err := cities.TerraceAt(row.culture, cities.Seed(from.number),
+		row.ground, cities.Detail(detail))
 	if err != nil {
 		return good{}, err
 	}
@@ -51,7 +51,8 @@ func (row condominiumRow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	design, err := cities.CondominiumOn(cities.Seed(from.number), row.ground)
+	design, err := cities.CondominiumAt(cities.Seed(from.number), row.ground,
+		cities.Detail(detail))
 	if err != nil {
 		return good{}, err
 	}

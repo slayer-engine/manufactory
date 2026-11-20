@@ -42,10 +42,21 @@ func Terrace(culture string, seed Seed) (Design, error) {
 // it one bay at a time. The ground is in the row's frame. With no ground
 // it is the terrace on flat ground.
 func TerraceOn(culture string, seed Seed, ground Terrain) (Design, error) {
+	return TerraceAt(culture, seed, ground, "")
+}
+
+// TerraceAt is a terrace on a slope with its faces drawn at a detail
+// level: at the hull only the wall of each; at the demo level each window
+// of its lights, bars, sill and head, each shutter of its slats, each
+// door of its panels and step, and a cornice. Any other level is the
+// terrace as TerraceOn draws it.
+func TerraceAt(culture string, seed Seed, ground Terrain,
+	level Detail) (Design, error) {
 	drawing, err := newDrawer(culture, seed)
 	if err != nil {
 		return Design{}, err
 	}
+	drawing.level = level
 	plan := drawing.row()
 	if drawing.trouble != nil {
 		return Design{}, drawing.trouble
@@ -262,13 +273,14 @@ func (plan rowPlan) garaged(drawing *drawer, at Place,
 	wall := wall(plan.colours[at.Bay], plan.cladding)
 	size := drawing.fixed("garage-door-width")
 	door := Opening{Left: (plan.garage - size) / 2, Width: size,
-		Height: drawing.fixed("garage-door-height"),
+		Height: drawing.fixed("garage-door-height"), Garage: true,
 		Pane: paint("door", drawing.pick("door-colour",
 			drawing.options("door-colour"), at)),
 		Frame: paint("frame", drawing.pick("frame-colour",
 			drawing.options("frame-colour"), at))}
 	house := drawing.house(at, garage, wall)
 	house.Facade.Height = drawing.fixed("garage-height")
+	house.Facade.Ground = 0
 	house.Facade.Storeys = [][]Opening{{door}}
 	parts, err := house.Parts()
 	drawing.fail(err)

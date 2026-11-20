@@ -46,9 +46,10 @@ func (bridge *Bridge) lot(kind string, index int, level Detail) (Design,
 	seed := Seed(uint64(bridge.seed)<<lotSeedBits | uint64(index))
 	switch {
 	case strings.HasPrefix(kind, terracePrefix):
-		return Terrace(strings.TrimPrefix(kind, terracePrefix), seed)
+		return TerraceAt(strings.TrimPrefix(kind, terracePrefix), seed, nil,
+			level)
 	case kind == lotCondominium:
-		return Condominium(seed)
+		return CondominiumAt(seed, nil, level)
 	case kind == lotTower:
 		tower, err := NewTower(seed, Irregularity{
 			Value: drawing.number("lot-tower-irregularity", at)},
