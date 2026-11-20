@@ -40,6 +40,8 @@ type Opening struct {
 	Cover         float64
 	// Heat is the colour temperature of the lamp's light, in kelvin.
 	Heat float64
+	// Extra is what has been added to the opening, at the demo level.
+	Extra Extra
 }
 
 // Facade is one face of a mass: its width and height, how deep the cuts
@@ -63,6 +65,12 @@ type Facade struct {
 	// solid wall.
 	Cavity float64
 	Rooms  Rooms
+	// Fixtures is what has been added to the whole face, Iron the metal
+	// of it, and Measure gives the size of any of it by the name the
+	// culture's data has for it. All are drawn at the demo level.
+	Fixtures Fixtures
+	Iron     *thing.Material
+	Measure  func(name string) float64
 	// Storeys are the openings of each storey, the lowest first, each
 	// in order along the face and apart from the next.
 	Storeys [][]Opening
@@ -118,6 +126,7 @@ func (facade Facade) Parts() ([]Placed, error) {
 	filled, err := openings.Parts()
 	if facade.Level == demoLevel {
 		filled = append(filled, facade.cornice()...)
+		filled = append(filled, facade.fixtures()...)
 	}
 	return append(wall, filled...), err
 }
@@ -171,6 +180,9 @@ func (facade Facade) fill(openings []Opening, storey float64) []Placed {
 		}
 		if facade.Level == demoLevel && !opening.Door && opening.Proud == 0 {
 			parts = append(parts, facade.surround(opening, storey)...)
+		}
+		if facade.Level == demoLevel && opening.Proud == 0 {
+			parts = append(parts, facade.added(opening)...)
 		}
 	}
 	return parts
