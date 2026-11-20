@@ -1,6 +1,9 @@
 package manufacture
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 // yurtQuickParts and winnebagoQuickParts are how many parts each kind has
 // at the quick level, which the demo level's detail must not change: the
@@ -86,5 +89,33 @@ func TestTheSameSeedMakesTheSamePartsAtTheDemoLevel(t *testing.T) {
 			len(first.slots()) != len(again.slots()) {
 			t.Errorf("%s: two makes from one seed differ", kind.name)
 		}
+	}
+}
+
+func TestABivouacIsMadeAtEveryLevelAndHasMorePartsAtDemo(t *testing.T) {
+	for number := uint64(1); number <= 6; number++ {
+		quick, err := bivouacRow{}.madeAt(sow(number), "quick")
+		if err != nil {
+			t.Fatal(err)
+		}
+		demo, err := bivouacRow{}.madeAt(sow(number), "demo")
+		if err != nil {
+			t.Fatal(err)
+		}
+		again, err := bivouacRow{}.madeAt(sow(number), "demo")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if partsOf(demo) <= partsOf(quick) || partsOf(demo) != partsOf(again) ||
+			demo.Bounds() != again.Bounds() {
+			t.Errorf("seed %d: %d parts at demo, %d at quick, %d again",
+				number, partsOf(demo), partsOf(quick), partsOf(again))
+		}
+	}
+	if _, err := (bivouacRow{}).made(seed{}); !errors.Is(err, errGood) {
+		t.Errorf("an unsown seed made a bivouac: %v", err)
+	}
+	if made := mustMake(t, "bivouac", 1); len(made.slots()) == 0 {
+		t.Error("the bivouac kind made nothing")
 	}
 }
