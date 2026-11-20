@@ -125,6 +125,7 @@ func table() map[string]maker {
 	rows[PierKind] = pierRow{}
 	rows["tower"] = towerRow{}
 	rows["bridge"] = bridgeRow{}
+	rows[StreetKind] = streetRow{}
 	rows["mariner-10"] = mariner10{}
 	rows["jimo"] = jimo{}
 	rows["optical-observatory"] = optical{Optical{
