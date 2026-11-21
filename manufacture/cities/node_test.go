@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -79,15 +80,15 @@ func longFacade(t *testing.T) facade {
 
 // streetEye is an eye in the street before a long facade's left end, at
 // a window's height, looking along it, with a film four thousand across.
-func streetEye() Eye {
+func streetEye() sensor.Eye {
 	from := maths.V(-5, 1.5, 4)
-	return Eye{Place: maths.Subspace{Origin: from,
+	return sensor.Eye{Place: maths.Subspace{Origin: from,
 		Orientation: maths.LookAtUp(from, maths.V(400, 1.5, 0), maths.Up)},
 		Wide: 1.5, Across: 4000, Down: 2000}
 }
 
 // levelledParts is a node's parts levelled by an eye and a ladder.
-func levelledParts(t *testing.T, node *node, eye Eye,
+func levelledParts(t *testing.T, node *node, eye sensor.Eye,
 	ladder string) []levelled {
 	t.Helper()
 	rungs, err := Ladder(ladder)
@@ -345,7 +346,7 @@ func towerSeen(t *testing.T, pass Pass) int {
 
 func TestATowerSeenFromItsFootIsDressedBelowAndBareAbove(t *testing.T) {
 	from := maths.V(30, 2, 30)
-	eye := Eye{Place: maths.Subspace{Origin: from,
+	eye := sensor.Eye{Place: maths.Subspace{Origin: from,
 		Orientation: maths.LookAtUp(from, maths.V(0, 60, 0), maths.Up)},
 		Wide: 1.5, Across: 100, Down: 100}
 	rungs, err := Ladder("buildings")
