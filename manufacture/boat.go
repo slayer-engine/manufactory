@@ -373,6 +373,20 @@ func Buoyant(name string) (Afloat, bool) {
 	return Floating(name)
 }
 
+// BoatDraught is the most water, in metres, that a boat of a kind draws
+// under its waterline, which is the most of its design's range for the
+// draught, and whether the kind is a boat. A boat stood in less water than
+// that may have a seed whose keel is under the bed.
+func BoatDraught(name string) (float64, bool) {
+	for _, design := range boatDesigns {
+		if name == design || name == design+boatAtAnchor {
+			return boatRead.Kinds[design].Ranges["draught"].Most,
+				boatError == nil
+		}
+	}
+	return 0, false
+}
+
 // material is the look the file gives a name, as slayer's material.
 func (sizes boatSizes) material(name string) *thing.Material {
 	look := sizes.Looks[name]
