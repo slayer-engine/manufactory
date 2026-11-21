@@ -18,6 +18,10 @@ const (
 	frontSpacing    = 9.0
 	frontClose      = 1e-6
 	frontTurnAround = 180.0
+	// frontBendTangent is the tangent of half the right-angle turn of the
+	// bent line, which is one, and southward is the bearing of south.
+	frontBendTangent = 1.0
+	southward        = 180.0
 )
 
 // aStraightLine is a line of a channel that runs north from the origin.
@@ -141,19 +145,45 @@ func TestAnItemTurnedByItsDataLooksThatFarFromTheLine(t *testing.T) {
 // of a run times the tangent of half the turn, so that two rows do not
 // overlap there, and by half a gap on the outside.
 func TestRunsStopShortOfAnInsideCorner(t *testing.T) {
-	laid := laidAlong(t, aBentLine(), true, terraced(), 0)
-	inside := frontLineLength - frontOffset
-	for index, site := range laid.Sites {
-		if site.Heading == westward && site.North > inside-frontClose {
-			t.Errorf("run %d on the first reach starts at %v n", index,
-				site.North)
+	inside := firstFacing(t, laidAlong(t, aBentLine(), true, terraced(), 0),
+		westward)
+	wantNorth := frontLineLength - frontOffset - frontGap/2 -
+		frontRunDepth*frontBendTangent
+	if math.Abs(inside.North-wantNorth) > frontClose ||
+		math.Abs(inside.East-(frontOffset+frontRunDepth)) > frontClose {
+		t.Errorf("the first run past the inside corner starts at %v e, %v n, "+
+			"not %v e, %v n", inside.East, inside.North,
+			frontOffset+frontRunDepth, wantNorth)
+	}
+}
+
+// On the outside of a bend a run stops short of the corner by half a gap
+// and no more: the turn is away from the houses and takes none of their
+// depth.
+func TestRunsStopShortOfAnOutsideCornerByHalfAGap(t *testing.T) {
+	outside := firstFacing(t, laidAlong(t, aBentLine(), false, terraced(), 0),
+		southward)
+	wantEast := -frontOffset + frontGap/2
+	wantNorth := frontLineLength + frontOffset + frontRunDepth
+	if math.Abs(outside.East-wantEast) > frontClose ||
+		math.Abs(outside.North-wantNorth) > frontClose {
+		t.Errorf("the first run past the outside corner starts at %v e, %v n, "+
+			"not %v e, %v n", outside.East, outside.North, wantEast,
+			wantNorth)
+	}
+}
+
+// firstFacing is the first site laid whose front looks along a bearing, or
+// the test's end.
+func firstFacing(t *testing.T, laid Laid, bearing float64) Site {
+	t.Helper()
+	for _, site := range laid.Sites {
+		if math.Abs(site.Heading-bearing) < frontClose {
+			return site
 		}
 	}
-	laidOut := laidAlong(t, aBentLine(), false, terraced(), 0)
-	if len(laid.Sites) == 0 || len(laidOut.Sites) == 0 {
-		t.Fatalf("%d runs inside the bend and %d outside", len(laid.Sites),
-			len(laidOut.Sites))
-	}
+	t.Fatalf("no run looks along %v, in %+v", bearing, laid.Sites)
+	return Site{}
 }
 
 // No two runs of a bend lay over each other: a run's four corners are not
@@ -248,6 +278,19 @@ func TestFrontageOfABadLineIsRefused(t *testing.T) {
 		_, err := frontage{}.Sites(OnFrontage(along), terraced(), 1, 0)
 		if err == nil || !strings.Contains(err.Error(), row.says) {
 			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+// Anti-test: an offset of nought or below, which carries the line of fronts
+// to the middle of the channel or past it and turns the sides about, is
+// refused.
+func TestFrontageWithNoOffsetToASideIsRefused(t *testing.T) {
+	for _, offset := range []float64{0, -frontOffset} {
+		along := FrontageAlong(aStraightLine(), offset, false, frontGap)
+		_, err := frontage{}.Sites(OnFrontage(along), terraced(), 1, 0)
+		if err == nil || !strings.Contains(err.Error(), "above nought") {
+			t.Errorf("offset %v: %v", offset, err)
 		}
 	}
 }

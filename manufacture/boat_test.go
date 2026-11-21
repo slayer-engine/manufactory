@@ -447,3 +447,34 @@ func TestTheBoatsNumbersAreFourDigitsAndTheNamesComeFromTheData(t *testing.T) {
 		t.Errorf("the name %q in %q is not the data's", words, face)
 	}
 }
+
+// A boat's draught is the most of its design's range, under way or at
+// anchor, and it is no more than any hull the design draws.
+func TestABoatDraughtIsTheMostItsDesignDraws(t *testing.T) {
+	t.Parallel()
+	for _, name := range boatNamesAll() {
+		most, boat := BoatDraught(name)
+		if !boat || !(most > 0) {
+			t.Fatalf("%s: draught %v, boat %v", name, most, boat)
+		}
+		design := boatRead.Kinds[strings.TrimSuffix(name, boatAtAnchor)]
+		for index := range uint64(16) {
+			hull := newBoatHull(design, sow(index+1), 0)
+			if hull.draught > most {
+				t.Errorf("%s from seed %d draws %v, over the most %v", name,
+					index+1, hull.draught, most)
+			}
+		}
+	}
+}
+
+// Anti-test: a kind that is not a boat has no draught, and the Alfa, which
+// floats by its own waterline, is not given one.
+func TestAKindThatIsNotABoatHasNoDraught(t *testing.T) {
+	t.Parallel()
+	for _, name := range []string{"spruce", "terrace-groningen", alfaKind, ""} {
+		if most, boat := BoatDraught(name); boat || most != 0 {
+			t.Errorf("%s: draught %v, boat %v", name, most, boat)
+		}
+	}
+}
