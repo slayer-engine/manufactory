@@ -10,7 +10,8 @@ import (
 
 // sealFormsForTest is every species the lofted maker draws, by name.
 var sealFormsForTest = map[string]sealForm{
-	"harbor seal": harborSealForm,
+	"harbor seal":        harborSealForm,
+	"hawaiian monk seal": monkSealForm,
 }
 
 // sealNearTenth is whether got lies within a tenth of want.
@@ -239,6 +240,31 @@ func TestSealHideIsDarkOverAndPaleUnder(t *testing.T) {
 		if hide.At(maths.V(.1, .2, 0)) != hide.At(maths.V(.1, .2, 0)) {
 			t.Errorf("%s: one point of the coat gave two colours", name)
 		}
+	}
+}
+
+// sealLong is a made seal's extent from its foremost to its hindmost
+// point, in metres.
+func sealLong(t *testing.T, kind sealLoftedKind) float64 {
+	t.Helper()
+	made, err := kind.made(sow(407))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return made.extent.Max.X - made.extent.Min.X
+}
+
+func TestMonkSealIsTheLongerSealAndPlain(t *testing.T) {
+	monk, harbor := sealLong(t, sealBasking), sealLong(t, sealBanana)
+	if monk < 1.1*harbor || monk > 1.35*harbor {
+		t.Fatalf("the monk seal is %.2f m long by the harbor seal's "+
+			"%.2f m; it is a fifth longer", monk, harbor)
+	}
+	if monkSealPelt.depth != 0 || harborSealPelt.depth == 0 {
+		t.Fatal("the monk seal's coat is plain and the harbor seal's is not")
+	}
+	if _, err := KindNamed("hawaiian-monk-seal-swimming"); err == nil {
+		t.Fatal("a monk seal kind nobody made was found")
 	}
 }
 

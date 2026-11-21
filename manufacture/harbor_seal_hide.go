@@ -32,7 +32,7 @@ var harborSealPelt = sealPelt{
 	mark:      maths.RGB(.030, .028, .025),
 	flipper:   maths.RGB(.085, .080, .074),
 	pad:       maths.RGB(.022, .020, .019),
-	backLevel: .18, bellyLevel: .40, depth: .92, ringLight: .40,
+	backLevel: .17, bellyLevel: .37, depth: .92, ringLight: .40,
 }
 
 // How any pelt is laid over the rest skin. Every number is picked.
@@ -44,11 +44,13 @@ const (
 	sealHideLow, sealHideHigh       = -.60, .45
 	sealHideWander, sealHideWanders = .22, 6.
 	// The marks' field has sealHideMarks waves to the metre and a finer
-	// one of half the strength at sealHideFine, both warped; a mark's
-	// edge is sealHideEdge of the field wide. A ring lies between two
-	// levels under the mark's, where a slow field allows it.
-	sealHideMarks, sealHideFine         = 64., 150.
-	sealHideEdge                        = .05
+	// one of sealHideFineShare its strength at sealHideFine, both
+	// warped; a mark's edge is sealHideEdge of the field wide. A ring
+	// lies between two levels under the mark's, where a slow field
+	// allows it.
+	sealHideMarks, sealHideFine         = 58., 150.
+	sealHideFineShare                   = .22
+	sealHideEdge                        = .085
 	sealHideWarp, sealHideWarps         = .012, 9.
 	sealHideRingFrom, sealHideRingTo    = .17, .07
 	sealHideRings                       = 5.
@@ -62,7 +64,7 @@ const (
 	sealHideFlipperShare           = .65
 	sealHideLimbShare              = .45
 	// The bare nose pad begins between these X.
-	sealHidePadFrom, sealHidePadTo = .820, .829
+	sealHidePadFrom, sealHidePadTo = .826, .832
 	// sealHideWetDark is the share of its colour a soaked coat loses.
 	sealHideWetDark = .45
 )
@@ -131,7 +133,7 @@ func (hide sealHide) marks(point maths.Vec, back, footprint float64,
 		field(3, point, sealHideWarps), field(4, point, sealHideWarps)).
 		Scale(sealHideWarp))
 	value := field(5, warped, sealHideMarks) +
-		field(6, warped, sealHideFine)/2
+		sealHideFineShare*field(6, warped, sealHideFine)
 	level := pelt.bellyLevel + (pelt.backLevel-pelt.bellyLevel)*back
 	edge := math.Max(sealHideEdge, footprint*sealHideMarks)
 	mark = maths.Smooth(level-edge, level+edge, value)

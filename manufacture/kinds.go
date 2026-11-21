@@ -105,6 +105,7 @@ func table() map[string]maker {
 	rows["bay-seal"] = baySealKind{}
 	rows["harbor-seal-hauled"] = sealBanana
 	rows["harbor-seal-swimming"] = sealStroke
+	rows["hawaiian-monk-seal-hauled"] = sealBasking
 	rows["harbor-seal-bones"] = harborSealBonesKind{}
 	rows["harbor-seal"] = harborSealKind{look: SealLook{Wet: .85, Nostrils: .8}, pose: harborSealRelaxed}
 	rows["harbor-seal-dry"] = harborSealKind{look: SealLook{Wet: 0, Nostrils: 1}, pose: harborSealRelaxed}

@@ -120,7 +120,7 @@ const (
 	sealBristleAft, sealBristleFore = -.50, .25
 	sealBristleDroop                = .12
 	sealBristleRods                 = 4
-	sealBristleRadius               = .0004
+	sealBristleRadius               = .00025
 	sealBristleColumns              = 8
 )
 
@@ -156,7 +156,7 @@ var (
 		Colour: maths.RGB(.010, .008, .007), Gloss: .6, Satin: .12}
 	// sealBristleLook is a pale whisker. Picked.
 	sealBristleLook = &thing.Material{Name: "seal whisker",
-		Colour: maths.RGB(.55, .52, .45), Gloss: .15, Satin: .4}
+		Colour: maths.RGB(.46, .43, .37), Gloss: .15, Satin: .4}
 )
 
 // face is the eyes and the whiskers of both sides of the outline's

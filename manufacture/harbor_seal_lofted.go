@@ -57,8 +57,8 @@ var (
 	// flippers held up off the ground, the fore flippers out on the
 	// ground beside the chest. Angles picked.
 	sealBanana = sealLoftedKind{form: harborSealForm, rests: true,
-		wet: .45, lean: .12,
-		pose: SealRigPose{Yaw: .06, Pitch: -.55, HeadPitch: .55,
+		wet: .45, lean: .15,
+		pose: SealRigPose{Yaw: .06, Pitch: -.62, HeadPitch: .55,
 			Fore: [2]float64{.35, .35}, Hind: [2]float64{.6, .6}}}
 	// sealStroke is a harbor seal swimming: the hind body swept to one
 	// side, the hind flippers turned the same way, the fore flippers a
