@@ -193,13 +193,13 @@ species:
     plumage:
       crown: {colour: [0.72, 0.72, 0.70], words: "white head and neck with a broad black stripe over the eye", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
       face: {colour: [0.62, 0.52, 0.12], words: "no page read; picked yellow", basis: picked, source: picked}
-      neck: {colour: [0.70, 0.70, 0.68], words: "white head and neck", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
+      neck: {colour: [0.56, 0.57, 0.58], words: "white head and neck; bluish-black streaks on the front of the neck (averaged)", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
       back: {colour: [0.30, 0.31, 0.32], words: "largely ashy-grey above", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
       wing: {colour: [0.30, 0.31, 0.32], words: "largely ashy-grey above", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
       primaries: {colour: [0.05, 0.05, 0.06], words: "no page read; picked dark", basis: picked, source: picked}
       secondaries: {colour: [0.12, 0.12, 0.13], words: "no page read; picked dark grey", basis: picked, source: picked}
       tail: {colour: [0.30, 0.31, 0.32], words: "largely ashy-grey above", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
-      belly: {colour: [0.62, 0.62, 0.61], words: "greyish-white underparts and some black on the flanks", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
+      belly: {colour: [0.48, 0.49, 0.50], words: "greyish-white underparts and some black on the flanks", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
       plumes: {colour: [0.03, 0.03, 0.03], words: "ending in a slender, dangling crest", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
       bill: {colour: [0.70, 0.55, 0.30], words: "pinkish-yellow", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
       legs: {colour: [0.25, 0.18, 0.12], words: "brown and very long", basis: picked, source: "https://en.wikipedia.org/wiki/Grey_heron"}
