@@ -14,8 +14,8 @@ import (
 const (
 	// walrusWebThickness is the half thickness of the flipper over the
 	// palm or sole; it thins to walrusWebTip at the end of each digit.
-	walrusWebThickness = .034
-	walrusWebTip       = .012
+	walrusWebThickness = .028
+	walrusWebTip       = .008
 	// walrusWebShare is the half width of a ray's flesh as a share of the
 	// spacing between rays: over one, so that neighbouring rays run into
 	// one smooth paddle with no groove between them.

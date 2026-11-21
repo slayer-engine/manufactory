@@ -158,17 +158,17 @@ func walrusAddStrand(vs []maths.Vec, fs [][3]int, root, grow maths.Vec, length f
 }
 
 // walrusVibrissae is every bristle of one muzzle pad as one mesh: a stiff
-// strand rooted in each follicle, standing out along the pad's own normal
-// and tipped well down, as a scrubbing brush's are, splayed a little
-// outward toward the pad's edge and a little at random. Lengths spread
-// round 8 cm. The strands move with the head by skin. A follicle with no
+// strand rooted in each follicle, leaving the pad along its own normal
+// and tipped steeply down, so the rows hang over one another as a
+// moustache does, splayed a little outward toward the pad's edge and a
+// little at random. Lengths spread round 8 cm. The strands move with the head by skin. A follicle with no
 // hide under it is refused, not left out.
 func walrusVibrissae(side float64, field func(maths.Vec) float64,
 	skin func(maths.Vec) maths.Vec) (*shape.Mesh, error) {
 	const (
-		forward, downward = 0., .55
-		outward, edge     = .12, .15
-		wander, spread    = .03, .3
+		forward, downward = 0., 1.6
+		outward, edge     = .20, .15
+		wander, spread    = .04, .3
 	)
 	var vs []maths.Vec
 	var fs [][3]int

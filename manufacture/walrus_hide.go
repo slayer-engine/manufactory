@@ -102,18 +102,20 @@ func walrusHair(p maths.Vec) float64 {
 // yellowish brown back and flanks, the paler belly, the flush of blood in
 // broad patches over the neck, chest and shoulders where the skin is
 // thin and the blood comes back out of the water, and the darker bare
-// flippers, all broken by slow mottling, and a back darker than the
-// flanks. Scales and shares chosen.
+// flippers, all broken by slow mottling, a back darker than the flanks,
+// and broad darker blotches. Scales and shares chosen.
 func walrusBody(p maths.Vec) maths.Light {
 	const (
 		mottleScale, mottleShare = 2.5, .85
-		patchScale, patchShare   = 9., .34
+		patchScale, patchShare   = 9., .22
 		flushScale, flushShare   = 3.5, .30
 		bellyHigh, bellyLow      = -.12, -.40
 		backLow, backHigh        = .15, .50
 		neckStart, neckEnd       = .50, 1.00
 		neckFade, neckGone       = 1.30, 1.45
-		bellyShare, backShare    = .55, .45
+		bellyShare, backShare    = .70, .45
+		blotchScale, blotchShare = 1.6, .35
+		blotchLow, blotchHigh    = .45, .75
 	)
 	pale := walrusMix(walrusCinnamon, walrusPale, mottleShare*walrusNoise(p.Scale(mottleScale)))
 	neck := maths.Smooth(neckStart, neckEnd, p.X) * (1 - maths.Smooth(neckFade, neckGone, p.X))
@@ -122,6 +124,9 @@ func walrusBody(p maths.Vec) maths.Light {
 	colour = walrusMix(colour, walrusPale, bellyShare*belly)
 	colour = walrusMix(colour, walrusBackSkin,
 		backShare*maths.Smooth(backLow, backHigh, p.Y))
+	blotch := maths.Smooth(blotchLow, blotchHigh,
+		walrusNoise(p.Scale(blotchScale).Add(maths.V(3, 11, 5))))
+	colour = walrusMix(colour, walrusBackSkin, blotchShare*blotch*(1-belly))
 	flush := maths.Smooth(.35, .75, walrusNoise(p.Scale(flushScale).Add(maths.V(7, 3, 5))))
 	colour = walrusMix(colour, walrusFlush, flushShare*flush*(.35+.65*neck))
 	colour = walrusMix(colour, walrusFlipperSkin, walrusLimbShare(p))
@@ -154,7 +159,7 @@ type walrusHideTexture struct{}
 func (walrusHideTexture) At(p maths.Vec) maths.Light {
 	const (
 		dotWidth, padShare   = .0030, .75
-		scarShare, hairShare = .50, .22
+		scarShare, hairShare = .30, .22
 	)
 	colour := walrusBody(p)
 	pad := walrusPadShare(p)
