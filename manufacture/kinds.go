@@ -112,6 +112,10 @@ func table() map[string]maker {
 	rows["harbor-seal"] = harborSealKind{look: SealLook{Wet: .85, Nostrils: .8}, pose: harborSealRelaxed}
 	rows["harbor-seal-dry"] = harborSealKind{look: SealLook{Wet: 0, Nostrils: 1}, pose: harborSealRelaxed}
 	rows["walrus-fresh-5"] = walrusFresh5Kind{}
+	rows["walrus-fresh-5-skeleton"] = walrusFresh5Kind{bones: true}
+	rows["walrus-fresh-5-volumes"] = walrusFresh5Kind{volumes: true}
+	rows["walrus-fresh-5-hauled-out"] = walrusFresh5Kind{pose: walrusHauledOut}
+	rows["walrus-fresh-5-swimming"] = walrusFresh5Kind{pose: walrusSwimming}
 	birdKinds(rows)
 	rows["hatz-gargoyle"] = hatzGargoyleKind{}
 	rows["soho"] = soho{}

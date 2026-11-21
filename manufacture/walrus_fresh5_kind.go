@@ -1,14 +1,21 @@
 package manufacture
 
-// walrusFresh5Kind exposes the approved source at rest and phase zero. It
-// retains the original surfaces and materials; this kind does not animate.
-type walrusFresh5Kind struct{}
+import "github.com/janearc/slayer/scene/thing"
 
-func (walrusFresh5Kind) made(from seed) (good, error) {
+// walrusFresh5Kind exposes the walrus in one pose, or, when bones is set,
+// its skeleton alone at rest, or, when volumes is set, the volumes over
+// the skeleton before any detail. This kind does not animate.
+type walrusFresh5Kind struct {
+	bones, volumes bool
+	pose           walrusPose
+}
+
+// made makes the walrus, or its bones, from a sown seed.
+func (row walrusFresh5Kind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	parts, err := WalrusFresh5(0, 0)
+	parts, err := row.parts()
 	if err != nil {
 		return good{}, err
 	}
@@ -20,4 +27,15 @@ func (walrusFresh5Kind) made(from seed) (good, error) {
 		extent = enclosing(extent, transformed(part.Shape.Bounds(), part.At(0)))
 	}
 	return good{native: parts, extent: &extent}, nil
+}
+
+// parts is the walrus in its pose, or its skeleton.
+func (row walrusFresh5Kind) parts() ([]thing.Thing, error) {
+	if row.bones {
+		return WalrusFresh5Skeleton()
+	}
+	if row.volumes {
+		return walrusFresh5Volumes()
+	}
+	return walrusFresh5(row.pose, 0, 0)
 }

@@ -1,130 +1,160 @@
 package manufacture
 
 import (
+	"errors"
 	"math"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/scene/thing"
 )
 
-func TestWalrusFresh5Construction(t *testing.T) {
-	for _, p := range []struct{ yaw, phase float64 }{{0, 0}, {.8, 0}, {.28, math.Pi / 2}} {
-		if _, e := WalrusFresh5(p.yaw, p.phase); e != nil {
-			t.Fatal(e)
-		}
+// testWalrusMesh is a part's points and faces and whether it is closed,
+// failing the test if the part is not a mesh.
+func testWalrusMesh(t *testing.T, part thing.Thing) ([]maths.Vec, [][3]int, bool) {
+	t.Helper()
+	switch made := part.Shape.(type) {
+	case *mesh.Mesh:
+		return made.Points(), made.Faces(), made.Closed()
+	case *shape.Mesh:
+		return made.Vertices, made.Faces, made.Closed()
 	}
+	t.Fatalf("part %q is not a mesh", part.Material.Name)
+	return nil, nil, false
 }
 
-func TestWalrusFresh5ConnectedAndMotion(t *testing.T) {
-	rest, e := WalrusFresh5(0, 0)
-	if e != nil {
-		t.Fatal(e)
+// testWalrusFresh5 is the walrus at yaw and phase, failing the test on an
+// error.
+func testWalrusFresh5(t *testing.T, yaw, phase float64) []thing.Thing {
+	t.Helper()
+	parts, err := WalrusFresh5(yaw, phase)
+	if err != nil {
+		t.Fatal(err)
 	}
-	turn, e := WalrusFresh5(.8, 0)
-	if e != nil {
-		t.Fatal(e)
-	}
-	swim, e := WalrusFresh5(.28, math.Pi/2)
-	if e != nil {
-		t.Fatal(e)
-	}
-	loop, e := WalrusFresh5(0, 2*math.Pi)
-	if e != nil {
-		t.Fatal(e)
-	}
-	a := rest[0].Shape.(*shape.Mesh)
-	b := turn[0].Shape.(*shape.Mesh)
-	c := swim[0].Shape.(*shape.Mesh)
-	d := loop[0].Shape.(*shape.Mesh)
-	if !a.Closed() || !b.Closed() || !c.Closed() {
-		t.Fatal("open shell")
-	}
-	adj := make([][]int, len(a.Vertices))
-	for _, f := range a.Faces {
+	return parts
+}
+
+// testWalrusConnected is how many of the vertices faces name can be
+// reached from the first along edges, and how many faces name.
+func testWalrusConnected(points []maths.Vec, faces [][3]int) (int, int) {
+	neighbours := make([][]int, len(points))
+	for _, face := range faces {
 		for i := 0; i < 3; i++ {
-			u, v := f[i], f[(i+1)%3]
-			adj[u] = append(adj[u], v)
-			adj[v] = append(adj[v], u)
+			u, v := face[i], face[(i+1)%3]
+			neighbours[u] = append(neighbours[u], v)
+			neighbours[v] = append(neighbours[v], u)
 		}
 	}
-	seen := make([]bool, len(adj))
-	todo := []int{0}
-	seen[0] = true
-	count := 0
+	seen := make([]bool, len(points))
+	todo := []int{faces[0][0]}
+	seen[faces[0][0]] = true
+	reached := 0
 	for len(todo) > 0 {
 		u := todo[len(todo)-1]
 		todo = todo[:len(todo)-1]
-		count++
-		for _, v := range adj[u] {
+		reached++
+		for _, v := range neighbours[u] {
 			if !seen[v] {
 				seen[v] = true
 				todo = append(todo, v)
 			}
 		}
 	}
-	active := 0
-	for _, edges := range adj {
-		if len(edges) > 0 {
-			active++
+	named := 0
+	for _, each := range neighbours {
+		if len(each) > 0 {
+			named++
 		}
 	}
-	if count != active {
-		t.Fatalf("connected %d of %d face-referenced vertices", count, active)
-	}
-	t.Logf("face-referenced vertices=%d; unused vertices=%d", active, len(a.Vertices)-active)
-	volume := func(m *shape.Mesh) float64 {
-		v := 0.
-		for _, f := range m.Faces {
-			x, y, z := m.Vertices[f[0]], m.Vertices[f[1]], m.Vertices[f[2]]
-			v += x.Dot(y.Cross(z)) / 6
-		}
-		return math.Abs(v)
-	}
-	v0, v1 := volume(a), volume(b)
-	maxMove, loopErr := 0., 0.
-	for i := range a.Vertices {
-		maxMove = math.Max(maxMove, c.Vertices[i].Sub(a.Vertices[i]).Len())
-		loopErr = math.Max(loopErr, d.Vertices[i].Sub(a.Vertices[i]).Len())
-	}
-	if maxMove < .05 || loopErr > 1e-8 {
-		t.Fatalf("movement %f loop error %g", maxMove, loopErr)
-	}
-	t.Logf("one connected closed skin: %d vertices, %d faces, volume rest %.6f m3 and turn %.6f m3 (change %.2f%%), max swim displacement %.3f m, loop error %.3g m", len(a.Vertices), len(a.Faces), v0, v1, 100*(v1-v0)/v0, maxMove, loopErr)
+	return reached, named
 }
 
-func TestWalrusFresh5Attachments(t *testing.T) {
-	rest, e := WalrusFresh5(0, 0)
-	if e != nil {
-		t.Fatal(e)
-	}
-	turn, e := WalrusFresh5(.8, 0)
-	if e != nil {
-		t.Fatal(e)
-	}
-	body0 := rest[0].Shape.(*shape.Mesh)
-	body1 := turn[0].Shape.(*shape.Mesh)
-	nearest := func(body *shape.Mesh, p maths.Vec) float64 {
-		best := math.Inf(1)
-		for _, v := range body.Vertices {
-			best = math.Min(best, v.Sub(p).Len())
+func TestWalrusFresh5Construction(t *testing.T) {
+	for _, p := range []struct{ yaw, phase float64 }{{0, 0}, {.8, 0}, {.28, math.Pi / 2}} {
+		parts := testWalrusFresh5(t, p.yaw, p.phase)
+		if len(parts) != walrusPartIndex(1, walrusHeadPartCount) {
+			t.Fatalf("%d parts", len(parts))
 		}
-		return best
 	}
-	eye0 := rest[1].Motion.At(0).Origin
-	eye1 := turn[1].Motion.At(0).Origin
-	d0, d1 := nearest(body0, eye0), nearest(body1, eye1)
-	if d0 > .08 || d1 > .08 {
-		t.Fatalf("eye too far from skin: %.4f %.4f", d0, d1)
+}
+
+func TestWalrusFresh5ConnectedAndMotion(t *testing.T) {
+	rest := testWalrusFresh5(t, 0, 0)
+	swim := testWalrusFresh5(t, .28, math.Pi/2)
+	loop := testWalrusFresh5(t, 0, 2*math.Pi)
+	a, faces, closed := testWalrusMesh(t, rest[walrusHidePart])
+	c, _, swimClosed := testWalrusMesh(t, swim[walrusHidePart])
+	d, _, _ := testWalrusMesh(t, loop[walrusHidePart])
+	if !closed || !swimClosed {
+		t.Fatal("open hide")
 	}
-	tusk0 := rest[3].Shape.(*shape.Mesh)
-	tusk1 := turn[3].Shape.(*shape.Mesh)
-	l0 := tusk0.Vertices[len(tusk0.Vertices)-1].Sub(tusk0.Vertices[len(tusk0.Vertices)-2]).Len()
-	l1 := tusk1.Vertices[len(tusk1.Vertices)-1].Sub(tusk1.Vertices[len(tusk1.Vertices)-2]).Len()
-	err := math.Abs(l1-l0) / l0
-	if err > .02 {
-		t.Fatalf("tusk length changes %.2f%%", err*100)
+	if reached, named := testWalrusConnected(a, faces); reached != named {
+		t.Fatalf("connected %d of %d face-named vertices", reached, named)
 	}
-	t.Logf("nearest skin vertex to eye %.4f m at rest / %.4f m at yaw .8; tusk endpoint length %.4f / %.4f m (%.3f%% change)", d0, d1, l0, l1, err*100)
-	t.Log("Tusk is bent by a spatial warp, not an exactly rigid frame; nearest vertex is a coarse attachment check, not a surface distance proof.")
+	moved, back := 0., 0.
+	for i := range a {
+		moved = math.Max(moved, c[i].Sub(a[i]).Len())
+		back = math.Max(back, d[i].Sub(a[i]).Len())
+	}
+	if !(moved >= .05) || !(back <= 1e-8) {
+		t.Fatalf("moved %f, a whole stroke comes back %g away", moved, back)
+	}
+}
+
+func TestWalrusFresh5EyesAndNostrilsAreOnTheHide(t *testing.T) {
+	for _, yaw := range []float64{0, .8} {
+		parts := testWalrusFresh5(t, yaw, 0)
+		hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
+		for side := 0; side < 2; side++ {
+			for _, part := range []int{walrusEyePart, walrusNostrilPart} {
+				at := parts[walrusPartIndex(side, part)].Motion.At(0).Origin
+				nearest := math.Inf(1)
+				for _, v := range hide {
+					nearest = math.Min(nearest, v.Sub(at).Len())
+				}
+				if !(nearest <= .05) {
+					t.Fatalf("yaw %g side %d part %d is %.3f m off the hide",
+						yaw, side, part, nearest)
+				}
+			}
+		}
+	}
+}
+
+func TestWalrusLandmarkOffTheHideIsRefused(t *testing.T) {
+	outside := func(maths.Vec) float64 { return 1 }
+	if _, err := walrusEyeAt(outside, 1); !errors.Is(err, errWalrusLandmark) {
+		t.Fatalf("an eye with no hide gave %v", err)
+	}
+	if _, err := walrusNostrilAt(outside, -1); !errors.Is(err, errWalrusLandmark) {
+		t.Fatalf("a nostril with no hide gave %v", err)
+	}
+	if _, err := walrusHeadParts(outside, func(p maths.Vec) maths.Vec { return p },
+		1); !errors.Is(err, errWalrusLandmark) {
+		t.Fatalf("head parts with no hide gave %v", err)
+	}
+}
+
+func TestWalrusFresh5TuskIsItsLength(t *testing.T) {
+	parts := testWalrusFresh5(t, .8, 0)
+	points, _, _ := testWalrusMesh(t, parts[walrusPartIndex(0, walrusTuskPart)])
+	length := 0.
+	var previous maths.Vec
+	for ring := 0; ring <= walrusTuskSections; ring++ {
+		centre := maths.Vec{}
+		for j := 0; j < walrusTuskRadial; j++ {
+			centre = centre.Add(points[ring*walrusTuskRadial+j])
+		}
+		centre = centre.Scale(1. / walrusTuskRadial)
+		if ring > 0 {
+			length += centre.Sub(previous).Len()
+		}
+		previous = centre
+	}
+	if !(math.Abs(length-walrusTuskLength) <= .02*walrusTuskLength) {
+		t.Fatalf("posed tusk %.3f m along its rings, want %.3f",
+			length, walrusTuskLength)
+	}
 }

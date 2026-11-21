@@ -6,9 +6,16 @@ import (
 	"github.com/janearc/slayer/scene/shape"
 )
 
-// bioformFieldMesh is generic scalar-field triangulation; it contains no animal shape.
+// bioformFieldMeshFine is generic scalar-field triangulation on a grid of
+// 112 by 64 by 80 cells; it contains no animal shape.
 func bioformFieldMeshFine(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec) (*shape.Mesh, error) {
-	const nx, ny, nz = 112, 64, 80
+	return bioformFieldMeshGrid(field, warp, 112, 64, 80)
+}
+
+// bioformFieldMeshGrid triangulates the zero set of a scalar field over the
+// box from -1.9 to 1.9 in x, -.75 to .75 in y and -1 to 1 in z, split into
+// nx by ny by nz cells, then moves every vertex through warp.
+func bioformFieldMeshGrid(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx, ny, nz int) (*shape.Mesh, error) {
 	sx, sy, sz := 3.8/float64(nx), 1.5/float64(ny), 2.0/float64(nz)
 	point := func(i, j, k int) maths.Vec {
 		return maths.V(-1.9+float64(i)*sx+.000137, -.75+float64(j)*sy+.000193, -1+float64(k)*sz+.000233)
