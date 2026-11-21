@@ -71,7 +71,7 @@ type birdMeasures struct {
 	secondary                         float64
 	billDepth, billWidth, spatula     float64
 	stance, neckBend, billTilt        float64
-	plumeLength                       float64
+	plumeLength, web                  float64
 	cervicals, thoracics, caudals     int
 	primaries, secondaries, rectrices int
 	plumes                            int
@@ -86,7 +86,7 @@ func measured(species birdSpecies, share float64) (birdMeasures, error) {
 	rest := m.length - m.bill
 	m.head, m.neck, m.tail = pick("head")*rest, pick("neck")*rest,
 		pick("tail")*rest
-	m.trunk = rest - m.head - m.neck - m.tail
+	m.trunk = rest - m.head - m.neck - m.tail*species.Tail.longest()
 	m.depth, m.width = pick("depth")*m.trunk, pick("width")*m.trunk
 	outside := m.wingspan/2 - birdShoulderOut*m.width/2
 	arm := pick("arm") * outside
@@ -106,9 +106,11 @@ func measured(species birdSpecies, share float64) (birdMeasures, error) {
 	return m, nil
 }
 
-// countsOf sets the bird's counts of vertebrae and feathers.
+// countsOf sets the bird's counts of vertebrae and feathers, and how far
+// along its front toes their web reaches, a share, nought for none.
 func (m *birdMeasures) countsOf(species birdSpecies, share float64) {
 	count := func(name string) int { return species.count(name, share) }
+	m.web = species.pick("web", share)
 	m.cervicals, m.thoracics = count("cervicals"), count("thoracics")
 	m.caudals, m.primaries = count("caudals"), count("primaries")
 	m.secondaries, m.rectrices = count("secondaries"), count("rectrices")

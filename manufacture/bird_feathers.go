@@ -283,15 +283,17 @@ func (body *birdBody) tailFeathers() error {
 			share float64
 		}{{birdRectrix, 0, 1}, {birdUpperCovert, .006, birdTailCovert},
 			{birdUnderCovert, -.006, birdTailCovert}}
+		pair := int(math.Abs(float64(i) - middle))
 		for _, row := range names {
 			name := fmt.Sprintf("%s%d", row.group, i+1)
-			width := birdRectrixWidth
-			if row.group != birdRectrix {
-				width = birdCovertWidth
+			width, long := birdCovertWidth, length*row.share
+			if row.group == birdRectrix {
+				width = birdRectrixWidth
+				long = m.tail*body.species.Tail.share(pair) + base.X
 			}
 			if err := body.feather(name, "pygostyle", row.group, 1, across,
 				root.Add(birdUp.Scale(row.lift*m.length)), way,
-				length*row.share, width); err != nil {
+				long, width); err != nil {
 				return err
 			}
 		}

@@ -93,11 +93,52 @@ type birdSpecies struct {
 	Binomial string
 	Plan     string
 	Native   birdNative
-	Bill     string `yaml:"bill-shape"`
-	Neck     string `yaml:"neck-in-flight"`
-	Legs     string `yaml:"legs-in-flight"`
+	Bill     string   `yaml:"bill-shape"`
+	Neck     string   `yaml:"neck-in-flight"`
+	Legs     string   `yaml:"legs-in-flight"`
+	Tail     birdTail `yaml:"tail-shape"`
 	Figures  map[string]birdFigure
 	Plumage  map[string]birdShade
+}
+
+// birdTail is the length of each pair of tail feathers, from the middle
+// pair outward, as shares of the tail figure: a deep fork grows
+// outward, a pair of streamers is a long first share. A row that gives
+// none has a tail whose feathers are all the tail's length.
+type birdTail struct {
+	Lengths []float64
+	Basis   string
+	Source  string
+}
+
+// share is the length of the pair counted pair from the middle, from
+// nought, as a share of the tail figure; past the last given, the last.
+func (tail birdTail) share(pair int) float64 {
+	if len(tail.Lengths) == 0 {
+		return 1
+	}
+	return tail.Lengths[min(pair, len(tail.Lengths)-1)]
+}
+
+// longest is the share of the longest pair, or one for a plain tail.
+func (tail birdTail) longest() float64 {
+	if len(tail.Lengths) == 0 {
+		return 1
+	}
+	return slices.Max(tail.Lengths)
+}
+
+// checked is why a tail's lengths cannot be used, or nil.
+func (tail birdTail) checked() error {
+	if len(tail.Lengths) == 0 {
+		return nil
+	}
+	if slices.Min(tail.Lengths) <= 0 {
+		return errors.New("a tail feather of no length")
+	}
+	figure := birdFigure{Least: 1, Most: 1, Basis: tail.Basis,
+		Source: tail.Source}
+	return figure.checked()
 }
 
 // birdFile is the file: the species by name, and where the figures
@@ -178,6 +219,9 @@ func (species birdSpecies) figuresChecked() error {
 		if err := figure.checked(); err != nil {
 			return fmt.Errorf("figure %s: %w", name, err)
 		}
+	}
+	if err := species.Tail.checked(); err != nil {
+		return fmt.Errorf("tail: %w", err)
 	}
 	return nil
 }

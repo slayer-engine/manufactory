@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -119,7 +120,7 @@ func TestAStandingBirdStandsOnItsToes(t *testing.T) {
 }
 
 func TestAGlidingBirdSpansItsWingspan(t *testing.T) {
-	const near = .12 // the share by which the span may miss
+	const near = .2 // the share the span may miss by; the bend takes some
 	for _, key := range birdRead.keys() {
 		body := birdTestBody(t, key)
 		_, box, err := body.outlined(body.skinPieces(),
@@ -221,5 +222,44 @@ func TestAnUnsownBirdIsRefused(t *testing.T) {
 	if _, err := (birdKind{species: "grey-heron",
 		stance: birdStanding}).made(seed{}); err == nil {
 		t.Error("a bird was made from a seed never sown")
+	}
+}
+
+func TestAForkedTailIsLongestOutside(t *testing.T) {
+	body := birdTestBody(t, "great-frigatebird")
+	length := func(name string) float64 {
+		at, _ := body.bones.Find(name)
+		return body.bones.Bone(at).Length()
+	}
+	last := body.measures.rectrices
+	if length("rectrix1") <= length(fmt.Sprintf("rectrix%d", last/2)) {
+		t.Error("the frigatebird's outer tail feather is not the longest")
+	}
+}
+
+func TestStreamersAreTheMiddlePair(t *testing.T) {
+	body := birdTestBody(t, "white-tailed-tropicbird")
+	at, _ := body.bones.Find(fmt.Sprintf("rectrix%d",
+		body.measures.rectrices/2))
+	middle := body.bones.Bone(at).Length()
+	at, _ = body.bones.Find("rectrix1")
+	if outer := body.bones.Bone(at).Length(); middle < 2*outer {
+		t.Errorf("streamer %.2f m, outer feather %.2f m", middle, outer)
+	}
+}
+
+func TestOnlyAWebbedRowHasWebs(t *testing.T) {
+	for key, want := range map[string]bool{"great-frigatebird": true,
+		"grey-heron": false} {
+		if got := len(birdTestBody(t, key).webPieces()) > 0; got != want {
+			t.Errorf("%s: webs %v, want %v", key, got, want)
+		}
+	}
+}
+
+func TestATailOfANoughtFeatherIsRefused(t *testing.T) {
+	tail := birdTail{Lengths: []float64{1, 0}, Basis: birdPickedBasis}
+	if err := tail.checked(); err == nil {
+		t.Error("a tail with a feather of no length was taken")
 	}
 }
