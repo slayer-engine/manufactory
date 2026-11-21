@@ -66,10 +66,6 @@ const (
 	orcaRostrumLow   = -.07 // height of its tip
 	orcaRostrumThick = .08  // its half thickness at the root
 	orcaJawBack      = 1.98 // x of the mandible's joint
-	orcaJawLow       = -.20 // height of the mandible's joint
-	orcaJawApart     = .26  // distance of each joint from the midline
-	orcaJawTipLow    = -.12 // height of the mandibles' tips
-	orcaJawTipApart  = .03  // distance of each tip from the midline
 	orcaJawThick     = .05  // half thickness of a mandible at its joint
 	orcaFineThick    = .02  // half thickness of a slender bone's tip
 )
@@ -91,9 +87,9 @@ func orcaSkull(bones *skeleton.Skeleton) error {
 	}
 	for _, side := range orcaSides {
 		err := bones.Add("mandible-"+side.name, "cranium",
-			maths.V(orcaJawBack, orcaJawLow, side.sign*orcaJawApart),
-			maths.V(orcaRostrumTip-.02, orcaJawTipLow,
-				side.sign*orcaJawTipApart), orcaJawThick, orcaFineThick)
+			orcaMirror(orcaMandibleBack, side.sign),
+			orcaMirror(orcaMandibleTip, side.sign), orcaJawThick,
+			orcaFineThick)
 		if err != nil {
 			return err
 		}
@@ -107,36 +103,30 @@ func orcaSkull(bones *skeleton.Skeleton) error {
 // Dahlheim (1988). Their spacing, length and lean are chosen.
 const (
 	orcaToothCount  = 12   // teeth in each half of each jaw
-	orcaToothFirst  = .22  // share of the jaw's length to the rearmost tooth
-	orcaToothLast   = .92  // share to the foremost
+	orcaUpperFirst  = .12  // share of the rostrum to the rearmost upper tooth
+	orcaUpperLast   = .90  // share to the foremost
+	orcaLowerFirst  = .40  // share of the mandible to the rearmost lower tooth
+	orcaLowerLast   = .96  // share to the foremost
 	orcaToothLong   = .055 // length of a tooth's crown and root together
 	orcaToothThick  = .011 // half thickness of a tooth at its root
 	orcaToothCurve  = .30  // how far a tooth leans back, of its length
-	orcaToothOutset = .7   // how far out on the jaw a row lies, of its thickness
+	orcaToothOutset = .85  // how far out on the rostrum the upper row lies
+	orcaToothSunk   = .6   // how far into its bone's depth a root is set
 )
 
-// orcaToothRow adds a row of teeth along jaw on side, each set into the
-// bone's outer edge and pointing toward rise (up for the lower row,
-// down for the upper), named after the side and row, as
+// orcaToothRow adds a row of teeth on jaw, the root of the tooth at
+// share s of the row at root(s), each pointing toward rise (up for the
+// lower row, down for the upper), named after the side and row, as
 // right-lower-tooth-3.
-func orcaToothRow(bones *skeleton.Skeleton, jaw, row string,
-	side orcaSide, rise float64,
+func orcaToothRow(bones *skeleton.Skeleton, jaw, row string, side orcaSide,
+	rise float64, root func(float64) maths.Vec,
 ) error {
-	out := maths.V(0, 0, side.sign)
-	bone := bones.Bone(orcaMust(bones, jaw))
-	way := bone.Tail().Sub(bone.Head())
 	for n := 0; n < orcaToothCount; n++ {
-		share := orcaToothFirst + (orcaToothLast-orcaToothFirst)*
-			float64(n)/float64(orcaToothCount-1)
-		head, tail := bone.Thickness()
-		thick := head + share*(tail-head)
-		root := bone.Head().Add(way.Scale(share)).
-			Add(out.Scale(orcaToothOutset * thick)).
-			Add(maths.V(0, rise*thick, 0))
-		tip := root.Add(maths.V(-orcaToothCurve*orcaToothLong,
+		base := root(float64(n) / float64(orcaToothCount-1))
+		tip := base.Add(maths.V(-orcaToothCurve*orcaToothLong,
 			rise*orcaToothLong, 0))
 		name := fmt.Sprintf("%s-%s-tooth-%d", side.name, row, n+1)
-		if err := bones.Add(name, jaw, root, tip, orcaToothThick,
+		if err := bones.Add(name, jaw, base, tip, orcaToothThick,
 			orcaToothThick/3); err != nil {
 			return err
 		}
@@ -144,16 +134,39 @@ func orcaToothRow(bones *skeleton.Skeleton, jaw, row string,
 	return nil
 }
 
+// orcaUpperRoot is where the upper tooth at share s of side's row is
+// rooted: along the rostrum's outer edge, on its underside.
+func orcaUpperRoot(rostrum skeleton.Profile,
+	side float64) func(float64) maths.Vec {
+	return func(s float64) maths.Vec {
+		t := orcaUpperFirst + s*(orcaUpperLast-orcaUpperFirst)
+		wide, deep := rostrum.Size(t)
+		return rostrum.At(t).Add(maths.V(0, -orcaToothSunk*deep,
+			side*orcaToothOutset*wide))
+	}
+}
+
+// orcaLowerRoot is where the lower tooth at share s of a row is rooted:
+// along the top of the mandible.
+func orcaLowerRoot(mandible skeleton.Arc) func(float64) maths.Vec {
+	return func(s float64) maths.Vec {
+		t := orcaLowerFirst + s*(orcaLowerLast-orcaLowerFirst)
+		return mandible.At(t).Add(maths.V(0, orcaToothSunk*orcaMandibleDeep,
+			0))
+	}
+}
+
 // orcaToothRows adds the four rows: up from each mandible, down from
-// each side of the rostrum.
+// each side of the rostrum, set in the bones' forms.
 func orcaToothRows(bones *skeleton.Skeleton) error {
+	rostrum := orcaRostrumForm(bones.Bone(orcaMust(bones, "rostrum")))
 	for _, side := range orcaSides {
 		if err := orcaToothRow(bones, "mandible-"+side.name, "lower", side,
-			1); err != nil {
+			1, orcaLowerRoot(orcaMandibleForm(side.sign))); err != nil {
 			return err
 		}
-		if err := orcaToothRow(bones, "rostrum", "upper", side,
-			-1); err != nil {
+		if err := orcaToothRow(bones, "rostrum", "upper", side, -1,
+			orcaUpperRoot(rostrum, side.sign)); err != nil {
 			return err
 		}
 	}
@@ -208,13 +221,14 @@ func orcaBoneMaterial() *thing.Material {
 }
 
 // OrcaClean05Bones is the animal's skeleton alone, at rest, every bone
-// a closed spindle of its own: a study of what the skin lies over.
+// closed in its own form: a study of what the skin lies over.
 func OrcaClean05Bones(at maths.Subspace) ([]thing.Thing, error) {
 	bones, err := orcaSkeleton()
 	if err != nil {
 		return nil, err
 	}
-	points, faces := bones.Mesh(bones.Frames(skeleton.Pose{}))
+	points, faces := bones.Draw(bones.Frames(skeleton.Pose{}),
+		orcaForms(bones))
 	normals := orcaVertexNormals(points, faces)
 	drawn, err := mesh.New(points, faces, normals, true)
 	if err != nil {

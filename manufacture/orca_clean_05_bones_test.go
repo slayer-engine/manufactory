@@ -44,7 +44,7 @@ func TestTheOrcaHasTenRibsASideAndFiveReachTheSternum(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	for _, side := range orcaSides {
 		for n := 1; n <= 10; n++ {
-			if _, ok := bones.Find(fmt.Sprintf("rib%d-%s-0", n,
+			if _, ok := bones.Find(fmt.Sprintf("rib%d-%s", n,
 				side.name)); !ok {
 				test.Fatalf("no rib %d on the %s", n, side.name)
 			}
@@ -114,6 +114,40 @@ func TestEachHalfOfEachJawHasTwelveTeeth(test *testing.T) {
 				test.Fatalf("%s: %d teeth", prefix, got)
 			}
 		}
+	}
+}
+
+func TestTheSkullRibsAndJawsHaveForms(test *testing.T) {
+	bones := orcaTestSkeleton(test)
+	forms := orcaForms(bones)
+	for _, name := range []string{"cranium", "rostrum", "mandible-right",
+		"mandible-left", "rib1-right", "rib10-left", "scapula-right",
+		"sternum", "T3-spine", "L2-left", "Ca5-chevron", "Ca1"} {
+		if forms[name] == nil {
+			test.Fatalf("%s has no form", name)
+		}
+	}
+	if _, ok := forms["rib4-left"].(skeleton.Arc); !ok {
+		test.Fatal("a rib is not an arc")
+	}
+}
+
+func TestTheDrawnSkeletonIsAMesh(test *testing.T) {
+	parts, err := OrcaClean05Bones(maths.Local())
+	if err != nil {
+		test.Fatal(err)
+	}
+	if len(parts) != 1 {
+		test.Fatalf("%d parts", len(parts))
+	}
+}
+
+// Anti-test: the teeth keep the spindle's cone; no form is a rod.
+
+func TestTheTeethAreNotRods(test *testing.T) {
+	forms := orcaForms(orcaTestSkeleton(test))
+	if forms["right-upper-tooth-1"] != nil {
+		test.Fatal("a tooth has a form")
 	}
 }
 

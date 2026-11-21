@@ -16,17 +16,17 @@ import (
 // inside it, from the spine down round the flank, its lower end swept
 // back.
 const (
-	orcaRibInside   = .78  // share of the trunk's half width and height the ribs lie at
-	orcaRibStart    = .60  // angle down from the back where a rib meets the section, in radians
-	orcaRibLongest  = 2.35 // angle where a sternal rib's bony part ends
-	orcaRibShorten  = .12  // angle each floating rib ends short of the one before
-	orcaRibSternal  = 5    // ribs a side that reach the sternum
-	orcaRibSegments = 4    // bones of a rib along the section, after its neck
-	orcaRibSweep    = .18  // how far back a rib's lower end lies
-	orcaRibThick    = .018 // half thickness of a rib at the spine
-	orcaRibApart    = 1.8  // where it leaves the spine, in vertebral thicknesses
-	orcaSternumLow  = .74  // depth of the sternum, in the trunk's half heights
-	orcaSternumGap  = .05  // distance of a sternal rib's lower end from the midline
+	orcaRibInside  = .78  // share of the trunk's section the ribs lie at
+	orcaRibStart   = .60  // angle down from the back a rib meets it, radians
+	orcaRibLongest = 2.35 // angle where a sternal rib's bony part ends
+	orcaRibShorten = .12  // angle each floating rib ends short of the last
+	orcaRibSternal = 5    // ribs a side that reach the sternum
+	orcaRibBow     = 1.06 // how far a rib's curve bows out past the section
+	orcaRibSweep   = .18  // how far back a rib's lower end lies
+	orcaRibThick   = .018 // half thickness of a rib at the spine
+	orcaRibApart   = 1.8  // where it leaves the spine, in centrum thicknesses
+	orcaSternumLow = .74  // depth of the sternum, in the trunk's half heights
+	orcaSternumGap = .05  // a sternal rib's lower end from the midline
 )
 
 // orcaRibPoint is the point on the rib section at x, angle down from the
@@ -60,34 +60,49 @@ func orcaRibs(bones *skeleton.Skeleton) error {
 	return nil
 }
 
-// orcaRib adds rib n on side: from the vertebra's transverse process to
-// the section, then round it, and for a sternal rib on to the sternum.
-func orcaRib(bones *skeleton.Skeleton, n int, side orcaSide) error {
+// orcaRibCurve is the four points of rib n's curve on side, the middle
+// two the control points of a cubic: from the vertebra's transverse
+// process, out to the section and round it to the rib's lower end, the
+// middle bowed out so the cubic follows the section.
+func orcaRibCurve(bones *skeleton.Skeleton, n int,
+	side orcaSide) [4]maths.Vec {
 	vertebra := bones.Bone(orcaMust(bones, fmt.Sprintf("T%d", n)))
 	thick, _ := vertebra.Thickness()
 	head := vertebra.Head().Add(maths.V(0, 0, side.sign*orcaRibApart*thick))
-	parent := vertebra.Name()
 	end := orcaRibEnd(n)
-	for k := 0; k <= orcaRibSegments; k++ {
-		share := float64(k) / orcaRibSegments
+	curve := [4]maths.Vec{head}
+	for k := 1; k <= 3; k++ {
+		share := float64(k) / 3
 		angle := orcaRibStart + share*(end-orcaRibStart)
-		tail := orcaRibPoint(head.X-orcaRibSweep*share, angle, side.sign)
-		name := fmt.Sprintf("rib%d-%s-%d", n, side.name, k)
-		taper := orcaRibThick * (1 - .4*share)
-		if err := bones.Add(name, parent, head, tail, taper,
-			taper); err != nil {
-			return err
-		}
-		head, parent = tail, name
+		curve[k] = orcaRibPoint(head.X-orcaRibSweep*share, angle, side.sign)
+	}
+	for k := 1; k <= 2; k++ {
+		s := orcaTrunkProfile().at(curve[k].X)
+		centre := maths.V(curve[k].X, s.centre, 0)
+		curve[k] = centre.Add(curve[k].Sub(centre).Scale(orcaRibBow))
+	}
+	return curve
+}
+
+// orcaRib adds rib n on side as one bone from the vertebra's transverse
+// process to its lower end, and for a sternal rib a sternal rib on from
+// there to the sternum.
+func orcaRib(bones *skeleton.Skeleton, n int, side orcaSide) error {
+	curve := orcaRibCurve(bones, n, side)
+	name := fmt.Sprintf("rib%d-%s", n, side.name)
+	if err := bones.Add(name, fmt.Sprintf("T%d", n), curve[0], curve[3],
+		orcaRibThick, .6*orcaRibThick); err != nil {
+		return err
 	}
 	if n > orcaRibSternal {
 		return nil
 	}
-	s := orcaTrunkProfile().at(head.X)
-	low := maths.V(head.X-.03, s.centre-orcaSternumLow*s.high,
+	foot := curve[3]
+	s := orcaTrunkProfile().at(foot.X)
+	low := maths.V(foot.X-.03, s.centre-orcaSternumLow*s.high,
 		side.sign*orcaSternumGap)
-	return bones.Add(fmt.Sprintf("rib%d-%s-sternal", n, side.name), parent,
-		head, low, .6*orcaRibThick, .6*orcaRibThick)
+	return bones.Add(name+"-sternal", name, foot, low, .6*orcaRibThick,
+		.6*orcaRibThick)
 }
 
 // orcaSternum adds the breastbone on the belly's midline, under the
@@ -125,7 +140,7 @@ func orcaHas(bones *skeleton.Skeleton, name string) bool {
 const (
 	orcaSpineReach    = .55  // a neural spine's height, of the room above it
 	orcaSpineSlope    = .30  // how far back it leans, of its height
-	orcaProcessReach  = .45  // a transverse process's reach, of the trunk's half width
+	orcaProcessReach  = .45  // a transverse process's reach, of the half width
 	orcaChevronReach  = .35  // a chevron's depth, of the room below it
 	orcaProcessThick  = .012 // half thickness of a process at its root
 	orcaSpinedCaudals = 14   // caudals that carry a neural spine
