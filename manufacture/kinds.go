@@ -79,12 +79,10 @@ const (
 	housing
 )
 
-// maker is what a row knows: how to make one of its kind from a seed, how
-// big what it would make is, and whether a sensor sees it, the last two
-// without making it. Every kind that is made is a maker, and so is every
-// object a set holds that is not a kind of thing in the table.
-type maker interface {
-	made(from seed) (good, error)
+// object is what a plan asks of anything a set holds, made or not: how big
+// it is, and whether a sensor sees it, without making it. A laser is an
+// object that makes no good; a kind of thing is a maker.
+type object interface {
 	// extent is the box that holds everything made would make from from,
 	// in the thing's own frame. It may be too large, never too small. A
 	// maker that cannot say it from its recipe's numbers says it by
@@ -95,6 +93,16 @@ type maker interface {
 	// spans. Most makers answer it by seenFrom.
 	seen(from seed, at maths.Subspace, by sensor.Eye) (sensor.Seen, error)
 }
+
+// maker is what a row knows: how to make one of its kind from a seed, and,
+// as every object does, how big that is and whether a sensor sees it.
+type maker interface {
+	object
+	made(from seed) (good, error)
+}
+
+// Laser is an object, and makes no good.
+var _ object = Laser{}
 
 // kind is a row of the table: a name, and how one is made.
 //
