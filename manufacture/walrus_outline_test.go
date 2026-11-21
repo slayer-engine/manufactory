@@ -39,7 +39,7 @@ func TestWalrusOutlineIsABullsLength(t *testing.T) {
 func TestWalrusOutlineEnclosesABullsMass(t *testing.T) {
 	// "weighing up to 1200 to 1500 kg", read; the density is picked.
 	const density, least, most = 1030., 1200., 1500.
-	mass := density * testWalrusOutline(t).volume()
+	mass := density * testWalrusOutline(t).volume(walrusFloor)
 	if !(mass >= least && mass <= most) {
 		t.Fatalf("the outline holds %.0f kg, outside %.0f to %.0f",
 			mass, least, most)
@@ -206,12 +206,19 @@ func TestWalrusOutlineRefusesABadTable(t *testing.T) {
 }
 
 func TestWalrusSectionAreaIsItsShapes(t *testing.T) {
+	none := math.Inf(-1)
 	round := walrusSection{wide: .5, high: .25, square: 2}
-	if area := round.area(); !(math.Abs(area-math.Pi*.5*.25) <= .002) {
+	if area := round.area(none); !(math.Abs(area-math.Pi*.5*.25) <= .002) {
 		t.Fatalf("an ellipse's area came to %.4f", area)
 	}
+	if area := round.area(0); !(math.Abs(area-math.Pi*.5*.25/2) <= .002) {
+		t.Fatalf("the half of an ellipse over its middle came to %.4f", area)
+	}
+	if area := round.area(round.high + .01); area != 0 {
+		t.Fatalf("an ellipse wholly under the ground has the area %.4f", area)
+	}
 	square := walrusSection{wide: .5, high: .25, square: 40}
-	if area := square.area(); !(math.Abs(area-4*.5*.25) <= .02) {
+	if area := square.area(none); !(math.Abs(area-4*.5*.25) <= .02) {
 		t.Fatalf("a nearly square section's area came to %.4f", area)
 	}
 	disc := walrusSection{wide: .5, high: .5, square: 2}

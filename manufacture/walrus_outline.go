@@ -25,8 +25,8 @@ import (
 // lying with its chest propped on its fore flippers, the head carried
 // level with the shoulders, the belly flat on the ground. The whole is
 // held to the two numbers read. It is 3.09 m from nose to tail, and by
-// the trapezoid rule over the rows it encloses about 1.4 cubic metres,
-// about 1450 kg at a density of 1.03, before the ground flattens it.
+// the trapezoid rule over the rows it encloses about 1.4 cubic metres
+// over the ground, about 1400 kg at a density of 1.03.
 
 // walrusStation is one row of the outline: how far behind the nose it
 // lies, the half width, the heights of the back and of the underside
@@ -49,13 +49,13 @@ var walrusStations = []walrusStation{
 	// the neck, to the shoulders
 	{behind: 0.60, wide: .330, top: .925, bottom: .260, square: 2.3},
 	{behind: 0.80, wide: .440, top: .945, bottom: .090, square: 2.2},
-	{behind: 0.95, wide: .490, top: .955, bottom: -.020, square: 2.2},
+	{behind: 0.95, wide: .480, top: .955, bottom: -.020, square: 2.2},
 	// the trunk: the fore flippers, the greatest girth, the navel, the hips
-	{behind: 1.10, wide: .510, top: .940, bottom: -.070, square: 2.2},
-	{behind: 1.30, wide: .515, top: .915, bottom: -.080, square: 2.2},
-	{behind: 1.60, wide: .490, top: .865, bottom: -.080, square: 2.2},
-	{behind: 1.90, wide: .445, top: .820, bottom: -.070, square: 2.2},
-	{behind: 2.20, wide: .380, top: .735, bottom: -.060, square: 2.2},
+	{behind: 1.10, wide: .498, top: .940, bottom: -.070, square: 2.2},
+	{behind: 1.30, wide: .502, top: .915, bottom: -.080, square: 2.2},
+	{behind: 1.60, wide: .478, top: .865, bottom: -.080, square: 2.2},
+	{behind: 1.90, wide: .434, top: .820, bottom: -.070, square: 2.2},
+	{behind: 2.20, wide: .372, top: .735, bottom: -.060, square: 2.2},
 	{behind: 2.50, wide: .305, top: .610, bottom: -.040, square: 2.2},
 	// the rump and the tail, to its tip
 	{behind: 2.75, wide: .230, top: .480, bottom: -.010, square: 2.2},
@@ -291,27 +291,29 @@ func (outline *walrusOutline) girth(x float64) float64 {
 	return total
 }
 
-// volume is the space the outline encloses, in cubic metres, by the
-// trapezoid rule over its sections: each section's area is that of its
-// shape, found by summing thin strips.
-func (outline *walrusOutline) volume() float64 {
+// volume is the space the outline encloses over a ground at the height
+// floor, in cubic metres, by the trapezoid rule over its sections.
+func (outline *walrusOutline) volume(floor float64) float64 {
 	total := 0.
 	for i := 1; i < len(outline.sections); i++ {
 		a, b := outline.sections[i-1], outline.sections[i]
-		total += (a.area() + b.area()) / 2 * outline.step
+		total += (a.area(floor) + b.area(floor)) / 2 * outline.step
 	}
 	return total
 }
 
-// area is the section's area: four times the area of one quarter, summed
-// in strips across the half width.
-func (section walrusSection) area() float64 {
+// area is the area of the section that lies over the height floor,
+// summed in thin upright strips across its half width and doubled.
+func (section walrusSection) area(floor float64) float64 {
 	const strips = 256
 	n := section.square
-	quarter := 0.
+	half := 0.
 	for i := 0; i < strips; i++ {
 		out := (float64(i) + .5) / strips
-		quarter += math.Pow(1-math.Pow(out, n), 1/n) / strips
+		reach := section.high * math.Pow(1-math.Pow(out, n), 1/n)
+		top := section.centre + reach
+		bottom := math.Max(section.centre-reach, floor)
+		half += math.Max(top-bottom, 0) * section.wide / strips
 	}
-	return 4 * section.wide * section.high * quarter
+	return 2 * half
 }

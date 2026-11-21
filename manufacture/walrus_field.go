@@ -11,8 +11,8 @@ import (
 // pit for each nostril, and the groove between the two muzzle pads. Each
 // is placed on the outline's own surface, so a head of another size
 // carries them with it. Widths and depths are picked; a depth is in the
-// field's units, where walrusThreshold over walrusOutlineReach is one
-// metre of hide.
+// density's units, and walrusCutDepth says how far in metres it moves
+// the hide.
 const (
 	// walrusEyeStation, walrusEyeDrop and walrusEyeOut place the eye in the
 	// skull's frame: its share of the skull's length forward of the
@@ -22,9 +22,10 @@ const (
 	walrusEyeStation = .47
 	walrusEyeDrop    = -.08
 	walrusEyeOut     = .17
-	// walrusNostrilStation and walrusNostrilOut place a nostril on top of
-	// the muzzle, behind the pads' face. Picked.
+	// walrusNostrilStation, walrusNostrilDrop and walrusNostrilOut place a
+	// nostril on top of the muzzle, behind the pads' face. Picked.
 	walrusNostrilStation = 1.04
+	walrusNostrilDrop    = -.06
 	walrusNostrilOut     = .04
 	// walrusEyeWidth and walrusEyeDepth are the hollow round an eye.
 	walrusEyeWidth = .05
@@ -44,7 +45,8 @@ func walrusEyeSocket(side float64) maths.Vec {
 // walrusNostril is about where each nostril opens, in the skull's frame:
 // on the top of the muzzle, over the front of the premaxilla.
 func walrusNostril(side float64) maths.Vec {
-	return walrusFrame.at(walrusNostrilStation, side*walrusNostrilOut, -.06)
+	return walrusFrame.at(walrusNostrilStation, side*walrusNostrilOut,
+		walrusNostrilDrop)
 }
 
 // walrusEyeOn is the eye's place on the outline's own surface: at the
@@ -156,14 +158,47 @@ func walrusBodyDensity(outline *walrusOutline, masses []walrusMass,
 // stops growing, so that it stays a finite number. Chosen.
 const walrusOutlineDeep = 20
 
+const (
+	// walrusFaint is the least density the height is taken of, so that
+	// far from the body it stays a finite number. Chosen.
+	walrusFaint = 1e-12
+	// walrusFloorRim is the width over which the edge is rounded where
+	// the belly meets the ground, in metres. Chosen.
+	walrusFloorRim = .02
+)
+
+// walrusHeight turns a density into the field the hide is meshed from:
+// nought where the density is walrusThreshold, negative inside. Where
+// only the outline gives the density it is the distance outside the
+// outline, in metres, so it runs evenly through the hide and the mesh's
+// straight-line placing of each point leaves no ripple at the grid's
+// spacing, as the density itself, which is curved there, would.
+func walrusHeight(density float64) float64 {
+	return -walrusOutlineReach *
+		math.Log(math.Max(density, walrusFaint)/walrusThreshold)
+}
+
+// walrusCutDepth is how far, in metres, a cut of the given depth moves
+// the hide in: the height at which the density is walrusThreshold and
+// the cut's depth together.
+func walrusCutDepth(cut float64) float64 {
+	return walrusOutlineReach * math.Log(1+cut/walrusThreshold)
+}
+
+// walrusOnGround is the field of a body lying on the ground: hide, a
+// height, with everything under the ground cut away and the edge
+// between them rounded.
+func walrusOnGround(hide float64, p maths.Vec) float64 {
+	return walrusSoftMax(hide, walrusFloor-p.Y, walrusFloorRim)
+}
+
 // walrusVolumeField is the field of the outline and the masses, flattened
 // on the ground: no face cut. It shows the form before any detail.
 func walrusVolumeField(outline *walrusOutline,
 	masses []walrusMass) func(maths.Vec) float64 {
 	return func(p maths.Vec) float64 {
-		hide := walrusThreshold - walrusBodyDensity(outline, masses, p)
-		return walrusSoftMax(hide, (walrusFloor-p.Y)*walrusPlaneScale,
-			walrusFloorRound)
+		return walrusOnGround(
+			walrusHeight(walrusBodyDensity(outline, masses, p)), p)
 	}
 }
 
@@ -185,12 +220,11 @@ func walrusField(outline *walrusOutline, masses []walrusMass,
 	}
 	creases := walrusCreasesOf(outline)
 	return func(p maths.Vec) float64 {
-		hide := walrusThreshold - walrusBodyDensity(outline, masses, p) +
-			face(p) + creases(p)
+		hide := walrusHeight(walrusBodyDensity(outline, masses, p)) +
+			walrusCutDepth(face(p)+creases(p))
 		if !ground {
 			return hide
 		}
-		return walrusSoftMax(hide, (walrusFloor-p.Y)*walrusPlaneScale,
-			walrusFloorRound)
+		return walrusOnGround(hide, p)
 	}, nil
 }

@@ -10,8 +10,8 @@ import (
 // here is short and uneven: it runs part of the way round the body,
 // leans back as it goes down the flank, wanders, and lies differently on
 // the two sides. None closes into a ring. Every place, depth and width
-// is picked; a depth is in the field's units, where walrusThreshold over
-// walrusOutlineReach is one metre of hide.
+// is picked; a depth is in the density's units, and walrusCutDepth says
+// how far in metres it moves the hide.
 
 // walrusCreaseLine is one crease. At is where along the body it crosses
 // the middle of the back, in rest metres, and lean how far back it lies

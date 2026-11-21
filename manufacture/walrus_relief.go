@@ -29,14 +29,8 @@ const (
 	walrusBossCell = .085
 	// walrusBossRadius is the width of an average boss.
 	walrusBossRadius = .036
-	// walrusPlaneScale makes the ground plane's distance as steep as the
-	// field, so the flat belly meets the body at a clean edge.
-	walrusPlaneScale = 2.0
 	// walrusFloor is the height of the ground the belly lies on.
 	walrusFloor = -.41
-	// walrusFloorRound is how round the edge is where the belly meets the
-	// floor plane, in field units.
-	walrusFloorRound = .05
 )
 
 // walrusFoldProfile is a groove at every whole number of u, from one at

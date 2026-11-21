@@ -114,7 +114,7 @@ func walrusBody(p maths.Vec) maths.Light {
 		neckStart, neckEnd       = .50, 1.00
 		neckFade, neckGone       = 1.30, 1.45
 		bellyShare, backShare    = .70, .45
-		blotchScale, blotchShare = 1.6, .35
+		blotchScale, blotchShare = 1.6, .50
 		blotchLow, blotchHigh    = .45, .75
 	)
 	pale := walrusMix(walrusCinnamon, walrusPale, mottleShare*walrusNoise(p.Scale(mottleScale)))
