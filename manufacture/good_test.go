@@ -171,12 +171,12 @@ func TestAThingOfTooManyFacesIsRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// a thing past the budget costs memory and is made, not refused
 	over := good{parts: append(most.parts, part{shape: blade,
 		space: maths.Subspace{Scale: 1}})}
 	_, err = over.in(looks{body: bark}).things(maths.Subspace{})
-	if !errors.Is(err, errTooMany) {
-		t.Errorf("a thing of %d faces: %v, not %v", over.faces(), err,
-			errTooMany)
+	if errors.Is(err, errTooMany) {
+		t.Errorf("a thing of %d faces was refused: %v", over.faces(), err)
 	}
 }
 

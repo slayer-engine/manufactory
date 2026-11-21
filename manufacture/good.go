@@ -212,10 +212,12 @@ func (made good) placed(space maths.Subspace) (good, error) {
 	return made, nil
 }
 
-// mostFaces is the most faces a thing may have and still be flattened
-// into meshes. it is tuning from a measurement: ninja-gaiden found
-// flattening costs the cpu about 1 KB a triangle (64 conifers, 1.5
-// million triangles, 1.6 GB), so this many is about 100 MB a thing.
+// mostFaces is the faces a made thing's own budgets are drawn up within: a
+// tree's foliage, a city's chunks, a macro row's faces. it is tuning from
+// a measurement: ninja-gaiden found flattening costs the cpu about 1 KB a
+// triangle (64 conifers, 1.5 million triangles, 1.6 GB), so this many is
+// about 100 MB a thing. no thing is refused for having more: a thing past
+// it costs memory and time, and is drawn.
 const mostFaces = 100_000
 
 var (
@@ -299,17 +301,6 @@ func (made good) things(at maths.Subspace) ([]thing.Thing, error) {
 		return nil, errGood
 	}
 	skins, shadings := made.skins(), made.shadings()
-	// The flattening limit bounds temporary expanded surfaces. Groups
-	// retain their prototypes; the caller budgets their stored geometry.
-	flattened := 0
-	for of, skin := range skins {
-		if made.groups[of] == nil {
-			flattened += len(skin)
-		}
-	}
-	if flattened > mostFaces {
-		return nil, errTooMany
-	}
 	var things []thing.Thing
 	for _, one := range made.native {
 		one.Motion = thing.Still(one.At(0).Within(at))
