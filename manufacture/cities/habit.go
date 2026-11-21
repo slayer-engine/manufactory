@@ -49,6 +49,14 @@ type Ground struct {
 	// Climb is how many rows of terraces climb a slope and how they
 	// stand, for the contour.
 	Climb *Climb
+	// Frontage is the line of a channel a frontage stands along.
+	Frontage *Frontage
+}
+
+// OnFrontage is the ground of a frontage: the line its sites stand along
+// and nothing else.
+func OnFrontage(along Frontage) Ground {
+	return Ground{Frontage: &along}
 }
 
 // pitch is the ground one item takes in a layout in lanes, and which way
@@ -92,6 +100,15 @@ type Item struct {
 	// that lay items end to end; a row of terraces is one. It is nothing
 	// for an item that is not drawn in a row.
 	Run func(index int) (Run, error)
+	// Spacing is the room one of the item takes along a line, in metres,
+	// if Spaced: a tree on a quay, a boat along a wall.
+	Spacing float64
+	Spaced  bool
+	// Turn is how far clockwise of the line's direction the item's front
+	// looks, in degrees, if Turned. An item that is not Turned is left
+	// to face as the one who stands it chooses.
+	Turn   float64
+	Turned bool
 }
 
 // Site is one place for one item, and the way it faces.
@@ -130,11 +147,16 @@ const (
 	// HabitContour is the habit of rows of terraces climbing a slope
 	// along its contours.
 	HabitContour = "contour"
+	// HabitFrontage is the habit of items standing along the line of a
+	// channel: terraces end to end with their fronts to the water, or
+	// trees and boats at a spacing.
+	HabitFrontage = "frontage"
 )
 
 // HabitNames are the names a stand may give its habit.
 func HabitNames() []string {
-	return []string{habitLattice, HabitGrid, habitScatter, HabitContour}
+	return []string{habitLattice, HabitGrid, habitScatter, HabitContour,
+		HabitFrontage}
 }
 
 // HabitNamed is the habit of a name, or why there is none.
@@ -148,6 +170,8 @@ func HabitNamed(name string) (Habit, error) {
 		return scatter{}, nil
 	case HabitContour:
 		return contour{}, nil
+	case HabitFrontage:
+		return frontage{}, nil
 	}
 	return nil, fmt.Errorf("cities: no habit named %q, only %v", name,
 		HabitNames())
@@ -174,6 +198,9 @@ const (
 	rowLengthName    = "-row-length"
 	rowDepthName     = "-row-depth"
 	gridTurnName     = "-grid-turn"
+
+	frontageSpacingName = "-frontage-spacing"
+	frontageTurnName    = "-frontage-turn"
 )
 
 // ItemOf is what the data says of a kind's footprint and facing. A kind
@@ -202,6 +229,14 @@ func ItemOf(kind string) (Item, error) {
 		item.Faced = true
 		item.Facing = habitFacing{Heading: reader.of(kind + facingHeadName),
 			Spread: reader.of(kind + facingSpreadName)}
+	}
+	if reader.has(kind + frontageSpacingName) {
+		item.Spaced = true
+		item.Spacing = reader.of(kind + frontageSpacingName)
+	}
+	if reader.has(kind + frontageTurnName) {
+		item.Turned = true
+		item.Turn = reader.of(kind + frontageTurnName)
 	}
 	if reader.trouble != nil {
 		return Item{}, reader.trouble

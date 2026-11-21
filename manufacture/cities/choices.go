@@ -29,6 +29,9 @@ var slopeChoices []byte
 //go:embed towerlattice.yaml
 var towerLatticeChoices []byte
 
+//go:embed frontage.yaml
+var frontageChoices []byte
+
 // choiceFile is one design's data file: its name, for the messages that
 // refuse it, and what it holds.
 type choiceFile struct {
@@ -46,7 +49,8 @@ var choiceBook, choiceBookError = readBook(
 	choiceFile{"bivouac.yaml", bivouacChoices},
 	choiceFile{"scavenged.yaml", scavengedChoices},
 	choiceFile{"slope.yaml", slopeChoices},
-	choiceFile{"towerlattice.yaml", towerLatticeChoices})
+	choiceFile{"towerlattice.yaml", towerLatticeChoices},
+	choiceFile{"frontage.yaml", frontageChoices})
 
 // roleLooks is the material of each role the book colours.
 var roleLooks, roleLooksError = readMaterials(choiceBook)
