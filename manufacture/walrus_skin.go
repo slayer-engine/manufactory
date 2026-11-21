@@ -45,11 +45,8 @@ func walrusStroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
 func walrusSkin(pose walrusPose, yaw, phase float64) (func(maths.Vec) maths.Vec,
 	func(maths.Vec) maths.Vec, error) {
 	body := walrusRest
-	posed, err := walrusPoseOf(body, pose)
-	if err != nil {
-		return nil, nil, err
-	}
-	frames, err := walrusPosedFrames(body, walrusStroke(posed, yaw, phase))
+	frames, err := walrusPosedFrames(body,
+		walrusStroke(walrusPoseOf(body, pose), yaw, phase))
 	if err != nil {
 		return nil, nil, err
 	}

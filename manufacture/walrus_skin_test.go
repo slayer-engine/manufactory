@@ -125,17 +125,6 @@ func TestWalrusPosesKeepTheAnkleInItsReach(t *testing.T) {
 	}
 }
 
-// testWalrusPose is the rest skeleton's pose of that kind, failing the
-// test on an error.
-func testWalrusPose(t *testing.T, pose walrusPose) skeleton.Pose {
-	t.Helper()
-	posed, err := walrusPoseOf(walrusRest, pose)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return posed
-}
-
 func TestWalrusFlipperThatCannotReachTheGroundIsRefused(t *testing.T) {
 	// Turning the skull moves no flipper, so no angle of it rests one.
 	_, err := walrusRestOnGround(walrusRest, skeleton.Pose{}, "skull",
@@ -163,7 +152,8 @@ func TestWalrusPoseThatTurnsNoBoneIsRefused(t *testing.T) {
 }
 
 func TestWalrusSwimmingTrailsTheHindFlippers(t *testing.T) {
-	frames, err := walrusPosedFrames(walrusRest, testWalrusPose(t, walrusSwimming))
+	frames, err := walrusPosedFrames(walrusRest,
+		walrusPoseOf(walrusRest, walrusSwimming))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +165,7 @@ func TestWalrusSwimmingTrailsTheHindFlippers(t *testing.T) {
 }
 
 func TestWalrusHauledOutRestsOnItsForeFlippers(t *testing.T) {
-	frames := walrusRest.tree.Frames(testWalrusPose(t, walrusHauledOut))
+	frames := walrusRest.tree.Frames(walrusPoseOf(walrusRest, walrusHauledOut))
 	for _, side := range []string{"left", "right"} {
 		bone, at := walrusRest.bone("metacarpal 3 " + side)
 		height := frames[at].Apply(bone.Head()).Y

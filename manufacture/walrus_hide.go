@@ -159,7 +159,7 @@ type walrusHideTexture struct{}
 func (walrusHideTexture) At(p maths.Vec) maths.Light {
 	const (
 		dotWidth, padShare   = .0030, .75
-		scarShare, hairShare = .30, .22
+		scarShare, hairShare = .12, .22
 	)
 	colour := walrusBody(p)
 	pad := walrusPadShare(p)

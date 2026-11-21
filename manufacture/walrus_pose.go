@@ -17,8 +17,8 @@ const (
 	// walrusLying is the rest pose: lying on land, belly on the ground,
 	// hind flippers turned forward under the body.
 	walrusLying walrusPose = iota
-	// walrusHauledOut is propped up on the fore flippers with the chest
-	// lifted and the head raised, hind flippers forward under the body.
+	// walrusHauledOut is lying as at rest, the chest on the fore flippers,
+	// with the neck raised and the head lifted and held level.
 	walrusHauledOut
 	// walrusSwimming is the body straight, the head in line with it, the
 	// fore flippers laid back along the sides and the hind flippers
@@ -41,35 +41,26 @@ var (
 var errWalrusGround = errors.New("walrus: no turn rests the flipper on the ground")
 
 // walrusPoseOf is the pose made from rest by turning joints. Angles are
-// chosen. It refuses a pose whose flippers cannot be brought to rest.
-func walrusPoseOf(body *walrusBones, pose walrusPose) (skeleton.Pose, error) {
+// chosen.
+func walrusPoseOf(body *walrusBones, pose walrusPose) skeleton.Pose {
 	switch pose {
 	case walrusHauledOut:
-		return walrusHauledOutPose(body)
+		return walrusHauledOutPose()
 	case walrusSwimming:
-		return walrusSwimmingPose(body), nil
+		return walrusSwimmingPose(body)
 	}
-	return skeleton.Pose{}, nil
+	return skeleton.Pose{}
 }
 
-// walrusHauledOutPose lifts the chest about the head of the thirteenth
-// thoracic vertebra, raises the neck and levels the head, then swings
-// each upper arm down until the fore flipper rests on the ground again.
-func walrusHauledOutPose(body *walrusBones) (skeleton.Pose, error) {
-	pose := skeleton.Pose{}.
-		With("thoracic 13", skeleton.NewTurn(walrusSideAxis, .12)).
-		With("cervical 7", skeleton.NewTurn(walrusSideAxis, .18)).
-		With("cervical 3", skeleton.NewTurn(walrusSideAxis, .10)).
-		With("skull", skeleton.NewTurn(walrusSideAxis, -.12))
-	for _, name := range []string{"left", "right"} {
-		rested, err := walrusRestOnGround(body, pose, "humerus "+name,
-			"metacarpal 3 "+name)
-		if err != nil {
-			return skeleton.Pose{}, err
-		}
-		pose = rested
-	}
-	return pose, nil
+// walrusHauledOutPose raises the neck at its root and again halfway up,
+// and turns the head back down to level. The chest and the fore flippers
+// stay where they rest: the fore limb at rest is at its full reach
+// downward, so a lifted chest would take the flippers off the ground.
+func walrusHauledOutPose() skeleton.Pose {
+	return skeleton.Pose{}.
+		With("cervical 7", skeleton.NewTurn(walrusSideAxis, .28)).
+		With("cervical 4", skeleton.NewTurn(walrusSideAxis, .16)).
+		With("skull", skeleton.NewTurn(walrusSideAxis, -.26))
 }
 
 // walrusSwimmingPose lowers the head into line, lays the fore flippers
