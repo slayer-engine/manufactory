@@ -18,28 +18,48 @@ func (coat sealCoat) At(point maths.Vec) maths.Light {
 	return coat.Within(point, 0)
 }
 
-func (coat sealCoat) Within(point maths.Vec, footprint float64) maths.Light {
+// ground is the coat's colour under its marks, dark on the back and
+// light on the belly with a broad mottling, and how far the point lies
+// on the light side, from none to one.
+func (coat sealCoat) ground(point maths.Vec) (maths.Light, float64) {
 	lightSide := 1 - maths.Smooth(-.16, .19, point.Y)
 	mottling := noise.Gradient(coat.seed+1, point.X*5, point.Y*7, point.Z*7)
 	back := maths.RGB(.24, .235, .205)
 	belly := maths.RGB(.52, .485, .410)
-	base := back.Scale(1 - lightSide).Add(belly.Scale(lightSide)).
-		Scale(1 + .26*mottling)
+	return back.Scale(1 - lightSide).Add(belly.Scale(lightSide)).
+		Scale(1 + .26*mottling), lightSide
+}
+
+// sealMarkColour is the colour of the coat's marks at their darkest.
+var sealMarkColour = maths.RGB(.032, .030, .023)
+
+// sealBellyMarkFade is how much fainter a mark is on the light belly.
+const sealBellyMarkFade = .29
+
+func (coat sealCoat) Within(point maths.Vec, footprint float64) maths.Light {
+	base, lightSide := coat.ground(point)
 
 	// Work in centimetre-scale cells, with a slowly varying domain warp
 	// to break up repeated spot outlines and mix blotches with speckles.
-	warp := noise.Gradient(coat.seed+2, point.X*48, point.Y*48, point.Z*48)
-	pattern := maths.V(point.X*16+warp*.27, point.Y*21+warp*.21, point.Z*21-warp*.24)
+	pattern := coat.pattern(point)
 	speckle := maths.Smooth(.24, .59,
 		noise.Gradient(coat.seed+3, point.X*94, point.Y*94, point.Z*94))
 	speckle *= 1 - maths.Smooth(.0025, .012, footprint)
-	mark := math.Max(coat.spots(pattern, footprint), .46*speckle)
-	mark *= 1 - .29*lightSide
-	dark := maths.RGB(.032, .030, .023)
-	return base.Scale(1 - mark).Add(dark.Scale(mark))
+	mark := math.Max(coat.spots(pattern, footprint, 1), .46*speckle)
+	mark *= 1 - sealBellyMarkFade*lightSide
+	return base.Scale(1 - mark).Add(sealMarkColour.Scale(mark))
 }
 
-func (coat sealCoat) spots(at maths.Vec, footprint float64) float64 {
+// pattern is the point in spot-cell coordinates, warped by a slowly
+// varying domain warp.
+func (coat sealCoat) pattern(point maths.Vec) maths.Vec {
+	warp := noise.Gradient(coat.seed+2, point.X*48, point.Y*48, point.Z*48)
+	return maths.V(point.X*16+warp*.27, point.Y*21+warp*.21, point.Z*21-warp*.24)
+}
+
+// spots is how far a point lies in a spot, with every spot's radius
+// multiplied by grow. A grow above one gives the spots' halos.
+func (coat sealCoat) spots(at maths.Vec, footprint, grow float64) float64 {
 	x, y, z := math.Floor(at.X), math.Floor(at.Y), math.Floor(at.Z)
 	fade := .043 + math.Min(.32, footprint*11)
 	var mark float64
@@ -53,7 +73,7 @@ func (coat sealCoat) spots(at maths.Vec, footprint float64) float64 {
 					coatCellGap(at.Z, behind) > .76 {
 					continue
 				}
-				mark = math.Max(mark, coat.cellSpot(at, left, below, behind, fade))
+				mark = math.Max(mark, coat.cellSpot(at, left, below, behind, fade, grow))
 			}
 		}
 	}
@@ -64,9 +84,9 @@ func coatCellGap(coordinate, corner float64) float64 {
 	return math.Max(corner+.15-coordinate, coordinate-corner-.85)
 }
 
-func (coat sealCoat) cellSpot(at maths.Vec, x, y, z, fade float64) float64 {
+func (coat sealCoat) cellSpot(at maths.Vec, x, y, z, fade, grow float64) float64 {
 	i, j, k := int64(x), int64(y), int64(z)
-	radius := .22 + .21*noise.Hash3(coat.seed+4, i, j, k)
+	radius := grow * (.22 + .21*noise.Hash3(coat.seed+4, i, j, k))
 	centre := maths.V(x+.15+.70*noise.Hash3(coat.seed+5, i, j, k),
 		y+.15+.70*noise.Hash3(coat.seed+6, i, j, k),
 		z+.15+.70*noise.Hash3(coat.seed+7, i, j, k))
