@@ -139,12 +139,12 @@ func (laying *fronted) along(index int, each frontReach) error {
 // reaches is the straight reaches of the line of fronts, in the order they
 // are laid, or why the line has no fronts.
 func (along Frontage) reaches() ([]frontReach, error) {
-	if len(along.Line) < 2 || !(along.Gap >= 0) ||
-		math.IsNaN(along.Offset) || math.IsInf(along.Offset, 0) {
+	if len(along.Line) < 2 || !(along.Gap >= 0) || !(along.Offset > 0) ||
+		math.IsInf(along.Offset, 0) {
 		return nil, fmt.Errorf("cities: a frontage needs a line of two "+
-			"points or more, a gap that is not negative and an offset, not "+
-			"%d points, gap %v, offset %v", len(along.Line), along.Gap,
-			along.Offset)
+			"points or more, a gap that is not negative and an offset to "+
+			"one side above nought, not %d points, gap %v, offset %v",
+			len(along.Line), along.Gap, along.Offset)
 	}
 	line := along.points()
 	directions, err := directionsOf(line)
