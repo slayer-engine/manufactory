@@ -18,6 +18,12 @@ numbers:
   says: the room a poplar takes along a quay, a narrow crown and a gap
   kind: picked
   by: "frontage study, by eye"
+- name: salix-alba-frontage-spacing
+  value: 12
+  unit: m
+  says: the room a white willow takes along a line, a broad crown and a gap
+  kind: picked
+  by: "native flora study, by the crown's scale"
 - name: sampan-frontage-spacing
   value: 10
   unit: m
