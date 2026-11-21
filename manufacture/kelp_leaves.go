@@ -66,12 +66,15 @@ func (plant kelpPlant) node(into *kelpMembers, key int, point, way maths.Vec,
 // bladeFrame is the way a blade lies: its length streaming downstream,
 // toward plus x, lifted by its bladder and a little along its stipe and
 // out to its side; on the canopy it floats level or sinks, never above the
-// surface. Its bow, the curve along its length, turns toward the floor.
+// surface. It is turned about its own length by a draw of its own, so
+// some show their broad face to a viewer and some their edge. In still
+// water it streams nowhere and stands out from its stipe all round.
 func (plant kelpPlant) bladeFrame(key int, way, side maths.Vec,
 	floating bool) maths.Orientation {
 	book := kelpRead
 	lift := book.pick("blade-lift", plant.from, key)
-	axis := maths.XAxis.Scale(book.constantOf("blade-stream")).
+	stream := book.constantOf("blade-stream") * plant.lean()
+	axis := maths.XAxis.Scale(stream).
 		Add(maths.Up.Scale(book.constantOf("blade-buoy"))).
 		Add(side.Scale(math.Sin(lift))).
 		Add(way.Scale(math.Cos(lift) * kelpAlong))
@@ -84,9 +87,9 @@ func (plant kelpPlant) bladeFrame(key int, way, side maths.Vec,
 		width = side
 	}
 	width = width.Unit()
-	if width.Cross(axis).Y > 0 {
-		width = width.Neg()
-	}
+	normal := width.Cross(axis)
+	twist := math.Pi * plant.from.draw(growing, key, 6)
+	width = width.Scale(math.Cos(twist)).Add(normal.Scale(math.Sin(twist)))
 	return maths.Orientation{X: width, Y: axis, Z: width.Cross(axis)}
 }
 

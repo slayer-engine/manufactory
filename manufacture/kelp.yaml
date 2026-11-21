@@ -28,13 +28,13 @@ figures:
   segment: {least: 0.5, most: 0.5, basis: "picked: the length of one straight run of a stipe"}
   fan: {least: 0.4, most: 1.2, basis: "picked: how far a stipe's top stands from its foot's middle with no current; stipes rise together"}
   spread: {least: 0.05, most: 0.15, basis: "picked: how wide round the holdfast's middle the stipes start; they branch from near the base (wikipedia-macrocystis)"}
-  node-spacing: {least: 0.2, most: 0.4, basis: "picked: blades come at irregular intervals (wikipedia-macrocystis), no spacing given"}
+  node-spacing: {least: 0.15, most: 0.3, basis: "picked: blades come at irregular intervals (wikipedia-macrocystis), no spacing given"}
   blade-length: {least: 0.4, most: 0.9, basis: "cited: wikipedia-macrocystis, blades 35 cm long on the smaller form; the larger form's picked longer"}
-  blade-width: {least: 0.05, most: 0.09, basis: "cited: wikipedia-macrocystis, blades 5 cm wide; the upper end picked"}
+  blade-width: {least: 0.06, most: 0.12, basis: "cited: wikipedia-macrocystis, blades 5 cm wide; the upper end picked"}
   blade-thickness: {least: 0.003, most: 0.003, basis: "picked"}
   ruffle-height: {least: 0.005, most: 0.012, basis: "picked: the height of the ruffle at a blade's edge"}
   ruffle-waves: {least: 8, most: 14, basis: "picked: ruffles along a blade's length"}
-  blade-lift: {least: 0.4, most: 0.8, basis: "picked: how far a blade stands from its stipe sideways, in radians"}
+  blade-lift: {least: 0.9, most: 1.3, basis: "picked: how far a blade stands from its stipe sideways, in radians"}
   blade-curve: {least: 0.15, most: 0.35, basis: "picked: how far a blade's tip bows from its straight line, over its length"}
   float-length: {least: 0.06, most: 0.1, basis: "picked: a gas bladder at the base of each blade (wikipedia-macrocystis), no size given"}
   holdfast-radius: {least: 0.15, most: 0.3, basis: "picked"}
@@ -56,8 +56,8 @@ physics:
   # session that wrote this file.
   follow: {value: 0.6, unit: "share", basis: "picked: how much of the water's orbit a plant takes up"}
   tip-width: {value: 0.2, unit: "share", basis: "picked: a blade's width at its ends, over its widest"}
-  blade-stream: {value: 0.9, unit: "share of a blade's axis", basis: "picked: how much a blade streams downstream, toward plus x, the way the current runs"}
-  blade-buoy: {value: 0.35, unit: "share of a blade's axis", basis: "picked: how much the bladder at its base lifts a blade (wikipedia-pneumatocyst)"}
+  blade-stream: {value: 1.6, unit: "share of a blade's axis", basis: "picked: how much a blade streams downstream, toward plus x, in the greatest current; less in less"}
+  blade-buoy: {value: 0.6, unit: "share of a blade's axis", basis: "picked: how much the bladder at its base lifts a blade (wikipedia-pneumatocyst)"}
   float-aspect: {value: 1.8, unit: "length over radius", basis: "picked"}
   holdfast-cone: {value: 0.18, unit: "m", basis: "picked: the radius at the foot of a holdfast finger one metre long"}
 # Named water motions a set may ask for by kind name. The swell is a
