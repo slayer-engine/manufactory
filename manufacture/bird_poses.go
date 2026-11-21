@@ -35,11 +35,11 @@ const (
 	birdFoldElbow    = 2.75
 	birdFoldWrist    = -2.8
 	birdFoldRoll     = 1.2
-	birdFoldDrop     = .02 // a folded feather's droop below the trunk
+	birdFoldDrop     = .02  // a folded feather's droop below the trunk
 	birdFoldOut      = -.03 // and its lean in toward the flank
-	birdDihedral     = .06 // a gliding wing raised above level
-	birdTailClosed   = .05 // a closed tail's spread
-	birdGlideBill    = .08 // the bill below level in flight
+	birdDihedral     = .06  // a gliding wing raised above level
+	birdTailClosed   = .05  // a closed tail's spread
+	birdGlideBill    = .08  // the bill below level in flight
 )
 
 // How the neck bends in each of its thirds, from the chest to the
