@@ -55,6 +55,22 @@ func walrusFresh5(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
 	return parts, nil
 }
 
+// walrusFresh5Volumes is the walrus's volumes alone, at rest: the hide the
+// masses over the skeleton make before any fold, face cut or boss, in a
+// plain grey, for seeing the form.
+func walrusFresh5Volumes() ([]thing.Thing, error) {
+	rest := func(p maths.Vec) maths.Vec { return p }
+	hide, err := bioformFieldMeshGrid(walrusVolumeField(walrusMasses()), rest,
+		walrusGridX, walrusGridY, walrusGridZ)
+	if err != nil {
+		return nil, err
+	}
+	plain := &thing.Material{Name: "walrus volumes", Colour: maths.Grey(.45),
+		Gloss: .1, Satin: .5}
+	return []thing.Thing{{Shape: hide, Material: plain,
+		Motion: walrusStill(maths.Vec{})}}, nil
+}
+
 // walrusHeadParts is the eye, nostril, tusk and bristles of one side,
 // each carried rigidly with the head by head.
 func walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.Vec,

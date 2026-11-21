@@ -53,8 +53,8 @@ type walrusSoft struct {
 	side, back, under float64
 }
 
-// walrusBodySoft, walrusNeckSoft, walrusTailSoft and walrusHeadSoft are
-// the soft tissue of each region. The head's is skin and a thin layer of
+// walrusBodySoft, walrusNeckSoft and walrusHeadSoft are the soft tissue
+// of each region. The head's is skin and a thin layer of
 // muscle; the muzzle pads are built apart.
 var (
 	walrusBodySoft = walrusSoft{
@@ -67,27 +67,43 @@ var (
 		back:  .06 + walrusBlubberThickness + walrusNeckSkin,
 		under: .02 + walrusBlubberThickness + walrusSkinThickness,
 	}
-	walrusTailSoft = walrusSoft{side: .06, back: .06, under: .06}
 	walrusHeadSoft = walrusSoft{side: .05, back: .05, under: .04}
 )
 
-// thinned is the soft tissue made thinner by share of itself, as the neck's
-// is toward the head.
-func (soft walrusSoft) thinned(share float64) walrusSoft {
-	keep := 1 - share
-	return walrusSoft{side: soft.side * keep, back: soft.back * keep,
-		under: soft.under * keep}
+// toward is the soft tissue share of the way from this to other, as the
+// neck's thick skin gives way to the body's over the first ribs.
+func (soft walrusSoft) toward(other walrusSoft, share float64) walrusSoft {
+	mix := func(x, y float64) float64 { return x + (y-x)*share }
+	return walrusSoft{side: mix(soft.side, other.side),
+		back: mix(soft.back, other.back), under: mix(soft.under, other.under)}
 }
+
+// The neck and the tail are not sized vertebra by vertebra: a section
+// there is eased between its neighbours, the chest and the back of the
+// skull for the neck, the sacrum and a small tip for the tail, so that
+// the outline runs on without a step. Sizing each neck vertebra on its
+// own made the neck wider than the front of the chest and left a collar
+// round its base; sizing the tail on its own left a step at the hip.
+const (
+	// walrusNeckFullness is how long a bull's neck keeps the girth of its
+	// chest before it narrows to the head: the power of the ease. Chosen.
+	walrusNeckFullness = 1.6
+	// walrusSmoothPasses is how many times the sections are averaged with
+	// their neighbours, a quarter, a half and a quarter, to round any
+	// step left between regions.
+	walrusSmoothPasses = 2
+)
+
+// walrusTailTip is the section at the tip of the tail, the hide over the
+// last vertebra. Chosen.
+var walrusTailTip = walrusStation{wide: .06, above: .05, below: .05}
 
 // walrusStations is the hide's sections along the axis at rest, from the
 // tip of the tail to the snout.
 func walrusStations(body *walrusBones) []walrusStation {
-	var stations []walrusStation
-	for n := walrusCaudalCount; n >= 1; n-- {
-		share := float64(n-1) / float64(walrusCaudalCount)
-		stations = append(stations, walrusVertebraStation(body, "caudal", n,
-			.02+.14*(1-share), .04*(1-share), walrusTailSoft))
-	}
+	sacrum := walrusVertebraStation(body, "sacral", walrusSacralCount,
+		.17, .20, walrusBodySoft)
+	stations := walrusTailStations(body, sacrum)
 	for n := walrusSacralCount; n >= 1; n-- {
 		stations = append(stations, walrusVertebraStation(body, "sacral", n,
 			.17, .20, walrusBodySoft))
@@ -100,12 +116,61 @@ func walrusStations(body *walrusBones) []walrusStation {
 	for n := walrusThoracicCount; n >= 1; n-- {
 		stations = append(stations, walrusChestStation(body, n))
 	}
-	for n := walrusCervicalCount; n >= 1; n-- {
-		share := float64(walrusCervicalCount-n) / float64(walrusCervicalCount-1)
-		stations = append(stations, walrusVertebraStation(body, "cervical", n,
-			.22-.06*share, .18-.04*share, walrusNeckSoft.thinned(.5*share)))
+	head := walrusHeadStations(body)
+	stations = append(stations,
+		walrusNeckStations(body, stations[len(stations)-1], head[0])...)
+	return append(walrusSmoothed(stations), head...)
+}
+
+// walrusTailStations is the sections at the tail's vertebrae, tip first,
+// eased from the sacrum's down to the tip's.
+func walrusTailStations(body *walrusBones, sacrum walrusStation) []walrusStation {
+	var stations []walrusStation
+	for n := walrusCaudalCount; n >= 1; n-- {
+		at, _, _, _ := walrusVertebraOf(body, "caudal", n)
+		share := maths.Smooth(0, 1, float64(n)/float64(walrusCaudalCount))
+		stations = append(stations, walrusBetween(at, sacrum, walrusTailTip, share))
 	}
-	return append(stations, walrusHeadStations(body)...)
+	return stations
+}
+
+// walrusNeckStations is the sections at the neck's vertebrae, from the
+// seventh to the atlas, eased from the chest's to the back of the skull's,
+// keeping the chest's girth a long way up the neck.
+func walrusNeckStations(body *walrusBones, chest,
+	skull walrusStation) []walrusStation {
+	var stations []walrusStation
+	for n := walrusCervicalCount; n >= 1; n-- {
+		at, _, _, _ := walrusVertebraOf(body, "cervical", n)
+		share := float64(walrusCervicalCount+1-n) / float64(walrusCervicalCount+1)
+		stations = append(stations, walrusBetween(at, chest, skull,
+			math.Pow(share, walrusNeckFullness)))
+	}
+	return stations
+}
+
+// walrusBetween is a section at at, share of the way from a's sizes to
+// b's.
+func walrusBetween(at maths.Vec, a, b walrusStation, share float64) walrusStation {
+	mix := func(x, y float64) float64 { return x + (y-x)*share }
+	return walrusStation{at: at, wide: mix(a.wide, b.wide),
+		above: mix(a.above, b.above), below: mix(a.below, b.below)}
+}
+
+// walrusSmoothed is the sections with their sizes averaged with their
+// neighbours' walrusSmoothPasses times; the end sections keep theirs.
+func walrusSmoothed(stations []walrusStation) []walrusStation {
+	for pass := 0; pass < walrusSmoothPasses; pass++ {
+		next := append([]walrusStation{}, stations...)
+		for i := 1; i+1 < len(stations); i++ {
+			a, b, c := stations[i-1], stations[i], stations[i+1]
+			next[i].wide = .25*a.wide + .5*b.wide + .25*c.wide
+			next[i].above = .25*a.above + .5*b.above + .25*c.above
+			next[i].below = .25*a.below + .5*b.below + .25*c.below
+		}
+		stations = next
+	}
+	return stations
 }
 
 // walrusVertebraStation is the section at one vertebra: inner half width
@@ -133,10 +198,8 @@ func walrusVertebraOf(body *walrusBones, region string,
 func walrusChestStation(body *walrusBones, number int) walrusStation {
 	const breast = -.33
 	at, radius, spine, _ := walrusVertebraOf(body, "thoracic", number)
-	soft := walrusBodySoft
-	if number <= 3 {
-		soft = walrusNeckSoft
-	}
+	soft := walrusNeckSoft.toward(walrusBodySoft,
+		maths.Smooth(1, 4, float64(number)))
 	return walrusStation{at: at, wide: walrusRibHalf(number) + soft.side,
 		above: radius*.8 + spine + soft.back,
 		below: at.Y - breast + soft.under}

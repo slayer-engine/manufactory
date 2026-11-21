@@ -105,6 +105,7 @@ func table() map[string]maker {
 	rows["bay-seal"] = baySealKind{}
 	rows["walrus-fresh-5"] = walrusFresh5Kind{}
 	rows["walrus-fresh-5-skeleton"] = walrusFresh5Kind{bones: true}
+	rows["walrus-fresh-5-volumes"] = walrusFresh5Kind{volumes: true}
 	rows["walrus-fresh-5-hauled-out"] = walrusFresh5Kind{pose: walrusHauledOut}
 	rows["walrus-fresh-5-swimming"] = walrusFresh5Kind{pose: walrusSwimming}
 	rows["hatz-gargoyle"] = hatzGargoyleKind{}

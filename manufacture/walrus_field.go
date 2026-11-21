@@ -128,6 +128,26 @@ func walrusFace(p maths.Vec) float64 {
 	return total
 }
 
+// walrusDensity is the summed density of every mass at p.
+func walrusDensity(masses []walrusMass, p maths.Vec) float64 {
+	density := 0.
+	for _, mass := range masses {
+		density += mass.density(p)
+	}
+	return density
+}
+
+// walrusVolumeField is the field of the masses alone, flattened on the
+// ground: no folds, no face cut, no bosses. It shows the volumes the bones
+// carry, before any detail is cut into them.
+func walrusVolumeField(masses []walrusMass) func(maths.Vec) float64 {
+	return func(p maths.Vec) float64 {
+		hide := walrusThreshold - walrusDensity(masses, p)
+		return walrusSoftMax(hide, (walrusFloor-p.Y)*walrusPlaneScale,
+			walrusFloorRound)
+	}
+}
+
 // walrusSoftMax is the larger of two numbers with the corner between them
 // rounded over round.
 func walrusSoftMax(a, b, round float64) float64 {
@@ -140,11 +160,7 @@ func walrusSoftMax(a, b, round float64) float64 {
 // body's weight rests.
 func walrusField(masses []walrusMass, ground bool) func(maths.Vec) float64 {
 	return func(p maths.Vec) float64 {
-		density := 0.
-		for _, mass := range masses {
-			density += mass.density(p)
-		}
-		hide := walrusThreshold - density
+		hide := walrusThreshold - walrusDensity(masses, p)
 		hide += walrusFolds(p) + walrusFace(p)
 		hide -= walrusBossLift * walrusBoss(p)
 		if !ground {
