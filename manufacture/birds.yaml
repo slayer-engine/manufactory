@@ -65,7 +65,7 @@ species:
       bill-depth: {least: 0.09, most: 0.09, basis: picked}
       bill-width: {least: 0.10, most: 0.10, basis: picked}
       spatula: {least: 0.26, most: 0.26, basis: picked}
-      stance: {least: 0.45, most: 0.45, basis: picked}
+      stance: {least: 0.35, most: 0.35, basis: picked}
       neck-bend: {least: 0.08, most: 0.08, basis: picked}
       bill-tilt: {least: 0.45, most: 0.45, basis: picked}
       cervicals: {least: 17, most: 17, basis: picked}
@@ -121,7 +121,7 @@ species:
       secondary: {least: 0.65, most: 0.65, basis: picked}
       bill-depth: {least: 0.12, most: 0.12, basis: picked}
       bill-width: {least: 0.10, most: 0.10, basis: picked}
-      stance: {least: 0.55, most: 0.55, basis: picked}
+      stance: {least: 0.40, most: 0.40, basis: picked}
       neck-bend: {least: 0.11, most: 0.11, basis: picked}
       bill-tilt: {least: 0.15, most: 0.15, basis: picked}
       cervicals: {least: 19, most: 19, basis: picked}
@@ -179,7 +179,7 @@ species:
       secondary: {least: 0.65, most: 0.65, basis: picked}
       bill-depth: {least: 0.14, most: 0.14, basis: picked}
       bill-width: {least: 0.11, most: 0.11, basis: picked}
-      stance: {least: 0.55, most: 0.55, basis: picked}
+      stance: {least: 0.40, most: 0.40, basis: picked}
       neck-bend: {least: 0.11, most: 0.11, basis: picked}
       bill-tilt: {least: 0.15, most: 0.15, basis: picked}
       cervicals: {least: 19, most: 19, basis: picked}
@@ -237,7 +237,7 @@ species:
       secondary: {least: 0.65, most: 0.65, basis: picked}
       bill-depth: {least: 0.14, most: 0.14, basis: picked}
       bill-width: {least: 0.11, most: 0.11, basis: picked}
-      stance: {least: 0.45, most: 0.45, basis: picked}
+      stance: {least: 0.35, most: 0.35, basis: picked}
       neck-bend: {least: 0.10, most: 0.10, basis: picked}
       bill-tilt: {least: 0.20, most: 0.20, basis: picked}
       cervicals: {least: 19, most: 19, basis: picked}
@@ -315,3 +315,59 @@ species:
       legs: {colour: [0.72, 0.60, 0.08], words: "yellow legs", basis: picked, source: "https://en.wikipedia.org/wiki/Yellow-legged_gull"}
       feet: {colour: [0.72, 0.60, 0.08], words: "yellow legs", basis: picked, source: "https://en.wikipedia.org/wiki/Yellow-legged_gull"}
       eye: {colour: [0.72, 0.62, 0.20], words: "a red ring around the eye; the iris not read", basis: picked, source: "https://en.wikipedia.org/wiki/Yellow-legged_gull"}
+  white-tern:
+    name: white tern
+    binomial: Gygis alba
+    plan: gull
+    native:
+      place: Rarotonga, Cook Islands
+      source: https://data.bishopmuseum.org/PBS/cookislands/species.asp?id=8500
+      quote: >-
+        Native, Resident Breeder; Marine, near-shore - pelagic, nest on
+        Land (Rarotonga marked ++++, which the page's key gives as very
+        common)
+    bill-shape: dagger
+    neck-in-flight: extended
+    legs-in-flight: tucked
+    figures:
+      length: {least: 0.23, most: 0.30, basis: read, source: "https://en.wikipedia.org/wiki/Gygis_alba: 23-30 cm (9.1-11.8 in) long"}
+      wingspan: {least: 0.76, most: 0.87, basis: read, source: "https://en.wikipedia.org/wiki/Gygis_alba: a wingspan of 76-87 cm (30-34 in)"}
+      bill: {least: 0.035, most: 0.040, basis: picked}
+      tarsus: {least: 0.012, most: 0.015, basis: picked}
+      head: {least: 0.16, most: 0.16, basis: picked}
+      neck: {least: 0.14, most: 0.14, basis: picked}
+      tail: {least: 0.30, most: 0.30, basis: picked}
+      depth: {least: 0.55, most: 0.55, basis: picked}
+      width: {least: 0.55, most: 0.55, basis: picked}
+      arm: {least: 0.60, most: 0.60, basis: picked}
+      humerus: {least: 0.28, most: 0.28, basis: picked}
+      forearm: {least: 0.34, most: 0.34, basis: picked}
+      tibia: {least: 1.60, most: 1.60, basis: picked}
+      femur: {least: 1.00, most: 1.00, basis: picked}
+      toe: {least: 1.60, most: 1.60, basis: picked}
+      secondary: {least: 0.45, most: 0.45, basis: picked}
+      bill-depth: {least: 0.20, most: 0.20, basis: picked}
+      bill-width: {least: 0.14, most: 0.14, basis: picked}
+      stance: {least: 0.10, most: 0.10, basis: picked}
+      neck-bend: {least: 0.05, most: 0.05, basis: picked}
+      bill-tilt: {least: 0.0, most: 0.0, basis: picked}
+      cervicals: {least: 13, most: 13, basis: picked}
+      thoracics: {least: 6, most: 6, basis: picked}
+      caudals: {least: 6, most: 6, basis: picked}
+      primaries: {least: 10, most: 10, basis: picked}
+      secondaries: {least: 14, most: 14, basis: picked}
+      rectrices: {least: 12, most: 12, basis: picked}
+    plumage:
+      crown: {colour: [0.82, 0.82, 0.81], words: "pure white plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      face: {colour: [0.82, 0.82, 0.81], words: "pure white plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      neck: {colour: [0.82, 0.82, 0.81], words: "pure white plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      back: {colour: [0.82, 0.82, 0.81], words: "pure white plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      wing: {colour: [0.82, 0.82, 0.81], words: "pure white plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      primaries: {colour: [0.82, 0.82, 0.81], words: "pure white plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      secondaries: {colour: [0.82, 0.82, 0.81], words: "pure white plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      tail: {colour: [0.82, 0.82, 0.81], words: "pure white plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      belly: {colour: [0.82, 0.82, 0.81], words: "pure white plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      bill: {colour: [0.03, 0.03, 0.05], words: "a long black to bluish-black bill", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      legs: {colour: [0.10, 0.11, 0.13], words: "dark grey", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}
+      feet: {colour: [0.25, 0.28, 0.33], words: "grading to bluish-grey, with yellow webs on the feet", basis: picked, source: "https://nzbirdsonline.org.nz/species/white-tern"}
+      eye: {colour: [0.02, 0.02, 0.02], words: "a narrow ring of black feathers round the eye", basis: picked, source: "https://en.wikipedia.org/wiki/Gygis_alba"}

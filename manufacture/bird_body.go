@@ -212,7 +212,7 @@ func (body *birdBody) wingPieces() []birdPiece {
 		for _, bone := range []struct {
 			name  string
 			width float64
-		}{{"humerus-", .3 * m.humerus}, {"ulna-", .22 * m.secondary *
+		}{{"humerus-", .15 * m.humerus}, {"ulna-", .22 * m.secondary *
 			longest}, {"carpometacarpus-", .12 * longest}} {
 			at, _ := body.bones.Find(bone.name + side.name)
 			b := body.bones.Bone(at)

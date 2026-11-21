@@ -56,7 +56,7 @@ const (
 	birdNeckRings    = 40
 	birdHeadRings    = 14
 	birdNeckClear    = 1.0 // the neck's skin begins this share of the trunk forward
-	birdBackLine     = .30 // the back's edge, of the depth below the spine
+	birdBackLine     = .55 // the back's edge, of the depth below the spine
 )
 
 // birdRing is one ring of the loft at rest: its centre and its half
