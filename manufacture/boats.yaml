@@ -1,7 +1,7 @@
 # The boats, in metres: a sampan, a steel
 # inshore fishing boat and a passenger ferry. Every number says where it
 # came from in its basis. recalled is a figure taken from memory and not
-# looked up, which is how Jane's brief of 2026-11-20 gave it: a length, or
+# looked up: a length, or
 # a rule of the collision regulations. picked is a figure chosen to look
 # right, as a boat of that sort is seen. Nothing here is measured, and a
 # range is where a seed picks from, so no two boats are alike.
@@ -209,4 +209,4 @@ lettering:
   names: [LUCKY STAR, SEA PEARL, GOOD FORTUNE, BRIGHT MOON, EASTERN WIND, GOLDEN FISH, HARVEST, CALM WATER, RISING TIDE, JADE SEA, NEW HOPE, SILVER WAVE]
   basis: picked
   chinese: {face: "", names: []}
-read: "recalled and picked, 2026-11-20: Jane's brief; no source was read"
+read: "recalled and picked; no source was read"

@@ -2,9 +2,6 @@ package cities
 
 import "testing"
 
-// These tests are written beside the code and have not been run: Jane's
-// word of 2026-11-20 is that no test is run tonight.
-
 func TestAScatterOverARectangleStaysInsideItAndIsTheSameEachTime(t *testing.T) {
 	t.Parallel()
 	box := Quarter{West: 100, South: 200, East: 160, North: 330}

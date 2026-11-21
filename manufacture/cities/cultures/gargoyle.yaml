@@ -11,7 +11,7 @@
 culture: gargoyle
 says: gargoyles on corbels, in a cornice wall of granite or concrete
 elements:
-- {element: gargoyle-count, says: "how many gargoyles stand in a row along the cornice", scope: district, draw: range, unit: gargoyles, whole: true, least: 5, most: 5, kind: picked, by: "gargoyle study, 2026-11-19, the row Jane asked to see"}
+- {element: gargoyle-count, says: "how many gargoyles stand in a row along the cornice", scope: district, draw: range, unit: gargoyles, whole: true, least: 5, most: 5, kind: picked, by: "gargoyle study, 2026-11-19, a row short enough to see whole"}
 - {element: gargoyle-pitch, says: "distance along the wall from one gargoyle to the next", scope: district, draw: range, unit: m, least: 6, most: 6, kind: picked, by: "gargoyle study, 2026-11-19, by eye, wide enough to read each alone"}
 - {element: end-margin, says: "wall left clear beyond the first and the last gargoyle", scope: district, draw: range, unit: m, least: 4, most: 4, kind: picked, by: "gargoyle study, 2026-11-19, by eye"}
 - {element: wall-height, says: "height of the wall from its foot to the top of its cornice", scope: district, draw: range, unit: m, least: 22, most: 22, kind: picked, by: "gargoyle study, 2026-11-19, by eye, a church or a courthouse"}

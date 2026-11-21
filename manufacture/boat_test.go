@@ -9,9 +9,6 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// The boats' tests are written beside the code and have not been run:
-// Jane's word of 2026-11-20 is that no test is run tonight.
-
 // boatNamesAll is every boat kind, under way and at anchor.
 func boatNamesAll() []string {
 	var names []string
@@ -361,7 +358,7 @@ func TestADataFileThatCannotMakeABoatIsRefused(t *testing.T) {
 }
 
 // boatLeastParts is the fewest real parts a boat has at its fullest detail:
-// several hundred, as Jane's bar for a made thing says.
+// several hundred, the bar for a made thing.
 const boatLeastParts = 200
 
 func TestEveryBoatHasHundredsOfRealPartsAtTheFullestDetail(t *testing.T) {
