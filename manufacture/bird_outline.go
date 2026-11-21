@@ -55,7 +55,7 @@ const (
 	birdTrunkRings   = 36
 	birdNeckRings    = 40
 	birdHeadRings    = 14
-	birdNeckClear    = 1.0 // the neck's skin begins this share of the trunk forward
+	birdNeckClear    = 1.0 // where the neck's skin begins, of the trunk
 	birdBackLine     = .55 // the back's edge, of the depth below the spine
 )
 
