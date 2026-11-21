@@ -197,6 +197,9 @@ func table() map[string]maker {
 	for name, row := range boatRows() {
 		rows[name] = row
 	}
+	for name, row := range fishRows() {
+		rows[name] = row
+	}
 	for name, row := range macroRows() {
 		rows[name] = row
 	}
