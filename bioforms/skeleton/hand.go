@@ -16,7 +16,7 @@ var errNoDigit = errors.New("skeleton: a digit needs a metacarpal")
 const (
 	elbowShare      = .8  // the humerus at the elbow
 	forearmShare    = .6  // the radius and the ulna
-	forearmApart    = .6  // how far the two lie each side of the line, in thicknesses
+	forearmApart    = .6  // the two's distance from the line, in thicknesses
 	carpalShare     = .5  // a wrist bone
 	digitRootShare  = .45 // a metacarpal at the knuckle
 	digitTipShare   = .25 // the last phalanx at the tip
