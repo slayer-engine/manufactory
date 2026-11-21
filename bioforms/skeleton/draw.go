@@ -72,22 +72,33 @@ func spindlePoints(bone Bone) []maths.Vec {
 	return append(points, bone.tail)
 }
 
+// spindleCorner is the place of point k of ring r of the spindle whose
+// points begin at start, after its head's pole.
+func spindleCorner(start, r, k int) int {
+	return start + 1 + r*drawAround + k%drawAround
+}
+
 // spindleFaces are the triangles of one spindle whose points begin at
 // start: a fan at each pole and two triangles for each quad between.
 func spindleFaces(start int) [][3]int {
 	rings := len(drawRings)
-	ring := func(r, k int) int { return start + 1 + r*drawAround + k%drawAround }
 	tail := start + 1 + rings*drawAround
 	faces := [][3]int{}
 	for k := 0; k < drawAround; k++ {
-		faces = append(faces, [3]int{start, ring(0, k+1), ring(0, k)})
-		faces = append(faces, [3]int{tail, ring(rings-1, k),
-			ring(rings-1, k+1)})
+		faces = append(faces, [3]int{start, spindleCorner(start, 0, k+1),
+			spindleCorner(start, 0, k)})
+		faces = append(faces, [3]int{tail, spindleCorner(start, rings-1, k),
+			spindleCorner(start, rings-1, k+1)})
 		for r := 0; r+1 < rings; r++ {
-			faces = append(faces, [3]int{ring(r, k), ring(r, k+1),
-				ring(r+1, k)}, [3]int{ring(r, k+1), ring(r+1, k+1),
-				ring(r+1, k)})
+			faces = append(faces, spindleQuad(start, r, k)...)
 		}
 	}
 	return faces
+}
+
+// spindleQuad is the two triangles between rings r and r+1 at point k.
+func spindleQuad(start, r, k int) [][3]int {
+	a, b := spindleCorner(start, r, k), spindleCorner(start, r, k+1)
+	c, d := spindleCorner(start, r+1, k), spindleCorner(start, r+1, k+1)
+	return [][3]int{{a, b, c}, {b, d, c}}
 }
