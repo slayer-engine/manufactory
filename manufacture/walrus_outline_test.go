@@ -81,7 +81,8 @@ func TestWalrusOutlineHasNoRingBeadOrWaist(t *testing.T) {
 				"side of the widest, %d", i, len(outline.sections), grew, at)
 		}
 	}
-	behind := (outline.last - outline.sections[at].x) / (outline.last - outline.first)
+	behind := (outline.last - outline.sections[at].x) /
+		(outline.last - outline.first)
 	if !(behind > .3 && behind < .5) {
 		t.Fatalf("the greatest width lies %.2f of the way back", behind)
 	}
@@ -213,8 +214,9 @@ func TestWalrusSectionAreaIsItsShapes(t *testing.T) {
 	if area := square.area(); !(math.Abs(area-4*.5*.25) <= .02) {
 		t.Fatalf("a nearly square section's area came to %.4f", area)
 	}
-	circle := walrusOutline{first: 0, last: 1, step: 1, sections: []walrusSection{
-		{x: 0, wide: .5, high: .5, square: 2}, {x: 1, wide: .5, high: .5, square: 2}}}
+	disc := walrusSection{wide: .5, high: .5, square: 2}
+	circle := walrusOutline{first: 0, last: 1, step: 1,
+		sections: []walrusSection{disc, disc}}
 	if girth := circle.girth(.5); !(math.Abs(girth-math.Pi) <= .001) {
 		t.Fatalf("a circle a metre across is %.4f round", girth)
 	}

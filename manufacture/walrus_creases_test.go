@@ -15,7 +15,8 @@ func TestWalrusCreaseIsDeepestOnItsLine(t *testing.T) {
 	if !(math.Abs(on-line.depth) <= 1e-9) {
 		t.Fatalf("on its line the crease cuts %.4f, not %.4f", on, line.depth)
 	}
-	if beside := line.cut(line.at-line.lean*round+line.width, round, 1); !(beside < on) {
+	beside := line.cut(line.at-line.lean*round+line.width, round, 1)
+	if !(beside < on) {
 		t.Fatalf("a width off its line the crease cuts %.4f", beside)
 	}
 	if far := line.cut(line.at+.5, round, 1); !(far < 1e-9) {
@@ -25,7 +26,8 @@ func TestWalrusCreaseIsDeepestOnItsLine(t *testing.T) {
 
 func TestWalrusCreaseStopsAtItsEnds(t *testing.T) {
 	line := walrusCreaseLine{at: 1, from: .8, to: 1.6, depth: .1, width: .03}
-	for _, round := range []float64{.8 - walrusCreaseFade, 1.6 + walrusCreaseFade, 3} {
+	for _, round := range []float64{.8 - walrusCreaseFade,
+		1.6 + walrusCreaseFade, 3} {
 		if got := line.cut(line.at, round, 1); got != 0 {
 			t.Fatalf("at %.2f rad round, past its end, the crease cuts %.4f",
 				round, got)

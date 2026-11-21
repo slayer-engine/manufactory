@@ -179,7 +179,7 @@ func TestWalrusHauledOutRestsOnItsForeFlippers(t *testing.T) {
 	for _, side := range []string{"left", "right"} {
 		bone, at := walrusRest.bone("metacarpal 3 " + side)
 		height := frames[at].Apply(bone.Head()).Y
-		if math.Abs(height-walrusFloor-.05) > .01 {
+		if !(math.Abs(height-walrusFloor-.05) <= .01) {
 			t.Fatalf("%s fore flipper at %.3f, not on the ground", side, height)
 		}
 	}
@@ -204,6 +204,24 @@ func TestWalrusUndersideIsFlat(t *testing.T) {
 	}
 	if resting < 1000 {
 		t.Fatalf("only %d vertices lie on the floor", resting)
+	}
+}
+
+func TestWalrusSkeletonWithNoSkullIsFaulted(t *testing.T) {
+	empty := &walrusBones{tree: skeleton.New(),
+		forms: map[string]skeleton.BoneForm{}}
+	walrusSkullOf(empty)
+	if !errors.Is(empty.fault, errWalrusForm) {
+		t.Fatalf("a skeleton with no skull has the fault %v", empty.fault)
+	}
+	if _, err := walrusPosedFrames(empty, skeleton.Pose{}); !errors.Is(err,
+		errWalrusForm) {
+		t.Fatalf("posing a skeleton with no skull gave %v", err)
+	}
+	whole := walrusSkeleton()
+	walrusSkullOf(whole)
+	if whole.fault != nil {
+		t.Fatalf("the walrus's own skeleton has the fault %v", whole.fault)
 	}
 }
 

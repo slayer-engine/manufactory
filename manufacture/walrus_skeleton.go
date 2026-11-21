@@ -265,9 +265,10 @@ func walrusRib(number int, at maths.Vec, side float64) skeleton.Arc {
 // walrusRibHalf is the half width of the chest at the rib of the given
 // number: narrow at the first rib, widest from the sixth. Chosen.
 func walrusRibHalf(number int) float64 {
-	const widest, narrowest = .30, .55
-	grow := narrowest + (1-narrowest)*maths.Smooth(0, 5, float64(number-1))
-	return widest * grow
+	const halfWidth, firstRibShare = .30, .55
+	grow := firstRibShare +
+		(1-firstRibShare)*maths.Smooth(0, 5, float64(number-1))
+	return halfWidth * grow
 }
 
 // walrusSternum is the breastbone: a row of sternebrae along the floor of

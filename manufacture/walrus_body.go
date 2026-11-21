@@ -1,6 +1,8 @@
 package manufacture
 
 import (
+	"errors"
+	"fmt"
 	"math"
 
 	"github.com/janearc/slayer/maths"
@@ -16,15 +18,28 @@ var walrusRest = walrusSkeleton()
 // walrusFrame is the skull's frame at rest.
 var walrusFrame = walrusSkullOf(walrusRest)
 
-// walrusSkullOf is the frame of the skull of the skeleton given.
+// errWalrusForm is a skeleton that lacks a bone the hide is built on, or
+// has it in a form the hide cannot read.
+var errWalrusForm = errors.New("walrus: the skeleton lacks a bone the hide is built on")
+
+// walrusSkullOf is the frame of the skull of the skeleton given. A
+// skeleton with no skull is given a fault, which refuses every pose.
 func walrusSkullOf(body *walrusBones) walrusSkullFrame {
-	skull, _ := body.forms["skull"].(walrusCranium)
+	skull, ok := body.forms["skull"].(walrusCranium)
+	if !ok && body.fault == nil {
+		body.fault = fmt.Errorf("%w: the skull", errWalrusForm)
+	}
 	return skull.frame
 }
 
-// walrusCanineOf is the tusk on one side of the skeleton at rest.
+// walrusCanineOf is the tusk on one side of the skeleton at rest. A
+// skeleton with no such tusk is given a fault, which refuses every pose.
 func walrusCanineOf(side float64) walrusCanine {
-	canine, _ := walrusRest.forms["tusk "+walrusSideName(side)].(walrusCanine)
+	name := "tusk " + walrusSideName(side)
+	canine, ok := walrusRest.forms[name].(walrusCanine)
+	if !ok && walrusRest.fault == nil {
+		walrusRest.fault = fmt.Errorf("%w: the %s", errWalrusForm, name)
+	}
 	return canine
 }
 
