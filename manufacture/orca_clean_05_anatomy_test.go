@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 )
@@ -188,15 +189,23 @@ func TestOrcaMarkingsAreNotADecal(t *testing.T) {
 	}
 }
 
-// TestOrcaJointsMoveOnlyTheTail checks the joints leave the head and
-// shoulder where they are and carry the tail furthest.
+// TestOrcaJointsMoveOnlyTheTail checks the swim's joints leave the head
+// and shoulder where they are and carry the tail.
 func TestOrcaJointsMoveOnlyTheTail(t *testing.T) {
-	head := maths.V(2, .1, .3)
-	if got := orcaPose(head, 1.3); got != head {
-		t.Fatalf("head moved to %v", got)
+	bones, err := orcaSkeleton()
+	if err != nil {
+		t.Fatal(err)
 	}
-	tail := maths.V(-3, 0, .5)
-	if orcaPose(tail, 1.3).Sub(tail).Len() < .1 {
+	spans := orcaAxis(bones)
+	frames := bones.Frames(orcaSwimPose(bones, 1.3))
+	head := maths.V(2, .1, .3)
+	moved := skeleton.Carry(head, frames, orcaBind(bones, spans, head))
+	if !moved.Near(head, 1e-9) {
+		t.Fatalf("head moved to %v", moved)
+	}
+	tail := maths.V(-2.9, 0, .5)
+	carried := skeleton.Carry(tail, frames, orcaBind(bones, spans, tail))
+	if carried.Sub(tail).Len() < .05 {
 		t.Fatal("tail did not move")
 	}
 }
