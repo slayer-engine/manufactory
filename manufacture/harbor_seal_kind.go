@@ -39,7 +39,7 @@ func (kind harborSealKind) rig() (*SealRig, error) {
 	if kind.onBones {
 		return NewSealRigOnBones()
 	}
-	return NewSealRig(), nil
+	return NewHarborSealRig(), nil
 }
 
 // harborSealRelaxed is a seal at rest with the head a little tucked, so

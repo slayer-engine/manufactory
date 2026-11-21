@@ -138,28 +138,9 @@ func harborSealBones() (*sealBones, error) {
 	return made, nil
 }
 
-// sealProfileAt is the rest skin's section at x, straight between the
-// profile's rows and held at its ends.
-func sealProfileAt(x float64) sealSection {
-	profile := harborSealProfile
-	if x <= profile[0].x {
-		return sealSection{x: x, y: profile[0].y,
-			width: profile[0].width, height: profile[0].height}
-	}
-	for index := 1; index < len(profile); index++ {
-		low, high := profile[index-1], profile[index]
-		if x <= high.x {
-			share := (x - low.x) / (high.x - low.x)
-			mix := func(a, b float64) float64 { return a + (b-a)*share }
-			return sealSection{x: x, y: mix(low.y, high.y),
-				width:  mix(low.width, high.width),
-				height: mix(low.height, high.height)}
-		}
-	}
-	last := profile[len(profile)-1]
-	return sealSection{x: x, y: last.y, width: last.width,
-		height: last.height}
-}
+// sealProfileAt is the rest skin's section at x: the outline's, which
+// the skeleton is laid inside.
+func sealProfileAt(x float64) sealSection { return sealOutlineAt(x) }
 
 // sealSpinePoint is the column's centre at rest at x.
 func sealSpinePoint(x float64) maths.Vec {

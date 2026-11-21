@@ -39,22 +39,22 @@ const sealWristLength = .03
 // thumb, in metres. The thumb has two phalanges, the others three. The
 // lengths are chosen, the first digit longest; no source was reached.
 var sealForeDigits = [5][]float64{
-	{.060, .040, .022},
-	{.052, .034, .022, .018},
-	{.048, .031, .020, .016},
-	{.044, .028, .018, .015},
-	{.040, .025, .016, .014},
+	{.078, .052, .029},
+	{.068, .044, .029, .023},
+	{.062, .040, .026, .021},
+	{.057, .036, .023, .020},
+	{.052, .033, .021, .018},
 }
 
 // sealHindDigits is each hind digit's metatarsal and phalanges, from the
 // first, in metres. Chosen, with the first and fifth longest so the
 // flipper's outer edges lead; no source was reached.
 var sealHindDigits = [5][]float64{
-	{.072, .052, .028},
-	{.062, .042, .028, .022},
-	{.058, .038, .026, .020},
-	{.062, .042, .028, .022},
-	{.070, .050, .034, .027},
+	{.094, .068, .036},
+	{.081, .055, .036, .029},
+	{.075, .049, .034, .026},
+	{.081, .055, .036, .029},
+	{.091, .065, .044, .035},
 }
 
 // Hind limb lengths, chosen: no record with them was reached.
@@ -80,14 +80,25 @@ var (
 	sealHindDigit = skeleton.Limits(-.4, .4, -.12, .12, 0, 0)
 )
 
-// sealForeArm is the direction the rest fore limb runs from the glenoid,
-// for the right side: back, down and out along the lower flank, so the
-// hand lies where the rig's foreflipper grows. Chosen.
-var sealForeArm = maths.V(-.8, -.35, .25)
+// sealGlenoid is the right shoulder joint at rest: beside the last neck
+// vertebrae, inside the skin. Chosen.
+var sealGlenoid = maths.V(.50, .067, .131)
 
-// sealHindFoot is the direction of the rest hind flipper, from the rig's
-// loft root to its tip in sealHind, for the right side.
-var sealHindFoot = maths.V(-.978, -.027, .205)
+// sealForeArm is the direction the rest fore limb runs from the glenoid,
+// for the right side: back along the flank, down and a little out, so
+// the forearm ends just under the skin below the flank's widest line
+// behind the axillary site, 30 percent of the length behind the nose,
+// and the hand trails back and down outside it. Chosen.
+var sealForeArm = maths.V(-.2, -.088, .064)
+
+// sealFlankOut is the way out of the skin at the right wrist: the hand's
+// plane is square to this as nearly as the arm allows. Chosen.
+var sealFlankOut = maths.V(0, -.274, .962)
+
+// sealHindFoot is the direction of the rest hind flipper for the right
+// side: straight back and a little toward the other foot, so the two
+// lie side by side behind the tail. Chosen.
+var sealHindFoot = maths.V(-1, 0, -.06)
 
 // sealMirror is a right-side point or direction taken to the side.
 func sealMirror(point maths.Vec, side float64) maths.Vec {
@@ -99,8 +110,8 @@ func sealMirror(point maths.Vec, side float64) maths.Vec {
 func sealForelimb(side float64) func(*sealBones) error {
 	return func(made *sealBones) error {
 		prefix := "fore-" + sealSideName(side) + "-"
-		glenoid := sealMirror(maths.V(.25, -.01, .14), side) // chosen
-		blade := glenoid.Add(sealMirror(maths.V(-.3, 1, -.25), side).
+		glenoid := sealMirror(sealGlenoid, side)
+		blade := glenoid.Add(sealMirror(maths.V(-.5, .7, -.45), side).
 			Unit().Scale(sealScapulaLength))
 		err := made.add(prefix+"scapula", "thoracic2", glenoid, blade,
 			.003, skeleton.NewBlade(glenoid, blade, sealScapulaBreadth/2, .003,
@@ -109,10 +120,11 @@ func sealForelimb(side float64) func(*sealBones) error {
 			return err
 		}
 		along := sealMirror(sealForeArm, side).Unit()
-		lead := maths.Up.Cross(along).Scale(side).Unit()
+		// The thumb's edge leads: forward and down, along the flank.
+		lead := sealMirror(sealFlankOut.Cross(sealForeArm), side).Unit()
 		hand := skeleton.NewHand(glenoid, along, lead, sealHumerusBreadth/2).
 			Arm(sealHumerusLength, sealRadiusLength, sealWristLength)
-		const spacing, splay = .011, .11 // chosen
+		const spacing, splay = .014, .06 // chosen
 		for digit, lengths := range sealForeDigits {
 			from := float64(2 - digit)
 			hand = hand.Digit(spacing*from, splay*from, lengths...)
@@ -183,7 +195,7 @@ func sealHindlimb(side float64) func(*sealBones) error {
 		if err != nil {
 			return err
 		}
-		aim := sealMirror(maths.V(-.80, -.03, .055), side) // chosen
+		aim := sealMirror(maths.V(-.80, -.02, .038), side) // chosen
 		ankle := knee.Add(aim.Sub(knee).Unit().Scale(sealTibiaLength))
 		err = made.add(name("tibia"), name("femur"), knee, ankle, .009,
 			skeleton.NewRod(knee, ankle, .012, sealShaftWaist), sealKnee)
@@ -213,13 +225,13 @@ func sealBlock(made *sealBones, name, parent string, start, way maths.Vec,
 }
 
 // sealFoot is the ankle, the tarsals and five digits of one hind
-// flipper, fanned across its chord with the first digit nearest the
-// midline.
+// flipper, fanned up and down so the two feet's soles face each other,
+// the first digit lowest.
 func sealFoot(made *sealBones, name func(string) string, ankle maths.Vec,
 	side float64,
 ) error {
 	foot := sealMirror(sealHindFoot, side).Unit()
-	outward := maths.Up.Cross(foot).Scale(side).Unit()
+	outward := maths.Up.Sub(foot.Scale(maths.Up.Dot(foot))).Unit()
 	err := sealBlock(made, name("astragalus"), name("tibia"), ankle, foot,
 		[3]float64{.032, .022, .018}, sealAnkle) // chosen
 	if err != nil {
@@ -238,7 +250,7 @@ func sealToes(made *sealBones, name func(string) string, ankle, foot,
 ) error {
 	tarsals := [5]string{"cuneiform-1", "cuneiform-2", "cuneiform-3",
 		"cuboid", "cuboid"}
-	const base, spacing, fan, thick = .056, .009, .06, .005 // chosen
+	const base, spacing, fan, thick = .056, .020, .045, .005 // chosen
 	for digit, lengths := range sealHindDigits {
 		from := float64(digit - 2)
 		start := ankle.Add(foot.Scale(base)).Add(outward.Scale(spacing * from))

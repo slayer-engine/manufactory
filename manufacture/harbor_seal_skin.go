@@ -39,13 +39,20 @@ func NewSealRigWithFlex(start float64) (*SealRig, error) {
 }
 
 func newSealRig(start float64) *SealRig {
-	return buildSealRig(start, (HarborSealPose{}).body())
+	return buildSealRig(start, (HarborSealPose{}).body(), true)
+}
+
+// NewHarborSealRig builds the rest skin with five-digit flippers, a
+// grown tail and the folds a pose bunches up, on the drawn profile.
+func NewHarborSealRig() *SealRig {
+	return buildSealRig(sealShoulder, (HarborSealPose{}).body(), false)
 }
 
 // buildSealRig builds the rest skin on the trunk's rings, from the tail
-// root to the muzzle, with the flippers grown from openings in them.
-func buildSealRig(start float64, rings [][]maths.Vec) *SealRig {
-	rig := &SealRig{flexStart: start}
+// root to the muzzle, with the flippers grown from openings in them. A
+// plain rig has flippers of plain rings and a capped tail root.
+func buildSealRig(start float64, rings [][]maths.Vec, plain bool) *SealRig {
+	rig := &SealRig{flexStart: start, plain: plain}
 	for _, ring := range rings {
 		for _, point := range ring {
 			point = sealMuzzle(point)
@@ -61,7 +68,11 @@ func buildSealRig(start float64, rings [][]maths.Vec) *SealRig {
 			}
 		}
 	}
-	rig.tail(alfaMiddle(rings[0]))
+	if plain {
+		rig.cap(sealBodyLoop(0), alfaMiddle(rings[0]), true, 0, 0)
+	} else {
+		rig.tail(alfaMiddle(rings[0]))
+	}
 	last := len(rings) - 1
 	rig.cap(sealBodyLoop(last), alfaMiddle(rings[last]), false, 0, 0)
 	for limb, opening := range sealOpenings {
@@ -190,6 +201,42 @@ var hindBranch = []sealBranchRing{
 	{-.290, -.018, .126, 1.08, .10, 1.38, 1, 1},
 }
 
+// A plain rig's foreflipper: six plain rings from the opening to a
+// narrow tip, with no digits.
+var forePlainBranch = []sealBranchRing{
+	{-.011, -.019, .047, .99, .86, .08, .44, 0},
+	{-.043, -.042, .092, 1.03, .63, .26, .66, 0},
+	{-.087, -.063, .130, .98, .40, .53, .87, 0},
+	{-.136, -.083, .156, .71, .29, .70, 1, 0},
+	{-.189, -.089, .176, .37, .16, .77, 1, 0},
+	{-.211, -.089, .178, .12, .08, .77, 1, 0},
+}
+
+// A plain rig's hindflipper: seven plain rings, with no digits.
+var hindPlainBranch = []sealBranchRing{
+	{-.018, -.007, .040, .87, .84, .35, .18, 0},
+	{-.065, -.015, .066, .88, .70, .74, .53, 0},
+	{-.127, -.024, .091, 1.16, .55, 1.05, .85, 0},
+	{-.198, -.027, .110, 1.37, .38, 1.26, 1, 0},
+	{-.253, -.025, .120, 1.20, .24, 1.38, 1, 0},
+	{-.282, -.019, .126, .63, .14, 1.38, 1, 0},
+	{-.294, -.017, .128, .23, .09, 1.38, 1, 0},
+}
+
+// sections is a flipper's rings from its opening outward: the plain
+// rig's own, or the given ones.
+func (rig *SealRig) sections(hind bool,
+	profile []sealBranchRing,
+) []sealBranchRing {
+	if !rig.plain {
+		return profile
+	}
+	if hind {
+		return hindPlainBranch
+	}
+	return forePlainBranch
+}
+
 func (rig *SealRig) branch(limb int, hole sealOpening) {
 	boundary := hole.boundary()
 	root := maths.Vec{}
@@ -200,6 +247,7 @@ func (rig *SealRig) branch(limb int, hole sealOpening) {
 	if hole.hind {
 		profile, hand = hindBranch, hindHand
 	}
+	profile = rig.sections(hole.hind, profile)
 	rig.limbs[limb] = sealLimb{root: root, side: hole.side, hind: hole.hind}
 	if !hole.hind {
 		rig.shoulder(limb, hole)

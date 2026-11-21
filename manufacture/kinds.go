@@ -102,9 +102,10 @@ func table() map[string]maker {
 		"home": homeRow()}
 	rows["guide-star-launcher"] = guideLauncher{}
 	rows["orca-clean-05"] = orcaClean05Kind{}
-	rows["bay-seal"] = harborSealKind{look: SealLook{Wet: .85, Nostrils: .8}, pose: sealHauledOut, onBones: true}
-	rows["bay-seal-swimming"] = harborSealKind{look: SealLook{Wet: 1, Nostrils: .9}, pose: sealSwimming, onBones: true}
-	rows["bay-seal-bones"] = baySealBonesKind{}
+	rows["bay-seal"] = baySealKind{}
+	rows["harbor-seal-hauled"] = sealBanana
+	rows["harbor-seal-swimming"] = sealStroke
+	rows["harbor-seal-bones"] = harborSealBonesKind{}
 	rows["harbor-seal"] = harborSealKind{look: SealLook{Wet: .85, Nostrils: .8}, pose: harborSealRelaxed}
 	rows["harbor-seal-dry"] = harborSealKind{look: SealLook{Wet: 0, Nostrils: 1}, pose: harborSealRelaxed}
 	rows["walrus-fresh-5"] = walrusFresh5Kind{}

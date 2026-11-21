@@ -185,14 +185,24 @@ func TestTheCoatsMarksRepeatForASeed(t *testing.T) {
 	}
 }
 
-func TestTheBaySealKindsAreBuiltOnBones(t *testing.T) {
-	for _, name := range []string{"bay-seal", "bay-seal-swimming"} {
-		row, found := table()[name].(harborSealKind)
-		if !found || !row.onBones {
+func TestTheSealOnItsBonesHasItsOwnKinds(t *testing.T) {
+	for _, name := range []string{"harbor-seal-hauled",
+		"harbor-seal-swimming"} {
+		row, found := table()[name].(sealLoftedKind)
+		if !found {
 			t.Fatalf("%s is not the seal built on its bones", name)
 		}
 		if err := row.pose.check(); err != nil {
 			t.Fatalf("%s's pose: %v", name, err)
 		}
+	}
+}
+
+func TestTheBaySealIsNotTheSealOnItsBones(t *testing.T) {
+	if _, old := table()["bay-seal"].(baySealKind); !old {
+		t.Fatal("bay-seal is no longer the bay scene's own seal")
+	}
+	if _, found := table()["bay-seal-swimming"]; found {
+		t.Fatal("the seal on its bones still has a bay seal's name")
 	}
 }

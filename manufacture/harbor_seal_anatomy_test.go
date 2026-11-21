@@ -57,7 +57,7 @@ func TestSealHandWebFallsShortOfItsDigits(t *testing.T) {
 }
 
 func TestSealRigFlippersEndInFiveSeparateDigits(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	points := rig.posed(SealRigPose{})
 	for index, limb := range rig.limbs {
 		var tips [sealDigits]maths.Vec
@@ -73,7 +73,7 @@ func TestSealRigFlippersEndInFiveSeparateDigits(t *testing.T) {
 }
 
 func TestSealRigHindFlippersTrailAtEveryLegalPose(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	for step := -8; step <= 8; step++ {
 		share := float64(step) / 8
 		pose := SealRigPose{Yaw: share, Hind: [2]float64{.8 * share, -.8 * share}}
@@ -93,7 +93,7 @@ func TestSealRigHindFlippersTrailAtEveryLegalPose(t *testing.T) {
 }
 
 func TestSealRigTailEndsBehindTheTrunkAndKeepsOneClosedSkin(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	skin, err := rig.Skin(SealRigPose{})
 	if err != nil {
 		t.Fatal(err)
@@ -111,7 +111,7 @@ func TestSealRigTailEndsBehindTheTrunkAndKeepsOneClosedSkin(t *testing.T) {
 }
 
 func TestSealRigRestHasNoFoldsAndTheNeckRollsOnTheInside(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	rest := rig.posed(SealRigPose{})
 	for index, point := range rest {
 		if point.Sub(rig.rest[index]).Len() > 1e-9 {
@@ -155,7 +155,7 @@ func TestSealRootFoldNeedsATurnAndStaysNearTheRoot(t *testing.T) {
 }
 
 func TestSealRigFoldsStayWithinTheirDepth(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	pose := SealRigPose{HeadPitch: -.9, Fore: [2]float64{-1, 1}, Hind: [2]float64{.7, -.7}}
 	most := math.Max(sealNeckDepth, sealRootDepth)
 	for index := range rig.vertices {
@@ -166,7 +166,7 @@ func TestSealRigFoldsStayWithinTheirDepth(t *testing.T) {
 }
 
 func TestSealRestHitFindsTheSkinFromOutside(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	point, normal, found := rig.restHit(maths.V(0, .5, 0), maths.V(0, -1, 0))
 	if !found || point.Y < .1 || point.Y > .3 || normal.Y < .9 {
 		t.Fatalf("back at the middle: %v %v %v", point, normal, found)
@@ -177,7 +177,7 @@ func TestSealRestHitFindsTheSkinFromOutside(t *testing.T) {
 }
 
 func TestSealPartsBuildEveryLandmarkOnTheSkin(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	var molds sealMolds
 	pose := harborSealRelaxed
 	look := SealLook{Wet: .5, Nostrils: .5}
@@ -205,7 +205,7 @@ func TestSealPartsBuildEveryLandmarkOnTheSkin(t *testing.T) {
 }
 
 func TestSealPartsHaveNoPinnaAndTheEarIsAnOpeningAtSkinLevel(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	var molds sealMolds
 	if err := rig.ear(SealRigPose{}, 1, SealLook{}, &molds); err != nil {
 		t.Fatal(err)
@@ -231,7 +231,7 @@ func sealMoldBox(mold *sealMold) maths.Box {
 }
 
 func TestSealNostrilsCloseToASeam(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	widths := make([]float64, 0, 2)
 	for _, shut := range []float64{0, 1} {
 		var molds sealMolds
@@ -247,7 +247,7 @@ func TestSealNostrilsCloseToASeam(t *testing.T) {
 }
 
 func TestSealNostrilsMirrorAsAV(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	var left, right sealMolds
 	if err := rig.nostril(SealRigPose{}, -1, SealLook{}, &left); err != nil {
 		t.Fatal(err)
@@ -265,7 +265,7 @@ func TestSealNostrilsMirrorAsAV(t *testing.T) {
 }
 
 func TestSealClawsEndEveryDigit(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	var molds sealMolds
 	rig.claws(rig.posed(SealRigPose{}), &molds)
 	box := sealMoldBox(&molds.horn)
@@ -278,7 +278,7 @@ func TestSealClawsEndEveryDigit(t *testing.T) {
 }
 
 func TestSealFurIsPlentifulAndWetHairLiesFlatter(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	pose := harborSealRelaxed
 	dry, err := rig.Fur(pose, SealLook{Seed: 7})
 	if err != nil {
@@ -301,7 +301,7 @@ func TestSealFurIsPlentifulAndWetHairLiesFlatter(t *testing.T) {
 }
 
 func TestSealFurIsRepeatableAndTakesItsSeed(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	one, err := rig.Fur(SealRigPose{}, SealLook{Seed: 3})
 	if err != nil {
 		t.Fatal(err)
@@ -317,7 +317,7 @@ func TestSealFurIsRepeatableAndTakesItsSeed(t *testing.T) {
 }
 
 func TestSealFurIsBareOnTheNoseAndAroundTheEye(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	discs, err := rig.bareDiscs()
 	if err != nil {
 		t.Fatal(err)
@@ -334,7 +334,7 @@ func TestSealFurIsBareOnTheNoseAndAroundTheEye(t *testing.T) {
 }
 
 func TestSealFurRefusesAPoseOutsideItsBounds(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	if _, err := rig.Fur(SealRigPose{HeadPitch: 2}, SealLook{}); err == nil {
 		t.Fatal("grew hair on an impossible pose")
 	}
@@ -347,7 +347,7 @@ func TestSealFurRefusesAPoseOutsideItsBounds(t *testing.T) {
 }
 
 func TestSealFlowRunsTailwardAndAwayFromTheFlipperRoots(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	field := rig.flowField()
 	back := field.at(maths.V(-.2, .1, 0))
 	if back.X > -.9 {
@@ -367,7 +367,7 @@ func TestSealFlowRunsTailwardAndAwayFromTheFlipperRoots(t *testing.T) {
 }
 
 func TestSealPelageDarkensWhenWetAndKeepsANosePad(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	dry, wet := rig.Pelage(SealLook{Seed: 5}), rig.Pelage(SealLook{Wet: 1, Seed: 5})
 	for _, point := range []maths.Vec{maths.V(0, .2, 0), maths.V(-.4, -.1, .12), maths.V(.3, .05, -.1)} {
 		if sealLuminance(wet.At(point)) >= sealLuminance(dry.At(point)) {
@@ -388,7 +388,7 @@ func sealLuminance(colour maths.Light) float64 {
 }
 
 func TestSealPelageStreaksFollowTheFlowAndFadeWithFootprint(t *testing.T) {
-	rig := NewSealRig()
+	rig := NewHarborSealRig()
 	pelage := rig.Pelage(SealLook{Seed: 5}).(sealPelage)
 	point := maths.V(-.2, .1, .05)
 	if pelage.streak(point, 0) == 0 {

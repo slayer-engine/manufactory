@@ -143,7 +143,7 @@ func TestSealAnkleRefusesATurnPastItsBones(t *testing.T) {
 }
 
 func TestSealBonesKindMakesOneClosedSolid(t *testing.T) {
-	kind, err := KindNamed("bay-seal-bones")
+	kind, err := KindNamed("harbor-seal-bones")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,7 +157,7 @@ func TestSealBonesKindMakesOneClosedSolid(t *testing.T) {
 }
 
 func TestSealBonesKindNeedsASeed(t *testing.T) {
-	if _, err := (baySealBonesKind{}).made(seed{}); err == nil {
+	if _, err := (harborSealBonesKind{}).made(seed{}); err == nil {
 		t.Fatal("an unsown seed made a skeleton")
 	}
 }

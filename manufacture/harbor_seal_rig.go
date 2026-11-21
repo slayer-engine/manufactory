@@ -29,6 +29,9 @@ type SealRig struct {
 	// bound ties the skin to the seal's skeleton; a rig without it is
 	// posed by its own spine frames.
 	bound *sealBound
+	// plain is the skin with flippers of plain rings, a capped tail root
+	// and no folds: what NewSealRig and NewSealRigWithFlex make.
+	plain bool
 }
 
 type sealVertex struct {
@@ -68,7 +71,8 @@ func (rig *SealRig) Skin(pose SealRigPose) (*mesh.Mesh, error) {
 }
 
 // posed is every rest vertex carried to the pose: the spine frame, the
-// head nod, the flipper turn and then the folds the bend bunches up.
+// head nod, the flipper turn and then, but on a plain rig, the folds
+// the bend bunches up.
 func (rig *SealRig) posed(pose SealRigPose) []maths.Vec {
 	if rig.bound != nil {
 		return rig.posedOnBones(pose)
@@ -88,7 +92,9 @@ func (rig *SealRig) posed(pose SealRigPose) []maths.Vec {
 			shifted := limb.posed(vertex.point, pose.angle(vertex.limb))
 			local = local.Add(shifted.Sub(vertex.point).Scale(vertex.weight))
 		}
-		local = local.Add(rig.fold(index, pose))
+		if !rig.plain {
+			local = local.Add(rig.fold(index, pose))
+		}
 		points[index] = frame.Out(local)
 	}
 	return points

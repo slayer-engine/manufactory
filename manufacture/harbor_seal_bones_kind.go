@@ -7,14 +7,14 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// baySealBonesKind is the harbor seal's skeleton alone, at rest, in the
-// rig's space: the study each step of the animal is built over.
-type baySealBonesKind struct{}
+// harborSealBonesKind is the harbor seal's skeleton alone, at rest, in
+// the rig's space: the study each step of the animal is built over.
+type harborSealBonesKind struct{}
 
 // sealBone is the colour of dry bone, chosen.
 var sealBone = maths.RGB(.62, .57, .48)
 
-func (baySealBonesKind) made(from seed) (good, error) {
+func (harborSealBonesKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
