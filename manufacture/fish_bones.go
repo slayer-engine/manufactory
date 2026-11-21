@@ -217,15 +217,17 @@ func (body *fishBody) jaws(name string, side float64) error {
 	gape := body.plan.figure("gape") * body.head()
 	half, wide := out.halfDepth(gape), out.halfWidth(gape)
 	hinge := body.at(gape, -fishJawChin*half, side*fishJawSide*wide)
-	tip := body.at(0, 0, 0)
-	bow := maths.V(0, 0, side*fishJawThick*wide)
 	thick := fishJawThick * half
+	// each side's tip stands its own thickness off the middle, so the two
+	// sides meet at the snout without sharing a point
+	tip := body.at(0, 0, side*thick)
+	bow := maths.V(0, 0, side*fishJawThick*wide)
 	if err := body.arc("premaxilla-"+name, "neurocranium",
 		fishCurve(hinge, tip, bow), thick, thick); err != nil {
 		return err
 	}
 	low := body.at(gape, -fishJawLow*half, side*fishJawSide*wide)
-	chin := body.at(0, -fishJawChin*half*fishSkullFront, 0)
+	chin := body.at(0, -fishJawChin*half*fishSkullFront, side*thick)
 	return body.arc("dentary-"+name, "neurocranium",
 		fishCurve(low, chin, bow), thick, thick)
 }
@@ -416,11 +418,11 @@ func (body *fishBody) medianFins() error {
 		if count == 0 {
 			continue
 		}
-		side := 1.
+		side, look := 1., "fin"
 		if name == "anal" {
-			side = -1
+			side, look = -1, "low-fin"
 		}
-		fin := fishFin{look: "fin", facing: maths.V(0, 0, 1)}
+		fin := fishFin{look: look, facing: maths.V(0, 0, 1)}
 		for k := 0; k < count; k++ {
 			ray, err := body.medianRay(name, k, count, spines, side)
 			if err != nil {

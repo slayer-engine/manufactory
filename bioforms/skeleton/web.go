@@ -111,10 +111,19 @@ func (sheet *Sheet) webPoints(rays []WebRay, steps int, thick float64,
 func (sheet *Sheet) webQuad(grid webGrid, i, j int) {
 	a, b := grid[i][j], grid[i+1][j]
 	c, d := grid[i+1][j+1], grid[i][j+1]
+	sheet.faced(a, b, c)
+	sheet.faced(a, c, d)
+}
+
+// faced adds a triangle to the front face and its mirror to the back,
+// unless all three corners lie where the web has no thickness: there
+// the two would be one triangle wound both ways, a flap of nothing.
+func (sheet *Sheet) faced(a, b, c [2]int) {
+	if a[0] == a[1] && b[0] == b[1] && c[0] == c[1] {
+		return
+	}
 	sheet.triangle(a[0], b[0], c[0])
-	sheet.triangle(a[0], c[0], d[0])
 	sheet.triangle(a[1], c[1], b[1])
-	sheet.triangle(a[1], d[1], c[1])
 }
 
 // webBase closes the web along its base between two rays' first points.

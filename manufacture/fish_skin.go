@@ -21,6 +21,8 @@ const (
 	fishLipShade   = .35   // picked: the mouth's line's darkness
 	fishCoverCurve = .06   // picked: the gill cover's edge's curve
 	fishCoverShade = .7    // picked: the gill cover's edge's darkness
+	fishCoverSide  = .45   // picked: the edge only on the flank, not over
+	fishBarLow     = -.6   // picked: how far down a bar runs, in half depths
 	fishSpotRowGap = 2.5   // picked: rows of spots apart, in spots
 	fishSpotJitter = .25   // picked: a spot's stray, of its pitch
 	fishSpotFlank  = .9    // picked: the flank spots keep to
@@ -49,6 +51,8 @@ type fishPaint struct {
 	stripeHeight, stripeWidth      float64
 	spotRows                       int
 	spotPitch, spotSize, spotRaise float64
+	barCount                       int
+	barWidth, barFrom              float64
 	number                         uint64
 }
 
@@ -66,7 +70,30 @@ func (plan fishPlan) paint() fishPaint {
 		spotRows:     plan.whole("spot-rows"),
 		spotPitch:    plan.figure("spot-pitch"),
 		spotSize:     plan.figure("spot-size") * out.length,
-		spotRaise:    plan.figure("spot-height"), number: plan.from.number}
+		spotRaise:    plan.figure("spot-height"),
+		barCount:     plan.whole("bar-count"),
+		barWidth:     plan.figure("bar-width"),
+		barFrom:      plan.figure("bar-from"), number: plan.from.number}
+}
+
+// barred is whether a point at share s, v of its half depth up, lies in
+// one of the fish's upright bars: evenly spaced from the first share to
+// the stalk, each so wide, down from the back to fishBarLow.
+func (paint fishPaint) barred(s, v float64) bool {
+	if paint.barCount == 0 || v < fishBarLow {
+		return false
+	}
+	pitch := 0.
+	if paint.barCount > 1 {
+		pitch = (paint.outline.stalkAt - paint.barFrom) /
+			float64(paint.barCount-1)
+	}
+	for k := 0; k < paint.barCount; k++ {
+		if math.Abs(s-paint.barFrom-float64(k)*pitch) < paint.barWidth/2 {
+			return true
+		}
+	}
+	return false
 }
 
 // At is the body's colour at a point of it at rest.
@@ -85,7 +112,7 @@ func (paint fishPaint) At(p maths.Vec) maths.Light {
 		off := (v - paint.stripeHeight) / paint.stripeWidth
 		colour = fishMix(colour, paint.stripe, math.Exp(-off*off))
 	}
-	if trunk && paint.spotted(p, s, half) {
+	if trunk && paint.spotted(p, s, half) || paint.barred(s, v) {
 		colour = paint.spot
 	}
 	return paint.lines(colour, p, s, v)
@@ -103,7 +130,8 @@ func (paint fishPaint) lines(colour maths.Light, p maths.Vec,
 		}
 	}
 	edge := paint.head * (fishCoverBack - fishCoverCurve*v*v)
-	if math.Abs(s-edge)*length < fishLipLine*length && math.Abs(v) < 1 {
+	flank := math.Abs(p.Z) > fishCoverSide*paint.outline.halfWidth(s)
+	if math.Abs(s-edge)*length < fishLipLine*length && flank {
 		return colour.Scale(fishCoverShade)
 	}
 	return colour
@@ -188,6 +216,7 @@ func (body *fishBody) looks() map[string]*thing.Material {
 	skin := plain("belly")
 	skin.Name, skin.Texture = plan.name+" skin", plan.paint()
 	return map[string]*thing.Material{"body": skin, "fin": plain("fin"),
-		"tail": plain("tail"), "finlet": plain("finlet"), "eye": eye,
+		"low-fin": plain("low-fin"), "tail": plain("tail"),
+		"finlet": plain("finlet"), "eye": eye,
 		"bone": plain("bone")}
 }

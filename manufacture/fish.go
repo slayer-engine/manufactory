@@ -68,7 +68,8 @@ var fishFigureNames = append([]string{"length", "depth", "deepest", "width",
 	"pectoral-rays", "pelvic-rays", "vertebrae", "precaudal", "keels",
 	"bend-from", "amplitude", "wavelength", "glide", "stripe-height",
 	"stripe-width", "spot-rows", "spot-pitch", "spot-size", "spot-height",
-	"ribs-from", "fin-thickness"}, fishSchoolNames...)
+	"ribs-from", "fin-thickness", "bar-count", "bar-width", "bar-from"},
+	fishSchoolNames...)
 
 // fishDrawNames are the draws a fish makes that are not figures, after
 // the figures' places in the seed.
@@ -77,9 +78,11 @@ var fishDrawNames = []string{"phase"}
 // fishMedianFins are the fins on the body's middle line, before the tail.
 var fishMedianFins = []string{"first-dorsal", "second-dorsal", "anal"}
 
-// fishLookNames are the looks every species gives.
-var fishLookNames = []string{"back", "belly", "fin", "tail", "finlet",
-	"stripe", "spot", "iris", "pupil", "bone"}
+// fishLookNames are the looks every species gives. The fin look is the
+// dorsal and pectoral fins'; low-fin is the anal and pelvic fins'; spot is
+// also the colour of bars.
+var fishLookNames = []string{"back", "belly", "fin", "low-fin", "tail",
+	"finlet", "stripe", "spot", "iris", "pupil", "bone"}
 
 // mostSchool is the most fish a school may hold, as a stand may.
 const mostSchool = 100000 // picked: the stand's own most

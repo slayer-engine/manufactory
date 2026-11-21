@@ -159,7 +159,7 @@ func (body *fishBody) pelvicRays(name, pelvis string, s, side float64) error {
 	count := plan.whole("pelvic-rays")
 	half, wide := outline.halfDepth(s), outline.halfWidth(s)
 	longest := plan.figure("pelvic") * outline.length
-	fin := fishFin{look: "fin"}
+	fin := fishFin{look: "low-fin"}
 	for k := 0; k < count; k++ {
 		share := float64(k) / float64(count-1)
 		spread := wide * fishPelvicSpread * (1 + share)
