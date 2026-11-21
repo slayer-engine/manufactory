@@ -105,6 +105,18 @@ func TestTheSkeletonIsTheSameEachSide(test *testing.T) {
 	}
 }
 
+func TestEachHalfOfEachJawHasTwelveTeeth(test *testing.T) {
+	bones := orcaTestSkeleton(test)
+	for _, side := range orcaSides {
+		for _, row := range []string{"lower", "upper"} {
+			prefix := side.name + "-" + row + "-tooth-"
+			if got := bones.Count(prefix); got != 12 {
+				test.Fatalf("%s: %d teeth", prefix, got)
+			}
+		}
+	}
+}
+
 // orcaMirrorName is the name of the bone on the other side from name;
 // a bone on the midline is its own mirror.
 func orcaMirrorName(name string) string {

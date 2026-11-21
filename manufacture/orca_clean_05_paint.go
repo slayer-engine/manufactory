@@ -61,6 +61,7 @@ func (orca05Paint) At(p maths.Vec) maths.Light {
 	marks := math.Max(orcaRakeMark(p), orcaScarMark(p))
 	colour = orcaMix(colour, orcaPale, orcaMarkPigment*marks)
 	colour = orcaMix(colour, orcaGum, orcaStep(.01, .02, orcaMouth(p)))
+	colour = orcaMix(colour, orcaPupil, orcaStep(.01, .025, orcaBlowhole(p)))
 	colour = orcaMix(colour, orcaIvory, 1-orcaStep(.002, .006, orcaTeeth(p)))
 	return orcaEyeColour(p, colour)
 }

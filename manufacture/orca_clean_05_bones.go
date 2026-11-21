@@ -101,6 +101,65 @@ func orcaSkull(bones *skeleton.Skeleton) error {
 	return nil
 }
 
+// The teeth in the bone: twelve in each half of each jaw, within the
+// "10-12 large, recurved teeth in each half of both jaws" of the
+// OBIS-SEAMAP species page and the 10 to 14 a quadrant of Heyning and
+// Dahlheim (1988). Their spacing, length and lean are chosen.
+const (
+	orcaToothCount  = 12   // teeth in each half of each jaw
+	orcaToothFirst  = .22  // share of the jaw's length to the rearmost tooth
+	orcaToothLast   = .92  // share to the foremost
+	orcaToothLong   = .055 // length of a tooth's crown and root together
+	orcaToothThick  = .011 // half thickness of a tooth at its root
+	orcaToothCurve  = .30  // how far a tooth leans back, of its length
+	orcaToothOutset = .7   // how far out on the jaw a row lies, of its thickness
+)
+
+// orcaToothRow adds a row of teeth along jaw on side, each set into the
+// bone's outer edge and pointing toward rise (up for the lower row,
+// down for the upper), named after the side and row, as
+// right-lower-tooth-3.
+func orcaToothRow(bones *skeleton.Skeleton, jaw, row string,
+	side orcaSide, rise float64,
+) error {
+	out := maths.V(0, 0, side.sign)
+	bone := bones.Bone(orcaMust(bones, jaw))
+	way := bone.Tail().Sub(bone.Head())
+	for n := 0; n < orcaToothCount; n++ {
+		share := orcaToothFirst + (orcaToothLast-orcaToothFirst)*
+			float64(n)/float64(orcaToothCount-1)
+		head, tail := bone.Thickness()
+		thick := head + share*(tail-head)
+		root := bone.Head().Add(way.Scale(share)).
+			Add(out.Scale(orcaToothOutset * thick)).
+			Add(maths.V(0, rise*thick, 0))
+		tip := root.Add(maths.V(-orcaToothCurve*orcaToothLong,
+			rise*orcaToothLong, 0))
+		name := fmt.Sprintf("%s-%s-tooth-%d", side.name, row, n+1)
+		if err := bones.Add(name, jaw, root, tip, orcaToothThick,
+			orcaToothThick/3); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// orcaToothRows adds the four rows: up from each mandible, down from
+// each side of the rostrum.
+func orcaToothRows(bones *skeleton.Skeleton) error {
+	for _, side := range orcaSides {
+		if err := orcaToothRow(bones, "mandible-"+side.name, "lower", side,
+			1); err != nil {
+			return err
+		}
+		if err := orcaToothRow(bones, "rostrum", "upper", side,
+			-1); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // orcaSide is one side of the animal: its name and the sign of z there.
 type orcaSide struct {
 	name string
@@ -125,8 +184,8 @@ func orcaSkeleton() (*skeleton.Skeleton, error) {
 	orcaSkeletonOnce.Do(func() {
 		bones := skeleton.New()
 		for _, add := range []func(*skeleton.Skeleton) error{orcaSkull,
-			orcaColumn, orcaProcesses, orcaRibs, orcaFlippers,
-			orcaPelvis} {
+			orcaToothRows, orcaColumn, orcaProcesses, orcaRibs,
+			orcaFlippers, orcaPelvis} {
 			if err := add(bones); err != nil {
 				orcaSkeletonErr = fmt.Errorf("orca skeleton: %w", err)
 				return

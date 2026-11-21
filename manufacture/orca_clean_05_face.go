@@ -76,13 +76,16 @@ func orcaTeeth(p maths.Vec) float64 {
 }
 
 // The blowhole: a crescent slit on the midline of the head's top, its
-// horns forward.
+// horns forward, an opening whose inside is painted dark. It lies over
+// the back of the braincase, where the nasal passage rises from the
+// bony nares at the skull's vertex and leans back; the place is chosen
+// from the skull of orca_clean_05_bones.go.
 const (
-	orcaBlowX     = 1.62 // x of the slit's middle
+	orcaBlowX     = 1.92 // x of the slit's middle
 	orcaBlowHalf  = .10  // half the slit's length across the head
 	orcaBlowHorn  = .04  // how far the horns lie ahead of the middle
-	orcaBlowWidth = .012 // half width of the slit
-	orcaBlowDepth = .03  // depth of the slit
+	orcaBlowWidth = .014 // half width of the slit, a little over a lattice step
+	orcaBlowDepth = .05  // depth of the slit
 )
 
 // orcaBlowhole is how deep the blowhole slit cuts at p.
