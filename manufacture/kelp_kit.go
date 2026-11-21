@@ -18,8 +18,8 @@ import (
 const (
 	kelpClasses      = 4    // picked: girths a stipe narrows through
 	kelpSides        = 6    // picked: flat sides round a stipe
-	kelpBladeRows    = 40   // picked: cells along a blade
-	kelpBladeCols    = 6    // picked: cells across a blade
+	kelpBladeRows    = 160  // picked: cells along a blade
+	kelpBladeCols    = 10   // picked: cells across a blade
 	kelpBladderSides = 8    // picked: flat sides round a gas bladder
 	kelpBladderRings = 7    // picked: rings along a gas bladder
 	kelpFingerTip    = 0.3  // picked: a finger's tip radius over its foot's
@@ -99,7 +99,7 @@ func kelpBladder(aspect float64) (*mesh.Mesh, error) {
 
 // kelpBladeShape is one blade's proportions, over a length of one.
 type kelpBladeShape struct {
-	width, thick, ruffle, waves, phase, tip float64
+	width, thick, ruffle, waves, phase, tip, curve float64
 }
 
 // kelpBlades makes the blade shapes the figures allow: each draws its
@@ -117,6 +117,7 @@ func kelpBlades(book kelpBook) ([]*mesh.Mesh, error) {
 			waves:  float64(book.count("ruffle-waves", from, 0)),
 			phase:  fullTurn * from.draw(picking, 0, variant),
 			tip:    book.constantOf("tip-width"),
+			curve:  book.pick("blade-curve", from, 0),
 		}
 		made, err := shape.skin().meshed()
 		if err != nil {
@@ -141,7 +142,9 @@ func (shape kelpBladeShape) point(row, column int, upper bool) maths.Vec {
 	if !upper {
 		face = -face
 	}
-	return maths.V(across*shape.width*kelpHalf*narrow, along, height+face)
+	bow := shape.curve * along * along
+	return maths.V(across*shape.width*kelpHalf*narrow, along,
+		height+face+bow)
 }
 
 // skin is the blade as a closed thin solid: an upper face, a lower and

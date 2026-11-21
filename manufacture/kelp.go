@@ -48,6 +48,7 @@ const (
 	kelpFingerLeast = 0.6      // picked: the shortest a finger is, over the longest
 	kelpJitter      = 0.35     // picked: how far a plant strays from its grid place, over the gap
 	kelpSmall       = 1e-6     // picked: a length below which a direction is none
+	kelpAlong       = 0.3      // picked: how much of a blade's axis runs along its stipe
 )
 
 // kelpRow is a kind of kelp: a plant or a forest of them, in a water.

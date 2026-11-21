@@ -32,11 +32,12 @@ var kelpNames = []string{"depth", "drop", "stipes", "stipe-foot-radius",
 	"blade-length", "blade-width", "blade-thickness", "ruffle-height",
 	"ruffle-waves", "blade-lift", "float-length",
 	"holdfast-radius", "holdfast-lobes", "canopy-reach", "variants",
-	"spacing", "plants"}
+	"spacing", "plants", "blade-curve"}
 
 // kelpPhysics are the constants the file must give.
 var kelpPhysics = []string{"gravity", "lean-reference", "lean-share",
-	"follow", "tip-width", "float-aspect", "holdfast-cone", "blade-hang"}
+	"follow", "tip-width", "float-aspect", "holdfast-cone", "blade-stream",
+	"blade-buoy"}
 
 // kelpLooks are the looks the file must give.
 var kelpLooks = []string{"stipe", "blade", "float"}
