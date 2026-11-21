@@ -5,7 +5,7 @@ import (
 
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/mesh"
 )
 
 const (
@@ -51,10 +51,11 @@ func walrusTuskRadius(t, angle float64) float64 {
 // walrusTusk is one tusk, a closed ring-by-ring mesh whose root sits in
 // the pit cut for it in the upper jaw. The last two vertices are the middle
 // of the root and the middle of the worn end. Every vertex is moved by skin
-// so the tusk follows the head.
-func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*shape.Mesh, error) {
+// so the tusk follows the head, and keeps its rest place so the ivory's
+// stain and rings are read along the tusk as it lies at rest.
+func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*mesh.Mesh, error) {
 	const sections, radial = walrusTuskSections, walrusTuskRadial
-	vs := make([]maths.Vec, 0, (sections+1)*radial+2)
+	rest := make([]maths.Vec, 0, (sections+1)*radial+2)
 	fs := make([][3]int, 0, 2*sections*radial+2*radial)
 	path := func(t float64) maths.Vec { return walrusTuskPath(side, t) }
 	for i := 0; i <= sections; i++ {
@@ -67,7 +68,7 @@ func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*shape.Mesh, erro
 			// normal first, then across, so the rings turn the way the
 			// faces below are wound.
 			ring := normal.Scale(r * math.Cos(angle)).Add(across.Scale(r * math.Sin(angle)))
-			vs = append(vs, skin(centre.Add(ring)))
+			rest = append(rest, centre.Add(ring))
 		}
 	}
 	for i := 0; i < sections; i++ {
@@ -79,53 +80,40 @@ func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*shape.Mesh, erro
 			fs = append(fs, [3]int{a, b, c}, [3]int{a, c, d})
 		}
 	}
-	root := len(vs)
-	vs = append(vs, skin(walrusTuskPath(side, 0)))
-	end := len(vs)
+	root := len(rest)
+	rest = append(rest, walrusTuskPath(side, 0))
+	end := len(rest)
 	tip := walrusTuskPath(side, 1)
 	rounded := tip.Add(tip.Sub(walrusTuskPath(side, 1-1./sections)).Unit().Scale(walrusTuskCap))
-	vs = append(vs, skin(rounded))
+	rest = append(rest, rounded)
 	for j := 0; j < radial; j++ {
 		k := (j + 1) % radial
 		fs = append(fs, [3]int{root, k, j},
 			[3]int{end, sections*radial + j, sections*radial + k})
 	}
-	return shape.NewMesh(vs, fs, nil, false)
+	posed := make([]maths.Vec, len(rest))
+	for i, p := range rest {
+		posed[i] = skin(p)
+	}
+	return mesh.NewWithRestPoints(posed, rest, fs, nil, false)
 }
 
-// walrusSurfaceX is the x at which the hide crosses the line at height y
-// and depth z, looking from in front, or false if no hide lies on it.
-func walrusSurfaceX(field func(maths.Vec) float64, y, z float64) (float64, bool) {
-	const (
-		inside, outside = 1.55, 1.98
-		steps           = 26
-	)
-	if field(maths.V(inside, y, z)) >= 0 || field(maths.V(outside, y, z)) < 0 {
-		return 0, false
-	}
-	low, high := inside, outside
-	for i := 0; i < steps; i++ {
-		x := (low + high) / 2
-		if field(maths.V(x, y, z)) < 0 {
-			low = x
-		} else {
-			high = x
-		}
-	}
-	return (low + high) / 2, true
-}
+// walrusLandmarkReach is how far either side of a landmark's own place the
+// hide is looked for, in metres. Chosen: wider than the eye's or a
+// nostril's pit.
+const walrusLandmarkReach = .10
 
 // walrusSurfaceZ is the depth at which the hide crosses the line at x and
-// y, going out from the middle on side, or false if it does not.
-func walrusSurfaceZ(field func(maths.Vec) float64, x, y, side float64) (float64, bool) {
-	const (
-		reach = .9
-		steps = 30
-	)
-	if field(maths.V(x, y, 0)) >= 0 {
+// y, going out on side from near to far (both distances from the middle),
+// or false if the hide does not cross between them.
+func walrusSurfaceZ(field func(maths.Vec) float64, x, y, side,
+	near, far float64) (float64, bool) {
+	const steps = 30
+	if field(maths.V(x, y, side*near)) >= 0 ||
+		field(maths.V(x, y, side*far)) < 0 {
 		return 0, false
 	}
-	low, high := 0., reach
+	low, high := near, far
 	for i := 0; i < steps; i++ {
 		z := (low + high) / 2
 		if field(maths.V(x, y, side*z)) < 0 {
@@ -138,14 +126,11 @@ func walrusSurfaceZ(field func(maths.Vec) float64, x, y, side float64) (float64,
 }
 
 // walrusSurfaceY is the height at which the hide crosses the line at x and
-// z, looking down from above, or false if it does not.
-func walrusSurfaceY(field func(maths.Vec) float64, x, z float64) (float64, bool) {
-	// bottom lies inside the muzzle under the nostrils, the one place this
-	// search is used.
-	const (
-		top, bottom = .6, .10
-		steps       = 26
-	)
+// z between bottom and top, looking down from above, or false if it does
+// not cross between them.
+func walrusSurfaceY(field func(maths.Vec) float64, x, z, bottom,
+	top float64) (float64, bool) {
+	const steps = 26
 	if field(maths.V(x, top, z)) < 0 || field(maths.V(x, bottom, z)) >= 0 {
 		return 0, false
 	}

@@ -36,32 +36,40 @@ var (
 	walrusUpAxis   = maths.V(0, 1, 0)
 )
 
+// errWalrusGround is a flipper that no turn of its bone rests on the
+// ground.
+var errWalrusGround = errors.New("walrus: no turn rests the flipper on the ground")
+
 // walrusPoseOf is the pose made from rest by turning joints. Angles are
-// chosen.
-func walrusPoseOf(body *walrusBones, pose walrusPose) skeleton.Pose {
+// chosen. It refuses a pose whose flippers cannot be brought to rest.
+func walrusPoseOf(body *walrusBones, pose walrusPose) (skeleton.Pose, error) {
 	switch pose {
 	case walrusHauledOut:
 		return walrusHauledOutPose(body)
 	case walrusSwimming:
-		return walrusSwimmingPose(body)
+		return walrusSwimmingPose(body), nil
 	}
-	return skeleton.Pose{}
+	return skeleton.Pose{}, nil
 }
 
-// walrusHauledOutPose lifts the chest about the joint behind the last
-// rib, raises the neck and levels the head, then swings each upper arm
-// down until the fore flipper rests on the ground again.
-func walrusHauledOutPose(body *walrusBones) skeleton.Pose {
+// walrusHauledOutPose lifts the chest about the head of the thirteenth
+// thoracic vertebra, raises the neck and levels the head, then swings
+// each upper arm down until the fore flipper rests on the ground again.
+func walrusHauledOutPose(body *walrusBones) (skeleton.Pose, error) {
 	pose := skeleton.Pose{}.
 		With("thoracic 13", skeleton.NewTurn(walrusSideAxis, .12)).
 		With("cervical 7", skeleton.NewTurn(walrusSideAxis, .18)).
 		With("cervical 3", skeleton.NewTurn(walrusSideAxis, .10)).
 		With("skull", skeleton.NewTurn(walrusSideAxis, -.12))
 	for _, name := range []string{"left", "right"} {
-		pose = walrusRestOnGround(body, pose, "humerus "+name,
+		rested, err := walrusRestOnGround(body, pose, "humerus "+name,
 			"metacarpal 3 "+name)
+		if err != nil {
+			return skeleton.Pose{}, err
+		}
+		pose = rested
 	}
-	return pose
+	return pose, nil
 }
 
 // walrusSwimmingPose lowers the head into line, lays the fore flippers
@@ -104,22 +112,34 @@ func walrusSwimmingAims(side float64) []walrusAim {
 
 // walrusRestOnGround turns the bone named about the side axis through its
 // joint until the joint at the base of the ray named lies on the ground,
-// found by halving the angle between a lift and a drop.
+// found by halving the angle between a lift and a drop. It refuses a bone
+// or a ray the skeleton does not have, and a swing whose two ends lie on
+// the same side of the ground, which has no such angle between them.
 func walrusRestOnGround(body *walrusBones, pose skeleton.Pose, bone,
-	ray string) skeleton.Pose {
+	ray string) (skeleton.Pose, error) {
 	const (
 		steps       = 30
 		clear       = .05
 		widest      = .9
 		groundLevel = walrusFloor + clear
 	)
-	base, at := body.bone(ray)
+	at, there := body.tree.Find(ray)
+	if _, turned := body.tree.Find(bone); !there || !turned {
+		return skeleton.Pose{}, fmt.Errorf("%w: the skeleton lacks %q or %q",
+			errWalrusGround, bone, ray)
+	}
+	base := body.tree.Bone(at)
 	height := func(angle float64) float64 {
 		tried := pose.Compose(bone, skeleton.NewTurn(walrusSideAxis, angle))
 		return body.tree.Frames(tried)[at].Apply(base.Head()).Y - groundLevel
 	}
 	low, high := -widest, widest
 	lowAbove := height(low)
+	if highAbove := height(high); (lowAbove > 0) == (highAbove > 0) {
+		return skeleton.Pose{}, fmt.Errorf("%w: turning %q leaves %q %.3f "+
+			"and %.3f m off it at the ends of its swing", errWalrusGround, bone,
+			ray, lowAbove, highAbove)
+	}
 	for i := 0; i < steps; i++ {
 		middle := (low + high) / 2
 		above := height(middle)
@@ -129,14 +149,19 @@ func walrusRestOnGround(body *walrusBones, pose skeleton.Pose, bone,
 			high = middle
 		}
 	}
-	return pose.Compose(bone, skeleton.NewTurn(walrusSideAxis, (low+high)/2))
+	return pose.Compose(bone, skeleton.NewTurn(walrusSideAxis, (low+high)/2)),
+		nil
 }
 
 // walrusPosedFrames is the skeleton's frames in the pose, refused when
-// either ankle is turned past walrusAnkleForward.
+// the pose turns a joint the skeleton lacks or either ankle is turned
+// past walrusAnkleForward.
 func walrusPosedFrames(body *walrusBones, pose skeleton.Pose) ([]skeleton.Frame, error) {
 	if body.fault != nil {
 		return nil, body.fault
+	}
+	if err := body.tree.Check(pose); err != nil {
+		return nil, err
 	}
 	frames := body.tree.Frames(pose)
 	for _, side := range []string{"left", "right"} {

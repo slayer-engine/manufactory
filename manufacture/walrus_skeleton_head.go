@@ -167,7 +167,7 @@ const walrusCanineRings = 30
 // back in toward the tip across it.
 func (canine walrusCanine) at(t float64) maths.Vec {
 	const (
-		rootStation, rootSide, rootDrop = .60, .075, .03
+		rootStation, rootSide, rootDrop = .60, .10, .05
 		outward, inward                 = .04, .06
 	)
 	frame := canine.frame

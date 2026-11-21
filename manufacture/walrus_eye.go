@@ -17,20 +17,23 @@ const (
 	walrusCorneaIndex = 1.333
 )
 
-// walrusLids is the upper and lower lid of each eye as masses on the hide:
-// each a short roll of skin lying fore and aft, above and below the eye.
-func walrusLids() []walrusMass {
+// walrusLids is the upper and lower lid of each eye as masses on the
+// outline's surface: each a short roll of skin lying fore and aft, above
+// and below the eye. It refuses an outline the eyes do not lie on.
+func walrusLids(outline *walrusOutline) ([]walrusMass, error) {
 	var masses []walrusMass
 	for _, side := range []float64{-1, 1} {
-		socket := walrusEyeSocket(side)
-		out := maths.V(0, 0, side*.012)
+		eye, err := walrusEyeOn(outline, side)
+		if err != nil {
+			return nil, err
+		}
 		for _, lid := range []float64{-1, 1} {
-			centre := socket.Add(out).Add(maths.V(0, lid*walrusLidGap, 0))
+			centre := eye.Add(maths.V(0, lid*walrusLidGap, 0))
 			masses = append(masses,
 				walrusBlob(centre, maths.V(.034, .009, .014), .9))
 		}
 	}
-	return masses
+	return masses, nil
 }
 
 // walrusCorneaMaterial is the eye's surface: dark, wet and glossy, with

@@ -28,53 +28,16 @@ func walrusCanineOf(side float64) walrusCanine {
 	return canine
 }
 
-// walrusHeadMasses is the soft parts of the head laid in the skull's
-// frame: the two broad muzzle pads below the nostrils and their cheeks,
-// the bridge of the nose, the brow over each eye and the lower lip and
-// chin under the pads. Sizes chosen.
-func walrusHeadMasses(frame walrusSkullFrame) []walrusMass {
-	masses := []walrusMass{
-		walrusBlob(frame.at(.92, 0, -.04), maths.V(.14, .06, .09), .85),
-		walrusBlob(frame.at(.72, 0, .24), maths.V(.13, .05, .09), .85),
+// walrusMasses is the flesh of the four flippers on their bones and the
+// lids of the eyes on the outline given. The body, neck and head are that
+// one outline, from the stations in walrus_outline.go, and these are
+// joined to it.
+func walrusMasses(outline *walrusOutline) ([]walrusMass, error) {
+	lids, err := walrusLids(outline)
+	if err != nil {
+		return nil, err
 	}
-	for _, side := range []float64{-1, 1} {
-		masses = append(masses,
-			walrusBlob(frame.at(.98, side*.085, .10), maths.V(.10, .11, .10), 1),
-			walrusBlob(frame.at(.88, side*.12, .12), maths.V(.12, .10, .10), .9),
-			walrusBlob(frame.at(.47, side*.15, -.10), maths.V(.07, .04, .06), .8))
-	}
-	masses = append(masses, walrusLids()...)
-	return append(masses, walrusLipCollars()...)
-}
-
-// walrusLipCollars is the ring of lip that rises round each tusk where it
-// leaves the upper jaw.
-func walrusLipCollars() []walrusMass {
-	const (
-		ring   = 10
-		radius = .064
-		size   = .028
-		exit   = .28
-	)
-	masses := make([]walrusMass, 0, 2*ring)
-	for _, side := range []float64{-1, 1} {
-		centre := walrusTuskPath(side, exit)
-		for i := 0; i < ring; i++ {
-			angle := 2 * math.Pi * float64(i) / ring
-			offset := maths.V(radius*math.Cos(angle), 0, radius*math.Sin(angle))
-			masses = append(masses, walrusBlob(centre.Add(offset),
-				maths.V(size, size, size), 1))
-		}
-	}
-	return masses
-}
-
-// walrusMasses is every mass of the body: the volume swept along the
-// axis, the flesh of the four flippers on their bones, and the head's.
-func walrusMasses() []walrusMass {
-	masses := walrusAxialMasses(walrusStations(walrusRest))
-	masses = append(masses, walrusLimbMasses(walrusRest)...)
-	return append(masses, walrusHeadMasses(walrusFrame)...)
+	return append(walrusLimbMasses(walrusRest), lids...), nil
 }
 
 // walrusRayLines is the middle line of every ray of every flipper at

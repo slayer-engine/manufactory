@@ -1,73 +1,222 @@
 package manufacture
 
 import (
+	"errors"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
 )
 
-// testWalrusElbow is an axis that runs forward and then turns straight up
-// round a corner at the origin, with sections deeper than any bend there.
-func testWalrusElbow() []walrusStation {
-	const deep = .5
-	var stations []walrusStation
-	for x := -1.; x <= 0; x += .1 {
-		stations = append(stations, walrusStation{at: maths.V(x, 0, 0),
-			wide: deep, above: deep, below: deep})
+// testWalrusOutline is the walrus's outline, failing the test on a fault.
+func testWalrusOutline(t *testing.T) *walrusOutline {
+	t.Helper()
+	outline, err := walrusTheOutline()
+	if err != nil {
+		t.Fatal(err)
 	}
-	for y := .1; y <= 1; y += .1 {
-		stations = append(stations, walrusStation{at: maths.V(0, y, 0),
-			wide: deep, above: deep, below: deep})
-	}
-	return stations
+	return outline
 }
 
-func TestWalrusSectionIsCutInsideABend(t *testing.T) {
-	stations := testWalrusElbow()
-	s := walrusAxisLength(stations) / 2
-	station, tangent := walrusStationAt(stations, s)
-	up := maths.V(0, 1, 0)
-	normal := up.Sub(tangent.Scale(up.Dot(tangent))).Unit()
-	cut := walrusInsideBend(stations, s, station, normal, tangent.Cross(normal))
-	if cut.above >= station.above {
-		t.Fatalf("inside of the bend kept %.3f", cut.above)
+func TestWalrusOutlineIsABullsLength(t *testing.T) {
+	// "about 315 cm", read; the outline is held to within a tenth of it.
+	const read = 3.15
+	outline := testWalrusOutline(t)
+	length := outline.last - outline.first
+	if !(math.Abs(length-read) <= .1*read) {
+		t.Fatalf("the outline is %.3f m long, not within a tenth of %.2f",
+			length, read)
 	}
-	if cut.below != station.below {
-		t.Fatalf("outside of the bend cut from %.3f to %.3f",
-			station.below, cut.below)
+	rows := walrusStations
+	if rows[0].behind != 0 ||
+		!(math.Abs(rows[len(rows)-1].behind-length) <= 1e-9) {
+		t.Fatalf("stations run %.3f to %.3f, the outline %.3f",
+			rows[0].behind, rows[len(rows)-1].behind, length)
 	}
 }
 
-func TestWalrusStraightAxisKeepsItsSection(t *testing.T) {
-	stations := testWalrusElbow()[:8]
-	s := walrusAxisLength(stations) / 2
-	station, tangent := walrusStationAt(stations, s)
-	up := maths.V(0, 1, 0)
-	normal := up.Sub(tangent.Scale(up.Dot(tangent))).Unit()
-	cut := walrusInsideBend(stations, s, station, normal, tangent.Cross(normal))
-	if cut != station {
-		t.Fatalf("a straight axis cut its section: %+v to %+v", station, cut)
+func TestWalrusOutlineEnclosesABullsMass(t *testing.T) {
+	// "weighing up to 1200 to 1500 kg", read; the density is picked.
+	const density, least, most = 1030., 1200., 1500.
+	mass := density * testWalrusOutline(t).volume()
+	if !(mass >= least && mass <= most) {
+		t.Fatalf("the outline holds %.0f kg, outside %.0f to %.0f",
+			mass, least, most)
 	}
 }
 
-func TestWalrusBodyHasNoFinAtTheNeck(t *testing.T) {
-	body := walrusSkeleton()
-	stations := walrusStations(body)
-	total := walrusAxisLength(stations)
-	for s := 0.; s <= total; s += walrusAxialStep {
-		station, tangent := walrusStationAt(stations, s)
-		up := maths.V(0, 1, 0)
-		normal := up.Sub(tangent.Scale(up.Dot(tangent))).Unit()
-		_, before := walrusStationAt(stations, s-walrusBendSpan)
-		_, after := walrusStationAt(stations, s+walrusBendSpan)
-		bend := after.Sub(before).Scale(1 / (2 * walrusBendSpan)).Dot(normal)
-		cut := walrusInsideBend(stations, s, station, normal,
-			tangent.Cross(normal))
-		if bend > 0 && cut.above*bend > walrusBendShare+1e-9 {
-			t.Fatalf("at %.2f the section reaches %.3f past a bend of radius %.3f",
-				s, cut.above, 1/bend)
+func TestWalrusOutlinePassesThroughItsStations(t *testing.T) {
+	const near = .002
+	outline := testWalrusOutline(t)
+	for _, row := range walrusStations {
+		section := outline.at(outline.last - row.behind)
+		top := section.centre + section.high - walrusFloor
+		bottom := section.centre - section.high - walrusFloor
+		if !(math.Abs(section.wide-row.wide) <= near) ||
+			!(math.Abs(top-row.top) <= near) ||
+			!(math.Abs(bottom-row.bottom) <= near) {
+			t.Fatalf("%.2f m behind the nose: wide %.3f, top %.3f, bottom %.3f; "+
+				"the table has %.3f, %.3f, %.3f", row.behind, section.wide, top,
+				bottom, row.wide, row.top, row.bottom)
 		}
+	}
+}
+
+func TestWalrusOutlineHasNoRingBeadOrWaist(t *testing.T) {
+	// From the nose the width only grows to the greatest girth and only
+	// falls from there to the tail: one swelling, in the front half.
+	const slack = .002
+	outline := testWalrusOutline(t)
+	widest, at := 0., 0
+	for i, section := range outline.sections {
+		if section.wide > widest {
+			widest, at = section.wide, i
+		}
+	}
+	for i := 1; i < len(outline.sections); i++ {
+		grew := outline.sections[i].wide - outline.sections[i-1].wide
+		if i <= at && grew < -slack || i > at && grew > slack {
+			t.Fatalf("section %d of %d changes width by %.4f on the wrong "+
+				"side of the widest, %d", i, len(outline.sections), grew, at)
+		}
+	}
+	behind := (outline.last - outline.sections[at].x) / (outline.last - outline.first)
+	if !(behind > .3 && behind < .5) {
+		t.Fatalf("the greatest width lies %.2f of the way back", behind)
+	}
+}
+
+func TestWalrusHeadIsSmallOnItsNeck(t *testing.T) {
+	outline := testWalrusOutline(t)
+	eyes := outline.at(walrusEyeSocket(1).X).wide
+	shoulders := outline.at(outline.last - .95).wide
+	if !(eyes < .5*shoulders) {
+		t.Fatalf("the head is %.3f wide at the eyes, the shoulders %.3f",
+			2*eyes, 2*shoulders)
+	}
+	face := walrusStations[0]
+	if !(2*face.wide > face.top-face.bottom) {
+		t.Fatalf("the pads' face is %.3f wide and %.3f tall", 2*face.wide,
+			face.top-face.bottom)
+	}
+}
+
+// testWalrusInsideBones is the bones that lie wholly inside the body wall.
+var testWalrusInsideBones = []string{"cervical", "thoracic", "lumbar",
+	"sacral", "caudal", "skull", "mandible", "sternebra", "scapula", "humerus",
+	"innominate", "femur"}
+
+func TestWalrusOutlineHoldsTheBones(t *testing.T) {
+	outline := testWalrusOutline(t)
+	for name, form := range walrusRest.forms {
+		inside := false
+		for _, prefix := range testWalrusInsideBones {
+			inside = inside || strings.HasPrefix(name, prefix)
+		}
+		if !inside {
+			continue
+		}
+		for _, p := range form.Middle() {
+			if gap := outline.distance(p); !(gap < 0) {
+				t.Errorf("%s at %v lies %.3f m outside the outline", name, p, gap)
+			}
+		}
+	}
+}
+
+func TestWalrusOutlineDistanceIsSigned(t *testing.T) {
+	outline := testWalrusOutline(t)
+	middle := outline.at(0)
+	for _, row := range []struct {
+		p      maths.Vec
+		inside bool
+	}{
+		{maths.V(0, middle.centre, 0), true},
+		{maths.V(0, middle.centre, middle.wide-.02), true},
+		{maths.V(0, middle.centre, middle.wide+.02), false},
+		{maths.V(0, middle.centre+middle.high+.02, 0), false},
+		{maths.V(outline.last+.05, outline.at(outline.last).centre, 0), false},
+		{maths.V(outline.first-.05, outline.at(outline.first).centre, 0), false},
+	} {
+		if gap := outline.distance(row.p); (gap < 0) != row.inside {
+			t.Fatalf("%v: distance %.4f, inside wanted %v", row.p, gap, row.inside)
+		}
+	}
+}
+
+func TestWalrusOutlineFlankAndCrownLieOnIt(t *testing.T) {
+	const near = .003
+	outline := testWalrusOutline(t)
+	for _, x := range []float64{-.9, 0, .8, 1.5} {
+		section := outline.at(x)
+		y := section.centre + .4*section.high
+		z, ok := outline.flank(x, y)
+		if !ok || !(math.Abs(outline.distance(maths.V(x, y, z))) <= near) {
+			t.Fatalf("flank at %.1f: %.3f, found %v", x, z, ok)
+		}
+		top, ok := outline.crown(x, .4*section.wide)
+		at := maths.V(x, top, .4*section.wide)
+		if !ok || !(math.Abs(outline.distance(at)) <= near) {
+			t.Fatalf("crown at %.1f: %.3f, found %v", x, top, ok)
+		}
+	}
+}
+
+func TestWalrusOutlineHasNoFlankAboveItsBack(t *testing.T) {
+	outline := testWalrusOutline(t)
+	section := outline.at(0)
+	if _, ok := outline.flank(0, section.centre+section.high+.01); ok {
+		t.Fatal("a flank above the back")
+	}
+	if _, ok := outline.flank(outline.last+.01, section.centre); ok {
+		t.Fatal("a flank in front of the nose")
+	}
+	if _, ok := outline.crown(0, section.wide+.01); ok {
+		t.Fatal("a back wider than the body")
+	}
+	if _, ok := outline.crown(outline.first-.01, 0); ok {
+		t.Fatal("a back behind the tail")
+	}
+}
+
+func TestWalrusOutlineRefusesABadTable(t *testing.T) {
+	good := walrusSections(walrusStations, 1)
+	swapped := append([]walrusSection{}, good...)
+	swapped[3], swapped[4] = swapped[4], swapped[3]
+	flat := append([]walrusSection{}, good...)
+	flat[5].high = 0
+	thin := append([]walrusSection{}, good...)
+	thin[5].wide = math.NaN()
+	pinched := append([]walrusSection{}, good...)
+	pinched[5].square = .5
+	for name, sections := range map[string][]walrusSection{
+		"out of order": swapped, "no height": flat, "no width": thin,
+		"an exponent under one": pinched, "one section": good[:1],
+		"none": nil,
+	} {
+		if _, err := walrusOutlineOf(sections); !errors.Is(err, errWalrusOutline) {
+			t.Errorf("%s gave %v", name, err)
+		}
+	}
+	if _, err := walrusOutlineOf(good); err != nil {
+		t.Fatalf("the walrus's own table gave %v", err)
+	}
+}
+
+func TestWalrusSectionAreaIsItsShapes(t *testing.T) {
+	round := walrusSection{wide: .5, high: .25, square: 2}
+	if area := round.area(); !(math.Abs(area-math.Pi*.5*.25) <= .002) {
+		t.Fatalf("an ellipse's area came to %.4f", area)
+	}
+	square := walrusSection{wide: .5, high: .25, square: 40}
+	if area := square.area(); !(math.Abs(area-4*.5*.25) <= .02) {
+		t.Fatalf("a nearly square section's area came to %.4f", area)
+	}
+	circle := walrusOutline{first: 0, last: 1, step: 1, sections: []walrusSection{
+		{x: 0, wide: .5, high: .5, square: 2}, {x: 1, wide: .5, high: .5, square: 2}}}
+	if girth := circle.girth(.5); !(math.Abs(girth-math.Pi) <= .001) {
+		t.Fatalf("a circle a metre across is %.4f round", girth)
 	}
 }
 

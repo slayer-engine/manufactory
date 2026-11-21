@@ -108,25 +108,84 @@ func walrusRootFolds(p maths.Vec) float64 {
 // centred on the base of its middle ray, in metres.
 const walrusRootRing = .16
 
-// walrusWrinkles are the fine creases over the whole hide, as a crossed
-// pair of shallow grooves that only show where a slow noise lets them.
+// The hide is "thick, rough, and heavily marked with creases and folds"
+// (OBIS-SEAMAP species profile, as read). Over the body the creases are
+// cut as a net of cells, the edges where two cells meet, the cells drawn
+// out along the body so the creases run more round it than along it, as
+// skin that is bent along the body creases across it. Sizes chosen.
+const (
+	// walrusCreaseCell is the size of a cell of the crease net across the
+	// body; along it the cells are walrusCreaseStretch times as long.
+	walrusCreaseCell    = .07
+	walrusCreaseStretch = 1.8
+	// walrusCreaseWidth is how sharp a crease is, as a share of a cell.
+	walrusCreaseWidth = .09
+)
+
+// walrusWrinkles are the creases of the hide's net: deep in patches, where a
+// slow noise lets them, shallow elsewhere, and none on the muzzle pad.
 func walrusWrinkles(p maths.Vec) float64 {
 	const (
-		longSpacing, crossSpacing = .075, .11
-		longWidth, crossWidth     = .22, .25
-		longShare                 = .6
-		patchLow, patchHigh       = .35, .65
-		patchScale                = 6.
+		patchLow, patchHigh = .25, .7
+		patchScale          = 3.
+		shallow             = .35
 	)
 	patch := maths.Smooth(patchLow, patchHigh, walrusNoise(p.Scale(patchScale)))
-	if patch == 0 {
+	bare := 1 - walrusPadShare(p)
+	edge := walrusCellEdge(maths.V(p.X/(walrusCreaseCell*walrusCreaseStretch),
+		p.Y/walrusCreaseCell, p.Z/walrusCreaseCell))
+	return walrusWrinkleDepth * (shallow + (1-shallow)*patch) * bare *
+		math.Exp(-(edge/walrusCreaseWidth)*(edge/walrusCreaseWidth))
+}
+
+// walrusCellEdge is how far q lies from the nearest edge between the cells
+// of a jittered lattice with one point to each unit cube: the difference
+// between its distances to the nearest and the second nearest point.
+func walrusCellEdge(q maths.Vec) float64 {
+	ix, iy, iz := int(math.Floor(q.X)), int(math.Floor(q.Y)), int(math.Floor(q.Z))
+	first, second := math.Inf(1), math.Inf(1)
+	for dx := -1; dx <= 1; dx++ {
+		for dy := -1; dy <= 1; dy++ {
+			for dz := -1; dz <= 1; dz++ {
+				x, y, z := ix+dx, iy+dy, iz+dz
+				point := maths.V(float64(x)+walrusHash(x, y, z, 21),
+					float64(y)+walrusHash(x, y, z, 22), float64(z)+walrusHash(x, y, z, 23))
+				distance := q.Sub(point).Len()
+				if distance < first {
+					first, second = distance, first
+				} else if distance < second {
+					second = distance
+				}
+			}
+		}
+	}
+	return second - first
+}
+
+// walrusFlipperCreases are the fine creases across the bare skin of each
+// flipper: grooves square to each ray of bone, close together, on the
+// web over the palm, the sole and the digits. Spacing and depth chosen.
+func walrusFlipperCreases(p maths.Vec) float64 {
+	const (
+		spacing, width = .014, .25
+		depth, near    = .02, .05
+		reach          = .6
+	)
+	along, nearest := 0., math.Inf(1)
+	for _, flipper := range walrusRayLines {
+		if p.Sub(flipper[walrusDigitCount/2][0]).Len() > reach {
+			continue
+		}
+		for _, ray := range flipper {
+			if d := walrusLineDistance(p, ray); d < nearest {
+				nearest, along = d, p.Sub(ray[0]).Dot(ray[len(ray)-1].Sub(ray[0]).Unit())
+			}
+		}
+	}
+	if nearest > near {
 		return 0
 	}
-	u := (.8*p.X+.6*p.Z)/longSpacing + .35*math.Sin(4*p.Y+2*p.X)
-	v := (-.6*p.X+.8*p.Z)/crossSpacing + .3*math.Sin(5*p.Z)
-	grooves := longShare*walrusFoldProfile(u, longWidth) +
-		(1-longShare)*walrusFoldProfile(v, crossWidth)
-	return walrusWrinkleDepth * patch * grooves
+	return depth * walrusFoldProfile(along/spacing, width)
 }
 
 // walrusDigitGrooves are the clefts that run down each flipper between its
@@ -194,7 +253,8 @@ func walrusHeadFolds(p maths.Vec) float64 {
 // walrusFolds is the total depth of every fold and wrinkle at p.
 func walrusFolds(p maths.Vec) float64 {
 	return walrusNeckFolds(p) + walrusFlankFold(p) + walrusRootFolds(p) +
-		walrusWrinkles(p) + walrusDigitGrooves(p) + walrusHeadFolds(p)
+		walrusWrinkles(p) + walrusDigitGrooves(p) + walrusHeadFolds(p) +
+		walrusFlipperCreases(p)
 }
 
 // walrusCrease is walrusFolds as a share, from nought on smooth hide to
@@ -203,15 +263,16 @@ func walrusCrease(p maths.Vec) float64 {
 	return math.Min(1, walrusFolds(p)/walrusCreaseScale)
 }
 
-// walrusBoss is the height of the bosses on a bull's neck and shoulders at
-// p, from nought to one. The bosses sit on a jittered lattice and differ in
-// size; they cover the neck and the shoulder and fade out on the back
-// and the underside.
+// walrusBoss is the height of the bosses on a bull at p, from nought to
+// one: "many lumps or nodules on the neck and chest" (OBIS-SEAMAP species
+// profile, as read). The bosses sit on a jittered lattice and differ in
+// size; they cover the neck, the shoulders and the chest down to the
+// ground, and fade out behind the chest and at the back of the head.
 func walrusBoss(p maths.Vec) float64 {
 	const (
 		frontStart, frontEnd = .45, .65
 		rearStart, rearEnd   = 1.15, 1.30
-		lowest, highest      = -.20, 0.
+		lowest, highest      = -.45, -.38
 		reach                = 9.
 	)
 	zone := maths.Smooth(frontStart, frontEnd, p.X) *

@@ -33,8 +33,8 @@ const (
 )
 
 // Lengths along the backbone, in metres. Chosen, so that the hide over
-// skull and column comes to about the 315.2 cm standard length of Foxe
-// Basin bulls (Garlich-Miller and Stewart 1998, as quoted in the COSEWIC
+// skull and column comes to about the 315.2 cm asymptotic standard length
+// of bulls (Garlich-Miller and Stewart 1998, as quoted in the COSEWIC
 // Atlantic walrus report), inside the 2.2 to 3.5 m of Fay 1985.
 const (
 	walrusCervicalLength = .075
@@ -50,9 +50,9 @@ const (
 	walrusSkullTilt = .25
 )
 
-// Fore limb lengths, in metres. The four are the measured female UWBM
-// 35479 (Pacific, Burke Museum) on the Idaho Virtual Zooarchaeology page,
-// given there as scapula 255.882, humerus 253.959, ulna 265.384 and radius
+// Fore limb lengths, in metres. The four are a measured Pacific female,
+// museum specimen UWBM 35479, on a virtual zooarchaeology page, given
+// there as scapula 255.882, humerus 253.959, ulna 265.384 and radius
 // 210.408, read as millimetres; walrusBullScale makes them a bull's.
 const (
 	walrusScapulaLength = .255882 * walrusBullScale
@@ -106,9 +106,11 @@ type walrusBones struct {
 // form. It gives back the bone's name; a fault is kept, not lost.
 func (body *walrusBones) add(name, parent string, joint, tail maths.Vec,
 	thick float64, form skeleton.BoneForm) string {
-	err := body.tree.Add(name, parent, joint, tail, thick, thick)
-	if err != nil && body.fault == nil {
-		body.fault = err
+	if err := body.tree.Add(name, parent, joint, tail, thick, thick); err != nil {
+		if body.fault == nil {
+			body.fault = err
+		}
+		return name
 	}
 	body.forms[name] = form
 	return name
@@ -158,7 +160,9 @@ func walrusForeColumn(body *walrusBones) string {
 }
 
 // walrusHindColumn lays the lumbar, sacral and tail vertebrae from the
-// root back, and gives back the name of the first sacral vertebra.
+// root back, and gives back the name of the first sacral vertebra. The
+// headings are chosen so the column falls with the back of the outline
+// over it, from the loins down over the rump to the tail.
 func walrusHindColumn(body *walrusBones) string {
 	loins := walrusRegion{name: "lumbar", count: walrusLumbarCount,
 		length: walrusLumbarLength, radius: .038, spine: .045, reach: .07,
@@ -170,10 +174,10 @@ func walrusHindColumn(body *walrusBones) string {
 		length: walrusCaudalLength, radius: .024, spine: .012, reach: .025,
 		curl: .06}
 	last, at := walrusRun(body, "thoracic 14", walrusThoracolumbar,
-		maths.V(-1, -.06, 0).Unit(), loins, false)
-	sacral, end := walrusRun(body, last, at, maths.V(-1, -.1, 0).Unit(),
+		maths.V(-1, -.14, 0).Unit(), loins, false)
+	sacral, end := walrusRun(body, last, at, maths.V(-1, -.45, 0).Unit(),
 		sacrum, false)
-	walrusRun(body, sacral, end, maths.V(-1, -.3, 0).Unit(), tail, false)
+	walrusRun(body, sacral, end, maths.V(-1, -.7, 0).Unit(), tail, false)
 	return "sacral 1"
 }
 

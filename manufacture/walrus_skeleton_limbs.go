@@ -11,19 +11,37 @@ import (
 // A flipper is a hand: a row of carpals or tarsals, five long bones of the
 // palm or sole, and the bones of five digits, two in the first digit and
 // three in each other, as a carnivoran has (chosen; no walrus source read
-// for the count). Lengths in metres, chosen. In the hind flipper the first
-// and fifth digits are the longest, as in a pinniped's (chosen).
+// for the count). Lengths in metres, chosen. In the fore flipper "the
+// digits are shorter after the first"; in the hind flipper "the first and
+// fifth digits are longer" (OBIS-SEAMAP species profile, as read). The
+// order is sourced; the lengths are chosen to keep it, and short enough
+// that the flipper stays inside the hide's mesh box.
 var (
-	walrusForePalm   = [walrusDigitCount]float64{.11, .12, .115, .11, .10}
+	walrusForePalm   = [walrusDigitCount]float64{.11, .115, .11, .105, .10}
 	walrusForeDigits = [walrusDigitCount][]float64{
-		{.12, .10}, {.10, .08, .06}, {.095, .075, .055},
-		{.09, .07, .05}, {.085, .065, .045},
+		{.12, .10}, {.09, .07, .05}, {.085, .065, .045},
+		{.08, .06, .04}, {.075, .055, .035},
 	}
 	walrusHindSole   = [walrusDigitCount]float64{.14, .12, .11, .12, .14}
 	walrusHindDigits = [walrusDigitCount][]float64{
 		{.13, .10}, {.09, .07, .05}, {.085, .065, .045},
 		{.09, .07, .05}, {.12, .09, .06},
 	}
+)
+
+// How the rays of a flipper are spread. Chosen, so that a flipper comes
+// out broad and nearly square, about as wide at the ends of its digits
+// as it is long from the wrist or the ankle.
+const (
+	// walrusForeSpacing and walrusHindSpacing are the distance between
+	// neighbouring rays where they leave the wrist or the ankle, in
+	// metres.
+	walrusForeSpacing = .050
+	walrusHindSpacing = .052
+	// walrusForeFan and walrusHindFan are the angle between neighbouring
+	// rays, in radians.
+	walrusForeFan = .09
+	walrusHindFan = .12
 )
 
 // walrusHand is how a flipper's rays are laid: the joint at its root
@@ -50,12 +68,15 @@ func walrusFlipperFrame(direction maths.Vec) (along, across maths.Vec) {
 }
 
 // walrusForeLimb lays one fore limb: shoulder blade on the chest wall,
-// upper arm back and down inside the body, forearm out to the wrist at the
-// body wall, and the hand of bones lying back along the ground.
+// upper arm back and down inside the body, forearm forward, down and out
+// to the wrist on the ground beside the chest, and the hand of bones
+// turned forward and outward, flat on the ground, where it carries the
+// chest. Places and thicknesses chosen: the wrist lies where the outline's
+// underside comes down to the ground.
 func walrusForeLimb(body *walrusBones, side float64) {
 	const bladeThickness = .012
 	name := walrusSideName(side)
-	shoulder := maths.V(.62, -.06, side*.25)
+	shoulder := maths.V(.85, -.04, side*.22)
 	blade := shoulder.Add(maths.V(-.40, .88, -side*.20).Unit().
 		Scale(walrusScapulaLength))
 	body.add("scapula "+name, "thoracic 4", shoulder, blade, bladeThickness,
@@ -65,8 +86,8 @@ func walrusForeLimb(body *walrusBones, side float64) {
 		Scale(walrusHumerusLength))
 	walrusRod(body, "humerus "+name, "scapula "+name, shoulder, shoulder,
 		elbow, .052, .55)
-	forearm := maths.V(.35, -.45, side*.75).Unit()
-	along, across := walrusFlipperFrame(maths.V(-.75, -.10, side*.65))
+	forearm := maths.V(.52, -.62, side*.50).Unit()
+	along, across := walrusFlipperFrame(maths.V(.80, -.02, side*.60))
 	wrist := elbow.Add(forearm.Scale(walrusRadiusLength)).Add(across.Scale(.02))
 	behind := across.Scale(-.025)
 	walrusRod(body, "radius "+name, "humerus "+name, elbow,
@@ -79,7 +100,7 @@ func walrusForeLimb(body *walrusBones, side float64) {
 	walrusCarpus(body, wrist, along, across, name)
 	walrusDigits(body, walrusHand{root: wrist, along: along, across: across,
 		kind: "fore", side: name, palmName: "metacarpal", palm: walrusForePalm,
-		digits: walrusForeDigits, spacing: .028, fan: .06,
+		digits: walrusForeDigits, spacing: walrusForeSpacing, fan: walrusForeFan,
 		carriers: [walrusDigitCount]string{"trapezium", "trapezoid", "magnum",
 			"unciform", "unciform"}})
 }
@@ -97,8 +118,8 @@ func walrusCarpus(body *walrusBones, wrist, along, across maths.Vec, side string
 		ahead, toward float64
 	}{
 		{"cuneiform", .03, -.04}, {"pisiform", .02, -.075},
-		{"trapezium", .075, .05}, {"trapezoid", .075, .017},
-		{"magnum", .075, -.017}, {"unciform", .075, -.05},
+		{"trapezium", .075, .09}, {"trapezoid", .075, .03},
+		{"magnum", .075, -.03}, {"unciform", .075, -.09},
 	}
 	for _, row := range rows {
 		at := wrist.Add(along.Scale(row.ahead)).Add(across.Scale(row.toward))
@@ -160,23 +181,25 @@ func walrusDigits(body *walrusBones, hand walrusHand) {
 
 // walrusHindLimb lays one hind limb from the sacrum: the hip bone, a
 // short thigh bone and knee inside the body, the long shank back to the
-// ankle at the body wall, and the hand of bones turned forward under the
-// body, as the walrus holds it on land.
+// ankle on the ground beside the tail's root, and the hand of bones
+// turned forward along the flank, as the walrus holds it on land. Places
+// and thicknesses chosen: hip bone, thigh and knee lie inside the outline
+// of the rump.
 func walrusHindLimb(body *walrusBones, side float64, sacrum string) {
 	const bladeThickness = .015
 	name := walrusSideName(side)
-	joint := maths.V(-.86, .07, side*.075)
-	hip := maths.V(-1.05, -.04, side*.10)
-	seat := maths.V(-1.25, -.07, side*.08)
+	joint := maths.V(-.86, .03, side*.075)
+	hip := maths.V(-.90, -.06, side*.11)
+	seat := maths.V(-1.12, -.14, side*.08)
 	body.add("innominate "+name, sacrum, joint, seat, bladeThickness,
 		skeleton.NewBlade(joint, seat, .045, bladeThickness, .8,
 			maths.V(0, 0, 1)))
-	knee := hip.Add(maths.V(-.30, -.55, side*.78).Unit().Scale(walrusFemurLength))
+	knee := hip.Add(maths.V(.25, -.55, side*.78).Unit().Scale(walrusFemurLength))
 	walrusRod(body, "femur "+name, "innominate "+name, hip, hip, knee, .040, .65)
 	kneecap := knee.Add(maths.V(1, .2, 0).Unit().Scale(.035))
 	walrusSmallBone(body, "patella "+name, "femur "+name, knee, kneecap,
 		maths.V(0, 1, 0), .02)
-	ankle := knee.Add(maths.V(-.70, -.50, side*.40).Unit().
+	ankle := knee.Add(maths.V(-.86, -.48, side*.05).Unit().
 		Scale(walrusTibiaLength))
 	walrusRod(body, "tibia "+name, "femur "+name, knee, knee, ankle, .030, .6)
 	outside := maths.V(0, 0, side*.035)
@@ -186,7 +209,7 @@ func walrusHindLimb(body *walrusBones, side float64, sacrum string) {
 	walrusTarsus(body, ankle, along, across, name)
 	walrusDigits(body, walrusHand{root: ankle, along: along, across: across,
 		kind: "hind", side: name, palmName: "metatarsal", palm: walrusHindSole,
-		digits: walrusHindDigits, spacing: .032, fan: .08,
+		digits: walrusHindDigits, spacing: walrusHindSpacing, fan: walrusHindFan,
 		carriers: [walrusDigitCount]string{"medial cuneiform",
 			"intermediate cuneiform", "lateral cuneiform", "cuboid", "cuboid"}})
 }

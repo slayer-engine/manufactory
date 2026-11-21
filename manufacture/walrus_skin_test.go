@@ -7,7 +7,6 @@ import (
 
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
 )
 
 // walrusStrandFaces is the faces in one bristle: two for each flat side of
@@ -35,7 +34,7 @@ func TestWalrusSkinWeightsAddToOne(t *testing.T) {
 	holders := walrusHolders(body)
 	for _, p := range []maths.Vec{maths.V(1.6, .1, .14), maths.V(-1.2, -.1, 0), maths.V(.4, -.3, .8)} {
 		moved := skeleton.Carry(p, frames, skeleton.Nearness(p, holders))
-		if off := moved.Sub(frames[0].Apply(p)).Len(); off > 1e-9 {
+		if off := moved.Sub(frames[0].Apply(p)).Len(); !(off <= 1e-9) {
 			t.Fatalf("%v is %g off where the whole body takes it", p, off)
 		}
 	}
@@ -44,10 +43,10 @@ func TestWalrusSkinWeightsAddToOne(t *testing.T) {
 func TestWalrusSkinRestIsIdentity(t *testing.T) {
 	skin, head := testWalrusSkin(t, walrusLying, 0, 0)
 	for _, p := range []maths.Vec{maths.V(1.6, .1, .14), maths.V(-1.2, -.1, 0), maths.V(.4, -.3, .8)} {
-		if moved := skin(p).Sub(p).Len(); moved > 1e-12 {
+		if moved := skin(p).Sub(p).Len(); !(moved <= 1e-12) {
 			t.Fatalf("rest pose moves %v by %g", p, moved)
 		}
-		if moved := head(p).Sub(p).Len(); moved > 1e-12 {
+		if moved := head(p).Sub(p).Len(); !(moved <= 1e-12) {
 			t.Fatalf("rest pose moves the head at %v by %g", p, moved)
 		}
 	}
@@ -57,7 +56,7 @@ func TestWalrusSkinHeadIsRigid(t *testing.T) {
 	_, bent := testWalrusSkin(t, walrusLying, .8, 0)
 	_, stroked := testWalrusSkin(t, walrusLying, 0, math.Pi/2)
 	for _, p := range []maths.Vec{maths.V(1.6, .1, .14), maths.V(1.7, .2, -.1)} {
-		if bent(p).Sub(p).Len() > 1e-12 || stroked(p).Sub(p).Len() > 1e-12 {
+		if !(bent(p).Sub(p).Len() <= 1e-12) || !(stroked(p).Sub(p).Len() <= 1e-12) {
 			t.Fatalf("head point %v moved", p)
 		}
 	}
@@ -91,7 +90,7 @@ func TestWalrusSkinKeepsLengthsAcrossAJoint(t *testing.T) {
 		joint := bone.Head()
 		a, b := joint.Add(maths.V(.05, 0, .3)), joint.Add(maths.V(-.05, 0, .3))
 		before, after := a.Sub(b).Len(), skin(a).Sub(skin(b)).Len()
-		if math.Abs(after-before) > .5*before {
+		if !(math.Abs(after-before) <= .5*before) {
 			t.Fatalf("joint %s: %.3f becomes %.3f", name, before, after)
 		}
 	}
@@ -103,14 +102,68 @@ func TestWalrusPosesKeepTheAnkleInItsReach(t *testing.T) {
 			t.Fatalf("pose %d: %v", pose, err)
 		}
 	}
-	pose := skeleton.Pose{}.With("astragalus right", skeleton.NewTurn(maths.V(0, 0, 1), 1.5))
-	if _, err := walrusPosedFrames(walrusRest, pose); !errors.Is(err, errWalrusAnkle) {
-		t.Fatalf("an ankle turned past its reach gave %v", err)
+	// Turn the right sole about the line square to both the shank and the
+	// sole, the way that opens the angle between them: by the room left
+	// to the limit and a little more it is refused, a little less it is
+	// not.
+	rest := walrusRest.tree.Frames(skeleton.Pose{})
+	knee, ankle := walrusRest.rod("tibia right")
+	base, tip := walrusRest.rod("metatarsal 3 right")
+	shank, sole := ankle.Sub(knee).Unit(), tip.Sub(base).Unit()
+	opens := shank.Cross(sole).Unit()
+	room := walrusAnkleForward - walrusAnkleTurn(walrusRest, rest, "right")
+	for _, step := range []struct {
+		angle   float64
+		refused bool
+	}{{room + .1, true}, {room - .1, false}} {
+		pose := skeleton.Pose{}.With("astragalus right",
+			skeleton.NewTurn(opens, step.angle))
+		_, err := walrusPosedFrames(walrusRest, pose)
+		if errors.Is(err, errWalrusAnkle) != step.refused {
+			t.Fatalf("an ankle opened %.2f rad gave %v", step.angle, err)
+		}
+	}
+}
+
+// testWalrusPose is the rest skeleton's pose of that kind, failing the
+// test on an error.
+func testWalrusPose(t *testing.T, pose walrusPose) skeleton.Pose {
+	t.Helper()
+	posed, err := walrusPoseOf(walrusRest, pose)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return posed
+}
+
+func TestWalrusFlipperThatCannotReachTheGroundIsRefused(t *testing.T) {
+	// Turning the skull moves no flipper, so no angle of it rests one.
+	_, err := walrusRestOnGround(walrusRest, skeleton.Pose{}, "skull",
+		"metacarpal 3 left")
+	if !errors.Is(err, errWalrusGround) {
+		t.Fatalf("a flipper the turn cannot move gave %v", err)
+	}
+	for _, names := range [][2]string{{"humerus left", "no such ray"},
+		{"no such bone", "metacarpal 3 left"}} {
+		_, err := walrusRestOnGround(walrusRest, skeleton.Pose{}, names[0],
+			names[1])
+		if !errors.Is(err, errWalrusGround) {
+			t.Fatalf("turning %q for %q gave %v", names[0], names[1], err)
+		}
+	}
+}
+
+func TestWalrusPoseThatTurnsNoBoneIsRefused(t *testing.T) {
+	pose := skeleton.Pose{}.With("no such joint",
+		skeleton.NewTurn(walrusSideAxis, .1))
+	if _, err := walrusPosedFrames(walrusRest, pose); !errors.Is(err,
+		skeleton.ErrNoJoint) {
+		t.Fatalf("a turn of a joint the skeleton lacks gave %v", err)
 	}
 }
 
 func TestWalrusSwimmingTrailsTheHindFlippers(t *testing.T) {
-	frames, err := walrusPosedFrames(walrusRest, walrusPoseOf(walrusRest, walrusSwimming))
+	frames, err := walrusPosedFrames(walrusRest, testWalrusPose(t, walrusSwimming))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +175,7 @@ func TestWalrusSwimmingTrailsTheHindFlippers(t *testing.T) {
 }
 
 func TestWalrusHauledOutRestsOnItsForeFlippers(t *testing.T) {
-	frames := walrusRest.tree.Frames(walrusPoseOf(walrusRest, walrusHauledOut))
+	frames := walrusRest.tree.Frames(testWalrusPose(t, walrusHauledOut))
 	for _, side := range []string{"left", "right"} {
 		bone, at := walrusRest.bone("metacarpal 3 " + side)
 		height := frames[at].Apply(bone.Head()).Y
@@ -137,13 +190,10 @@ func TestWalrusHauledOutRestsOnItsForeFlippers(t *testing.T) {
 }
 
 func TestWalrusUndersideIsFlat(t *testing.T) {
-	parts, err := WalrusFresh5(0, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	hide := parts[0].Shape.(*shape.Mesh)
+	parts := testWalrusFresh5(t, 0, 0)
+	hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
 	lowest, resting := math.Inf(1), 0
-	for _, v := range hide.Vertices {
+	for _, v := range hide {
 		lowest = math.Min(lowest, v.Y)
 		if v.Y < walrusFloor+.005 {
 			resting++
@@ -157,29 +207,65 @@ func TestWalrusUndersideIsFlat(t *testing.T) {
 	}
 }
 
-func TestWalrusVibrissaeInRows(t *testing.T) {
-	parts, err := WalrusFresh5(0, 0)
+func TestWalrusFollicleOffTheHideIsRefused(t *testing.T) {
+	outside := func(maths.Vec) float64 { return 1 }
+	still := func(p maths.Vec) maths.Vec { return p }
+	if _, err := walrusVibrissae(1, outside, still); !errors.Is(err,
+		errWalrusLandmark) {
+		t.Fatalf("bristles with no hide under them gave %v", err)
+	}
+}
+
+func TestWalrusEyesAndNostrilsLieOnTheOutline(t *testing.T) {
+	const near = .003
+	outline := testWalrusOutline(t)
+	for _, side := range []float64{-1, 1} {
+		eye, err := walrusEyeOn(outline, side)
+		if err != nil || !(math.Abs(outline.distance(eye)) <= near) {
+			t.Fatalf("side %g: the eye at %v, fault %v", side, eye, err)
+		}
+		nostril, err := walrusNostrilOn(outline, side)
+		if err != nil || !(math.Abs(outline.distance(nostril)) <= near) {
+			t.Fatalf("side %g: the nostril at %v, fault %v", side, nostril, err)
+		}
+	}
+}
+
+func TestWalrusFaceOffTheOutlineIsRefused(t *testing.T) {
+	// An outline that ends behind the head has no flank beside the eyes.
+	short, err := walrusOutlineOf(walrusSections(walrusStations, 0))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, index := range []int{4, 8} {
-		whiskers := parts[index].Shape.(*shape.Mesh)
-		strands := len(whiskers.Faces) / walrusStrandFaces
-		if strands < 200 || len(whiskers.Faces)%walrusStrandFaces != 0 {
-			t.Fatalf("part %d: %d faces make %d strands", index, len(whiskers.Faces), strands)
+	if _, err := walrusFaceOf(short); !errors.Is(err, errWalrusLandmark) {
+		t.Fatalf("a face on an outline without a head gave %v", err)
+	}
+	if _, err := walrusLids(short); !errors.Is(err, errWalrusLandmark) {
+		t.Fatalf("lids on an outline without a head gave %v", err)
+	}
+	if _, err := walrusField(short, nil, true); !errors.Is(err, errWalrusLandmark) {
+		t.Fatalf("a field on an outline without a head gave %v", err)
+	}
+}
+
+func TestWalrusVibrissaeInRows(t *testing.T) {
+	parts := testWalrusFresh5(t, 0, 0)
+	for side := 0; side < 2; side++ {
+		index := walrusPartIndex(side, walrusWhiskerPart)
+		_, faces, _ := testWalrusMesh(t, parts[index])
+		strands := len(faces) / walrusStrandFaces
+		if strands < 200 || len(faces)%walrusStrandFaces != 0 {
+			t.Fatalf("part %d: %d faces make %d strands", index, len(faces), strands)
 		}
 	}
 }
 
 func TestWalrusTuskStandsInItsSocket(t *testing.T) {
-	parts, err := WalrusFresh5(0, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	hide := parts[0].Shape.(*shape.Mesh)
+	parts := testWalrusFresh5(t, 0, 0)
+	hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
 	nearest := func(p maths.Vec) float64 {
 		best := math.Inf(1)
-		for _, v := range hide.Vertices {
+		for _, v := range hide {
 			best = math.Min(best, v.Sub(p).Len())
 		}
 		return best
@@ -209,7 +295,7 @@ func TestWalrusFoldsFollowTheBody(t *testing.T) {
 	}
 }
 
-func TestWalrusBossesOnlyOnNeckAndShoulder(t *testing.T) {
+func TestWalrusBossesOnlyOnNeckShoulderAndChest(t *testing.T) {
 	highest := 0.
 	for x := .65; x < 1.15; x += .004 {
 		for z := -.3; z < .3; z += .01 {
@@ -222,18 +308,45 @@ func TestWalrusBossesOnlyOnNeckAndShoulder(t *testing.T) {
 	if walrusBoss(maths.V(-.8, .3, 0)) != 0 || walrusBoss(maths.V(1.5, .3, 0)) != 0 {
 		t.Fatal("bosses on the rump or the face")
 	}
-	if walrusBoss(maths.V(.7, -.35, 0)) != 0 {
+	if walrusBoss(maths.V(-.3, -.35, 0)) != 0 {
 		t.Fatal("bosses on the belly")
+	}
+	chest := 0.
+	for z := -.3; z < .3; z += .01 {
+		chest = math.Max(chest, walrusBoss(maths.V(.75, -.30, z)))
+	}
+	if chest < .5 {
+		t.Fatalf("bosses on the chest reach only %.2f", chest)
 	}
 }
 
 func TestWalrusFollicleLattice(t *testing.T) {
-	y, z := walrusFollicle(3, 7, -1)
-	if z >= 0 || walrusFollicleDistance(y, z) > 1e-9 {
-		t.Fatalf("follicle at %g,%g is not on the lattice", y, z)
+	drop, across := walrusFollicle(3, 7, -1)
+	on := walrusFrame.at(1, across, drop)
+	if across >= 0 || walrusFollicleDistance(on) > 1e-9 {
+		t.Fatalf("follicle at %g,%g is not on the lattice", drop, across)
 	}
-	if walrusFollicleDistance(y+.004, z) < .003 {
+	off := walrusFrame.at(1, across, drop+.005)
+	if walrusFollicleDistance(off) < .003 {
 		t.Fatal("a point off the lattice counts as a follicle")
+	}
+}
+
+func TestWalrusWhiskersAreTheSourcedCount(t *testing.T) {
+	if sites := 2 * walrusFollicleRows * walrusFollicleColumns; sites < 400 || sites > 700 {
+		t.Fatalf("%d follicle sites, outside 400 to 700", sites)
+	}
+	if walrusFollicleRows < 13 || walrusFollicleRows > 15 {
+		t.Fatalf("%d rows, outside 13 to 15", walrusFollicleRows)
+	}
+}
+
+func TestWalrusPadShowsBetweenWhiskers(t *testing.T) {
+	// A bristle 3 mm thick on a lattice about a centimetre apart covers
+	// well under half the pad.
+	covered := 2 * walrusStrandRadius / walrusFollicleColumnStep
+	if covered > .5 {
+		t.Fatalf("bristles cover %.2f of a row", covered)
 	}
 }
 

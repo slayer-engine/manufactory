@@ -17,8 +17,9 @@ const (
 	walrusWebThickness = .034
 	walrusWebTip       = .012
 	// walrusWebShare is the half width of a ray's flesh as a share of the
-	// spacing between rays: over a half, so the rays join.
-	walrusWebShare = .85
+	// spacing between rays: over one, so that neighbouring rays run into
+	// one smooth paddle with no groove between them.
+	walrusWebShare = 1.15
 	// walrusWebRim is how far the web runs past the last bone of a digit.
 	walrusWebRim = .05
 )
@@ -30,10 +31,10 @@ func walrusLimbMasses(body *walrusBones) []walrusMass {
 		name := walrusSideName(side)
 		masses = append(masses, walrusArmFlesh(body, name)...)
 		masses = append(masses, walrusRays(body, "metacarpal", "fore", name,
-			walrusForeDigits, .028)...)
+			walrusForeDigits, walrusForeSpacing)...)
 		masses = append(masses, walrusLegFlesh(body, name)...)
 		masses = append(masses, walrusRays(body, "metatarsal", "hind", name,
-			walrusHindDigits, .032)...)
+			walrusHindDigits, walrusHindSpacing)...)
 	}
 	return masses
 }
@@ -51,28 +52,28 @@ func walrusFleshOn(a, b maths.Vec, thick, wide, over, strength float64) walrusMa
 		maths.V(length/2+over, thick, wide), strength)
 }
 
-// walrusArmFlesh is the muscle round the upper arm and the forearm, and
-// the pad over the wrist.
+// walrusArmFlesh is the muscle round the forearm, and the pad over the
+// wrist. The upper arm lies inside the body's outline and adds nothing to
+// it.
 func walrusArmFlesh(body *walrusBones, side string) []walrusMass {
-	shoulder, elbow := walrusBoneLine(body, "humerus "+side)
+	_, elbow := walrusBoneLine(body, "humerus "+side)
 	_, wrist := walrusBoneLine(body, "radius "+side)
 	return []walrusMass{
-		walrusFleshOn(shoulder, elbow, .11, .11, .04, .95),
-		walrusFleshOn(elbow, wrist, .075, .09, .03, 1),
+		walrusFleshOn(elbow, wrist, .10, .12, .03, 1),
 		walrusFleshOn(wrist, wrist.Add(wrist.Sub(elbow).Unit().Scale(.10)),
-			.05, .10, .02, 1),
+			.06, .12, .02, 1),
 	}
 }
 
-// walrusLegFlesh is the muscle round the thigh and the shank, and the pad
-// over the ankle and heel.
+// walrusLegFlesh is the muscle round the shank, and the pad over the ankle
+// and heel. The thigh lies inside the body's outline and adds nothing to
+// it.
 func walrusLegFlesh(body *walrusBones, side string) []walrusMass {
-	hip, knee := walrusBoneLine(body, "femur "+side)
+	_, knee := walrusBoneLine(body, "femur "+side)
 	_, ankle := walrusBoneLine(body, "tibia "+side)
 	heel, toe := walrusBoneLine(body, "calcaneus "+side)
 	return []walrusMass{
-		walrusFleshOn(hip, knee, .12, .12, .05, .95),
-		walrusFleshOn(knee, ankle, .075, .09, .03, 1),
+		walrusFleshOn(knee, ankle, .10, .13, .03, 1),
 		walrusFleshOn(heel, toe, .045, .09, .03, 1),
 	}
 }
