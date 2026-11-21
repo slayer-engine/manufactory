@@ -89,20 +89,21 @@ func (skeleton *Skeleton) arm(prefix, parent string, hand Hand) error {
 	if err != nil {
 		return err
 	}
-	thick := hand.thick * forearmShare
-	reach := hand.along.Scale(hand.forearm)
-	for _, side := range []struct {
-		name string
-		sign float64
-	}{{"radius", 1}, {"ulna", -1}} {
-		head := elbow.Add(hand.across.Scale(side.sign * forearmApart * thick))
-		err := skeleton.Add(prefix+side.name, prefix+"humerus", head,
-			head.Add(reach), thick, thick)
-		if err != nil {
-			return err
-		}
+	if err := skeleton.forearm(prefix, "radius", elbow, hand, 1); err != nil {
+		return err
 	}
-	return nil
+	return skeleton.forearm(prefix, "ulna", elbow, hand, -1)
+}
+
+// forearm adds the forearm bone named name from the elbow, on the
+// leading side of the line when sign is one and the trailing when minus.
+func (skeleton *Skeleton) forearm(prefix, name string, elbow maths.Vec,
+	hand Hand, sign float64,
+) error {
+	thick := hand.thick * forearmShare
+	head := elbow.Add(hand.across.Scale(sign * forearmApart * thick))
+	return skeleton.Add(prefix+name, prefix+"humerus", head,
+		head.Add(hand.along.Scale(hand.forearm)), thick, thick)
 }
 
 // digit adds finger n of hand: its carpal from the forearm's end to the
