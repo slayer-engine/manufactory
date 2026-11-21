@@ -49,7 +49,9 @@ func (plant kelpPlant) node(into *kelpMembers, key int, point, way maths.Vec,
 		side = side.Neg()
 	}
 	lift := book.pick("blade-lift", plant.from, key)
-	axis := way.Scale(math.Cos(lift)).Add(side.Scale(math.Sin(lift))).Unit()
+	hang := maths.V(0, -book.constantOf("blade-hang"), 0)
+	axis := way.Scale(math.Cos(lift)).Add(side.Scale(math.Sin(lift))).
+		Add(hang).Unit()
 	width := way.Cross(axis).Unit()
 	frame := maths.Orientation{X: width, Y: axis, Z: width.Cross(axis)}
 	scale := book.pick("blade-length", plant.from, key) /

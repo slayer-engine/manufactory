@@ -18,7 +18,7 @@ import (
 const (
 	kelpClasses      = 4    // picked: girths a stipe narrows through
 	kelpSides        = 6    // picked: flat sides round a stipe
-	kelpBladeRows    = 16   // picked: cells along a blade
+	kelpBladeRows    = 40   // picked: cells along a blade
 	kelpBladeCols    = 6    // picked: cells across a blade
 	kelpBladderSides = 8    // picked: flat sides round a gas bladder
 	kelpBladderRings = 7    // picked: rings along a gas bladder

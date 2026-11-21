@@ -12,39 +12,42 @@ sources:
 figures:
   depth: {least: 12, most: 12, basis: "picked: a plant well short of the 30 m a stipe may reach (wikipedia-macrocystis); one depth so that a set can put the sea's surface where the canopy is"}
   drop: {least: 0, most: 1.2, basis: "picked: how far short of the surface a plant's top falls"}
-  stipes: {least: 6, most: 14, basis: "picked: a young plant; wikipedia-macrocystis gives as many as 60 on an older one"}
+  stipes: {least: 10, most: 20, basis: "picked: a young plant; wikipedia-macrocystis gives as many as 60 on an older one"}
   stipe-foot-radius: {least: 0.005, most: 0.008, basis: "cited: wikipedia-macrocystis, stipes about 1 cm wide, so a radius about 0.5 cm; the upper end picked"}
   stipe-tip-radius: {least: 0.002, most: 0.003, basis: "picked: the stipe narrows toward its top"}
   segment: {least: 0.5, most: 0.5, basis: "picked: the length of one straight run of a stipe"}
-  fan: {least: 0.6, most: 1.6, basis: "picked: how far a stipe's top stands from its foot's middle with no current"}
+  fan: {least: 1.2, most: 3.2, basis: "picked: how far a stipe's top stands from its foot's middle with no current"}
   spread: {least: 0.1, most: 0.25, basis: "picked: how wide round the holdfast's middle the stipes start"}
   node-spacing: {least: 0.25, most: 0.5, basis: "picked: blades come at irregular intervals (wikipedia-macrocystis), no spacing given"}
   blade-length: {least: 0.35, most: 0.7, basis: "cited: wikipedia-macrocystis, blades 35 cm long; the upper end picked"}
   blade-width: {least: 0.05, most: 0.11, basis: "cited: wikipedia-macrocystis, blades 5 cm wide; the upper end picked"}
   blade-thickness: {least: 0.003, most: 0.003, basis: "picked"}
   ruffle-height: {least: 0.008, most: 0.02, basis: "picked: the height of the ruffle at a blade's edge"}
-  ruffle-waves: {least: 6, most: 10, basis: "picked: ruffles along a blade's length"}
+  ruffle-waves: {least: 4, most: 7, basis: "picked: ruffles along a blade's length"}
   blade-lift: {least: 0.5, most: 0.9, basis: "picked: how far a blade stands from its stipe, in radians"}
-  float-length: {least: 0.04, most: 0.09, basis: "picked: a gas bladder at the base of each blade (monterey-giant-kelp), no size given"}
+  float-length: {least: 0.07, most: 0.12, basis: "picked: a gas bladder at the base of each blade (monterey-giant-kelp), no size given"}
   holdfast-radius: {least: 0.15, most: 0.3, basis: "picked"}
   holdfast-lobes: {least: 5, most: 9, basis: "picked: a tangle of branching extensions (monterey-giant-kelp), no count given"}
-  canopy-reach: {least: 0.8, most: 2, basis: "picked: how far a stipe runs along the surface"}
+  canopy-reach: {least: 1.5, most: 3.5, basis: "picked: how far a stipe runs along the surface"}
   variants: {least: 6, most: 6, basis: "picked: blade shapes made once and shared by every blade of the kind"}
   spacing: {least: 3, most: 5, basis: "picked: how far apart plants of a forest stand"}
   plants: {least: 144, most: 144, basis: "picked: plants in a forest"}
 looks:
-  stipe: {colour: [0.22, 0.14, 0.05], basis: "picked: the colour a brown alga reflects"}
-  blade: {colour: [0.3, 0.21, 0.07], basis: "picked: the colour a brown alga reflects"}
-  float: {colour: [0.38, 0.28, 0.1], basis: "picked: paler than a blade"}
+  stipe: {colour: [0.1, 0.07, 0.025], basis: "picked: the colour a brown alga reflects"}
+  blade: {colour: [0.085, 0.07, 0.02], basis: "picked: an olive brown, the colour a brown alga reflects"}
+  float: {colour: [0.16, 0.13, 0.04], basis: "picked: paler than a blade"}
 physics:
   gravity: {value: 9.81, unit: "m/s2", basis: "picked: the usual figure for the sea's surface"}
   lean-reference: {value: 0.25, unit: "m/s", basis: "picked: the current at which a plant leans halfway to its greatest lean"}
   lean-share: {value: 0.5, unit: "share of a stipe's length", basis: "picked: the farthest a top can lean"}
+  # the swell is linear deep-water waves: a wavelength of g T squared over
+  # two pi and an orbit that dies as exp(-k z). recalled: not read in the
+  # session that wrote this file.
   follow: {value: 0.6, unit: "share", basis: "picked: how much of the water's orbit a plant takes up"}
   tip-width: {value: 0.2, unit: "share", basis: "picked: a blade's width at its ends, over its widest"}
-  float-aspect: {value: 2.2, unit: "length over radius", basis: "picked"}
+  blade-hang: {value: 1.1, unit: "share of a blade's axis", basis: "picked: how much a blade hangs from its node, as in water that has stopped"}
+  float-aspect: {value: 1.8, unit: "length over radius", basis: "picked"}
   holdfast-cone: {value: 0.18, unit: "m", basis: "picked: the radius at the foot of a holdfast finger one metre long"}
-  swell-model: {value: 1, unit: "none", basis: "recalled, not read this session: linear deep-water waves, a wavelength of g T squared over two pi and an orbit that dies as exp(-k z); a page to read is under 'to ask for' in the report"}
 # Named water motions a set may ask for by kind name. The swell is a
 # height from trough to crest, its period, and the current at the plant.
 conditions:

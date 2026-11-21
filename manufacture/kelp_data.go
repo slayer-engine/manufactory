@@ -36,7 +36,7 @@ var kelpNames = []string{"depth", "drop", "stipes", "stipe-foot-radius",
 
 // kelpPhysics are the constants the file must give.
 var kelpPhysics = []string{"gravity", "lean-reference", "lean-share",
-	"follow", "tip-width", "float-aspect", "holdfast-cone", "swell-model"}
+	"follow", "tip-width", "float-aspect", "holdfast-cone", "blade-hang"}
 
 // kelpLooks are the looks the file must give.
 var kelpLooks = []string{"stipe", "blade", "float"}
