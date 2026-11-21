@@ -75,7 +75,8 @@ func TestEveryPartOfTheDemoWinnebagoIsInsideItsEnvelope(t *testing.T) {
 }
 
 func TestTheSameWinnebagoIsDrawnEachTime(t *testing.T) {
-	if digest(winnebagoAt(t, "demo")) != digest(winnebagoAt(t, "demo")) {
+	first, second := digest(winnebagoAt(t, "demo")), digest(winnebagoAt(t, "demo"))
+	if first != second {
 		t.Error("two draws of the demo winnebago differ")
 	}
 }
