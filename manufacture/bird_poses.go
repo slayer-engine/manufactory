@@ -31,12 +31,12 @@ var birdStances = []string{birdStanding, birdGliding, birdBones,
 // wrist swings the hand back, and the shoulder rolls the folded wing's
 // upper face out. Each is picked; none is read from a folded wing.
 const (
-	birdFoldShoulder = -1.45
-	birdFoldElbow    = 2.75
+	birdFoldShoulder = -1.62
+	birdFoldElbow    = 2.85
 	birdFoldWrist    = -2.8
-	birdFoldRoll     = 1.2
+	birdFoldRoll     = 1.40
 	birdFoldDrop     = .02  // a folded feather's droop below the trunk
-	birdFoldOut      = -.03 // and its lean in toward the flank
+	birdFoldOut      = -.06 // and its lean in toward the flank
 	birdDihedral     = .06  // a gliding wing raised above level
 	birdTailClosed   = .05  // a closed tail's spread
 	birdGlideBill    = .08  // the bill below level in flight
@@ -89,11 +89,7 @@ func (body *birdBody) standing() skeleton.Pose {
 // gliding is the bird in the air: the wings spread and raised a
 // little, the neck folded or held out, the legs drawn back.
 func (body *birdBody) gliding() skeleton.Pose {
-	pose := skeleton.Pose{}
-	for _, side := range birdSides {
-		pose = pose.With("humerus-"+side.name,
-			skeleton.NewTurn(birdAlong, -side.sign*birdDihedral))
-	}
+	pose := body.spread(skeleton.Pose{})
 	if body.species.Neck == birdRetracted {
 		pose = body.neckCurved(pose, birdRetractedNeck)
 	} else {
@@ -105,6 +101,38 @@ func (body *birdBody) gliding() skeleton.Pose {
 		ways = birdTuckedWays
 	}
 	return body.jittered(body.legsDrawn(pose, ways))
+}
+
+// The gliding wing's bend, in radians: the arm swept a little forward
+// at the shoulder, the forearm back at the elbow, the hand swept back
+// at the wrist and its tip drooped, so the leading edge bends at the
+// wrist and the span curves down to the tips. Picked, from how a
+// soaring bird is seen; no measured glide was read.
+const (
+	birdGlideShoulder = .25
+	birdGlideElbow    = -.30
+	birdGlideWrist    = -.45
+	birdGlideDroop    = .14
+)
+
+// spread is pose with both wings spread for a glide.
+func (body *birdBody) spread(pose skeleton.Pose) skeleton.Pose {
+	for _, side := range birdSides {
+		s := side.sign
+		pose = pose.With("humerus-"+side.name,
+			skeleton.NewTurn(birdAlong, -s*birdDihedral))
+		pose = pose.Compose("humerus-"+side.name,
+			skeleton.NewTurn(birdUp, s*birdGlideShoulder))
+		for _, bone := range []string{"radius-", "ulna-"} {
+			pose = pose.With(bone+side.name,
+				skeleton.NewTurn(birdUp, s*birdGlideElbow))
+		}
+		pose = pose.With("carpometacarpus-"+side.name,
+			skeleton.NewTurn(birdUp, s*birdGlideWrist))
+		pose = pose.Compose("carpometacarpus-"+side.name,
+			skeleton.NewTurn(birdAlong, s*birdGlideDroop))
+	}
+	return pose
 }
 
 // folded is pose with both wings folded and their feathers laid back

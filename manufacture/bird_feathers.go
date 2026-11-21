@@ -48,12 +48,12 @@ const (
 
 // Feather sizes as shares of its own length or of its remex's; picked.
 const (
-	birdRemexWidth   = .17   // a flight feather's vane, of its length
-	birdCovertWidth  = .30   // a covert's
-	birdRectrixWidth = .16   // a tail feather's
+	birdRemexWidth   = .24   // a flight feather's vane, of its length
+	birdCovertWidth  = .50   // a covert's
+	birdRectrixWidth = .20   // a tail feather's
 	birdPlumeWidth   = .03   // a plume's, a few barbs
-	birdGreaterShare = .42   // a greater covert, of its remex
-	birdMedianShare  = .24   // a median covert, of its remex
+	birdGreaterShare = .55   // a greater covert, of its remex
+	birdMedianShare  = .32   // a median covert, of its remex
 	birdTailCovert   = .50   // a tail covert, of its rectrix
 	birdVaneThick    = .0007 // a vane's half thickness, of the length
 	birdJitter       = .03   // the largest turn a seed gives a feather
