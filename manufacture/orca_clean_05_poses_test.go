@@ -1,6 +1,8 @@
 package manufacture
 
 import (
+	"errors"
+	"strings"
 	"testing"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -89,15 +91,42 @@ func TestTheSwimDoesNotMoveTheSkull(test *testing.T) {
 	}
 }
 
-func TestTheSwimKeepsTheBonesLengths(test *testing.T) {
+// orcaTestMoved is how far frames carry the tail of the bone named name.
+func orcaTestMoved(bones *skeleton.Skeleton, frames []skeleton.Frame,
+	name string) float64 {
+	at := orcaMust(bones, name)
+	tail := bones.Bone(at).Tail()
+	return frames[at].Apply(tail).Sub(tail).Len()
+}
+
+// TestTheSwimBendsOnlyBehindTheChest checks what the swim pose decides:
+// the thoracics, which lie ahead of where the bending begins, stay
+// where they are, and the last caudal's tail moves further than the
+// first lumbar's, as the stroke grows toward the flukes.
+func TestTheSwimBendsOnlyBehindTheChest(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	frames := bones.Frames(orcaSwimPose(bones, 2.1))
-	for i := 0; i < bones.Len(); i++ {
-		bone := bones.Bone(i)
-		head := frames[i].Apply(bone.Head())
-		tail := frames[i].Apply(bone.Tail())
-		if d := tail.Sub(head).Len() - bone.Length(); d*d > 1e-18 {
-			test.Fatalf("%s changed length by %v", bone.Name(), d)
-		}
+	if d := orcaTestMoved(bones, frames, "T10"); !(d < 1e-9) {
+		test.Fatalf("the last thoracic moved %v", d)
+	}
+	lumbar := orcaTestMoved(bones, frames, "L1")
+	caudal := orcaTestMoved(bones, frames, "Ca24")
+	if !(caudal > lumbar) {
+		test.Fatalf("the last caudal moved %v, the first lumbar %v", caudal,
+			lumbar)
+	}
+}
+
+// Anti-test: a pose that names a joint the skeleton lacks is refused,
+// naming it, and is not drawn as if the joint had turned.
+
+func TestAPoseOfAMissingJointIsRefused(test *testing.T) {
+	bones := orcaTestSkeleton(test)
+	pose := orcaSpyHopPose(bones).With("right-humerous",
+		skeleton.NewTurn(orcaAlong, 1))
+	_, err := orcaPosed(bones, pose, maths.Local())
+	if !errors.Is(err, errOrcaPose) ||
+		!strings.Contains(err.Error(), "right-humerous") {
+		test.Fatalf("a mistyped joint gave %v", err)
 	}
 }

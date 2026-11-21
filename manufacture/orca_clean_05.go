@@ -1,6 +1,8 @@
 package manufacture
 
 import (
+	"errors"
+	"fmt"
 	"slices"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -21,7 +23,7 @@ func OrcaClean05(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	if err != nil {
 		return nil, err
 	}
-	return orcaPosed(orcaSwimPose(bones, phase), at)
+	return orcaPosed(bones, orcaSwimPose(bones, phase), at)
 }
 
 // OrcaClean05SpyHop is the same skin spy-hopping: upright, its head
@@ -31,15 +33,19 @@ func OrcaClean05SpyHop(at maths.Subspace) ([]thing.Thing, error) {
 	if err != nil {
 		return nil, err
 	}
-	return orcaPosed(orcaSpyHopPose(bones), at)
+	return orcaPosed(bones, orcaSpyHopPose(bones), at)
 }
 
-// orcaPosed is the skin carried by the skeleton in pose: each point of
-// it moved by the bones it is bound to.
-func orcaPosed(pose skeleton.Pose, at maths.Subspace) ([]thing.Thing, error) {
-	bones, err := orcaSkeleton()
-	if err != nil {
-		return nil, err
+// errOrcaPose is a pose that turns a joint the skeleton does not have.
+var errOrcaPose = errors.New("orca: the pose turns joints it has not")
+
+// orcaPosed is the skin carried by bones in pose: each point of it moved
+// by the bones it is bound to. A pose that turns a joint bones lacks is
+// refused, naming it.
+func orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose,
+	at maths.Subspace) ([]thing.Thing, error) {
+	if unknown := bones.Unknown(pose); len(unknown) > 0 {
+		return nil, fmt.Errorf("%w: %v", errOrcaPose, unknown)
 	}
 	binding, err := orcaBinding()
 	if err != nil {
