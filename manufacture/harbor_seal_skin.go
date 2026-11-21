@@ -39,8 +39,13 @@ func NewSealRigWithFlex(start float64) (*SealRig, error) {
 }
 
 func newSealRig(start float64) *SealRig {
+	return buildSealRig(start, (HarborSealPose{}).body())
+}
+
+// buildSealRig builds the rest skin on the trunk's rings, from the tail
+// root to the muzzle, with the flippers grown from openings in them.
+func buildSealRig(start float64, rings [][]maths.Vec) *SealRig {
 	rig := &SealRig{flexStart: start}
-	rings := (HarborSealPose{}).body()
 	for _, ring := range rings {
 		for _, point := range ring {
 			point = sealMuzzle(point)
@@ -56,7 +61,7 @@ func newSealRig(start float64) *SealRig {
 			}
 		}
 	}
-	rig.cap(sealBodyLoop(0), alfaMiddle(rings[0]), true, 0, 0)
+	rig.tail(alfaMiddle(rings[0]))
 	last := len(rings) - 1
 	rig.cap(sealBodyLoop(last), alfaMiddle(rings[last]), false, 0, 0)
 	for limb, opening := range sealOpenings {
@@ -67,6 +72,7 @@ func newSealRig(start float64) *SealRig {
 	for index, vertex := range rig.vertices {
 		rig.rest[index] = vertex.point
 	}
+	rig.settle()
 	return rig
 }
 
@@ -149,27 +155,39 @@ func (rig *SealRig) cap(loop []int, centre maths.Vec, reverse bool, limb int, we
 	}
 }
 
+// sealBranchRing is one flipper section: the offset of its centre from
+// the root, how much it scales the opening's outline across and through,
+// its turn, how much of the spine's frame it gives up for the flipper's
+// own, and fan, how far the digits have spread at this section. A section
+// with fan above zero is a digit ring, with a web vertex between each pair
+// of outline vertices.
 type sealBranchRing struct {
-	dx, dy, dz, width, height, turn, influence float64
+	dx, dy, dz, width, height, turn, influence, fan float64
 }
 
+// The foreflipper is a wrist, then three fan rings that spread five
+// digits. Offsets and widths are chosen, to a flipper about a sixth of
+// the body's length.
 var foreBranch = []sealBranchRing{
-	{-.011, -.019, .047, .99, .86, .08, .44},
-	{-.043, -.042, .092, 1.03, .63, .26, .66},
-	{-.087, -.063, .130, .98, .40, .53, .87},
-	{-.136, -.083, .156, .71, .29, .70, 1},
-	{-.189, -.089, .176, .37, .16, .77, 1},
-	{-.211, -.089, .178, .12, .08, .77, 1},
+	{-.011, -.019, .047, .99, .86, .08, .44, 0},
+	{-.043, -.042, .092, 1.03, .63, .26, .66, 0},
+	{-.087, -.063, .130, .98, .40, .53, .87, 0},
+	{-.136, -.083, .156, .71, .29, .70, 1, 0},
+	{-.168, -.087, .168, .74, .20, .74, 1, .30},
+	{-.198, -.089, .178, .78, .13, .77, 1, .68},
+	{-.224, -.090, .186, .80, .09, .77, 1, 1},
 }
 
+// The hindflipper runs back from the hip, its fan ending in five digits
+// of nearly equal length with the outer two longest.
 var hindBranch = []sealBranchRing{
-	{-.018, -.007, .040, .87, .84, .35, .18},
-	{-.065, -.015, .066, .88, .70, .74, .53},
-	{-.127, -.024, .091, 1.16, .55, 1.05, .85},
-	{-.198, -.027, .110, 1.37, .38, 1.26, 1},
-	{-.253, -.025, .120, 1.20, .24, 1.38, 1},
-	{-.282, -.019, .126, .63, .14, 1.38, 1},
-	{-.294, -.017, .128, .23, .09, 1.38, 1},
+	{-.018, -.007, .040, .87, .84, .35, .18, 0},
+	{-.065, -.015, .066, .88, .70, .74, .53, 0},
+	{-.127, -.024, .091, 1.16, .55, 1.05, .85, 0},
+	{-.198, -.027, .110, 1.37, .38, 1.26, 1, 0},
+	{-.232, -.026, .116, 1.24, .26, 1.34, 1, .30},
+	{-.264, -.022, .122, 1.14, .17, 1.38, 1, .68},
+	{-.290, -.018, .126, 1.08, .10, 1.38, 1, 1},
 }
 
 func (rig *SealRig) branch(limb int, hole sealOpening) {
@@ -178,25 +196,48 @@ func (rig *SealRig) branch(limb int, hole sealOpening) {
 	for _, index := range boundary {
 		root = root.Add(rig.vertices[index].point.Scale(1 / float64(len(boundary))))
 	}
-	profile := foreBranch
+	profile, hand := foreBranch, foreHand
 	if hole.hind {
-		profile = hindBranch
+		profile, hand = hindBranch, hindHand
 	}
 	rig.limbs[limb] = sealLimb{root: root, side: hole.side, hind: hole.hind}
 	if !hole.hind {
 		rig.shoulder(limb, hole)
 	}
-	previous := boundary
+	previous, before := boundary, boundary
 	for _, section := range profile {
-		ring, centre := rig.branchRing(limb, boundary, section)
-		for index, first := range previous {
-			next := (index + 1) % len(previous)
-			rig.join(first, previous[next], ring[next], ring[index])
+		var ring []int
+		var centre maths.Vec
+		if section.fan > 0 {
+			ring, centre = rig.fanRing(limb, boundary, section, hand)
+		} else {
+			ring, centre = rig.branchRing(limb, boundary, section)
 		}
-		previous = ring
+		rig.bridge(previous, ring)
+		before, previous = previous, ring
 		rig.limbs[limb].tip = centre
 	}
 	rig.cap(previous, rig.limbs[limb].tip, false, limb, 1)
+	rig.limbs[limb].inner, rig.limbs[limb].outer = before, previous
+	rig.limbs[limb].digits = hand.labels(len(boundary))
+	rig.limbs[limb].pole = len(rig.vertices) - 1
+}
+
+// bridge joins a ring to the one before it, one face pair to an outline
+// edge, or three faces where the next ring has a web vertex between each
+// pair of outline vertices.
+func (rig *SealRig) bridge(previous, ring []int) {
+	for index, first := range previous {
+		next := (index + 1) % len(previous)
+		if len(ring) == len(previous) {
+			rig.join(first, previous[next], ring[next], ring[index])
+			continue
+		}
+		low, middle := ring[2*index], ring[2*index+1]
+		high := ring[(2*index+2)%len(ring)]
+		rig.faces = append(rig.faces, [3]int{first, previous[next], middle},
+			[3]int{previous[next], high, middle}, [3]int{first, middle, low})
+	}
 }
 
 // shoulder carries the foreflipper's movement into the surrounding trunk
@@ -221,17 +262,31 @@ func (rig *SealRig) shoulder(limb int, hole sealOpening) {
 func (rig *SealRig) branchRing(limb int, boundary []int, section sealBranchRing) ([]int, maths.Vec) {
 	joint := rig.limbs[limb]
 	to := joint.root.Add(maths.V(section.dx, section.dy, joint.side*section.dz))
-	turn := maths.Rotation(maths.Up, -joint.side*section.turn)
 	ring := make([]int, 0, len(boundary))
 	for _, index := range boundary {
 		base := rig.vertices[index].point
-		offset := base.Sub(joint.root)
-		shaped := maths.V(offset.X*section.width, offset.Y*section.height,
-			offset.Z*(1-section.influence))
-		station := base.X + section.influence*(joint.root.X-base.X)
-		ring = append(ring, rig.add(to.Add(turn.Out(shaped)), station, limb, section.influence))
+		point, station := rig.sectionPoint(limb, base, section, 1, maths.Vec{})
+		ring = append(ring, rig.add(point, station, limb, section.influence))
 	}
 	return ring, to
+}
+
+// sectionPoint carries a point of the opening's outline to a section: its
+// offset from the root is scaled across and through, turned and set at the
+// section's centre. thick scales the section's height at this point, and
+// extra is a further offset in the flipper's own axes, chord, thickness
+// and span. It returns the point and the spine station that carries it.
+func (rig *SealRig) sectionPoint(limb int, base maths.Vec, section sealBranchRing,
+	thick float64, extra maths.Vec,
+) (maths.Vec, float64) {
+	joint := rig.limbs[limb]
+	to := joint.root.Add(maths.V(section.dx, section.dy, joint.side*section.dz))
+	turn := maths.Rotation(maths.Up, -joint.side*section.turn)
+	offset := base.Sub(joint.root)
+	shaped := maths.V(offset.X*section.width, offset.Y*section.height*thick,
+		offset.Z*(1-section.influence))
+	station := base.X + section.influence*(joint.root.X-base.X)
+	return to.Add(turn.Out(shaped.Add(extra))), station
 }
 
 func (rig *SealRig) orient() {

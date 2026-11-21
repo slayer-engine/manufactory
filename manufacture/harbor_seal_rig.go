@@ -20,9 +20,15 @@ type SealRigPose struct {
 type SealRig struct {
 	vertices  []sealVertex
 	rest      []maths.Vec
+	normals   []maths.Vec
+	flows     []maths.Vec
+	bare      []bool
 	faces     [][3]int
 	limbs     [4]sealLimb
 	flexStart float64
+	// bound ties the skin to the seal's skeleton; a rig without it is
+	// posed by its own spine frames.
+	bound *sealBound
 }
 
 type sealVertex struct {
@@ -32,10 +38,16 @@ type sealVertex struct {
 	weight  float64
 }
 
+// sealLimb is one flipper's root and tip at rest. The last two rings
+// and the pole are kept so claws and bare skin can find the digit ends:
+// digits holds each outer ring vertex's digit, or minus one for web.
 type sealLimb struct {
-	root, tip maths.Vec
-	side      float64
-	hind      bool
+	root, tip    maths.Vec
+	side         float64
+	hind         bool
+	inner, outer []int
+	digits       []int
+	pole         int
 }
 
 const (
@@ -49,6 +61,17 @@ const (
 func (rig *SealRig) Skin(pose SealRigPose) (*mesh.Mesh, error) {
 	if err := pose.check(); err != nil {
 		return nil, err
+	}
+	points := rig.posed(pose)
+	return mesh.NewWithRestPoints(points, rig.rest, rig.faces,
+		sealSmoothNormals(points, rig.faces), true)
+}
+
+// posed is every rest vertex carried to the pose: the spine frame, the
+// head nod, the flipper turn and then the folds the bend bunches up.
+func (rig *SealRig) posed(pose SealRigPose) []maths.Vec {
+	if rig.bound != nil {
+		return rig.posedOnBones(pose)
 	}
 	points := make([]maths.Vec, len(rig.vertices))
 	frames := make(map[float64]maths.Subspace)
@@ -65,10 +88,10 @@ func (rig *SealRig) Skin(pose SealRigPose) (*mesh.Mesh, error) {
 			shifted := limb.posed(vertex.point, pose.angle(vertex.limb))
 			local = local.Add(shifted.Sub(vertex.point).Scale(vertex.weight))
 		}
+		local = local.Add(rig.fold(index, pose))
 		points[index] = frame.Out(local)
 	}
-	return mesh.NewWithRestPoints(points, rig.rest, rig.faces,
-		sealSmoothNormals(points, rig.faces), true)
+	return points
 }
 
 func (pose SealRigPose) check() error {
@@ -98,6 +121,9 @@ func (pose SealRigPose) nod(point maths.Vec) maths.Vec {
 // HeadPoint poses a head landmark in the same space as the skin. Eyes
 // and whisker roots share the nod instead of staying in the rest frame.
 func (rig *SealRig) HeadPoint(pose SealRigPose, rest maths.Vec) maths.Vec {
+	if rig.bound != nil {
+		return rig.headPointOnBones(pose, rest)
+	}
 	return rig.frame(pose, rest.X).Out(pose.nod(rest).Sub(maths.V(rest.X, 0, 0)))
 }
 
