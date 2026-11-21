@@ -43,6 +43,7 @@ func walrusHeadMasses(frame walrusSkullFrame) []walrusMass {
 			walrusBlob(frame.at(.88, side*.12, .12), maths.V(.12, .10, .10), .9),
 			walrusBlob(frame.at(.47, side*.15, -.10), maths.V(.07, .04, .06), .8))
 	}
+	masses = append(masses, walrusLids()...)
 	return append(masses, walrusLipCollars()...)
 }
 

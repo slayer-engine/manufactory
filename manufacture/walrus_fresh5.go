@@ -61,7 +61,7 @@ func walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.V
 	side float64) ([]thing.Thing, error) {
 	ivory := &thing.Material{Name: "walrus ivory", Colour: maths.RGB(.66, .55, .39),
 		Texture: walrusIvoryTexture{}, Gloss: .15, Satin: .42}
-	dark := &thing.Material{Name: "eye and nostril", Colour: maths.RGB(.018, .013, .011), Gloss: .4}
+	dark := &thing.Material{Name: "nostril", Colour: maths.RGB(.018, .013, .011), Gloss: .4}
 	bristle := &thing.Material{Name: "vibrissae", Colour: maths.RGB(.68, .58, .43), Gloss: .08}
 	eye, nostril := walrusEyeAt(field, side), walrusNostrilAt(field, side)
 	tusk, err := walrusTusk(side, head)
@@ -73,7 +73,8 @@ func walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.V
 		return nil, err
 	}
 	return []thing.Thing{
-		{Shape: shape.Sphere{Radius: walrusEyeRadius}, Material: dark, Motion: walrusStill(head(eye))},
+		{Shape: shape.Sphere{Radius: walrusEyeRadius}, Material: walrusCorneaMaterial(),
+			Motion: walrusStill(head(eye))},
 		{Shape: shape.Sphere{Radius: walrusNostrilRadius}, Material: dark, Motion: walrusStill(head(nostril))},
 		{Shape: tusk, Material: ivory, Motion: walrusStill(maths.Vec{})},
 		{Shape: whiskers, Material: bristle, Motion: walrusStill(maths.Vec{})},

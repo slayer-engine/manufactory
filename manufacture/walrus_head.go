@@ -63,7 +63,9 @@ func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*shape.Mesh, erro
 		for j := 0; j < radial; j++ {
 			angle := 2 * math.Pi * float64(j) / radial
 			r := walrusTuskRadius(t, angle)
-			ring := across.Scale(r * math.Cos(angle)).Add(normal.Scale(r * math.Sin(angle)))
+			// normal first, then across, so the rings turn the way the
+			// faces below are wound.
+			ring := normal.Scale(r * math.Cos(angle)).Add(across.Scale(r * math.Sin(angle)))
 			vs = append(vs, skin(centre.Add(ring)))
 		}
 	}

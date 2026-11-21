@@ -242,11 +242,18 @@ type longBone struct {
 // longBoneRings is the rings along a long bone.
 const longBoneRings = 8
 
+// boneJointGap is the share of a long bone's length left open at each end,
+// as the cartilage of a joint is, so that no two bones meet in one corner.
+const boneJointGap = .02
+
 // build adds the long bone to the mesh.
 func (piece longBone) build(vs []maths.Vec, fs [][3]int,
 	place func(maths.Vec) maths.Vec) ([]maths.Vec, [][3]int) {
+	span := piece.to.Sub(piece.from)
+	start := piece.from.Add(span.Scale(boneJointGap))
+	length := span.Scale(1 - 2*boneJointGap)
 	path := func(t float64) maths.Vec {
-		return piece.from.Add(piece.to.Sub(piece.from).Scale(t))
+		return start.Add(length.Scale(t))
 	}
 	half := func(t float64) (float64, float64) {
 		end := math.Pow(2*t-1, 4)
@@ -339,8 +346,10 @@ func (piece vertebra) build(vs []maths.Vec, fs [][3]int,
 	}
 	if piece.reach > 0 {
 		for _, side := range []float64{-1, 1} {
-			tip := middle.Add(maths.V(0, 0, side*(piece.radius+piece.reach)))
-			vs, fs = loft(vs, fs, longBoneRings, segment(middle, tip),
+			out := maths.V(0, 0, side)
+			base := middle.Add(out.Scale(piece.radius * .5))
+			tip := middle.Add(out.Scale(piece.radius + piece.reach))
+			vs, fs = loft(vs, fs, longBoneRings, segment(base, tip),
 				fixed(length*.25, piece.radius*.2), up, place)
 		}
 	}
