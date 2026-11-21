@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
@@ -78,9 +79,21 @@ const (
 	housing
 )
 
-// maker is what a row knows: how to make one of its kind from a seed.
+// maker is what a row knows: how to make one of its kind from a seed, how
+// big what it would make is, and whether a sensor sees it, the last two
+// without making it. Every kind that is made is a maker, and so is every
+// object a set holds that is not a kind of thing in the table.
 type maker interface {
 	made(from seed) (good, error)
+	// extent is the box that holds everything made would make from from,
+	// in the thing's own frame. It may be too large, never too small. A
+	// maker that cannot say it from its recipe's numbers says it by
+	// greedyExtent, which makes the thing once.
+	extent(from seed) (maths.Box, error)
+	// seen is how by sees what made would make from from, standing at at:
+	// whether any pixel's ray can meet it, and how many pixels across it
+	// spans. Most makers answer it by seenFrom.
+	seen(from seed, at maths.Subspace, by sensor.Eye) (sensor.Seen, error)
 }
 
 // kind is a row of the table: a name, and how one is made.

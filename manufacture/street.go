@@ -3,6 +3,7 @@ package manufacture
 import (
 	"fmt"
 
+	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -110,9 +111,26 @@ func (row streetRow) madeAt(from seed, _ string) (good, error) {
 // bounds is the box the street lies in: its footways, the footing below
 // them and the flood above.
 func (ground streetGround) bounds() maths.Box {
+	return streetBox(ground.length)
+}
+
+// streetBox is the box a street of a length lies in, from its recipe's
+// numbers alone.
+func streetBox(length float64) maths.Box {
 	across := streetRoadHalf + streetKerbWide + streetFootway
 	return maths.Box{
-		Min: maths.V(-across, streetKerbUp-streetFooting, -ground.length/2),
-		Max: maths.V(across, streetKerbUp, ground.length/2),
+		Min: maths.V(-across, streetKerbUp-streetFooting, -length/2),
+		Max: maths.V(across, streetKerbUp, length/2),
 	}
+}
+
+// extent is the street's box: the same whatever the seed.
+func (row streetRow) extent(from seed) (maths.Box, error) {
+	return streetBox(row.length()), nil
+}
+
+// seen is how an eye sees the street, from its extent.
+func (row streetRow) seen(from seed, at maths.Subspace,
+	by sensor.Eye) (sensor.Seen, error) {
+	return seenFrom(row, from, at, by)
 }
