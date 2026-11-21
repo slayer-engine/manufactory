@@ -1,8 +1,8 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 )
 
 // the size and the sight of a kind, asked before anything is made: a plan
@@ -27,12 +27,12 @@ func extentOf(row kind, from seed) (maths.Box, error) {
 // seenOf is how an eye sees a kind from a seed standing at a place, or why
 // it cannot say.
 func seenOf(row kind, from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	if row.how == nil {
-		return sensor.Seen{}, errKind
+		return strategies.Seen{}, errKind
 	}
 	if !from.made() {
-		return sensor.Seen{}, errGood
+		return strategies.Seen{}, errGood
 	}
 	return row.how.seen(from, at, by)
 }
@@ -41,13 +41,13 @@ func seenOf(row kind, from seed, at maths.Subspace,
 // the box of its extent, placed where the thing stands and projected
 // through the eye. It refuses an eye that sees nothing.
 func seenFrom(row maker, from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	if err := by.Check(); err != nil {
-		return sensor.Seen{}, err
+		return strategies.Seen{}, err
 	}
 	box, err := row.extent(from)
 	if err != nil {
-		return sensor.Seen{}, err
+		return strategies.Seen{}, err
 	}
 	return by.Cover(transformed(box, at)), nil
 }

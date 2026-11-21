@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -91,7 +91,7 @@ type object interface {
 	// seen is how by sees what made would make from from, standing at at:
 	// whether any pixel's ray can meet it, and how many pixels across it
 	// spans. Most makers answer it by seenFrom.
-	seen(from seed, at maths.Subspace, by sensor.Eye) (sensor.Seen, error)
+	seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error)
 }
 
 // maker is what a row knows: how to make one of its kind from a seed, and,

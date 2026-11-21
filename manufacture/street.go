@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 )
 
 // streetKind is the name of the kind street: a carriageway with a kerb and
@@ -131,6 +131,6 @@ func (row streetRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the street, from its extent.
 func (row streetRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }

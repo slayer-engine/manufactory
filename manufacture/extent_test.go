@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 )
 
 // shoreKinds are the kinds a shore's set asks for that say how big they
@@ -84,8 +84,8 @@ func TestAKindWhoseSeedWasNeverSownHasNoExtentAndIsNotSeen(t *testing.T) {
 
 // lookingDown is an eye at the origin looking along minus z, a quarter turn
 // wide, on a film of a thousand by five hundred.
-func lookingDown() sensor.Eye {
-	return sensor.Eye{Place: maths.Subspace{Origin: maths.Vec{},
+func lookingDown() strategies.Eye {
+	return strategies.Eye{Place: maths.Subspace{Origin: maths.Vec{},
 		Orientation: maths.LookAtUp(maths.Vec{}, maths.V(0, 0, -1), maths.Up)},
 		Wide: math.Pi / 2, Across: 1000, Down: 500}
 }
@@ -128,7 +128,7 @@ func TestANearerThingSpansMorePixelsThanAFarOne(t *testing.T) {
 }
 
 func TestAnEyeThatSeesNothingIsRefusedByEveryKindsSeen(t *testing.T) {
-	blind := sensor.Eye{}
+	blind := strategies.Eye{}
 	for _, name := range []string{"street", "pier", "stone"} {
 		if row, err := kindNamed(name); err == nil {
 			if _, err := seenOf(row, sow(1), maths.Local(), blind); err == nil {

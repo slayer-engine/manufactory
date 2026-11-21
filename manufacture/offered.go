@@ -8,8 +8,8 @@ import (
 
 	"github.com/janearc/celestial/bands"
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -65,7 +65,7 @@ func ExtentOf(row kind, from seed) (maths.Box, error) {
 // place: whether any pixel's ray can meet it, and how many pixels across it
 // spans.
 func SeenOf(row kind, from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenOf(row, from, at, by)
 }
 
