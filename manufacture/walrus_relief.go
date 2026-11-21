@@ -51,7 +51,7 @@ func walrusFoldProfile(u, width float64) float64 {
 // deeper over the back and sides than under the throat.
 func walrusNeckFolds(p maths.Vec) float64 {
 	const (
-		start, finish, fadeIn, fadeOut = .45, .65, 1.05, 1.20
+		start, finish, fadeIn, fadeOut = .60, .80, 1.25, 1.38
 		wander, slope, tilt            = .35, 2.2, .45
 		width, bellyShare              = .2, .35
 		lowest, highest                = -.25, .05
@@ -76,7 +76,7 @@ func walrusNeckFolds(p maths.Vec) float64 {
 // folds over the belly.
 func walrusFlankFold(p maths.Vec) float64 {
 	const (
-		rearStart, rearEnd, frontStart, frontEnd = -.9, -.6, .1, .4
+		rearStart, rearEnd, frontStart, frontEnd = -1.0, -.7, .2, .5
 		sideStart, sideEnd                       = .15, .3
 		height, sway, width                      = -.17, .04, .032
 	)
@@ -91,27 +91,22 @@ func walrusFlankFold(p maths.Vec) float64 {
 }
 
 // walrusRootFolds are the creases where each flipper grows from the body:
-// a ring of skin round its root that opens and closes as it swings.
+// a ring of skin round its wrist or ankle that opens and closes as it
+// swings.
 func walrusRootFolds(p maths.Vec) float64 {
 	const ringWidth = .03
 	total := 0.
-	for _, limb := range walrusLimbSet {
-		ring := walrusRootRing
-		if limb.hind {
-			ring = walrusHindRootRing
-		}
-		off := (p.Sub(limb.root).Len() - ring) / ringWidth
+	for _, flipper := range walrusRayLines {
+		root := flipper[walrusDigitCount/2][0]
+		off := (p.Sub(root).Len() - walrusRootRing) / ringWidth
 		total += walrusRootFoldDepth * math.Exp(-off*off)
 	}
 	return total
 }
 
-// walrusRootRing and walrusHindRootRing are the radii of the creases round
-// a fore and a hind flipper root, in metres.
-const (
-	walrusRootRing     = .27
-	walrusHindRootRing = .26
-)
+// walrusRootRing is the radius of the crease round a flipper's root,
+// centred on the base of its middle ray, in metres.
+const walrusRootRing = .16
 
 // walrusWrinkles are the fine creases over the whole hide, as a crossed
 // pair of shallow grooves that only show where a slow noise lets them.
@@ -135,27 +130,29 @@ func walrusWrinkles(p maths.Vec) float64 {
 }
 
 // walrusDigitGrooves are the clefts that run down each flipper between its
-// five digits, from the wrist to the web's edge, on both faces.
+// five digits, on both faces: a groove wherever two neighbouring rays of
+// bone lie equally near, and both near enough to be under the web.
 func walrusDigitGrooves(p maths.Vec) float64 {
 	const (
 		depth, width = .05, .009
-		reach, thick = .40, .09
-		gaps         = walrusDigitCount - 1
+		web, reach   = .045, .6
 	)
 	total := 0.
-	up := maths.V(0, 1, 0)
-	for _, limb := range walrusLimbSet {
-		axis := limb.direction.Unit()
-		offset := p.Sub(limb.root)
-		along := offset.Dot(axis) - limb.spec.digitStart
-		thin := up.Sub(axis.Scale(up.Dot(axis))).Unit()
-		if along < 0 || along > reach || math.Abs(offset.Dot(thin)) > thick {
+	for _, flipper := range walrusRayLines {
+		middle := flipper[walrusDigitCount/2]
+		if p.Sub(middle[0]).Len() > reach {
 			continue
 		}
-		wide := offset.Dot(axis.Cross(thin))
-		for gap := 0; gap < gaps; gap++ {
-			angle := (float64(gap) - float64(gaps-1)/2) * limb.spec.digitSpread
-			off := (wide*math.Cos(angle) - along*math.Sin(angle)) / width
+		var near [walrusDigitCount]float64
+		for ray, line := range flipper {
+			near[ray] = walrusLineDistance(p, line)
+		}
+		for ray := 1; ray < walrusDigitCount; ray++ {
+			a, b := near[ray-1], near[ray]
+			if math.Max(a, b) > web {
+				continue
+			}
+			off := (a - b) / width
 			total += depth * math.Exp(-off*off)
 		}
 	}
@@ -166,14 +163,14 @@ func walrusDigitGrooves(p maths.Vec) float64 {
 // eye, and furrows across the cheek and the bridge of the muzzle.
 func walrusHeadFolds(p maths.Vec) float64 {
 	const (
-		start, end                = 1.0, 1.6
+		start, end                = 1.2, 1.85
 		ringDepth, ringWidth      = .035, .007
 		ringFirst, ringStep       = .045, .03
 		rings                     = 3
 		ringReach                 = .14
 		furrowSpacing             = .05
 		furrowDepth, furrowWidth  = .03, .2
-		furrowFrom, furrowTo      = 1.35, 1.55
+		furrowFrom, furrowTo      = 1.56, 1.72
 		furrowWander, furrowSwing = .5, 6.
 	)
 	if p.X < start || p.X > end {
@@ -212,8 +209,8 @@ func walrusCrease(p maths.Vec) float64 {
 // and the underside.
 func walrusBoss(p maths.Vec) float64 {
 	const (
-		frontStart, frontEnd = .30, .50
-		rearStart, rearEnd   = 1.00, 1.15
+		frontStart, frontEnd = .45, .65
+		rearStart, rearEnd   = 1.15, 1.30
 		lowest, highest      = -.20, 0.
 		reach                = 9.
 	)

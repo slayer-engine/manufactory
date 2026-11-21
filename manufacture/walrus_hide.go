@@ -103,8 +103,8 @@ func walrusBody(p maths.Vec) maths.Light {
 		mottleScale, mottleShare = 2.5, .85
 		patchScale, patchShare   = 9., .22
 		bellyHigh, bellyLow      = -.12, -.40
-		neckStart, neckEnd       = .35, .90
-		neckFade, neckGone       = 1.10, 1.30
+		neckStart, neckEnd       = .50, 1.00
+		neckFade, neckGone       = 1.30, 1.45
 		neckShare, bellyShare    = .55, .65
 	)
 	pale := walrusMix(walrusCinnamon, walrusPale, mottleShare*walrusNoise(p.Scale(mottleScale)))
@@ -127,7 +127,7 @@ type walrusHideTexture struct{}
 // At is the hide's reflectance at p.
 func (walrusHideTexture) At(p maths.Vec) maths.Light {
 	const (
-		padStart, padTop, padBottom, padWidth = 1.45, .22, -.06, .22
+		padStart, padTop, padBottom, padWidth = 1.58, .29, .05, .19
 		padEdge                               = .06
 		dotWidth, padShare                    = .0030, .75
 		foldShare, bossShare, scarShare       = .55, .65, .85
@@ -162,7 +162,7 @@ type walrusIvoryTexture struct{}
 // At is the ivory's reflectance at p.
 func (walrusIvoryTexture) At(p maths.Vec) maths.Light {
 	const (
-		stainTop, stainBottom = .02, -.30
+		stainTop, stainBottom = .14, -.25
 		ringsPerMetre         = 90.
 		ringShare             = .06
 	)

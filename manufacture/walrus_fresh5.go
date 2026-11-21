@@ -19,48 +19,77 @@ const (
 )
 
 // WalrusFresh5 builds an adult bull walrus lying on land, as geometry: a
-// closed hide with a flat underside where its weight rests, a thick neck
-// folded in rings and set with bosses, broad muzzle pads with a bristle in
-// every follicle, tusks standing in sockets in the upper jaw, small eyes set
-// wide, no external ear, fore flippers and turned-forward hind flippers
-// with five digits each, and a short tail in a web of skin. The hide is
-// bound to a skeleton: yaw bends the spine, phase is the stroke of the
-// flippers, and at zero of each the walrus is at rest. It is an anatomical
-// study, not a measured specimen.
+// hide laid over a skeleton of the species' bones, with a flat underside
+// where its weight rests, a thick neck folded in rings and set with
+// bosses, broad muzzle pads with a bristle in every follicle, tusks
+// standing in sockets in the upper jaw, small eyes set wide, no external
+// ear, fore flippers and turned-forward hind flippers with five digits
+// each, and a short tail. The hide is bound to the skeleton: yaw bends the
+// loins, phase is the stroke of the flippers, and at zero of each the
+// walrus lies at rest. It is an anatomical study, not a measured specimen.
 func WalrusFresh5(yaw, phase float64) ([]thing.Thing, error) {
-	skin := walrusSkin(yaw, phase)
-	field := walrusField(walrusMasses())
+	return walrusFresh5(walrusLying, yaw, phase)
+}
+
+// walrusFresh5 builds the walrus in a pose, bent and stroked. Only a
+// walrus lying or hauled out has the underside its weight flattens.
+func walrusFresh5(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
+	skin, head, err := walrusSkin(pose, yaw, phase)
+	if err != nil {
+		return nil, err
+	}
+	field := walrusField(walrusMasses(), pose != walrusSwimming)
 	hide, err := bioformFieldMeshGrid(field, skin, walrusGridX, walrusGridY, walrusGridZ)
 	if err != nil {
 		return nil, err
 	}
-	still := func(at maths.Vec) thing.Motion {
-		return thing.Still(maths.NewSubspace(at, maths.Identity, 1))
+	parts := []thing.Thing{{Shape: hide, Material: walrusHideMaterial(),
+		Motion: walrusStill(maths.Vec{})}}
+	for _, side := range []float64{-1, 1} {
+		attached, err := walrusHeadParts(field, head, side)
+		if err != nil {
+			return nil, err
+		}
+		parts = append(parts, attached...)
 	}
-	coat := &thing.Material{Name: "walrus hide", Colour: walrusCinnamon,
-		Texture: walrusHideTexture{}, Gloss: .13, Satin: .59}
+	return parts, nil
+}
+
+// walrusHeadParts is the eye, nostril, tusk and bristles of one side,
+// each carried rigidly with the head by head.
+func walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.Vec,
+	side float64) ([]thing.Thing, error) {
 	ivory := &thing.Material{Name: "walrus ivory", Colour: maths.RGB(.66, .55, .39),
 		Texture: walrusIvoryTexture{}, Gloss: .15, Satin: .42}
 	dark := &thing.Material{Name: "eye and nostril", Colour: maths.RGB(.018, .013, .011), Gloss: .4}
 	bristle := &thing.Material{Name: "vibrissae", Colour: maths.RGB(.68, .58, .43), Gloss: .08}
-	parts := []thing.Thing{{Shape: hide, Material: coat, Motion: still(maths.Vec{})}}
-	for _, side := range []float64{-1, 1} {
-		eye, nostril := walrusEyeAt(field, side), walrusNostrilAt(field, side)
-		tusk, err := walrusTusk(side, skin)
-		if err != nil {
-			return nil, err
-		}
-		whiskers, err := walrusVibrissae(side, field, skin)
-		if err != nil {
-			return nil, err
-		}
-		parts = append(parts,
-			thing.Thing{Shape: shape.Sphere{Radius: walrusEyeRadius}, Material: dark, Motion: still(skin(eye))},
-			thing.Thing{Shape: shape.Sphere{Radius: walrusNostrilRadius}, Material: dark, Motion: still(skin(nostril))},
-			thing.Thing{Shape: tusk, Material: ivory, Motion: still(maths.Vec{})},
-			thing.Thing{Shape: whiskers, Material: bristle, Motion: still(maths.Vec{})})
+	eye, nostril := walrusEyeAt(field, side), walrusNostrilAt(field, side)
+	tusk, err := walrusTusk(side, head)
+	if err != nil {
+		return nil, err
 	}
-	return parts, nil
+	whiskers, err := walrusVibrissae(side, field, head)
+	if err != nil {
+		return nil, err
+	}
+	return []thing.Thing{
+		{Shape: shape.Sphere{Radius: walrusEyeRadius}, Material: dark, Motion: walrusStill(head(eye))},
+		{Shape: shape.Sphere{Radius: walrusNostrilRadius}, Material: dark, Motion: walrusStill(head(nostril))},
+		{Shape: tusk, Material: ivory, Motion: walrusStill(maths.Vec{})},
+		{Shape: whiskers, Material: bristle, Motion: walrusStill(maths.Vec{})},
+	}, nil
+}
+
+// walrusHideMaterial is the hide's material: its colour by region, and a
+// satin sheen.
+func walrusHideMaterial() *thing.Material {
+	return &thing.Material{Name: "walrus hide", Colour: walrusCinnamon,
+		Texture: walrusHideTexture{}, Gloss: .13, Satin: .59}
+}
+
+// walrusStill is a part standing still at a point.
+func walrusStill(at maths.Vec) thing.Motion {
+	return thing.Still(maths.NewSubspace(at, maths.Identity, 1))
 }
 
 // walrusEyeAt is the centre of the eye on one side: on the hide itself,

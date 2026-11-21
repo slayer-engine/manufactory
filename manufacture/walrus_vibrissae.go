@@ -8,15 +8,18 @@ import (
 )
 
 // The follicles of the muzzle pad sit in rows on a lattice, in the pad's
-// own height and width. Every number is chosen to give a few hundred on
-// each pad, a stout bristle to each.
+// own height and width, a stout bristle to each. "There can be 400 to 700
+// vibrissae in 13 to 15 rows" (Kastelein, Stevens and Mosterd 1990,
+// Aquatic Mammals, as quoted on Wikipedia's Walrus page): fourteen rows of
+// twenty a side is 560 sites, of which those on the hide grow a bristle.
+// The spacings are chosen to fill the pad.
 const (
 	// walrusFollicleRows is the number of rows down the pad.
 	walrusFollicleRows = 14
 	// walrusFollicleColumns is the number of follicles in a row.
-	walrusFollicleColumns = 26
+	walrusFollicleColumns = 20
 	// walrusFollicleTop is the height of the top row.
-	walrusFollicleTop = .19
+	walrusFollicleTop = .27
 	// walrusFollicleRowStep is the distance between rows.
 	walrusFollicleRowStep = .0158
 	// walrusFollicleColumnStep is the distance between follicles in a row.
@@ -120,8 +123,9 @@ func walrusVibrissae(side float64, field func(maths.Vec) float64,
 				continue
 			}
 			root := maths.V(x, y, z)
-			grow := walrusGradient(field, root).
-				Add(maths.V(forward, -lower, side*sideways*math.Abs(z)/padWidth)).Unit()
+			ahead := walrusFrame.axis.Scale(forward)
+			grow := walrusGradient(field, root).Add(ahead).
+				Add(maths.V(0, -lower, side*sideways*math.Abs(z)/padWidth)).Unit()
 			length := shortest + spread*walrusHash(row, column, int(side), 5)
 			vs, fs = walrusAddStrand(vs, fs, root, grow, length, skin)
 		}

@@ -10,9 +10,11 @@ const (
 	// walrusSocketRadius is the width of the pit in the upper jaw that
 	// each tusk stands in, a little wider than the tusk.
 	walrusSocketRadius = .048
-	// walrusSocketDepth is how far along the tusk's length, as a share of
-	// it, the pit is cut. The pit begins inside the jaw.
-	walrusSocketDepth = .42
+	// walrusSocketStart and walrusSocketDepth are where along the tusk's
+	// length, as shares of it, the pit begins, just inside the bone's
+	// edge, and ends, out past the lip.
+	walrusSocketStart = .15
+	walrusSocketDepth = .36
 	// walrusSocketSamples is how many straight pieces stand for the tusk's
 	// curve when the pit is cut.
 	walrusSocketSamples = 5
@@ -21,20 +23,23 @@ const (
 	walrusCarve = .9
 )
 
-// walrusEyeSocket is where the hide dips round each eye, ahead of the
-// ear and a little above the line of the mouth. Chosen.
+// walrusEyeSocket is where the hide dips round each eye: over the orbit,
+// at the narrow waist of the skull behind the cheek arch, high on the side
+// of the head. Placed in the skull's frame; chosen.
 func walrusEyeSocket(side float64) maths.Vec {
-	return maths.V(1.20, .24, side*.255)
+	return walrusFrame.at(.47, side*.205, -.05)
 }
 
-// walrusNostril is where each nostril opens on the top of the muzzle.
+// walrusNostril is where each nostril opens on the top of the muzzle,
+// over the front of the premaxilla.
 func walrusNostril(side float64) maths.Vec {
-	return maths.V(1.66, .28, side*.05)
+	return walrusFrame.at(1.02, side*.045, -.06)
 }
 
-// walrusEar is the pit where an ear would open; the walrus has no pinna.
+// walrusEar is the pit where an ear would open, behind the eye over the
+// braincase; the walrus has no pinna.
 func walrusEar(side float64) maths.Vec {
-	return maths.V(1.08, .22, side*.28)
+	return walrusFrame.at(.12, side*.20, -.03)
 }
 
 // walrusPit is a round dip of the given width and depth at centre.
@@ -47,10 +52,9 @@ func walrusPit(p, centre maths.Vec, width, depth float64) float64 {
 // curve of its tusk from inside the jaw out to where the lip folds round.
 func walrusSockets(p maths.Vec) float64 {
 	const (
-		nearX, nearTop = 1.35, .45
-		reachZ         = .30
+		nearT, reachZ = .40, .30
 	)
-	if p.X < nearX || p.Y > nearTop || math.Abs(p.Z) > reachZ {
+	if t, _, _ := walrusFrame.local(p); t < nearT || math.Abs(p.Z) > reachZ {
 		return 0
 	}
 	side := 1.
@@ -58,9 +62,11 @@ func walrusSockets(p maths.Vec) float64 {
 		side = -1
 	}
 	nearest := math.Inf(1)
-	last := walrusTuskPath(side, 0)
+	last := walrusTuskPath(side, walrusSocketStart)
 	for i := 1; i <= walrusSocketSamples; i++ {
-		next := walrusTuskPath(side, walrusSocketDepth*float64(i)/walrusSocketSamples)
+		share := float64(i) / walrusSocketSamples
+		next := walrusTuskPath(side,
+			walrusSocketStart+(walrusSocketDepth-walrusSocketStart)*share)
 		nearest = math.Min(nearest, walrusSegmentDistance(p, last, next))
 		last = next
 	}
@@ -68,44 +74,49 @@ func walrusSockets(p maths.Vec) float64 {
 	return walrusCarve * math.Exp(-far*far)
 }
 
-// walrusMouth cuts the line of the mouth between the upper lip pad and
-// the lower jaw, where the tusks come out.
+// walrusMouth cuts the line of the mouth between the upper lip pads and
+// the lower lip, from the corner of the mouth forward under the pads, in
+// the skull's frame.
 func walrusMouth(p maths.Vec) float64 {
 	const (
-		start, end    = 1.45, 1.80
-		height, width = -.02, .014
-		half, depth   = .25, .20
+		start, end  = .70, 1.40
+		drop, width = .205, .014
+		half, depth = .25, .20
 	)
-	if p.X < start || p.X > end || math.Abs(p.Z) > half {
+	t, side, down := walrusFrame.local(p)
+	if t < start || t > end || math.Abs(side) > half {
 		return 0
 	}
-	off := (p.Y - height) / width
+	off := (down - drop) / width
 	return depth * math.Exp(-off*off)
 }
 
 // walrusCleft cuts the shallow groove down the middle of the muzzle that
-// divides the two upper lip pads.
+// divides the two upper lip pads, in the skull's frame.
 func walrusCleft(p maths.Vec) float64 {
 	const (
-		start, width, depth = 1.52, .014, .12
-		low, high           = -.08, .26
+		start, width, depth = .85, .014, .12
+		high, low           = -.08, .21
 	)
-	if p.X < start || p.Y < low || p.Y > high {
+	t, side, down := walrusFrame.local(p)
+	if t < start || down < high || down > low {
 		return 0
 	}
-	off := p.Z / width
+	off := side / width
 	return depth * math.Exp(-off*off)
 }
 
 // walrusFace is every pit and dip of the head: sockets, the mouth, the
-// hollows round the eyes, the nostrils and the ear pits.
+// hollows round the eyes, the nostrils and the ear pits. Nothing behind
+// the back of the skull is cut.
 func walrusFace(p maths.Vec) float64 {
 	const (
 		eyeWidth, eyeDepth         = .06, .12
 		nostrilWidth, nostrilDepth = .022, .5
 		earWidth, earDepth         = .018, .25
+		behind                     = -.25
 	)
-	if p.X < 1.0 {
+	if t, _, _ := walrusFrame.local(p); t < behind {
 		return 0
 	}
 	total := walrusSockets(p) + walrusMouth(p) + walrusCleft(p)
@@ -124,9 +135,10 @@ func walrusSoftMax(a, b, round float64) float64 {
 }
 
 // walrusField is the signed distance-like field whose zero is the hide:
-// negative inside. It sums the masses, cuts the folds and the pits, raises
-// the bosses and flattens the underside where the body lies on the ground.
-func walrusField(masses []walrusMass) func(maths.Vec) float64 {
+// negative inside. It sums the masses, cuts the folds and the pits and
+// raises the bosses; on the ground, it flattens the underside where the
+// body's weight rests.
+func walrusField(masses []walrusMass, ground bool) func(maths.Vec) float64 {
 	return func(p maths.Vec) float64 {
 		density := 0.
 		for _, mass := range masses {
@@ -135,6 +147,9 @@ func walrusField(masses []walrusMass) func(maths.Vec) float64 {
 		hide := walrusThreshold - density
 		hide += walrusFolds(p) + walrusFace(p)
 		hide -= walrusBossLift * walrusBoss(p)
+		if !ground {
+			return hide
+		}
 		return walrusSoftMax(hide, (walrusFloor-p.Y)*walrusPlaneScale,
 			walrusFloorRound)
 	}

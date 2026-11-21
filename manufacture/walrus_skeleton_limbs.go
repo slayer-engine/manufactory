@@ -63,16 +63,18 @@ func walrusForeLimb(body *skeleton, side float64) {
 		Scale(walrusHumerusLength))
 	body.add("humerus "+name, "scapula "+name, shoulder,
 		longBone{from: shoulder, to: elbow, radius: .052, shaft: .55})
-	forearm := maths.V(.25, -.35, side*.90).Unit()
-	along, across := walrusFlipperFrame(maths.V(-.60, -.10, side*.80))
+	forearm := maths.V(.35, -.45, side*.75).Unit()
+	along, across := walrusFlipperFrame(maths.V(-.75, -.10, side*.65))
 	wrist := elbow.Add(forearm.Scale(walrusRadiusLength)).Add(across.Scale(.02))
 	behind := across.Scale(-.025)
-	body.add("ulna "+name, "humerus "+name, elbow, longBone{
+	body.add("radius "+name, "humerus "+name, elbow, longBone{
+		from: elbow.Add(across.Scale(.02)), to: wrist, radius: .026, shaft: .6})
+	// The ulna hangs from the radius, so the forearm bends at the elbow
+	// as one.
+	body.add("ulna "+name, "radius "+name, elbow, longBone{
 		from:   elbow.Sub(forearm.Scale(.06)).Add(behind),
 		to:     elbow.Add(forearm.Scale(walrusUlnaLength - .06)).Add(behind),
 		radius: .030, shaft: .6})
-	body.add("radius "+name, "humerus "+name, elbow, longBone{
-		from: elbow.Add(across.Scale(.02)), to: wrist, radius: .026, shaft: .6})
 	walrusCarpus(body, wrist, along, across, name)
 	walrusDigits(body, walrusHand{root: wrist, along: along, across: across,
 		kind: "fore", side: name, palmName: "metacarpal", palm: walrusForePalm,
@@ -150,7 +152,7 @@ func walrusDigits(body *skeleton, hand walrusHand) {
 func walrusHindLimb(body *skeleton, side float64, sacrum string) {
 	name := walrusSideName(side)
 	joint := maths.V(-.86, .07, side*.075)
-	hip := maths.V(-1.05, 0, side*.10)
+	hip := maths.V(-1.05, -.04, side*.10)
 	body.add("innominate "+name, sacrum, joint, flatBone{from: joint,
 		to: maths.V(-1.25, -.07, side*.08), width: .045, thickness: .015,
 		start: .8, facing: maths.V(0, 0, 1)})
@@ -160,7 +162,7 @@ func walrusHindLimb(body *skeleton, side float64, sacrum string) {
 	kneecap := knee.Add(maths.V(1, .2, 0).Unit().Scale(.035))
 	walrusSmallBone(body, "patella "+name, "femur "+name, knee, kneecap,
 		maths.V(0, 1, 0), .02)
-	ankle := knee.Add(maths.V(-.70, -.45, side*.40).Unit().
+	ankle := knee.Add(maths.V(-.70, -.50, side*.40).Unit().
 		Scale(walrusTibiaLength))
 	body.add("tibia "+name, "femur "+name, knee,
 		longBone{from: knee, to: ankle, radius: .030, shaft: .6})

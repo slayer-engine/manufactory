@@ -21,17 +21,11 @@ const (
 	walrusTuskCap = .008
 )
 
-// walrusTuskPath is the middle line of a tusk, from its root in the upper
-// jaw at t equal to nought to its worn end at one: down, a little out, then
-// curving in. About half a metre long.
+// walrusTuskPath is the middle line of a tusk at rest, from its root deep
+// in the maxilla at t equal to nought to its worn end at one: the upper
+// canine of the skeleton.
 func walrusTuskPath(side, t float64) maths.Vec {
-	const (
-		rootX, rootY, rootZ = 1.58, .06, .14
-		forward, drop       = .03, .46
-		outward, inward     = .04, .06
-	)
-	return maths.V(rootX+forward*t, rootY-drop*t,
-		side*(rootZ+outward*t-inward*t*t))
+	return walrusCanineOf(side).at(t)
 }
 
 // walrusTuskRadius is the tusk's radius at t along it and angle round it.
@@ -61,13 +55,15 @@ func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*shape.Mesh, erro
 	const sections, radial = walrusTuskSections, walrusTuskRadial
 	vs := make([]maths.Vec, 0, (sections+1)*radial+2)
 	fs := make([][3]int, 0, 2*sections*radial+2*radial)
+	path := func(t float64) maths.Vec { return walrusTuskPath(side, t) }
 	for i := 0; i <= sections; i++ {
 		t := float64(i) / sections
-		centre := walrusTuskPath(side, t)
+		centre := path(t)
+		across, normal := loftFrame(path, t, maths.V(1, 0, 0))
 		for j := 0; j < radial; j++ {
 			angle := 2 * math.Pi * float64(j) / radial
 			r := walrusTuskRadius(t, angle)
-			ring := maths.V(r*math.Cos(angle), 0, r*math.Sin(angle))
+			ring := across.Scale(r * math.Cos(angle)).Add(normal.Scale(r * math.Sin(angle)))
 			vs = append(vs, skin(centre.Add(ring)))
 		}
 	}
@@ -98,7 +94,7 @@ func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*shape.Mesh, erro
 // and depth z, looking from in front, or false if no hide lies on it.
 func walrusSurfaceX(field func(maths.Vec) float64, y, z float64) (float64, bool) {
 	const (
-		inside, outside = 1.40, 1.95
+		inside, outside = 1.55, 1.98
 		steps           = 26
 	)
 	if field(maths.V(inside, y, z)) >= 0 || field(maths.V(outside, y, z)) < 0 {

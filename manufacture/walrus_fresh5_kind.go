@@ -2,9 +2,12 @@ package manufacture
 
 import "github.com/janearc/slayer/scene/thing"
 
-// walrusFresh5Kind exposes the walrus at rest and phase zero, or, when
-// bones is set, its skeleton alone. This kind does not animate.
-type walrusFresh5Kind struct{ bones bool }
+// walrusFresh5Kind exposes the walrus in one pose, or, when bones is set,
+// its skeleton alone at rest. This kind does not animate.
+type walrusFresh5Kind struct {
+	bones bool
+	pose  walrusPose
+}
 
 // made makes the walrus, or its bones, from a sown seed.
 func (row walrusFresh5Kind) made(from seed) (good, error) {
@@ -25,10 +28,10 @@ func (row walrusFresh5Kind) made(from seed) (good, error) {
 	return good{native: parts, extent: &extent}, nil
 }
 
-// parts is the walrus or its skeleton.
+// parts is the walrus in its pose, or its skeleton.
 func (row walrusFresh5Kind) parts() ([]thing.Thing, error) {
 	if row.bones {
 		return WalrusFresh5Skeleton()
 	}
-	return WalrusFresh5(0, 0)
+	return walrusFresh5(row.pose, 0, 0)
 }

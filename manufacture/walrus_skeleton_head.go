@@ -45,6 +45,15 @@ func (frame walrusSkullFrame) at(t, side, drop float64) maths.Vec {
 		Add(frame.down.Scale(drop)).Add(maths.V(0, 0, side))
 }
 
+// local is where p lies in the skull's frame: the share of the skull's
+// length forward of the condyle, the metres to the right and the metres
+// down. It undoes at.
+func (frame walrusSkullFrame) local(p maths.Vec) (t, side, drop float64) {
+	offset := p.Sub(frame.condyle)
+	return offset.Dot(frame.axis) / walrusSkullLength, offset.Z,
+		offset.Dot(frame.down)
+}
+
 // walrusSkull hangs the skull from the atlas, and from the skull the lower
 // jaw and the two tusks.
 func walrusSkull(body *skeleton, atlas string) {

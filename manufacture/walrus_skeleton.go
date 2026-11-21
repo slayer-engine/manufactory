@@ -203,13 +203,11 @@ func walrusRibcage(body *skeleton) {
 // first rib and widest from the sixth. Sizes chosen.
 func walrusRib(number int, at maths.Vec, side float64) curvedBone {
 	const (
-		widest, narrowest = .30, .55
-		centre            = -.05
-		breast            = -.30
-		sweep             = .12
+		centre = -.05
+		breast = -.30
+		sweep  = .12
 	)
-	grow := narrowest + (1-narrowest)*maths.Smooth(0, 5, float64(number-1))
-	half := widest * grow
+	half := walrusRibHalf(number)
 	head := maths.V(at.X, at.Y, side*.045)
 	end := maths.V(at.X-sweep, breast, side*.03)
 	if number > walrusSternalRibs {
@@ -220,6 +218,14 @@ func walrusRib(number int, at maths.Vec, side float64) curvedBone {
 	return curvedBone{points: [4]maths.Vec{head,
 		maths.V(at.X-.02, at.Y, out), maths.V(at.X-sweep*.7, centre-.15, out),
 		end}, wide: .010, deep: .021, up: maths.V(1, 0, 0)}
+}
+
+// walrusRibHalf is the half width of the chest at the rib of the given
+// number: narrow at the first rib, widest from the sixth. Chosen.
+func walrusRibHalf(number int) float64 {
+	const widest, narrowest = .30, .55
+	grow := narrowest + (1-narrowest)*maths.Smooth(0, 5, float64(number-1))
+	return widest * grow
 }
 
 // walrusSternum is the breastbone: a row of sternebrae along the floor of

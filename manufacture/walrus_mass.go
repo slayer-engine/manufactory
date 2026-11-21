@@ -82,22 +82,6 @@ func (mass walrusMass) density(p maths.Vec) float64 {
 	return mass.strength * math.Exp(-walrusFalloff*sum)
 }
 
-// walrusRotateY turns p about the vertical line through pivot, by the
-// angle that carries the tail toward positive z.
-func walrusRotateY(p, pivot maths.Vec, angle float64) maths.Vec {
-	cos, sin := math.Cos(angle), math.Sin(angle)
-	dx, dz := p.X-pivot.X, p.Z-pivot.Z
-	return maths.V(pivot.X+dx*cos+dz*sin, p.Y, pivot.Z-dx*sin+dz*cos)
-}
-
-// walrusRotateZ turns p about the line through pivot that runs from side to
-// side, lifting points ahead of the pivot for a positive angle.
-func walrusRotateZ(p, pivot maths.Vec, angle float64) maths.Vec {
-	cos, sin := math.Cos(angle), math.Sin(angle)
-	dx, dy := p.X-pivot.X, p.Y-pivot.Y
-	return maths.V(pivot.X+dx*cos-dy*sin, pivot.Y+dx*sin+dy*cos, p.Z)
-}
-
 // walrusSegmentDistance is how far p is from the nearest point of the
 // segment from a to b.
 func walrusSegmentDistance(p, a, b maths.Vec) float64 {
