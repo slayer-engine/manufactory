@@ -218,6 +218,31 @@ func (body *birdBody) secondaries(side string, sign float64) error {
 			return err
 		}
 	}
+	return body.tertials(side, sign, way, length)
+}
+
+// The tertials, the inner flight feathers on the humerus that close the
+// wing to the body: how many, and their length of a secondary's; picked.
+const (
+	birdTertials     = 4
+	birdTertialShare = .8
+)
+
+// tertials are the inner flight feathers along the humerus, from the
+// elbow in toward the shoulder, each with its coverts.
+func (body *birdBody) tertials(side string, sign float64, way maths.Vec,
+	length float64) error {
+	m := body.measures
+	elbow := body.shoulder(sign).Add(birdAcross.Scale(sign * m.humerus))
+	for k := 1; k <= birdTertials; k++ {
+		share := float64(k) / (birdTertials + 1)
+		root := elbow.Add(birdAcross.Scale(-sign * share * m.humerus))
+		name := fmt.Sprintf("t%d", k)
+		if err := body.remex(name, "humerus-"+side, birdSecondary, side,
+			sign, 1, root, way, length*birdTertialShare); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
