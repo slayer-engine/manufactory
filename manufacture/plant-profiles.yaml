@@ -856,7 +856,7 @@ profiles:
   upward: 0.2
   leader-gain: 1.1
   stem-spread: 0
-  orders: 4
+  orders: 5
   children: 3
   stems: 1
   leader: false
@@ -885,11 +885,11 @@ profiles:
   lobes: 0
   lobe-depth: 0
   cell-length: 0.3
-  cell-spacing: 0.3
-  twig-count: 10
+  cell-spacing: 0.35
+  twig-count: 6
   twig-length: 0.18
   twig-radius: 0.002
-  leaf-pairs: 8
+  leaf-pairs: 10
   rosette-leaves: 0
   rosette-angle: 70
   kind: metrosideros-polymorpha
@@ -919,7 +919,7 @@ profiles:
   upward: 0.12
   leader-gain: 1.1
   stem-spread: 0
-  orders: 4
+  orders: 5
   children: 3
   stems: 1
   leader: false
@@ -948,11 +948,11 @@ profiles:
   lobes: 0
   lobe-depth: 0
   cell-length: 0.7
-  cell-spacing: 0.5
-  twig-count: 8
+  cell-spacing: 0.55
+  twig-count: 5
   twig-length: 0.45
   twig-radius: 0.006
-  leaf-pairs: 5
+  leaf-pairs: 7
   rosette-leaves: 0
   rosette-angle: 70
   kind: barringtonia-asiatica
@@ -1016,11 +1016,11 @@ profiles:
   lobes: 0
   lobe-depth: 0
   cell-length: 0.3
-  cell-spacing: 0.3
-  twig-count: 8
+  cell-spacing: 0.35
+  twig-count: 6
   twig-length: 0.2
   twig-radius: 0.0025
-  leaf-pairs: 5
+  leaf-pairs: 14
   rosette-leaves: 0
   rosette-angle: 70
   kind: quercus-ilex
@@ -1080,10 +1080,10 @@ profiles:
   lobe-depth: 0
   cell-length: 0.2
   cell-spacing: 0.22
-  twig-count: 16
-  twig-length: 0.06
+  twig-count: 8
+  twig-length: 0.08
   twig-radius: 0.0012
-  leaf-pairs: 14
+  leaf-pairs: 28
   rosette-leaves: 0
   rosette-angle: 70
   kind: erica-arborea
@@ -1143,11 +1143,11 @@ profiles:
   lobes: 0
   lobe-depth: 0
   cell-length: 0.4
-  cell-spacing: 0.4
-  twig-count: 8
+  cell-spacing: 0.45
+  twig-count: 6
   twig-length: 0.25
   twig-radius: 0.0025
-  leaf-pairs: 5
+  leaf-pairs: 14
   rosette-leaves: 0
   rosette-angle: 70
   kind: salix-alba
