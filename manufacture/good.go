@@ -2,7 +2,6 @@ package manufacture
 
 import (
 	"errors"
-	"fmt"
 	"sort"
 	"time"
 
@@ -226,8 +225,6 @@ var (
 		"or a growth and a seed that was sown")
 	errLook = errors.New("manufacture: a matter of this thing was " +
 		"given no look")
-	errTooMany = fmt.Errorf("manufacture: a thing of more than %d "+
-		"faces is not flattened into a mesh", mostFaces)
 )
 
 // newGood is a thing of one form, cut so finely, or why there can be
