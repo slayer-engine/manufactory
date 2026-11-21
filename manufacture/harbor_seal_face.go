@@ -15,11 +15,16 @@ import (
 const (
 	// An eye's ball: the station it sits at, how far round from the top
 	// of the head, its radius, and how deep its centre lies in the skin.
-	sealFaceEyeX, sealFaceEyeTurn     = .752, 1.02
-	sealFaceEyeRadius, sealFaceEyeSet = .019, .012
+	sealFaceEyeX, sealFaceEyeTurn     = .756, .88
+	sealFaceEyeRadius, sealFaceEyeSet = .021, .011
 	// The dark skin round an eye: whole within the first distance of the
 	// eye's place on the skin and gone by the second; its strength.
-	sealFaceRimFrom, sealFaceRimTo, sealFaceRim = .019, .032, .55
+	sealFaceRimFrom, sealFaceRimTo, sealFaceRim = .021, .036, .6
+	// An ear is a small dark opening, with no flap, "set slightly behind
+	// and below the eyes" (the same page): its station, its turn from
+	// the top, its radius and its strength.
+	sealFaceEarX, sealFaceEarTurn    = .716, 1.12
+	sealFaceEarWide, sealFaceEarDark = .006, .75
 	// A nostril is a slit on the nose's front from its upper, outer end
 	// to its lower, inner end, as heights over the nose's centre and
 	// distances from the middle; its half width and strength.
@@ -42,11 +47,12 @@ func (outline sealOutline) eye(side float64) (onSkin, out maths.Vec) {
 
 // sealFaceInk is how far the face's dark lines blacken the coat at a
 // rest point of the outline's skin, from none to one: the skin round
-// the eyes, the nostrils' slits and the line of the mouth.
+// the eyes, the ears' openings, the nostrils' slits and the line of
+// the mouth.
 func sealFaceInk(outline sealOutline, point maths.Vec,
 	section sealSection,
 ) float64 {
-	if point.X < sealFaceEyeX-sealFaceRimTo {
+	if point.X < sealFaceEarX-sealFaceRimTo {
 		return 0
 	}
 	side := 1.
@@ -56,6 +62,9 @@ func sealFaceInk(outline sealOutline, point maths.Vec,
 	eye, _ := outline.eye(side)
 	ink := sealFaceRim * (1 - maths.Smooth(sealFaceRimFrom, sealFaceRimTo,
 		point.Sub(eye).Len()))
+	ear, _ := outline.radial(sealFaceEarX, side*sealFaceEarTurn)
+	ink = math.Max(ink, sealFaceEarDark*(1-maths.Smooth(sealFaceEarWide/2,
+		sealFaceEarWide, point.Sub(ear).Len())))
 	return math.Max(ink, math.Max(sealFaceSlit(point, section),
 		sealFaceMouth(point, section)))
 }
@@ -101,16 +110,18 @@ const (
 	sealBristleTurn, sealBristleRise = 1.98, .115
 	// The longest strand, at the rear of the lowest row, and how much
 	// shorter each column forward and each row up is.
-	sealBristleLong                = .082
-	sealBristleLess, sealBristleUp = .0055, .0045
+	sealBristleLong                = .072
+	sealBristleLess, sealBristleUp = .0050, .0040
 	sealBristleLeast               = .018
-	// A strand leaves the skin this much along its normal and this much
-	// backward, droops this share of its length, and is drawn as this
-	// many rods of this radius.
-	sealBristleOut, sealBristleBack = .80, .45
-	sealBristleDroop                = .10
+	// A strand leaves the skin along its normal, leaning along the body
+	// by sealBristleAft at the rearmost column and by sealBristleFore
+	// eight columns on, so the pad's strands fan; it droops this share
+	// of its length, and is drawn as this many rods of this radius.
+	sealBristleAft, sealBristleFore = -.50, .25
+	sealBristleDroop                = .12
 	sealBristleRods                 = 4
 	sealBristleRadius               = .0004
+	sealBristleColumns              = 8
 )
 
 // bristles is one side's whiskers on the outline's muzzle at rest, each
@@ -124,8 +135,9 @@ func (outline sealOutline) bristles(side float64) [][]maths.Vec {
 				sealBristleStep*float64(column), turn)
 			long := math.Max(sealBristleLeast, sealBristleLong-
 				sealBristleLess*float64(column)-sealBristleUp*float64(row))
-			way := out.Scale(sealBristleOut).
-				Add(maths.V(-sealBristleBack, 0, 0)).Unit()
+			lean := sealBristleAft + (sealBristleFore-sealBristleAft)*
+				float64(column)/sealBristleColumns
+			way := out.Add(maths.V(lean, 0, 0)).Unit()
 			strand := make([]maths.Vec, sealBristleRods+1)
 			for at := range strand {
 				share := float64(at) / sealBristleRods
@@ -144,7 +156,7 @@ var (
 		Colour: maths.RGB(.010, .008, .007), Gloss: .6, Satin: .12}
 	// sealBristleLook is a pale whisker. Picked.
 	sealBristleLook = &thing.Material{Name: "seal whisker",
-		Colour: maths.RGB(.36, .34, .29), Gloss: .15, Satin: .4}
+		Colour: maths.RGB(.55, .52, .45), Gloss: .15, Satin: .4}
 )
 
 // face is the eyes and the whiskers of both sides of the outline's

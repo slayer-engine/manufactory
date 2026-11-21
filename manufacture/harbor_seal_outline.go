@@ -95,11 +95,11 @@ var harborSealOutline = sealOutline{
 	{x: .1115, high: .2048, wide: .2174, centre: .035},   // sternum
 	{x: .3183, high: .1956, wide: .2077, centre: .045},   // axillary
 	{x: .5551, high: .1400, wide: .1550, centre: .060},   // neck
-	{x: .6650, high: .0920, wide: .1040, centre: .066},   // back of skull
-	{x: .7226, high: .0720, wide: .0830, centre: .068},   // ears
-	{x: .7500, high: .0660, wide: .0750, centre: .067},   // eyes
-	{x: .7750, high: .0570, wide: .0670, centre: .064},   // whisker pads
-	{x: .8000, high: .0470, wide: .0570, centre: .060},   // muzzle
+	{x: .6650, high: .0960, wide: .1080, centre: .066},   // back of skull
+	{x: .7226, high: .0760, wide: .0870, centre: .068},   // ears
+	{x: .7500, high: .0690, wide: .0790, centre: .067},   // eyes
+	{x: .7750, high: .0590, wide: .0700, centre: .064},   // whisker pads
+	{x: .8000, high: .0480, wide: .0590, centre: .060},   // muzzle
 	{x: .8220, high: .0330, wide: .0400, centre: .057},   // nose pad
 	{x: .8300, high: .0190, wide: .0230, centre: .056},   // nose tip
 }

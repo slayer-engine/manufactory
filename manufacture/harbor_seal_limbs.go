@@ -91,9 +91,11 @@ var sealGlenoid = maths.V(.50, .067, .131)
 // and the hand trails back and down outside it. Chosen.
 var sealForeArm = maths.V(-.2, -.088, .064)
 
-// sealFlankOut is the way out of the skin at the right wrist: the hand's
-// plane is square to this as nearly as the arm allows. Chosen.
-var sealFlankOut = maths.V(0, -.274, .962)
+// sealFlankOut is the way the right hand's back faces: out from the
+// flank and half downward, so the blade shows from the side and from
+// above; the hand's plane is square to this as nearly as the arm
+// allows. Chosen.
+var sealFlankOut = maths.V(0, -.75, .66)
 
 // sealHindFoot is the direction of the rest hind flipper for the right
 // side: straight back and a little toward the other foot, so the two

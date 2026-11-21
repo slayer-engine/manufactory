@@ -54,17 +54,18 @@ type sealLoftedKind struct {
 
 var (
 	// sealBanana is a harbor seal hauled out with head and hind
-	// flippers held up off the ground, the fore flippers down beside
-	// the chest. Angles picked.
+	// flippers held up off the ground, the fore flippers out on the
+	// ground beside the chest. Angles picked.
 	sealBanana = sealLoftedKind{form: harborSealForm, rests: true,
 		wet: .45, lean: .12,
-		pose: SealRigPose{Yaw: .06, Pitch: -.55, HeadPitch: .75,
-			Hind: [2]float64{.6, .6}}}
+		pose: SealRigPose{Yaw: .06, Pitch: -.55, HeadPitch: .55,
+			Fore: [2]float64{.35, .35}, Hind: [2]float64{.6, .6}}}
 	// sealStroke is a harbor seal swimming: the hind body swept to one
-	// side, the hind flippers turned the same way. Angles picked.
+	// side, the hind flippers turned the same way, the fore flippers a
+	// little off the flanks. Angles picked.
 	sealStroke = sealLoftedKind{form: harborSealForm, wet: 1,
 		pose: SealRigPose{Yaw: .38, Pitch: .04, HeadPitch: -.06,
-			Hind: [2]float64{.4, -.4}}}
+			Fore: [2]float64{.2, .2}, Hind: [2]float64{.4, -.4}}}
 )
 
 // sealWhiskerReach pads the kind's extent past its skin for the
