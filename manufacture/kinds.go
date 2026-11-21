@@ -104,6 +104,7 @@ func table() map[string]maker {
 	rows["orca-clean-05"] = orcaClean05Kind{}
 	rows["bay-seal"] = baySealKind{}
 	rows["walrus-fresh-5"] = walrusFresh5Kind{}
+	rows["walrus-fresh-5-skeleton"] = walrusFresh5Kind{bones: true}
 	rows["hatz-gargoyle"] = hatzGargoyleKind{}
 	rows["soho"] = soho{}
 	rows["cassini"] = cassiniHuygens{}
