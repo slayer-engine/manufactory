@@ -214,10 +214,11 @@ func (made good) placed(space maths.Subspace) (good, error) {
 
 // mostFaces is the faces a made thing's own budgets are drawn up within: a
 // tree's foliage, a city's chunks, a macro row's faces. it is tuning from
-// a measurement: ninja-gaiden found flattening costs the cpu about 1 KB a
-// triangle (64 conifers, 1.5 million triangles, 1.6 GB), so this many is
-// about 100 MB a thing. no thing is refused for having more: a thing past
-// it costs memory and time, and is drawn.
+// a measurement taken before the mesh kept its corners as int32 and the
+// gpu packed each tree's faces: flattening then cost the cpu about 1 KB a
+// triangle (64 conifers, 1.5 million triangles, 1.6 GB). it has not been
+// measured since. no thing is refused for having more: a thing past it
+// costs memory and time, and is drawn.
 const mostFaces = 100_000
 
 var (
