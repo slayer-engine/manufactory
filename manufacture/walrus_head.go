@@ -3,6 +3,7 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 )
@@ -59,7 +60,7 @@ func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*shape.Mesh, erro
 	for i := 0; i <= sections; i++ {
 		t := float64(i) / sections
 		centre := path(t)
-		across, normal := loftFrame(path, t, maths.V(1, 0, 0))
+		across, normal := skeleton.SweepFrame(path, t, maths.V(1, 0, 0))
 		for j := 0; j < radial; j++ {
 			angle := 2 * math.Pi * float64(j) / radial
 			r := walrusTuskRadius(t, angle)
@@ -139,8 +140,10 @@ func walrusSurfaceZ(field func(maths.Vec) float64, x, y, side float64) (float64,
 // walrusSurfaceY is the height at which the hide crosses the line at x and
 // z, looking down from above, or false if it does not.
 func walrusSurfaceY(field func(maths.Vec) float64, x, z float64) (float64, bool) {
+	// bottom lies inside the muzzle under the nostrils, the one place this
+	// search is used.
 	const (
-		top, bottom = .6, -.3
+		top, bottom = .6, .10
 		steps       = 26
 	)
 	if field(maths.V(x, top, z)) < 0 || field(maths.V(x, bottom, z)) >= 0 {

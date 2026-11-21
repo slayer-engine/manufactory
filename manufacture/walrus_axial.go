@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -28,10 +29,16 @@ const (
 	walrusNeckSkin = .06
 	// walrusAxialStep is the spacing of the kernels the swept volume is
 	// summed from, and walrusAxialSpread their reach along the axis as a
-	// share of it, enough that the sum has no ripple.
+	// share of it: thick enough that the sum has no ripple and that, where
+	// the axis bends, neighbouring kernels still overlap on the outside of
+	// the bend.
 	walrusAxialStep   = .03
-	walrusAxialSpread = 1.5
+	walrusAxialSpread = 3.
 )
+
+// walrusAxialWindow is how many stations either side the axis's direction
+// is averaged over, so the sections turn gradually round a bend.
+const walrusAxialWindow = 3
 
 // walrusStation is the hide's section at one point of the axis: the point,
 // the half width, and how far the hide lies above and below it.
@@ -74,7 +81,7 @@ func (soft walrusSoft) thinned(share float64) walrusSoft {
 
 // walrusStations is the hide's sections along the axis at rest, from the
 // tip of the tail to the snout.
-func walrusStations(body *skeleton) []walrusStation {
+func walrusStations(body *walrusBones) []walrusStation {
 	var stations []walrusStation
 	for n := walrusCaudalCount; n >= 1; n-- {
 		share := float64(n-1) / float64(walrusCaudalCount)
@@ -104,36 +111,42 @@ func walrusStations(body *skeleton) []walrusStation {
 // walrusVertebraStation is the section at one vertebra: inner half width
 // and depth below the centrum (chosen, for the organs and muscles there),
 // the neural spine above, and the region's soft tissue over all.
-func walrusVertebraStation(body *skeleton, region string, number int,
+func walrusVertebraStation(body *walrusBones, region string, number int,
 	wide, below float64, soft walrusSoft) walrusStation {
-	piece, _ := body.bones[body.index[fmt.Sprintf("%s %d", region, number)]].form.(vertebra)
-	above := piece.radius*.8 + piece.spine
-	return walrusStation{at: piece.head.Add(piece.tail).Scale(.5),
-		wide: wide + piece.reach*.3 + soft.side, above: above + soft.back,
-		below: below + soft.under}
+	at, radius, spine, reach := walrusVertebraOf(body, region, number)
+	return walrusStation{at: at, wide: wide + reach*.3 + soft.side,
+		above: radius*.8 + spine + soft.back, below: below + soft.under}
+}
+
+// walrusVertebraOf is the middle of the vertebra of that region and
+// number, and its radius, neural spine and transverse reach.
+func walrusVertebraOf(body *walrusBones, region string,
+	number int) (maths.Vec, float64, float64, float64) {
+	piece, _ := body.forms[fmt.Sprintf("%s %d", region, number)].(skeleton.Centrum)
+	line := piece.Middle()
+	radius, spine, reach := piece.Sizes()
+	return line[0].Add(line[1]).Scale(.5), radius, spine, reach
 }
 
 // walrusChestStation is the section at one thoracic vertebra: as wide as
 // its ribs and as deep as the breastbone under it.
-func walrusChestStation(body *skeleton, number int) walrusStation {
+func walrusChestStation(body *walrusBones, number int) walrusStation {
 	const breast = -.33
-	piece, _ := body.bones[body.index[fmt.Sprintf("thoracic %d", number)]].form.(vertebra)
-	at := piece.head.Add(piece.tail).Scale(.5)
+	at, radius, spine, _ := walrusVertebraOf(body, "thoracic", number)
 	soft := walrusBodySoft
 	if number <= 3 {
 		soft = walrusNeckSoft
 	}
 	return walrusStation{at: at, wide: walrusRibHalf(number) + soft.side,
-		above: piece.radius*.8 + piece.spine + soft.back,
+		above: radius*.8 + spine + soft.back,
 		below: at.Y - breast + soft.under}
 }
 
 // walrusHeadStations is the sections along the skull, from the condyle to
 // the snout: as wide as the braincase or the cheek arches, as high as the
 // skull and as deep as the lower jaw.
-func walrusHeadStations(body *skeleton) []walrusStation {
-	skull, _ := body.bones[body.index["skull"]].form.(walrusCranium)
-	frame := skull.frame
+func walrusHeadStations(body *walrusBones) []walrusStation {
+	frame := walrusSkullOf(body)
 	var stations []walrusStation
 	for _, t := range []float64{0, .15, .3, .45, .6, .75, .9, 1} {
 		drop := walrusProfileAt(t, 3)
@@ -210,8 +223,8 @@ func walrusStationAt(stations []walrusStation, s float64) (walrusStation, maths.
 			wide:  a.wide + (b.wide-a.wide)*ease,
 			above: a.above + (b.above-a.above)*ease,
 			below: a.below + (b.below-a.below)*ease}
-		before := stations[max(0, i-1)].at
-		after := stations[min(last, i+2)].at
+		before := stations[max(0, i-walrusAxialWindow)].at
+		after := stations[min(last, i+1+walrusAxialWindow)].at
 		tangent := piece.Unit().Scale(2).
 			Add(b.at.Sub(before).Unit().Scale(1 - share)).
 			Add(after.Sub(a.at).Unit().Scale(share))

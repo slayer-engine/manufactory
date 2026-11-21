@@ -17,14 +17,14 @@ var walrusRest = walrusSkeleton()
 var walrusFrame = walrusSkullOf(walrusRest)
 
 // walrusSkullOf is the frame of the skull of the skeleton given.
-func walrusSkullOf(body *skeleton) walrusSkullFrame {
-	skull, _ := body.bones[body.index["skull"]].form.(walrusCranium)
+func walrusSkullOf(body *walrusBones) walrusSkullFrame {
+	skull, _ := body.forms["skull"].(walrusCranium)
 	return skull.frame
 }
 
 // walrusCanineOf is the tusk on one side of the skeleton at rest.
 func walrusCanineOf(side float64) walrusCanine {
-	canine, _ := walrusRest.bones[walrusRest.index["tusk "+walrusSideName(side)]].form.(walrusCanine)
+	canine, _ := walrusRest.forms["tusk "+walrusSideName(side)].(walrusCanine)
 	return canine
 }
 
@@ -83,7 +83,7 @@ func walrusMasses() []walrusMass {
 var walrusRayLines = walrusFlipperRays(walrusRest)
 
 // walrusFlipperRays is the rays of the four flippers of the skeleton.
-func walrusFlipperRays(body *skeleton) [][walrusDigitCount][]maths.Vec {
+func walrusFlipperRays(body *walrusBones) [][walrusDigitCount][]maths.Vec {
 	var flippers [][walrusDigitCount][]maths.Vec
 	for _, side := range []float64{-1, 1} {
 		name := walrusSideName(side)
@@ -95,7 +95,7 @@ func walrusFlipperRays(body *skeleton) [][walrusDigitCount][]maths.Vec {
 }
 
 // walrusRayLinesOf is the five rays of one flipper as lines of points.
-func walrusRayLinesOf(body *skeleton, palm, kind, side string,
+func walrusRayLinesOf(body *walrusBones, palm, kind, side string,
 	digits [walrusDigitCount][]float64) [walrusDigitCount][]maths.Vec {
 	var rays [walrusDigitCount][]maths.Vec
 	for ray := 1; ray <= walrusDigitCount; ray++ {

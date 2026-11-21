@@ -5,6 +5,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 )
@@ -29,18 +30,12 @@ func TestWalrusSkinWeightsAddToOne(t *testing.T) {
 	// Turn the root, which carries every bone alike: if the weights add to
 	// one, every point of the hide goes exactly where the root takes it.
 	body := walrusRest
-	turn := []jointTurn{{bone: "thoracic 14", axis: maths.V(0, 1, 0), angle: .7}}
-	motions, err := body.posed(turn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	drivers, err := body.skinDrivers(walrusSkinReach(body))
-	if err != nil {
-		t.Fatal(err)
-	}
-	skin := skinBound(drivers, motions)
+	pose := skeleton.Pose{}.With("thoracic 14", skeleton.NewTurn(maths.V(0, 1, 0), .7))
+	frames := body.tree.Frames(pose)
+	holders := walrusHolders(body)
 	for _, p := range []maths.Vec{maths.V(1.6, .1, .14), maths.V(-1.2, -.1, 0), maths.V(.4, -.3, .8)} {
-		if off := skin(p).Sub(motions[0].Out(p)).Len(); off > 1e-9 {
+		moved := skeleton.Carry(p, frames, skeleton.Nearness(p, holders))
+		if off := moved.Sub(frames[0].Apply(p)).Len(); off > 1e-9 {
 			t.Fatalf("%v is %g off where the whole body takes it", p, off)
 		}
 	}
@@ -92,7 +87,8 @@ func TestWalrusSkinKeepsLengthsAcrossAJoint(t *testing.T) {
 	// about as far apart when the spine bends: skin is blended, not torn.
 	skin, _ := testWalrusSkin(t, walrusLying, .8, 0)
 	for _, name := range walrusBendJoints {
-		joint := walrusRest.bones[walrusRest.index[name]].joint
+		bone, _ := walrusRest.bone(name)
+		joint := bone.Head()
 		a, b := joint.Add(maths.V(.05, 0, .3)), joint.Add(maths.V(-.05, 0, .3))
 		before, after := a.Sub(b).Len(), skin(a).Sub(skin(b)).Len()
 		if math.Abs(after-before) > .5*before {
@@ -107,51 +103,35 @@ func TestWalrusPosesKeepTheAnkleInItsReach(t *testing.T) {
 			t.Fatalf("pose %d: %v", pose, err)
 		}
 	}
-	turn := []jointTurn{{bone: "astragalus right", axis: maths.V(0, 0, 1), angle: 1.5}}
-	if _, err := walrusPosedTurns(walrusRest, turn); !errors.Is(err, errWalrusAnkle) {
+	pose := skeleton.Pose{}.With("astragalus right", skeleton.NewTurn(maths.V(0, 0, 1), 1.5))
+	if _, err := walrusPosedFrames(walrusRest, pose); !errors.Is(err, errWalrusAnkle) {
 		t.Fatalf("an ankle turned past its reach gave %v", err)
 	}
 }
 
 func TestWalrusSwimmingTrailsTheHindFlippers(t *testing.T) {
-	turns, err := walrusPoseTurns(walrusRest, walrusSwimming)
-	if err != nil {
-		t.Fatal(err)
-	}
-	motions, err := walrusPosedTurns(walrusRest, turns)
+	frames, err := walrusPosedFrames(walrusRest, walrusPoseOf(walrusRest, walrusSwimming))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, side := range []string{"left", "right"} {
-		turn, err := walrusAnkleTurn(walrusRest, motions, side)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if turn > 1 {
+		if turn := walrusAnkleTurn(walrusRest, frames, side); turn > 1 {
 			t.Fatalf("%s sole turned %.2f rad from the shank in the water", side, turn)
 		}
 	}
 }
 
 func TestWalrusHauledOutRestsOnItsForeFlippers(t *testing.T) {
-	turns, err := walrusPoseTurns(walrusRest, walrusHauledOut)
-	if err != nil {
-		t.Fatal(err)
-	}
-	motions, err := walrusRest.posed(turns)
-	if err != nil {
-		t.Fatal(err)
-	}
+	frames := walrusRest.tree.Frames(walrusPoseOf(walrusRest, walrusHauledOut))
 	for _, side := range []string{"left", "right"} {
-		name := "metacarpal 3 " + side
-		at, _ := walrusRest.motion(motions, name)
-		height := at.Out(walrusRest.bones[walrusRest.index[name]].joint).Y
+		bone, at := walrusRest.bone("metacarpal 3 " + side)
+		height := frames[at].Apply(bone.Head()).Y
 		if math.Abs(height-walrusFloor-.05) > .01 {
 			t.Fatalf("%s fore flipper at %.3f, not on the ground", side, height)
 		}
 	}
-	skull, _ := walrusRest.motion(motions, "skull")
-	if lift := skull.Out(walrusFrame.condyle).Y - walrusFrame.condyle.Y; lift < .1 {
+	_, skull := walrusRest.bone("skull")
+	if lift := frames[skull].Apply(walrusFrame.condyle).Y - walrusFrame.condyle.Y; lift < .1 {
 		t.Fatalf("the head rose only %.3f m", lift)
 	}
 }

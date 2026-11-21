@@ -2,22 +2,11 @@ package manufacture
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 )
-
-// walrusBonesNamed counts the walrus's bones whose names start with prefix.
-func walrusBonesNamed(body *skeleton, prefix string) int {
-	count := 0
-	for _, piece := range body.bones {
-		if strings.HasPrefix(piece.name, prefix) {
-			count++
-		}
-	}
-	return count
-}
 
 func TestWalrusColumnHasItsCounts(t *testing.T) {
 	body := walrusSkeleton()
@@ -26,7 +15,7 @@ func TestWalrusColumnHasItsCounts(t *testing.T) {
 		"lumbar ": walrusLumbarCount, "sacral ": walrusSacralCount,
 		"caudal ": walrusCaudalCount,
 	} {
-		if got := walrusBonesNamed(body, prefix); got != want {
+		if got := body.tree.Count(prefix); got != want {
 			t.Errorf("%s: %d vertebrae, want %d", prefix, got, want)
 		}
 	}
@@ -39,17 +28,17 @@ func TestWalrusHasARibPairToEachThoracicVertebra(t *testing.T) {
 	body := walrusSkeleton()
 	for number := 1; number <= walrusThoracicCount; number++ {
 		for _, side := range []string{"left", "right"} {
-			at, there := body.index[fmt.Sprintf("rib %d %s", number, side)]
+			at, there := body.tree.Find(fmt.Sprintf("rib %d %s", number, side))
 			if !there {
 				t.Fatalf("no rib %d %s", number, side)
 			}
-			parent := body.bones[body.bones[at].parent].name
+			parent := body.tree.Bone(body.tree.Bone(at).Parent()).Name()
 			if parent != fmt.Sprintf("thoracic %d", number) {
 				t.Fatalf("rib %d %s hangs from %s", number, side, parent)
 			}
 		}
 	}
-	if got := walrusBonesNamed(body, "rib "); got != 2*walrusThoracicCount {
+	if got := body.tree.Count("rib "); got != 2*walrusThoracicCount {
 		t.Fatalf("%d ribs", got)
 	}
 }
@@ -60,37 +49,37 @@ func TestWalrusFlippersAreHandsOfBones(t *testing.T) {
 		for _, name := range []string{"humerus", "radius", "ulna", "scapholunar",
 			"pisiform", "unciform", "femur", "tibia", "fibula", "astragalus",
 			"calcaneus", "cuboid"} {
-			if _, there := body.index[name+" "+side]; !there {
+			if _, there := body.tree.Find(name + " " + side); !there {
 				t.Errorf("no %s %s", name, side)
 			}
 		}
 		for _, limb := range []string{"metacarpal", "metatarsal"} {
 			for ray := 1; ray <= walrusDigitCount; ray++ {
 				name := fmt.Sprintf("%s %d %s", limb, ray, side)
-				if _, there := body.index[name]; !there {
-					t.Errorf("no %s %d %s", limb, ray, side)
+				if _, there := body.tree.Find(name); !there {
+					t.Errorf("no %s", name)
 				}
 			}
 		}
-		for _, kind := range []string{"fore", "hind"} {
-			if got := walrusBonesNamed(body, kind+" phalanx "); got != 2*14 {
-				t.Errorf("%s: %d phalanges on both sides, want 28", kind, got)
-			}
+	}
+	for _, kind := range []string{"fore", "hind"} {
+		if got := body.tree.Count(kind + " phalanx "); got != 2*14 {
+			t.Errorf("%s: %d phalanges on both sides, want 28", kind, got)
 		}
 	}
 }
 
 func TestWalrusFirstDigitHasTwoPhalanges(t *testing.T) {
 	body := walrusSkeleton()
-	if _, there := body.index["fore phalanx 1.3 right"]; there {
+	if _, there := body.tree.Find("fore phalanx 1.3 right"); there {
 		t.Fatal("the first digit has a third phalanx")
 	}
-	if _, there := body.index["fore phalanx 2.3 right"]; !there {
+	if _, there := body.tree.Find("fore phalanx 2.3 right"); !there {
 		t.Fatal("the second digit has no third phalanx")
 	}
 }
 
-func TestWalrusTuskIsItsLengthAndMostlyOutOfTheSkull(t *testing.T) {
+func TestWalrusTuskIsItsLength(t *testing.T) {
 	frame := walrusSkullFrameAt(maths.V(1.2, .35, 0))
 	canine := walrusCanine{frame: frame, side: 1}
 	length := 0.
@@ -108,11 +97,9 @@ func TestWalrusTuskIsItsLengthAndMostlyOutOfTheSkull(t *testing.T) {
 }
 
 func TestWalrusTusksClearTheGroundAtRest(t *testing.T) {
-	body := walrusSkeleton()
-	for _, side := range []string{"left", "right"} {
-		canine, _ := body.bones[body.index["tusk "+side]].form.(walrusCanine)
-		if tip := canine.at(1); tip.Y <= walrusFloor {
-			t.Fatalf("the %s tusk's tip is at %.3f, in the ground", side, tip.Y)
+	for _, side := range []float64{-1, 1} {
+		if tip := walrusCanineOf(side).at(1); tip.Y <= walrusFloor {
+			t.Fatalf("side %v: the tusk's tip is at %.3f, in the ground", side, tip.Y)
 		}
 	}
 }
@@ -129,15 +116,9 @@ func TestWalrusSkeletonDrawsClosed(t *testing.T) {
 
 func TestWalrusRestAnkleIsTurnedForwardWithinItsReach(t *testing.T) {
 	body := walrusSkeleton()
-	motions, err := body.posed(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	frames := body.tree.Frames(skeleton.Pose{})
 	for _, side := range []string{"left", "right"} {
-		turn, err := walrusAnkleTurn(body, motions, side)
-		if err != nil {
-			t.Fatal(err)
-		}
+		turn := walrusAnkleTurn(body, frames, side)
 		if turn < 1.5 || turn > walrusAnkleForward {
 			t.Fatalf("%s ankle turned %.2f rad", side, turn)
 		}
@@ -147,5 +128,14 @@ func TestWalrusRestAnkleIsTurnedForwardWithinItsReach(t *testing.T) {
 func TestWalrusSkeletonLaysOutWithoutAFault(t *testing.T) {
 	if fault := walrusSkeleton().fault; fault != nil {
 		t.Fatal(fault)
+	}
+}
+
+func TestWalrusBoneOfOneNameTwiceIsAFault(t *testing.T) {
+	body := walrusSkeleton()
+	from, to := maths.V(0, 0, 0), maths.V(.1, 0, 0)
+	body.add("skull", "", from, to, .01, skeleton.NewRod(from, to, .01, .6))
+	if body.fault == nil {
+		t.Fatal("a second skull was taken")
 	}
 }

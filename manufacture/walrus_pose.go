@@ -3,7 +3,9 @@ package manufacture
 import (
 	"errors"
 	"fmt"
+	"strings"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -27,159 +29,143 @@ const (
 // errWalrusAnkle is a pose that turns an ankle past what it can turn.
 var errWalrusAnkle = errors.New("walrus: the pose turns an ankle past its reach")
 
-// walrusPoseTurns is the joint turns that make the pose from rest. Angles
-// are chosen; the side axis is z, the vertical y.
-func walrusPoseTurns(body *skeleton, pose walrusPose) ([]jointTurn, error) {
+// walrusSideAxis and walrusUpAxis are the axes most joints turn about: z,
+// from side to side, and y, up.
+var (
+	walrusSideAxis = maths.V(0, 0, 1)
+	walrusUpAxis   = maths.V(0, 1, 0)
+)
+
+// walrusPoseOf is the pose made from rest by turning joints. Angles are
+// chosen.
+func walrusPoseOf(body *walrusBones, pose walrusPose) skeleton.Pose {
 	switch pose {
 	case walrusHauledOut:
-		return walrusHauledOutTurns(body)
+		return walrusHauledOutPose(body)
 	case walrusSwimming:
-		return walrusSwimmingTurns(body)
+		return walrusSwimmingPose(body)
 	}
-	return nil, nil
+	return skeleton.Pose{}
 }
 
-// walrusHauledOutTurns lifts the chest about the joint behind the last
+// walrusHauledOutPose lifts the chest about the joint behind the last
 // rib, raises the neck and levels the head, then swings each upper arm
 // down until the fore flipper rests on the ground again.
-func walrusHauledOutTurns(body *skeleton) ([]jointTurn, error) {
-	side := maths.V(0, 0, 1)
-	turns := []jointTurn{
-		{bone: "thoracic 13", axis: side, angle: .12},
-		{bone: "cervical 7", axis: side, angle: .18},
-		{bone: "cervical 3", axis: side, angle: .10},
-		{bone: "skull", axis: side, angle: -.12},
-	}
-	var err error
+func walrusHauledOutPose(body *walrusBones) skeleton.Pose {
+	pose := skeleton.Pose{}.
+		With("thoracic 13", skeleton.NewTurn(walrusSideAxis, .12)).
+		With("cervical 7", skeleton.NewTurn(walrusSideAxis, .18)).
+		With("cervical 3", skeleton.NewTurn(walrusSideAxis, .10)).
+		With("skull", skeleton.NewTurn(walrusSideAxis, -.12))
 	for _, name := range []string{"left", "right"} {
-		turns, err = walrusRestOnGround(body, turns, "humerus "+name,
+		pose = walrusRestOnGround(body, pose, "humerus "+name,
 			"metacarpal 3 "+name)
-		if err != nil {
-			return nil, err
-		}
 	}
-	return turns, nil
+	return pose
 }
 
-// walrusSwimmingTurns lowers the head into line, lays the fore flippers
+// walrusSwimmingPose lowers the head into line, lays the fore flippers
 // back along the body, trails the hind flippers behind and bends the
-// loins and the hind flippers to one side, as in a stroke.
-func walrusSwimmingTurns(body *skeleton) ([]jointTurn, error) {
-	up, side := maths.V(0, 1, 0), maths.V(0, 0, 1)
-	turns := []jointTurn{
-		{bone: "cervical 7", axis: side, angle: -.30},
-		{bone: "skull", axis: side, angle: .18},
-		{bone: "lumbar 3", axis: up, angle: .08},
-		{bone: "sacral 1", axis: up, angle: .10},
-	}
-	var err error
-	for _, aim := range walrusSwimmingAims() {
-		turns, err = body.aim(turns, aim.bone, aim.axis)
-		if err != nil {
-			return nil, err
-		}
-	}
-	return turns, nil
-}
-
-// walrusSwimmingAims is the bones the swimming pose points, in order, and
-// the way each is pointed: fore flippers back along the flanks, thighs and
-// shanks back, the soles trailing straight on from the shanks.
-func walrusSwimmingAims() []jointTurn {
-	var aims []jointTurn
+// loins to one side, as in a stroke.
+func walrusSwimmingPose(body *walrusBones) skeleton.Pose {
+	pose := skeleton.Pose{}.
+		With("cervical 7", skeleton.NewTurn(walrusSideAxis, -.30)).
+		With("skull", skeleton.NewTurn(walrusSideAxis, .18)).
+		With("lumbar 3", skeleton.NewTurn(walrusUpAxis, .08)).
+		With("sacral 1", skeleton.NewTurn(walrusUpAxis, .10))
 	for _, side := range []float64{-1, 1} {
 		name := walrusSideName(side)
-		aims = append(aims,
-			jointTurn{bone: "humerus " + name, axis: maths.V(-.8, -.45, side*.35)},
-			jointTurn{bone: "radius " + name, axis: maths.V(-.9, -.15, side*.40)},
-			jointTurn{bone: "scapholunar " + name, axis: maths.V(-1, -.05, side*.15)},
-			jointTurn{bone: "femur " + name, axis: maths.V(-.6, -.3, side*.5)},
-			jointTurn{bone: "tibia " + name, axis: maths.V(-1, -.1, side*.25)},
-			jointTurn{bone: "astragalus " + name, axis: maths.V(-1, -.02, side*.08)})
+		for _, aim := range walrusSwimmingAims(side) {
+			pose = body.tree.Aim(pose, aim.bone+" "+name, aim.way)
+		}
 	}
-	return aims
+	return pose
+}
+
+// walrusAim is a bone to point and the way to point it.
+type walrusAim struct {
+	bone string
+	way  maths.Vec
+}
+
+// walrusSwimmingAims is the bones the swimming pose points on one side, in
+// order: fore flippers back along the flanks, thighs and shanks back, the
+// soles trailing straight on from the shanks.
+func walrusSwimmingAims(side float64) []walrusAim {
+	return []walrusAim{
+		{"humerus", maths.V(-.8, -.45, side*.35)},
+		{"radius", maths.V(-.9, -.15, side*.40)},
+		{"scapholunar", maths.V(-1, -.05, side*.15)},
+		{"femur", maths.V(-.6, -.3, side*.5)},
+		{"tibia", maths.V(-1, -.1, side*.25)},
+		{"astragalus", maths.V(-1, -.02, side*.08)},
+	}
 }
 
 // walrusRestOnGround turns the bone named about the side axis through its
 // joint until the joint at the base of the ray named lies on the ground,
 // found by halving the angle between a lift and a drop.
-func walrusRestOnGround(body *skeleton, turns []jointTurn, bone,
-	ray string) ([]jointTurn, error) {
+func walrusRestOnGround(body *walrusBones, pose skeleton.Pose, bone,
+	ray string) skeleton.Pose {
 	const (
 		steps       = 30
 		clear       = .05
 		widest      = .9
 		groundLevel = walrusFloor + clear
 	)
-	height := func(angle float64) (float64, error) {
-		tried := append(append([]jointTurn{}, turns...),
-			jointTurn{bone: bone, axis: maths.V(0, 0, 1), angle: angle})
-		motions, err := body.posed(tried)
-		if err != nil {
-			return 0, err
-		}
-		at, _ := body.motion(motions, ray)
-		return at.Out(body.bones[body.index[ray]].joint).Y - groundLevel, nil
+	base, at := body.bone(ray)
+	height := func(angle float64) float64 {
+		tried := pose.Compose(bone, skeleton.NewTurn(walrusSideAxis, angle))
+		return body.tree.Frames(tried)[at].Apply(base.Head()).Y - groundLevel
 	}
 	low, high := -widest, widest
-	lowAbove, err := height(low)
-	if err != nil {
-		return nil, err
-	}
+	lowAbove := height(low)
 	for i := 0; i < steps; i++ {
 		middle := (low + high) / 2
-		above, err := height(middle)
-		if err != nil {
-			return nil, err
-		}
+		above := height(middle)
 		if (above > 0) == (lowAbove > 0) {
 			low, lowAbove = middle, above
 		} else {
 			high = middle
 		}
 	}
-	return append(turns, jointTurn{bone: bone, axis: maths.V(0, 0, 1),
-		angle: (low + high) / 2}), nil
+	return pose.Compose(bone, skeleton.NewTurn(walrusSideAxis, (low+high)/2))
 }
 
-// walrusPosedTurns is the skeleton's motions under the turns, refused when
+// walrusPosedFrames is the skeleton's frames in the pose, refused when
 // either ankle is turned past walrusAnkleForward.
-func walrusPosedTurns(body *skeleton, turns []jointTurn) ([]maths.Subspace, error) {
-	motions, err := body.posed(turns)
-	if err != nil {
-		return nil, err
+func walrusPosedFrames(body *walrusBones, pose skeleton.Pose) ([]skeleton.Frame, error) {
+	if body.fault != nil {
+		return nil, body.fault
 	}
+	frames := body.tree.Frames(pose)
 	for _, side := range []string{"left", "right"} {
-		turn, err := walrusAnkleTurn(body, motions, side)
-		if err != nil {
-			return nil, err
-		}
-		if turn > walrusAnkleForward {
+		if turn := walrusAnkleTurn(body, frames, side); turn > walrusAnkleForward {
 			return nil, fmt.Errorf("%w: %s %.2f rad", errWalrusAnkle, side, turn)
 		}
 	}
-	return motions, nil
+	return frames, nil
 }
 
-// walrusSkinReach is the reach of each bone that holds the hide: the
+// walrusHolders is every bone that holds the hide, with its reach: the
 // column, the ribs and the breastbone, the skull and the jaw at full reach;
-// the bones of the limbs, which lie inside the body wall until the
-// flipper, at a short one, so that only the skin near them follows them.
-// Chosen.
-func walrusSkinReach(body *skeleton) map[string]float64 {
-	const (
-		axial = 1.
-		limb  = .45
-		ray   = .7
-	)
-	reaches := map[string]float64{}
-	for _, piece := range body.bones {
-		if _, ok := piece.form.(spanned); !ok {
+// the bones of the palm, sole and digits, which lie in the flippers, at
+// ray; the other limb bones, which lie inside the body wall, at a short
+// reach, so that only the skin near them follows them. The tusks hold no
+// hide. Reaches chosen.
+func walrusHolders(body *walrusBones) []skeleton.Holder {
+	const axial, limb, ray = 1., .45, .7
+	var holders []skeleton.Holder
+	for at := 0; at < body.tree.Len(); at++ {
+		name := body.tree.Bone(at).Name()
+		if strings.HasPrefix(name, "tusk") {
 			continue
 		}
-		reaches[piece.name] = walrusReachOf(piece.name, axial, limb, ray)
+		reach := walrusReachOf(name, axial, limb, ray)
+		holders = append(holders, skeleton.NewHolder(at,
+			body.forms[name].Middle(), reach))
 	}
-	return reaches
+	return holders
 }
 
 // walrusReachOf is the reach for the bone of that name: axial bones at
@@ -188,25 +174,15 @@ func walrusSkinReach(body *skeleton) map[string]float64 {
 func walrusReachOf(name string, axial, limb, ray float64) float64 {
 	for _, prefix := range []string{"cervical", "thoracic", "lumbar", "sacral",
 		"caudal", "rib", "sternebra", "skull", "mandible"} {
-		if len(name) >= len(prefix) && name[:len(prefix)] == prefix {
+		if strings.HasPrefix(name, prefix) {
 			return axial
 		}
 	}
 	for _, prefix := range []string{"metacarpal", "metatarsal", "fore phalanx",
 		"hind phalanx"} {
-		if len(name) >= len(prefix) && name[:len(prefix)] == prefix {
+		if strings.HasPrefix(name, prefix) {
 			return ray
 		}
 	}
 	return limb
-}
-
-// middle is the skull's axis, condyle to snout.
-func (skull walrusCranium) middle() []maths.Vec {
-	return []maths.Vec{skull.frame.at(0, 0, 0), skull.frame.at(1, 0, 0)}
-}
-
-// middle is the jaw's line, joint to chin.
-func (jaw walrusMandible) middle() []maths.Vec {
-	return []maths.Vec{jaw.frame.at(.22, 0, .10), jaw.frame.at(.72, 0, .17)}
 }

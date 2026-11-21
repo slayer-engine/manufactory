@@ -1,7 +1,9 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -10,11 +12,11 @@ import (
 // built over.
 func WalrusFresh5Skeleton() ([]thing.Thing, error) {
 	body := walrusSkeleton()
-	motions, err := body.posed(nil)
-	if err != nil {
-		return nil, err
+	if body.fault != nil {
+		return nil, body.fault
 	}
-	bones, err := body.mesh(motions)
+	points, faces := body.tree.Draw(body.tree.Frames(skeleton.Pose{}), body.forms)
+	bones, err := shape.NewMesh(points, faces, nil, false)
 	if err != nil {
 		return nil, err
 	}

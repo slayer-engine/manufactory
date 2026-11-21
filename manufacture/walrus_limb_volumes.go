@@ -24,7 +24,7 @@ const (
 )
 
 // walrusLimbMasses is the flesh of all four flippers.
-func walrusLimbMasses(body *skeleton) []walrusMass {
+func walrusLimbMasses(body *walrusBones) []walrusMass {
 	var masses []walrusMass
 	for _, side := range []float64{-1, 1} {
 		name := walrusSideName(side)
@@ -38,10 +38,9 @@ func walrusLimbMasses(body *skeleton) []walrusMass {
 	return masses
 }
 
-// walrusBoneLine is the two ends of the long bone of that name.
-func walrusBoneLine(body *skeleton, name string) (maths.Vec, maths.Vec) {
-	piece, _ := body.bones[body.index[name]].form.(longBone)
-	return piece.from, piece.to
+// walrusBoneLine is the two ends of the straight bone of that name.
+func walrusBoneLine(body *walrusBones, name string) (maths.Vec, maths.Vec) {
+	return body.rod(name)
 }
 
 // walrusFleshOn is a flat mass along the bone from a to b, its half
@@ -54,7 +53,7 @@ func walrusFleshOn(a, b maths.Vec, thick, wide, over, strength float64) walrusMa
 
 // walrusArmFlesh is the muscle round the upper arm and the forearm, and
 // the pad over the wrist.
-func walrusArmFlesh(body *skeleton, side string) []walrusMass {
+func walrusArmFlesh(body *walrusBones, side string) []walrusMass {
 	shoulder, elbow := walrusBoneLine(body, "humerus "+side)
 	_, wrist := walrusBoneLine(body, "radius "+side)
 	return []walrusMass{
@@ -67,7 +66,7 @@ func walrusArmFlesh(body *skeleton, side string) []walrusMass {
 
 // walrusLegFlesh is the muscle round the thigh and the shank, and the pad
 // over the ankle and heel.
-func walrusLegFlesh(body *skeleton, side string) []walrusMass {
+func walrusLegFlesh(body *walrusBones, side string) []walrusMass {
 	hip, knee := walrusBoneLine(body, "femur "+side)
 	_, ankle := walrusBoneLine(body, "tibia "+side)
 	heel, toe := walrusBoneLine(body, "calcaneus "+side)
@@ -81,7 +80,7 @@ func walrusLegFlesh(body *skeleton, side string) []walrusMass {
 // walrusRays is the flesh on every ray of one flipper: on its palm or
 // sole bone and on each phalanx, thinning toward the digit's end, and the
 // web's rim beyond the last bone.
-func walrusRays(body *skeleton, palm, kind, side string,
+func walrusRays(body *walrusBones, palm, kind, side string,
 	digits [walrusDigitCount][]float64, spacing float64) []walrusMass {
 	var masses []walrusMass
 	wide := spacing * walrusWebShare

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -51,30 +52,30 @@ func walrusFlipperFrame(direction maths.Vec) (along, across maths.Vec) {
 // walrusForeLimb lays one fore limb: shoulder blade on the chest wall,
 // upper arm back and down inside the body, forearm out to the wrist at the
 // body wall, and the hand of bones lying back along the ground.
-func walrusForeLimb(body *skeleton, side float64) {
+func walrusForeLimb(body *walrusBones, side float64) {
+	const bladeThickness = .012
 	name := walrusSideName(side)
 	shoulder := maths.V(.62, -.06, side*.25)
 	blade := shoulder.Add(maths.V(-.40, .88, -side*.20).Unit().
 		Scale(walrusScapulaLength))
-	body.add("scapula "+name, "thoracic 4", shoulder, flatBone{from: shoulder,
-		to: blade, width: .220282 * walrusBullScale / 2, thickness: .012,
-		start: .25, facing: maths.V(0, 0, 1)})
+	body.add("scapula "+name, "thoracic 4", shoulder, blade, bladeThickness,
+		skeleton.NewBlade(shoulder, blade, .220282*walrusBullScale/2,
+			bladeThickness, .25, maths.V(0, 0, 1)))
 	elbow := shoulder.Add(maths.V(-.70, -.55, side*.45).Unit().
 		Scale(walrusHumerusLength))
-	body.add("humerus "+name, "scapula "+name, shoulder,
-		longBone{from: shoulder, to: elbow, radius: .052, shaft: .55})
+	walrusRod(body, "humerus "+name, "scapula "+name, shoulder, shoulder,
+		elbow, .052, .55)
 	forearm := maths.V(.35, -.45, side*.75).Unit()
 	along, across := walrusFlipperFrame(maths.V(-.75, -.10, side*.65))
 	wrist := elbow.Add(forearm.Scale(walrusRadiusLength)).Add(across.Scale(.02))
 	behind := across.Scale(-.025)
-	body.add("radius "+name, "humerus "+name, elbow, longBone{
-		from: elbow.Add(across.Scale(.02)), to: wrist, radius: .026, shaft: .6})
+	walrusRod(body, "radius "+name, "humerus "+name, elbow,
+		elbow.Add(across.Scale(.02)), wrist, .026, .6)
 	// The ulna hangs from the radius, so the forearm bends at the elbow
 	// as one.
-	body.add("ulna "+name, "radius "+name, elbow, longBone{
-		from:   elbow.Sub(forearm.Scale(.06)).Add(behind),
-		to:     elbow.Add(forearm.Scale(walrusUlnaLength - .06)).Add(behind),
-		radius: .030, shaft: .6})
+	walrusRod(body, "ulna "+name, "radius "+name, elbow,
+		elbow.Sub(forearm.Scale(.06)).Add(behind),
+		elbow.Add(forearm.Scale(walrusUlnaLength-.06)).Add(behind), .030, .6)
 	walrusCarpus(body, wrist, along, across, name)
 	walrusDigits(body, walrusHand{root: wrist, along: along, across: across,
 		kind: "fore", side: name, palmName: "metacarpal", palm: walrusForePalm,
@@ -87,7 +88,7 @@ func walrusForeLimb(body *skeleton, side float64) {
 // scapholunar, cuneiform and pisiform, then the trapezium, trapezoid,
 // magnum and unciform. The scapholunar hangs from the radius and turns at
 // the wrist; the others hang from it. Places chosen.
-func walrusCarpus(body *skeleton, wrist, along, across maths.Vec, side string) {
+func walrusCarpus(body *walrusBones, wrist, along, across maths.Vec, side string) {
 	hub := "scapholunar " + side
 	walrusSmallBone(body, hub, "radius "+side, wrist, wrist.Add(along.Scale(.03)),
 		along, .022)
@@ -107,17 +108,30 @@ func walrusCarpus(body *skeleton, wrist, along, across maths.Vec, side string) {
 
 // walrusSmallBone hangs a short block of bone, a carpal or a tarsal,
 // centred at centre and lying along along, from parent, turning at joint.
-func walrusSmallBone(body *skeleton, name, parent string, joint, centre,
+func walrusSmallBone(body *walrusBones, name, parent string, joint, centre,
 	along maths.Vec, radius float64) {
 	reach := along.Scale(radius)
-	body.add(name, parent, joint, longBone{from: centre.Sub(reach),
-		to: centre.Add(reach), radius: radius, shaft: .85})
+	walrusRod(body, name, parent, joint, centre.Sub(reach), centre.Add(reach),
+		radius, .85)
+}
+
+// walrusRod hangs a straight bone from parent, turning at joint, from from
+// to to, of that radius and shaft. Its far end in the tree is to, or from
+// when to is the joint itself.
+func walrusRod(body *walrusBones, name, parent string, joint, from,
+	to maths.Vec, radius, shaft float64) {
+	tail := to
+	if tail == joint {
+		tail = from
+	}
+	body.add(name, parent, joint, tail, radius,
+		skeleton.NewRod(from, to, radius, shaft))
 }
 
 // walrusDigits lays the five rays of a flipper: each a long bone of the
 // palm or sole hung from its carpal or tarsal, then its digit's bones, the
 // rays fanned out from the middle one.
-func walrusDigits(body *skeleton, hand walrusHand) {
+func walrusDigits(body *walrusBones, hand walrusHand) {
 	const (
 		start  = .10
 		radius = .018
@@ -138,9 +152,8 @@ func walrusDigits(body *skeleton, hand walrusHand) {
 				name = fmt.Sprintf("%s %d %s", hand.palmName, ray+1, hand.side)
 			}
 			tip := at.Add(heading.Scale(length))
-			parent = body.add(name, parent, at,
-				longBone{from: at, to: tip, radius: size, shaft: .55})
-			at, size = tip, size*thin
+			walrusRod(body, name, parent, at, at, tip, size, .55)
+			parent, at, size = name, tip, size*thin
 		}
 	}
 }
@@ -149,26 +162,26 @@ func walrusDigits(body *skeleton, hand walrusHand) {
 // short thigh bone and knee inside the body, the long shank back to the
 // ankle at the body wall, and the hand of bones turned forward under the
 // body, as the walrus holds it on land.
-func walrusHindLimb(body *skeleton, side float64, sacrum string) {
+func walrusHindLimb(body *walrusBones, side float64, sacrum string) {
+	const bladeThickness = .015
 	name := walrusSideName(side)
 	joint := maths.V(-.86, .07, side*.075)
 	hip := maths.V(-1.05, -.04, side*.10)
-	body.add("innominate "+name, sacrum, joint, flatBone{from: joint,
-		to: maths.V(-1.25, -.07, side*.08), width: .045, thickness: .015,
-		start: .8, facing: maths.V(0, 0, 1)})
+	seat := maths.V(-1.25, -.07, side*.08)
+	body.add("innominate "+name, sacrum, joint, seat, bladeThickness,
+		skeleton.NewBlade(joint, seat, .045, bladeThickness, .8,
+			maths.V(0, 0, 1)))
 	knee := hip.Add(maths.V(-.30, -.55, side*.78).Unit().Scale(walrusFemurLength))
-	body.add("femur "+name, "innominate "+name, hip,
-		longBone{from: hip, to: knee, radius: .040, shaft: .65})
+	walrusRod(body, "femur "+name, "innominate "+name, hip, hip, knee, .040, .65)
 	kneecap := knee.Add(maths.V(1, .2, 0).Unit().Scale(.035))
 	walrusSmallBone(body, "patella "+name, "femur "+name, knee, kneecap,
 		maths.V(0, 1, 0), .02)
 	ankle := knee.Add(maths.V(-.70, -.50, side*.40).Unit().
 		Scale(walrusTibiaLength))
-	body.add("tibia "+name, "femur "+name, knee,
-		longBone{from: knee, to: ankle, radius: .030, shaft: .6})
+	walrusRod(body, "tibia "+name, "femur "+name, knee, knee, ankle, .030, .6)
 	outside := maths.V(0, 0, side*.035)
-	body.add("fibula "+name, "tibia "+name, knee, longBone{from: knee.Add(outside),
-		to: ankle.Add(outside), radius: .017, shaft: .6})
+	walrusRod(body, "fibula "+name, "tibia "+name, knee, knee.Add(outside),
+		ankle.Add(outside), .017, .6)
 	along, across := walrusFlipperFrame(maths.V(.80, -.05, side*.60))
 	walrusTarsus(body, ankle, along, across, name)
 	walrusDigits(body, walrusHand{root: ankle, along: along, across: across,
@@ -181,15 +194,15 @@ func walrusHindLimb(body *skeleton, side float64, sacrum string) {
 // walrusTarsus lays the ankle bones: the astragalus, which hangs from the
 // shank and turns at the ankle, and from it the calcaneus behind and below,
 // the navicular, the cuboid and the three cuneiforms. Places chosen.
-func walrusTarsus(body *skeleton, ankle, along, across maths.Vec, side string) {
+func walrusTarsus(body *walrusBones, ankle, along, across maths.Vec, side string) {
 	hub := "astragalus " + side
 	walrusSmallBone(body, hub, "tibia "+side, ankle,
 		ankle.Add(along.Scale(.02)), along, .026)
 	heel := ankle.Sub(along.Scale(.03)).Sub(maths.V(0, .02, 0)).
 		Sub(across.Scale(.02))
 	reach := along.Scale(.045)
-	body.add("calcaneus "+side, hub, heel, longBone{from: heel.Sub(reach),
-		to: heel.Add(reach), radius: .022, shaft: .7})
+	walrusRod(body, "calcaneus "+side, hub, heel, heel.Sub(reach),
+		heel.Add(reach), .022, .7)
 	rows := []struct {
 		name          string
 		ahead, toward float64
@@ -205,21 +218,15 @@ func walrusTarsus(body *skeleton, ankle, along, across maths.Vec, side string) {
 }
 
 // walrusAnkleTurn is the angle at one ankle between the shank and the sole
-// in the pose given by motions: nought when the flipper lies straight on
+// in the pose given by frames: nought when the flipper lies straight on
 // from the shank, as it does trailing behind in the water.
-func walrusAnkleTurn(body *skeleton, motions []maths.Subspace,
-	side string) (float64, error) {
-	shin, err := body.motion(motions, "tibia "+side)
-	if err != nil {
-		return 0, err
-	}
-	foot, err := body.motion(motions, "metatarsal 3 "+side)
-	if err != nil {
-		return 0, err
-	}
-	tibia, _ := body.bones[body.index["tibia "+side]].form.(longBone)
-	sole, _ := body.bones[body.index["metatarsal 3 "+side]].form.(longBone)
-	shank := shin.Out(tibia.to).Sub(shin.Out(tibia.from)).Unit()
-	ray := foot.Out(sole.to).Sub(foot.Out(sole.from)).Unit()
-	return math.Acos(math.Max(-1, math.Min(1, shank.Dot(ray)))), nil
+func walrusAnkleTurn(body *walrusBones, frames []skeleton.Frame,
+	side string) float64 {
+	_, shin := body.bone("tibia " + side)
+	_, foot := body.bone("metatarsal 3 " + side)
+	knee, ankle := body.rod("tibia " + side)
+	base, tip := body.rod("metatarsal 3 " + side)
+	shank := frames[shin].Apply(ankle).Sub(frames[shin].Apply(knee)).Unit()
+	ray := frames[foot].Apply(tip).Sub(frames[foot].Apply(base)).Unit()
+	return math.Acos(math.Max(-1, math.Min(1, shank.Dot(ray))))
 }

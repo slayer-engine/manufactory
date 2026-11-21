@@ -3,6 +3,7 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -20,24 +21,21 @@ const (
 var walrusBendJoints = []string{"lumbar 1", "lumbar 2", "lumbar 3", "lumbar 4",
 	"lumbar 5", "lumbar 6", "sacral 1"}
 
-// walrusStrokeTurns is the bend of the loins by yaw and the stroke of the
-// flippers at phase, as joint turns: the hind flippers sweep side to side
-// at the ankle, the fore flippers at the shoulder.
-func walrusStrokeTurns(yaw, phase float64) []jointTurn {
-	up := maths.V(0, 1, 0)
-	var turns []jointTurn
+// walrusStroke is pose with the loins bent by yaw and the flippers at
+// phase of their stroke: the hind flippers sweep side to side at the
+// ankle, the fore flippers at the shoulder.
+func walrusStroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
 	share := yaw / float64(len(walrusBendJoints))
 	for _, joint := range walrusBendJoints {
-		turns = append(turns, jointTurn{bone: joint, axis: up, angle: share})
+		pose = pose.Compose(joint, skeleton.NewTurn(walrusUpAxis, share))
 	}
 	swing := walrusFlipperSwing * math.Sin(phase)
 	for _, side := range []float64{-1, 1} {
 		name := walrusSideName(side)
-		turns = append(turns,
-			jointTurn{bone: "astragalus " + name, axis: up, angle: swing},
-			jointTurn{bone: "humerus " + name, axis: up, angle: side * swing})
+		pose = pose.Compose("astragalus "+name, skeleton.NewTurn(walrusUpAxis, swing)).
+			Compose("humerus "+name, skeleton.NewTurn(walrusUpAxis, side*swing))
 	}
-	return turns
+	return pose
 }
 
 // walrusSkin binds the hide to the skeleton in the pose, bent by yaw and
@@ -47,21 +45,15 @@ func walrusStrokeTurns(yaw, phase float64) []jointTurn {
 func walrusSkin(pose walrusPose, yaw, phase float64) (func(maths.Vec) maths.Vec,
 	func(maths.Vec) maths.Vec, error) {
 	body := walrusRest
-	turns, err := walrusPoseTurns(body, pose)
+	frames, err := walrusPosedFrames(body,
+		walrusStroke(walrusPoseOf(body, pose), yaw, phase))
 	if err != nil {
 		return nil, nil, err
 	}
-	motions, err := walrusPosedTurns(body, append(turns, walrusStrokeTurns(yaw, phase)...))
-	if err != nil {
-		return nil, nil, err
+	holders := walrusHolders(body)
+	_, skull := body.bone("skull")
+	hide := func(p maths.Vec) maths.Vec {
+		return skeleton.Carry(p, frames, skeleton.Nearness(p, holders))
 	}
-	drivers, err := body.skinDrivers(walrusSkinReach(body))
-	if err != nil {
-		return nil, nil, err
-	}
-	skull, err := body.motion(motions, "skull")
-	if err != nil {
-		return nil, nil, err
-	}
-	return skinBound(drivers, motions), skull.Out, nil
+	return hide, frames[skull].Apply, nil
 }

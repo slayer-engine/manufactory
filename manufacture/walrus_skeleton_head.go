@@ -3,6 +3,7 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -56,14 +57,19 @@ func (frame walrusSkullFrame) local(p maths.Vec) (t, side, drop float64) {
 
 // walrusSkull hangs the skull from the atlas, and from the skull the lower
 // jaw and the two tusks.
-func walrusSkull(body *skeleton, atlas string) {
-	piece, _ := body.bones[body.index[atlas]].form.(vertebra)
-	frame := walrusSkullFrameAt(piece.tail)
-	body.add("skull", atlas, frame.condyle, walrusCranium{frame})
-	body.add("mandible", "skull", frame.at(.22, 0, .10), walrusMandible{frame})
+func walrusSkull(body *walrusBones, atlas string) {
+	const skullThick, jawThick, tuskThick = .10, .03, .03
+	first, _ := body.bone(atlas)
+	frame := walrusSkullFrameAt(first.Tail())
+	body.add("skull", atlas, frame.condyle, frame.at(1, 0, 0), skullThick,
+		walrusCranium{frame})
+	jaw := walrusMandible{frame}
+	line := jaw.Middle()
+	body.add("mandible", "skull", line[0], line[1], jawThick, jaw)
 	for _, side := range []float64{-1, 1} {
 		canine := walrusCanine{frame: frame, side: side}
-		body.add("tusk "+walrusSideName(side), "skull", canine.at(0), canine)
+		body.add("tusk "+walrusSideName(side), "skull", canine.at(0),
+			canine.at(1), tuskThick, canine)
 	}
 }
 
@@ -84,8 +90,8 @@ var walrusCraniumProfile = [][4]float64{
 	{.7, .15, .12, .03}, {.88, .13, .11, .04}, {1, .08, .06, .03},
 }
 
-// build adds the skull and its two arches to the mesh.
-func (skull walrusCranium) build(vs []maths.Vec, fs [][3]int,
+// Build adds the skull and its two arches to the mesh.
+func (skull walrusCranium) Build(vs []maths.Vec, fs [][3]int,
 	place func(maths.Vec) maths.Vec) ([]maths.Vec, [][3]int) {
 	frame := skull.frame
 	path := func(t float64) maths.Vec {
@@ -94,15 +100,20 @@ func (skull walrusCranium) build(vs []maths.Vec, fs [][3]int,
 	half := func(t float64) (float64, float64) {
 		return walrusProfileAt(t, 1), walrusProfileAt(t, 2)
 	}
-	vs, fs = loft(vs, fs, walrusCraniumRings, path, half, maths.V(0, 1, 0), place)
+	vs, fs = skeleton.Sweep(vs, fs, walrusCraniumRings, path, half,
+		maths.V(0, 1, 0), place)
 	for _, side := range []float64{-1, 1} {
-		arch := curvedBone{points: [4]maths.Vec{frame.at(.70, side*.12, .05),
+		arch := skeleton.NewArc([4]maths.Vec{frame.at(.70, side*.12, .05),
 			frame.at(.60, side*.17, .06), frame.at(.40, side*.17, .05),
-			frame.at(.30, side*.12, .03)}, wide: .012, deep: .02,
-			up: maths.V(0, 1, 0)}
-		vs, fs = arch.build(vs, fs, place)
+			frame.at(.30, side*.12, .03)}, .012, .02, maths.V(0, 1, 0))
+		vs, fs = arch.Build(vs, fs, place)
 	}
 	return vs, fs
+}
+
+// Middle is the skull's axis, condyle to snout.
+func (skull walrusCranium) Middle() []maths.Vec {
+	return []maths.Vec{skull.frame.at(0, 0, 0), skull.frame.at(1, 0, 0)}
 }
 
 // walrusProfileAt is column of walrusCraniumProfile at t, eased between
@@ -122,20 +133,23 @@ func walrusProfileAt(t float64, column int) float64 {
 // the braincase, meeting at the chin between the tusks. Sizes chosen.
 type walrusMandible struct{ frame walrusSkullFrame }
 
-// build adds the jaw to the mesh.
-func (jaw walrusMandible) build(vs []maths.Vec, fs [][3]int,
+// Build adds the jaw to the mesh.
+func (jaw walrusMandible) Build(vs []maths.Vec, fs [][3]int,
 	place func(maths.Vec) maths.Vec) ([]maths.Vec, [][3]int) {
 	frame := jaw.frame
 	for _, side := range []float64{-1, 1} {
-		branch := curvedBone{points: [4]maths.Vec{frame.at(.22, side*.11, .10),
+		branch := skeleton.NewArc([4]maths.Vec{frame.at(.22, side*.11, .10),
 			frame.at(.38, side*.11, .16), frame.at(.58, side*.06, .19),
-			frame.at(.72, side*.025, .17)}, wide: .016, deep: .035,
-			up: maths.V(0, 1, 0)}
-		vs, fs = branch.build(vs, fs, place)
+			frame.at(.72, side*.025, .17)}, .016, .035, maths.V(0, 1, 0))
+		vs, fs = branch.Build(vs, fs, place)
 	}
-	chin := longBone{from: frame.at(.66, 0, .17), to: frame.at(.76, 0, .16),
-		radius: .03, shaft: .8}
-	return chin.build(vs, fs, place)
+	chin := skeleton.NewRod(frame.at(.66, 0, .17), frame.at(.76, 0, .16), .03, .8)
+	return chin.Build(vs, fs, place)
+}
+
+// Middle is the jaw's line, joint to chin.
+func (jaw walrusMandible) Middle() []maths.Vec {
+	return []maths.Vec{jaw.frame.at(.22, 0, .10), jaw.frame.at(.72, 0, .17)}
 }
 
 // walrusCanine is one tusk on the side given, laid in the skull's frame.
@@ -167,13 +181,18 @@ func (canine walrusCanine) at(t float64) maths.Vec {
 		Add(maths.V(0, 0, lean))
 }
 
-// build adds the tusk to the mesh, its section that of the hide's tusk.
-func (canine walrusCanine) build(vs []maths.Vec, fs [][3]int,
+// Build adds the tusk to the mesh, its section that of the hide's tusk.
+func (canine walrusCanine) Build(vs []maths.Vec, fs [][3]int,
 	place func(maths.Vec) maths.Vec) ([]maths.Vec, [][3]int) {
 	half := func(t float64) (float64, float64) {
 		r := walrusTuskRadius(t, 0)
 		return r, r
 	}
-	return loft(vs, fs, walrusCanineRings, canine.at, half, maths.V(1, 0, 0),
-		place)
+	return skeleton.Sweep(vs, fs, walrusCanineRings, canine.at, half,
+		maths.V(1, 0, 0), place)
+}
+
+// Middle is the tusk's line, root to tip.
+func (canine walrusCanine) Middle() []maths.Vec {
+	return []maths.Vec{canine.at(0), canine.at(.5), canine.at(1)}
 }
