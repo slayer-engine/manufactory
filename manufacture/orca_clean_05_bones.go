@@ -11,15 +11,14 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// The vertebral column by region. Counts: seven cervicals (the rule for
-// mammals, and the seven the Idaho Virtual Museum's killer whale specimen
-// shows as Cervical 1 to 7), ten thoracics and twelve lumbars (that
-// specimen's Thoracic 1 to 10 and Lumbar 1 to 12, and its ten ribs a
-// side), and caudals to make 53 in all, the total Buchholtz and Schur
-// (2004, figure 7) give for Orcinus orca AMNH 34276. The caudal count is
-// derived, not read. The relative lengths are chosen: short fused-looking
-// cervicals, the lumbars and first caudals longest, the fluke caudals
-// small.
+// The vertebral column by region, its sources numbered as in
+// docs/bioforms/orca-clean/SOURCES.md. Seven cervicals (the rule for
+// mammals, and S1's Cervical 1 to 7), ten thoracics and twelve lumbars
+// (S1's Thoracic 1 to 10 and Lumbar 1 to 12, and its ten ribs a side).
+//
+// Caudals make 53 in all, S2's total for one specimen; the caudal count
+// is derived, not read. The relative lengths are chosen: short cervicals,
+// the lumbars and first caudals longest, the fluke caudals small.
 var orcaRegions = []skeleton.Region{
 	skeleton.NewRegion("C", 7, .022, .022),
 	skeleton.NewRegion("T", 10, .070, .085),
@@ -68,6 +67,8 @@ const (
 	orcaJawBack      = 1.98 // x of the mandible's joint
 	orcaJawThick     = .05  // half thickness of a mandible at its joint
 	orcaFineThick    = .02  // half thickness of a slender bone's tip
+	orcaCraniumTaper = .8   // the braincase's thickness at its front, of back
+	orcaRostrumSunk  = .02  // how far the rostrum's root lies in the braincase
 )
 
 // orcaSkull adds the braincase, at the root of the skeleton, and the
@@ -76,11 +77,11 @@ func orcaSkull(bones *skeleton.Skeleton) error {
 	condyle, _ := orcaSpinePath(0)
 	front := maths.V(orcaCraniumFront, condyle.Y, 0)
 	if err := bones.Add("cranium", "", condyle, front, orcaCraniumThick,
-		.8*orcaCraniumThick); err != nil {
+		orcaCraniumTaper*orcaCraniumThick); err != nil {
 		return err
 	}
 	if err := bones.Add("rostrum", "cranium",
-		maths.V(orcaCraniumFront-.02, orcaRostrumRoot, 0),
+		maths.V(orcaCraniumFront-orcaRostrumSunk, orcaRostrumRoot, 0),
 		maths.V(orcaRostrumTip, orcaRostrumLow, 0), orcaRostrumThick,
 		orcaFineThick); err != nil {
 		return err
@@ -97,10 +98,9 @@ func orcaSkull(bones *skeleton.Skeleton) error {
 	return nil
 }
 
-// The teeth in the bone: twelve in each half of each jaw, within the
-// "10-12 large, recurved teeth in each half of both jaws" of the
-// OBIS-SEAMAP species page and the 10 to 14 a quadrant of Heyning and
-// Dahlheim (1988). Their spacing, length and lean are chosen.
+// The teeth in the bone: twelve in each half of each jaw, within S3's
+// "10-12 large, recurved teeth in each half of both jaws" and S4's 10 to
+// 14 a quadrant (SOURCES.md). Their spacing, length and lean are chosen.
 const (
 	orcaToothCount  = 12   // teeth in each half of each jaw
 	orcaUpperFirst  = .12  // share of the rostrum to the rearmost upper tooth

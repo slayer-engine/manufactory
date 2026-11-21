@@ -12,20 +12,25 @@ import (
 // spaced stations from back to front: a braincase broad at the
 // zygomatic arches behind the orbits, a rostrum broad at its root and
 // flat, tapering to a blunt tip, as a killer whale's is short and broad
-// among dolphins (Heyning, cited by the Wikipedia page: "the snout is
-// blunt"). Every size is chosen; no skull measurement was reachable.
+// among dolphins (S5 of docs/bioforms/orca-clean/SOURCES.md: "the snout
+// is blunt"). Every size is chosen; no skull measurement was reachable.
+// The mandibles' points are chosen, the tips orcaJawShort behind the
+// rostrum's.
 var (
 	orcaCraniumWide  = []float64{.12, .25, .27, .24, .20}
 	orcaCraniumDeep  = []float64{.10, .17, .18, .15, .10}
 	orcaRostrumWide  = []float64{.20, .17, .13, .09, .05}
 	orcaRostrumDeep  = []float64{.07, .06, .045, .03, .02}
 	orcaUp           = maths.V(0, 1, 0)
-	orcaRibFlat      = maths.V(1, 0, 0) // a rib's broad face looks along the body
+	orcaRibFlat      = maths.V(1, 0, 0) // a rib's broad face, along the body
 	orcaMandibleBack = maths.V(orcaJawBack, -.17, .27)
 	orcaMandibleBend = maths.V(2.30, -.23, .24)
 	orcaMandibleFore = maths.V(2.65, -.17, .14)
-	orcaMandibleTip  = maths.V(orcaRostrumTip-.02, -.12, .03)
+	orcaMandibleTip  = maths.V(orcaRostrumTip-orcaJawShort, -.12, .03)
 )
+
+// orcaJawShort is how far the mandibles' tips lie behind the rostrum's.
+const orcaJawShort = .02
 
 // The sections of the other bones, chosen, in metres or as shares.
 const (

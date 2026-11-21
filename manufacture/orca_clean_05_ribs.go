@@ -8,9 +8,9 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// The ribs. Ten a side, one on each thoracic, as the Idaho Virtual
-// Museum's killer whale specimen has (Rib First to Rib 10, left). The
-// first five a side reach the sternum by a sternal rib; that specimen
+// The ribs. Ten a side, one on each thoracic, as the specimen record of
+// docs/bioforms/orca-clean/SOURCES.md has (Rib First to Rib 10, left).
+// The first five a side reach the sternum by a sternal rib; that record
 // lists eight sternal rib elements, and five pairs is chosen from them.
 // The shape is chosen: each rib follows the trunk's own section a little
 // inside it, from the spine down round the flank, its lower end swept
@@ -119,10 +119,15 @@ func orcaSternum(bones *skeleton.Skeleton) error {
 			0), 1.6*orcaRibThick, orcaRibThick)
 }
 
-// orcaMust is the place of the bone named name, which the skeleton's own
-// order guarantees is there.
+// orcaMust is the place of the bone named name, which this package's
+// order of building puts there before it is asked for. A name it does
+// not find is a fault in that code: it stops, naming the bone, rather
+// than becoming the skull's place without a word.
 func orcaMust(bones *skeleton.Skeleton, name string) int {
-	at, _ := bones.Find(name)
+	at, ok := bones.Find(name)
+	if !ok {
+		panic("orca skeleton: no bone named " + name)
+	}
 	return at
 }
 
@@ -136,7 +141,7 @@ func orcaHas(bones *skeleton.Skeleton, name string) bool {
 // thoracic, lumbar and the first fourteen caudals, sloped back; a
 // transverse process each side of each lumbar and the first ten caudals;
 // a chevron below the second to the fourteenth caudal, thirteen, as many
-// as the Idaho specimen shows (Chevron 1 to 13).
+// as the specimen record of SOURCES.md shows (Chevron 1 to 13).
 const (
 	orcaSpineReach    = .55  // a neural spine's height, of the room above it
 	orcaSpineSlope    = .30  // how far back it leans, of its height

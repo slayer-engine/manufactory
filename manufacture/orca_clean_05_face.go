@@ -18,7 +18,7 @@ const (
 	orcaMouthDepth  = .03  // depth of the lip groove
 	orcaTeethFirst  = 2.22 // x of the rearmost tooth
 	orcaTeethStep   = .065 // spacing of teeth along the jaw
-	orcaTeethCount  = 12   // teeth in a row
+	orcaTeethCount  = 12   // teeth a side, upper and lower in turn: 6 a jaw
 	orcaToothRadius = .014 // radius of a tooth at its base
 	orcaToothHeight = .034 // height of a tooth
 	orcaToothRoot   = .018 // distance of a tooth's base from the mouth line
@@ -48,7 +48,10 @@ func orcaMouth(p maths.Vec) float64 {
 
 // orcaTeeth is the distance from p to the nearest tooth: a cone set in
 // the lip groove, the teeth of the upper jaw pointing down and those of
-// the lower pointing up in turn.
+// the lower pointing up in turn, so each jaw a side has half of
+// orcaTeethCount, six. That is fewer than the 10 to 12 of S3 in
+// docs/bioforms/orca-clean/SOURCES.md; the bone's rows have twelve a
+// jaw (orcaToothRows). The skin's count is kept as drawn.
 func orcaTeeth(p maths.Vec) float64 {
 	last := orcaTeethFirst + orcaTeethStep*(orcaTeethCount-1)
 	if p.X < orcaTeethFirst-.04 || p.X > last+.04 {

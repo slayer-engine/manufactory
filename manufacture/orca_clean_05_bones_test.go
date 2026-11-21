@@ -3,6 +3,7 @@ package manufacture
 import (
 	"fmt"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -22,7 +23,6 @@ func orcaTestSkeleton(test *testing.T) *skeleton.Skeleton {
 func TestTheOrcasColumnHasItsRegions(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	want := map[string]int{"C": 7, "T": 10, "L": 12, "Ca": 24}
-	total := 0
 	for region, count := range want {
 		for n := 1; n <= count; n++ {
 			if _, ok := bones.Find(fmt.Sprintf("%s%d", region, n)); !ok {
@@ -33,10 +33,15 @@ func TestTheOrcasColumnHasItsRegions(test *testing.T) {
 			count+1)); ok {
 			test.Fatalf("%s has more than %d", region, count)
 		}
-		total += count
 	}
-	if total != 53 {
-		test.Fatalf("%d vertebrae, not 53", total)
+	built := 0
+	for i := 0; i < bones.Len(); i++ {
+		if region, _ := orcaVertebraOf(bones.Bone(i).Name()); region != "" {
+			built++
+		}
+	}
+	if built != 53 {
+		test.Fatalf("%d vertebrae built, not S2's 53", built)
 	}
 }
 
@@ -76,14 +81,20 @@ func TestTheFlipperIsAHandOfTheSpecimensDigits(test *testing.T) {
 	}
 }
 
+// TestEveryBoneLiesInsideTheSkin checks each bone's head, middle and
+// tail lie inside the skin by at least the bone's half thickness there.
+// It reads the bone's own thickness, not the drawn form's sizes, which
+// for the skull, jaws, ribs and blades differ.
 func TestEveryBoneLiesInsideTheSkin(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	for i := 0; i < bones.Len(); i++ {
 		bone := bones.Bone(i)
-		for _, p := range []maths.Vec{bone.Head(), bone.Tail(),
-			bone.Head().Add(bone.Tail()).Scale(.5)} {
-			if d := orcaField(p); d >= 0 {
-				test.Errorf("%s is outside the skin at %v by %.3f m",
+		head, tail := bone.Thickness()
+		for _, share := range []float64{0, .5, 1} {
+			p := bone.Head().Add(bone.Tail().Sub(bone.Head()).Scale(share))
+			thick := head + share*(tail-head)
+			if d := orcaField(p) + thick; d >= 0 {
+				test.Errorf("%s comes through the skin at %v by %.3f m",
 					bone.Name(), p, d)
 			}
 		}
@@ -142,7 +153,7 @@ func TestTheDrawnSkeletonIsAMesh(test *testing.T) {
 	}
 }
 
-// Anti-test: the teeth keep the spindle's cone; no form is a rod.
+// Anti-test: the teeth keep the spindle's cone and are given no form.
 
 func TestTheTeethAreNotRods(test *testing.T) {
 	forms := orcaForms(orcaTestSkeleton(test))
@@ -154,22 +165,13 @@ func TestTheTeethAreNotRods(test *testing.T) {
 // orcaMirrorName is the name of the bone on the other side from name;
 // a bone on the midline is its own mirror.
 func orcaMirrorName(name string) string {
-	for _, pair := range [][2]string{{"right", "left"}, {"left", "right"}} {
-		if swapped, ok := orcaSwapWord(name, pair[0], pair[1]); ok {
-			return swapped
-		}
+	switch {
+	case strings.Contains(name, "right"):
+		return strings.Replace(name, "right", "left", 1)
+	case strings.Contains(name, "left"):
+		return strings.Replace(name, "left", "right", 1)
 	}
 	return name
-}
-
-// orcaSwapWord is name with from replaced by to, and whether it held it.
-func orcaSwapWord(name, from, to string) (string, bool) {
-	for i := 0; i+len(from) <= len(name); i++ {
-		if name[i:i+len(from)] == from {
-			return name[:i] + to + name[i+len(from):], true
-		}
-	}
-	return name, false
 }
 
 // Anti-tests: what the skeleton must not have.
@@ -199,7 +201,10 @@ func TestThereIsNoHindLimb(test *testing.T) {
 		}
 	}
 	for _, side := range orcaSides {
-		at, _ := bones.Find("pelvis-" + side.name)
+		at, ok := bones.Find("pelvis-" + side.name)
+		if !ok {
+			test.Fatalf("no pelvic vestige on the %s", side.name)
+		}
 		if bones.Bone(at).Parent() != -1 {
 			test.Fatal("a pelvic vestige is jointed to something")
 		}
@@ -208,8 +213,11 @@ func TestThereIsNoHindLimb(test *testing.T) {
 
 func TestTheSkullIsNotPartOfTheColumn(test *testing.T) {
 	bones := orcaTestSkeleton(test)
-	atlas, _ := bones.Find("C1")
-	cranium, _ := bones.Find("cranium")
+	atlas, hasAtlas := bones.Find("C1")
+	cranium, hasCranium := bones.Find("cranium")
+	if !hasAtlas || !hasCranium {
+		test.Fatal("no atlas or no cranium")
+	}
 	if bones.Bone(atlas).Parent() != cranium {
 		test.Fatal("the atlas is not jointed to the skull")
 	}

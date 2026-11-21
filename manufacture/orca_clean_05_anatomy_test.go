@@ -82,31 +82,44 @@ func TestOrcaFlukesAreNotched(t *testing.T) {
 	}
 }
 
-// TestOrcaTeethAreCones checks a tooth is wide at the base and a point
-// at the tip, and that the rows alternate upper and lower.
-func TestOrcaTeethAreCones(t *testing.T) {
-	tooth := func(index int) (base, tip float64) {
-		across := orcaTeethFirst + float64(index)*orcaTeethStep
-		line := orcaMouthLine(across)
-		s := orcaTrunkProfile().at(across)
-		z := s.wide*math.Sqrt(1-(line-s.centre)*(line-s.centre)/(s.high*s.high)) -
-			orcaToothSink
-		direction := 1.
-		if index%2 == 0 {
-			direction = -1
-		}
-		root := line - direction*orcaToothRoot
-		return orcaTeeth(maths.V(across, root+direction*.004, z)),
-			orcaTeeth(maths.V(across, root+direction*(orcaToothHeight-.002), z))
+// orcaTestTooth is the field just above the base and just short of the
+// tip of tooth index along one side: even teeth of the upper jaw point
+// down, odd teeth of the lower point up.
+func orcaTestTooth(index int) (base, tip float64) {
+	across := orcaTeethFirst + float64(index)*orcaTeethStep
+	line := orcaMouthLine(across)
+	s := orcaTrunkProfile().at(across)
+	z := s.wide*math.Sqrt(1-(line-s.centre)*(line-s.centre)/
+		(s.high*s.high)) - orcaToothSink
+	direction := 1.
+	if index%2 == 0 {
+		direction = -1
 	}
+	root := line - direction*orcaToothRoot
+	return orcaTeeth(maths.V(across, root+direction*.004, z)),
+		orcaTeeth(maths.V(across, root+direction*(orcaToothHeight-.002), z))
+}
+
+// TestOrcaTeethAreCones checks each tooth along a side is wide at the
+// base and a point at the tip, the jaws taking them in turn.
+func TestOrcaTeethAreCones(t *testing.T) {
 	for index := 0; index < orcaTeethCount; index++ {
-		base, tip := tooth(index)
+		base, tip := orcaTestTooth(index)
 		if base >= 0 {
 			t.Errorf("tooth %d: base %.4f is not inside", index, base)
 		}
 		if tip > orcaToothRadius {
 			t.Errorf("tooth %d: tip %.4f is not a point", index, tip)
 		}
+	}
+}
+
+// Anti-test: there is no tooth past the last one along a side.
+
+func TestOrcaHasNoToothPastTheLast(t *testing.T) {
+	base, _ := orcaTestTooth(orcaTeethCount + 1)
+	if base < 0 {
+		t.Fatal("a tooth stands past the last along a side")
 	}
 }
 
@@ -165,32 +178,70 @@ func TestOrcaMarkingsFollowTheBody(t *testing.T) {
 	}
 }
 
+// orcaTestTailTop is the place of the topmost rest point of the tail
+// stock between x = -2.0 and -1.9, a point the swim moves.
+func orcaTestTailTop() int {
+	rest := orcaRest()
+	best := -1
+	for i, p := range rest.points {
+		if p.X > -2 && p.X < -1.9 &&
+			(best < 0 || p.Y > rest.points[best].Y) {
+			best = i
+		}
+	}
+	return best
+}
+
+// orcaTestPaintPoint is where the tracer would paint a ray that meets
+// the skin at its point i in the swim at phase: the mesh's rest point
+// for that hit, and the posed point the ray was aimed at.
+func orcaTestPaintPoint(t *testing.T, phase float64,
+	i int) (rest, posed maths.Vec) {
+	t.Helper()
+	parts, err := OrcaClean05(phase, maths.Local())
+	if err != nil {
+		t.Fatal(err)
+	}
+	skin := parts[0].Shape.(*mesh.Mesh)
+	points := skin.Points()
+	normal := orcaVertexNormals(points, orcaRest().faces)[i]
+	ray := maths.NewRay(points[i].Add(normal.Scale(.05)), normal.Neg())
+	met, ok := skin.Meet(ray, 0, 1)
+	if !ok {
+		t.Fatalf("a ray at point %d missed the skin", i)
+	}
+	rest, found := skin.RestPointAt(met)
+	if !found {
+		t.Fatal("the posed skin carries no rest points")
+	}
+	return rest, points[i]
+}
+
 // TestOrcaMarkingsAreNotADecal checks that the pattern moves with the
-// skin: the colour at a rest point is the same in every pose.
+// skin: a ray that meets one point of the skin in two poses is painted
+// at that point's rest place both times, though the point has moved.
+// Paint read at the posed place, a decal, fails it.
 func TestOrcaMarkingsAreNotADecal(t *testing.T) {
-	at := maths.Local()
-	first, err := OrcaClean05(0, at)
-	if err != nil {
-		t.Fatal(err)
+	i := orcaTestTailTop()
+	want := orcaRest().points[i]
+	first, firstPosed := orcaTestPaintPoint(t, 0, i)
+	later, laterPosed := orcaTestPaintPoint(t, math.Pi/2, i)
+	if firstPosed.Sub(laterPosed).Len() < .001 {
+		t.Fatal("the swim did not move the tail point")
 	}
-	later, err := OrcaClean05(math.Pi/2, at)
-	if err != nil {
-		t.Fatal(err)
-	}
-	a, b := first[0].Shape.(*mesh.Mesh), later[0].Shape.(*mesh.Mesh)
-	if a.Bounds() == b.Bounds() {
-		t.Fatal("the pose did not move the skin")
+	if !first.Near(want, 1e-6) || !later.Near(want, 1e-6) {
+		t.Fatalf("painted at %v and %v, not the rest point %v", first,
+			later, want)
 	}
 	paint := orca05Paint{}
-	for _, p := range orcaRest().points[:100] {
-		if paint.At(p) != paint.At(p) {
-			t.Fatal("paint is not a function of the rest point")
-		}
+	if paint.At(first) != paint.At(later) {
+		t.Fatal("the colour changed with the pose")
 	}
 }
 
 // TestOrcaJointsMoveOnlyTheTail checks the swim's joints leave the head
-// and shoulder where they are and carry the tail.
+// and the flipper's root where they are and carry the tail with the
+// last caudal.
 func TestOrcaJointsMoveOnlyTheTail(t *testing.T) {
 	bones, err := orcaSkeleton()
 	if err != nil {
@@ -198,14 +249,25 @@ func TestOrcaJointsMoveOnlyTheTail(t *testing.T) {
 	}
 	spans := orcaAxis(bones)
 	frames := bones.Frames(orcaSwimPose(bones, 1.3))
-	head := maths.V(2, .1, .3)
-	moved := skeleton.Carry(head, frames, orcaBind(bones, spans, head))
-	if !moved.Near(head, 1e-9) {
-		t.Fatalf("head moved to %v", moved)
+	shoulder := maths.V(orcaFlipperRootX, orcaFlipperRootY, orcaFlipperRootZ)
+	for _, still := range []maths.Vec{maths.V(2, .1, .3), shoulder} {
+		moved := skeleton.Carry(still, frames, orcaBind(bones, spans, still))
+		if !moved.Near(still, 1e-9) {
+			t.Fatalf("%v moved to %v", still, moved)
+		}
 	}
+	// behind the last caudal's middle a point is held by it alone, so it
+	// goes where that caudal's frame takes it. By hand the sum of the
+	// caudals' turns times their arms is about .022 m at phase 1.3; a
+	// quarter of that is asked for, so the sum can be off by much and a
+	// tail held still still fails.
 	tail := maths.V(-2.9, 0, .5)
 	carried := skeleton.Carry(tail, frames, orcaBind(bones, spans, tail))
-	if carried.Sub(tail).Len() < .05 {
-		t.Fatal("tail did not move")
+	last := orcaMust(bones, "Ca24")
+	if !carried.Near(frames[last].Apply(tail), 1e-9) {
+		t.Fatalf("tail went to %v, not with the last caudal", carried)
+	}
+	if carried.Sub(tail).Len() < .022/4 {
+		t.Fatalf("tail moved %.4f m", carried.Sub(tail).Len())
 	}
 }
