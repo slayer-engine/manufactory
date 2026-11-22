@@ -12,12 +12,16 @@ import (
 // Street-level retail: the shopfronts at the foot of a city street, a
 // ramen counter, a dive bar, a shuttered unit, a pair of vending machines
 // on the pavement, a convenience store, an izakaya, an arcade, a pharmacy,
-// each lit from inside so that its light spills onto the pavement. A unit
-// is one of the types in retail-units.yaml; a frontage is a row of them
+// each lit from inside so that its light spills onto the pavement.
+//
+// A unit is one of the types in retail-units.yaml; a frontage is a row
+// of them
 // drawn from a seed, with no two of a kind side by side, each a whole
 // number of the city's bays wide, as many as its type says the seed may
 // draw, and as tall as the city's ground storey (city_detail.go), on its
-// wall plane. A set stands a frontage at the foot of a row of buildings,
+// wall plane.
+//
+// A set stands a frontage at the foot of a row of buildings,
 // facing the street; retail_ground.go stands a podium of them on a
 // building. Detail by level: hull is a lit opening, quick has the
 // counter, door, awning and sign, demo the stools, bowls and the hardware.

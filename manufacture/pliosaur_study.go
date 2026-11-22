@@ -79,6 +79,8 @@ func PliosaurStudy(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	return out, nil
 }
 
+// pliosaurBaselineTooth is the mesh of one pointed tooth of a radius and
+// length, set at a root point, as the study's baseline draws it.
 func pliosaurBaselineTooth(root maths.Vec, radius, length float64) (*shape.Mesh, error) {
 	const n = 10
 	v := make([]maths.Vec, 0, n+2)

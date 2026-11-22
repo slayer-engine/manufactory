@@ -11,7 +11,9 @@ import (
 )
 
 // The fish: one maker for every bony fish the data gives, each species a
-// row of fish.yaml with every figure's basis beside it. A fish is built as
+// row of fish.yaml with every figure's basis beside it.
+//
+// A fish is built as
 // a fish is: its bones first, on the shared skeleton package, then a body
 // lofted round the column from the species' proportions and carried by
 // the bones, then its fins as webs between their rays, its eyes, and its

@@ -136,6 +136,8 @@ func PurussaurusFresh5(phase, yaw, posture float64) ([]thing.Thing, error) {
 
 type purussaurusSkin5 struct{}
 
+// At is the skin's colour at a point: dark marks on the head, a different
+// tone along the back, and green elsewhere.
 func (purussaurusSkin5) At(p maths.Vec) maths.Light {
 	if p.X > .96 && p.X < 1.37 && p.Y > -.035 && p.Y < -.026 && math.Abs(p.Z) > .09 {
 		return maths.RGB(.042, .044, .022)
@@ -149,6 +151,9 @@ func (purussaurusSkin5) At(p maths.Vec) maths.Light {
 	}
 	return maths.RGB(.19, .21, .12)
 }
+
+// purussaurusTooth5 is the mesh of one pointed tooth of a radius and
+// length, set at a root point.
 func purussaurusTooth5(root maths.Vec, radius, length float64) (*shape.Mesh, error) {
 	const n = 10
 	v := make([]maths.Vec, 0, n+2)

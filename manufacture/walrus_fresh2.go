@@ -223,6 +223,8 @@ func WalrusFresh2(yaw, phase float64) ([]thing.Thing, error) {
 	return parts, nil
 }
 
+// walrusFresh2Tusk is the mesh of one tusk, curved from its root to its
+// tip and passed through warp; side is the sign of z.
 func walrusFresh2Tusk(side float64, warp func(maths.Vec) maths.Vec) (*shape.Mesh, error) {
 	const n, m = 12, 16
 	v := []maths.Vec{}

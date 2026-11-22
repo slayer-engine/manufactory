@@ -12,6 +12,7 @@ import (
 
 type squidThreeCoat struct{}
 
+// At is the coat's red colour at a point, mottled by noise.
 func (squidThreeCoat) At(p maths.Vec) maths.Light {
 	n := noise.Fractal(731, p.X*31, p.Y*31, p.Z*31, 3)
 	return maths.RGB(.33+.028*n, .095+.012*n, .09+.011*n)

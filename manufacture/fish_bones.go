@@ -12,10 +12,12 @@ import (
 // cover and the girdle the pectoral fins hang from; the column, its
 // precaudal and caudal vertebrae by the species' counts, each a centrum
 // with its neural spine, the caudal ones with haemal spines below and the
-// precaudal ones with ribs; the tail's own skeleton, a fan of hypurals
-// carrying the caudal rays; and for each fin its rays on their supports,
-// finlets where the species has them. Each bone has its form from the
-// skeleton package, and the fins' rays carry their webs.
+// precaudal ones with ribs.
+//
+// It has also the tail's own skeleton, a fan of hypurals carrying the
+// caudal rays; and for each fin its rays on their supports, finlets where
+// the species has them. Each bone has its form from the skeleton package,
+// and the fins' rays carry their webs.
 
 // Where the skull's bones lie, as shares of the head from the snout, and
 // how big they are, as shares of the half depth or width there. Picked,

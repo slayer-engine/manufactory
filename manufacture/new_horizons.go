@@ -31,6 +31,8 @@ type newHorizonsPart struct {
 	role int
 }
 
+// skin is the part's triangles read from its binary STL and scaled to the
+// craft's size. The cut is not read.
 func (p newHorizonsPart) skin(_ cut) surface {
 	n := int(binary.LittleEndian.Uint32(p.data[80:84]))
 	out := make(surface, n)
@@ -52,7 +54,12 @@ func (p newHorizonsPart) skin(_ cut) surface {
 	}
 	return out
 }
+
+// madeAt is made at any detail: a model has the one representation.
 func (row newHorizons) madeAt(from seed, _ string) (good, error) { return row.made(from) }
+
+// made assembles the craft from its model parts and materials. It refuses
+// a seed that was not made.
 func (newHorizons) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

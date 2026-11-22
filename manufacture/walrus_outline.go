@@ -23,7 +23,9 @@ import (
 // What is picked. No table of widths and heights at stations was reached
 // on a page that could be read, so every row below is picked: a bull
 // lying with its chest propped on its fore flippers, the head carried
-// level with the shoulders, the belly flat on the ground. The whole is
+// level with the shoulders, the belly flat on the ground.
+//
+// The whole is
 // held to the two numbers read. It is 3.09 m from nose to tail, and by
 // the trapezoid rule over the rows it encloses about 1.4 cubic metres
 // over the ground, about 1400 kg at a density of 1.03.

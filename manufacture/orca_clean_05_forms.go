@@ -13,7 +13,9 @@ import (
 // zygomatic arches behind the orbits, a rostrum broad at its root and
 // flat, tapering to a blunt tip, as a killer whale's is short and broad
 // among dolphins (S5 of docs/bioforms/orca-clean/SOURCES.md: "the snout
-// is blunt"). Every size is chosen; no skull measurement was reachable.
+// is blunt").
+//
+// Every size is chosen; no skull measurement was reachable.
 // The mandibles' points are chosen, the tips orcaJawShort behind the
 // rostrum's.
 var (

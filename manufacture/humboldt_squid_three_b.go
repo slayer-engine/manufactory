@@ -118,6 +118,8 @@ var squidThreeBRest = sync.OnceValues(func() (*shape.Mesh, error) {
 
 type squidThreeBPaint struct{}
 
+// At is the colour at a point: a dark eye at the side of the head, and a
+// red body elsewhere.
 func (squidThreeBPaint) At(p maths.Vec) maths.Light {
 	if math.Pow((p.X-.065)/.025, 2)+math.Pow((p.Y-.006)/.025, 2) < 1 && math.Abs(p.Z) > .07 {
 		return maths.RGB(.012, .016, .02)

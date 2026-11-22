@@ -25,14 +25,17 @@ const (
 
 // WalrusFresh5 builds an adult bull walrus lying on land, as geometry: one
 // smooth hide for head, neck and trunk, cut from an outline of stations
-// from nose to tail and laid over a skeleton of the species' bones. The
-// chest is propped on the fore flippers and the belly lies flat where its
+// from nose to tail and laid over a skeleton of the species' bones.
+//
+// The chest is propped on the fore flippers and the belly lies flat where its
 // weight rests. It has a small head on a neck as wide as the shoulders,
 // broad muzzle pads with a bristle in every follicle, tusks from under
 // the pads, small eyes set high, fore flippers and turned-forward hind
-// flippers of five digits each, and a short tail. The hide is bound to
-// the skeleton: yaw bends the loins, phase is the stroke of the flippers,
-// and at zero of each the walrus lies at rest. A study, not a specimen.
+// flippers of five digits each, and a short tail.
+//
+// The hide is bound to the skeleton: yaw bends the loins, phase is the
+// stroke of the flippers, and at zero of each the walrus lies at rest. A
+// study, not a specimen.
 func WalrusFresh5(yaw, phase float64) ([]thing.Thing, error) {
 	return walrusFresh5(walrusLying, yaw, phase)
 }

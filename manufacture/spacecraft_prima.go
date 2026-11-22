@@ -38,6 +38,8 @@ type primaHullSection struct {
 // cross-sections. It gives the spacecraft its wedge, not a display box.
 type primaHull []primaHullSection
 
+// skin is the hull's surface: its stations joined ring to ring, and the
+// two ends capped.
 func (hull primaHull) skin(cut) surface {
 	if len(hull) < 2 {
 		return nil
@@ -54,6 +56,8 @@ func (hull primaHull) skin(cut) surface {
 	return hull.cap(skin, len(hull)-1, true)
 }
 
+// ring is the eight corners of the section at a station: a rectangle with
+// its corners bevelled.
 func (hull primaHull) ring(station int) []maths.Vec {
 	section := hull[station]
 	w, b, top, bottom, z := section.halfWidth, section.bevel,
@@ -66,6 +70,8 @@ func (hull primaHull) ring(station int) []maths.Vec {
 	}
 }
 
+// cap closes the hull at a station with a fan of faces from the middle of
+// the section; forward turns them to face forward.
 func (hull primaHull) cap(skin surface, station int, forward bool) surface {
 	ring := hull.ring(station)
 	section := hull[station]
@@ -82,6 +88,8 @@ func (hull primaHull) cap(skin surface, station int, forward bool) surface {
 	return skin
 }
 
+// primaHull adds the equipment hull, its sections scaled by the craft's
+// aperture.
 func (row spacecraft) primaHull(assembly *instrumentAssembly, size spacecraftSize) {
 	a := size.aperture
 	sections := primaHull{
@@ -157,6 +165,8 @@ func (row spacecraft) primaCanopy(assembly *instrumentAssembly, size spacecraftS
 	}
 }
 
+// primaCanopyOutline is the plan of one layer of the canopy on a side, as
+// points from the front to the aft, between an outer and an inner width.
 func primaCanopyOutline(side, frontZ, aftZ, frontOuter, aftOuter,
 	frontInner, aftInner float64,
 ) []maths.Vec {
@@ -174,6 +184,8 @@ func primaCanopyOutline(side, frontZ, aftZ, frontOuter, aftOuter,
 	return outline
 }
 
+// primaCanopyFrame adds rods along a canopy outline at a height, and ribs
+// across it if addRibs is set.
 func (row spacecraft) primaCanopyFrame(assembly *instrumentAssembly,
 	outline []maths.Vec, y, radius float64, addRibs bool,
 	frontZ, aftZ, aperture float64,
@@ -200,6 +212,8 @@ func (row spacecraft) primaCanopyFrame(assembly *instrumentAssembly,
 	}
 }
 
+// primaRadiators adds the radiators on the two sides of the hull, their
+// thickness, height and length scaled by the aperture.
 func (row spacecraft) primaRadiators(assembly *instrumentAssembly, size spacecraftSize) {
 	a := size.aperture
 	thick := primaValue("radiator-thickness") * a
@@ -235,6 +249,8 @@ func (row spacecraft) primaRadiators(assembly *instrumentAssembly, size spacecra
 	}
 }
 
+// primaOptics adds the open telescope: the primary mirror with its frames
+// and the truss that carries them, scaled by the aperture.
 func (row spacecraft) primaOptics(assembly *instrumentAssembly, size spacecraftSize) {
 	a := size.aperture
 	axis := maths.About(maths.XAxis, math.Pi*spaceHalf)
@@ -314,6 +330,8 @@ func (row spacecraft) primaOptics(assembly *instrumentAssembly, size spacecraftS
 	}
 }
 
+// primaAnnulus adds a flat ring at a point, between an inner and an outer
+// radius and a width thick, in a material.
 func (row spacecraft) primaAnnulus(assembly *instrumentAssembly, at maths.Vec,
 	inner, outer, width float64, material slot,
 ) {
@@ -330,6 +348,8 @@ func (row spacecraft) primaAnnulus(assembly *instrumentAssembly, at maths.Vec,
 		Smooth: true, Profile: profile}.appendTo(assembly, material)
 }
 
+// primaRectFrame adds a rectangle of rods at depth z: a half width and a
+// half height about the height centreY.
 func (row spacecraft) primaRectFrame(assembly *instrumentAssembly,
 	halfWidth, centreY, halfHeight, z, radius float64,
 ) {
@@ -345,6 +365,7 @@ func (row spacecraft) primaRectFrame(assembly *instrumentAssembly,
 	}
 }
 
+// primaAntenna adds the antenna at its place, scaled by the aperture.
 func (row spacecraft) primaAntenna(assembly *instrumentAssembly, size spacecraftSize) {
 	a := size.aperture
 	base := maths.V(primaValue("antenna-x")*a, primaValue("antenna-y")*a,
@@ -367,6 +388,8 @@ func (row spacecraft) primaAntenna(assembly *instrumentAssembly, size spacecraft
 		spaceGold)
 }
 
+// primaEquipment adds the ports along each side of the hull and the other
+// fittings on it, scaled by the aperture.
 func (row spacecraft) primaEquipment(assembly *instrumentAssembly, size spacecraftSize) {
 	a := size.aperture
 	for _, side := range []float64{-spaceOne, spaceOne} {

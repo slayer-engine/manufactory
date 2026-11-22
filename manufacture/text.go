@@ -17,8 +17,8 @@ import (
 // text is asked for before its letters are made: a capital is about seven
 // tenths of an em tall and a descender about a quarter under.
 const (
-	textAbove = 1.0 // picked: porter's pick, for Jane's review
-	textBelow = 0.5 // picked: porter's pick, for Jane's review
+	textAbove = 1.0 // picked
+	textBelow = 0.5 // picked
 )
 
 // errText is the refusal of a line of text with no size, or of letters

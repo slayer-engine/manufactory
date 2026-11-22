@@ -14,7 +14,9 @@ import (
 // but the small recoil of the head, and the most at the tail. The pose is
 // that wave at one instant, made by turning each joint of the column by
 // the change in the body's slope across it, about the up axis, so the
-// body bends from side to side. A tuna begins to bend far back and a
+// body bends from side to side.
+//
+// A tuna begins to bend far back and a
 // sardine near its head; the row says where.
 //
 // The posed fish is fixed meshes, its skin carried by the bones that hold

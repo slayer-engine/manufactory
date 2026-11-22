@@ -18,7 +18,7 @@ import (
 // mean: a height field of a million points, whose heights fall in a normal
 // spread, reaches five of its standard deviations, a significant height
 // being four, and the box is given twice the height to keep it whole.
-const crestOverSignificant = 2.0 // picked: porter's pick, for Jane's review
+const crestOverSignificant = 2.0 // picked
 
 // errSea is the refusal of a sea with no edge that is asked its box and
 // is not told the ground it lies within.

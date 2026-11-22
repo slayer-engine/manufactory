@@ -44,6 +44,8 @@ var orcaProfile = []orcaSection{
 	{3.20, -.02, .31, .29}, {3.40, -.015, .14, .14}, {3.46, -.015, .012, .014},
 }
 
+// orcaBend bends a point of the body by the stroke: the front half stays
+// steady, and the displacement and turn build toward the tail.
 func orcaBend(p maths.Vec, stroke float64) maths.Vec {
 	// The front half is steady; displacement and tangent build aft.
 	aft := math.Max(0, .5-p.X) / 3.8
@@ -52,6 +54,8 @@ func orcaBend(p maths.Vec, stroke float64) maths.Vec {
 	return maths.V(p.X-p.Y*math.Sin(angle), p.Y*math.Cos(angle)+displace, p.Z)
 }
 
+// orcaBody is the body's mesh, lofted through the profile in rest space and
+// bent by the stroke.
 func orcaBody(stroke float64) (*mesh.Mesh, error) {
 	const sections = 32
 	var rest, points []maths.Vec
@@ -119,6 +123,8 @@ func orcaBody(stroke float64) (*mesh.Mesh, error) {
 // orcaCoat follows the undeformed body, so patches do not slide while posing.
 type orcaCoat struct{}
 
+// At is the coat's colour at a point: black above and white below, with a
+// white patch above and behind the eye.
 func (orcaCoat) At(p maths.Vec) maths.Light {
 	black := maths.RGB(.024, .031, .038)
 	white := maths.RGB(.76, .79, .78)
@@ -135,6 +141,8 @@ func (orcaCoat) At(p maths.Vec) maths.Light {
 	return colour.Scale(1 - saddle).Add(maths.RGB(.18, .22, .23).Scale(saddle))
 }
 
+// orcaFins is the rings of the fins, each fin a row of rings, bent by the
+// stroke.
 func orcaFins(stroke float64) [][][]maths.Vec {
 	var fins [][][]maths.Vec
 	// Swept dorsal fin, rounded by elliptical cross-sections.
@@ -156,6 +164,8 @@ func orcaFins(stroke float64) [][][]maths.Vec {
 	return fins
 }
 
+// orcaSmoothFin is a fin's rings with more rings between them, so that the
+// fin's outline is smooth.
 func orcaSmoothFin(rings [][]maths.Vec) [][]maths.Vec {
 	var out [][]maths.Vec
 	for i := 0; i < len(rings)-1; i++ {
@@ -172,6 +182,8 @@ func orcaSmoothFin(rings [][]maths.Vec) [][]maths.Vec {
 	return append(out, rings[len(rings)-1])
 }
 
+// orcaFinRing is an elliptical ring of a fin at a centre with two
+// semi-axes, bent by the stroke.
 func orcaFinRing(center, a, b maths.Vec, stroke float64) []maths.Vec {
 	return sealRing(center, a, b, func(p maths.Vec) maths.Vec { return orcaBend(p, stroke) })
 }

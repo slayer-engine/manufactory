@@ -100,6 +100,8 @@ func (rig *SealRig) posed(pose SealRigPose) []maths.Vec {
 	return points
 }
 
+// check refuses a pose with an angle that is not a number or lies past
+// its limit.
 func (pose SealRigPose) check() error {
 	limits := [7]float64{math.Pi / 2, .65, 1.15, 1.15, .8, .8, .92}
 	angles := [7]float64{pose.Yaw, pose.Pitch, pose.Fore[0], pose.Fore[1],
@@ -113,6 +115,8 @@ func (pose SealRigPose) check() error {
 	return nil
 }
 
+// nod turns a point of the head by the pose's HeadPitch about a joint at
+// the neck; a point behind the neck's base is not moved.
 func (pose SealRigPose) nod(point maths.Vec) maths.Vec {
 	const base, whole = .39, .62
 	if point.X <= base || pose.HeadPitch == 0 {
@@ -168,6 +172,8 @@ func (rig *SealRig) frame(pose SealRigPose, station float64) maths.Subspace {
 		centre.Add(turn.Out(maths.V(station-stop, 0, 0))), turn, 1)
 }
 
+// orientation is the turn of the body at a station along its length: the
+// pose's pitch and yaw, eased in from the flex start toward the hip.
 func (rig *SealRig) orientation(pose SealRigPose, station float64) maths.Orientation {
 	share := (rig.flexStart - station) / (rig.flexStart - sealHip)
 	weight := sealEase(share)
@@ -175,6 +181,8 @@ func (rig *SealRig) orientation(pose SealRigPose, station float64) maths.Orienta
 		Then(maths.Rotation(maths.Up, pose.Yaw*weight))
 }
 
+// angle is the pose's angle for a limb by index: the fore flippers come
+// first, then the hind.
 func (pose SealRigPose) angle(limb int) float64 {
 	if limb < len(pose.Fore) {
 		return pose.Fore[limb]
@@ -182,6 +190,8 @@ func (pose SealRigPose) angle(limb int) float64 {
 	return pose.Hind[limb-len(pose.Fore)]
 }
 
+// posed is a point of the limb turned by an angle about the limb's root:
+// about the up axis for a fore flipper, the x axis for a hind one.
 func (limb sealLimb) posed(point maths.Vec, angle float64) maths.Vec {
 	axis := maths.Up
 	if limb.hind {
@@ -220,6 +230,8 @@ func (rig *SealRig) Skeleton(pose SealRigPose) ([][]maths.Vec, error) {
 	return chains, nil
 }
 
+// sealSmoothNormals is a normal for every point: the sum of the normals of
+// the faces that meet there, each weighted by its area.
 func sealSmoothNormals(points []maths.Vec, faces [][3]int) []maths.Vec {
 	normals := make([]maths.Vec, len(points))
 	for _, face := range faces {

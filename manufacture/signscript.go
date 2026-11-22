@@ -23,6 +23,7 @@ func SignFaces(script string) ([]string, error) {
 // WithScript is the row with the words of its signs in a script and, if
 // carries names any, each of those trades carried once by every building
 // the row makes, on a sign whatever the weights of the sign culture say.
+//
 // It is for the kinds that take their words from the sign culture: a tower
 // that pins signs on, and the signs that stand on their own. It refuses a
 // script, or a trade the script has no words for, that the culture does
