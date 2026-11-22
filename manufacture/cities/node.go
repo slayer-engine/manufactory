@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 )
 
 // A part of a design that can be drawn coarse or fine is a node. A pass
@@ -99,11 +100,13 @@ type levelled struct {
 // Pass is how a design's nodes are levelled: the leveller, what the eye
 // sees, nil for everything, and the finest level, which the design is
 // built at and its parts with no bounds of their own above any node are
-// drawn at.
+// drawn at. Eye is the camera itself, for a part that judges its own
+// size in pixels; nil when the pass has no camera to give.
 type Pass struct {
 	Leveller Leveller
 	Sees     func(maths.Box) bool
 	Finest   Detail
+	Eye      *strategies.Eye
 }
 
 // errPass is the refusal of a pass with no leveller.
