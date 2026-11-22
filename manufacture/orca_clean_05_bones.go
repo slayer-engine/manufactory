@@ -12,7 +12,7 @@ import (
 )
 
 // The vertebral column by region, its sources numbered as in
-// docs/bioforms/orca-clean/SOURCES.md. Seven cervicals (the rule for
+// doc/bioforms/orca-clean/SOURCES.md. Seven cervicals (the rule for
 // mammals, and S1's Cervical 1 to 7), ten thoracics and twelve lumbars
 // (S1's Thoracic 1 to 10 and Lumbar 1 to 12, and its ten ribs a side).
 //

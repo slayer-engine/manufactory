@@ -18,7 +18,7 @@ var orcaAlong = maths.V(1, 0, 0)
 // The swim: a wave of bending that runs back along the lumbars and
 // caudals, growing toward the flukes, as a cetacean's vertical stroke
 // is concentrated in the rear of the body (S6 of
-// docs/bioforms/orca-clean/SOURCES.md). The numbers are chosen; the
+// doc/bioforms/orca-clean/SOURCES.md). The numbers are chosen; the
 // stroke is not fitted to recorded motion.
 const (
 	orcaSwimTurn = .012  // largest turn of one joint, in radians
