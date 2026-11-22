@@ -42,7 +42,8 @@ func spitzerPanels(aperture float64) spitzerPanelSize {
 
 // spitzerPanel builds both chevron leaves and the published 392 cells on
 // each. The seven columns, folding angle and thickness are picked scenery
-// choices, not recovered engineering drawings. See doc/spitzer-maturity.md.
+// choices, not recovered engineering drawings. See
+// doc/model/spacecraft/spitzer-maturity.md.
 func (row spacecraft) spitzerPanel(assembly *instrumentAssembly, size spacecraftSize) {
 	look, err := spitzerCellSurface(spitzerSurfaceRaw)
 	if err != nil {
