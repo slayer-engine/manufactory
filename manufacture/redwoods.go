@@ -10,7 +10,8 @@ import (
 // Coast redwoods have flat sprays; giant sequoias have scale-like foliage.
 //
 // Pinned OSU descriptions: osu-coast-redwood-foliage and
-// osu-giant-sequoia-foliage in sources.yaml; see doc/model/vegetation/conifer-foliage.md.
+// osu-giant-sequoia-foliage in sources.yaml; see
+// doc/model/vegetation/conifer-foliage.md.
 // No transpiration rate is inferred here; see
 // doc/model/vegetation/redwood-atmosphere.md.
 func redwoodRow() conifer {
