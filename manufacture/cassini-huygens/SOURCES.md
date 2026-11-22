@@ -13,6 +13,7 @@ hashes are:
 Original Draco-compressed geometry was decoded with glTF Transform 4.5.1 and
 node transforms baked to separate STL surfaces; original textures are not
 reproduced. The export and repair scripts are saved beside the originals.
+
 Cassini source surfaces had inconsistent winding and non-manifold edges,
 which Slayer refused. For this WIP, winding was oriented and 133 of 25,052
 NASA faces removed to eliminate non-manifold conflicts; the untouched GLB
@@ -22,6 +23,7 @@ Cassini has eight source mesh parts and 24,919 triangles. Huygens' two source
 meshes contain 672 triangles, scaled by 2.7/2.6153474 to match the 2.7 m
 entry-shield diameter in ESA's Huygens spacecraft description:
 https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Huygens_spacecraft
+
 A segmented edge seam and 16 fittings have been added by eye; Huygens totals
 66 parts and 3,168 triangles. Added fixtures are not measured flight hardware.
 Cassini-Huygens retains NASA's attached Huygens transform: 10 NASA mesh parts,
