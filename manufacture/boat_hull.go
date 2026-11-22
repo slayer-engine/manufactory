@@ -43,7 +43,9 @@ var (
 // bow, how much its topsides flare there, how wide its transom is as a
 // share of its beam, how full its bilge is; how far its stem leans and
 // how much its deck is crowned; how much of its draught is left at the
-// forefoot; how much of its length is bow. And how many stations and
+// forefoot; how much of its length is bow.
+//
+// And how many stations and
 // section corners it is cut into.
 type boatHull struct {
 	length, beam, freeboard, draught, spring, flare float64

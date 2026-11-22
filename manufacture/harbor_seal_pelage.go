@@ -54,10 +54,13 @@ func (rig *SealRig) Pelage(look SealLook) texture.Texture {
 	return sealPelage{coat: sealCoat{seed: look.Seed}, flow: rig.flowField(), wet: look.Wet}
 }
 
+// At is the pelage's colour at a point, with no footprint.
 func (pelage sealPelage) At(point maths.Vec) maths.Light {
 	return pelage.Within(point, 0)
 }
 
+// Within is the pelage's colour at a point over a footprint in metres: the
+// ground, a halo and the marks cut over it, the marks fading on the belly.
 func (pelage sealPelage) Within(point maths.Vec, footprint float64) maths.Light {
 	base, lightSide := pelage.coat.ground(point)
 	mark, lift := sealMarks(pelage.coat.seed, point, footprint)
@@ -95,8 +98,11 @@ type sealDimmed struct {
 	share float64
 }
 
+// At is the dimmed texture's colour at a point, with no footprint.
 func (dim sealDimmed) At(point maths.Vec) maths.Light { return dim.Within(point, 0) }
 
+// Within is the inner texture sampled over a footprint and scaled by the
+// dimmer's share.
 func (dim sealDimmed) Within(point maths.Vec, footprint float64) maths.Light {
 	return texture.Sample(dim.inner, point, footprint).Scale(dim.share)
 }

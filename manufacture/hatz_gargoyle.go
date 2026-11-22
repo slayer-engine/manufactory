@@ -20,6 +20,8 @@ var hatzGargoyleRest = sync.OnceValues(func() ([]thing.Thing, error) {
 	return hatzFeedbackFour(0, false, maths.Local())
 })
 
+// made is the first study at rest, as a gargoyle. It refuses a seed that
+// was not made.
 func (hatzGargoyleKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -42,6 +44,7 @@ func (hatzGargoyleKind) made(from seed) (good, error) {
 	return good{native: []thing.Thing{part}}, nil
 }
 
+// madeAt is made at any detail: the study has one representation.
 func (row hatzGargoyleKind) madeAt(from seed, detail string) (good, error) {
 	// The first study has one representation at each requested detail; the
 	// shape and shade are deliberately not yet a finished ornament.

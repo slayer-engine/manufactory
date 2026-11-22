@@ -38,6 +38,8 @@ func NewSealRigWithFlex(start float64) (*SealRig, error) {
 	return newSealRig(start), nil
 }
 
+// newSealRig is the rig of the unposed body; start is the station along
+// the body where its flexing begins.
 func newSealRig(start float64) *SealRig {
 	return buildSealRig(start, (HarborSealPose{}).body(), true)
 }
@@ -103,6 +105,8 @@ func sealMuzzle(point maths.Vec) maths.Vec {
 	return point
 }
 
+// sealHole is whether the cell at a row and column of the body grid lies
+// in one of the openings left for the limbs; such cells have no faces.
 func sealHole(row, column int) bool {
 	for _, hole := range sealOpenings {
 		if row >= hole.start && row < hole.end &&
@@ -113,8 +117,12 @@ func sealHole(row, column int) bool {
 	return false
 }
 
+// sealIndex is the index of the vertex at a row and column of the body
+// grid, which has sealSections to a row.
 func sealIndex(row, column int) int { return row*sealSections + column }
 
+// sealBodyLoop is the vertex indices round the body at one row, one for
+// each section.
 func sealBodyLoop(row int) []int {
 	loop := make([]int, sealSections)
 	for column := range loop {
@@ -123,6 +131,8 @@ func sealBodyLoop(row int) []int {
 	return loop
 }
 
+// boundary is the indices of the vertices round the opening's edge, in a
+// loop.
 func (hole sealOpening) boundary() []int {
 	loop := make([]int, 0, 2*(hole.end-hole.start+hole.last-hole.first))
 	for column := hole.first; column < hole.last; column++ {
@@ -140,17 +150,22 @@ func (hole sealOpening) boundary() []int {
 	return loop
 }
 
+// add adds a vertex and returns its index: the point, its station along
+// the body, the limb that moves it and the weight that limb has over it.
 func (rig *SealRig) add(point maths.Vec, station float64, limb int, weight float64) int {
 	index := len(rig.vertices)
 	rig.vertices = append(rig.vertices, sealVertex{point, station, limb, weight})
 	return index
 }
 
+// join adds the quad of four vertices as two triangles.
 func (rig *SealRig) join(first, second, third, fourth int) {
 	rig.faces = append(rig.faces, [3]int{first, second, third},
 		[3]int{first, third, fourth})
 }
 
+// cap closes a loop of vertices with a pole at the centre, as a fan of
+// triangles turned over if reverse; limb and weight say what moves it.
 func (rig *SealRig) cap(loop []int, centre maths.Vec, reverse bool, limb int, weight float64) {
 	station := centre.X
 	if weight > 0 {
@@ -237,6 +252,8 @@ func (rig *SealRig) sections(hind bool,
 	return forePlainBranch
 }
 
+// branch grows a limb out of an opening, ring by ring from the opening's
+// boundary toward the tip.
 func (rig *SealRig) branch(limb int, hole sealOpening) {
 	boundary := hole.boundary()
 	root := maths.Vec{}
@@ -307,6 +324,9 @@ func (rig *SealRig) shoulder(limb int, hole sealOpening) {
 	}
 }
 
+// branchRing is one ring of a limb's branch, the boundary moved toward the
+// section's offset from the joint; it returns the ring's vertices and its
+// middle.
 func (rig *SealRig) branchRing(limb int, boundary []int, section sealBranchRing) ([]int, maths.Vec) {
 	joint := rig.limbs[limb]
 	to := joint.root.Add(maths.V(section.dx, section.dy, joint.side*section.dz))
@@ -337,6 +357,8 @@ func (rig *SealRig) sectionPoint(limb int, base maths.Vec, section sealBranchRin
 	return to.Add(turn.Out(shaped.Add(extra))), station
 }
 
+// orient turns the faces over if the skin's signed volume is negative, so
+// that they face out.
 func (rig *SealRig) orient() {
 	var signedVolume float64
 	for _, face := range rig.faces {

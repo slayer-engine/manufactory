@@ -16,6 +16,7 @@ const romanGoldBlanket slot = romanSilverBlanket + 1
 // Source roman-optical-system-spie-2024, slides 8 and 9, distinguishes the
 // forward fabric cover from the round baffle vanes inside the outer barrel.
 // Source roman-support-systems identifies the six-sided aft bus.
+//
 // The eight exterior faces and six fabric bays approximate visible folds;
 // NASA's written description does not specify those exact panel counts.
 func (row spacecraft) roman(assembly *instrumentAssembly,
@@ -157,6 +158,8 @@ func romanFacetedHousing(a *instrumentAssembly, front, radius, aperture float64)
 	}
 }
 
+// romanSheet adds a closed sheet: a four-cornered rim and the same rim
+// moved by an offset, joined along the sides, turned to face out.
 func romanSheet(a *instrumentAssembly, rim [4]maths.Vec, offset maths.Vec, material slot) {
 	var outer [4]maths.Vec
 	for i, corner := range rim {

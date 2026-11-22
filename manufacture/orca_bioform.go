@@ -73,6 +73,9 @@ func orcaBioRadius(x float64, axis int) float64 {
 	t3 := t2 * t
 	return (2*t3-3*t2+1)*orcaBioStations[i][axis] + (t3-2*t2+t)*h*tangent(i) + (-2*t3+3*t2)*orcaBioStations[i+1][axis] + (t3-t2)*h*tangent(i+1)
 }
+
+// orcaBioPose bends a point of the rest body by the stroke: the tail half
+// sweeps sideways, more the further aft.
 func orcaBioPose(p maths.Vec, stroke float64) maths.Vec {
 	t := math.Max(0, math.Min(1, (.6-p.X)/3.85))
 	a := math.Atan(-.95 * stroke * t / 3.85)
@@ -85,6 +88,9 @@ func OrcaBioformEye(side float64) maths.Vec {
 	ry, rz := orcaBioRadius(x, 1), orcaBioRadius(x, 2)
 	return maths.V(x, y, side*(rz*math.Sqrt(1-y*y/(ry*ry))+.012))
 }
+
+// orcaBioSkin is the body's mesh, lofted in rest space and posed by the
+// stroke, with the rest points kept.
 func orcaBioSkin(stroke float64) (*mesh.Mesh, error) {
 	const longitudinal, circumference = 128, 80
 	rest := make([]maths.Vec, 0, (longitudinal+1)*circumference+2)
@@ -148,6 +154,8 @@ func orcaBioSkin(stroke float64) (*mesh.Mesh, error) {
 
 type orcaBioCoat struct{}
 
+// At is the coat's colour at a point: black above, white on the belly and
+// under the jaw, in the body's own frame.
 func (orcaBioCoat) At(p maths.Vec) maths.Light {
 	black, white := maths.RGB(.018, .025, .031), maths.RGB(.76, .79, .78)
 	ry, rz := orcaBioRadius(p.X, 1), orcaBioRadius(p.X, 2)

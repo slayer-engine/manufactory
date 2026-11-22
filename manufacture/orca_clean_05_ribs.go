@@ -9,7 +9,8 @@ import (
 )
 
 // The ribs. Ten a side, one on each thoracic, as the specimen record of
-// doc/bioforms/orca-clean/SOURCES.md has (Rib First to Rib 10, left).
+// doc/model/bioform/orca/SOURCES.md has (Rib First to Rib 10, left).
+//
 // The first five a side reach the sternum by a sternal rib; that record
 // lists eight sternal rib elements, and five pairs is chosen from them.
 // The shape is chosen: each rib follows the trunk's own section a little

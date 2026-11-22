@@ -86,6 +86,8 @@ func (kind sealLoftedKind) stance(made *sealBones) (sealStance, error) {
 		lean:  skeleton.TurnAbout(shoulder, maths.ZAxis, kind.lean)}, nil
 }
 
+// made is the seal as one lofted body over its bones. It refuses a seed
+// that was not made.
 func (kind sealLoftedKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

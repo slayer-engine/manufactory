@@ -14,6 +14,7 @@ func HarborSealCoat(seed uint64) texture.Texture { return sealCoat{seed: seed} }
 
 type sealCoat struct{ seed uint64 }
 
+// At is the coat's colour at a point, with no footprint to average over.
 func (coat sealCoat) At(point maths.Vec) maths.Light {
 	return coat.Within(point, 0)
 }
@@ -36,6 +37,8 @@ var sealMarkColour = maths.RGB(.032, .030, .023)
 // sealBellyMarkFade is how much fainter a mark is on the light belly.
 const sealBellyMarkFade = .29
 
+// Within is the coat's colour at a point, averaged over a footprint in
+// metres: the ground, with spots cut over it from a warped cell pattern.
 func (coat sealCoat) Within(point maths.Vec, footprint float64) maths.Light {
 	base, lightSide := coat.ground(point)
 
@@ -80,10 +83,15 @@ func (coat sealCoat) spots(at maths.Vec, footprint, grow float64) float64 {
 	return mark
 }
 
+// coatCellGap is how far a coordinate lies outside the middle of its cell,
+// between .15 and .85 along from the corner: negative inside it.
 func coatCellGap(coordinate, corner float64) float64 {
 	return math.Max(corner+.15-coordinate, coordinate-corner-.85)
 }
 
+// cellSpot is the strength at a point of the spot its cell holds: the
+// centre and radius come from the cell's hash, the radius grown by grow and
+// the edge softened by fade.
 func (coat sealCoat) cellSpot(at maths.Vec, x, y, z, fade, grow float64) float64 {
 	i, j, k := int64(x), int64(y), int64(z)
 	radius := grow * (.22 + .21*noise.Hash3(coat.seed+4, i, j, k))

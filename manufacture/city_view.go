@@ -16,6 +16,7 @@ const cityDistantLit = "distant-lit"
 // of a city bent or moved after manufacture. Wide is horizontal radians, Width
 // is output pixels for a square-pixel pinhole camera, and SmallPixels is the
 // caller's maximum projected extent for an approximate distant building.
+//
 // There is deliberately no default.
 // If the camera, bounds or projection are uncertain, the authored level stays.
 // This trial applies to quick night buildings only.
@@ -39,6 +40,8 @@ func (view cityDetailView) detail(building CityBuilding, authored string, night 
 	return authored
 }
 
+// cityViewFinite is whether a number is a real one: not a not-a-number and
+// not infinite.
 func cityViewFinite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
 // A partial or skewed orientation is not a camera frame. The zero frame is

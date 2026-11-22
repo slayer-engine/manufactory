@@ -24,7 +24,9 @@ const lashedSignStream = 17
 // hung, from nought to one, if DensitySaid; the width of the street and its
 // length in metres, nought for the culture's own; and the name of the kind
 // that stands in the slot of each sign, or nothing for plain glowing
-// panels. Any kind of the manufactory may be a sign, but a lashed street,
+// panels.
+//
+// Any kind of the manufactory may be a sign, but a lashed street,
 // a cluster and a superblock. Style is how it is hung, one of
 // cities.Styles, or nothing for the festival.
 type LashingsSpec struct {

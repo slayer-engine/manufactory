@@ -24,6 +24,8 @@ func NewWalrusRig() *SealRig {
 	return rig
 }
 
+// walrusProportions reshapes a point of the seal-derived body into the
+// walrus's: a broader chest and trunk, and a wider muzzle.
 func walrusProportions(p maths.Vec) maths.Vec {
 	// Broaden the chest and trunk, and give the muzzle more width without
 	// narrowing the connecting neck into the seal's distinct head shape.

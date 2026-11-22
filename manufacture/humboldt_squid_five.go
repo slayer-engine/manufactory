@@ -65,10 +65,14 @@ var squidFiveRest = sync.OnceValues(func() (*shape.Mesh, error) {
 
 type squidFiveCoat struct{}
 
+// At is the coat's reddish-brown colour at a point, mottled by noise.
 func (squidFiveCoat) At(p maths.Vec) maths.Light {
 	n := noise.Fractal(1711, p.X*35, p.Y*35, p.Z*35, 4)
 	return maths.RGB(.32+.035*n, .09+.018*n, .085+.015*n)
 }
+
+// squidFivePose moves a point of the rest body by a displacement cage at a
+// phase in radians.
 func squidFivePose(p maths.Vec, phase float64) maths.Vec {
 	// A new tensor-product Bernstein displacement cage; its authored nodal
 	// movements do not represent measured mantle or appendage tissue forces.

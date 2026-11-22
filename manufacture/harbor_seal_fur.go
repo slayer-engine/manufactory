@@ -47,6 +47,8 @@ const (
 // sealFurBlade is the shape of one blade, set by how wet the coat is.
 type sealFurBlade struct{ spacing, length, width, lift float64 }
 
+// sealFurFor is the fur blade of a coat wet by a share from nought to one:
+// each figure of the dry blade moves by its wet constant in that share.
 func sealFurFor(wet float64) sealFurBlade {
 	return sealFurBlade{
 		spacing: sealFurSpacing + sealFurWetSpacing*wet,
@@ -87,6 +89,8 @@ func (rig *SealRig) bareDiscs() ([]bareDisc, error) {
 	return discs, nil
 }
 
+// bareAt is whether a point has no fur: past the nose, or inside one of
+// the bare discs.
 func bareAt(discs []bareDisc, point maths.Vec) bool {
 	if point.X > sealFurNose {
 		return true

@@ -50,7 +50,7 @@ func orcaMouth(p maths.Vec) float64 {
 // the lip groove, the teeth of the upper jaw pointing down and those of
 // the lower pointing up in turn, so each jaw a side has half of
 // orcaTeethCount, six. That is fewer than the 10 to 12 of S3 in
-// doc/bioforms/orca-clean/SOURCES.md; the bone's rows have twelve a
+// doc/model/bioform/orca/SOURCES.md; the bone's rows have twelve a
 // jaw (orcaToothRows). The skin's count is kept as drawn.
 func orcaTeeth(p maths.Vec) float64 {
 	last := orcaTeethFirst + orcaTeethStep*(orcaTeethCount-1)

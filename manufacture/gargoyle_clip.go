@@ -12,7 +12,9 @@ import (
 // in front of this plane is kept whole, so that none is cut across and
 // the creature meets the stone with no gap; a face wholly behind it is in
 // the wall and is left out, as is anything of the creature that is not a
-// mesh and has its middle behind it. picked: enough for the faces of a
+// mesh and has its middle behind it.
+//
+// picked: enough for the faces of a
 // fine mesh that straddle the plane, and no more, so that nothing of
 // the creature comes through a thin wall at the back.
 const clipDepth = 0.1

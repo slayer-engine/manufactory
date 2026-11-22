@@ -13,7 +13,7 @@ import (
 
 // beamFalloff is how far down the beam's Gaussian profile its box reaches:
 // the light at the box's edge is a thousandth of the light at the centre.
-const beamFalloff = 1000.0 // picked: porter's pick, for Jane's review
+const beamFalloff = 1000.0 // picked
 
 // beamEdge is how many widths out from the axis the profile has fallen to
 // a thousandth, from its intensity of exp(-2 r^2 / w^2).

@@ -129,6 +129,7 @@ type shaft struct {
 // Every feature is drawn from the seed by NewTower, and every draw is
 // weighted by the irregularity. At nought a tower is a plain block: a
 // rectangle in plan, one segment, mechanical bands, a crown and beacons.
+//
 // As the irregularity rises each feature becomes likelier and they combine:
 // plans round, polygonal, star, Y and sail; tapers; setbacks, which on
 // a Y step one wing at a time and so spiral; twisting segments; several

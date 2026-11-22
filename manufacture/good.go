@@ -37,6 +37,8 @@ type nativeWithin struct {
 	place maths.Subspace
 }
 
+// At is the part's placement at a time: its own motion at that time, set
+// inside the enclosing place.
 func (motion nativeWithin) At(at time.Duration) maths.Subspace {
 	local := maths.Local()
 	if motion.local != nil {
@@ -215,9 +217,10 @@ func (made good) placed(space maths.Subspace) (good, error) {
 // tree's foliage, a city's chunks, a macro row's faces. it is tuning from
 // a measurement taken before the mesh kept its corners as int32 and the
 // gpu packed each tree's faces: flattening then cost the cpu about 1 KB a
-// triangle (64 conifers, 1.5 million triangles, 1.6 GB). it has not been
-// measured since. no thing is refused for having more: a thing past it
-// costs memory and time, and is drawn.
+// triangle (64 conifers, 1.5 million triangles, 1.6 GB).
+//
+// it has not been measured since. no thing is refused for having more:
+// a thing past it costs memory and time, and is drawn.
 const mostFaces = 100_000
 
 var (

@@ -19,14 +19,17 @@ const pylonSeedBits = 8
 
 // Bridge is a span whose structure is buildings. Old London Bridge carried
 // houses on its deck; this carries a district, and is held up by towers.
+//
 // There is no ceiling on its height and no limit on its span or its
 // materials: a bridge of two kilometres has pylons that are inhabited
 // towers, drawn by NewTower, and a deck that is a level to build on, with
 // a street down the middle and terraces, condominiums and towers along its
 // length on both sides, each lot a design of its own kind stood on the
-// deck. A main cable hangs in a catenary from the top of each pylon to the
-// next and to the shore, and hangers drop from it to the deck. At each end
-// an approach steps down to the ground, its buildings getting lower.
+// deck.
+//
+// A main cable hangs in a catenary from the top of each pylon to the next
+// and to the shore, and hangers drop from it to the deck. At each end an
+// approach steps down to the ground, its buildings getting lower.
 //
 // The irregularity, from nought to one, gates what strays from that: a
 // deck that sags between stations, that steps at each station, or that

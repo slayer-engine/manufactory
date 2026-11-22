@@ -11,7 +11,9 @@ import (
 )
 
 // Lashings are cables strung across a street between two walls that face
-// each other, to hold the buildings of the street together. They are a
+// each other, to hold the buildings of the street together.
+//
+// They are a
 // decoration over a group of buildings, as a habit is a way of laying
 // them out: given the volumes of the buildings along both sides of a
 // street, they find the walls that face each other and string cables
@@ -20,7 +22,9 @@ import (
 //
 // On a cable may hang a string of round paper lanterns, each a glowing
 // part and some of them lights too, a banner across the middle of the
-// street, a bundle of utility cable, or a tarpaulin. Density is the one
+// street, a bundle of utility cable, or a tarpaulin.
+//
+// Density is the one
 // knob, from nought to one: at a fifth there are a few wires and a
 // lantern here and there, and at one the street is so hung with lanterns
 // and signs that it is hard to see down it. There are more cables high up
@@ -57,7 +61,9 @@ func Styles() []string { return []string{styleFestival, styleLanternRows} }
 // LashingsAsk is what a set asks of the lashings over a group: how thickly
 // it is hung, from nought to one, the name of the kind that stands in
 // each sign's slot, or nothing for plain glowing panels, and the style,
-// or nothing for the festival. Lantern rows are hung by their own numbers
+// or nothing for the festival.
+//
+// Lantern rows are hung by their own numbers
 // in the culture and not by density, which they do not read. Culture is
 // the culture they are drawn from, a variant of the lashings culture for
 // narrower gaps, or nothing for the lashings culture itself.

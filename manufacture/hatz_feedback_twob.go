@@ -28,6 +28,9 @@ func hatz2BPolygon(x, y float64, poly []hatz2BPoint) float64 {
 	}
 	return distance
 }
+
+// hatz2BBody is the body of study 2B: the solid common to three outlines,
+// one from the side, one from above and one from the front.
 func hatz2BBody() (*shape.Mesh, error) {
 	side := []hatz2BPoint{{-1.05, 0}, {-.80, .20}, {-.28, .24}, {.20, .20}, {.42, .13}, {.72, .12}, {.84, .18}, {1.08, .16}, {1.48, 0}, {1.08, -.09}, {.84, -.10}, {.72, -.08}, {.42, -.09}, {.20, -.15}, {-.28, -.20}, {-.85, -.15}}
 	top := []hatz2BPoint{{-1.05, 0}, {-.80, .16}, {-.28, .20}, {.20, .16}, {.42, .09}, {.72, .075}, {.84, .12}, {1.08, .09}, {1.48, 0}, {1.08, -.09}, {.84, -.12}, {.72, -.075}, {.42, -.09}, {.20, -.16}, {-.28, -.20}, {-.80, -.16}}
@@ -37,6 +40,9 @@ func hatz2BBody() (*shape.Mesh, error) {
 	}
 	return bioformFieldMesh(field, func(p maths.Vec) maths.Vec { return p.Scale(2) })
 }
+
+// hatz2BWing is one wing of study 2B at a phase in radians; side is the
+// sign of z.
 func hatz2BWing(phase, side float64) (*shape.Mesh, error) {
 	// Local wing coordinates: x is chord, y thickness, z span. Independent
 	// tapered analytic chord, extracted in rest space before posing.
@@ -82,6 +88,9 @@ func hatz2BWing(phase, side float64) (*shape.Mesh, error) {
 	}
 	return shape.NewMesh(v, f, n, true)
 }
+
+// HatzFeedback2B is study 2B, a pterosaur, at a phase of its wing stroke
+// in radians, placed at a place. It refuses a phase that is not finite.
 func HatzFeedback2B(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
 		return nil, fmt.Errorf("hatz 02b: nonfinite phase")

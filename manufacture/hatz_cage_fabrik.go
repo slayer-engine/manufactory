@@ -186,6 +186,10 @@ func hatzSolveChain(root, target, bend maths.Vec, length []float64) []maths.Vec 
 	}
 	return p
 }
+
+// hatzCageWingRig is the points of one wing's arm, solved to reach a target
+// between the open wing and the wing folded to the ground, by fold from
+// nought to one.
 func hatzCageWingRig(fold, seconds, side float64) []maths.Vec {
 	root := maths.V(.16, 2.77, side*.34)
 	openW := maths.V(.10, 2.75, side*2.64)
@@ -198,6 +202,9 @@ func hatzCageWingRig(fold, seconds, side float64) []maths.Vec {
 	finger := hatzSolveChain(arm[2], tipGoal, maths.V(-.1, .25, side*.10), []float64{1.25, 1.0})
 	return []maths.Vec{arm[0], arm[1], arm[2], finger[1], finger[2]}
 }
+
+// hatzCageLegRig is the points of one leg, solved to reach a target between
+// the leg in flight and the leg on the ground, by fold from nought to one.
 func hatzCageLegRig(fold, side float64) []maths.Vec {
 	root := maths.V(-.75, 2.55, side*.30)
 	ground := maths.V(-.62, .06, side*.45)

@@ -16,7 +16,9 @@ import (
 // skeleton. The trunk, the falcate dorsal fin, the paddle flippers, the
 // notched flukes, the melon, the mouth and teeth, the blowhole, the
 // eyes and the belly slits are all one surface, with filleted roots,
-// cut from a field and bound to the bones. The skin carries ridges,
+// cut from a field and bound to the bones.
+//
+// The skin carries ridges,
 // rake marks and scars as geometry, and a wet sheen from its material.
 func OrcaClean05(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	bones, err := orcaSkeleton()

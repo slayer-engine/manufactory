@@ -22,6 +22,8 @@ func (kind orcaClean05Still) build() ([]thing.Thing, error) {
 	return OrcaClean05SpyHop(maths.Local())
 }
 
+// made is the orca in the still pose the kind builds. It refuses a seed
+// that was not made.
 func (kind orcaClean05Still) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

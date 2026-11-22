@@ -5,13 +5,14 @@ import (
 )
 
 // The fishing boat: a steel inshore boat with its wheelhouse aft of the
-// middle and everything a person on a quay would see on it: the hull's
-// plating, its bulwark and stanchions, an anchor in its hawse pipe with a
-// windlass and chain, bollards and cleats, hatches with coamings, a net drum,
-// piled nets, floats, crates, coils of rope and buckets, tyres hung as
-// fenders, lifebuoys and a liferaft, the mast with its booms and rigging,
-// floodlights on arms, and a number on each bow and a name on the stern.
-// Every proportion here is chosen.
+// middle and everything a person on a quay would see on it.
+//
+// The hull's plating, its bulwark and stanchions, an anchor in its hawse
+// pipe with a windlass and chain, bollards and cleats, hatches with
+// coamings, a net drum, piled nets, floats, crates, coils of rope and
+// buckets, tyres hung as fenders, lifebuoys and a liferaft, the mast with
+// its booms and rigging, floodlights on arms, and a number on each bow
+// and a name on the stern. Every proportion here is chosen.
 
 // fishing builds the fishing boat's fittings and decides where its lights
 // go.
