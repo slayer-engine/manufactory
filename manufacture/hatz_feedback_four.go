@@ -18,6 +18,10 @@ type hatzFourMass struct {
 func HatzFeedbackFour(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	return hatzFeedbackFour(phase, true, at)
 }
+
+// hatzFeedbackFour is the fourth study, a pterosaur drawn as masses, at a
+// phase of its wing stroke in radians. It refuses a phase that is not
+// finite.
 func hatzFeedbackFour(phase float64, animated bool, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
 		return nil, fmt.Errorf("hatz 04: nonfinite phase")
@@ -90,6 +94,8 @@ func hatzFeedbackFour(phase float64, animated bool, at maths.Subspace) ([]thing.
 
 type hatzFourPaint struct{}
 
+// At is the study's colour at a point: a dark eye on each side of the
+// head, and the body's colour elsewhere.
 func (hatzFourPaint) At(p maths.Vec) maths.Light {
 	x, y, z := p.X/2, p.Y/2, p.Z/5
 	eye := (x-.91)*(x-.91)/(.035*.035) + (y-.17)*(y-.17)/(.025*.025)

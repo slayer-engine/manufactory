@@ -45,7 +45,9 @@ func (of spectrum) tinted() bool { return of.tint != nil }
 // newTintedLight is a bare light of a colour, its strength given in the
 // kit's relative light as a set's lamp is: its luminance at a metre. It
 // shines every way. A neon sign is such a light: the colour of its glass,
-// which no heat of a black body gives. Its power, which the roads that read
+// which no heat of a black body gives.
+//
+// Its power, which the roads that read
 // watts a steradian use, is as many watts as make that luminance in that
 // colour, so that two signs of one luminance are as bright however they are
 // coloured, as they are in the relative light. It refuses a colour that is

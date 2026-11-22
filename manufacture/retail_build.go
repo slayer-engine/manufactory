@@ -62,7 +62,9 @@ type FrontageSlot struct {
 // retailBuilder gathers one frontage: its surfaces by material, its
 // lamps, and its slots, a unit at a time along the front. The width and
 // the extra, the unit's width over its least, and the picks, the material
-// it has from each palette, are those of the unit being drawn. A podium
+// it has from each palette, are those of the unit being drawn.
+//
+// A podium
 // deeper than a unit's room is made up behind it with plain wall. The
 // solids are how many closed pieces have been drawn, to say what a
 // frontage costs.

@@ -50,6 +50,9 @@ func HatzFeedbackOne(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	}
 	return parts, nil
 }
+
+// hatzOneBody is the first study's body: a mesh built on a hand-placed side
+// outline with two thickness points.
 func hatzOneBody() (*shape.Mesh, error) {
 	// A hand-placed side-outline with two thickness control points, not an
 	// animal profile copied from a prior build. Early rough silhouette study.
@@ -64,6 +67,9 @@ func hatzOneBody() (*shape.Mesh, error) {
 	}
 	return hatzOneMesh(verts, faces)
 }
+
+// hatzOneWingJoints is the joints of one wing from the shoulder to the
+// tip, each swung a little later in the phase than the one before.
 func hatzOneWingJoints(phase, side float64) []maths.Vec {
 	p := maths.V(.25, .22, side*.28)
 	out := []maths.Vec{p}
@@ -77,6 +83,9 @@ func hatzOneWingJoints(phase, side float64) []maths.Vec {
 	}
 	return out
 }
+
+// hatzOneMembrane is the wing's membrane as a triangle mesh stretched
+// between the joint chain, the torso and the trailing edge.
 func hatzOneMembrane(joints []maths.Vec, side float64) (*shape.Mesh, error) {
 	const n = 18
 	// Triangular barycentric topology: one edge follows the full joint chain,
@@ -168,6 +177,8 @@ func hatzOneMembrane(joints []maths.Vec, side float64) (*shape.Mesh, error) {
 	}
 	return hatzOneMesh(verts, faces)
 }
+
+// hatzOneBeam is a beam mesh of radius r from one point to another.
 func hatzOneBeam(a, b maths.Vec, r float64) (*shape.Mesh, error) {
 	axis := b.Sub(a).Unit()
 	u := axis.Cross(maths.Up)
@@ -185,6 +196,9 @@ func hatzOneBeam(a, b maths.Vec, r float64) (*shape.Mesh, error) {
 	faces = append(faces, [3]int{0, 2, 1}, [3]int{0, 3, 2}, [3]int{4, 5, 6}, [3]int{4, 6, 7})
 	return hatzOneMesh(pts, faces)
 }
+
+// hatzOneMesh is a mesh of vertices and faces, the faces turned to face
+// out and the normals smoothed.
 func hatzOneMesh(verts []maths.Vec, faces [][3]int) (*shape.Mesh, error) {
 	if err := orientBioformFaces(verts, faces); err != nil {
 		return nil, err

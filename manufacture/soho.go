@@ -18,10 +18,13 @@ const (
 
 type soho struct{}
 
+// madeAt is made at any detail: the craft has the one representation.
 func (s soho) madeAt(from seed, detail string) (good, error) {
 	return s.made(from)
 }
 
+// made assembles the craft from its parts and materials. It refuses a seed
+// that was not made.
 func (soho) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

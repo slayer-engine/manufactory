@@ -12,6 +12,7 @@ geometry, not flight-grade blueprints. Source file SHA-256 hashes:
 The antenna STL spans 4.1335 print units. It is scaled to a 2.1 m
 flight antenna diameter, as stated in NASA's spacecraft description:
 https://science.nasa.gov/photojournal/new-horizons-at-pluto-artists-concept/
+
 The same scale applies to all three parts. Original print orientations are
 reassembled by eye; RTG location, dish elevation, colours and finish are
 visual estimates. The STL body merges instruments and blanket into one mesh,

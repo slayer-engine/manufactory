@@ -31,6 +31,8 @@ type cassiniPart struct {
 	scale float64
 }
 
+// skin is the part's triangles read from its binary STL and scaled. The cut
+// is not read: a model has the detail it was made with.
 func (p cassiniPart) skin(_ cut) surface {
 	n := int(binary.LittleEndian.Uint32(p.data[80:84]))
 	out := make(surface, n)
@@ -45,7 +47,12 @@ func (p cassiniPart) skin(_ cut) surface {
 	}
 	return out
 }
+
+// madeAt is made at any detail: a model has the one representation.
 func (row cassiniHuygens) madeAt(from seed, _ string) (good, error) { return row.made(from) }
+
+// made assembles the craft from its model parts and materials: the orbiter,
+// the probe, or both joined, as the row says.
 func (row cassiniHuygens) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

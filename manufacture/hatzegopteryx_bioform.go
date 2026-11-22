@@ -83,6 +83,9 @@ func HatzegopteryxStudy(fold, seconds float64, at maths.Subspace) ([]thing.Thing
 	}
 	return items, nil
 }
+
+// hatzNeckPose bends a point of the neck about its base, swaying with the
+// time in seconds, more as weight rises toward the head.
 func hatzNeckPose(p maths.Vec, seconds, weight float64) maths.Vec {
 	angle := .12 * weight * math.Sin(2*math.Pi*seconds/3)
 	x, y := p.X-.65, p.Y-2.8
@@ -144,7 +147,13 @@ func hatzBody(seconds float64) (*mesh.Mesh, error) {
 	}
 	return mesh.NewWithRestPoints(posed, rest, faces, sealSmoothNormals(posed, faces), true)
 }
+
+// hatzMix is the point a share t of the way from a to b.
 func hatzMix(a, b maths.Vec, t float64) maths.Vec { return a.Scale(1 - t).Add(b.Scale(t)) }
+
+// hatzWingControls is the five control points of a wing, shoulder to tip,
+// for a fold from nought to one at the time in seconds; side is the sign
+// of z.
 func hatzWingControls(fold, seconds, side float64) (maths.Vec, maths.Vec, maths.Vec, maths.Vec, maths.Vec) {
 	s := maths.V(.32, 2.70, side*.36)
 	w := hatzMix(maths.V(.15, 2.80, side*2.70), maths.V(1.08, .10, side*.76), fold)
@@ -194,6 +203,9 @@ func hatzWingPoints(s, e, w, tip, inner maths.Vec, fold, side, amplitude float64
 	}
 	return out
 }
+
+// hatzSurfaceArea is the area of a grid of points, hatzSpan by hatzChord
+// quads, summed over the quads.
 func hatzSurfaceArea(p []maths.Vec) float64 {
 	a := 0.0
 	stride := hatzChord + 1
@@ -205,6 +217,9 @@ func hatzSurfaceArea(p []maths.Vec) float64 {
 	}
 	return a
 }
+
+// hatzWingSurface is the wing's mesh through its control points, with a
+// width found by bisection so that it keeps the area of the rest wing.
 func hatzWingSurface(s, e, w, tip, inner maths.Vec, fold, side float64) (*mesh.Mesh, error) {
 	rs, re, rw, rt, ri := hatzWingControls(0, 0, side)
 	reference := hatzWingPoints(rs, re, rw, rt, ri, 0, side, 0)

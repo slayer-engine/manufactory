@@ -24,7 +24,9 @@ type sealPelt struct {
 // two are one size or shape and near ones run together, "many fine to
 // medium sized spots, usually with smaller numbers of ring-like
 // markings and blotches" (National Museum of Nature and Science, Tokyo,
-// Marine Mammals Information Database, harbor seal). Colours and levels
+// Marine Mammals Information Database, harbor seal).
+//
+// Colours and levels
 // picked.
 var harborSealPelt = sealPelt{
 	back:      maths.RGB(.115, .108, .098),

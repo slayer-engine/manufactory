@@ -17,6 +17,7 @@ import (
 // the middle of the back, in rest metres, and lean how far back it lies
 // for each radian round the body from there. It runs from the angle from
 // to the angle to, in radians round the body from the top of the back.
+//
 // Depth is how deep it cuts at its deepest and width its half width
 // along the body. Wander is how far it strays from its line, and phase
 // where in its straying it begins.

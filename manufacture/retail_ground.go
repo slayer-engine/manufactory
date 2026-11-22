@@ -15,9 +15,10 @@ import (
 // A building with shops at its foot. The kind retail-block is a building
 // of a kind the data names, drawn by its own row, with a podium of retail
 // units stood against its front: the front face being the most forward
-// thing the building has, and the units' own back standing on it. The
-// building is not changed, and a set that does not name retail-block is
-// not changed either. The units are drawn once for each type and each of
+// thing the building has, and the units' own back standing on it.
+//
+// The building is not changed, and a set that does not name retail-block
+// is not changed either. The units are drawn once for each type and each of
 // a pool of variants, and stood along the front as instances of those, so
 // that a street of many blocks holds as many distinct units as the pool
 // has, and no more in the memory it keeps.

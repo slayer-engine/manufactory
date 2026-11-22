@@ -17,6 +17,8 @@ type SealLook struct {
 	Seed          uint64
 }
 
+// check refuses a look whose wet or nostril share is not a number from
+// nought to one.
 func (look SealLook) check() error {
 	for _, share := range [...]float64{look.Wet, look.Nostrils} {
 		if math.IsNaN(share) || share < 0 || share > 1 {
@@ -130,6 +132,8 @@ const (
 	sealLidTube        = .0028     // chosen: the lid ring's thickness
 )
 
+// eye sets the eye of one side into the skin at its anchor on the head;
+// side is the sign of z.
 func (rig *SealRig) eye(pose SealRigPose, side float64, _ SealLook, molds *sealMolds) error {
 	anchor, err := rig.anchor(pose,
 		maths.V(sealEyeX, sealEyeY, side*sealProbe), maths.V(0, 0, -side))
@@ -153,6 +157,8 @@ const (
 	sealEarTube        = .0020
 )
 
+// ear sets the ear of one side at its anchor on the head; side is the
+// sign of z.
 func (rig *SealRig) ear(pose SealRigPose, side float64, _ SealLook, molds *sealMolds) error {
 	anchor, err := rig.anchor(pose,
 		maths.V(sealEarX, sealEarY, side*sealProbe), maths.V(0, 0, -side))
@@ -179,6 +185,8 @@ const (
 	sealNostrilOpening = .0020 // the lip's added half-width when fully open
 )
 
+// nostril sets the nostril of one side at the nose, as the look's share of
+// nostrils says; side is the sign of z.
 func (rig *SealRig) nostril(pose SealRigPose, side float64, look SealLook, molds *sealMolds) error {
 	anchor, err := rig.anchor(pose,
 		maths.V(sealNoseProbe, sealNoseY, side*sealNoseApart), maths.V(-1, 0, 0))
@@ -206,6 +214,7 @@ const (
 	sealNavelPit  = .0050
 )
 
+// umbilicus sets the navel on the belly at its anchor, facing down.
 func (rig *SealRig) umbilicus(pose SealRigPose, molds *sealMolds) error {
 	anchor, err := rig.anchor(pose, maths.V(sealNavelX, -sealProbe, 0), maths.Up)
 	if err != nil {

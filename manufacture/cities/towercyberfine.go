@@ -9,7 +9,9 @@ import (
 // What the cyberpunk layer adds at the demo level, said once: air
 // conditioners with a fan's grille, runs of duct with flanges and an
 // elbow down, cables sagging between two hooks, and boxes bolted to the
-// wall with a conduit running down from each. They are steel, so the
+// wall with a conduit running down from each.
+//
+// They are steel, so the
 // world's rust finds them, and each has a flat underside and top, so the
 // world's grime runs down the wall below it. The quick level's pipes,
 // vents, boxes and gantries are drawn as they were.

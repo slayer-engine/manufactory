@@ -25,7 +25,9 @@ func (job faceJob) place(index, column int) place {
 // room is the room behind a window at the demo level, between the glass
 // and the core wall: an office, with a ceiling of lights and desks and
 // screens as silhouettes under them, or a home, with its side walls, its
-// boards and its couch, a lamp and a curtain. It is lit by the same draw
+// boards and its couch, a lamp and a curtain.
+//
+// It is lit by the same draw
 // as the window of the quick level: an office floor at a time, a home
 // alone. The glass is clear, so all of it is seen from outside. A window
 // is given by where it stands along the face, the floor of its storey, and

@@ -202,11 +202,14 @@ func (signing *signer) hang(mount signMount, index int) []placedElement {
 
 // signJob is everything needed to draw one sign: the draws it has made
 // for its make, trade, colour, font and metal, the wear it shows, and the
-// detail it is drawn at. The paint is the board of a painted sign, and the
+// detail it is drawn at.
+//
+// The paint is the board of a painted sign, and the
 // lettering what its letters are flat in, when they are. The face is the
 // font its look is set in, faceName its name, and spares the names of the
-// other fonts the look may be set in, for a word the face cannot draw. The
-// said are the words the sign has said so far, shared by the jobs made of
+// other fonts the look may be set in, for a word the face cannot draw.
+//
+// The said are the words the sign has said so far, shared by the jobs made of
 // this one. The cap is how tall a letter is, and the rise how far it is set
 // above its baseline, both shares of the em.
 type signJob struct {

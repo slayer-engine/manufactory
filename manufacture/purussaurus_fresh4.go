@@ -101,6 +101,8 @@ func PurussaurusFresh4(phase, yaw, posture float64) ([]thing.Thing, error) {
 
 type purussaurusSkin4 struct{}
 
+// At is the skin's colour at a point: a dark mark on each side of the
+// head, and green elsewhere.
 func (purussaurusSkin4) At(p maths.Vec) maths.Light {
 	if p.X > .98 && p.X < 1.39 && p.Y > -.032 && p.Y < -.023 && math.Abs(p.Z) > .10 {
 		return maths.RGB(.04, .045, .023)

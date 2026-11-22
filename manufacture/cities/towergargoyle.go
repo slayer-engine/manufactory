@@ -77,8 +77,9 @@ func (tower *Tower) ledges() ([]ledge, error) {
 // the stone the seed draws if the name is empty. Each stands on a corbel
 // under a ledge: at every convex corner of the plan that turns by at
 // least tower-corner-turn, facing out along the diagonal, and along each
-// face every tower-pitch, clear of its ends by tower-edge-margin. The
-// creatures are those of gargoyle-creatures.yaml in the order it writes
+// face every tower-pitch, clear of its ends by tower-edge-margin.
+//
+// The creatures are those of gargoyle-creatures.yaml in the order it writes
 // them, going round again, and each place is a frame with its face in
 // the plane z is nought and out of the tower along z.
 func (tower *Tower) GargoyleMounts(stone string) ([]Mount, error) {

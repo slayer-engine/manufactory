@@ -16,10 +16,15 @@ type squidFourPath struct {
 	tentacle bool
 }
 
+// squidFourBezier is the point at u, from nought to one, on a cubic Bezier
+// curve through four control points.
 func squidFourBezier(p [4]maths.Vec, u float64) maths.Vec {
 	v := 1 - u
 	return p[0].Scale(v * v * v).Add(p[1].Scale(3 * v * v * u)).Add(p[2].Scale(3 * v * u * u)).Add(p[3].Scale(u * u * u))
 }
+
+// squidFourPaths is the Bezier paths of the arms and tentacles, drawn in a
+// frame of two units to the metre.
 func squidFourPaths() []squidFourPath {
 	paths := []squidFourPath{}
 	// Independently drawn Bezier trajectories. Dimensions are authored in a
@@ -84,6 +89,8 @@ var squidFourRest = sync.OnceValues(func() (*shape.Mesh, error) {
 
 type squidFourTexture struct{}
 
+// At is the rest-space colour at a point: a dark eye at the side of the
+// head, and mottling elsewhere.
 func (squidFourTexture) At(p maths.Vec) maths.Light {
 	// Rest-space illustration: dark ellipse at the side of the head, not a
 	// scanned eye; subtle procedural mottling is not a chromatophore simulation.
@@ -95,6 +102,9 @@ func (squidFourTexture) At(p maths.Vec) maths.Light {
 	return maths.RGB(.34+.026*n, .105+.012*n, .10+.011*n)
 }
 
+// squidFourPose moves a point of the rest body at a phase in radians:
+// rotations about the long axis, with their own windows for the fins and
+// the ends of the appendages.
 func squidFourPose(p maths.Vec, phase float64) maths.Vec {
 	q := p
 	// Newly chosen rotations around the animal's long axis, with independent
