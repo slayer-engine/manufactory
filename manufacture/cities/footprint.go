@@ -53,10 +53,6 @@ const lobeArc = 135
 // its side, the other square's edge crosses it: the root of two, less one.
 var notchShare = math.Sqrt2 - 1
 
-// notchFirst is the angle in degrees of the first notch of a star from
-// the x axis, half way between its first two tips.
-const notchFirst = 22.5
-
 // notchEvery is the angle in degrees from one notch of a star to the next.
 const notchEvery = 45
 

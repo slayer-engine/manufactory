@@ -23,8 +23,6 @@ const (
 	walrusWrinkleDepth = .022
 	// walrusCreaseScale turns the deepest total fold into one.
 	walrusCreaseScale = .10
-	// walrusBossLift is how far the neck bosses raise the hide, in field units.
-	walrusBossLift = .055
 	// walrusBossCell is the side of the lattice the bosses sit on.
 	walrusBossCell = .085
 	// walrusBossRadius is the width of an average boss.

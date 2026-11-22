@@ -323,13 +323,6 @@ func (tower *Tower) job(frame faceFrame, shaft, face, first, storeys,
 		pane:      drawing.fixed("glass-thickness")}
 }
 
-// lit is the material of a window's light, and whether it is on.
-func (drawing *drawer) lit(at place) (*thing.Material, bool) {
-	look, err := drawing.glass(at)
-	drawing.fail(err)
-	return look, drawing.chance("lit-share", at)
-}
-
 // extent is how far along x the plan of the shaft reaches at a height
 // above the ground, from the lowest corner to the highest, and whether
 // the shaft stands at that height. The plan is the plan at that share of
