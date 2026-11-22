@@ -7,10 +7,12 @@ import (
 
 // The flipper's bones, laid out inside the paddle of orcaFlipper. The
 // phalanges per digit are those the specimen record S1 of
-// doc/bioforms/orca-clean/SOURCES.md lists for its right manus: digit
+// doc/model/bioform/orca/SOURCES.md lists for its right manus: digit
 // one one phalanx, digit two four, digit three three, digit four two,
-// digit five one. That specimen is a juvenile male. Every length, spread and splay is chosen, so that
-// the hand fills the paddle as a cetacean's does, inside its outline.
+// digit five one. That specimen is a juvenile male.
+//
+// Every length, spread and splay is chosen, so that the hand fills the
+// paddle as a cetacean's does, inside its outline.
 const (
 	orcaShoulderAlong = .10  // the shoulder joint, along the paddle from its root
 	orcaHumerusLong   = .14  // the humerus
