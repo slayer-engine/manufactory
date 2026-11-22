@@ -5,6 +5,7 @@ import (
 
 	"github.com/janearc/slayer/manufacture/cities"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 )
 
 func TestEachKindIsLevelledByItsLadder(t *testing.T) {
@@ -72,7 +73,7 @@ func TestATerraceLevelledFromNearIsFinerThanFromFar(t *testing.T) {
 		t.Fatal(err)
 	}
 	faces := func(from maths.Vec) int {
-		eye := cities.Eye{Place: maths.Subspace{Origin: from,
+		eye := strategies.Eye{Place: maths.Subspace{Origin: from,
 			Orientation: maths.LookAtUp(from, maths.V(20, 5, 0),
 				maths.Up)}, Wide: 1, Across: 960, Down: 540}
 		leveller, err := cities.NewLeveller(eye, ladder)

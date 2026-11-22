@@ -296,9 +296,6 @@ func trianglesOf(made good) ([]cities.Triangle, error) {
 		if err != nil {
 			return nil, err
 		}
-		if len(faces) > mostFaces-len(triangles) {
-			return nil, errTooMany
-		}
 		triangles = append(triangles, faces...)
 	}
 	skins := made.skins()
@@ -326,9 +323,6 @@ func nativeTriangles(solid shape.Shape, at maths.Subspace) ([]cities.Triangle, e
 		if body == nil {
 			return nil, fmt.Errorf("native mesh is nil")
 		}
-		if body.FaceCount() > mostFaces {
-			return nil, errTooMany
-		}
 		for i := 0; i < body.FaceCount(); i++ {
 			a, b, c := body.Corners(i)
 			triangles = append(triangles, cities.Triangle{at.Out(a), at.Out(b), at.Out(c)})
@@ -337,18 +331,12 @@ func nativeTriangles(solid shape.Shape, at maths.Subspace) ([]cities.Triangle, e
 		if body == nil {
 			return nil, fmt.Errorf("native shape mesh is nil")
 		}
-		if len(body.Faces) > mostFaces {
-			return nil, errTooMany
-		}
 		for _, face := range body.Faces {
 			triangles = append(triangles, cities.Triangle{at.Out(body.Vertices[face[0]]), at.Out(body.Vertices[face[1]]), at.Out(body.Vertices[face[2]])})
 		}
 	case *shape.MeshGroup:
 		if body == nil {
 			return nil, fmt.Errorf("native mesh group is nil")
-		}
-		if body.FaceCount() > mostFaces {
-			return nil, errTooMany
 		}
 		for _, member := range body.Members() {
 			faces, err := nativeTriangles(member.Mesh, member.Space.Within(at))

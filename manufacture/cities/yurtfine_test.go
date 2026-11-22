@@ -92,7 +92,7 @@ func TestEveryPartOfTheDemoYurtIsInsideTheYurtsEnvelope(t *testing.T) {
 }
 
 func TestTheSameYurtIsDrawnEachTime(t *testing.T) {
-	if digest(drawnYurt(t, "demo")) != digest(drawnYurt(t, "demo")) {
+	if first, second := digest(drawnYurt(t, "demo")), digest(drawnYurt(t, "demo")); first != second {
 		t.Error("two draws of the demo yurt differ")
 	}
 }

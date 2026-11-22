@@ -54,7 +54,7 @@ func Spacecraft(design string, aperture measure.Length) (*Kind, error) {
 			"manufacture: invalid spacecraft design or aperture")
 	}
 	row := spacecraft{design: design, aperture: aperture}
-	bounds := row.extent(row.dimensions())
+	bounds := row.reach(row.dimensions())
 	if !finite(bounds.Min.Len() + bounds.Max.Len()) {
 		return nil, fmt.Errorf(
 			"manufacture: non-finite spacecraft envelope")
@@ -162,7 +162,7 @@ func (row spacecraft) madeAt(from seed, detail string) (good, error) {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
 	}
-	object, err := assembly.finish(row.extent(size))
+	object, err := assembly.finish(row.reach(size))
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
@@ -179,8 +179,14 @@ func (row spacecraft) shareArrays(assembly *instrumentAssembly) error {
 	return assembly.shareSolar(leaf, romanSolarString, solarCover)
 }
 
-// extent uses structural dimensions, independently of tessellation.
-func (row spacecraft) extent(size spacecraftSize) maths.Box {
+// extent is the box of the spacecraft, from its structural dimensions and
+// not by making it.
+func (row spacecraft) extent(from seed) (maths.Box, error) {
+	return row.reach(row.dimensions()), nil
+}
+
+// reach uses structural dimensions, independently of tessellation.
+func (row spacecraft) reach(size spacecraftSize) maths.Box {
 	aperture := size.aperture
 	if row.design == "roman" {
 		return maths.SegmentBox(

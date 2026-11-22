@@ -156,7 +156,6 @@ func TestCyberSurfacesAreGrimedAndWetAndOthersAreNot(t *testing.T) {
 		if one.Material.Gloss > 0 {
 			t.Errorf("a dry pier shines: %v", one.Material.Gloss)
 		}
-		break
 	}
 	piers := named(drawnTower(t, towerOf(t, 3, 0, cyber), "demo", 0), "pier")
 	if len(piers) == 0 || piers[0].Material.Gloss <=

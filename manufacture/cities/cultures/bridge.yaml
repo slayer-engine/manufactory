@@ -91,7 +91,7 @@ elements:
   draw: options
   unit: share of light
   options:
-  - {name: deck-concrete, weight: 1, colour: [0.14, 0.14, 0.15], gloss: 0.1}
+  - {name: deck-concrete, weight: 1, colour: [0.14, 0.14, 0.15], gloss: 0}
   kind: picked
   by: "bridge study, 2026-11-19, by eye"
 - element: street-colour

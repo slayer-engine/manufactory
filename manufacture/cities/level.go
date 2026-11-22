@@ -4,9 +4,9 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
-	"math"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 	yaml "gopkg.in/yaml.v3"
 )
 
@@ -33,92 +33,22 @@ type Rung struct {
 	Pixels float64 `yaml:"pixels"`
 }
 
-// Eye is the camera a leveller is built from: where it stands and which
-// way it looks, how wide its lens is, in radians across, and how many
-// pixels the film is across and down.
-type Eye struct {
-	Place        maths.Subspace
-	Wide         float64
-	Across, Down int
-}
-
-// nearest is the least distance, in metres, a thing is taken to be from
-// the eye, so a thing the eye stands in spans the film and no more.
-const nearest = 0.01
-
-// widestLens is the widest a lens may be, in radians: half a turn, twice
-// the most a side of the view may lean from straight ahead.
-const widestLens = math.Pi
-
-// errEye is the refusal of a camera no picture is taken through.
-var errEye = errors.New("cities: a leveller needs a lens wider than " +
-	"nothing and narrower than a half turn, and a film of some pixels")
-
-// check refuses an eye that sees nothing.
-func (eye Eye) check() error {
-	if !(eye.Wide > 0 && eye.Wide < widestLens) || eye.Across < 1 ||
-		eye.Down < 1 {
-		return errEye
-	}
-	return nil
-}
-
-// focal is how many pixels across a metre spans at a metre from the eye.
-func (eye Eye) focal() float64 {
-	return float64(eye.Across) / (2 * math.Tan(eye.Wide/2))
-}
-
-// span is how many pixels across the film a thing spans: its extent seen
-// from the eye at the near side of the ball that holds it.
-func (eye Eye) span(at maths.Vec, extent float64) float64 {
-	away := at.Sub(eye.Place.Origin).Len() - extent/2
-	return extent * eye.focal() / math.Max(away, nearest)
-}
-
-// Sees is whether any of a box is in front of the eye and inside its
-// view, taking the box as the ball that holds it.
-func (eye Eye) Sees(box maths.Box) bool {
-	middle := box.Min.Add(box.Max).Scale(0.5)
-	return eye.seesBall(middle, box.Max.Sub(box.Min).Len()/2)
-}
-
-// seesBall is whether any of a ball is inside the view.
-func (eye Eye) seesBall(middle maths.Vec, radius float64) bool {
-	way := middle.Sub(eye.Place.Origin)
-	axes := eye.Place.Orientation
-	ahead := -way.Dot(axes.Z)
-	if ahead < -radius {
-		return false
-	}
-	across := math.Tan(eye.Wide / 2)
-	down := across * float64(eye.Down) / float64(eye.Across)
-	return inView(way.Dot(axes.X), ahead, across, radius) &&
-		inView(way.Dot(axes.Y), ahead, down, radius)
-}
-
-// inView is whether a ball so far to one side, so far ahead, is inside
-// a side of the view that leans out by the tangent given.
-func inView(side, ahead, tangent, radius float64) bool {
-	slack := radius * math.Sqrt(1+tangent*tangent)
-	return math.Abs(side) <= ahead*tangent+slack
-}
-
 // NewLeveller is the leveller of an eye and a ladder: a thing out of view
 // is drawn at the first rung, and any other at the finest rung whose
 // pixels its span reaches. It refuses an eye that sees nothing, and a
 // ladder that is empty, does not start at nought or does not rise.
-func NewLeveller(eye Eye, ladder []Rung) (Leveller, error) {
-	if err := eye.check(); err != nil {
+func NewLeveller(eye strategies.Eye, ladder []Rung) (Leveller, error) {
+	if err := eye.Check(); err != nil {
 		return nil, err
 	}
 	if err := checkLadder(ladder); err != nil {
 		return nil, err
 	}
 	return func(at maths.Subspace, extent float64) Detail {
-		if !eye.seesBall(at.Origin, extent/2) {
+		if !eye.SeesBall(at.Origin, extent/2) {
 			return ladder[0].Level
 		}
-		span := eye.span(at.Origin, extent)
+		span := eye.Span(at.Origin, extent)
 		level := ladder[0].Level
 		for _, rung := range ladder[1:] {
 			if span >= rung.Pixels {

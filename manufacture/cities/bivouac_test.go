@@ -57,8 +57,8 @@ func TestEveryPartOfABivouacIsInsideItsEnvelope(t *testing.T) {
 
 func TestTheSameSeedMakesTheSameBivouac(t *testing.T) {
 	for seed := range Seed(8) {
-		if digest(drawnBivouac(t, "demo", seed)) !=
-			digest(drawnBivouac(t, "demo", seed)) {
+		first := digest(drawnBivouac(t, "demo", seed))
+		if second := digest(drawnBivouac(t, "demo", seed)); first != second {
 			t.Errorf("seed %d: two draws differ", seed)
 		}
 	}

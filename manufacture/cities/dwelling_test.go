@@ -162,7 +162,7 @@ func TestTheSameSeedDrawsTheSameCondominiumAtTheDemoLevel(t *testing.T) {
 		}
 		return drawn
 	}
-	if digest(draw()) != digest(draw()) {
+	if first, second := digest(draw()), digest(draw()); first != second {
 		t.Error("two draws of one seed differ")
 	}
 }

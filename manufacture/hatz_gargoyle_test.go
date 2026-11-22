@@ -87,8 +87,14 @@ func TestNativeRoofTrianglesRespectAllPlacements(t *testing.T) {
 	if _, err := nativeTriangles(missing, parent); err == nil {
 		t.Fatal("typed nil native mesh was accepted")
 	}
-	large := &shape.Mesh{Faces: make([][3]int, mostFaces+1)}
-	if _, err := nativeTriangles(large, parent); err == nil {
-		t.Fatal("oversized native mesh was expanded")
+	large := &shape.Mesh{Vertices: []maths.Vec{maths.V(0, 0, 0),
+		maths.V(1, 0, 0), maths.V(0, 1, 0)}, Faces: make([][3]int, mostFaces+1)}
+	for index := range large.Faces {
+		large.Faces[index] = [3]int{0, 1, 2}
+	}
+	expanded, err := nativeTriangles(large, parent)
+	if err != nil || len(expanded) != mostFaces+1 {
+		t.Fatalf("a native mesh past the budget gave %d triangles: %v",
+			len(expanded), err)
 	}
 }

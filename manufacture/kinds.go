@@ -10,6 +10,7 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -78,10 +79,30 @@ const (
 	housing
 )
 
-// maker is what a row knows: how to make one of its kind from a seed.
+// object is what a plan asks of anything a set holds, made or not: how big
+// it is, and whether a sensor sees it, without making it. A laser is an
+// object that makes no good; a kind of thing is a maker.
+type object interface {
+	// extent is the box that holds everything made would make from from,
+	// in the thing's own frame. It may be too large, never too small. A
+	// maker that cannot say it from its recipe's numbers says it by
+	// greedyExtent, which makes the thing once.
+	extent(from seed) (maths.Box, error)
+	// seen is how by sees what made would make from from, standing at at:
+	// whether any pixel's ray can meet it, and how many pixels across it
+	// spans. Most makers answer it by seenFrom.
+	seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error)
+}
+
+// maker is what a row knows: how to make one of its kind from a seed, and,
+// as every object does, how big that is and whether a sensor sees it.
 type maker interface {
+	object
 	made(from seed) (good, error)
 }
+
+// Laser is an object, and makes no good.
+var _ object = Laser{}
 
 // kind is a row of the table: a name, and how one is made.
 //

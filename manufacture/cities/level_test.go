@@ -5,20 +5,19 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 )
 
 // testAcross is the film of the tests' eye, in pixels across, and testDown
-// down; with a lens a quarter turn wide a metre spans testFocal pixels at a
-// metre.
+// down.
 const (
 	testAcross = 1000
 	testDown   = 500
-	testFocal  = testAcross / 2
 )
 
 // testEye stands at a place looking at another, a quarter turn wide.
-func testEye(from, to maths.Vec) Eye {
-	return Eye{Place: maths.Subspace{Origin: from,
+func testEye(from, to maths.Vec) strategies.Eye {
+	return strategies.Eye{Place: maths.Subspace{Origin: from,
 		Orientation: maths.LookAtUp(from, to, maths.Up)},
 		Wide: math.Pi / 2, Across: testAcross, Down: testDown}
 }
@@ -28,15 +27,7 @@ var testLadder = []Rung{{Level: "hull"}, {Level: "quick", Pixels: 10},
 	{Level: "demo", Pixels: 100}}
 
 // ahead is an eye at the origin looking down minus z.
-func ahead() Eye { return testEye(maths.Vec{}, maths.V(0, 0, -1)) }
-
-func TestASpanIsTheExtentOverTheDistanceToItsNearSide(t *testing.T) {
-	got := ahead().span(maths.V(0, 0, -100), 2)
-	want := 2.0 * testFocal / 99
-	if math.Abs(got-want) > 1e-9 {
-		t.Errorf("a span of %v pixels, not %v", got, want)
-	}
-}
+func ahead() strategies.Eye { return testEye(maths.Vec{}, maths.V(0, 0, -1)) }
 
 func TestALevellerTakesTheFinestRungAThingReaches(t *testing.T) {
 	leveller, err := NewLeveller(ahead(), testLadder)
@@ -95,7 +86,8 @@ func TestALadderThatDoesNotStartAtNoughtOrRiseIsRefused(t *testing.T) {
 }
 
 func TestAnEyeThatSeesNothingIsRefused(t *testing.T) {
-	for name, eye := range map[string]Eye{"no lens": {Across: 1, Down: 1},
+	for name, eye := range map[string]strategies.Eye{
+		"no lens":     {Across: 1, Down: 1},
 		"a half turn": {Wide: math.Pi, Across: 1, Down: 1},
 		"no film":     {Wide: 1}} {
 		if _, err := NewLeveller(eye, testLadder); err == nil {

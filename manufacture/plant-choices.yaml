@@ -7,7 +7,7 @@ numbers:
   by: vegetation scenery study, 2026-11-08
 - name: maximum-cells
   value: 1024
-  says: maximum physical foliage cells per specimen
+  says: physical foliage cells a specimen is drawn up to stay within; one with more is grown, at its cost
   kind: picked
   by: vegetation scenery study, 2026-11-08
 - name: maximum-orders

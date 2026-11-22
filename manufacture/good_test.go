@@ -163,7 +163,7 @@ func TestAThingOfTooManyFacesIsRefused(t *testing.T) {
 	// so many of the same tube in one place is no mesh slayer's mesh will
 	// take, but it is not too many
 	_, err = most.in(looks{body: bark}).things(maths.Subspace{})
-	if errors.Is(err, errTooMany) {
+	if err != nil {
 		t.Errorf("a thing of exactly %d faces: %v", mostFaces, err)
 	}
 	blade, err := newBlade(measure.Metres(1), measure.Metres(0.1),
@@ -171,12 +171,12 @@ func TestAThingOfTooManyFacesIsRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// a thing past the budget costs memory and is made, not refused
 	over := good{parts: append(most.parts, part{shape: blade,
 		space: maths.Subspace{Scale: 1}})}
 	_, err = over.in(looks{body: bark}).things(maths.Subspace{})
-	if !errors.Is(err, errTooMany) {
-		t.Errorf("a thing of %d faces: %v, not %v", over.faces(), err,
-			errTooMany)
+	if err != nil {
+		t.Errorf("a thing of %d faces was refused: %v", over.faces(), err)
 	}
 }
 
