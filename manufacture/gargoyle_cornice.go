@@ -42,24 +42,57 @@ func (row gargoyleCorniceRow) madeAt(from seed, detail string) (good, error) {
 	for of, look := range wall.dressed {
 		wall.dressed[of] = row.stone.look(look.Name, from.number, 1)
 	}
-	return row.withGargoyles(wall, design.Mounts, from, detail)
+	return row.withGargoyles(wall, design.Mounts, from, detail, nil)
 }
 
 // withGargoyles is the wall with a gargoyle of each mount's kind stood at
 // the mount. Each is made from a seed of its own, drawn from the wall's, so
 // that the five are not five of one. A mount of a kind there is none of is
-// refused, naming the kinds there are.
+// refused, naming the kinds there are. With a sight, a mount is made only
+// as fine as its span in pixels shows; with none, every mount is whole.
 func (row gargoyleCorniceRow) withGargoyles(wall good,
-	mounts []cities.Mount, from seed, detail string) (good, error) {
+	mounts []cities.Mount, from seed, detail string,
+	sight *mountSight) (good, error) {
 	things := []good{wall}
 	for index, mount := range mounts {
-		one, err := row.gargoyleAt(mount, from.sprout(housing, index), detail)
+		one, made, err := row.mountAt(mount, from.sprout(housing, index),
+			detail, sight)
 		if err != nil {
 			return good{}, err
 		}
-		things = append(things, one)
+		if made {
+			things = append(things, one)
+		}
 	}
 	return gather(things...)
+}
+
+// mountAt is the mount made as its sight says, and whether it is made at
+// all: not under mountLeastPixels, a block of its box under
+// mountWholePixels, and the gargoyle whole from there. With no sight it is
+// the gargoyle whole.
+func (row gargoyleCorniceRow) mountAt(mount cities.Mount, from seed,
+	detail string, sight *mountSight) (good, bool, error) {
+	if sight == nil {
+		one, err := row.gargoyleAt(mount, from, detail)
+		return one, true, err
+	}
+	kind, err := kindNamed(mount.Kind)
+	if err != nil {
+		return good{}, false, err
+	}
+	box, pixels, err := sight.span(kind, mount.Place, from)
+	switch {
+	case err != nil:
+		return good{}, false, err
+	case pixels < mountLeastPixels:
+		return good{}, false, nil
+	case pixels < mountWholePixels:
+		one, err := row.blockOfBox(box, mount.Place, from)
+		return one, true, err
+	}
+	one, err := row.gargoyleAt(mount, from, detail)
+	return one, true, err
 }
 
 // gargoyleAt is the gargoyle of a mount, stood where the mount puts it.

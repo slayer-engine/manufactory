@@ -171,7 +171,7 @@ func (row towerRow) madeLevelled(from seed, pass cities.Pass,
 	if err != nil {
 		return good{}, err
 	}
-	made, err = row.gargoyled(made, tower, from, string(pass.Finest))
+	made, err = row.gargoyled(made, tower, from, pass, place)
 	if err != nil {
 		return good{}, err
 	}

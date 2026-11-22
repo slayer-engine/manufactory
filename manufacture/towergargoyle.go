@@ -1,6 +1,10 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufacture/cities"
+import (
+	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies/scrooge"
+)
 
 // concreteSkin is the name of the tower skin that is cast concrete; the
 // gargoyles of a tower of that skin are concrete too, and those of every
@@ -21,14 +25,28 @@ func gargoyleStoneOf(skin string) string {
 // is as it was. The gargoyles are the cities package's mounts of the
 // tower, which are the places of kinds of this package, made from seeds
 // drawn from the tower's.
+//
+// When scrooge is asked for and the pass carries an eye, the mounts are
+// made only as fine as the picture can show, standing where the tower
+// stands at place: none for a tower the eye does not see.
 func (row towerRow) gargoyled(made good, tower *cities.Tower, from seed,
-	detail string) (good, error) {
+	pass cities.Pass, place maths.Subspace) (good, error) {
 	if row.spec.Gargoyles == nil || !*row.spec.Gargoyles {
 		return made, nil
 	}
-	mounts, err := tower.GargoyleMounts(gargoyleStoneOf(row.spec.Skin))
+	var sight *mountSight
+	if scrooge.Asked() && pass.Eye != nil {
+		sight = &mountSight{eye: *pass.Eye, place: place}
+		if !sight.eye.Sees(transformed(made.Bounds(), place)) {
+			return made, nil
+		}
+	}
+	stone := gargoyleStoneOf(row.spec.Skin)
+	mounts, err := tower.GargoyleMounts(stone)
 	if err != nil {
 		return good{}, err
 	}
-	return gargoyleCorniceRow{}.withGargoyles(made, mounts, from, detail)
+	cornice := gargoyleCorniceRow{stone: gargoyleStones()[stone]}
+	return cornice.withGargoyles(made, mounts, from, string(pass.Finest),
+		sight)
 }
