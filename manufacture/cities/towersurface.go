@@ -10,7 +10,9 @@ import (
 // kind has up close, and never less than a row house has: stone cut in
 // panels with joints, a grain of crystals and veins, and a slight relief;
 // concrete in board marks, aggregate and patches; metal in panels with
-// seams and a brushed finish. Only a true mirror is left smooth. It is
+// seams and a brushed finish.
+//
+// Only a true mirror is left smooth. It is
 // the same weathering seam as plastered and timbered: the tones here are
 // the state a pass that ages a tower would change.
 func (tower *Tower) surfaced(made *towerLooks) {

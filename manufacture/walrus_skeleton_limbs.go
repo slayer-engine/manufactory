@@ -13,9 +13,10 @@ import (
 // three in each other, as a carnivoran has (chosen; no walrus source read
 // for the count). Lengths in metres, chosen. In the fore flipper "the
 // digits are shorter after the first"; in the hind flipper "the first and
-// fifth digits are longer" (OBIS-SEAMAP species profile, as read). The
-// order is sourced; the lengths are chosen to keep it, and short enough
-// that the flipper stays inside the hide's mesh box.
+// fifth digits are longer" (OBIS-SEAMAP species profile, as read).
+//
+// The order is sourced; the lengths are chosen to keep it, and short
+// enough that the flipper stays inside the hide's mesh box.
 var (
 	walrusForePalm   = [walrusDigitCount]float64{.11, .115, .11, .105, .10}
 	walrusForeDigits = [walrusDigitCount][]float64{

@@ -35,6 +35,9 @@ func HatzFeedbackTwo(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	}
 	return pieces, nil
 }
+
+// hatzTwoBody is the second study's body: a control mesh refined and then
+// lightly smoothed.
 func hatzTwoBody() (*shape.Mesh, error) {
 	v := []maths.Vec{maths.V(-1.28, 0, 0), maths.V(-.55, .46, 0), maths.V(-.55, -.39, 0), maths.V(-.55, 0, .36), maths.V(-.55, 0, -.36), maths.V(.45, .38, 0), maths.V(.45, -.32, 0), maths.V(.45, 0, .31), maths.V(.45, 0, -.31), maths.V(1.40, .18, 0), maths.V(1.40, -.14, 0), maths.V(1.40, 0, .14), maths.V(1.40, 0, -.14), maths.V(1.95, .25, 0), maths.V(1.95, -.18, 0), maths.V(1.95, 0, .18), maths.V(1.95, 0, -.18), maths.V(3.05, -.015, 0)}
 	f := [][3]int{{0, 1, 3}, {0, 3, 2}, {0, 2, 4}, {0, 4, 1}, {1, 5, 7}, {1, 7, 3}, {3, 7, 6}, {3, 6, 2}, {2, 6, 8}, {2, 8, 4}, {4, 8, 5}, {4, 5, 1}, {5, 9, 11}, {5, 11, 7}, {7, 11, 10}, {7, 10, 6}, {6, 10, 12}, {6, 12, 8}, {8, 12, 9}, {8, 9, 5}, {9, 13, 15}, {9, 15, 11}, {11, 15, 14}, {11, 14, 10}, {10, 14, 16}, {10, 16, 12}, {12, 16, 13}, {12, 13, 9}, {13, 17, 15}, {15, 17, 14}, {14, 17, 16}, {16, 17, 13}}
@@ -87,6 +90,7 @@ func hatzTwoBody() (*shape.Mesh, error) {
 
 type hatzTwoMatrix [3][3]float64
 
+// hatzTwoMult is the product of two three-by-three matrices.
 func hatzTwoMult(a, b hatzTwoMatrix) (c hatzTwoMatrix) {
 	for i := 0; i < 3; i++ {
 		for j := 0; j < 3; j++ {
@@ -97,9 +101,14 @@ func hatzTwoMult(a, b hatzTwoMatrix) (c hatzTwoMatrix) {
 	}
 	return
 }
+
+// hatzTwoVec is a point turned by a matrix.
 func hatzTwoVec(m hatzTwoMatrix, p maths.Vec) maths.Vec {
 	return maths.V(m[0][0]*p.X+m[0][1]*p.Y+m[0][2]*p.Z, m[1][0]*p.X+m[1][1]*p.Y+m[1][2]*p.Z, m[2][0]*p.X+m[2][1]*p.Y+m[2][2]*p.Z)
 }
+
+// hatzTwoJoints is the joints of one wing at a phase in radians, found
+// between four cyclic key poses.
 func hatzTwoJoints(phase, side float64) []maths.Vec {
 	// Cyclic key poses; these are not measurements of pterosaur flight.
 	keys := [4][5]float64{{0, .60, 0, -.61, 0}, {0, -.17, 0, .20, 0}, {0, .13, 0, -.13, 0}, {0, .08, 0, -.10, 0}}
@@ -125,6 +134,9 @@ func hatzTwoJoints(phase, side float64) []maths.Vec {
 	}
 	return out
 }
+
+// hatzTwoWing is the wing's mesh: a fan from the skeleton's joints and the
+// hip, refined toward its centroid, posed from the rest joints.
 func hatzTwoWing(joints, rest []maths.Vec, side float64) (*shape.Mesh, error) {
 	// Explicit skeleton vertices lie on the boundary; the fan is independently
 	// centroid-refined, unlike the prior regular rectangular/triangular grids.
@@ -240,6 +252,9 @@ func hatzTwoWing(joints, rest []maths.Vec, side float64) (*shape.Mesh, error) {
 	}
 	return hatzTwoMesh(shell, faces)
 }
+
+// hatzTwoMesh is a mesh of vertices and faces, the faces turned to face
+// out and the normals smoothed.
 func hatzTwoMesh(v []maths.Vec, f [][3]int) (*shape.Mesh, error) {
 	if err := orientBioformFaces(v, f); err != nil {
 		return nil, err

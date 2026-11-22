@@ -29,7 +29,9 @@ func GargoyleKind(creature, stone string) string {
 // in steps, under it, and the sizes the creature on it is posed by. Its
 // frame has the wall's face in the plane z is nought, the wall on the
 // side of negative z, and the top of the corbel's slab, which the
-// creature crouches on, at y is nought. The panel is the block's back: it
+// creature crouches on, at y is nought.
+//
+// The panel is the block's back: it
 // stands in the plane z is nought and goes into the wall behind, so the
 // creature comes out of one stone.
 type GargoyleBlock struct {
@@ -166,8 +168,9 @@ func Corbel(seed Seed, stone string) (GargoyleBlock, error) {
 // GargoyleCornice is a wall with a row of gargoyles under its eave, in the
 // stone of a name, or in the stone the seed draws if the name is empty.
 // The wall stands with its face in the plane z is nought, on the side of
-// negative z, its foot at y nought and its middle at x nought. The
-// gargoyles are the design's mounts: each a kind of the manufactory, a
+// negative z, its foot at y nought and its middle at x nought.
+//
+// The gargoyles are the design's mounts: each a kind of the manufactory, a
 // creature of gargoyle-creatures.yaml in the order it is written, standing
 // on a corbel it brings, its panel set into the wall a little out of its
 // face. A cornice of more gargoyles than there are creatures goes round

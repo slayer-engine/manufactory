@@ -11,7 +11,9 @@ const footSquare = 1e-6
 // and stands up straight: a place for a row of shops. Mid is the middle of
 // its foot, Out the horizontal unit vector away from the tower there, Along
 // the horizontal unit vector along it to the right of a viewer looking at
-// it from outside, and Length how long it is. Clear is the stretches of it,
+// it from outside, and Length how long it is.
+//
+// Clear is the stretches of it,
 // as distances from its middle along it, that no other part of the plan
 // covers; none given means all of it. All of it is in the tower's frame, in
 // metres.

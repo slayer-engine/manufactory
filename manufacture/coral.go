@@ -38,6 +38,8 @@ func Coral(spec CoralSpec) (Kind, error) {
 
 type coralMaker struct{ spec CoralSpec }
 
+// made grows one colony of branching coral to the spec's height, radius
+// and levels. It refuses a seed that was not made.
 func (maker coralMaker) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -157,6 +159,9 @@ func coralliteRelief(angle, height, radius float64) float64 {
 	return math.Min(.0012, radius*.10) * (rim - .7*centre)
 }
 
+// normals are the branch's vertex normals: creased, unless the branch is
+// fine or has corallites, when each is the average of the faces that
+// share its vertex.
 func (branch coralBranch) normals(skin surface) [][3]maths.Vec {
 	if !branch.fine && !branch.corallites {
 		return creased(skin)
@@ -183,6 +188,8 @@ func (branch coralBranch) normals(skin surface) [][3]maths.Vec {
 // geometry for individual polyps. Coordinates are metres in colony space.
 type coralTexture struct{ seed uint64 }
 
+// At is the colony's base colour at a point, mottled by a large and a fine
+// noise.
 func (texture coralTexture) At(point maths.Vec) maths.Light {
 	large := noise.Gradient(texture.seed+1, point.X*22, point.Y*22, point.Z*22)
 	fine := noise.Gradient(texture.seed+2, point.X*180, point.Y*180, point.Z*180)

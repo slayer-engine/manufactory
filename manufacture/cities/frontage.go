@@ -9,15 +9,18 @@ import (
 // A street along water is a line of fronts. A canal or a quay has its
 // wall, then a paved street a few metres wide, then the houses, their
 // fronts to the water and their doors on the street, row after row along
-// the bank, with a lane across between each row and the next. At a bend
-// the line of fronts bends with the water, and a row that would turn the
-// corner stops short of it, so that two rows meet at a cross street and
-// not in a heap of roofs.
+// the bank, with a lane across between each row and the next.
+//
+// At a bend the line of fronts bends with the water, and a row that would
+// turn the corner stops short of it, so that two rows meet at a cross
+// street and not in a heap of roofs.
 //
 // A frontage lays what it is given along that line of fronts, which is the
 // middle line of the channel moved sideways by an offset and mitred at its
 // joints. A terrace is laid as runs end to end, the front of each on the
-// line, with a gap between runs. A tree or a boat is laid at the spacing
+// line, with a gap between runs.
+//
+// A tree or a boat is laid at the spacing
 // its data gives, one to each stretch of that length. A run or an item is
 // laid only where it fits whole between the ends of one straight reach of
 // the line, short of each end by half a gap and, where the line turns

@@ -26,7 +26,9 @@ func (drawing *drawer) deckKitOf(at place) deckKit {
 // deck is the roof a tier above leaves bare, made a place to be: boards
 // over its slab, a railing round its three open sides, a row of planters
 // inside the front rail, a table and chairs, and sometimes a pergola over
-// them. The level is how many tiers are under it, so each deck is drawn
+// them.
+//
+// The level is how many tiers are under it, so each deck is drawn
 // anew. In the building's frame, everything inside the area. The boards
 // and the railing run its whole length; what stands on it keeps clear of
 // the first part of it, as far as the taken gives, where a telescope is.

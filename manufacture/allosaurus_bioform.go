@@ -122,6 +122,9 @@ func allosaurusDeform(p maths.Vec, seconds float64) maths.Vec {
 	}
 	return p
 }
+
+// allosaurusBody lofts the trunk through the authored stations from tail
+// to snout, posed for the time in seconds.
 func allosaurusBody(seconds float64) (*mesh.Mesh, error) {
 	// x, center y, height radius, width radius, squareness (authored).
 	stations := [][5]float64{{-4.2, 1.56, .02, .02, 1}, {-3.7, 1.61, .09, .08, 1}, {-3, 1.66, .20, .15, 1}, {-2.2, 1.72, .33, .25, 1}, {-1.5, 1.79, .47, .34, 1}, {-.8, 1.85, .60, .45, 1}, {-.2, 1.88, .67, .49, 1}, {.5, 1.91, .63, .47, 1}, {1.05, 1.95, .49, .38, 1}, {1.4, 2.06, .33, .26, 1}, {1.75, 2.23, .26, .22, 1}, {2.05, 2.34, .29, .23, .8}, {2.30, 2.39, .40, .27, .7}, {2.65, 2.37, .37, .25, .7}, {2.95, 2.30, .28, .19, .75}, {3.18, 2.25, .12, .10, .8}, {3.2, 2.24, .02, .02, 1}}
@@ -189,6 +192,9 @@ func allosaurusBody(seconds float64) (*mesh.Mesh, error) {
 	}
 	return mesh.NewWithRestPoints(posed, rest, faces, sealSmoothNormals(posed, faces), true)
 }
+
+// allosaurusLeg is the four points of one leg's chain at the time in
+// seconds, on a two-second stride; side is the sign of the leg's z.
 func allosaurusLeg(seconds, side float64) (maths.Vec, maths.Vec, maths.Vec, maths.Vec) {
 	phase := math.Mod(seconds/2, 1)
 	if phase < 0 {

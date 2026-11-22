@@ -12,6 +12,8 @@ import (
 // The three-second cycle is authored; it is not measured swimming.
 type orcaClean05Kind struct{}
 
+// made is the orca at phase nought of its swim. It refuses a seed that was
+// not made.
 func (orcaClean05Kind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -24,6 +26,8 @@ func (orcaClean05Kind) made(from seed) (good, error) {
 	return good{native: parts, extent: &box}, nil
 }
 
+// madeAtTime is the orca at a time in its three-second swim. It refuses a
+// seed that was not made, and any detail but quick.
 func (orcaClean05Kind) madeAtTime(from seed, detail string, at time.Duration) (good, error) {
 	if !from.made() {
 		return good{}, errGood

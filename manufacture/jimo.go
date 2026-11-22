@@ -13,10 +13,13 @@ import (
 // https://ntrs.nasa.gov/citations/20120016895
 type jimo struct{}
 
+// madeAt is made at any detail: the craft has the one representation.
 func (m jimo) madeAt(from seed, detail string) (good, error) {
 	return m.made(from)
 }
 
+// made assembles the craft from its parts and materials. It refuses a seed
+// that was not made.
 func (jimo) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -39,6 +42,8 @@ func (jimo) made(from seed) (good, error) {
 	return *g, nil
 }
 
+// jimoBoom adds the boom: four radiator banks, each narrower than the one
+// before, and the hinges between them.
 func jimoBoom(a *instrumentAssembly) {
 	// Four progressively narrower radiator banks and three boom hinges.
 	for _, bank := range []struct {
@@ -78,6 +83,8 @@ func jimoBoom(a *instrumentAssembly) {
 	}
 }
 
+// jimoRadiators adds one bank of radiator bays at a base and height along
+// the boom, span wide, to the side given by the sign of side.
 func jimoRadiators(a *instrumentAssembly, side, base, height, span float64, bays int) {
 	left := .57
 	if side < 0 {
@@ -101,6 +108,8 @@ func jimoRadiators(a *instrumentAssembly, side, base, height, span float64, bays
 	}
 }
 
+// jimoScienceBus adds the science bus: the box of the body, three rods
+// with foil boxes, and a finned panel on each side.
 func jimoScienceBus(a *instrumentAssembly) {
 	a.box(2.3, 3.45, 1.85, maths.V(-1.15, -.95, -.93), body)
 	for _, x := range []float64{-.74, .0, .74} {

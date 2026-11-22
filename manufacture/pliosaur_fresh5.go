@@ -106,12 +106,17 @@ func PliosaurFresh5(phase float64) ([]thing.Thing, error) {
 
 type pliosaurTexture5 struct{}
 
+// At is the skin's colour at a point: a dark mark on each side of the
+// head, and a grey-green elsewhere.
 func (pliosaurTexture5) At(p maths.Vec) maths.Light {
 	if p.X > .73 && p.X < 1.33 && p.Y < -.022 && p.Y > -.028 && math.Abs(p.Z) > .025 {
 		return maths.RGB(.055, .065, .06)
 	}
 	return maths.RGB(.31, .35, .32)
 }
+
+// pliosaurTooth5 is the mesh of one pointed tooth of a radius and length,
+// set at a root point.
 func pliosaurTooth5(root maths.Vec, radius, length float64) (*shape.Mesh, error) {
 	const n = 12
 	v := []maths.Vec{}

@@ -76,6 +76,8 @@ var squidTwoRest = sync.OnceValues(func() (*shape.Mesh, error) {
 
 type squidTwoSkin struct{}
 
+// At is the skin's colour at a point in rest coordinates: dark marks at the
+// side of the head, and a mottled red elsewhere.
 func (squidTwoSkin) At(p maths.Vec) maths.Light {
 	// Posed mesh supplies rest coordinates; these marks are artistic, not data.
 	n := noise.Fractal(823, p.X*23, p.Y*23, p.Z*23, 3)

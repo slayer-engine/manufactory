@@ -12,7 +12,9 @@ import (
 // frame round it, cells laid on it in a grid with a gap between them,
 // bus bars in the gaps between columns, an optional cover glass over
 // each cell, a hinge line with a fitting at each end, a yoke from the bus
-// with a fitting at its root, and a harness along the yoke. Every number
+// with a fitting at its root, and a harness along the yoke.
+//
+// Every number
 // is the craft's: how many panels and how big, the cells and their
 // pitch, where the hinge lines fall, how long the yoke is and which face
 // carries the cells.

@@ -13,6 +13,8 @@ import (
 // materials, corneas and whiskers. It is a static specimen, not a clock.
 type baySealKind struct{}
 
+// made is the bay scene's seal as one posed specimen: skin, eyes and
+// whiskers. It refuses a seed that was not made.
 func (baySealKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -61,7 +63,11 @@ func (baySealKind) made(from seed) (good, error) {
 
 type baySealWetPaint struct{ spots texture.Texture }
 
+// At is the wet coat's colour at a point, with no footprint.
 func (coat baySealWetPaint) At(point maths.Vec) maths.Light { return coat.Within(point, 0) }
+
+// Within is the wet coat's colour at a point, over a footprint in metres:
+// spots on a dark wet base, and the nose.
 func (coat baySealWetPaint) Within(point maths.Vec, footprint float64) maths.Light {
 	spots := texture.Sample(coat.spots, point, footprint)
 	base := maths.RGB(.021, .019, .016)

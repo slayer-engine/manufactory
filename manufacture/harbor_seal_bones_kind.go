@@ -14,6 +14,8 @@ type harborSealBonesKind struct{}
 // sealBone is the colour of dry bone, chosen.
 var sealBone = maths.RGB(.62, .57, .48)
 
+// made is the harbor seal's skeleton alone, bones without skin. It refuses
+// a seed that was not made.
 func (harborSealBonesKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

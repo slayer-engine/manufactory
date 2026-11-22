@@ -10,7 +10,9 @@ import (
 
 // A school: many fish of one species, packed as the row says schools
 // pack, about one fish to a cube of body length, each heading near the
-// school's heading. The school is a rounded body of fish three parts
+// school's heading.
+//
+// The school is a rounded body of fish three parts
 // long to two wide to one high, as the row gives it. Only a few fish are
 // made, each its own size, markings and phase of the stroke; every fish
 // of the school is one of those, placed, a little larger or smaller. The

@@ -49,6 +49,8 @@ var harborSealRelaxed = SealRigPose{
 	Fore: [2]float64{-.30, -.22}, Hind: [2]float64{.10, -.10},
 }
 
+// made is the harbor seal in the kind's look, seeded from the seed. It
+// refuses a seed that was not made.
 func (kind harborSealKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

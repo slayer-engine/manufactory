@@ -11,15 +11,19 @@ import (
 // bus, 0.457 m bus depth, 1.37 m reflector, and 6.8 m deployed span come from
 // NASA's spacecraft directory and Historical Data Book. Locations of small
 // fittings and their surface finishes follow the flight diagram by eye.
+//
 // https://ntrs.nasa.gov/citations/19900020099
 // https://ntrs.nasa.gov/citations/19880016046
 // https://science.nasa.gov/resource/mariner-10-diagram/
 type mariner10 struct{}
 
+// madeAt is made at any detail: the craft has the one representation.
 func (m mariner10) madeAt(from seed, detail string) (good, error) {
 	return m.made(from)
 }
 
+// made assembles the deployed craft from its parts and materials. It
+// refuses a seed that was not made.
 func (mariner10) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -115,6 +119,8 @@ func marinerWing(side float64) solarArray {
 	}
 }
 
+// marinerEquipment adds the off-axis reflector with its feed and tripod,
+// the low-gain mast, the magnetometer boom and the imaging telescopes.
 func marinerEquipment(a *instrumentAssembly) {
 	// Off-axis reflector, feed and feed tripod.
 	pose := maths.NewSubspace(maths.V(.34, .77, 1.08), maths.About(maths.XAxis, .48), 1)

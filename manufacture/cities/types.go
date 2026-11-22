@@ -33,14 +33,17 @@ type Rendered struct {
 
 // Lamp is a light a part carries: the heat of its colour in kelvin and its
 // luminance at a metre in the kit's relative light, the unit a set's lamp
-// is given in, shining every way. A Tint, if it is not nought, is the
-// colour of the light instead, as amounts of light from the three srgb
-// lamps, in linear light: a neon tube's glass has a colour that no heat of
-// a black body has. The heat is then not read. Beyond is how far in metres from the
-// middle of the part the light starts, so that nothing nearer than that
-// shades what it lights: nought for the manufactory's own distance, and
-// more than the radius of a thin shell that the light is inside and
-// passes.
+// is given in, shining every way.
+//
+// A Tint, if it is not nought, is the colour of the light instead, as
+// amounts of light from the three srgb lamps, in linear light: a neon
+// tube's glass has a colour that no heat of a black body has. The heat is
+// then not read.
+//
+// Beyond is how far in metres from the middle of the part the light starts,
+// so that nothing nearer than that shades what it lights: nought for the
+// manufactory's own distance, and more than the radius of a thin shell that
+// the light is inside and passes.
 type Lamp struct {
 	Heat, Luminance, Beyond float64
 	Tint                    maths.Light

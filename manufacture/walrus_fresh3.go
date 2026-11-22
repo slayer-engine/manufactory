@@ -180,6 +180,9 @@ func WalrusFresh3(yaw, phase float64) ([]thing.Thing, error) {
 	}
 	return parts, nil
 }
+
+// walrusFresh3Tooth is the mesh of one tusk, curved from its root to its
+// tip and passed through warp; side is the sign of z.
 func walrusFresh3Tooth(side float64, warp func(maths.Vec) maths.Vec) (*shape.Mesh, error) {
 	const n, m = 18, 20
 	v := []maths.Vec{}

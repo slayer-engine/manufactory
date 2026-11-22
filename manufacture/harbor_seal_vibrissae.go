@@ -11,7 +11,9 @@ import (
 // "a grid-like pattern that includes 7 rows and 9 columns", arclength
 // falling from caudal to rostral (Graff and others 2024, Journal of
 // Experimental Biology 227(22), Europe PMC PMC11634035), read here as
-// one side's array. The longest "tended to be found in the lower rows
+// one side's array.
+//
+// The longest "tended to be found in the lower rows
 // and posterior columns", and phocid whiskers run "from about 1.5 cm to
 // 10 cm" (Ginter Summarell and others 2015, PLoS ONE 10(7) e0127941).
 // Each row's count, the places, lengths and angles are chosen.
@@ -84,6 +86,8 @@ func (mold *sealMold) vibrissa(strand sealStrand) {
 // sealMystacials; chosen.
 var sealWhiskersInRow = [sealWhiskerRows]int{7, 8, 7, 7, 6, 5, 4}
 
+// whiskers sets the array of whiskers of one side on the pad, row by row,
+// each strand at its anchor; side is the sign of z.
 func (rig *SealRig) whiskers(pose SealRigPose, side float64, _ SealLook, molds *sealMolds) error {
 	for row, count := range sealWhiskersInRow {
 		for column := range count {
@@ -124,6 +128,8 @@ const (
 	sealBrowOut, sealBrowAhead, sealBrowAside = .50, .70, .30
 )
 
+// brow sets the row of brow whiskers above the eye of one side; side is the
+// sign of z.
 func (rig *SealRig) brow(pose SealRigPose, side float64, _ SealLook, molds *sealMolds) error {
 	for index := range sealBrowCount {
 		step := float64(index)

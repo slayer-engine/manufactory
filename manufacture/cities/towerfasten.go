@@ -16,7 +16,9 @@ import (
 // wide, and each tile is a node. The leveller gives a tile its own level
 // by how much of the film it spans, which is less than a band of storeys
 // spans, so a tile makes its fasteners only when the eye is close enough
-// to count them, and a face further off never makes any. A face drawn
+// to count them, and a face further off never makes any.
+//
+// A face drawn
 // below the demo level has none, so the lit panes that level keeps are
 // as they were.
 

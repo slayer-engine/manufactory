@@ -17,12 +17,15 @@ type madeAtDetail interface {
 // there is none of is refused, naming the kinds there are.
 //
 // A thing that is refused as a mesh where it stands is left out, and the
-// rest are kept. A finding of the telescope study, 2026-11-19: the
-// catalogue's observatory builds its drum and its dome through different
-// turns, so the two rims that meet differ, and at some places, at any
-// scale, its mesh is refused for an edge two faces run the same way. A
-// nudge of up to a fifth of a metre does not change that. The kind is in
-// the geometry reference, so it is not changed here; it is the
+// rest are kept.
+//
+// A finding of the telescope study, 2026-11-19: the catalogue's
+// observatory builds its drum and its dome through different turns, so the
+// two rims that meet differ, and at some places, at any scale, its mesh is
+// refused for an edge two faces run the same way.
+//
+// A nudge of up to a fifth of a metre does not change that. The kind is
+// in the geometry reference, so it is not changed here; it is the
 // catalogue's to fix, and until it is some telescopes are not drawn.
 func withMounts(made good, mounts []cities.Mount, from seed,
 	detail string) (good, error) {

@@ -22,10 +22,14 @@ const retailTie = 0.2
 // retailed is the good with shops in the foot of a tower, if its recipe
 // pins retail on and the tower is one that can have them: a single plain
 // rectangle, which cities.Tower.Footed has lifted on an open storey of the
-// height of a unit. The shops stand in that storey, each wall of the tower
+// height of a unit.
+//
+// The shops stand in that storey, each wall of the tower
 // given a row of the retail units of retail_ground.go, drawn once and
 // shared, their fronts a hand's width behind the plane of the wall and
-// their rooms running back into the building. A corner of the tower and its
+// their rooms running back into the building.
+//
+// A corner of the tower and its
 // middle are plain wall. A tower whose recipe does not pin retail on, or
 // that cannot have shops, is returned as it is, with no open storey.
 func retailed(made good, spec TowerSpec, tower *cities.Tower, from seed,
@@ -90,6 +94,7 @@ func faceTurn(face cities.FootFace) maths.Orientation {
 // material the data fills a podium with: the pieces given, which are bands
 // of wall where a face had no room for a unit, and, in all of the
 // rectangle but the bands the shops fill, the four corners and the middle.
+//
 // The tower is a rectangle, so the first face and the one after it say how
 // wide and how deep it is. A tower with no room for a room in it is plain
 // wall all through.
