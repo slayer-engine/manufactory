@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 	yaml "gopkg.in/yaml.v3"
 )
 
@@ -37,7 +37,7 @@ type Rung struct {
 // is drawn at the first rung, and any other at the finest rung whose
 // pixels its span reaches. It refuses an eye that sees nothing, and a
 // ladder that is empty, does not start at nought or does not rise.
-func NewLeveller(eye sensor.Eye, ladder []Rung) (Leveller, error) {
+func NewLeveller(eye strategies.Eye, ladder []Rung) (Leveller, error) {
 	if err := eye.Check(); err != nil {
 		return nil, err
 	}

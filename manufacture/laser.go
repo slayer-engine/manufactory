@@ -6,8 +6,8 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/emit"
-	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -58,13 +58,13 @@ func (laser Laser) Extent() (maths.Box, error) {
 
 // seen is how an eye sees the beam's box.
 func (laser Laser) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	if err := by.Check(); err != nil {
-		return sensor.Seen{}, err
+		return strategies.Seen{}, err
 	}
 	box, err := laser.Extent()
 	if err != nil {
-		return sensor.Seen{}, err
+		return strategies.Seen{}, err
 	}
 	return by.Cover(transformed(box, at)), nil
 }

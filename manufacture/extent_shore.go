@@ -5,8 +5,8 @@ import (
 
 	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/manufacture/cities"
-	"github.com/janearc/slayer/manufacture/sensor"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 )
 
 // the kinds a shore asks for, said from their recipes. Each says its box
@@ -80,7 +80,7 @@ func (row scaleHuman) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the scale figure, from its extent.
 func (row scaleHuman) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
 
@@ -120,7 +120,7 @@ func cornerReach(box maths.Box) float64 {
 
 // seen is how an eye sees the plant, from its extent.
 func (plant seasonalPlant) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(plant, from, at, by)
 }
 
@@ -135,7 +135,7 @@ func (row pierRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the pier, from its extent.
 func (row pierRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
 
@@ -150,7 +150,7 @@ func (row villageRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the village, from its extent.
 func (row villageRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
 
@@ -166,7 +166,7 @@ func (row villageHouseRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the village house, from its extent.
 func (row villageHouseRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
 
@@ -185,7 +185,7 @@ func (row bridgeRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the bridge, from its extent.
 func (row bridgeRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
 
@@ -224,7 +224,7 @@ func mountedExtent(box maths.Box, mounts []cities.Mount,
 
 // seen is how an eye sees the condominium, from its extent.
 func (row condominiumRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
 
@@ -248,7 +248,7 @@ func (row towerRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the tower, from its extent.
 func (row towerRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
 
@@ -277,7 +277,7 @@ func (row superblockRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the superblock, from its extent.
 func (row superblockRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
 
@@ -307,7 +307,7 @@ func (row lashedStreetRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the lashed street, from its extent.
 func (row lashedStreetRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
 
@@ -333,6 +333,6 @@ func (row boatRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees the boat, from its extent.
 func (row boatRow) seen(from seed, at maths.Subspace,
-	by sensor.Eye) (sensor.Seen, error) {
+	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
