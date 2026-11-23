@@ -58,6 +58,17 @@ const (
 // a spacecraft already names, so a craft that wants a cover dresses it.
 const solarCover slot = romanGoldBlanket + spaceOne
 
+// solarBar is the matter of a polished bus bar, for a craft whose mirror
+// is held to its own extent: a bar dressed as the mirror would be part of
+// the mirror. A craft that wants one dresses it.
+const solarBar slot = solarCover + spaceOne
+
+// solarMetal is the matter of an array's frame and hardware, for a craft
+// whose structure is held to a count of faces: an array's rails, hinges
+// and fittings dressed as the structure would be one mesh with it. A
+// craft that wants one dresses it.
+const solarMetal slot = solarBar + spaceOne
+
 var errSolarArray = errors.New("manufacture: a solar array needs panels " +
 	"and cells of a size above nought, and a cell grid that fits the panel")
 

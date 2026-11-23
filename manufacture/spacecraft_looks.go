@@ -95,6 +95,9 @@ func spacecraftLooks(design string) looks {
 	if design == "webb" {
 		made[solarCover] = thing.Polished("solar cell cover glass", solar,
 			spacecraftValue("gloss"), spacecraftValue("index"))
+		// the bars are polished as the mirror is, and are not the mirror
+		made[solarBar] = thing.Polished("solar bus bar", mirror,
+			spacecraftValue("gloss"), spacecraftValue("index"))
 	}
 	if design == "roman" {
 		made[romanShade] = thing.Polished("black aperture shade fabric",
@@ -105,6 +108,9 @@ func spacecraftLooks(design string) looks {
 			Colour: maths.Grey(.65), Gloss: .43, Metal: thing.Aluminium()}
 		made[romanGoldBlanket] = &thing.Material{Name: "gold thermal blanket",
 			Colour: maths.RGB(.77, .51, .12), Gloss: .58, Metal: thing.Gold()}
+		// the array's metalwork is the colour of the structure, and a
+		// mesh of its own
+		made[solarMetal] = thing.Diffuse("solar array frame", structure)
 	}
 	return made
 }

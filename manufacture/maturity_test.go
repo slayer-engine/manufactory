@@ -77,14 +77,16 @@ func TestMaturityCountsTheTelescopesGeometry(t *testing.T) {
 		// The looks are counted from spacecraftLooks: eight matters,
 		// which are the body, the solar cells, the two mirrors, the
 		// structure, the foil, the radiator panel and the gold hardware.
-		// Webb adds the cover glass of its cells: nine. Roman adds its
-		// shade, its second string of cells and two blankets, and the
-		// shade and the string are numbered as the panel and the gold
-		// hardware are, which Roman never builds: ten.
+		// Webb adds the cover glass of its cells and the bus bars between
+		// them, which are polished as its mirror is and are not the
+		// mirror: ten. Roman adds its shade, its second string of cells,
+		// two blankets and the metalwork of its array, and the shade and
+		// the string are numbered as the panel and the gold hardware
+		// are, which Roman never builds: eleven.
 		{"spitzer", 57, 8, 784, [3]float64{4.08, 4.90, 2.59}},
 		{"hubble", 104, 8, 576, [3]float64{12.00, 16.06, 3.69}},
-		{"webb", 183, 9, 1920, [3]float64{14.16, 11.64, 21.20}},
-		{"roman", 190, 10, 1152, [3]float64{4.40, 5.50, 12.70}},
+		{"webb", 183, 10, 1920, [3]float64{14.16, 11.64, 21.20}},
+		{"roman", 190, 11, 1152, [3]float64{4.40, 5.50, 12.70}},
 	} {
 		got := rows[want.name]
 		looks := want.looks

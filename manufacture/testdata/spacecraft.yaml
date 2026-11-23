@@ -103,9 +103,20 @@ profiles:
       - material: secondary mirror
         ray: {at: {x: 0, y: 0, z: -5}, dir: {x: 0, y: 0, z: 1}}
         hit: true
+      # Two panels lie across the craft, each 1.728 m wide with 0.084 m
+      # between them, so the +x panel is from 0.042 to 1.770 m. Its sixteen
+      # rows of cells, 0.108 m apart, run from the outer edge in: the first
+      # eight, 0.910 to 1.766 m, are the first string, and the last eight,
+      # 0.046 to 0.902 m, the second.
       - material: solar array
+        ray: {at: {x: 1.3, y: 5, z: 0}, dir: {x: 0, y: -1, z: 0}}
+        hit: true
+      - material: second solar cell string
         ray: {at: {x: 0.4, y: 5, z: 0}, dir: {x: 0, y: -1, z: 0}}
         hit: true
+      - material: solar array
+        ray: {at: {x: 0.4, y: 5, z: 0}, dir: {x: 0, y: -1, z: 0}}
+        hit: false
       - material: solar array
         ray: {at: {x: 0, y: 5, z: 0}, dir: {x: 0, y: -1, z: 0}}
         hit: false

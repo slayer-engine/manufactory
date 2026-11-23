@@ -145,7 +145,7 @@ func webbArray(size spacecraftSize, base, aside, thickness float64,
 		panels: panels, cells: cells,
 		yoke: solarYoke{length: run, radius: radius, rootOffset: behind,
 			tipOffset: behind, across: []float64{spaceZero}},
-		looks: solarLooks{cell: leaf, cover: solarCover, bar: spaceMirror,
+		looks: solarLooks{cell: leaf, cover: solarCover, bar: solarBar,
 			substrate: spaceStructure, frame: spacePanel,
 			hardware: spaceStructure},
 	}

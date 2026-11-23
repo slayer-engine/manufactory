@@ -343,8 +343,8 @@ func romanArray(size spacecraftSize) solarArray {
 		panels: panels, cells: romanCells(panels, aperture),
 		yoke: romanRails(panels, aperture),
 		looks: solarLooks{cell: leaf, bar: romanSilverBlanket,
-			substrate: romanShade, frame: spaceStructure,
-			hardware: spaceStructure},
+			substrate: romanShade, frame: solarMetal,
+			hardware: solarMetal},
 	}
 }
 
