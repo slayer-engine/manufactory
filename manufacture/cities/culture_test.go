@@ -17,7 +17,7 @@ func drawerOf(t *testing.T, culture string, seed Seed) *drawer {
 	return drawing
 }
 
-func TestEveryCultureLoadsAndEveryElementIsPicked(t *testing.T) {
+func TestEveryCultureLoadsAndEveryElementIsPickedOrRecalled(t *testing.T) {
 	names := cultureNames()
 	for _, want := range []string{"groningen", "portofino", "midwest",
 		"condominium"} {

@@ -69,12 +69,9 @@ func TestAPassWithNoLevellerIsRefused(t *testing.T) {
 // its right and some of them near an eye at one end and far from it.
 const longWindowPitch = 10.0
 
-// longFacade is a face four hundred metres long of one storey of the
-// culture's windows, made at the demo level. The culture draws a few
-// windows for a bay, which a face this long spreads over its whole length
-// with none near either end, so the storey is the first window it draws
-// repeated every longWindowPitch along the face.
-func longFacade(t *testing.T) facade {
+// drawnLongFacade is the face four hundred metres long that the culture
+// draws, its windows as it draws them, made at the demo level.
+func drawnLongFacade(t *testing.T) facade {
 	t.Helper()
 	drawing := drawerOf(t, "portofino", 1)
 	drawing.level = demoLevel
@@ -83,6 +80,39 @@ func longFacade(t *testing.T) facade {
 	if drawing.trouble != nil {
 		t.Fatal(drawing.trouble)
 	}
+	return facade
+}
+
+// The windows of a long face are spread over all of it: from one end to
+// the first, between windows and from the last to the other end there is
+// the same gap (house.go spread). The culture draws a few windows for a
+// bay and a face this long gets no more, so the gap is long; whether a
+// long face should have more windows is the culture's to say.
+func TestTheWindowsOfALongFaceReachWithinOneGapOfEachEnd(t *testing.T) {
+	facade := drawnLongFacade(t)
+	windows := facade.Storeys[0]
+	if len(windows) < 2 {
+		t.Fatalf("%d windows on a face to look at", len(windows))
+	}
+	first, last := windows[0], windows[len(windows)-1]
+	gap := windows[1].Left - windows[1].ShutterWidth -
+		(first.Left + first.Width + first.ShutterWidth)
+	start := first.Left - first.ShutterWidth
+	end := facade.Width - (last.Left + last.Width + last.ShutterWidth)
+	if start > gap+closeEnough || end > gap+closeEnough {
+		t.Errorf("windows start %v m from the left end and stop %v m from "+
+			"the right, with %v m between them", start, end, gap)
+	}
+}
+
+// longFacade is a face four hundred metres long of one storey of the
+// culture's windows, made at the demo level. The culture draws a few
+// windows for a bay, which a face this long spreads over its whole length
+// with none near either end, so the storey is the first window it draws
+// repeated every longWindowPitch along the face.
+func longFacade(t *testing.T) facade {
+	t.Helper()
+	facade := drawnLongFacade(t)
 	window := facade.Storeys[0][0]
 	var row []facadeOpening
 	end := facade.Width - window.Width
@@ -148,11 +178,6 @@ func TestANearWindowIsDemoAndAFarOneHullUnderOneLeveller(t *testing.T) {
 		return level != hullLevel
 	}) {
 		t.Errorf("the far windows are %v", far)
-	}
-	if !slices.ContainsFunc(facade.Storeys[0], func(opening facadeOpening) bool {
-		return opening.Left > 300
-	}) {
-		t.Error("the long face has no window far along it")
 	}
 }
 
