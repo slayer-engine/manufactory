@@ -9,10 +9,14 @@ import (
 )
 
 // Distances, in metres straight ahead of the eye of lookingDown, at which
-// a gargoyle spans well under a pixel, a few pixels and many.
+// a gargoyle spans well under a pixel, a few pixels and many. A span in
+// pixels falls as the distance grows, and a gargoyle of the cornice spans
+// between 4700 and 6300 pixels at a metre, measured, so that from 1600 to
+// 4700 m it spans more than a pixel and under four, as mountMid says, and
+// at 600 m it spans eight to ten.
 const (
 	mountFar    = 60000.0
-	mountMid    = 600.0
+	mountMid    = 2000.0
 	mountNear   = 30.0
 	leastMounts = 3
 )
