@@ -153,9 +153,9 @@ func TestCyberSurfacesAreGrimedAndWetAndOthersAreNot(t *testing.T) {
 	cyber := plainPins(skinConcrete)
 	cyber.Cyber = &yes
 	wet := towerNumber(t, "cyber-wet-gloss")
+	plainTower := towerOf(t, 3, 0, plain)
 	// Poured concrete is not quite dull (the culture gives it a gloss of
 	// 0.02); what a dry pier is not is wet, which is near a mirror.
-	plainTower := towerOf(t, 3, 0, plain)
 	for _, one := range named(drawnTower(t, plainTower, "demo",
 		0), "pier") {
 		if one.Material.Gloss >= wet-tolerance {
