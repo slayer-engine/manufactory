@@ -1,5 +1,5 @@
 # Authored architectures and physical foliage, not measured growth data.
-# Algorithm references and qualitative botanical sources are in doc/vegetation-families.md.
+# Algorithm references and qualitative botanical sources are in doc/model/vegetation/vegetation-families.md.
 ---
 profiles:
 - status: picked
