@@ -153,7 +153,8 @@ func TestWalrusOutlineFlankAndCrownLieOnIt(t *testing.T) {
 		section := outline.at(x)
 		y := section.centre + .4*section.high
 		z, ok := outline.flank(x, y)
-		if !ok || !(math.Abs(outline.distance(maths.V(x, y, z))) <= near) {
+		onFlank := maths.V(x, y, z)
+		if !ok || !(math.Abs(outline.distance(onFlank)) <= near) {
 			t.Fatalf("flank at %.1f: %.3f, found %v", x, z, ok)
 		}
 		top, ok := outline.crown(x, .4*section.wide)
