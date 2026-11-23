@@ -39,10 +39,10 @@ func birdToePieces(body *birdBody) []birdPiece {
 	return pieces
 }
 
-// TestAFrigatebirdsFoldedWingIsNotBelowItsToes is the test of the fold:
+// TestAFrigateBirdsFoldedWingIsNotBelowItsToes is the test of the fold:
 // standing, the lowest point of the feathers and coverts of the folded
 // wing is no lower than the lowest point of the toes.
-func TestAFrigatebirdsFoldedWingIsNotBelowItsToes(t *testing.T) {
+func TestAFrigateBirdsFoldedWingIsNotBelowItsToes(t *testing.T) {
 	body := birdTestBody(t, birdFrigatebird)
 	frames := body.bones.Frames(body.standing())
 	wingLow, bone := birdLowestOf(body, birdWingPieces(body), frames)
@@ -53,11 +53,11 @@ func TestAFrigatebirdsFoldedWingIsNotBelowItsToes(t *testing.T) {
 	}
 }
 
-// TestAFrigatebirdsToesAreOnTheGround: the bird is not lifted to clear
+// TestAFrigateBirdsToesAreOnTheGround: the bird is not lifted to clear
 // its wing. Its toes' lowest point is on the ground, y nought, to a
 // millimetre, and the lowest point of the whole bird is within a
 // centimetre of it.
-func TestAFrigatebirdsToesAreOnTheGround(t *testing.T) {
+func TestAFrigateBirdsToesAreOnTheGround(t *testing.T) {
 	body := birdTestBody(t, birdFrigatebird)
 	frames := body.bones.Frames(body.standing())
 	toeLow, _ := birdLowestOf(body, birdToePieces(body), frames)
@@ -75,10 +75,10 @@ func TestAFrigatebirdsToesAreOnTheGround(t *testing.T) {
 
 // TestRaisingTheWingDoesNotMoveTheRestOfTheBird is an anti-test: the
 // frigatebird's trunk, tail and toes are where they were with the wing
-// unraised, and only its wing feathers have moved, upward, the longest
-// primary's tip by more than three centimetres, the amount it hung.
+// unraised, and only its wing has moved, upward, the tip of the longest
+// primary by more than three centimetres, a little under what it hung.
 func TestRaisingTheWingDoesNotMoveTheRestOfTheBird(t *testing.T) {
-	const gain = .03 // the wing hung .035 m; picked as a little under that
+	const gain = .03 // the tip hung .035 m below the toes; picked below that
 	body := birdTestBody(t, birdFrigatebird)
 	raised := body.bones.Frames(body.standing())
 	flat := body.bones.Frames(body.standingRaised(0))
@@ -106,10 +106,10 @@ func birdHangs(body *birdBody) bool {
 	return wingLow < toeLow
 }
 
-// TestOnlyAWingThatWouldHangIsRaised is an anti-test. For each species
+// TestOnlyABirdWhoseWingWouldHangIsRaised is an anti-test. For each species
 // the wing is raised if and only if, unraised, its lowest point is below
 // the toes'. A bird whose wing clears its toes stands exactly as it did.
-func TestOnlyAWingThatWouldHangIsRaised(t *testing.T) {
+func TestOnlyABirdWhoseWingWouldHangIsRaised(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		pose := body.standingRaised(0)
 		hangs := birdHangs(body)
@@ -122,11 +122,11 @@ func TestOnlyAWingThatWouldHangIsRaised(t *testing.T) {
 	})
 }
 
-// TestTheFrigatebirdsWingHangsUnraisedAndTheHeronsDoesNot is the other
+// TestTheFrigateBirdsWingHangsUnraisedAndTheHeronsDoesNot is the other
 // way to the test above: the frigatebird, on legs of a few centimetres,
 // has a wing that hangs below its toes without the rise, and the grey
 // heron, on a tarsus about six times as long, has one that does not.
-func TestTheFrigatebirdsWingHangsUnraisedAndTheHeronsDoesNot(t *testing.T) {
+func TestTheFrigateBirdsWingHangsUnraisedAndTheHeronsDoesNot(t *testing.T) {
 	for key, want := range map[string]bool{birdFrigatebird: true,
 		"grey-heron": false} {
 		if got := birdHangs(birdTestBody(t, key)); got != want {
