@@ -366,8 +366,8 @@ func (stand j58StandSizes) bellAt(engine j58Sizes,
 	flare := bell.Lip - face
 	normal := math.Hypot(bell.Long*math.Cos(turn), flare*math.Sin(turn))
 	return [coordinatePair]float64{face + flare*(spaceOne-math.Cos(turn)),
-		-bell.Long * math.Sin(turn)}, [coordinatePair]float64{
-		bell.Long * math.Cos(turn) / normal, flare * math.Sin(turn) / normal}
+			-bell.Long * math.Sin(turn)}, [coordinatePair]float64{
+			bell.Long * math.Cos(turn) / normal, flare * math.Sin(turn) / normal}
 }
 
 // bellOutside is a point of the bellmouth's outside, a wall out from its
