@@ -4,20 +4,16 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/celestial/bands"
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/emit"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // testLaser is a beam from the origin straight up, a metre across at its
 // waist, a kilometre long and spreading a degree.
 func testLaser() Laser {
-	point := emit.NewPoint(maths.Vec{}, maths.YAxis,
-		bands.Lines(map[float64]float64{532e-9: 1}))
-	return Laser{Point: point.When(0), Radius: measure.Metres(1),
-		Reach: measure.Metres(1000), Divergence: measure.Degrees(1)}
+	return Laser{At: maths.Vec{}, Toward: maths.YAxis,
+		Radius: measure.Metres(1), Reach: measure.Metres(1000),
+		Divergence: measure.Degrees(1)}
 }
 
 func TestALasersBoxReachesTheFarEndAndAThousandthOfItsProfileOut(t *testing.T) {
@@ -43,19 +39,6 @@ func TestALaserWithNoReachOrNoWaistHasNoBox(t *testing.T) {
 		if _, err := laser.Extent(); err == nil {
 			t.Errorf("a laser with %s was given a box", name)
 		}
-	}
-}
-
-func TestALaserStagesAsOneLampAtTheEndOfTheLamps(t *testing.T) {
-	world := thing.NewWorld()
-	if err := testLaser().Staged(world); err != nil {
-		t.Fatal(err)
-	}
-	if len(world.Lamps) != 1 {
-		t.Errorf("%d lamps, not one", len(world.Lamps))
-	}
-	if err := (Laser{}).Staged(world); err == nil || len(world.Lamps) != 1 {
-		t.Error("a laser with no beam added a lamp or no refusal")
 	}
 }
 

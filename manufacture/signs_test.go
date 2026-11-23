@@ -8,8 +8,9 @@ import (
 	"github.com/janearc/celestial/bands"
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/emit"
+	"github.com/janearc/libtheme-css/spaces/srgb"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/observer"
 )
 
 // signNames are the four kinds that are one sign.
@@ -123,15 +124,26 @@ func TestATintedLightOfNoColourOrNoLuminanceIsRefused(t *testing.T) {
 	}
 }
 
-// luminanceAsWatts is the luminance of the lamp that emit.Of makes of a
-// light, the road that reads watts a steradian, at an exposure of one.
+// luminanceAsWatts is the luminance of a light read as the road that reads
+// watts a steradian reads it, at an exposure of one: its spectrum scaled
+// until, added up over every band, it is the light's strength, and seen by
+// the observer. emit.Of does this; the manufactory never imports emit
+// (decided 2026-10-06, held by TestTheManufactoryImportsNoEmit), so the
+// reading is made here from the description's own spectrum and strength.
 func luminanceAsWatts(t *testing.T, made light) float64 {
 	t.Helper()
-	point, err := emit.Of(made, maths.Vec{}, maths.Up, 1)
-	if err != nil {
-		t.Fatal(err)
+	spectrum := made.Bands()
+	first, last := spectrum.Span()
+	sum := 0.0
+	for band := first; band <= last; band++ {
+		sum += spectrum.Power(band)
 	}
-	return point.When(0).Strength.Luminance()
+	if !(sum > 0) {
+		t.Fatal("a light with no power in any band")
+	}
+	scaled := spectrum.Scale(made.Strength() / sum)
+	red, green, blue := srgb.Light(observer.Swatch(scaled))
+	return maths.RGB(red, green, blue).Luminance()
 }
 
 func TestTwoTintsOfOneLuminanceAreOfOneLuminanceOnTheRoadsThatReadWatts(t *testing.T) {

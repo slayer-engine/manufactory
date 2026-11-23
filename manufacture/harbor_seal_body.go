@@ -31,7 +31,8 @@ func (rig *SealRig) tail(middle maths.Vec) {
 		}
 		for column, first := range ring {
 			next := (column + 1) % len(ring)
-			rig.join(first, ring[next], previous[next], previous[column])
+			rig.joinAround(column, first, ring[next], previous[next],
+				previous[column])
 		}
 		previous = ring
 	}

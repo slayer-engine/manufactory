@@ -75,6 +75,12 @@ const (
 	// walrusOutlineRim is the width over which the edge of the pads' flat
 	// face, and of the tail's end, is rounded, in metres. Picked.
 	walrusOutlineRim = .03
+	// walrusBackReach is how many rims below its crown the outline's back
+	// is looked for, and walrusBackSteps how many times that span is
+	// halved to find it. Picked: the rim never lowers the back by more
+	// than two of itself, and forty halvings leave under a picometre.
+	walrusBackReach = 2
+	walrusBackSteps = 40
 )
 
 // errWalrusOutline is a table of stations the outline cannot be made
@@ -270,6 +276,31 @@ func (outline *walrusOutline) crown(x, z float64) (float64, bool) {
 	}
 	n := section.square
 	return section.centre + section.high*math.Pow(1-math.Pow(out, n), 1/n), true
+}
+
+// back is the height at x along the body and z from the middle plane where
+// distance reads nought: the crown, lowered where the rim rounds the end of
+// the body, so that a landmark set there lies on the outline as it is drawn
+// and not on its sharp section. It is false where crown is, and where the
+// rim leaves no back within walrusBackReach rims below the crown.
+func (outline *walrusOutline) back(x, z float64) (float64, bool) {
+	high, ok := outline.crown(x, z)
+	if !ok {
+		return 0, false
+	}
+	low := high - walrusBackReach*walrusOutlineRim
+	if outline.distance(maths.V(x, low, z)) >= 0 {
+		return 0, false
+	}
+	for range walrusBackSteps {
+		middle := (low + high) / 2
+		if outline.distance(maths.V(x, middle, z)) < 0 {
+			low = middle
+		} else {
+			high = middle
+		}
+	}
+	return (low + high) / 2, true
 }
 
 // girth is the distance round the outline at x, by summing short chords

@@ -5,10 +5,8 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/emit"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // beamFalloff is how far down the beam's Gaussian profile its box reaches:
@@ -24,13 +22,14 @@ var beamEdge = math.Sqrt(math.Log(beamFalloff) / 2)
 var errLaser = errors.New("manufacture: a laser needs a reach and a " +
 	"waist above nothing, and a finite spread")
 
-// Laser is a launch: a beam of light from a place, toward a direction, of a
-// spectrum and strength, with its waist, reach and spread. It is an object
-// of the manufactory that makes no mesh: it lights a world.
+// Laser is a launch: a beam from a place, toward a direction, with its
+// waist, reach and spread. It is an object of the manufactory that makes no
+// mesh: a description of a box of light. The manufactory never calls emit
+// (decided 2026-10-06; a test holds it), so what the beam carries and the
+// lamp it becomes are for whoever stages it, with emit.NewBeam.
 type Laser struct {
-	// Point is where the beam starts, which way it goes and what it
-	// carries, at the moment the scene is staged.
-	Point emit.Lit
+	// At is where the beam starts and Toward which way it goes.
+	At, Toward maths.Vec
 	// Radius is the beam's waist, Reach how far it goes and Divergence its
 	// half-angle.
 	Radius, Reach measure.Length
@@ -53,8 +52,8 @@ func (laser Laser) Extent() (maths.Box, error) {
 		math.IsInf(width, 0) {
 		return maths.Box{}, errLaser
 	}
-	end := laser.Point.At.Add(laser.Point.Toward.Unit().Scale(reach))
-	return maths.SegmentBox(laser.Point.At, end, beamEdge*width), nil
+	end := laser.At.Add(laser.Toward.Unit().Scale(reach))
+	return maths.SegmentBox(laser.At, end, beamEdge*width), nil
 }
 
 // seen is how an eye sees the beam's box.
@@ -68,16 +67,4 @@ func (laser Laser) seen(from seed, at maths.Subspace,
 		return strategies.Seen{}, err
 	}
 	return by.Cover(transformed(box, at)), nil
-}
-
-// Staged adds the beam to a world as a lamp, as a set's laser has always
-// been added: one lamp, at the end of the lamps there are.
-func (laser Laser) Staged(world *thing.World) error {
-	beam, err := emit.NewBeam(laser.Point, laser.Radius, laser.Reach,
-		laser.Divergence)
-	if err != nil {
-		return err
-	}
-	world.Lamp(beam)
-	return nil
 }

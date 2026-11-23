@@ -65,8 +65,9 @@ func buildSealRig(start float64, rings [][]maths.Vec, plain bool) *SealRig {
 		for column := range sealSections {
 			if !sealHole(row, column) {
 				next := (column + 1) % sealSections
-				rig.join(sealIndex(row, column), sealIndex(row, next),
-					sealIndex(row+1, next), sealIndex(row+1, column))
+				rig.joinAround(column, sealIndex(row, column),
+					sealIndex(row, next), sealIndex(row+1, next),
+					sealIndex(row+1, column))
 			}
 		}
 	}
@@ -162,6 +163,24 @@ func (rig *SealRig) add(point maths.Vec, station float64, limb int, weight float
 func (rig *SealRig) join(first, second, third, fourth int) {
 	rig.faces = append(rig.faces, [3]int{first, second, third},
 		[3]int{first, third, fourth})
+}
+
+// joinAround adds a quad of a ring joined to the next, at a column of the
+// ring. The columns of the ring's first half are cut along the diagonal
+// join cuts and those of its second half along the other, so that a quad
+// and its mirror image across the midline plane (a ring's column c lies
+// opposite its column sealSections - c) are cut as mirror images. The
+// skin is then as bilateral in its faces, and so in the normals the
+// landmarks are set by, as it is in its points. A plain rig is the bay
+// scene's seal, held to its original skin by bay_seal_original_test.go,
+// and keeps the one diagonal.
+func (rig *SealRig) joinAround(column, first, second, third, fourth int) {
+	if rig.plain || column < sealSections/2 {
+		rig.join(first, second, third, fourth)
+		return
+	}
+	rig.faces = append(rig.faces, [3]int{first, second, fourth},
+		[3]int{second, third, fourth})
 }
 
 // cap closes a loop of vertices with a pole at the centre, as a fan of

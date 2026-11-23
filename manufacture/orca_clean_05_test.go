@@ -8,6 +8,22 @@ import (
 	"github.com/janearc/slayer/mesh"
 )
 
+// orcaTestPaintSlope is the most the paint's colour changes with a
+// metre's move, per channel. The sharpest edge in the paint is the
+// teeth's, a step from .002 to .006 of the tooth field, which a smooth
+// step crosses at 1.5 / .004 = 375 a metre at its steepest; it mixes
+// ivory against a colour no more than .78 away, so a channel changes by
+// under 375 * .78 = 293 a metre. Four hundred is over it. Measured over
+// the matched hits, the greatest was 108.
+const orcaTestPaintSlope = 400.
+
+// orcaTestColourGap is the largest difference between two colours in
+// any channel.
+func orcaTestColourGap(one, two maths.Light) float64 {
+	return math.Max(math.Abs(one.R-two.R),
+		math.Max(math.Abs(one.G-two.G), math.Abs(one.B-two.B)))
+}
+
 func TestOrcaClean05SkinRestPaintAndMotion(t *testing.T) {
 	at := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
 	var skins []*mesh.Mesh
@@ -92,7 +108,11 @@ func TestOrcaClean05SkinRestPaintAndMotion(t *testing.T) {
 		if rest[0].Sub(rest[1]).Len() > 1e-8 {
 			t.Fatalf("rest paint moved: %v / %v", rest[0], rest[1])
 		}
-		if mats[0].At(rest[0]) != mats[1].At(rest[1]) {
+		// The two rest points agree to rounding, not to the bit, so the
+		// colours may differ by what the paint changes over that gap.
+		gap := rest[0].Sub(rest[1]).Len()
+		if orcaTestColourGap(mats[0].At(rest[0]), mats[1].At(rest[1])) >
+			orcaTestPaintSlope*gap {
 			t.Fatal("rest-paint colour changed")
 		}
 		matched++

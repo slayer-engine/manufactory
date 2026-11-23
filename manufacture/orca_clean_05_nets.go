@@ -183,8 +183,73 @@ func orcaContour(field func(maths.Vec) float64,
 	l orcaLattice,
 ) ([]maths.Vec, [][3]int) {
 	values := l.sample(field)
+	l.joinAll(values)
 	points, cells := l.vertices(values)
 	return orcaCompact(points, orcaDropTwins(l.faces(values, cells, points)))
+}
+
+// orcaJoinDepth is how far inside the surface a sample is put when it is
+// joined to the inside, in metres. Chosen: any depth below nought will
+// do, and a micrometre moves the surface by less than anything shows.
+const orcaJoinDepth = 1e-6
+
+// joinAll joins the lattice's alternating faces, pass after pass, until
+// no face alternates. Putting a sample inside can make a face beside it
+// alternate; each pass turns samples inside only, so the passes end.
+func (l orcaLattice) joinAll(values []float32) {
+	for again := true; again; {
+		again = l.joined(values) > 0
+	}
+}
+
+// joined puts inside the surface one sample of every lattice face whose
+// corners are inside and outside by turns, as a thin tip leaves them,
+// and reports how many faces it did. Such a face has two inside corners
+// that meet only along its diagonal: the surface touches itself there,
+// four quads share one edge between two cells, and the twins dropped for
+// it leave a hole. Joining the inside across the face lets the surface
+// pass round it once.
+func (l orcaLattice) joined(values []float32) int {
+	faces := 0
+	for k := 0; k < l.nz; k++ {
+		for j := 0; j < l.ny; j++ {
+			for i := 0; i < l.nx; i++ {
+				at := l.index(i, j, k)
+				if i+1 < l.nx && j+1 < l.ny {
+					faces += orcaJoinFace(values, at, 1, l.nx)
+				}
+				if i+1 < l.nx && k+1 < l.nz {
+					faces += orcaJoinFace(values, at, 1, l.nx*l.ny)
+				}
+				if j+1 < l.ny && k+1 < l.nz {
+					faces += orcaJoinFace(values, at, l.nx, l.nx*l.ny)
+				}
+			}
+		}
+	}
+	return faces
+}
+
+// orcaJoinFace joins the face whose corners lie at sample at, a step
+// across from it and a step up from it, if they alternate: it puts inside
+// whichever of the two outside corners has the lower field, and reports
+// one. Otherwise it changes nothing and reports nought.
+func orcaJoinFace(values []float32, at, across, up int) int {
+	a, b, c, d := at, at+across, at+up, at+across+up
+	if (values[a] < 0) != (values[d] < 0) ||
+		(values[b] < 0) != (values[c] < 0) ||
+		(values[a] < 0) == (values[b] < 0) {
+		return 0
+	}
+	first, second := a, d
+	if values[a] < 0 {
+		first, second = b, c
+	}
+	if values[second] < values[first] {
+		first = second
+	}
+	values[first] = -orcaJoinDepth
+	return 1
 }
 
 // orcaDropTwins removes every triangle that shares an edge, running the

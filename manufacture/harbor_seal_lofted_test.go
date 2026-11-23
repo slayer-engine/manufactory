@@ -84,7 +84,11 @@ func TestSealOutlineIsOneSpindle(t *testing.T) {
 
 func TestSealSpindleCheckSeesAPinchedNeck(t *testing.T) {
 	pinched := func(x float64) float64 {
-		const neck, wide, deep = .6, .05, .15
+		// The pinch stands on the run from the shoulder to the neck,
+		// where the outline falls more gently than a pinch of this
+		// width recovers. On the head's steeper taper, from .55, the
+		// radius still falls past such a pinch and no spindle is broken.
+		const neck, wide, deep = .45, .05, .15
 		return harborSealOutline.meanRadius(x) *
 			(1 - deep*math.Exp(-(x-neck)*(x-neck)/(wide*wide)))
 	}
