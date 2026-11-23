@@ -45,7 +45,14 @@ func TestTheParapetStandsOnTheRoofInsideTheFaces(t *testing.T) {
 	pins := plainPins(skinConcrete)
 	tower := towerOf(t, 3, 0, pins)
 	drawn := drawnTower(t, tower, "demo", 0)
-	_, outer := boundsOf(drawnTower(t, towerOf(t, 3, 0, pins), "hull", 0))
+	// The faces a parapet is flush with are the roof's own plan, the one
+	// it stands on: the demo faces stand a little proud of the hull's, so
+	// the hull's box is not where they end.
+	roof := named(drawn, "roof")
+	if len(roof) == 0 {
+		t.Fatal("no roof")
+	}
+	inner, outer := boundsOf(roof)
 	foot := tower.height(0) + towerNumber(t, "roof-slab")
 	for _, one := range named(drawn, "parapet") {
 		low, high := boundsOf([]Rendered{one})
@@ -54,8 +61,10 @@ func TestTheParapetStandsOnTheRoofInsideTheFaces(t *testing.T) {
 			t.Errorf("a parapet stands from %v to %v, not on the roof at %v",
 				low.Y, high.Y, foot)
 		}
-		if high.X > outer.X+tolerance || high.Z > outer.Z+tolerance {
-			t.Errorf("a parapet reaches %v past the faces at %v", high, outer)
+		if high.X > outer.X+tolerance || high.Z > outer.Z+tolerance ||
+			low.X < inner.X-tolerance || low.Z < inner.Z-tolerance {
+			t.Errorf("a parapet reaches %v to %v past the roof at %v to %v",
+				low, high, inner, outer)
 		}
 	}
 }
