@@ -154,7 +154,8 @@ func TestAStyleThatIsNoStyleIsRefused(t *testing.T) {
 }
 
 func TestARibbedLanternIsSquatRibbedAndClosed(t *testing.T) {
-	mesh, err := ribbedLantern{Radius: 0.38, Stretch: 0.8, Ribs: 5,
+	const ribs = 5
+	mesh, err := ribbedLantern{Radius: 0.38, Stretch: 0.8, Ribs: ribs,
 		Depth: 0.05}.Mesh(Detail("quick"))
 	if err != nil {
 		t.Fatal(err)
@@ -169,7 +170,16 @@ func TestARibbedLanternIsSquatRibbedAndClosed(t *testing.T) {
 			high = math.Max(high, math.Abs(corner.Y))
 		}
 	}
-	if !(wide > high) || math.Abs(wide-0.38) > closeEnough ||
+	// The widest ring is the ridge nearest the equator: the equator when
+	// it is a ridge, and the ring before it when it is a groove, as it is
+	// with an odd number of ribs, whose ridge is at a latitude short of it.
+	rings := ribs * ringsPerRib
+	widest := rings / 2
+	if widest%ringsPerRib != 0 {
+		widest--
+	}
+	reach := 0.38 * math.Sin(math.Pi*float64(widest)/float64(rings))
+	if !(wide > high) || math.Abs(wide-reach) > closeEnough ||
 		math.Abs(high-0.38*0.8) > closeEnough {
 		t.Errorf("a lantern %v wide and %v high is not squat", wide, high)
 	}
