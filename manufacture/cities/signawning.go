@@ -163,31 +163,40 @@ func (job signJob) awningLamps(wide, reach, valance float64) []placedElement {
 		job.at)
 	glass := job.shining("awning lamp", warm.Name, colourOf(warm),
 		"sign-lamp-glow")
-	lamp := &Lamp{Luminance: drawing.fixed("sign-awning-luminance") /
-		float64(count), Tint: colourOf(warm)}
-	head, stalk := drawing.fixed("sign-lamp-head"),
-		drawing.fixed("sign-awning-stalk")
-	back := drawing.fixed("sign-awning-lamp-back")
-	roof := valance + drawing.fixed("sign-awning-drop")*back/reach
 	out := facePlan{spot: job.spot, lines: []textLine{{}}}.darkOne(wearLamp,
 		count)
 	if count < leastLampsToSpare {
 		out = -1
 	}
+	// the awning's luminance is the awning's: the lamps that burn share it
+	burning := count
+	if out >= 0 {
+		burning--
+	}
+	lamp := &Lamp{Luminance: drawing.fixed("sign-awning-luminance") /
+		float64(burning), Tint: colourOf(warm)}
+	head, stalk := drawing.fixed("sign-lamp-head"),
+		drawing.fixed("sign-awning-stalk")
+	back := drawing.fixed("sign-awning-lamp-back")
+	roof := valance + drawing.fixed("sign-awning-drop")*back/reach
 	var parts []placedElement
 	for index := range count {
 		x := -wide/half + wide*(float64(index)+1.0/half)/float64(count)
 		hung := maths.V(x, roof, reach-back)
 		top := hung.Sub(maths.V(0, stalk, 0))
-		lit, burning := glass, lamp
+		lit, shining := glass, lamp
 		if index == out {
-			lit, burning = job.unlit("awning lamp"), nil
+			lit, shining = job.unlit("awning lamp"), nil
 		}
-		parts = append(parts, strut("awning stalk", hung, top,
-			drawing.fixed("sign-awning-rib"), job.frame),
-			placedElement{Element: solid{Name: "sign lamp", Form: Box{head, head,
-				head}, Material: lit, Lamp: burning}, Place: standingAt(
-				top.Sub(maths.V(head/half, head, head/half)))})
+		// the stalk is near detail, as plates and bolts are: from far
+		// the head is all there is
+		if job.lettered() {
+			parts = append(parts, strut("awning stalk", hung, top,
+				drawing.fixed("sign-awning-rib"), job.frame))
+		}
+		parts = append(parts, placedElement{Element: solid{Name: "sign lamp",
+			Form: Box{head, head, head}, Material: lit, Lamp: shining},
+			Place: standingAt(top.Sub(maths.V(head/half, head, head/half)))})
 	}
 	return parts
 }

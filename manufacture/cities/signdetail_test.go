@@ -76,7 +76,8 @@ func TestANearSignHasWhatHoldsItAndFeedsItAndAFarOneHasNone(t *testing.T) {
 				t.Errorf("%s from seed %d has no %s", kind, seed, name)
 			}
 			_, far := madeSign(t, kind, seed, hullLevel)
-			for _, name := range append(held, "sign conduit") {
+			for _, name := range append(held, "sign conduit",
+				"awning stalk") {
 				if got := meshesNamed(far, name); got != 0 {
 					t.Errorf("%s from seed %d at the hull has %d %s", kind,
 						seed, got, name)
