@@ -15,8 +15,9 @@ import (
 // it elsewhere.
 func TestTurnsAtParentAndChildCompose(test *testing.T) {
 	bones := testArm(test)
-	pose := Pose{}.With("upper", NewTurn(maths.V(0, 0, 1), math.Pi/2)).
-		With("lower", NewTurn(maths.V(0, 1, 0), math.Pi/2))
+	upperTurn := NewTurn(maths.V(0, 0, 1), math.Pi/2)
+	lowerTurn := NewTurn(maths.V(0, 1, 0), math.Pi/2)
+	pose := Pose{}.With("upper", upperTurn).With("lower", lowerTurn)
 	tip := bones.Frames(pose)[1].Apply(maths.V(2, 0, 0))
 	if !tip.Near(maths.V(0, 1, -1), within) {
 		test.Fatalf("the child's tip went to %v, not (0, 1, -1)", tip)
@@ -24,8 +25,8 @@ func TestTurnsAtParentAndChildCompose(test *testing.T) {
 }
 
 func TestANewFrameTurnsThenShifts(test *testing.T) {
-	frame := NewFrame(maths.Rotation(maths.V(0, 0, 1), math.Pi/2),
-		maths.V(5, 0, 0))
+	quarter := maths.Rotation(maths.V(0, 0, 1), math.Pi/2)
+	frame := NewFrame(quarter, maths.V(5, 0, 0))
 	if got := frame.Apply(maths.V(1, 0, 0)); !got.Near(maths.V(5, 1, 0),
 		within) {
 		test.Fatalf("(1, 0, 0) went to %v", got)
@@ -38,7 +39,8 @@ func TestANewFrameTurnsThenShifts(test *testing.T) {
 
 func TestAPoseOfKnownJointsHasNoUnknown(test *testing.T) {
 	bones := testArm(test)
-	pose := Pose{}.With("lower", NewTurn(maths.V(0, 0, 1), 1))
+	turn := NewTurn(maths.V(0, 0, 1), 1)
+	pose := Pose{}.With("lower", turn)
 	if unknown := bones.Unknown(pose); len(unknown) != 0 {
 		test.Fatalf("unknown %v", unknown)
 	}
@@ -48,7 +50,8 @@ func TestAPoseOfKnownJointsHasNoUnknown(test *testing.T) {
 
 func TestAPoseOfAMistypedJointIsNamed(test *testing.T) {
 	bones := testArm(test)
-	pose := Pose{}.With("lowre", NewTurn(maths.V(0, 0, 1), 1))
+	turn := NewTurn(maths.V(0, 0, 1), 1)
+	pose := Pose{}.With("lowre", turn)
 	unknown := bones.Unknown(pose)
 	if len(unknown) != 1 || unknown[0] != "lowre" {
 		test.Fatalf("unknown %v, want [lowre]", unknown)

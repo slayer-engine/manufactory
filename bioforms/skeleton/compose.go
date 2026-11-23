@@ -69,10 +69,12 @@ func (skeleton *Skeleton) Aim(pose Pose, name string, way maths.Vec) Pose {
 	if axis.Len() < composeTiny {
 		return pose
 	}
-	angle := math.Acos(math.Max(-1, math.Min(1, now.Dot(want))))
+	capped := math.Min(1, now.Dot(want))
+	angle := math.Acos(math.Max(-1, capped))
 	parent := pose.root
 	if bone.parent != noParent {
 		parent = frames[bone.parent]
 	}
-	return pose.Compose(name, NewTurn(parent.turn.In(axis), angle))
+	inParent := parent.turn.In(axis)
+	return pose.Compose(name, NewTurn(inParent, angle))
 }

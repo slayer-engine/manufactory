@@ -46,7 +46,8 @@ func (rod Rod) Build(points []maths.Vec, faces [][3]int,
 	place func(maths.Vec) maths.Vec) ([]maths.Vec, [][3]int) {
 	span := rod.to.Sub(rod.from)
 	start := rod.from.Add(span.Scale(rodGap))
-	path := segmentPath(start, start.Add(span.Scale(1-2*rodGap)))
+	finish := start.Add(span.Scale(1 - 2*rodGap))
+	path := segmentPath(start, finish)
 	half := func(t float64) (float64, float64) {
 		end := math.Pow(2*t-1, 4)
 		r := rod.radius * (rod.shaft + (1-rod.shaft)*end)
@@ -80,7 +81,8 @@ func (blade Blade) Middle() []maths.Vec { return []maths.Vec{blade.from, blade.t
 func (blade Blade) Build(points []maths.Vec, faces [][3]int,
 	place func(maths.Vec) maths.Vec) ([]maths.Vec, [][3]int) {
 	half := func(t float64) (float64, float64) {
-		round := math.Max(bladeLeast, math.Sqrt(math.Max(0, 1-math.Pow(2*t-1, 8))))
+		curve := math.Max(0, 1-math.Pow(2*t-1, 8))
+		round := math.Max(bladeLeast, math.Sqrt(curve))
 		return blade.width * (blade.start + (1-blade.start)*t) * round,
 			blade.thickness
 	}
@@ -167,8 +169,9 @@ func (centrum Centrum) Build(points []maths.Vec, faces [][3]int,
 	up := maths.V(0, 1, 0)
 	if centrum.spine > 0 {
 		base := middle.Add(up.Scale(centrum.radius * spineFoot))
+		top := base.Add(up.Scale(centrum.spine))
 		points, faces = Sweep(points, faces, rodRings,
-			segmentPath(base, base.Add(up.Scale(centrum.spine))),
+			segmentPath(base, top),
 			fixedHalf(centrum.radius*.22, length*.3), axis, place)
 	}
 	if centrum.reach <= 0 {

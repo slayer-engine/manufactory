@@ -98,8 +98,10 @@ func (sheet *Sheet) webPoints(rays []WebRay, steps int, thick float64,
 				grid[i][j] = [2]int{at, at}
 				continue
 			}
-			front := sheet.add(middle.Add(facing.Scale(half)), ray.carry)
-			back := sheet.add(middle.Sub(facing.Scale(half)), ray.carry)
+			frontPoint := middle.Add(facing.Scale(half))
+			front := sheet.add(frontPoint, ray.carry)
+			backPoint := middle.Sub(facing.Scale(half))
+			back := sheet.add(backPoint, ray.carry)
 			grid[i][j] = [2]int{front, back}
 		}
 	}

@@ -64,8 +64,9 @@ func spindlePoints(bone Bone) []maths.Vec {
 		radius := spindleRadius(bone, t)
 		for k := 0; k < drawAround; k++ {
 			angle := 2 * math.Pi * float64(k) / drawAround
-			offset := first.Scale(radius * math.Cos(angle)).
-				Add(second.Scale(radius * math.Sin(angle)))
+			firstPart := first.Scale(radius * math.Cos(angle))
+			secondPart := second.Scale(radius * math.Sin(angle))
+			offset := firstPart.Add(secondPart)
 			points = append(points, middle.Add(offset))
 		}
 	}

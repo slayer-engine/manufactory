@@ -13,7 +13,8 @@ func webRays(count int) []WebRay {
 	rays := make([]WebRay, count)
 	for i := range rays {
 		base := maths.V(-float64(i)*.01, 0, 0)
-		tip := base.Add(maths.V(-.02, .05-float64(i)*.005, 0))
+		reach := maths.V(-.02, .05-float64(i)*.005, 0)
+		tip := base.Add(reach)
 		rays[i] = NewWebRay(base, tip, Frame{})
 	}
 	return rays
@@ -43,8 +44,9 @@ func TestWebIsClosed(t *testing.T) {
 		}
 	}
 	if len(sheet.Points()) != len(sheet.Rest()) {
-		t.Fatalf("%d points and %d rest points", len(sheet.Points()),
-			len(sheet.Rest()))
+		pointCount := len(sheet.Points())
+		restCount := len(sheet.Rest())
+		t.Fatalf("%d points and %d rest points", pointCount, restCount)
 	}
 }
 
@@ -81,6 +83,7 @@ func TestWebRefusesTooFewRays(t *testing.T) {
 		t.Fatalf("no steps made a web: %v", err)
 	}
 	if len(sheet.Faces()) != 0 {
-		t.Fatalf("a refused web left %d faces", len(sheet.Faces()))
+		faceCount := len(sheet.Faces())
+		t.Fatalf("a refused web left %d faces", faceCount)
 	}
 }

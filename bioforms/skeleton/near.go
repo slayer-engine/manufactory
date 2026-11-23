@@ -61,5 +61,6 @@ func segmentDistance(p, a, b maths.Vec) float64 {
 	axis := b.Sub(a)
 	share := p.Sub(a).Dot(axis) / axis.Dot(axis)
 	share = math.Max(0, math.Min(1, share))
-	return p.Sub(a.Add(axis.Scale(share))).Len()
+	foot := a.Add(axis.Scale(share))
+	return p.Sub(foot).Len()
 }
