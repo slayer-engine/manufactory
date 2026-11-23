@@ -187,7 +187,10 @@ func (book retailBook) checkPart(part retailPart) error {
 // and, if it is a slab, thick.
 func (part retailPart) checkShape() error {
 	shapes := 0
-	for _, one := range []struct{ list []float64; size int }{
+	for _, one := range []struct {
+		list []float64
+		size int
+	}{
 		{part.Box, retailBoxNumbers}, {part.Prism, retailPrismNumbers},
 		{part.Slab, retailSlabNumbers}} {
 		if one.list == nil {

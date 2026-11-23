@@ -147,7 +147,7 @@ func (job faceJob) tie(fromAlong, fromUp, fromOut, toAlong, toUp,
 	toOut float64) placedElement {
 	frame, drawing := job.frame, job.drawing
 	run := frame.along.Scale(toAlong - fromAlong).Add(
-		frame.up.Scale(toUp-fromUp)).Add(frame.out.Scale(toOut - fromOut))
+		frame.up.Scale(toUp - fromUp)).Add(frame.out.Scale(toOut - fromOut))
 	along := run.Unit()
 	rise := frame.along.Cross(along).Unit()
 	if rise.Len() == 0 {
