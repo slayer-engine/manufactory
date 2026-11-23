@@ -52,7 +52,8 @@ func TestPreparedPlacementKeepsGeometryAndMaterials(t *testing.T) {
 	if again[0].Shape == nil {
 		t.Fatal("caller changed retained placement array")
 	}
-	if _, err := ready.Things(maths.NewSubspace(maths.Vec{}, maths.Identity, math.NaN())); err == nil {
+	placed := maths.NewSubspace(maths.Vec{}, maths.Identity, math.NaN())
+	if _, err := ready.Things(placed); err == nil {
 		t.Fatal("invalid placement admitted")
 	}
 }

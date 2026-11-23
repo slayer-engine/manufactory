@@ -110,7 +110,8 @@ func TestTheSkeletonIsTheSameEachSide(test *testing.T) {
 		if !ok {
 			test.Fatalf("%s has no mirror %s", bone.Name(), mirror)
 		}
-		if !bones.Bone(at).Head().Near(orcaMirror(bone.Head(), -1), 1e-9) {
+		mirrored := orcaMirror(bone.Head(), -1)
+		if !bones.Bone(at).Head().Near(mirrored, 1e-9) {
 			test.Fatalf("%s and %s are not mirrored", bone.Name(), mirror)
 		}
 	}

@@ -364,7 +364,8 @@ func TestSealFurIsBareOnTheNoseAndAroundTheEye(t *testing.T) {
 	if !bareAt(discs, maths.V(.82, .05, 0)) {
 		t.Fatal("hair on the nose pad")
 	}
-	if !bareAt(discs, discs[0].centre.Add(maths.V(.01, 0, 0))) {
+	eyelid := discs[0].centre.Add(maths.V(.01, 0, 0))
+	if !bareAt(discs, eyelid) {
 		t.Fatal("hair on the eyelid")
 	}
 	if bareAt(discs, maths.V(0, 0, .1)) {

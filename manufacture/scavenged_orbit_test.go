@@ -38,7 +38,8 @@ var orbitAsk = ClusterAsk{Parts: map[string]float64{"sls-core-tank": 6,
 // The cluster the orbit set draws is logged: its parts, and the people it
 // holds and how crowded that is, for the set's comment.
 func TestTheClusterOfTheOrbitSetSaysWhoLivesInIt(t *testing.T) {
-	laid, err := laidOut(sow(orbitSeed(orbitThing)), "hull", orbitAsk)
+	seed := orbitSeed(orbitThing)
+	laid, err := laidOut(sow(seed), "hull", orbitAsk)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,9 +50,10 @@ func TestTheClusterOfTheOrbitSetSaysWhoLivesInIt(t *testing.T) {
 			for _, corner := range band.Hull {
 				middle = middle.Add(corner)
 			}
+			share := 1 / float64(len(band.Hull))
 			t.Logf("part %d (%s): a band round %d corners about %v",
 				join.Piece, laid.parts[join.Piece].kind, len(band.Hull),
-				middle.Scale(1/float64(len(band.Hull))))
+				middle.Scale(share))
 		}
 	}
 	have := laid.plan.Interior.Occupancy(laid.cluster.Volume)

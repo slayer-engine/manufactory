@@ -34,7 +34,8 @@ func TestHatzGargoyleStandsInAnActualRoofBerth(t *testing.T) {
 func TestHatzGargoyleFitsAndTouchesBerthFloor(t *testing.T) {
 	row := superblockRow{ask: SuperblockAsk{Parts: map[string]float64{"hatz-gargoyle": 1}}}
 	berth := cities.Volume{Low: [3]float64{10, 30, 20}, High: [3]float64{20, 35, 30}}
-	part, fits, err := row.partFor(berth, rand.New(rand.NewPCG(2, 3)), "hull")
+	source := rand.NewPCG(2, 3)
+	part, fits, err := row.partFor(berth, rand.New(source), "hull")
 	if err != nil || !fits {
 		t.Fatalf("roof part: fits %v, error %v", fits, err)
 	}

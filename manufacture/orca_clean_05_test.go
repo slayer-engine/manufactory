@@ -20,8 +20,9 @@ const orcaTestPaintSlope = 400.
 // orcaTestColourGap is the largest difference between two colours in
 // any channel.
 func orcaTestColourGap(one, two maths.Light) float64 {
+	greenBlue := math.Max(math.Abs(one.G-two.G), math.Abs(one.B-two.B))
 	return math.Max(math.Abs(one.R-two.R),
-		math.Max(math.Abs(one.G-two.G), math.Abs(one.B-two.B)))
+		greenBlue)
 }
 
 func TestOrcaClean05SkinRestPaintAndMotion(t *testing.T) {
@@ -39,7 +40,8 @@ func TestOrcaClean05SkinRestPaintAndMotion(t *testing.T) {
 		}
 		skins = append(skins, skin)
 		mats = append(mats, parts[0].Material.Texture)
-		t.Logf("phase %.2f points %d faces %d bounds %+v", phase, len(skin.Points()), skin.FaceCount(), skin.Bounds())
+		pointCount := len(skin.Points())
+		t.Logf("phase %.2f points %d faces %d bounds %+v", phase, pointCount, skin.FaceCount(), skin.Bounds())
 	}
 	p0, p1, p2 := skins[0].Points(), skins[1].Points(), skins[2].Points()
 	links := make([][]int, len(p0))
@@ -92,7 +94,8 @@ func TestOrcaClean05SkinRestPaintAndMotion(t *testing.T) {
 			a, b, c := skins[k].Corners(f)
 			center := a.Add(b).Add(c).Scale(1. / 3)
 			n := b.Sub(a).Cross(c.Sub(a)).Unit()
-			met, ok := skins[k].Meet(maths.Ray{At: center.Add(n.Scale(.002)), Dir: n.Scale(-1)}, 0, .004)
+			start := center.Add(n.Scale(.002))
+			met, ok := skins[k].Meet(maths.Ray{At: start, Dir: n.Scale(-1)}, 0, .004)
 			if !ok || met.Face() != f {
 				valid = false
 				break

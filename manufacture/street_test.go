@@ -196,8 +196,9 @@ func TestEveryStreetIsAMeshTheSceneHolds(t *testing.T) {
 			t.Fatalf("%+v: %v", spec, err)
 		}
 		if len(things) != len(made.slots()) {
+			matters := len(made.slots())
 			t.Errorf("%+v: %d things for %d matters", spec, len(things),
-				len(made.slots()))
+				matters)
 		}
 	}
 }
@@ -222,7 +223,8 @@ func TestASeedMakesTheSameStreetEachTime(t *testing.T) {
 	if !slices.Equal(one.dishes, again.dishes) {
 		t.Error("one seed made two streets")
 	}
-	if slices.Equal(one.dishes, newStreetGround(36, 0.8, sow(5)).dishes) {
+	other := newStreetGround(36, 0.8, sow(5))
+	if slices.Equal(one.dishes, other.dishes) {
 		t.Error("two seeds made one street")
 	}
 }

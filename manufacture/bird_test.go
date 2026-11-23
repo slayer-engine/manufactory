@@ -123,8 +123,10 @@ func TestAGlidingBirdSpansItsWingspan(t *testing.T) {
 	const near = .2 // the share the span may miss by; the bend takes some
 	for _, key := range birdRead.keys() {
 		body := birdTestBody(t, key)
-		_, box, err := body.outlined(body.skinPieces(),
-			body.bones.Frames(body.gliding()), maths.Local())
+		pieces := body.skinPieces()
+		frames := body.bones.Frames(body.gliding())
+		_, box, err := body.outlined(pieces,
+			frames, maths.Local())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -139,8 +141,10 @@ func TestAGlidingBirdSpansItsWingspan(t *testing.T) {
 func TestAStandingBirdsWingsAreFolded(t *testing.T) {
 	for _, key := range birdRead.keys() {
 		body := birdTestBody(t, key)
-		_, box, err := body.outlined(body.skinPieces(),
-			body.bones.Frames(body.standing()), maths.Local())
+		pieces := body.skinPieces()
+		frames := body.bones.Frames(body.standing())
+		_, box, err := body.outlined(pieces,
+			frames, maths.Local())
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -45,10 +45,12 @@ func TestNativeFaceCountUsesStoredGroupGeometry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	second := maths.NewSubspace(maths.V(2, 0, 0), maths.Identity, 1)
+	third := maths.NewSubspace(maths.V(4, 0, 0), maths.Identity, 1)
 	group, err := shape.NewMeshGroup([]shape.MeshMember{
 		{Mesh: triangle},
-		{Mesh: triangle, Space: maths.NewSubspace(maths.V(2, 0, 0), maths.Identity, 1)},
-		{Mesh: triangle, Space: maths.NewSubspace(maths.V(4, 0, 0), maths.Identity, 1)},
+		{Mesh: triangle, Space: second},
+		{Mesh: triangle, Space: third},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -67,9 +69,11 @@ func TestNativeFaceCountUsesStoredGroupGeometry(t *testing.T) {
 }
 
 func TestNativeBoundsWithoutExtentFollowLocalAndParentPlacement(t *testing.T) {
+	near := maths.NewSubspace(maths.V(2, 0, 0), maths.Identity, 1)
+	far := maths.NewSubspace(maths.V(-2, 1, 0), maths.Identity, 2)
 	made := good{native: []thing.Thing{
-		{Shape: shape.Sphere{Radius: 1}, Motion: thing.Still(maths.NewSubspace(maths.V(2, 0, 0), maths.Identity, 1))},
-		{Shape: shape.Sphere{Radius: .5}, Motion: thing.Still(maths.NewSubspace(maths.V(-2, 1, 0), maths.Identity, 2))},
+		{Shape: shape.Sphere{Radius: 1}, Motion: thing.Still(near)},
+		{Shape: shape.Sphere{Radius: .5}, Motion: thing.Still(far)},
 	}}
 	want := maths.Box{Min: maths.V(-3, -1, -1), Max: maths.V(3, 2, 1)}
 	if got := made.Bounds(); got != want {
@@ -99,7 +103,8 @@ func TestNativeBoundsWithoutExtentFollowLocalAndParentPlacement(t *testing.T) {
 }
 
 func TestNativeUnboundedShapeRemainsConservativelyUnbounded(t *testing.T) {
-	made := good{native: []thing.Thing{{Shape: shape.Plane{}, Motion: thing.Still(maths.NewSubspace(maths.V(1, 2, 3), maths.About(maths.XAxis, .4), 1))}}}
+	tilted := maths.NewSubspace(maths.V(1, 2, 3), maths.About(maths.XAxis, .4), 1)
+	made := good{native: []thing.Thing{{Shape: shape.Plane{}, Motion: thing.Still(tilted)}}}
 	if got := made.Bounds(); got != maths.Everywhere() {
 		t.Fatalf("unbounded shape yielded %+v", got)
 	}

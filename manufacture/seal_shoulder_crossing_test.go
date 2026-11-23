@@ -56,8 +56,11 @@ type sealTriangle struct {
 
 func triangleExtents(points [3]maths.Vec) (maths.Vec, maths.Vec) {
 	a, b, c := points[0], points[1], points[2]
+	highX := math.Max(a.X, math.Max(b.X, c.X))
+	highY := math.Max(a.Y, math.Max(b.Y, c.Y))
+	highZ := math.Max(a.Z, math.Max(b.Z, c.Z))
 	return maths.V(min(a.X, b.X, c.X), min(a.Y, b.Y, c.Y), min(a.Z, b.Z, c.Z)),
-		maths.V(math.Max(a.X, math.Max(b.X, c.X)), math.Max(a.Y, math.Max(b.Y, c.Y)), math.Max(a.Z, math.Max(b.Z, c.Z)))
+		maths.V(highX, highY, highZ)
 }
 
 func (first sealTriangle) crosses(second sealTriangle) bool {

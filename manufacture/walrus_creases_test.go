@@ -79,8 +79,9 @@ func TestWalrusCreasesKeepToTheNeckAndShoulders(t *testing.T) {
 	deepest := 0.
 	for x := walrusCreaseBack; x < walrusCreaseFront; x += .005 {
 		section := outline.at(x)
-		deepest = math.Max(deepest, creases(maths.V(x, section.centre,
-			section.wide)))
+		point := maths.V(x, section.centre,
+			section.wide)
+		deepest = math.Max(deepest, creases(point))
 	}
 	if !(deepest > .05) {
 		t.Fatalf("no crease cuts the flank of the neck: deepest %.4f", deepest)
