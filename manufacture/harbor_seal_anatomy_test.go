@@ -264,6 +264,45 @@ func TestSealNostrilsMirrorAsAV(t *testing.T) {
 	}
 }
 
+// sealHeadFrom is where the head begins along the rest body, in metres:
+// from the neck forward, where the landmarks are set by the skin's normals.
+const sealHeadFrom = .6
+
+// sealMirrorTolerance is how far a normal and its mirror image may part:
+// the rounding of a sum of areas.
+const sealMirrorTolerance = 1e-9
+
+func TestSealHeadNormalsMirrorAcrossTheMidline(t *testing.T) {
+	rig := NewHarborSealRig()
+	checked := 0
+	for index, point := range rig.rest {
+		if point.X < sealHeadFrom {
+			continue
+		}
+		mirror := -1
+		for other, candidate := range rig.rest {
+			if math.Abs(candidate.X-point.X)+math.Abs(candidate.Y-point.Y)+
+				math.Abs(candidate.Z+point.Z) < sealMirrorTolerance {
+				mirror = other
+				break
+			}
+		}
+		if mirror < 0 {
+			t.Fatalf("the head's point %v has no mirror image", point)
+		}
+		mine, theirs := rig.normals[index], rig.normals[mirror]
+		if math.Abs(mine.X-theirs.X)+math.Abs(mine.Y-theirs.Y)+
+			math.Abs(mine.Z+theirs.Z) > sealMirrorTolerance {
+			t.Fatalf("the normal at %v is %v, its mirror image's is %v",
+				point, mine, theirs)
+		}
+		checked++
+	}
+	if checked < sealSections {
+		t.Fatalf("only %d points of the head were checked", checked)
+	}
+}
+
 func TestSealClawsEndEveryDigit(t *testing.T) {
 	rig := NewHarborSealRig()
 	var molds sealMolds
