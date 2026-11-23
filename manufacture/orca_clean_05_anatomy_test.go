@@ -12,15 +12,23 @@ import (
 // TestOrcaFieldHoldsTheNamedParts checks that the field is solid where
 // each anatomical part stands and clear where the animal has none.
 func TestOrcaFieldHoldsTheNamedParts(t *testing.T) {
+	// The paddle's middle: the root, a share orcaFlipperAt of the way
+	// along the span. The paddle is .11 m thick there, so a point a
+	// hand's breadth off its plane is outside it.
+	paddle := func(side float64) maths.Vec {
+		return maths.V(orcaFlipperRootX+orcaFlipperSpan.X*orcaFlipperAt,
+			orcaFlipperRootY+orcaFlipperSpan.Y*orcaFlipperAt,
+			side*(orcaFlipperRootZ+orcaFlipperSpan.Z*orcaFlipperAt))
+	}
 	solid := map[string]maths.Vec{
 		"trunk":          maths.V(0, 0, 0),
 		"dorsal fin":     maths.V(.55, 1.2, 0),
-		"flipper":        maths.V(1.45, -.5, .70),
+		"flipper":        paddle(1),
 		"fluke lobe":     maths.V(-2.65, orcaFlukeLevel, .40),
 		"fluke tip":      maths.V(-2.95, orcaFlukeLevel, .80),
 		"forehead":       maths.V(2.45, .30, 0),
 		"dorsal keel":    maths.V(-2.2, .262, 0),
-		"flipper (left)": maths.V(1.45, -.5, -.70),
+		"flipper (left)": paddle(-1),
 	}
 	for name, at := range solid {
 		if orcaField(at) >= 0 {
