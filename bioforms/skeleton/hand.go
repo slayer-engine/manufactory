@@ -102,8 +102,8 @@ func (skeleton *Skeleton) forearm(prefix, name string, elbow maths.Vec,
 ) error {
 	thick := hand.thick * forearmShare
 	head := elbow.Add(hand.across.Scale(sign * forearmApart * thick))
-	return skeleton.Add(prefix+name, prefix+"humerus", head,
-		head.Add(hand.along.Scale(hand.forearm)), thick, thick)
+	tail := head.Add(hand.along.Scale(hand.forearm))
+	return skeleton.Add(prefix+name, prefix+"humerus", head, tail, thick, thick)
 }
 
 // digit adds finger n of hand: its carpal from the forearm's end to the
@@ -137,8 +137,9 @@ func (skeleton *Skeleton) digit(prefix string, n int, hand Hand,
 func (skeleton *Skeleton) phalanges(prefix string, n int, parent string,
 	knuckle maths.Vec, hand Hand, finger digit,
 ) error {
-	way := hand.along.Scale(math.Cos(finger.splay)).
-		Add(hand.across.Scale(math.Sin(finger.splay)))
+	alongPart := hand.along.Scale(math.Cos(finger.splay))
+	acrossPart := hand.across.Scale(math.Sin(finger.splay))
+	way := alongPart.Add(acrossPart)
 	head := knuckle
 	for k, length := range finger.bones {
 		share := float64(k) / float64(len(finger.bones))

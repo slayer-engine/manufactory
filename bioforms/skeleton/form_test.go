@@ -70,13 +70,16 @@ func TestComposeOnAFreeJointIsWith(test *testing.T) {
 
 func TestAimPointsTheBone(test *testing.T) {
 	bones := testArm(test)
-	pose := Pose{}.With("upper", NewTurn(maths.V(0, 0, 1), .5))
+	turn := NewTurn(maths.V(0, 0, 1), .5)
+	pose := Pose{}.With("upper", turn)
 	way := maths.V(0, -1, 1)
 	pose = bones.Aim(pose, "lower", way)
 	frames := bones.Frames(pose)
 	at, _ := bones.Find("lower")
 	bone := bones.Bone(at)
-	got := frames[at].Apply(bone.Tail()).Sub(frames[at].Apply(bone.Head())).Unit()
+	tail := frames[at].Apply(bone.Tail())
+	head := frames[at].Apply(bone.Head())
+	got := tail.Sub(head).Unit()
 	if !got.Near(way.Unit(), 1e-9) {
 		test.Fatalf("the bone points %v, not %v", got, way.Unit())
 	}
@@ -84,7 +87,8 @@ func TestAimPointsTheBone(test *testing.T) {
 
 func TestAimAtNoBoneLeavesThePose(test *testing.T) {
 	bones := testArm(test)
-	pose := Pose{}.With("upper", NewTurn(maths.V(0, 0, 1), .5))
+	turn := NewTurn(maths.V(0, 0, 1), .5)
+	pose := Pose{}.With("upper", turn)
 	aimed := bones.Aim(pose, "tail", maths.V(0, 1, 0))
 	p := maths.V(2, 0, 0)
 	if !bones.Frames(aimed)[1].Apply(p).Near(bones.Frames(pose)[1].Apply(p), within) {

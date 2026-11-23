@@ -44,9 +44,11 @@ func (loft Loft) Build(points []maths.Vec, faces [][3]int,
 	}
 	along := loft.tail.Sub(loft.head)
 	way := along.Unit()
-	lift := loft.up.Sub(way.Scale(way.Dot(loft.up))).Unit()
+	alongWay := way.Dot(loft.up)
+	lift := loft.up.Sub(way.Scale(alongWay)).Unit()
 	path := func(t float64) maths.Vec {
-		return loft.head.Add(along.Scale(t)).Add(lift.Scale(loft.at(t).lift))
+		raised := loft.at(t).lift
+		return loft.head.Add(along.Scale(t)).Add(lift.Scale(raised))
 	}
 	half := func(t float64) (float64, float64) {
 		section := loft.at(t)

@@ -62,8 +62,9 @@ func Sweep(points []maths.Vec, faces [][3]int, rings int,
 		wide, deep := half(t)
 		for j := 0; j < sweepSides; j++ {
 			angle := 2 * math.Pi * float64(j) / sweepSides
-			offset := side.Scale(wide * math.Cos(angle)).
-				Add(normal.Scale(deep * math.Sin(angle)))
+			sidePart := side.Scale(wide * math.Cos(angle))
+			normalPart := normal.Scale(deep * math.Sin(angle))
+			offset := sidePart.Add(normalPart)
 			points = append(points, path(t).Add(offset))
 		}
 	}
@@ -81,7 +82,9 @@ func Sweep(points []maths.Vec, faces [][3]int, rings int,
 func SweepFrame(path func(float64) maths.Vec, t float64,
 	up maths.Vec) (side, normal maths.Vec) {
 	const step = 1e-3
-	along := path(math.Min(1, t+step)).Sub(path(math.Max(0, t-step))).Unit()
+	ahead := path(math.Min(1, t+step))
+	behind := path(math.Max(0, t-step))
+	along := ahead.Sub(behind).Unit()
 	side = along.Cross(up)
 	if side.Len() < sweepTiny {
 		side = along.Cross(maths.V(1, 0, 0))

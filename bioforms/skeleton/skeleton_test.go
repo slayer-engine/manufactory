@@ -39,7 +39,8 @@ func TestTheRestPoseMovesNothing(test *testing.T) {
 
 func TestATurnMovesTheChildAndNotTheParent(test *testing.T) {
 	bones := testArm(test)
-	pose := Pose{}.With("lower", NewTurn(maths.V(0, 0, 1), math.Pi/2))
+	turn := NewTurn(maths.V(0, 0, 1), math.Pi/2)
+	pose := Pose{}.With("lower", turn)
 	frames := bones.Frames(pose)
 	tip := frames[1].Apply(maths.V(2, 0, 0))
 	if !tip.Near(maths.V(1, 1, 0), within) {
@@ -52,7 +53,8 @@ func TestATurnMovesTheChildAndNotTheParent(test *testing.T) {
 
 func TestAParentsTurnCarriesTheChild(test *testing.T) {
 	bones := testArm(test)
-	pose := Pose{}.With("upper", NewTurn(maths.V(0, 0, 1), math.Pi/2))
+	turn := NewTurn(maths.V(0, 0, 1), math.Pi/2)
+	pose := Pose{}.With("upper", turn)
 	tip := bones.Frames(pose)[1].Apply(maths.V(2, 0, 0))
 	if !tip.Near(maths.V(0, 2, 0), within) {
 		test.Fatalf("the child's tip went to %v", tip)
@@ -61,8 +63,9 @@ func TestAParentsTurnCarriesTheChild(test *testing.T) {
 
 func TestATurnKeepsABonesLength(test *testing.T) {
 	bones := testArm(test)
-	pose := Pose{}.With("upper", NewTurn(maths.V(1, 2, 3), .7)).
-		With("lower", NewTurn(maths.V(-2, 1, 0), 1.1))
+	upperTurn := NewTurn(maths.V(1, 2, 3), .7)
+	lowerTurn := NewTurn(maths.V(-2, 1, 0), 1.1)
+	pose := Pose{}.With("upper", upperTurn).With("lower", lowerTurn)
 	frames := bones.Frames(pose)
 	head := frames[1].Apply(bones.Bone(1).Head())
 	tail := frames[1].Apply(bones.Bone(1).Tail())
@@ -73,7 +76,8 @@ func TestATurnKeepsABonesLength(test *testing.T) {
 
 func TestCarryBlendsByWeight(test *testing.T) {
 	bones := testArm(test)
-	pose := Pose{}.With("lower", NewTurn(maths.V(0, 0, 1), math.Pi/2))
+	turn := NewTurn(maths.V(0, 0, 1), math.Pi/2)
+	pose := Pose{}.With("lower", turn)
 	frames := bones.Frames(pose)
 	p := maths.V(2, 0, 0)
 	half := Carry(p, frames, []Influence{NewInfluence(0, 1),
