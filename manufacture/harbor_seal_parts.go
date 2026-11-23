@@ -183,6 +183,10 @@ const (
 	sealNostrilLong    = .0085 // half the slit's length
 	sealNostrilTube    = .0008 // the lip's thickness
 	sealNostrilOpening = .0020 // the lip's added half-width when fully open
+	// sealNostrilShutGap is the least the lip's half-width stands above
+	// its thickness, a tenth of a millimetre: at the thickness the ring's
+	// inner side is a line and its faces lie on one another.
+	sealNostrilShutGap = .0001
 )
 
 // nostril sets the nostril of one side at the nose, as the look's share of
@@ -196,7 +200,8 @@ func (rig *SealRig) nostril(pose SealRigPose, side float64, look SealLook, molds
 	slit := anchor.up.Scale(math.Sin(sealNostrilSlant)).
 		Add(anchor.across.Scale(side * math.Cos(sealNostrilSlant)))
 	turn := sealFrame(anchor.normal, slit)
-	half := sealNostrilTube + sealNostrilOpening*(1-look.Nostrils)
+	half := math.Max(sealNostrilTube+sealNostrilOpening*(1-look.Nostrils),
+		sealNostrilTube+sealNostrilShutGap)
 	molds.rim.lip(anchor.point.Sub(anchor.normal.Scale(sealNostrilTube/2)), turn,
 		sealNostrilLong, half, sealNostrilTube)
 	molds.dark.ellipsoid(anchor.point.Sub(anchor.normal.Scale(sealNostrilTube*1.6)), turn,

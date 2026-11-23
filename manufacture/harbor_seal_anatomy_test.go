@@ -433,3 +433,21 @@ func TestHarborSealKindsAreRegisteredAndMakeTheWholeAnimal(t *testing.T) {
 		t.Fatal("found a kind nobody made")
 	}
 }
+
+// Both looks are made at the seeds the catalogue and the set tests draw
+// from, not only the one above: a nostril shut as far as a look can shut it
+// is a ring the mesh takes, at every seed.
+func TestAShutHarborSealIsMadeAtEverySeed(t *testing.T) {
+	for _, name := range []string{"harbor-seal", "harbor-seal-dry"} {
+		kind, err := KindNamed(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, number := range []uint64{0, 1, 2, 407} {
+			if _, err := MakeWithComplexity(kind, Sow(number),
+				"quick"); err != nil {
+				t.Errorf("%s at seed %d: %v", name, number, err)
+			}
+		}
+	}
+}
