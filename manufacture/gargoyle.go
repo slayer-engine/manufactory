@@ -83,15 +83,21 @@ type gargoyleStone struct {
 // look is the stone as a material of a name, for something at a scale: the
 // texture is laid in the thing's own space, so a thing drawn at a tenth of
 // its own size is given a grain ten times as wide to look the same. The
-// diffuse colour is the average of rock and flecks, so a surface that is
-// too far off to show the grain is the stone's average, as the texture's
-// own band limit fades it to. A stone with facets has them cut in it.
+// diffuse colour is the average of the texture, so a surface that is too
+// far off to show the grain is the stone's average, as the texture's own
+// band limit fades it to: for a rock, the rock and its flecks by their
+// share, and for concrete, what the texture says its average is. A stone
+// with facets has them cut in it.
 func (stone gargoyleStone) look(name string, number uint64,
 	scale float64) *thing.Material {
+	grained := stone.grained(number, scale)
 	average := stone.rock.Scale(1 - stone.share).
 		Add(stone.flecks.Scale(stone.share))
+	if boarded, concrete := grained.(texture.Boarded); concrete {
+		average = boarded.Average()
+	}
 	made := &thing.Material{Name: name, Colour: average, Gloss: stone.gloss,
-		Texture: stone.grained(number, scale)}
+		Texture: grained}
 	if stone.facet > 0 {
 		made.Crinkle = &thing.Crinkle{Size: stone.facetSize / scale,
 			Facet: stone.facet, Seed: uint32(number)}
