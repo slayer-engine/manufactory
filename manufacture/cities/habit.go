@@ -382,10 +382,12 @@ func taken(sites []Site, most int, seed Seed) []Site {
 }
 
 // scatter lays places evenly over the ground by the seed, as a stand
-// without a habit does, and turns each to face the way the item's people
-// prefer, within the spread, if the data says one. An item with no
-// preferred facing is left to face as the stand would have it. The
-// ground is a wedge about a centre, or a rectangle of the map.
+// without a habit does: member n is placed from the stream of the seed and
+// n alone, so its place does not depend on how many others are laid. Each
+// is turned to face the way the item's people prefer, within the spread,
+// if the data says one, by a draw from the same member's stream after its
+// place. An item with no preferred facing is left to face as the stand
+// would have it. The ground is a wedge about a centre, or a rectangle.
 type scatter struct{}
 
 // scattered is a place the seed's stream offers over the ground: in the
@@ -403,22 +405,22 @@ func (ground Ground) scattered(places *rand.Rand) (east, north float64) {
 	return ground.East + out*across, ground.North + out*up
 }
 
-// Sites is as many places as the stand asks for, which it must.
+// Sites is as many places as the stand asks for, which it must. Member n
+// draws its place and then its facing from MemberStream of the seed and n.
 func (scatter) Sites(ground Ground, item Item, seed Seed,
 	most int) (Laid, error) {
 	if most < 1 {
 		return Laid{}, fmt.Errorf("cities: a scatter lays out as many as " +
 			"it is asked for, and the stand gives no count")
 	}
-	places := rand.New(rand.NewPCG(uint64(seed), 1))
-	faces := rand.New(rand.NewPCG(uint64(seed), 2))
 	sites := make([]Site, most)
 	for index := range sites {
-		east, north := ground.scattered(places)
+		member := MemberStream(uint64(seed), index)
+		east, north := ground.scattered(member)
 		sites[index] = Site{East: east, North: north}
 		if item.Faced {
 			sites[index].Faced = true
-			sites[index].Heading = faced(item.Facing, faces.Float64())
+			sites[index].Heading = faced(item.Facing, member.Float64())
 		}
 	}
 	return Laid{Sites: sites}, nil
