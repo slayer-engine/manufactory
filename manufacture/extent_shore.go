@@ -42,7 +42,16 @@ func grownBy(box maths.Box, margin float64) maths.Box {
 // designExtent is the box of a design drawn at its coarsest level, with
 // the margin finer levels need.
 func designExtent(design cities.Design) (maths.Box, error) {
-	reach, err := design.Reach("hull")
+	return designExtentAt(design, "hull")
+}
+
+// designExtentAt is the box of a design drawn at a level, with the margin
+// finer levels need. A design whose coarsest level leaves out parts the next
+// one draws, such as the fittings of a house, says its box at the level
+// that has them.
+func designExtentAt(design cities.Design, level cities.Detail) (maths.Box,
+	error) {
+	reach, err := design.Reach(level)
 	if err != nil {
 		return maths.Box{}, err
 	}
@@ -139,13 +148,14 @@ func (row pierRow) seen(from seed, at maths.Subspace,
 	return seenFrom(row, from, at, by)
 }
 
-// extent is the box of the village's design, houses and cables.
+// extent is the box of the village's design, houses and cables, drawn at
+// the quick level: the hull leaves out the fittings of its houses.
 func (row villageRow) extent(from seed) (maths.Box, error) {
-	village, err := row.drawn(from, "hull")
+	village, err := row.drawn(from, "quick")
 	if err != nil {
 		return maths.Box{}, err
 	}
-	return designExtent(village.Design())
+	return designExtentAt(village.Design(), "quick")
 }
 
 // seen is how an eye sees the village, from its extent.
@@ -154,14 +164,15 @@ func (row villageRow) seen(from seed, at maths.Subspace,
 	return seenFrom(row, from, at, by)
 }
 
-// extent is the box of the village house's design.
+// extent is the box of the village house's design, drawn at the quick
+// level: the hull leaves out its fittings and its signs.
 func (row villageHouseRow) extent(from seed) (maths.Box, error) {
 	design, err := cities.VillageHouseAt(cities.Seed(from.number), row.ground,
-		"hull")
+		"quick")
 	if err != nil {
 		return maths.Box{}, err
 	}
-	return designExtent(design)
+	return designExtentAt(design, "quick")
 }
 
 // seen is how an eye sees the village house, from its extent.

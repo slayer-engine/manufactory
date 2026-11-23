@@ -82,7 +82,7 @@ const (
 // fittings at the wing tips.
 func marinerWings(a *instrumentAssembly) {
 	for _, side := range []float64{-1, 1} {
-		marinerWing(side).lay(a)
+		marinerWing(side).pulledIn().lay(a)
 		x := side*3.30 - .035
 		a.box(.07, .065, .11, maths.V(x, .309, -.38), spaceFoil)
 		a.box(.05, .012, .07, maths.V(x+.01, .375, -.36), spaceMirror)

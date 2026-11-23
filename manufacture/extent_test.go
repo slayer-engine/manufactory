@@ -14,8 +14,8 @@ var shoreKinds = []string{"street", "human-scale-2m", "avicennia-marina",
 	"aegiceras-corniculatum", "bruguiera-gymnorhiza", "kandelia-obovata",
 	"sonneratia-apetala", "pier", "tower", "bridge", "condominium",
 	"sampan", "sampan-at-anchor", "ferry", "ferry-at-anchor",
-	"fishing-boat", "fishing-boat-at-anchor", VillageKind, SuperblockKind,
-	LashedStreetKind}
+	"fishing-boat", "fishing-boat-at-anchor", VillageKind, "village-house",
+	SuperblockKind, LashedStreetKind}
 
 // extentSeeds are the seeds each kind is checked over.
 const extentSeeds = 4

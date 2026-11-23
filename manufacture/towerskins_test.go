@@ -15,7 +15,13 @@ func TestAPlantedTowersTreesAreKindsTheCatalogueHasAndGrowOnTheTower(
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := tower.Design("quick", 0); err != nil {
+	design, err := tower.Design("quick", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A design draws its segments when it is rendered, and the trees are
+	// grown with them.
+	if _, err := design.Rendered(cities.Detail("quick")); err != nil {
 		t.Fatal(err)
 	}
 	if len(tower.Trees()) == 0 {
@@ -45,5 +51,26 @@ func TestAPlantedTowersTreesAreKindsTheCatalogueHasAndGrowOnTheTower(
 	if len(grown.groups) <= len(plain.groups) {
 		t.Errorf("trees added no groups: %d with, %d without",
 			len(grown.groups), len(plain.groups))
+	}
+}
+
+// TestATowerThatIsNotPlantedHoldsNoTrees is the anti-test of the planted
+// tower: the same tower, drawn and rendered, holds none.
+func TestATowerThatIsNotPlantedHoldsNoTrees(t *testing.T) {
+	no := false
+	tower, err := cities.NewTower(3, cities.Irregularity{},
+		cities.Pins{Skin: "concrete", Planted: &no, Storeys: 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+	design, err := tower.Design("quick", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := design.Rendered(cities.Detail("quick")); err != nil {
+		t.Fatal(err)
+	}
+	if trees := tower.Trees(); len(trees) != 0 {
+		t.Errorf("a tower that is not planted holds %d trees", len(trees))
 	}
 }

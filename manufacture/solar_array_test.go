@@ -294,7 +294,10 @@ func TestEachCraftHoldsItsCellsOnceEach(t *testing.T) {
 }
 
 // TestPrimaHasNoArray is the anti-test of the craft: nothing in the
-// array's matters is made for a craft that carries no array.
+// array's matters is made for a craft that carries no array. Prima holds
+// no group of any matter. The matter of Roman's second string of cells
+// has the number of the gold hardware, which Prima builds as parts, so
+// only the matters that Prima never builds are held to have no part.
 func TestPrimaHasNoArray(t *testing.T) {
 	row, err := kindNamed("prima")
 	if err != nil {
@@ -308,10 +311,10 @@ func TestPrimaHasNoArray(t *testing.T) {
 		if made.groups[matter] != nil {
 			t.Errorf("prima holds a group of matter %d", matter)
 		}
-		for _, piece := range made.parts {
-			if piece.of == matter {
-				t.Errorf("prima has a part of matter %d", matter)
-			}
+	}
+	for _, piece := range made.parts {
+		if piece.of == leaf || piece.of == solarCover {
+			t.Errorf("prima has a part of matter %d", piece.of)
 		}
 	}
 }

@@ -215,10 +215,14 @@ func familyOf(how maker) string {
 		return "engine"
 	case scaleHuman:
 		return "scale reference"
-	case orcaClean05Kind, orcaClean05Still, baySealKind, walrusFresh5Kind:
+	case orcaClean05Kind, orcaClean05Still, baySealKind, walrusFresh5Kind,
+		harborSealKind, harborSealBonesKind, sealLoftedKind,
+		birdKind, fishRow, fishSchoolRow:
 		return "animal"
-	case hatzGargoyleKind:
+	case hatzGargoyleKind, gargoyleRow, gargoyleCorniceRow:
 		return "architectural ornament"
+	case bubblesRow:
+		return "water"
 	case stack:
 		return "launch stack"
 	case groundObservatory, owlObservatory, civicObservatory, optical:
@@ -227,7 +231,8 @@ func familyOf(how maker) string {
 		return "summit instrument"
 	case personalTelescope:
 		return "personal telescope"
-	case physicalSpruce, conifer, seasonalPlant, saguaro, shootKind, fern:
+	case physicalSpruce, conifer, seasonalPlant, saguaro, shootKind, fern,
+		kelpRow:
 		return "plant"
 	case yardEquipment, owlShelter, guideLauncher, scaffolding, j58Stand:
 		return "site equipment"
@@ -243,10 +248,10 @@ func familyOf(how maker) string {
 		return "macrostructure"
 	case landformMaker:
 		return "landform"
-	case cityFamily:
+	case cityFamily, frontageRow, retailBlockRow:
 		return "city building"
 	case cityMaker, clusteredCityMaker, scavengedRow, superblockRow,
-		pierRow, villageRow:
+		pierRow, villageRow, streetRow, lashedStreetRow, signRow:
 		return "city"
 	case home, yurtRow, winnebagoRow, bivouacRow, terraceRow, condominiumRow,
 		villageHouseRow:

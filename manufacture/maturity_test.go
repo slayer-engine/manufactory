@@ -70,23 +70,24 @@ func TestMaturityListsEveryKindOnceInOrder(t *testing.T) {
 func TestMaturityCountsTheTelescopesGeometry(t *testing.T) {
 	rows := reportByName(t)
 	for _, want := range []struct {
-		name           string
-		parts, members int
-		size           [3]float64
+		name                  string
+		parts, looks, members int
+		size                  [3]float64
 	}{
-		{"spitzer", 57, 784, [3]float64{4.08, 4.90, 2.59}},
-		{"hubble", 104, 576, [3]float64{12.00, 16.06, 3.69}},
-		{"webb", 183, 1920, [3]float64{14.16, 11.64, 21.20}},
-		{"roman", 190, 1152, [3]float64{4.40, 5.50, 12.70}},
+		// The looks are counted from spacecraftLooks: eight matters,
+		// which are the body, the solar cells, the two mirrors, the
+		// structure, the foil, the radiator panel and the gold hardware.
+		// Webb adds the cover glass of its cells: nine. Roman adds its
+		// shade, its second string of cells and two blankets, and the
+		// shade and the string are numbered as the panel and the gold
+		// hardware are, which Roman never builds: ten.
+		{"spitzer", 57, 8, 784, [3]float64{4.08, 4.90, 2.59}},
+		{"hubble", 104, 8, 576, [3]float64{12.00, 16.06, 3.69}},
+		{"webb", 183, 9, 1920, [3]float64{14.16, 11.64, 21.20}},
+		{"roman", 190, 10, 1152, [3]float64{4.40, 5.50, 12.70}},
 	} {
 		got := rows[want.name]
-		looks := 6
-		if want.name == "roman" {
-			looks += 4
-		}
-		if want.name == "webb" {
-			looks++
-		}
+		looks := want.looks
 		// the cells of each array are placements of one mesh, so they
 		// are counted as mesh members and not as parts
 		if got.Parts != want.parts || got.Looks != looks || got.Lights != 0 ||
@@ -235,6 +236,59 @@ func TestEveryKindHasAFamily(t *testing.T) {
 	}
 	if familyOf(nil) != "other" {
 		t.Error("a maker nobody knows was given a family")
+	}
+}
+
+// TestEachKindIsInTheFamilyItBelongsTo checks the word a family is, for one
+// kind of every maker that was left without one: a living thing is an
+// animal, kelp an alga is a plant, a gargoyle is an ornament of a building,
+// a frontage or a shop block is a city building, a street and its signs are
+// the city, and a stream of bubbles is water. Each kind named must exist,
+// so that a kind renamed fails here and is not skipped.
+func TestEachKindIsInTheFamilyItBelongsTo(t *testing.T) {
+	want := [][2]string{
+		{"bird-grey-heron-standing", "animal"},
+		{"california-barracuda", "animal"},
+		{"pacific-sardine-school-500", "animal"},
+		{"harbor-seal", "animal"},
+		{"harbor-seal-bones", "animal"},
+		{"hawaiian-monk-seal-hauled", "animal"},
+		{"giant-kelp", "plant"},
+		{"kelp-forest", "plant"},
+		{"gargoyle-orca-granite", "architectural ornament"},
+		{"gargoyle-cornice-granite", "architectural ornament"},
+		{"frontage", "city building"},
+		{"retail-block", "city building"},
+		{"street", "city"},
+		{"lashed-street", "city"},
+		{"sign-awning", "city"},
+		{"bubble-stream", "water"},
+	}
+	rows := table()
+	for _, pair := range want {
+		name, family := pair[0], pair[1]
+		how, found := rows[name]
+		if !found {
+			t.Errorf("%s is not a kind", name)
+			continue
+		}
+		if got := familyOf(how); got != family {
+			t.Errorf("%s is of the family %q, want %q", name, got, family)
+		}
+	}
+}
+
+// TestNoOtherKindIsWater checks that the new word is kept to the one kind
+// that is water, so that it does not become a second "other".
+func TestNoOtherKindIsWater(t *testing.T) {
+	var water []string
+	for name, how := range table() {
+		if familyOf(how) == "water" {
+			water = append(water, name)
+		}
+	}
+	if !slices.Equal(water, []string{"bubble-stream"}) {
+		t.Errorf("the kinds of water are %v, want only bubble-stream", water)
 	}
 }
 

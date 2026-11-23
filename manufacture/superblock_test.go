@@ -83,11 +83,19 @@ func TestASuperblockIsOneGoodOfManyWindowsAndBands(t *testing.T) {
 			t.Errorf("no material %q among %v", want, names)
 		}
 	}
-	if size := made.Bounds().Max.Sub(made.Bounds().Min); size.X < 59 ||
-		size.Z < 39 {
-		t.Errorf("a superblock of %v on a parcel of 60 by 40 m", size)
+	// The block stands on a podium of the parcel less an apron on every
+	// side, and what it carries over the apron stops at the parcel.
+	size := made.Bounds().Max.Sub(made.Bounds().Min)
+	if size.X < theParcel.Width-2*apronWidth || size.X > theParcel.Width ||
+		size.Z < theParcel.Depth-2*apronWidth || size.Z > theParcel.Depth {
+		t.Errorf("a superblock of %v on a parcel of %v by %v m with an apron "+
+			"of %v", size, theParcel.Width, theParcel.Depth, apronWidth)
 	}
 }
+
+// apronWidth is the pavement between a parcel's edge and the podium, in
+// metres: the culture's apron-width, 3 m.
+const apronWidth = 3.0
 
 func TestASetThatSaysNothingGetsTheCulturesOwnParcel(t *testing.T) {
 	row, err := KindNamed(SuperblockKind)

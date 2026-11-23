@@ -189,6 +189,22 @@ func (array solarArray) rail() float64 {
 		solarRailShare*math.Min(along, across))
 }
 
+// overhang is how far the frame stands out past the far end of the last
+// panel: the frame stands proud of the substrate's edge by a share of the
+// rail's width.
+func (array solarArray) overhang() float64 {
+	return array.rail() * solarRailProud
+}
+
+// pulledIn is the array with its panels moved toward the root by the
+// overhang. A craft whose published span runs to the outer face of the
+// frame, and not to the end of the substrate, lays this array, so that
+// nothing of it stands past the span.
+func (array solarArray) pulledIn() solarArray {
+	array.panels.reach -= array.overhang()
+	return array
+}
+
 // fits says the panels and cells are valid and the grid is on the panel.
 func (array solarArray) fits() bool {
 	along, across := array.margins()
