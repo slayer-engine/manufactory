@@ -40,9 +40,10 @@ func (soho) made(from seed) (good, error) {
 	// Service module and payload module, both closed bodies.
 	a.box(2.05, 1.0, 1.9, maths.V(-1.025, -.65, -.95), body)
 	a.box(1.75, 2.0, 1.6, maths.V(-.875, .35, -.8), spaceFoil)
-	// A rail-framed pair of solar arrays; the outboard edges are 9.5 m apart.
+	// A rail-framed pair of solar arrays; the outboard edges are 9.5 m
+	// apart, measured to the outer face of the frame.
 	for _, side := range []float64{-1, 1} {
-		sohoWing(side).lay(a)
+		sohoWing(side).pulledIn().lay(a)
 	}
 	// ESA's front view shows a flat sunward deck, a large gold side barrel,
 	// smaller cylindrical housings and a largely dark insulated payload.
