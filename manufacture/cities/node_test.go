@@ -64,8 +64,16 @@ func TestAPassWithNoLevellerIsRefused(t *testing.T) {
 	}
 }
 
+// longWindowPitch is how far apart, in metres, the windows of the long
+// face are: picked, ten, so that the face has windows from its left end to
+// its right and some of them near an eye at one end and far from it.
+const longWindowPitch = 10.0
+
 // longFacade is a face four hundred metres long of one storey of the
-// culture's windows, made at the demo level.
+// culture's windows, made at the demo level. The culture draws a few
+// windows for a bay, which a face this long spreads over its whole length
+// with none near either end, so the storey is the first window it draws
+// repeated every longWindowPitch along the face.
 func longFacade(t *testing.T) facade {
 	t.Helper()
 	drawing := drawerOf(t, "portofino", 1)
@@ -75,6 +83,14 @@ func longFacade(t *testing.T) facade {
 	if drawing.trouble != nil {
 		t.Fatal(drawing.trouble)
 	}
+	window := facade.Storeys[0][0]
+	var row []facadeOpening
+	end := facade.Width - window.Width
+	for left := longWindowPitch; left < end; left += longWindowPitch {
+		window.Left = left
+		row = append(row, window)
+	}
+	facade.Storeys[0] = row
 	return facade
 }
 
