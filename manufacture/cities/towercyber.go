@@ -79,10 +79,11 @@ func (job faceJob) strip(name string, fromAlong, fromUp, toAlong, toUp,
 }
 
 // within is whether a thing of a width and a height, its foot at a place
-// up the face and its middle at a place along it, is wholly on the face.
+// up the face and its middle at a place along it, is wholly on the face:
+// its foot not under the face's foot, nor its top over the face's top.
 func (job faceJob) within(along, up, wide, tall float64) bool {
 	frame := job.frame
-	return up+tall <= frame.slope && math.Abs(along)+wide/2 <=
+	return up >= 0 && up+tall <= frame.slope && math.Abs(along)+wide/2 <=
 		frame.half((up+tall)/frame.slope)
 }
 

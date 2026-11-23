@@ -51,8 +51,11 @@ func TestRowsAreOneEveryPitchAndAllAtOneHeight(t *testing.T) {
 	}
 	for _, cable := range solidsNamed(lashings.Design(), "lashing cable") {
 		points := cable.Form.(lashingCable).Points
-		if ends := []float64{points[0].Y, points[len(points)-1].Y}; ends[0] !=
-			rowHeight || ends[1] != rowHeight {
+		// a height is the roof's less a margin and each is rounded, so
+		// the ends are the height to within a few units of the last place
+		ends := []float64{points[0].Y, points[len(points)-1].Y}
+		if math.Abs(ends[0]-rowHeight) > closeEnough ||
+			math.Abs(ends[1]-rowHeight) > closeEnough {
 			t.Errorf("a row is anchored at %v, not %v", ends, rowHeight)
 		}
 	}
@@ -151,7 +154,8 @@ func TestAStyleThatIsNoStyleIsRefused(t *testing.T) {
 }
 
 func TestARibbedLanternIsSquatRibbedAndClosed(t *testing.T) {
-	mesh, err := ribbedLantern{Radius: 0.38, Stretch: 0.8, Ribs: 5,
+	const ribs = 5
+	mesh, err := ribbedLantern{Radius: 0.38, Stretch: 0.8, Ribs: ribs,
 		Depth: 0.05}.Mesh(Detail("quick"))
 	if err != nil {
 		t.Fatal(err)
@@ -166,7 +170,16 @@ func TestARibbedLanternIsSquatRibbedAndClosed(t *testing.T) {
 			high = math.Max(high, math.Abs(corner.Y))
 		}
 	}
-	if !(wide > high) || math.Abs(wide-0.38) > closeEnough ||
+	// The widest ring is the ridge nearest the equator: the equator when
+	// it is a ridge, and the ring before it when it is a groove, as it is
+	// with an odd number of ribs, whose ridge is at a latitude short of it.
+	rings := ribs * ringsPerRib
+	widest := rings / 2
+	if widest%ringsPerRib != 0 {
+		widest--
+	}
+	reach := 0.38 * math.Sin(math.Pi*float64(widest)/float64(rings))
+	if !(wide > high) || math.Abs(wide-reach) > closeEnough ||
 		math.Abs(high-0.38*0.8) > closeEnough {
 		t.Errorf("a lantern %v wide and %v high is not squat", wide, high)
 	}

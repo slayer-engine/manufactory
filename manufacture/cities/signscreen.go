@@ -88,6 +88,9 @@ func (job signJob) ledFace(plan facePlan) ([]placedElement, error) {
 	parts = append(parts, job.tiles(plan, bezel, skin)...)
 	setter := job.tubed()
 	for index, line := range plan.lines {
+		if !job.lettered() {
+			break
+		}
 		made, err := setter.ink(line.words, line.em, maths.V(plan.wide/half,
 			line.base, skin), line.neon, plan.dark(wearLetter, index,
 			letterCount(line.words)))

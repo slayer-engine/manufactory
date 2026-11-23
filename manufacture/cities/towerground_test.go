@@ -73,7 +73,10 @@ func TestBollardsStandOutInFrontOfTheFaceAndNoneStandsInsideIt(t *testing.T) {
 			tolerance {
 			t.Errorf("a bollard stands from %v to %v", low.Y, high.Y)
 		}
-		reach := max(high.X, high.Z)
+		// bollards stand before every face, the west and north ones at
+		// negative coordinates, so how far out one is is by its distance
+		// from the middle, either way
+		reach := max(high.X, -low.X, high.Z, -low.Z)
 		if reach < out-tolerance && reach < quickHigh.X-tolerance {
 			t.Errorf("a bollard at %v is not out in front of the face", reach)
 		}
