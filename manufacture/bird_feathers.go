@@ -23,6 +23,8 @@ const (
 	birdSecondary    = "secondary"
 	birdGreater      = "greater-covert"
 	birdMedian       = "median-covert"
+	birdLesser       = "lesser-covert"
+	birdScapular     = "scapular"
 	birdAlula        = "alula"
 	birdRectrix      = "rectrix"
 	birdUpperCovert  = "upper-tail-covert"
@@ -54,6 +56,7 @@ const (
 	birdPlumeWidth   = .03   // a plume's, a few barbs
 	birdGreaterShare = .55   // a greater covert, of its remex
 	birdMedianShare  = .32   // a median covert, of its remex
+	birdLesserShare  = .18   // a lesser covert, of its remex
 	birdTailCovert   = .50   // a tail covert, of its rectrix
 	birdVaneThick    = .0007 // a vane's half thickness, of the length
 	birdJitter       = .03   // the largest turn a seed gives a feather
@@ -124,8 +127,8 @@ func (body *birdBody) feather(name, parent, group string, sign, share float64,
 	return nil
 }
 
-// hangFeathers puts the flight feathers, their coverts, the alula's
-// and the tail's feathers and any plumes on the bones.
+// hangFeathers puts the flight feathers, their coverts, the alula's,
+// the scapulars, the tail's feathers and any plumes on the bones.
 func (body *birdBody) hangFeathers() error {
 	for _, side := range birdSides {
 		if err := body.primaries(side.name, side.sign); err != nil {
@@ -135,6 +138,9 @@ func (body *birdBody) hangFeathers() error {
 			return err
 		}
 		if err := body.alula(side.name, side.sign); err != nil {
+			return err
+		}
+		if err := body.scapulars(side.name, side.sign); err != nil {
 			return err
 		}
 	}
@@ -213,8 +219,13 @@ func (body *birdBody) secondaries(side string, sign float64) error {
 		in := birdAcross.Scale(-sign * share * .95 * m.forearm)
 		root := body.wrist(sign).Add(in).Add(trailing)
 		name := fmt.Sprintf("s%d", j)
+		long := length * (1 - birdSecondaryTaper*share)
 		if err := body.remex(name, "ulna-"+side, birdSecondary, side, sign,
-			share, root, way, length*(1-birdSecondaryTaper*share)); err != nil {
+			share, root, way, long); err != nil {
+			return err
+		}
+		if err := body.lesser(name, "ulna-"+side, side, sign, share, root,
+			way, long); err != nil {
 			return err
 		}
 	}
@@ -238,19 +249,78 @@ func (body *birdBody) tertials(side string, sign float64, way maths.Vec,
 		share := float64(k) / (birdTertials + 1)
 		root := elbow.Add(birdAcross.Scale(-sign * share * m.humerus))
 		name := fmt.Sprintf("t%d", k)
+		long := length * birdTertialShare
 		if err := body.remex(name, "humerus-"+side, birdSecondary, side,
-			sign, 1, root, way, length*birdTertialShare); err != nil {
+			sign, 1, root, way, long); err != nil {
+			return err
+		}
+		if err := body.lesser(name, "humerus-"+side, side, sign, 1, root,
+			way, long); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
+// The scapulars, the feathers of the shoulder that lie back over the
+// base of the folded wing: how many to a side, their length of a
+// secondary's, and how far each leans in toward the middle. All picked:
+// a row along the blade that covers it, which is how a bird's shoulder
+// is seen; no count of scapulars was read.
+const (
+	birdScapulars     = 6
+	birdScapularShare = .7
+	birdScapularLean  = .10
+)
+
+// scapulars are the scapular feathers of one side, rooted evenly along
+// the shoulder blade from the shoulder to the blade's far end and lying
+// back, a little toward the middle, over the back.
+func (body *birdBody) scapulars(side string, sign float64) error {
+	m := body.measures
+	at, _ := body.bones.Find("scapula-" + side)
+	blade := body.bones.Bone(at)
+	length := birdScapularShare * m.secondary * body.longestPrimary()
+	way := maths.V(-1, 0, -sign*birdScapularLean)
+	raise := birdUp.Scale(birdCovertLift * m.length)
+	for i := 0; i < birdScapulars; i++ {
+		share := float64(i) / float64(birdScapulars-1)
+		root := blade.Head().Add(blade.Tail().Sub(blade.Head()).Scale(share))
+		name := fmt.Sprintf("%s%d-%s", birdScapular, i+1, side)
+		if err := body.feather(name, "scapula-"+side, birdScapular, sign,
+			share, root.Add(raise), way, length, birdRemexWidth); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// The rows of coverts over a flight feather lie each a little above and
+// forward of the one below: the rise of one row, of the bird's length, and
+// how many rises forward it lies; picked, enough to read as tiles. The
+// lesser coverts are the third row.
+const (
+	birdCovertLift    = .004
+	birdCovertForward = 2
+	birdLesserRow     = 3
+)
+
+// covert adds the covert of group in row of rows over the flight
+// feather rooted at root, on the same bone and lying the same way.
+func (body *birdBody) covert(name, parent, group, side string, row int,
+	sign, share float64, root, way maths.Vec, length float64) error {
+	lift := float64(row) * birdCovertLift * body.measures.length
+	at := root.Add(birdAlong.Scale(birdCovertForward * lift)).
+		Add(birdUp.Scale(lift))
+	bone := fmt.Sprintf("%s-%s-%s", group, name, side)
+	return body.feather(bone, parent, group, sign, share, at, way, length,
+		birdCovertWidth)
+}
+
 // remex adds a flight feather and over it its greater and median
 // coverts, each rooted a little forward of and above the one below.
 func (body *birdBody) remex(name, parent, group, side string, sign,
 	share float64, root, way maths.Vec, length float64) error {
-	m := body.measures
 	if err := body.feather(name+"-"+side, parent, group, sign, share, root,
 		way, length, birdRemexWidth); err != nil {
 		return err
@@ -260,15 +330,21 @@ func (body *birdBody) remex(name, parent, group, side string, sign,
 		share float64
 	}{{birdGreater, birdGreaterShare}, {birdMedian, birdMedianShare}}
 	for i, row := range rows {
-		lift := float64(i+1) * .004 * m.length
-		at := root.Add(birdAlong.Scale(2 * lift)).Add(birdUp.Scale(lift))
-		covert := fmt.Sprintf("%s-%s-%s", row.group, name, side)
-		if err := body.feather(covert, parent, row.group, sign, share, at,
-			way, length*row.share, birdCovertWidth); err != nil {
+		if err := body.covert(name, parent, row.group, side, i+1, sign,
+			share, root, way, length*row.share); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// lesser adds the lesser covert over the flight feather name: the third
+// row of coverts, on the arm only, where the small coverts of the wing
+// are. The hand has the primary coverts of its own.
+func (body *birdBody) lesser(name, parent, side string, sign, share float64,
+	root, way maths.Vec, length float64) error {
+	return body.covert(name, parent, birdLesser, side, birdLesserRow, sign,
+		share, root, way, length*birdLesserShare)
 }
 
 // alula adds the alula's few feathers along the leading edge.

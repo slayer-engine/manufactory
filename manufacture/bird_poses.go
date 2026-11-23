@@ -72,10 +72,22 @@ func (body *birdBody) pose(stance string) skeleton.Pose {
 
 // standing is the bird on the ground: the wings folded, the tail
 // closed, the trunk raised by the row's stance about the hips with the
-// legs turned back to upright, the neck in an S, the bill level.
+// legs turned back to upright, the neck in an S, the bill level. A bird
+// whose folded wing would hang below its toes carries it up; see
+// wingRise.
 func (body *birdBody) standing() skeleton.Pose {
+	pose := body.standingRaised(0)
+	if rise := body.wingRise(pose); rise > 0 {
+		pose = body.standingRaised(rise)
+	}
+	return pose
+}
+
+// standingRaised is the bird standing with its folded wings turned up
+// about the shoulders by the angle rise, in radians.
+func (body *birdBody) standingRaised(rise float64) skeleton.Pose {
 	m := body.measures
-	pose := body.folded(skeleton.Pose{})
+	pose := body.folded(skeleton.Pose{}, rise)
 	pose = body.tailClosedPose(pose)
 	pose = body.neckCurved(pose, birdStandingNeck)
 	pose = body.headAimed(pose, -m.billTilt-m.stance)
@@ -136,35 +148,50 @@ func (body *birdBody) spread(pose skeleton.Pose) skeleton.Pose {
 }
 
 // folded is pose with both wings folded and their feathers laid back
-// along the flank.
-func (body *birdBody) folded(pose skeleton.Pose) skeleton.Pose {
+// along the flank. Each wing is then turned up as a whole about its
+// shoulder by the angle rise, nought for a wing that lies level.
+func (body *birdBody) folded(pose skeleton.Pose,
+	rise float64) skeleton.Pose {
 	for _, side := range birdSides {
-		s := side.sign
-		pose = pose.With("humerus-"+side.name,
-			skeleton.NewTurn(birdUp, s*birdFoldShoulder))
-		pose = pose.Compose("humerus-"+side.name,
-			skeleton.NewTurn(birdAlong, s*birdFoldRoll))
-		for _, bone := range []string{"radius-", "ulna-"} {
-			pose = pose.With(bone+side.name,
-				skeleton.NewTurn(birdUp, s*birdFoldElbow))
-		}
-		pose = pose.With("carpometacarpus-"+side.name,
-			skeleton.NewTurn(birdUp, s*birdFoldWrist))
+		pose = body.armFolded(pose, side.name, side.sign, rise)
 	}
 	for _, feather := range body.feathers {
 		if !birdOnWing(feather.group) {
 			continue
 		}
-		way := maths.V(-1, -birdFoldDrop, feather.sign*birdFoldOut)
+		way := maths.V(-1, math.Tan(rise)-birdFoldDrop,
+			feather.sign*birdFoldOut)
 		pose = body.bones.Aim(pose, feather.name, way)
 	}
 	return pose
 }
 
+// armFolded is pose with the arm and hand of one side folded, and then,
+// when rise is above nought, the whole folded arm turned up about the
+// shoulder by that angle.
+func (body *birdBody) armFolded(pose skeleton.Pose, side string, sign,
+	rise float64) skeleton.Pose {
+	pose = pose.With("humerus-"+side,
+		skeleton.NewTurn(birdUp, sign*birdFoldShoulder))
+	pose = pose.Compose("humerus-"+side,
+		skeleton.NewTurn(birdAlong, sign*birdFoldRoll))
+	if rise > 0 {
+		pose = pose.Compose("humerus-"+side,
+			skeleton.NewTurn(birdAcross, -rise))
+	}
+	for _, bone := range []string{"radius-", "ulna-"} {
+		pose = pose.With(bone+side,
+			skeleton.NewTurn(birdUp, sign*birdFoldElbow))
+	}
+	return pose.With("carpometacarpus-"+side,
+		skeleton.NewTurn(birdUp, sign*birdFoldWrist))
+}
+
 // birdOnWing is whether a feather of group grows on the wing.
 func birdOnWing(group string) bool {
 	switch group {
-	case birdPrimary, birdSecondary, birdGreater, birdMedian, birdAlula:
+	case birdPrimary, birdSecondary, birdGreater, birdMedian, birdLesser,
+		birdAlula:
 		return true
 	}
 	return false
