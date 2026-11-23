@@ -49,7 +49,7 @@ func (job signJob) awning(mount signMount) []placedElement {
 	parts = append(parts, put("awning valance", Box{wide, valance, thick},
 		base, maths.V(-wide/half, 0, reach)))
 	if !job.lettered() {
-		return parts
+		return append(parts, job.awningLamps(wide, reach, valance)...)
 	}
 	parts = append(parts, job.valanceLetters(wide, reach, valance, thick)...)
 	parts = append(parts, job.awningRig(wide, reach, valance)...)
