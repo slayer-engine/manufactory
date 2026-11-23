@@ -51,8 +51,11 @@ func TestRowsAreOneEveryPitchAndAllAtOneHeight(t *testing.T) {
 	}
 	for _, cable := range solidsNamed(lashings.Design(), "lashing cable") {
 		points := cable.Form.(lashingCable).Points
-		if ends := []float64{points[0].Y, points[len(points)-1].Y}; ends[0] !=
-			rowHeight || ends[1] != rowHeight {
+		// a height is the roof's less a margin and each is rounded, so
+		// the ends are the height to within a few units of the last place
+		ends := []float64{points[0].Y, points[len(points)-1].Y}
+		if math.Abs(ends[0]-rowHeight) > closeEnough ||
+			math.Abs(ends[1]-rowHeight) > closeEnough {
 			t.Errorf("a row is anchored at %v, not %v", ends, rowHeight)
 		}
 	}
