@@ -17,7 +17,7 @@ func drawerOf(t *testing.T, culture string, seed Seed) *drawer {
 	return drawing
 }
 
-func TestEveryCultureLoadsAndEveryElementIsPicked(t *testing.T) {
+func TestEveryCultureLoadsAndEveryElementIsPickedOrRecalled(t *testing.T) {
 	names := cultureNames()
 	for _, want := range []string{"groningen", "portofino", "midwest",
 		"condominium"} {
@@ -32,9 +32,10 @@ func TestEveryCultureLoadsAndEveryElementIsPicked(t *testing.T) {
 			continue
 		}
 		for _, each := range culture.elements {
-			if each.Kind != pickedKind || each.By == "" || each.Unit == "" {
-				t.Errorf("%s: %s is not a picked number with a unit",
-					name, each.Name)
+			chosen := each.Kind == pickedKind || each.Kind == recalledKind
+			if !chosen || each.By == "" || each.Unit == "" {
+				t.Errorf("%s: %s is not a picked or recalled number with "+
+					"a unit and who chose it", name, each.Name)
 			}
 		}
 	}

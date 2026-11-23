@@ -32,6 +32,14 @@ func TestACorbelsSlabTopIsTheFrameOriginAndItStandsOutOfTheWall(t *testing.T) {
 		var slabs int
 		for _, one := range drawn {
 			low, high := worldReach(one)
+			if one.Mesh.Name == "corbel panel" {
+				// the panel is set into the wall, by its back
+				if math.Abs(low[2]+block.Back) > gargoyleTol {
+					t.Errorf("seed %d: the panel is set %v into the wall, "+
+						"want %v", seed, -low[2], block.Back)
+				}
+				continue
+			}
 			if low[2] < -gargoyleTol {
 				t.Errorf("seed %d: %s reaches into the wall, to z %v", seed,
 					one.Mesh.Name, low[2])

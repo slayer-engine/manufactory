@@ -196,7 +196,13 @@ func TestADrawnAccretionIsTheSeedsAndFromNoughtToOne(t *testing.T) {
 	ask := kowloon()
 	ask.Accretion = Accretion{Drawn: true}
 	seen := map[float64]bool{}
-	for seed := range Seed(planSeeds) {
+	// The accretion is drawn by district, and seeds that differ by less
+	// than a district draw the same district: the seeds are one district
+	// apart.
+	district := Seed(drawerOf(t, superblockCulture, 0).fixed(
+		"rows-per-district"))
+	for index := range Seed(planSeeds) {
+		seed := index * district
 		first := growSuperblock(t, ask, seed)
 		again := growSuperblock(t, ask, seed)
 		if first.Accretion != again.Accretion || first.Accretion < 0 ||

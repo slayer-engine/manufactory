@@ -49,7 +49,8 @@ func (laser Laser) Extent() (maths.Box, error) {
 	reach := laser.Reach.InMetres()
 	width := laser.Radius.InMetres() +
 		reach*math.Tan(laser.Divergence.InRadians())
-	if !(reach > 0 && width > 0) || math.IsInf(width, 0) {
+	if !(reach > 0 && laser.Radius.InMetres() > 0 && width > 0) ||
+		math.IsInf(width, 0) {
 		return maths.Box{}, errLaser
 	}
 	end := laser.Point.At.Add(laser.Point.Toward.Unit().Scale(reach))

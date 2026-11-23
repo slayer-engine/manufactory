@@ -149,14 +149,48 @@ func TestTheLampsOfASignShareItsLuminanceAndTakeItsColour(t *testing.T) {
 				t.Fatal(err)
 			}
 			var total float64
-			for _, one := range lamps(drawn) {
+			burning := lamps(drawn)
+			for _, one := range burning {
 				total += one.Lamp.Luminance
 			}
-			if want := drawing.fixed(name); math.Abs(total-want) > lampTolerance {
-				t.Errorf("%s from seed %d: lamps add to %v, want %v",
-					design.Name, seed, total, want)
+			// the sign's luminance is the sign's whatever lamps are out
+			if want := drawing.fixed(name); len(burning) == 0 ||
+				math.Abs(total-want) > lampTolerance {
+				t.Errorf("%s from seed %d: %d lamps add to %v, want %v",
+					design.Name, seed, len(burning), total, want)
 			}
 		}
+	}
+}
+
+// An awning of one lamp keeps it lit, at every seed; one of several may
+// lose one lamp and no more. The seeds must give both sorts, or the test
+// asks nothing.
+func TestAnAwningOfOneLampKeepsItAndOneOfSeveralLosesAtMostOne(t *testing.T) {
+	var alone, several int
+	for seed := range Seed(signSeeds) {
+		drawn := drawnSign(t, MountAwning, seed, "quick")
+		heads, burning := meshesNamed(drawn, "sign lamp"), len(lamps(drawn))
+		if burning == 0 {
+			t.Errorf("awning from seed %d has no lamp burning", seed)
+		}
+		switch {
+		case heads == 1:
+			alone++
+			if burning != 1 {
+				t.Errorf("awning from seed %d: its one lamp is out", seed)
+			}
+		case heads >= leastLampsToSpare:
+			several++
+			if heads-burning > 1 {
+				t.Errorf("awning from seed %d: %d of %d lamps are out",
+					seed, heads-burning, heads)
+			}
+		}
+	}
+	if alone == 0 || several == 0 {
+		t.Errorf("the seeds give %d awnings of one lamp and %d of several",
+			alone, several)
 	}
 }
 

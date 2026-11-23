@@ -69,8 +69,12 @@ func TestADemoTowerOfASkinWithPostsAndBandsHasBoltsDownItsPostsAndPlates(
 
 func TestAGraniteWallHasBoltsDownItsPiersAndNoAnchorPlates(t *testing.T) {
 	for _, skin := range postsOnly {
-		demo := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(skin)),
-			"demo", 0))
+		// Piers are what a punched wall has; a ribbon wall has bands of
+		// stone and glass and no piers to bolt (fixingOf), and the seed
+		// would otherwise draw either.
+		pins := plainPins(skin)
+		pins.Style = stylePunched
+		demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
 		if demo["post bolt"] == 0 {
 			t.Errorf("%s: no post bolts at the demo level", skin)
 		}

@@ -98,8 +98,11 @@ func (lettering Lettering) refusal(drawing *drawer) error {
 	}
 	suffix := lettering.suffix()
 	for index, trade := range lettering.Carries {
+		// the Latin words of a trade carry no suffix, so a trade named
+		// for another script's words has them under its own name
 		if !drawing.has("sign-word-"+trade+suffix) ||
-			!drawing.has("sign-short-"+trade+suffix) {
+			!drawing.has("sign-short-"+trade+suffix) ||
+			(suffix == "" && otherScript(trade)) {
 			return fmt.Errorf("cities: signs in the %s script have no "+
 				"trade %q to carry, only %v", lettering.script(), trade,
 				carryable(drawing, suffix))

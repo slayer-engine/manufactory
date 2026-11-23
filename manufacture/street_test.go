@@ -8,6 +8,12 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// floodTolerance is how far the flood's level may be from streetFloodUp:
+// it is the gutter's height (under a quarter of a metre) and the rise to
+// it, lerped at a rise of one, three roundings of at most 2.8e-17 each
+// at that size, so under 1e-16; picked as 1e-15, ten times that.
+const floodTolerance = 1e-15
+
 // streetOf is a street of this wetness and length, made from a seed.
 func streetOf(t *testing.T, wetness, length float64, number uint64) good {
 	t.Helper()
@@ -130,7 +136,7 @@ func TestOnlyAFloodedStreetHasASheetOfWater(t *testing.T) {
 	}
 	for _, one := range sheet {
 		for _, corner := range one {
-			if corner.Y != streetFloodUp {
+			if math.Abs(corner.Y-streetFloodUp) > floodTolerance {
 				t.Errorf("the flood stands at %g, not %g", corner.Y,
 					streetFloodUp)
 			}
