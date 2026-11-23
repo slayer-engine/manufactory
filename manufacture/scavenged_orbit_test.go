@@ -6,7 +6,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// The splitmix constants hillside uses to mix a scene's seed and a thing's
+// The splitmix constants the session uses to mix a scene's seed and a thing's
 // seed into the seed the thing is made from.
 const (
 	mixStep  = 0x9e3779b97f4a7c15
@@ -15,7 +15,7 @@ const (
 )
 
 // orbitSeed is the seed of sets/scavenged-orbit.yaml's one thing, as
-// hillside's placement.Seed mixes it for hillside's scene seed of 1, which
+// the session's placement.Seed mixes it for a scene seed of 1, which
 // the set does not change, and a thing seed of 55. It is written out here
 // because that package imports this one.
 func orbitSeed(object uint64) uint64 {

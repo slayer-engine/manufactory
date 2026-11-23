@@ -29,7 +29,7 @@ import (
 // their methods, as emit.Described does. Use go doc -u to inspect the methods
 // on generated specimens.
 //
-// hillside uses object construction; emit reads light descriptions. Keep
+// the session uses object construction; emit reads light descriptions. Keep
 // additional implementation details private until a client needs them.
 
 // Sow constructs a deterministic random seed, not an object age or state.
