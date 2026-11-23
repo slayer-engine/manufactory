@@ -317,6 +317,18 @@ func (job signJob) tradeWord(kind string) string {
 	return one.Name
 }
 
+// tradeHasAnother is whether the sign's trade has a word of a kind other
+// than one given, which a second line of the same trade could say.
+func (job signJob) tradeHasAnother(kind, word string) bool {
+	name := "sign-" + kind + "-" + job.trade.Name + job.signing.suffix
+	for _, one := range job.drawing.options(name) {
+		if one.Name != word {
+			return true
+		}
+	}
+	return false
+}
+
 // shining is a material that glows a colour, a number of times brighter
 // than the colour, named for what it is and the colour's name. It is dark
 // in itself: a lit tube's glass gives back little of what falls on it.

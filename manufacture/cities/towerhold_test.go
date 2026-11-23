@@ -27,10 +27,22 @@ func heldPins() map[string]Pins {
 func heldKey(drawn []Rendered) string {
 	sum := fnv.New64a()
 	for _, one := range drawn {
-		fmt.Fprintf(sum, "%s %d %s %v\n", partKey(one),
-			len(one.Mesh.Triangles), one.Material.Name, one.Lamp)
+		fmt.Fprintf(sum, "%s %d %s %s\n", partKey(one),
+			len(one.Mesh.Triangles), one.Material.Name, lampKey(one.Lamp))
 	}
 	return fmt.Sprintf("%d parts %x", len(drawn), sum.Sum64())
+}
+
+// lampKey is a lamp as the held keys were taken, by its heat and its
+// luminance: the lamp type has since gained a tint and a reach, which its
+// printed form would carry into the key and move every lamp's with no part
+// of the drawing changed. A lamp with a tint or a reach is not one of the
+// held towers', whose lamps have none.
+func lampKey(lamp *Lamp) string {
+	if lamp == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("&{%v %v}", lamp.Heat, lamp.Luminance)
 }
 
 // heldDrawings are the keys of the held towers at the hull and

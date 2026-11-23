@@ -21,7 +21,10 @@ const (
 func (job signJob) roof(mount signMount) []placedElement {
 	drawing := job.drawing
 	words := []string{job.tradeWord("word")}
-	if drawing.count("sign-roof-lines", job.at) > 1 {
+	// a second line says another word of the trade: where the trade has
+	// no other, it is not set, as it would say the first again
+	if drawing.count("sign-roof-lines", job.at) > 1 &&
+		job.tradeHasAnother("short", words[0]) {
 		words = append(words, job.tradeWord("short"))
 	}
 	lift := drawing.number("sign-roof-lift", job.at)

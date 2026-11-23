@@ -261,44 +261,87 @@ func TestACharacterIsSquareAndItsInkStandsOnTheLineItIsSetBy(t *testing.T) {
 	}
 }
 
+// The Latin half needs no file; the Chinese half skips by itself where the
+// shelf lacks the faces, and does not take the Latin half with it.
 func TestEveryBuildingCarriesEachTradeItIsAskedToOnce(t *testing.T) {
-	faces := shelfFaces(t)
-	for _, lettering := range []Lettering{
-		{Script: scriptSimplifiedChinese, Carries: herTrades, Faces: faces},
-		{Carries: herTrades}} {
-		wants := herWords[:2]
-		if lettering.Script == "" {
-			wants = herWords[2:]
+	for _, script := range []Script{scriptSimplifiedChinese, scriptLatin} {
+		t.Run(string(script)+"script", func(t *testing.T) {
+			lettering := Lettering{Script: script, Carries: herTrades}
+			wants := herWords[2:]
+			if script == scriptSimplifiedChinese {
+				lettering.Faces, wants = shelfFaces(t), herWords[:2]
+			}
+			everyBuildingCarriesEachTradeOnce(t, lettering, wants)
+		})
+	}
+}
+
+// everyBuildingCarriesEachTradeOnce draws a tower at each seed that has
+// places for the trades and holds that each word the trades say is said
+// once in all of it.
+func everyBuildingCarriesEachTradeOnce(t *testing.T, lettering Lettering,
+	wants []string) {
+	t.Helper()
+	for seed := range Seed(signSeeds) {
+		tower, err := NewTower(seed, Irregularity{Value: 0.3}, Pins{})
+		if err != nil {
+			t.Fatal(err)
 		}
-		for seed := range Seed(signSeeds) {
-			tower, err := NewTower(seed, Irregularity{Value: 0.3}, Pins{})
-			if err != nil {
-				t.Fatal(err)
-			}
-			mounts, err := tower.SignMounts()
-			if err != nil {
-				t.Fatal(err)
-			}
-			if len(owing(mounts, herTrades)) < len(herTrades) {
-				continue
-			}
-			_, said, err := signsSaying(tower, seed, ConstantLevel("quick"),
-				lettering)
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, want := range wants {
-				count := 0
-				for _, one := range said {
-					if one == want {
-						count++
-					}
-				}
-				if count != 1 {
-					t.Errorf("seed %d, %q: %d signs say %q among %v", seed,
-						lettering.Script, count, want, said)
+		mounts, err := tower.SignMounts()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(owing(mounts, herTrades)) < len(herTrades) {
+			continue
+		}
+		_, said, err := signsSaying(tower, seed, ConstantLevel("quick"),
+			lettering)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range wants {
+			count := 0
+			for _, one := range said {
+				if one == want {
+					count++
 				}
 			}
+			if count != 1 {
+				t.Errorf("seed %d, %q: %d signs say %q among %v", seed,
+					lettering.Script, count, want, said)
+			}
+		}
+	}
+}
+
+// A seed draws the same signs whatever was drawn before it: the words said
+// at a seed, drawn again after other seeds and the other script, are the
+// same. A draw that kept something between draws would differ.
+func TestASeedSaysTheSameWordsInAnyCompany(t *testing.T) {
+	draw := func(seed Seed, lettering Lettering) []string {
+		tower, err := NewTower(seed, Irregularity{Value: 0.3}, Pins{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, said, err := signsSaying(tower, seed, ConstantLevel("quick"),
+			lettering)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return said
+	}
+	latin := Lettering{Carries: herTrades}
+	for seed := range Seed(signSeeds) {
+		first := draw(seed, latin)
+		for other := range Seed(signSeeds) {
+			if other != seed {
+				draw(other, latin)
+			}
+		}
+		draw(seed, Lettering{})
+		if again := draw(seed, latin); !slices.Equal(first, again) {
+			t.Errorf("seed %d said %v, and after others %v", seed, first,
+				again)
 		}
 	}
 }
