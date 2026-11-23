@@ -53,7 +53,7 @@ func contourOf(t *testing.T, ground Ground) Laid {
 }
 
 func TestARowDownASlopeRunsAlongItsContourWithItsFrontToTheFall(t *testing.T) {
-	laid := contourOf(t, climbing(climbsEast,2, 3, false))
+	laid := contourOf(t, climbing(climbsEast, 2, 3, false))
 	if len(laid.Sites) != 6 {
 		t.Fatalf("two rows of three runs laid %d", len(laid.Sites))
 	}
@@ -74,7 +74,7 @@ func TestARowDownASlopeRunsAlongItsContourWithItsFrontToTheFall(t *testing.T) {
 }
 
 func TestARowThatLooksUpTheSlopeRunsTheOtherWayAndLeavesItsOwnDepth(t *testing.T) {
-	laid := contourOf(t, climbing(climbsEast,2, 2, true))
+	laid := contourOf(t, climbing(climbsEast, 2, 2, true))
 	for index, site := range laid.Sites {
 		if math.Abs(site.Heading-eastward) > closeTo {
 			t.Errorf("run %d faces %v, and its doors look uphill", index,
@@ -94,7 +94,7 @@ func TestARowThatLooksUpTheSlopeRunsTheOtherWayAndLeavesItsOwnDepth(t *testing.T
 }
 
 func TestTheLaneBetweenTwoRowsIsTheWidthTheStandSays(t *testing.T) {
-	laid := contourOf(t, climbing(climbsEast,2, 1, false))
+	laid := contourOf(t, climbing(climbsEast, 2, 1, false))
 	backOfFirst := laid.Sites[0].East
 	frontOfSecond := laid.Sites[1].East - runDepth
 	if math.Abs(frontOfSecond-backOfFirst-laneWidth) > closeTo {
@@ -119,7 +119,7 @@ func TestARowOnAHillThatBendsIsTurnedToTheContourWhereEachRunStands(t *testing.T
 }
 
 func TestAContourLaysNoMoreThanItIsAskedForAndNoneBeyondItsReach(t *testing.T) {
-	ground := climbing(climbsEast,3, 4, false)
+	ground := climbing(climbsEast, 3, 4, false)
 	few := sitesOf(t, contour{}, ground, Item{Run: sized}, 1, 5)
 	if len(few.Sites) != 5 {
 		t.Errorf("a contour asked for five laid %d", len(few.Sites))
@@ -162,7 +162,7 @@ func TestAContourOnGroundThatIsFlatIsRefused(t *testing.T) {
 }
 
 func TestAContourThatIsNotToldWhatItNeedsIsRefused(t *testing.T) {
-	whole := climbing(climbsEast,1, 1, false)
+	whole := climbing(climbsEast, 1, 1, false)
 	for name, ground := range map[string]Ground{
 		"no height": {Far: townReach, Climb: whole.Climb},
 		"no climb":  {Far: townReach, Height: climbsEast},
