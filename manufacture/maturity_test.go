@@ -238,6 +238,59 @@ func TestEveryKindHasAFamily(t *testing.T) {
 	}
 }
 
+// TestEachKindIsInTheFamilyItBelongsTo checks the word a family is, for one
+// kind of every maker that was left without one: a living thing is an
+// animal, kelp an alga is a plant, a gargoyle is an ornament of a building,
+// a frontage or a shop block is a city building, a street and its signs are
+// the city, and a stream of bubbles is water. Each kind named must exist,
+// so that a kind renamed fails here and is not skipped.
+func TestEachKindIsInTheFamilyItBelongsTo(t *testing.T) {
+	want := [][2]string{
+		{"bird-grey-heron-standing", "animal"},
+		{"california-barracuda", "animal"},
+		{"pacific-sardine-school-500", "animal"},
+		{"harbor-seal", "animal"},
+		{"harbor-seal-bones", "animal"},
+		{"hawaiian-monk-seal-hauled", "animal"},
+		{"giant-kelp", "plant"},
+		{"kelp-forest", "plant"},
+		{"gargoyle-orca-granite", "architectural ornament"},
+		{"gargoyle-cornice-granite", "architectural ornament"},
+		{"frontage", "city building"},
+		{"retail-block", "city building"},
+		{"street", "city"},
+		{"lashed-street", "city"},
+		{"sign-awning", "city"},
+		{"bubble-stream", "water"},
+	}
+	rows := table()
+	for _, pair := range want {
+		name, family := pair[0], pair[1]
+		how, found := rows[name]
+		if !found {
+			t.Errorf("%s is not a kind", name)
+			continue
+		}
+		if got := familyOf(how); got != family {
+			t.Errorf("%s is of the family %q, want %q", name, got, family)
+		}
+	}
+}
+
+// TestNoOtherKindIsWater checks that the new word is kept to the one kind
+// that is water, so that it does not become a second "other".
+func TestNoOtherKindIsWater(t *testing.T) {
+	var water []string
+	for name, how := range table() {
+		if familyOf(how) == "water" {
+			water = append(water, name)
+		}
+	}
+	if !slices.Equal(water, []string{"bubble-stream"}) {
+		t.Errorf("the kinds of water are %v, want only bubble-stream", water)
+	}
+}
+
 // broken is a maker that can make nothing.
 type broken struct{}
 
