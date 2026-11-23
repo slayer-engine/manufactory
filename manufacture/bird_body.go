@@ -120,7 +120,7 @@ func birdRegionOf(group string) string {
 		return "secondaries"
 	case birdRectrix:
 		return "tail"
-	case birdUpperCovert:
+	case birdUpperCovert, birdScapular:
 		return "back"
 	case birdUnderCovert:
 		return "belly"

@@ -164,7 +164,8 @@ func (body *birdBody) folded(pose skeleton.Pose) skeleton.Pose {
 // birdOnWing is whether a feather of group grows on the wing.
 func birdOnWing(group string) bool {
 	switch group {
-	case birdPrimary, birdSecondary, birdGreater, birdMedian, birdAlula:
+	case birdPrimary, birdSecondary, birdGreater, birdMedian, birdLesser,
+		birdAlula:
 		return true
 	}
 	return false
