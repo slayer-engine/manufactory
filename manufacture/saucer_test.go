@@ -40,7 +40,8 @@ func TestTheLarsonCarriesARedCabinLightInsideItsDome(t *testing.T) {
 	size := saucerShape()
 	at := cabin.At()
 	inner := size.dome - size.wall
-	if !(at.Y > size.deck()) || !(at.Sub(maths.V(0, size.deck(), 0)).Len() < inner) {
+	deckPlace := maths.V(0, size.deck(), 0)
+	if !(at.Y > size.deck()) || !(at.Sub(deckPlace).Len() < inner) {
 		t.Errorf("the cabin light is at %v, not under the dome's glass", at)
 	}
 	colour := cabin.Light().colour

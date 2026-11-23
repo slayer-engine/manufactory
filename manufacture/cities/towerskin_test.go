@@ -114,11 +114,12 @@ func TestGraniteIsPunchedOrRibbonAndEachDrawsWithoutOverlap(t *testing.T) {
 			t.Errorf("%s granite: %d parts stand twice", style, len(twice))
 		}
 	}
-	other := counts(drawnTower(t, towerOf(t, 3, 0, func() Pins {
+	ribbon := towerOf(t, 3, 0, func() Pins {
 		pins := plainPins(skinGranite)
 		pins.Style = styleRibbon
 		return pins
-	}()), "quick", 0))
+	}())
+	other := counts(drawnTower(t, ribbon, "quick", 0))
 	if other["pier"] != 0 {
 		t.Errorf("ribbon granite has %d piers", other["pier"])
 	}

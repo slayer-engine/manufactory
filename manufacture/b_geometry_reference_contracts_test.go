@@ -50,7 +50,7 @@ func referenceGeometry(h hash.Hash, solid shape.Shape, seen map[shape.Shape]int)
 	switch made := solid.(type) {
 	case *mesh.Mesh:
 		referenceWrite(h, byte(1))
-		referenceWrite(h, int64(made.FaceCount()))
+		referenceCount(h, made.FaceCount())
 		for i := range made.FaceCount() {
 			a, b, c := made.Corners(i)
 			referenceVector(h, a)
@@ -66,21 +66,21 @@ func referenceGeometry(h hash.Hash, solid shape.Shape, seen map[shape.Shape]int)
 		}
 	case *shape.Mesh:
 		referenceWrite(h, byte(2))
-		referenceWrite(h, int64(len(made.Faces)))
+		referenceCount(h, len(made.Faces))
 		for _, face := range made.Faces {
 			for _, corner := range face {
 				referenceVector(h, made.Vertices[corner])
 			}
 		}
 		referenceWrite(h, made.Smooth)
-		referenceWrite(h, int64(len(made.Normals)))
+		referenceCount(h, len(made.Normals))
 		for _, normal := range made.Normals {
 			referenceVector(h, normal)
 		}
 	case *shape.MeshGroup:
 		members := made.Members()
 		referenceWrite(h, byte(3))
-		referenceWrite(h, int64(len(members)))
+		referenceCount(h, len(members))
 		for _, member := range members {
 			referenceSpace(h, member.Space)
 			referenceGeometry(h, member.Mesh, seen)
@@ -88,6 +88,11 @@ func referenceGeometry(h hash.Hash, solid shape.Shape, seen map[shape.Shape]int)
 	default:
 		panic(fmt.Sprintf("unrecorded manufactured shape %T", solid))
 	}
+}
+
+// referenceCount writes a count as the 64-bit integer the record keeps.
+func referenceCount(into hash.Hash, count int) {
+	referenceWrite(into, int64(count))
 }
 
 // referenceEpoch is defined as the stationary specimen's zero time.

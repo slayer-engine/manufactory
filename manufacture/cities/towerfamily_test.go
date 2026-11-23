@@ -52,7 +52,8 @@ func TestTheGeneratorMakesAPetronasTwoStarsStepsAndASkybridge(t *testing.T) {
 				stepped++
 			}
 		}
-		if stepped != steps || len(named(drawnTower(t, tower, "hull", 0),
+		hulls := drawnTower(t, tower, "hull", 0)
+		if stepped != steps || len(named(hulls,
 			"bridge")) != 1 {
 			t.Errorf("seed %d: %d of %d joins stepped back", seed, stepped,
 				steps)

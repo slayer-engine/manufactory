@@ -48,11 +48,11 @@ func TestPreparedPlacementKeepsGeometryAndMaterials(t *testing.T) {
 		t.Fatal("incorrect pipeline facts", profile)
 	}
 	got[0].Shape = nil
-	again, _ := ready.Things(at)
-	if again[0].Shape == nil {
+	if again, _ := ready.Things(at); again[0].Shape == nil {
 		t.Fatal("caller changed retained placement array")
 	}
-	if _, err := ready.Things(maths.NewSubspace(maths.Vec{}, maths.Identity, math.NaN())); err == nil {
+	misplaced := maths.NewSubspace(maths.Vec{}, maths.Identity, math.NaN())
+	if _, err := ready.Things(misplaced); err == nil {
 		t.Fatal("invalid placement admitted")
 	}
 }
