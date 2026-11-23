@@ -15,12 +15,20 @@ const footSquare = 1e-6
 //
 // Clear is the stretches of it,
 // as distances from its middle along it, that no other part of the plan
-// covers; none given means all of it. All of it is in the tower's frame, in
-// metres.
+// covers; none given means none of it is clear, and one stretch from
+// minus half its length to half is all of it. All of it is in the tower's
+// frame, in metres.
 type FootFace struct {
 	Mid, Out, Along maths.Vec
 	Length          float64
 	Clear           [][2]float64
+}
+
+// open says no other part of the plan covers any of the wall: its one clear
+// stretch is all of it.
+func (face FootFace) open() bool {
+	return len(face.Clear) == 1 && face.Clear[0][0] <= -face.Length/2 &&
+		face.Clear[0][1] >= face.Length/2
 }
 
 // FootFaces are the walls of a tower that front open ground, for shops: the
@@ -67,7 +75,7 @@ func (tower *Tower) Footed(height float64) (bool, error) {
 	}
 	for index, face := range faces {
 		next := faces[(index+1)%len(faces)]
-		if len(face.Clear) != 0 || face.Out.Dot(next.Out) > footSquare ||
+		if !face.open() || face.Out.Dot(next.Out) > footSquare ||
 			face.Out.Dot(next.Out) < -footSquare {
 			return false, nil
 		}
