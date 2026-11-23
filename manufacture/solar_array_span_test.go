@@ -18,7 +18,7 @@ func edgeOf(assembly *instrumentAssembly) float64 {
 	return edge
 }
 
-// boxFaces is the number of triangles in a box's skin: two to a face.
+// boxFaces is defined by a box: six faces, and two triangles to a face.
 const boxFaces = 12
 
 // sidesOf is how far across the run, either way, each box of a matter
