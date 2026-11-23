@@ -139,11 +139,16 @@ func (job signJob) awningRig(wide, reach, valance float64) []placedElement {
 	return parts
 }
 
+// leastLampsToSpare is how many warm lamps an awning has before one of them
+// may be out: two, as an awning of one lamp put out would throw no light,
+// and an awning is a sign that lights its street.
+const leastLampsToSpare = 2
+
 // awningLamps are the lamps under an awning's front edge: for a painted
 // valance, warm lamps on short stalks, as many as the width has room for,
 // each throwing the awning's light on the pavement under it; for a lit
 // valance, lamps in the colour of its letters in front of it. One of the
-// warm lamps may be out.
+// warm lamps may be out, if there are at least leastLampsToSpare.
 func (job signJob) awningLamps(wide, reach, valance float64) []placedElement {
 	drawing := job.drawing
 	if job.look == lookLitValance {
@@ -166,6 +171,9 @@ func (job signJob) awningLamps(wide, reach, valance float64) []placedElement {
 	roof := valance + drawing.fixed("sign-awning-drop")*back/reach
 	out := facePlan{spot: job.spot, lines: []textLine{{}}}.darkOne(wearLamp,
 		count)
+	if count < leastLampsToSpare {
+		out = -1
+	}
 	var parts []placedElement
 	for index := range count {
 		x := -wide/half + wide*(float64(index)+1.0/half)/float64(count)

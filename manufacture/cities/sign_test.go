@@ -149,10 +149,15 @@ func TestTheLampsOfASignShareItsLuminanceAndTakeItsColour(t *testing.T) {
 				t.Fatal(err)
 			}
 			var total float64
-			for _, one := range lamps(drawn) {
+			burning := lamps(drawn)
+			for _, one := range burning {
 				total += one.Lamp.Luminance
 			}
-			if want := drawing.fixed(name); math.Abs(total-want) > lampTolerance {
+			// A warm lamp of an awning may be out: its share is not thrown.
+			out := meshesNamed(drawn, "sign lamp") - len(burning)
+			share := float64(len(burning)) / float64(len(burning)+max(0, out))
+			if want := drawing.fixed(name) * share; math.Abs(total-want) >
+				lampTolerance {
 				t.Errorf("%s from seed %d: lamps add to %v, want %v",
 					design.Name, seed, total, want)
 			}
