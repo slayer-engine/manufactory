@@ -32,11 +32,12 @@ const birdRiseMargin = 1.25
 
 // wingRise is the angle, in radians, by which the folded wings in pose
 // must turn up about the shoulders so that no point of them hangs lower
-// than the toes. A point hanging hang below the toes and behind the
-// shoulder by behind is lifted by turning the wing up by about hang over
-// behind, so the angle is the greatest of those over every corner of the
-// wing, times birdRiseMargin. It is nought when no point hangs below the
-// toes.
+// than the toes. It is nought when no point hangs below the toes.
+//
+// A point hanging hang below the toes and behind the shoulder by behind
+// is lifted by turning the wing up by about hang over behind, so the
+// angle is the greatest of those over every corner of the wing, times
+// birdRiseMargin.
 func (body *birdBody) wingRise(pose skeleton.Pose) float64 {
 	frames := body.bones.Frames(pose)
 	ground := body.toeLow(frames)
