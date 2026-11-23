@@ -74,7 +74,10 @@ func TestOrcaFinRootsAreFilleted(t *testing.T) {
 		}
 		return .3
 	}
-	low, high := thickness(.78), thickness(1.1)
+	// The back is at .641 m here and the fillet reaches .12 m above it:
+	// .68 m is inside it, 1.1 m is well clear and is the fin's own.
+	const filleted, free = .68, 1.1
+	low, high := thickness(filleted), thickness(free)
 	if low <= high {
 		t.Fatalf("fin root half thickness %.3f is not more than %.3f above", low, high)
 	}
