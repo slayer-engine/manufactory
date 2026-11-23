@@ -152,7 +152,9 @@ func (array solarArray) booms(assembly *instrumentAssembly,
 
 // hingeLine lays the barrel of a hinge across the run along the inboard
 // edge of the panels at a hinge frame, and a fitting at each end of it.
-// The barrel fits the gap between two panels.
+// The barrel fits the gap between two panels. A fitting stands inside the
+// barrel's end, its outer face at the panels' side, so that no part of a
+// hinge is wider than the panels it turns.
 func (array solarArray) hingeLine(assembly *instrumentAssembly,
 	pose maths.Subspace,
 ) {
@@ -165,8 +167,11 @@ func (array solarArray) hingeLine(assembly *instrumentAssembly,
 	from := maths.V(-radius, spaceZero, -span)
 	to := maths.V(-radius, spaceZero, span)
 	assembly.rod(pose.Out(from), pose.Out(to), radius, array.looks.hardware)
-	for _, end := range []maths.Vec{from, to} {
-		array.fitting(assembly, pose, end, radius*solarFittingGirth)
+	girth := radius * solarFittingGirth
+	inside := span - girth*spaceHalf
+	for _, side := range []float64{-spaceOne, spaceOne} {
+		array.fitting(assembly, pose, maths.V(-radius, spaceZero,
+			side*inside), girth)
 	}
 }
 
