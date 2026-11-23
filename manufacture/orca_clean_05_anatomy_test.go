@@ -174,7 +174,12 @@ func TestOrcaMarkingsFollowTheBody(t *testing.T) {
 	if bright(maths.V(0, -.55, 0)) < .5 {
 		t.Error("belly is not white")
 	}
-	if bright(maths.V(0, .62, 0)) > .05 {
+	// The back's crest ahead of the dorsal fin, where the grey saddle
+	// (which lies behind the fin, from x = .45 back) has not begun. The
+	// crest at x = 0 is the saddle's.
+	const ahead = 1.0
+	section := orcaTrunkProfile().at(ahead)
+	if bright(maths.V(ahead, section.centre+section.high, 0)) > .05 {
 		t.Error("back is not black")
 	}
 	if g := bright(maths.V(-.3, .60, 0)); g < .15 || g > .4 {
