@@ -293,11 +293,26 @@ func TestASignKindLeavesTheSlotsAndDrawsNoPanels(t *testing.T) {
 	}
 }
 
+// edgeHalfStep is half the last place edgeKey prints, in metres: a
+// coordinate nearer nought than this prints as nought.
+const edgeHalfStep = 5e-6
+
+// printed is a coordinate as edgeKey prints it: one that would print as
+// nought, a small negative or a negative nought as a pole of a lantern
+// has, is nought, not "-0.00000".
+func printed(value float64) float64 {
+	if math.Abs(value) < edgeHalfStep {
+		return 0
+	}
+	return value
+}
+
 // edgeKey is a directed edge of a mesh, to a precision that makes two
 // corners that are one the same.
 func edgeKey(from, to maths.Vec) string {
-	return fmt.Sprintf("%.5f,%.5f,%.5f>%.5f,%.5f,%.5f", from.X, from.Y,
-		from.Z, to.X, to.Y, to.Z)
+	return fmt.Sprintf("%.5f,%.5f,%.5f>%.5f,%.5f,%.5f", printed(from.X),
+		printed(from.Y), printed(from.Z), printed(to.X), printed(to.Y),
+		printed(to.Z))
 }
 
 // closedMesh is whether every directed edge of a mesh has its opposite in
