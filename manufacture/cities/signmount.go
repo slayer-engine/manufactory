@@ -246,6 +246,11 @@ func roofCorners(plan []outlineCorner, height float64) []maths.Vec {
 // level is the horizontal unit vector under a vector.
 func level(vec maths.Vec) maths.Vec { return maths.V(vec.X, 0, vec.Z).Unit() }
 
+// coverProbe is how many slacks out of a wall the place is that is asked
+// whether a box hides a mount: two, so that it is two slacks inside a box
+// that stands against the wall, which is more than covered asks.
+const coverProbe = 2.0
+
 // SignMounts is the places a design of masses offers: for each mass that
 // is a box, along its top edges, roof signs, and on each of its walls, a
 // screen and a blade sign, except where another box covers the place.
@@ -263,7 +268,11 @@ func (design Design) SignMounts() ([]signMount, error) {
 			continue
 		}
 		for _, offered := range drawing.boxMounts(mass.Place, box) {
-			if !design.covered(offered.Point, slack) {
+			// A mount is on the surface of its own box, which is on the
+			// surface of a box beside it too, and neither hides it: the
+			// place asked about is one probe out of the wall.
+			probe := offered.Point.Add(offered.Out.Scale(coverProbe * slack))
+			if !design.covered(probe, slack) {
 				mounts = append(mounts, offered)
 			}
 		}
