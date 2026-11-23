@@ -83,9 +83,9 @@ func TestAGridRefusesWhatItCannotLay(t *testing.T) {
 		ground Ground
 		item   Item
 	}{
-		"no box":          {Ground{}, item},
-		"no blocks":       {Ground{Box: &box}, Item{Kind: "yurt"}},
-		"rows too deep":   {Ground{Box: &box}, crowded},
+		"no box":         {Ground{}, item},
+		"no blocks":      {Ground{Box: &box}, Item{Kind: "yurt"}},
+		"rows too deep":  {Ground{Box: &box}, crowded},
 		"a pitched item": {Ground{Box: &box}, Item{Kind: "winnebago", Pitched: true}},
 	}
 	for name, each := range cases {
