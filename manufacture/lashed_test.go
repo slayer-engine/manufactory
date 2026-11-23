@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -25,10 +26,14 @@ func TestALashedStreetIsOneGoodOfCablesAndLanterns(t *testing.T) {
 		t.Fatal(err)
 	}
 	names := map[string]bool{}
+	steel := false
 	for _, look := range made.dressed {
 		names[look.Name] = true
+		// a look is named for its maker, its role and its colour, so the
+		// steel of a cable is named for the colour it was drawn in
+		steel = steel || strings.HasPrefix(look.Name, "cities lashing steel ")
 	}
-	if !names["lashing steel"] {
+	if !steel {
 		t.Errorf("no steel of a cable among %v", names)
 	}
 }
