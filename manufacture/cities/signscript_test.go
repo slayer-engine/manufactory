@@ -429,8 +429,9 @@ func TestAFreeSignOfEachKindIsDrawnInSimplifiedChineseWithLettersAndLamps(t *tes
 				t.Fatalf("%s from seed %d: %v", kind, seed, err)
 			}
 			if lettersOf(drawn) == 0 || len(lamps(drawn)) == 0 {
+				lampCount := len(lamps(drawn))
 				t.Errorf("%s from seed %d has %d letters and %d lamps",
-					kind, seed, lettersOf(drawn), len(lamps(drawn)))
+					kind, seed, lettersOf(drawn), lampCount)
 			}
 		}
 	}

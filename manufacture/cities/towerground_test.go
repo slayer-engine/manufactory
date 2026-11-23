@@ -14,8 +14,10 @@ func TestEveryDemoSkinHasAGroundFloorOfItsOwnAndTheQuickLevelHasNone(
 	for skin := range detailSkins {
 		pins := plainPins(skin)
 		pins.Style = stylePunched
-		quick := counts(drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0))
-		demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
+		quickTower := towerOf(t, 3, 0, pins)
+		quick := counts(drawnTower(t, quickTower, "quick", 0))
+		demoTower := towerOf(t, 3, 0, pins)
+		demo := counts(drawnTower(t, demoTower, "demo", 0))
 		for _, name := range groundParts {
 			if quick[name] != 0 || demo[name] == 0 {
 				t.Errorf("%s: %d %q at quick, %d at demo", skin, quick[name],
@@ -48,7 +50,8 @@ func TestNoSkinIsDressedOverTheGroundFloorButItsPiersRunDownBesideIt(
 
 func TestOnlyOneFaceInFourHasTheWayInAndOnlyOneTheLoadingBay(t *testing.T) {
 	pins := plainPins(skinConcrete)
-	counted := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
+	demoTower := towerOf(t, 3, 0, pins)
+	counted := counts(drawnTower(t, demoTower, "demo", 0))
 	if counted["revolving drum"] != 1 || counted["canopy"] != 1 ||
 		counted["roller door"] != 1 {
 		t.Errorf("one way in and one loading door, not %d, %d and %d",
@@ -65,7 +68,8 @@ func TestBollardsStandOutInFrontOfTheFaceAndNoneStandsInsideIt(t *testing.T) {
 		t.Fatal("no bollards")
 	}
 	out := towerNumber(t, "bollard-out")
-	_, quickHigh := boundsOf(drawnTower(t, towerOf(t, 3, 0, pins), "quick",
+	quickTower := towerOf(t, 3, 0, pins)
+	_, quickHigh := boundsOf(drawnTower(t, quickTower, "quick",
 		0))
 	for _, one := range posts {
 		low, high := boundsOf([]Rendered{one})

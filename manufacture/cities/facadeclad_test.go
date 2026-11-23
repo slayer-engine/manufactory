@@ -105,7 +105,8 @@ func TestAGarageDoorIsSectionsWithRaisedPanelsAtTheDemoLevel(t *testing.T) {
 		sections += len(named(drawn, "garage section"))
 		panels += len(named(drawn, "garage panel"))
 		for _, level := range []Detail{"hull", "quick"} {
-			if len(named(terraceAt(t, "midwest", seed, level),
+			terrace := terraceAt(t, "midwest", seed, level)
+			if len(named(terrace,
 				"garage section")) != 0 {
 				t.Fatalf("a garage section at %s", level)
 			}

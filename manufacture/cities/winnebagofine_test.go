@@ -107,8 +107,9 @@ func TestTheDemoWinnebagoHasEveryPartOfItsDecomposition(t *testing.T) {
 		t.Errorf("%d rungs on the ladder", got)
 	}
 	if len(named(drawn, "seam")) < 2*4+1 {
-		t.Errorf("%d seams, want several down each side", len(named(drawn,
-			"seam")))
+		seams := len(named(drawn,
+			"seam"))
+		t.Errorf("%d seams, want several down each side", seams)
 	}
 }
 

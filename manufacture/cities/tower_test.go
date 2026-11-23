@@ -480,7 +480,8 @@ func TestATowerThatCannotBeDrawnIsRefused(t *testing.T) {
 
 func TestTheSameSeedIsTheSameTowerAndAnotherSeedAnother(t *testing.T) {
 	digestOf := func(seed Seed) string {
-		return digest(drawnTower(t, towerOf(t, seed, 0.6, Pins{}), "hull", 0))
+		tower := towerOf(t, seed, 0.6, Pins{})
+		return digest(drawnTower(t, tower, "hull", 0))
 	}
 	first, again := digestOf(5), digestOf(5)
 	if first != again {

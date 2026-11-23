@@ -281,7 +281,8 @@ func TestASignKindLeavesTheSlotsAndDrawsNoPanels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(solidsNamed(plain.Design(), "banner")) == 0 {
+	design := plain.Design()
+	if len(solidsNamed(design, "banner")) == 0 {
 		t.Fatal("the plain street has no banner to compare")
 	}
 	if got := solidsNamed(signed.Design(), "banner"); len(got) != 0 {

@@ -55,7 +55,8 @@ func mainSurface(t *testing.T, skin Skin, names []string) float64 {
 	pins.Style = stylePunched
 	most := 0.0
 	for _, name := range names {
-		for _, one := range named(drawnTower(t, towerOf(t, 3, 0, pins),
+		demoTower := towerOf(t, 3, 0, pins)
+		for _, one := range named(drawnTower(t, demoTower,
 			"demo", 0), name) {
 			if one.Material.Texture != nil {
 				most = math.Max(most, variation(one.Material.Texture))
@@ -154,13 +155,15 @@ func TestCyberSurfacesAreGrimedAndWetAndOthersAreNot(t *testing.T) {
 	wet := towerNumber(t, "cyber-wet-gloss")
 	// Poured concrete is not quite dull (the culture gives it a gloss of
 	// 0.02); what a dry pier is not is wet, which is near a mirror.
-	for _, one := range named(drawnTower(t, towerOf(t, 3, 0, plain), "demo",
+	plainTower := towerOf(t, 3, 0, plain)
+	for _, one := range named(drawnTower(t, plainTower, "demo",
 		0), "pier") {
 		if one.Material.Gloss >= wet-tolerance {
 			t.Errorf("a dry pier shines like a wet one: %v", one.Material.Gloss)
 		}
 	}
-	piers := named(drawnTower(t, towerOf(t, 3, 0, cyber), "demo", 0), "pier")
+	cyberTower := towerOf(t, 3, 0, cyber)
+	piers := named(drawnTower(t, cyberTower, "demo", 0), "pier")
 	if len(piers) == 0 || piers[0].Material.Gloss <=
 		towerNumber(t, "cyber-wet-gloss")-tolerance {
 		t.Fatalf("a wet pier does not shine")

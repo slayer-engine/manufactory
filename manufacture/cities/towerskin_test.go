@@ -45,7 +45,8 @@ func partKey(one Rendered) string {
 			sum = sum.Add(one.Place.Out(corner))
 		}
 	}
-	middle := sum.Scale(1 / float64(3*len(one.Mesh.Triangles)))
+	cornerCount := 3 * len(one.Mesh.Triangles)
+	middle := sum.Scale(1 / float64(cornerCount))
 	return fmt.Sprintf("%s %.4f %.4f", one.Mesh.Name,
 		one.Place.Out(maths.Vec{}), middle)
 }
@@ -82,7 +83,8 @@ func TestEverySkinDrawsOnAPlainTowerWithoutOverlap(t *testing.T) {
 		if skin == skinGranite {
 			continue
 		}
-		drawn := drawnTower(t, towerOf(t, 3, 0, plainPins(skin)), "quick", 0)
+		tower := towerOf(t, 3, 0, plainPins(skin))
+		drawn := drawnTower(t, tower, "quick", 0)
 		found := counts(drawn)
 		for _, name := range wanted {
 			if found[name] == 0 {
@@ -123,11 +125,13 @@ func TestGraniteIsPunchedOrRibbonAndEachDrawsWithoutOverlap(t *testing.T) {
 }
 
 func TestAMirrorPanelLeansOutOfTrueByAboutADegreeAndNoTwoAlike(t *testing.T) {
-	drawn := drawnTower(t, towerOf(t, 3, 0, plainPins(skinMirror)), "quick", 0)
+	tower := towerOf(t, 3, 0, plainPins(skinMirror))
+	drawn := drawnTower(t, tower, "quick", 0)
 	leans := map[string]bool{}
 	for _, one := range named(drawn, "panel") {
+		leaning := one.Place.Orientation.Out(maths.V(1, 0, 0))
 		leans[fmt.Sprintf("%.5f",
-			one.Place.Orientation.Out(maths.V(1, 0, 0)))] = true
+			leaning)] = true
 	}
 	if len(leans) < 20 {
 		t.Errorf("%d leans among the panels, wanted waves", len(leans))
@@ -234,8 +238,10 @@ func TestTheCyberLayerAddsPartsAndNeverRemovesTheSkinsOwn(t *testing.T) {
 	for _, skin := range SkinNames() {
 		plainPin, cyberPin := plainPins(skin), plainPins(skin)
 		plainPin.Cyber, cyberPin.Cyber = &no, &yes
-		plain := counts(drawnTower(t, towerOf(t, 3, 0, plainPin), "quick", 0))
-		cyber := counts(drawnTower(t, towerOf(t, 3, 0, cyberPin), "quick", 0))
+		plainTower := towerOf(t, 3, 0, plainPin)
+		plain := counts(drawnTower(t, plainTower, "quick", 0))
+		cyberTower := towerOf(t, 3, 0, cyberPin)
+		cyber := counts(drawnTower(t, cyberTower, "quick", 0))
 		for name, count := range plain {
 			if cyber[name] < count {
 				t.Errorf("%s: %d %q with the cyber layer, %d without", skin,
@@ -378,11 +384,15 @@ func TestNightLightingDiffersByUseOfficesCoolAndEvenHomesWarmAndCurtained(
 		}
 	}
 	if len(named(offices, "curtain")) != 0 || len(named(homes, "curtain")) == 0 {
+		officeCurtains := len(named(offices, "curtain"))
+		homeCurtains := len(named(homes, "curtain"))
 		t.Errorf("curtains: %d in offices, %d in homes",
-			len(named(offices, "curtain")), len(named(homes, "curtain")))
+			officeCurtains, homeCurtains)
 	}
-	if slices.Equal(slices.Sorted(maps.Keys(cool)),
-		slices.Sorted(maps.Keys(warm))) {
+	coolKeys := slices.Sorted(maps.Keys(cool))
+	warmKeys := slices.Sorted(maps.Keys(warm))
+	if slices.Equal(coolKeys,
+		warmKeys) {
 		t.Errorf("offices and homes are lit alike")
 	}
 }
@@ -454,11 +464,13 @@ func TestATowerWhoseFloorsTurnAsItRisesTurnsMoreEachBlock(t *testing.T) {
 }
 
 func TestGothicFiguresStandOnlyOnTheLedgesOfSetbacks(t *testing.T) {
-	plain := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(skinGothic)),
+	plainTower := towerOf(t, 3, 0, plainPins(skinGothic))
+	plain := counts(drawnTower(t, plainTower,
 		"quick", 0))
 	stepped := plainPins(skinGothic)
 	stepped.Setbacks, stepped.Segments = &yes, 3
-	with := counts(drawnTower(t, towerOf(t, 3, 0, stepped), "quick", 0))
+	steppedTower := towerOf(t, 3, 0, stepped)
+	with := counts(drawnTower(t, steppedTower, "quick", 0))
 	if plain["figure"] != 0 || plain["pinnacle"] == 0 {
 		t.Errorf("a plain gothic tower has %d figures and %d pinnacles",
 			plain["figure"], plain["pinnacle"])
@@ -496,8 +508,9 @@ func TestAPlantedTowerHoldsTreesOfTheCataloguesKindsOnItsBalconies(t *testing.T)
 	bare := towerOf(t, 3, 0, plainPins(skinConcrete))
 	drawnTower(t, bare, "quick", 0)
 	if len(bare.Trees()) != 0 {
+		trees := len(bare.Trees())
 		t.Errorf("a tower that is not planted holds %d trees",
-			len(bare.Trees()))
+			trees)
 	}
 }
 

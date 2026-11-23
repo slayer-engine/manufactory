@@ -51,9 +51,11 @@ func levelledTower(t *testing.T, skin Skin, leveller Leveller) []Rendered {
 func TestADemoTowerOfASkinWithPostsAndBandsHasBoltsDownItsPostsAndPlates(
 	t *testing.T) {
 	for _, skin := range fastenedSkins {
-		quick := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(skin)),
+		quickTower := towerOf(t, 3, 0, plainPins(skin))
+		quick := counts(drawnTower(t, quickTower,
 			"quick", 0))
-		demo := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(skin)),
+		demoTower := towerOf(t, 3, 0, plainPins(skin))
+		demo := counts(drawnTower(t, demoTower,
 			"demo", 0))
 		for _, name := range fastenerParts {
 			if quick[name] != 0 {
@@ -74,7 +76,8 @@ func TestAGraniteWallHasBoltsDownItsPiersAndNoAnchorPlates(t *testing.T) {
 		// would otherwise draw either.
 		pins := plainPins(skin)
 		pins.Style = stylePunched
-		demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
+		demoTower := towerOf(t, 3, 0, pins)
+		demo := counts(drawnTower(t, demoTower, "demo", 0))
 		if demo["post bolt"] == 0 {
 			t.Errorf("%s: no post bolts at the demo level", skin)
 		}
@@ -88,7 +91,8 @@ func TestAGraniteWallHasBoltsDownItsPiersAndNoAnchorPlates(t *testing.T) {
 
 func TestASkinWithNoKnownPostsOrBandsHasNoFasteners(t *testing.T) {
 	for _, skin := range unfixed {
-		demo := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(skin)),
+		demoTower := towerOf(t, 3, 0, plainPins(skin))
+		demo := counts(drawnTower(t, demoTower,
 			"demo", 0))
 		for _, name := range fastenerParts {
 			if demo[name] != 0 {
@@ -101,7 +105,8 @@ func TestASkinWithNoKnownPostsOrBandsHasNoFasteners(t *testing.T) {
 func TestEveryAnchorPlateHasFourBoltsAndEveryPostTwoPerStoreyAtLeast(
 	t *testing.T) {
 	for _, skin := range fastenedSkins {
-		demo := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(skin)),
+		demoTower := towerOf(t, 3, 0, plainPins(skin))
+		demo := counts(drawnTower(t, demoTower,
 			"demo", 0))
 		if demo["anchor bolt"] != 4*demo["anchor plate"] {
 			t.Errorf("%s: %d anchor bolts on %d plates", skin,
@@ -115,7 +120,8 @@ func TestEveryAnchorPlateHasFourBoltsAndEveryPostTwoPerStoreyAtLeast(
 }
 
 func TestFastenersAreSteelSoTheWorldRustsThem(t *testing.T) {
-	drawn := drawnTower(t, towerOf(t, 3, 0, plainPins(skinCurtain)), "demo", 0)
+	tower := towerOf(t, 3, 0, plainPins(skinCurtain))
+	drawn := drawnTower(t, tower, "demo", 0)
 	for _, name := range fastenerParts {
 		for _, one := range named(drawn, name) {
 			if !strings.Contains(one.Material.Name, "steel") {
@@ -143,8 +149,10 @@ func TestNoFastenerStandsOnTheGroundFloorOrBelowIt(t *testing.T) {
 func TestFastenersAreLeftToTheTilesTheLevellerGivesTheDemoLevel(
 	t *testing.T) {
 	const bandsOnly, everyTile = 20.0, 2.0
-	far := counts(levelledTower(t, skinCurtain, coarseFrom(bandsOnly)))
-	near := counts(levelledTower(t, skinCurtain, coarseFrom(everyTile)))
+	farLevel := coarseFrom(bandsOnly)
+	far := counts(levelledTower(t, skinCurtain, farLevel))
+	nearLevel := coarseFrom(everyTile)
+	near := counts(levelledTower(t, skinCurtain, nearLevel))
 	for _, name := range fastenerParts {
 		if far[name] != 0 {
 			t.Errorf("%d %q in tiles the leveller left at quick", far[name],
@@ -173,7 +181,8 @@ func TestADemoDesignDrawnAtQuickHasAWallAtTheRecessAndAQuickDesignHasNone(
 		t.Fatal(err)
 	}
 	inDemo := levelledTower(t, skinCurtain, everything)
-	demo := drawnTower(t, towerOf(t, 3, 0, plainPins(skinCurtain)), "demo", 0)
+	demoTower := towerOf(t, 3, 0, plainPins(skinCurtain))
+	demo := drawnTower(t, demoTower, "demo", 0)
 	walls := func(drawn []Rendered) int {
 		found := counts(drawn)
 		return found["glass"] + found["body"]

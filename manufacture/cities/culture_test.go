@@ -117,7 +117,8 @@ func TestADrawAtACoarseScopeIgnoresTheFinerPlace(t *testing.T) {
 func TestADistrictIsSharedByTheSeedsThatAgreeButInTheLastDigits(t *testing.T) {
 	names := func(seed Seed) string {
 		drawing := drawerOf(t, "midwest", seed)
-		return fmt.Sprint(namesOf(drawing.subset("palette", 1, place{})))
+		subset := drawing.subset("palette", 1, place{})
+		return fmt.Sprint(namesOf(subset))
 	}
 	if names(256) != names(257) || names(256) != names(511) {
 		t.Error("seeds in one district drew different palettes")

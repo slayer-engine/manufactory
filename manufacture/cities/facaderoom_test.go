@@ -45,8 +45,9 @@ func TestALitWindowHasALampThatGlowsAndADarkOneHasNone(t *testing.T) {
 		curtains += len(named(drawn, "curtain"))
 		windows := len(named(drawn, "sill"))
 		if len(named(drawn, "lamp")) > windows {
+			lamps := len(named(drawn, "lamp"))
 			t.Errorf("seed %d: %d lamps in %d windows", seed,
-				len(named(drawn, "lamp")), windows)
+				lamps, windows)
 		}
 	}
 	if lamps == 0 || curtains == 0 {

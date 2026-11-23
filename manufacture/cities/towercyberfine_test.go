@@ -18,8 +18,10 @@ func cyberPins() Pins {
 
 func TestTheDemoCyberpunkLayerAddsFineGreeblesAndTheQuickOneNone(
 	t *testing.T) {
-	quick := counts(drawnTower(t, towerOf(t, 3, 0, cyberPins()), "quick", 0))
-	demo := counts(drawnTower(t, towerOf(t, 3, 0, cyberPins()), "demo", 0))
+	quickTower := towerOf(t, 3, 0, cyberPins())
+	quick := counts(drawnTower(t, quickTower, "quick", 0))
+	demoTower := towerOf(t, 3, 0, cyberPins())
+	demo := counts(drawnTower(t, demoTower, "demo", 0))
 	for _, name := range fineGreebleParts {
 		if quick[name] != 0 || demo[name] == 0 {
 			t.Errorf("%d %q at quick, %d at demo", quick[name], name,
@@ -33,7 +35,8 @@ func TestTheDemoCyberpunkLayerAddsFineGreeblesAndTheQuickOneNone(
 }
 
 func TestATowerWithoutTheCyberpunkLayerHasNoFineGreebles(t *testing.T) {
-	demo := counts(drawnTower(t, towerOf(t, 3, 0, plainPins(skinCurtain)),
+	demoTower := towerOf(t, 3, 0, plainPins(skinCurtain))
+	demo := counts(drawnTower(t, demoTower,
 		"demo", 0))
 	for _, name := range fineGreebleParts {
 		if demo[name] != 0 {
@@ -44,7 +47,8 @@ func TestATowerWithoutTheCyberpunkLayerHasNoFineGreebles(t *testing.T) {
 }
 
 func TestFineGreeblesAreSteelSoTheWorldRustsThem(t *testing.T) {
-	drawn := drawnTower(t, towerOf(t, 3, 0, cyberPins()), "demo", 0)
+	demoTower := towerOf(t, 3, 0, cyberPins())
+	drawn := drawnTower(t, demoTower, "demo", 0)
 	for _, name := range []string{"air conditioner", "duct", "bolted box"} {
 		for _, one := range named(drawn, name) {
 			if !strings.Contains(one.Material.Name, "steel") {
@@ -55,9 +59,11 @@ func TestFineGreeblesAreSteelSoTheWorldRustsThem(t *testing.T) {
 }
 
 func TestEveryFineGreebleStaysOnItsFace(t *testing.T) {
-	_, outer := boundsOf(drawnTower(t, towerOf(t, 3, 0, cyberPins()),
+	quickTower := towerOf(t, 3, 0, cyberPins())
+	_, outer := boundsOf(drawnTower(t, quickTower,
 		"quick", 0))
-	drawn := drawnTower(t, towerOf(t, 3, 0, cyberPins()), "demo", 0)
+	demoTower := towerOf(t, 3, 0, cyberPins())
+	drawn := drawnTower(t, demoTower, "demo", 0)
 	for _, name := range fineGreebleParts {
 		for _, one := range named(drawn, name) {
 			low, high := boundsOf([]Rendered{one})

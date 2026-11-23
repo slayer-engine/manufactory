@@ -100,7 +100,8 @@ func TestANestsBodyIsWrappedRoundACoreThatRunsUpThroughIt(t *testing.T) {
 					seed, low.Y, high.Y, body)
 			}
 		}
-		if got := len(named(drawnTower(t, plain, "quick", 0),
+		drawn := drawnTower(t, plain, "quick", 0)
+		if got := len(named(drawn,
 			"spine")); got != 0 {
 			t.Errorf("seed %d: a tower with no nest has %d spines", seed, got)
 		}

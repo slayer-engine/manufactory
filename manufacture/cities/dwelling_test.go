@@ -65,8 +65,9 @@ func boxReach(t *testing.T, part placedElement) (low, high maths.Vec) {
 func TestTwoDwellingsDrawnFromDifferentSeedsDiffer(t *testing.T) {
 	seen := map[string]bool{}
 	for seed := range Seed(homeSeeds) {
-		drawing := homeDrawer(t, seed*Seed(drawerOf(t, condominiumCulture,
-			1).district))
+		drawer := drawerOf(t, condominiumCulture,
+			1)
+		drawing := homeDrawer(t, seed*Seed(drawer.district))
 		for dwelling := range 20 {
 			at := place{Storey: 1 + dwelling%homeStoreys, Dwelling: dwelling}
 			seen[signature(drawing.household(at))] = true

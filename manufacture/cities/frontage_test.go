@@ -145,7 +145,9 @@ func TestAnItemTurnedByItsDataLooksThatFarFromTheLine(t *testing.T) {
 // of a run times the tangent of half the turn, so that two rows do not
 // overlap there, and by half a gap on the outside.
 func TestRunsStopShortOfAnInsideCorner(t *testing.T) {
-	inside := firstFacing(t, laidAlong(t, aBentLine(), true, terraced(), 0),
+	bentLine := aBentLine()
+	terrace := terraced()
+	inside := firstFacing(t, laidAlong(t, bentLine, true, terrace, 0),
 		westward)
 	wantNorth := frontLineLength - frontOffset - frontGap/2 -
 		frontRunDepth*frontBendTangent
@@ -161,7 +163,9 @@ func TestRunsStopShortOfAnInsideCorner(t *testing.T) {
 // and no more: the turn is away from the houses and takes none of their
 // depth.
 func TestRunsStopShortOfAnOutsideCornerByHalfAGap(t *testing.T) {
-	outside := firstFacing(t, laidAlong(t, aBentLine(), false, terraced(), 0),
+	outsideLine := aBentLine()
+	outsideTerrace := terraced()
+	outside := firstFacing(t, laidAlong(t, outsideLine, false, outsideTerrace, 0),
 		southward)
 	wantEast := -frontOffset + frontGap/2
 	wantNorth := frontLineLength + frontOffset + frontRunDepth

@@ -102,9 +102,11 @@ func TestTheParkOfTheFieldSetFitsFewerThanTheGroundOverAPitch(t *testing.T) {
 
 func TestAWiderLaneFitsFewerPitches(t *testing.T) {
 	item := anItem(t, "winnebago")
-	narrow := len(sitesOf(t, lattice{}, theGround(300), item, 1, 0).Sites)
+	narrowGround := theGround(300)
+	narrow := len(sitesOf(t, lattice{}, narrowGround, item, 1, 0).Sites)
 	item.Pitch.Lane *= 2
-	wide := len(sitesOf(t, lattice{}, theGround(300), item, 1, 0).Sites)
+	wideGround := theGround(300)
+	wide := len(sitesOf(t, lattice{}, wideGround, item, 1, 0).Sites)
 	if wide >= narrow {
 		t.Errorf("%d pitches with the lane doubled, %d without", wide, narrow)
 	}

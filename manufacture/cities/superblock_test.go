@@ -165,7 +165,8 @@ func TestNothingStandsOverTheCeiling(t *testing.T) {
 }
 
 func TestMostBuildingsStandNearTheCeiling(t *testing.T) {
-	court := usedAs(growSuperblock(t, kowloon(), 1), useInfill)
+	block := growSuperblock(t, kowloon(), 1)
+	court := usedAs(block, useInfill)
 	near := 0
 	for _, plot := range court {
 		if plot.Storeys >= parcelCeiling-1 {
@@ -181,8 +182,10 @@ func TestMostBuildingsStandNearTheCeiling(t *testing.T) {
 // cellsOf are the cells of the test's grid whose middles lie in each
 // alley, as the alley's index, or minus one where there is no alley.
 func cellsOf(parcel rect, alleys []rect) ([][]int, int, int) {
-	across := int(math.Ceil(parcel.width() / raster))
-	down := int(math.Ceil(parcel.depth() / raster))
+	wide := parcel.width() / raster
+	across := int(math.Ceil(wide))
+	deep := parcel.depth() / raster
+	down := int(math.Ceil(deep))
 	cells := make([][]int, across)
 	for column := range cells {
 		cells[column] = make([]int, down)
@@ -320,7 +323,8 @@ func TestSealedAlleysAreThoseThatReachNoEdgeByADoorway(t *testing.T) {
 func TestAlleysAreNarrow(t *testing.T) {
 	widest := drawerOf(t, superblockCulture, 1).most("alley-width")
 	for seed := range Seed(superblockSeeds) {
-		for _, alley := range cut(growSuperblock(t, kowloon(), seed)) {
+		block := growSuperblock(t, kowloon(), seed)
+		for _, alley := range cut(block) {
 			if thin := math.Min(alley.width(), alley.depth()); thin > widest+
 				meeting {
 				t.Errorf("seed %d: an alley %v m wide, over %v", seed, thin,
@@ -409,8 +413,9 @@ func kindsOf(volumes []Volume) map[string]int {
 func TestAccretionHangsWalkwaysCagesBoxesJetties(t *testing.T) {
 	counts := map[string]int{}
 	for seed := range Seed(superblockSeeds) {
+		block := growSuperblock(t, kowloon(), seed)
 		for kind, count := range kindsOf(
-			growSuperblock(t, kowloon(), seed).Fixtures) {
+			block.Fixtures) {
 			counts[kind] += count
 		}
 	}
@@ -447,7 +452,8 @@ func TestBridgesCrossAlleys(t *testing.T) {
 }
 
 func TestSomeWindowsAreLitAndSignsGlow(t *testing.T) {
-	drawn := drawnSuperblock(t, growSuperblock(t, small(false), 5))
+	block := growSuperblock(t, small(false), 5)
+	drawn := drawnSuperblock(t, block)
 	lit, dark, signs := 0, 0, 0
 	for _, one := range drawn {
 		switch {
@@ -473,7 +479,8 @@ func TestSomeWindowsAreLitAndSignsGlow(t *testing.T) {
 }
 
 func TestWindowsAreManyAndSmall(t *testing.T) {
-	drawn := drawnSuperblock(t, growSuperblock(t, small(false), 5))
+	block := growSuperblock(t, small(false), 5)
+	drawn := drawnSuperblock(t, block)
 	windows := 0
 	for _, one := range drawn {
 		if strings.HasPrefix(one.Material.Name, "cities lit window") ||
@@ -488,7 +495,8 @@ func TestWindowsAreManyAndSmall(t *testing.T) {
 }
 
 func TestRoofsCarryClutterStrappedWithBands(t *testing.T) {
-	drawn := drawnSuperblock(t, growSuperblock(t, small(false), 5))
+	block := growSuperblock(t, small(false), 5)
+	drawn := drawnSuperblock(t, block)
 	bands, lashing := 0, ""
 	for _, one := range drawn {
 		if one.Mesh.Name == "band" {

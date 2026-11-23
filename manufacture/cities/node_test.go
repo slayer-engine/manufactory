@@ -30,8 +30,9 @@ func TestANodeOutOfViewNeverUnfurls(t *testing.T) {
 	drawn, unfurled := 0, 0
 	pass := Pass{Leveller: Constant("demo"), Finest: "demo",
 		Sees: func(maths.Box) bool { return false }}
-	flat, err := pass.levelled([]placedElement{deferred(countedNode(&drawn,
-		&unfurled))}, standingAt(maths.Vec{}), "demo")
+	element := deferred(countedNode(&drawn,
+		&unfurled))
+	flat, err := pass.levelled([]placedElement{element}, standingAt(maths.Vec{}), "demo")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,8 +45,9 @@ func TestANodeOutOfViewNeverUnfurls(t *testing.T) {
 func TestANodeInViewUnfurlsOnceWhenItsLevelCallsForIt(t *testing.T) {
 	drawn, unfurled := 0, 0
 	pass := Pass{Leveller: Constant("demo"), Finest: "demo"}
-	flat, err := pass.levelled([]placedElement{deferred(countedNode(&drawn,
-		&unfurled))}, standingAt(maths.Vec{}), "demo")
+	element := deferred(countedNode(&drawn,
+		&unfurled))
+	flat, err := pass.levelled([]placedElement{element}, standingAt(maths.Vec{}), "demo")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -351,7 +353,8 @@ func terracesSeen(t *testing.T, count int, off float64) int {
 	pass := Pass{Leveller: leveller, Sees: eye.Sees, Finest: demoLevel}
 	total := 0
 	for index := range count {
-		place := standingAt(maths.V(off+float64(index)*100, 0, -off))
+		offset := maths.V(off+float64(index)*100, 0, -off)
+		place := standingAt(offset)
 		drawn, err := design.Levelled(pass, place)
 		if err != nil {
 			t.Fatal(err)

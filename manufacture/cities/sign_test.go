@@ -334,9 +334,10 @@ func TestABoxOffersAllThreeKindsOfPlaceAndAThinOneOffersNone(t *testing.T) {
 func TestAPlaceAnotherBoxCoversIsNotOffered(t *testing.T) {
 	alone := boxOf(40, 60, 40)
 	joined := alone
+	nextPlace := standingAt(maths.V(40, 0, 0))
 	joined.Massing = append(append([]mass{}, alone.Massing...), mass{
 		Name: "next", Form: Box{40, 60, 40}, Role: roleBody,
-		Place: standingAt(maths.V(40, 0, 0))})
+		Place: nextPlace})
 	one, err := alone.SignMounts()
 	if err != nil {
 		t.Fatal(err)

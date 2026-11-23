@@ -117,8 +117,10 @@ func TestTheDemoYurtHasEveryPartOfItsDecomposition(t *testing.T) {
 			t.Errorf("%d %s parts, want %d", got, part, want)
 		}
 	}
-	stations := int(math.Round(2 * math.Pi * mustChoose(t, "wall-radius") /
-		mustChoose(t, "lattice-slat-pitch")))
+	radius := mustChoose(t, "wall-radius")
+	pitch := mustChoose(t, "lattice-slat-pitch")
+	stations := int(math.Round(2 * math.Pi * radius /
+		pitch))
 	if slats := len(named(drawn, "slat")); slats%2 != 0 ||
 		slats >= 2*stations || slats < 2*(stations-12) {
 		t.Errorf("%d slats for %d stations, two to each but the doorway's",

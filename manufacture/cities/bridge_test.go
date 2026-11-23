@@ -132,8 +132,10 @@ func TestABridgeHasCablesHangersAndLotsOnBothSidesOfTheStreet(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(named(drawn, "cable")) == 0 || len(named(drawn, "hanger")) == 0 {
-		t.Errorf("%d cable links, %d hangers", len(named(drawn, "cable")),
-			len(named(drawn, "hanger")))
+		cables := len(named(drawn, "cable"))
+		hangers := len(named(drawn, "hanger"))
+		t.Errorf("%d cable links, %d hangers", cables,
+			hangers)
 	}
 	street := drawerOf(t, bridgeCulture, 2).fixed("street-width")
 	north, south := 0, 0
@@ -157,8 +159,10 @@ func TestABridgeHasCablesHangersAndLotsOnBothSidesOfTheStreet(t *testing.T) {
 }
 
 func TestABridgeIsTheSameForTheSameSeedAndTheDepthBoundsTheNesting(t *testing.T) {
-	first := digest(designOf(t, bridgeOf(t, 4, 0.5, shortSpan, 0)))
-	again := digest(designOf(t, bridgeOf(t, 4, 0.5, shortSpan, 0)))
+	firstBridge := bridgeOf(t, 4, 0.5, shortSpan, 0)
+	first := digest(designOf(t, firstBridge))
+	againBridge := bridgeOf(t, 4, 0.5, shortSpan, 0)
+	again := digest(designOf(t, againBridge))
 	if first != again {
 		t.Error("one seed made two bridges")
 	}

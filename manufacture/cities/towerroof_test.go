@@ -13,8 +13,10 @@ var roofParts = []string{"roof", "parapet", "water tank", "tank lid",
 func TestADemoRoofHasItsParapetTankAndBillboardAndAQuickRoofNone(
 	t *testing.T) {
 	pins := plainPins(skinConcrete)
-	quick := counts(drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0))
-	demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
+	quickTower := towerOf(t, 3, 0, pins)
+	quick := counts(drawnTower(t, quickTower, "quick", 0))
+	demoTower := towerOf(t, 3, 0, pins)
+	demo := counts(drawnTower(t, demoTower, "demo", 0))
 	for _, name := range roofParts {
 		if quick[name] != 0 || demo[name] == 0 {
 			t.Errorf("%d %q at quick, %d at demo", quick[name], name,
@@ -32,7 +34,8 @@ func TestASpireCarriesNoTankOrBillboardButItsRoofHasAParapet(
 	t *testing.T) {
 	pins := plainPins(skinConcrete)
 	pins.Spire = &yes
-	demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
+	demoTower := towerOf(t, 3, 0, pins)
+	demo := counts(drawnTower(t, demoTower, "demo", 0))
 	if demo["water tank"] != 0 || demo["billboard back"] != 0 ||
 		demo["parapet"] == 0 {
 		t.Errorf("a spire's roof held %d tanks, %d billboards and %d "+
@@ -89,8 +92,10 @@ func TestOnlyAMirrorOrGraniteLobbyIsPolished(t *testing.T) {
 
 func TestOnlyADarkShopHasItsShutterDown(t *testing.T) {
 	pins := plainPins(skinConcrete)
-	quick := counts(drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0))
-	demo := counts(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
+	quickTower := towerOf(t, 3, 0, pins)
+	quick := counts(drawnTower(t, quickTower, "quick", 0))
+	demoTower := towerOf(t, 3, 0, pins)
+	demo := counts(drawnTower(t, demoTower, "demo", 0))
 	if quick["shutter"] != 0 {
 		t.Errorf("%d shutters at quick", quick["shutter"])
 	}
