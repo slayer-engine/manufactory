@@ -133,8 +133,11 @@ func distanceToPath(point maths.Vec, path []maths.Vec, closed bool) float64 {
 	for index := range steps {
 		from, to := path[index], path[(index+1)%len(path)]
 		way := to.Sub(from)
-		share := math.Max(0, math.Min(1, point.Sub(from).Dot(way)/way.Dot(way)))
-		best = math.Min(best, point.Sub(from.Add(way.Scale(share))).Len())
+		along := point.Sub(from).Dot(way) / way.Dot(way)
+		share := math.Max(0, math.Min(1, along))
+		foot := from.Add(way.Scale(share))
+		gap := point.Sub(foot).Len()
+		best = math.Min(best, gap)
 	}
 	return best
 }
@@ -157,7 +160,8 @@ func TestASweptTubeWalksRoundACornerAndCapsAnOpenEnd(t *testing.T) {
 		normal := first.Cross(second).Unit()
 		centre := middle([]maths.Vec{triangle[0], triangle[1], triangle[2]})
 		near := distanceToPath(centre, square, true)
-		if far := distanceToPath(centre.Add(normal.Scale(0.001)), square,
+		above := centre.Add(normal.Scale(0.001))
+		if far := distanceToPath(above, square,
 			true); far < near {
 			t.Fatalf("a triangle of a closed tube faces in: %v", triangle)
 		}

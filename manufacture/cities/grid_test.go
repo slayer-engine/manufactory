@@ -53,8 +53,9 @@ func TestNeighbouringQuartersLayEveryBlockOnceAndNoneTwice(t *testing.T) {
 	}
 	both := append(each(west), each(east)...)
 	if len(both) != len(each(whole)) {
+		together := len(each(whole))
 		t.Errorf("two quarters lay %d rows, the two together %d", len(both),
-			len(each(whole)))
+			together)
 	}
 	for _, site := range each(west) {
 		if slices.Contains(each(east), site) {

@@ -203,7 +203,8 @@ func TestABoatUnderWayShowsTheLightsItsRuleCalls(t *testing.T) {
 		}
 	}
 	for _, design := range []string{boatFishing, boatFerry} {
-		if !slices.Contains(lampNames(mustMake(t, design, 5)),
+		made := mustMake(t, design, 5)
+		if !slices.Contains(lampNames(made),
 			"masthead light") {
 			t.Errorf("the %s is a power vessel and shows a masthead light",
 				design)

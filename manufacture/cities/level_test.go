@@ -54,7 +54,8 @@ func TestAThingOutOfViewIsDrawnAtTheFirstRung(t *testing.T) {
 		if got := leveller(standingAt(at), 1); got != "hull" {
 			t.Errorf("a thing at %v out of view is %s", at, got)
 		}
-		if eye.Sees(maths.Box{Min: at, Max: at.Add(maths.V(1, 1, 1))}) {
+		corner := at.Add(maths.V(1, 1, 1))
+		if eye.Sees(maths.Box{Min: at, Max: corner}) {
 			t.Errorf("the eye sees %v", at)
 		}
 	}

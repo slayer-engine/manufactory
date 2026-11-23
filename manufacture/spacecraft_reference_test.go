@@ -30,7 +30,8 @@ func TestSpacecraftAppearance(t *testing.T) {
 		}
 	}
 	if out := os.Getenv("SPACECRAFT_REFERENCE_OUT"); out != "" {
-		if err := os.WriteFile(out, []byte(rows.String()), 0644); err != nil {
+		text := rows.String()
+		if err := os.WriteFile(out, []byte(text), 0644); err != nil {
 			t.Fatal(err)
 		}
 		return

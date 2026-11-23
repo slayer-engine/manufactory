@@ -20,7 +20,8 @@ func TestTheGeneratorMakesATransamericaATaperToASpire(t *testing.T) {
 		}
 		drawn := drawnTower(t, tower, "hull", 0)
 		if len(named(drawn, "spire")) != 1 {
-			t.Errorf("seed %d: %d spires", seed, len(named(drawn, "spire")))
+			spires := len(named(drawn, "spire"))
+			t.Errorf("seed %d: %d spires", seed, spires)
 		}
 		spire, _ := reach(named(drawn, "spire")[0])
 		_, top := reach(named(drawn, "spire")[0])

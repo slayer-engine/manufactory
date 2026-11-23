@@ -39,11 +39,16 @@ func TestBaySealMatchesOriginalBayScene(t *testing.T) {
 		t.Fatalf("seal skin has shape %T; original had *mesh.Mesh", parts[0].Shape)
 	}
 	if len(skin.Points()) != 1818 || len(skin.Faces()) != 3548 {
-		t.Fatalf("skin has %d vertices and %d faces; original had 1818 and 3548", len(skin.Points()), len(skin.Faces()))
+		vertices := len(skin.Points())
+		faces := len(skin.Faces())
+		t.Fatalf("skin has %d vertices and %d faces; original had 1818 and 3548", vertices, faces)
 	}
 	hash := sha256.New()
 	for _, p := range skin.Points() {
-		fmt.Fprintf(hash, "%d,%d,%d;", int64(math.Round(p.X*1e6)), int64(math.Round(p.Y*1e6)), int64(math.Round(p.Z*1e6)))
+		microX := int64(math.Round(p.X * 1e6))
+		microY := int64(math.Round(p.Y * 1e6))
+		microZ := int64(math.Round(p.Z * 1e6))
+		fmt.Fprintf(hash, "%d,%d,%d;", microX, microY, microZ)
 	}
 	for _, face := range skin.Faces() {
 		fmt.Fprintf(hash, "%d,%d,%d;", face[0], face[1], face[2])

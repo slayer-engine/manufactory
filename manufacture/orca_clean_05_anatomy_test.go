@@ -221,7 +221,8 @@ func orcaTestPaintPoint(t *testing.T, phase float64,
 	skin := parts[0].Shape.(*mesh.Mesh)
 	points := skin.Points()
 	normal := orcaVertexNormals(points, orcaRest().faces)[i]
-	ray := maths.NewRay(points[i].Add(normal.Scale(.05)), normal.Neg())
+	start := points[i].Add(normal.Scale(.05))
+	ray := maths.NewRay(start, normal.Neg())
 	met, ok := skin.Meet(ray, 0, 1)
 	if !ok {
 		t.Fatalf("a ray at point %d missed the skin", i)

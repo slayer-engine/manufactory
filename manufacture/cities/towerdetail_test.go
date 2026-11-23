@@ -80,10 +80,12 @@ func TestEveryPartOfADemoTowerIsInsideTheTowersEnvelope(t *testing.T) {
 	for skin := range detailSkins {
 		pins := plainPins(skin)
 		pins.Style = stylePunched
+		quickTower := towerOf(t, 3, 0, pins)
 		quickLow, quickHigh := boundsOf(drawnTower(t,
-			towerOf(t, 3, 0, pins), "quick", 0))
+			quickTower, "quick", 0))
+		demoTower := towerOf(t, 3, 0, pins)
 		demoLow, demoHigh := boundsOf(drawnTower(t,
-			towerOf(t, 3, 0, pins), "demo", 0))
+			demoTower, "demo", 0))
 		side := sideAllowance[skin]
 		if demoLow.X < quickLow.X-side || demoHigh.X > quickHigh.X+side ||
 			demoLow.Z < quickLow.Z-side || demoHigh.Z > quickHigh.Z+side {
@@ -107,9 +109,12 @@ func TestTheSameSeedMakesTheSameDemoTowerAndAnotherSeedAnother(
 	for skin := range detailSkins {
 		pins := plainPins(skin)
 		pins.Style = stylePunched
-		first := heldKey(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
-		again := heldKey(drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0))
-		other := heldKey(drawnTower(t, towerOf(t, 4, 0, pins), "demo", 0))
+		firstTower := towerOf(t, 3, 0, pins)
+		first := heldKey(drawnTower(t, firstTower, "demo", 0))
+		againTower := towerOf(t, 3, 0, pins)
+		again := heldKey(drawnTower(t, againTower, "demo", 0))
+		otherTower := towerOf(t, 4, 0, pins)
+		other := heldKey(drawnTower(t, otherTower, "demo", 0))
 		if first != again {
 			t.Errorf("%s: one seed made %q and %q", skin, first, again)
 		}

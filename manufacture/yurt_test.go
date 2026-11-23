@@ -59,7 +59,8 @@ func TestEqualMeshesOfOneMaterialAreOneSlotOfTwoMembers(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(made.slots()) != 1 || made.groupParts[0] != 2 {
-		t.Errorf("%d slots, %d members", len(made.slots()), made.groupParts[0])
+		slots := len(made.slots())
+		t.Errorf("%d slots, %d members", slots, made.groupParts[0])
 	}
 }
 

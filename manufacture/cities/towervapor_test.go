@@ -64,7 +64,8 @@ func TestMarbleHasVeinsAndNoneWhenTheyHaveNoWidth(t *testing.T) {
 	}
 	marble.Width = 0
 	for x := range 200 {
-		if got := marble.At(maths.V(float64(x)*0.013, 0.4, 0)); got !=
+		point := maths.V(float64(x)*0.013, 0.4, 0)
+		if got := marble.At(point); got !=
 			marble.Stone {
 			t.Fatalf("marble with veins of no width is %v", got)
 		}

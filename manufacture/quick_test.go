@@ -52,14 +52,16 @@ func fingerprint(made good) string {
 		faces := skins[matter]
 		binary.LittleEndian.PutUint64(word, uint64(matter))
 		digest.Write(word)
-		binary.LittleEndian.PutUint64(word, uint64(len(faces)))
+		faceCount := uint64(len(faces))
+		binary.LittleEndian.PutUint64(word, faceCount)
 		digest.Write(word)
 		for _, one := range faces {
 			for _, corner := range one {
 				for _, number := range [3]float64{corner.X, corner.Y,
 					corner.Z} {
+					rounded := int64(math.Round(number * cornersPerMetre))
 					binary.LittleEndian.PutUint64(word,
-						uint64(int64(math.Round(number*cornersPerMetre))))
+						uint64(rounded))
 					digest.Write(word)
 				}
 			}

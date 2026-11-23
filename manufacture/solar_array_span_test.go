@@ -30,7 +30,8 @@ func TestAPulledInArrayEndsAtItsSpan(t *testing.T) {
 	if got := edgeOf(laid(array)); math.Abs(got-(span+proud)) > solarTolerance {
 		t.Errorf("the array ends at %v, want %v", got, span+proud)
 	}
-	if got := edgeOf(laid(array.pulledIn())); math.Abs(got-span) >
+	pulled := array.pulledIn()
+	if got := edgeOf(laid(pulled)); math.Abs(got-span) >
 		solarTolerance {
 		t.Errorf("the array pulled in ends at %v, want %v", got, span)
 	}

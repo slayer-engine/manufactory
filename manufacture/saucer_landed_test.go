@@ -199,7 +199,8 @@ func TestARailRunToTheTopWouldPokeThroughTheHull(t *testing.T) {
 	slope := (rail.High.Y - rail.Low.Y) / (rail.Low.Z - rail.High.Z)
 	top := -float64(gear.Stairs.Steps-1) * gear.Stairs.Going
 	high := maths.V(rail.Offset, rail.Low.Y+slope*(rail.Low.Z-top), top)
-	at := high.Add(maths.V(0, gear.ground(size), gear.Foot))
+	grounded := gear.ground(size)
+	at := high.Add(maths.V(0, grounded, gear.Foot))
 	if !(at.Y+rail.Radius > hullAbove(size, at)) {
 		t.Errorf("a rail run to the top reaches %v, under a hull at %v: "+
 			"the check above could not fail", at.Y+rail.Radius,

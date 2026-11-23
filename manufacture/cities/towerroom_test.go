@@ -63,8 +63,10 @@ func TestTheRoomsAreHollowBehindTheGlassOnlyAtTheDemoLevel(t *testing.T) {
 	demo := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
 	if len(named(quick, "floor slab")) != 0 ||
 		len(named(demo, "floor slab")) == 0 {
+		quickSlabs := len(named(quick, "floor slab"))
+		demoSlabs := len(named(demo, "floor slab"))
 		t.Errorf("floor slabs: %d at quick, %d at demo",
-			len(named(quick, "floor slab")), len(named(demo, "floor slab")))
+			quickSlabs, demoSlabs)
 	}
 	cavity := towerNumber(t, "room-cavity")
 	low, high := boundsOf(named(quick, "glass"))

@@ -35,8 +35,10 @@ func TestAPlannedBlockIsSlabsAndCoresOnAPodiumRoundACourt(t *testing.T) {
 		}
 		if len(usedAs(block, useFlats)) < sidesAround ||
 			len(usedAs(block, useCore)) < sidesAround {
+			flats := len(usedAs(block, useFlats))
+			cores := len(usedAs(block, useCore))
 			t.Errorf("seed %d: %d runs of flats and %d cores", seed,
-				len(usedAs(block, useFlats)), len(usedAs(block, useCore)))
+				flats, cores)
 		}
 		kinds := kindsOf(block.Fixtures)
 		for _, kind := range accretedKinds {

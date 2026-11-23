@@ -47,8 +47,9 @@ func piecesOfBoxes(t *testing.T) []Piece {
 	for index := range 12 {
 		size := maths.V(3+float64(index%4), 2+float64(index%3),
 			4+float64(index%5))
-		turn := maths.Rotation(maths.V(1, float64(index%3),
-			float64(index%5)-1), 0.3+float64(index))
+		axis := maths.V(1, float64(index%3),
+			float64(index%5)-1)
+		turn := maths.Rotation(axis, 0.3+float64(index))
 		pieces = append(pieces, turnedBox(t, size, turn))
 	}
 	return pieces
@@ -252,8 +253,11 @@ func TestTheHullOfManyPointsHoldsThemAllAndTurnsOneWay(t *testing.T) {
 		for range 300 {
 			angle := fullTurn * rng.Float64()
 			radius := 5 + 0.01*float64(round%7)*rng.Float64()
-			points = append(points, across.Scale(radius*math.Cos(angle)).
-				Add(up.Scale(radius*math.Sin(angle))).Add(axis.Scale(3)))
+			rim := across.Scale(radius * math.Cos(angle))
+			lift := up.Scale(radius * math.Sin(angle))
+			end := axis.Scale(3)
+			ringPoint := rim.Add(lift)
+			points = append(points, ringPoint.Add(end))
 		}
 		outline := hull(points, axis, 3)
 		for index, corner := range outline {
@@ -291,7 +295,8 @@ func TestTheCentreOfMassIsTheVolumeWeightedMiddle(t *testing.T) {
 	var sum maths.Vec
 	var volume float64
 	for _, join := range cluster.Joins {
-		middle := vector(centreOf(pieces[join.Piece].At(join.Offset)))
+		centre := centreOf(pieces[join.Piece].At(join.Offset))
+		middle := vector(centre)
 		sum = sum.Add(middle.Scale(pieces[join.Piece].Volume))
 		volume += pieces[join.Piece].Volume
 	}

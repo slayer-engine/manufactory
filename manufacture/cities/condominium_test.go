@@ -77,7 +77,8 @@ func TestACondominiumIsTwoToFourBuildingsEachWithAStairCore(t *testing.T) {
 		drawing := drawerOf(t, condominiumCulture, seed)
 		want := drawing.count("buildings", place{})
 		counts[want] = true
-		if got := len(stairCores(t, drawnCondominium(t, seed))); got !=
+		drawn := drawnCondominium(t, seed)
+		if got := len(stairCores(t, drawn)); got !=
 			want || want < 2 || want > 4 {
 			t.Errorf("seed %d: %d buildings and %d stair cores", seed,
 				want, got)

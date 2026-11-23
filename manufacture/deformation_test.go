@@ -36,7 +36,8 @@ func TestDeformingPartMotionSurvivesPlacementAndReplays(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := outer.Out(maths.V(at.Seconds(), 3, 0))
+		moment := at.Seconds()
+		want := outer.Out(maths.V(moment, 3, 0))
 		if got := parts[0].At(0).Origin; got.Sub(want).Len() > 1e-9 {
 			t.Fatalf("at %v: got %v, want %v", at, got, want)
 		}

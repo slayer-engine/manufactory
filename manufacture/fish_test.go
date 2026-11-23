@@ -99,11 +99,13 @@ func TestFishSeedsMakeDifferentFish(t *testing.T) {
 // the side in the stroke, of the fish's length.
 func fishSwing(t *testing.T, name string, s float64) float64 {
 	t.Helper()
-	body, err := buildFish(planFish(name, sow(5)))
+	plan := planFish(name, sow(5))
+	body, err := buildFish(plan)
 	if err != nil {
 		t.Fatal(err)
 	}
-	frames := body.bones.Frames(body.stroke(body.plan.figure("amplitude")))
+	amplitude := body.plan.figure("amplitude")
+	frames := body.bones.Frames(body.stroke(amplitude))
 	at, _ := body.bones.Find(body.nearest(s))
 	moved := frames[at].Apply(body.bones.Bone(at).Head())
 	return math.Abs(moved.Z) / body.outline.length
@@ -214,7 +216,8 @@ func TestFishRefusesAnUnsownSeed(t *testing.T) {
 // TestFishSkinFollowsTheBones holds the skin at rest to be where the
 // loft put it, and in the stroke to move with the tail.
 func TestFishSkinFollowsTheBones(t *testing.T) {
-	body, err := buildFish(planFish("pacific-sardine", sow(6)))
+	plan := planFish("pacific-sardine", sow(6))
+	body, err := buildFish(plan)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -225,7 +228,8 @@ func TestFishSkinFollowsTheBones(t *testing.T) {
 			t.Fatalf("point %d moved at rest: %v from %v", i, p, rest.rest[i])
 		}
 	}
-	posed := body.skin(body.bones.Frames(body.stroke(.1)), fishSchoolRings,
+	frames := body.bones.Frames(body.stroke(.1))
+	posed := body.skin(frames, fishSchoolRings,
 		fishSchoolAround)
 	last := len(posed.points) - 1
 	if posed.points[last].Near(posed.rest[last], 1e-6) {

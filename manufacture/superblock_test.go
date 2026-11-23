@@ -121,8 +121,10 @@ func TestPartsFromTheSetStandInTheBerthsOfTheRoofs(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(with.slots()) <= len(without.slots()) {
+		withParts := len(with.slots())
+		withoutParts := len(without.slots())
 		t.Errorf("%d materials with parts and %d without: no part stands "+
-			"on a roof", len(with.slots()), len(without.slots()))
+			"on a roof", withParts, withoutParts)
 	}
 }
 

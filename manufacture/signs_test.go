@@ -33,8 +33,9 @@ func TestEachSignKindIsMadeAtEveryDetailAndLightsItsSurroundings(t *testing.T) {
 				continue
 			}
 			if len(made.slots()) == 0 || len(made.lights) == 0 {
+				materials := len(made.slots())
 				t.Errorf("%s at %s has %d materials and %d lights", name,
-					detail, len(made.slots()), len(made.lights))
+					detail, materials, len(made.lights))
 			}
 		}
 	}

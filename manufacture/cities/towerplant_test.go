@@ -33,7 +33,8 @@ func TestEveryBalconyKeepsAClearStretchAndSomeHaveAChair(t *testing.T) {
 }
 
 func TestATowerThatIsNotPlantedHasNoChairs(t *testing.T) {
-	drawn := drawnTower(t, towerOf(t, 5, 0, plainPins(skinConcrete)), "quick",
+	tower := towerOf(t, 5, 0, plainPins(skinConcrete))
+	drawn := drawnTower(t, tower, "quick",
 		0)
 	if found := len(named(drawn, "chair seat")); found != 0 {
 		t.Errorf("%d chairs on a tower with no balconies", found)

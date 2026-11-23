@@ -16,8 +16,10 @@ func orcaTestCarry(test *testing.T, pose skeleton.Pose,
 ) maths.Vec {
 	test.Helper()
 	bones := orcaTestSkeleton(test)
-	return skeleton.Carry(p, bones.Frames(pose),
-		orcaBind(bones, orcaAxis(bones), p))
+	frames := bones.Frames(pose)
+	axis := orcaAxis(bones)
+	return skeleton.Carry(p, frames,
+		orcaBind(bones, axis, p))
 }
 
 func TestEveryPointOfTheSkinIsBound(test *testing.T) {

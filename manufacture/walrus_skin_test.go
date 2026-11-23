@@ -29,7 +29,8 @@ func TestWalrusSkinWeightsAddToOne(t *testing.T) {
 	// Turn the root, which carries every bone alike: if the weights add to
 	// one, every point of the hide goes exactly where the root takes it.
 	body := walrusRest
-	pose := skeleton.Pose{}.With("thoracic 14", skeleton.NewTurn(maths.V(0, 1, 0), .7))
+	turn := skeleton.NewTurn(maths.V(0, 1, 0), .7)
+	pose := skeleton.Pose{}.With("thoracic 14", turn)
 	frames := body.tree.Frames(pose)
 	holders := walrusHolders(body)
 	for _, p := range []maths.Vec{maths.V(1.6, .1, .14), maths.V(-1.2, -.1, 0), maths.V(.4, -.3, .8)} {
@@ -290,7 +291,8 @@ func TestWalrusFoldsFollowTheBody(t *testing.T) {
 	neck := maths.V(1.05, .35, 0)
 	deepest := 0.
 	for x := .80; x < 1.25; x += .002 {
-		deepest = math.Max(deepest, walrusNeckFolds(maths.V(x, neck.Y, neck.Z)))
+		point := maths.V(x, neck.Y, neck.Z)
+		deepest = math.Max(deepest, walrusNeckFolds(point))
 	}
 	if deepest < .5*walrusNeckFoldDepth {
 		t.Fatalf("neck folds reach only %.4f", deepest)
@@ -307,7 +309,8 @@ func TestWalrusBossesOnlyOnNeckShoulderAndChest(t *testing.T) {
 	highest := 0.
 	for x := .65; x < 1.15; x += .004 {
 		for z := -.3; z < .3; z += .01 {
-			highest = math.Max(highest, walrusBoss(maths.V(x, .3, z)))
+			point := maths.V(x, .3, z)
+			highest = math.Max(highest, walrusBoss(point))
 		}
 	}
 	if highest < .5 {
@@ -321,7 +324,8 @@ func TestWalrusBossesOnlyOnNeckShoulderAndChest(t *testing.T) {
 	}
 	chest := 0.
 	for z := -.3; z < .3; z += .01 {
-		chest = math.Max(chest, walrusBoss(maths.V(.75, -.30, z)))
+		point := maths.V(.75, -.30, z)
+		chest = math.Max(chest, walrusBoss(point))
 	}
 	if chest < .5 {
 		t.Fatalf("bosses on the chest reach only %.2f", chest)

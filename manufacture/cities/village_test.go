@@ -45,7 +45,8 @@ func partNames(drawn []Rendered) []string {
 func TestVillageHousesCarryTheirParts(t *testing.T) {
 	var names []string
 	for _, seed := range villageSeeds {
-		names = append(names, partNames(drawnHouse(t, seed, demoLevel))...)
+		house := drawnHouse(t, seed, demoLevel)
+		names = append(names, partNames(house)...)
 	}
 	for _, part := range []string{"cage bar", "air conditioner",
 		"drip pipe", "clothes pole", "water tank", "door lamp", "grille"} {

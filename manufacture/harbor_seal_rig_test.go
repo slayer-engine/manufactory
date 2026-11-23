@@ -59,7 +59,8 @@ func TestSealRigKeepsSpineLengthAtNinetyDegrees(t *testing.T) {
 		t.Fatalf("spine arc %.6f m, rest %.6f m", length, sealShoulder-sealHip)
 	}
 	tangent := rig.frame(pose, sealHip).Out(maths.V(1, 0, 0)).Sub(previous).Unit()
-	if math.Abs(tangent.Dot(maths.V(1, 0, 0))) > 1e-10 {
+	across := maths.V(1, 0, 0)
+	if math.Abs(tangent.Dot(across)) > 1e-10 {
 		t.Fatalf("tail tangent was not at a right angle to the head: %v", tangent)
 	}
 	t.Logf("90° tail tangent, spine arc %.6f m over %.6f m at rest", length, sealShoulder-sealHip)

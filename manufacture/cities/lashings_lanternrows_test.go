@@ -92,7 +92,8 @@ func TestEveryLanternOfRowsIsRedAndOneSize(t *testing.T) {
 
 func TestOneBulbHangsBetweenEachPairOfLanternsOfARow(t *testing.T) {
 	lashings := rowsHung(t, 1)
-	bulbs := len(solidsNamed(lashings.Design(), "bulb"))
+	design := lashings.Design()
+	bulbs := len(solidsNamed(design, "bulb"))
 	rows := len(alongOf(lashings))
 	if want := lashings.Lanterns - rows; bulbs != want {
 		t.Errorf("%d bulbs for %d lanterns in %d rows, not %d", bulbs,

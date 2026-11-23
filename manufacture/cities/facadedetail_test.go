@@ -90,7 +90,8 @@ func TestAShutterAtTheDemoLevelIsAFrameWithAMidRailAndManyTiltedSlats(
 	drawn := terraceAt(t, "portofino", 3, "demo")
 	panels := len(named(drawn, "rail")) / 3
 	if panels == 0 || len(named(drawn, "rail"))%3 != 0 {
-		t.Fatalf("%d rails, three to a shutter", len(named(drawn, "rail")))
+		rails := len(named(drawn, "rail"))
+		t.Fatalf("%d rails, three to a shutter", rails)
 	}
 	slats := named(drawn, "slat")
 	if len(slats) < 20*panels {
