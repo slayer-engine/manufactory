@@ -8,9 +8,9 @@ import (
 )
 
 // The parts round the outline, each a closed form carried by one bone:
-// the bare face, the eyes and the bill's sheaths by the skull's bones,
-// the thighs and the bare legs by the leg's, the small coverts of the
-// wing by its bones.
+// the bare face, the eyes with their rings and the bill's sheaths by the
+// skull's bones, the thighs, the bare legs, their scutes and the claws by
+// the leg's, the small coverts of the wing by its bones.
 
 // Stations of the braincase, back to front, as shares of its half
 // sizes; picked.
@@ -44,6 +44,15 @@ const (
 	birdEyeShare   = .09  // the eye's radius, of the head's length
 	birdLegSkin    = 1.5  // the bare leg, of the bone's thickness
 	birdThighShare = .30  // the thigh's half thickness, of W/2
+)
+
+// The eye ring is the bare skin round the eye, a disc lying over the
+// head's side with the eye standing out of it: its radius of the eye's,
+// and its thickness outward of the eye's radius. Picked, as a ring is
+// seen round a bird's eye; no width of a ring was read.
+const (
+	birdEyeRing      = 1.8
+	birdEyeRingThick = .5
 )
 
 // birdPiece is one closed form of a bird, the bone that carries it,
@@ -133,8 +142,9 @@ func birdRegionOf(group string) string {
 	return "wing"
 }
 
-// headPieces are the bare face before the eyes, the eyes, and the
-// bill's upper and lower sheaths; the feathered head is the outline's.
+// headPieces are the bare face before the eyes, the eyes and the ring
+// of bare skin round each, and the bill's upper and lower sheaths; the
+// feathered head is the outline's.
 func (body *birdBody) headPieces() []birdPiece {
 	m := body.measures
 	at, _ := body.bones.Find("cranium")
@@ -154,8 +164,20 @@ func (body *birdBody) headPieces() []birdPiece {
 		pieces = append(pieces, birdPiece{bone: "cranium", region: "eye",
 			form: skeleton.NewProfile(eye.Sub(birdAlong.Scale(radius)),
 				eye.Add(birdAlong.Scale(radius)), birdUp, ball, ball)})
+		pieces = append(pieces, body.eyeRing(eye, side.sign, radius))
 	}
 	return append(pieces, body.billPieces(front)...)
+}
+
+// eyeRing is the ring of bare skin round the eye at eye, on the side of
+// sign: a disc as wide across as the ring, from the eye's middle out
+// along the side by its thickness, so that the eye stands out of it.
+func (body *birdBody) eyeRing(eye maths.Vec, sign, radius float64) birdPiece {
+	across := birdEyeRing * radius
+	outer := eye.Add(birdAcross.Scale(sign * birdEyeRingThick * radius))
+	disc := []float64{across, across}
+	return birdPiece{bone: "cranium", region: "face",
+		form: skeleton.NewProfile(eye, outer, birdUp, disc, disc)}
 }
 
 // billPieces are the sheaths of the upper bill and the lower.
