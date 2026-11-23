@@ -390,7 +390,9 @@ func sealLuminance(colour maths.Light) float64 {
 func TestSealPelageStreaksFollowTheFlowAndFadeWithFootprint(t *testing.T) {
 	rig := NewHarborSealRig()
 	pelage := rig.Pelage(SealLook{Seed: 5}).(sealPelage)
-	point := maths.V(-.2, .1, .05)
+	// A point between the noise's lattice nodes: at a node, as (-.2, .1,
+	// .05) is for a coat that flows tailward, gradient noise is nought.
+	point := maths.V(-.2013, .1007, .0511)
 	if pelage.streak(point, 0) == 0 {
 		t.Fatal("no streaks at a lone ray")
 	}
