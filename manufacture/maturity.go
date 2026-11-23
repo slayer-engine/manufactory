@@ -274,10 +274,9 @@ func piecesIn(corners func(yield func(a, b, c maths.Vec))) int {
 	type place [3]int64
 	index := map[place]int{}
 	var parent []int
-	var find func(int) int
 	// A chain to a root is no longer than the corners there are, so the
 	// walk is bounded by them and cannot run on.
-	find = func(at int) int {
+	find := func(at int) int {
 		for range parent {
 			if parent[at] == at {
 				break

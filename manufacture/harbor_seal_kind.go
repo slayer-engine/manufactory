@@ -18,22 +18,6 @@ type harborSealKind struct {
 	onBones bool
 }
 
-// sealHauledOut is a seal resting on a shore in the banana pose: head
-// and tail lifted off the ground, the fore flippers along the flanks.
-// Angles chosen.
-var sealHauledOut = SealRigPose{
-	Yaw: .10, Pitch: -.45, HeadPitch: .55,
-	Fore: [2]float64{-.35, -.30}, Hind: [2]float64{.15, -.15},
-}
-
-// sealSwimming is a seal in the stroke: the hind body swept to one side,
-// the hind flippers feathered against each other, the fore flippers
-// tucked. Angles chosen.
-var sealSwimming = SealRigPose{
-	Yaw: .45, Pitch: .05, HeadPitch: -.10,
-	Fore: [2]float64{-.70, -.65}, Hind: [2]float64{.55, -.45},
-}
-
 // rig is the kind's rig: the drawn profile's, or one built on bones.
 func (kind harborSealKind) rig() (*SealRig, error) {
 	if kind.onBones {
