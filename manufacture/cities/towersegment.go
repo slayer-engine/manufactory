@@ -11,9 +11,23 @@ import (
 // the hull, its faces dressed. When the storeys of one segment would be
 // drawn at different levels, its lower storeys near and its crown far,
 // it unfurls into bands of storeys, each dressed or bare on its own.
+//
+// The bands of a segment are a node themselves, and a run of them that
+// would all be drawn at one level is drawn as one band. What stands the
+// height of a face, as a mullion does, then stands once for the run and
+// not once for each band of it. A run opens into its two halves only
+// where one of its bands would be drawn at another level than the run,
+// so a segment seen from its foot is a few runs and not every band.
 
 // noBand is the key of a segment's trees when it is drawn whole.
 const noBand = -1
+
+// leastRun is the fewest bands of a run that can be drawn at different
+// levels.
+const leastRun = 2 // defined: one band has no other to differ from
+
+// halves is how many runs a run of bands opens into.
+const halves = 2 // defined: a run opens into its lower part and its upper
 
 // segmentRun is one segment of a shaft as its node draws it: which shaft
 // and segment, its first storey and first face counted up the shaft, the
@@ -48,7 +62,9 @@ func (tower *Tower) segmentNode(run segmentRun) *node {
 				tower.drawing.trouble
 		},
 		Opens: func(level Detail, levelOf func(maths.Box) Detail) bool {
-			return level != hullLevel && tower.bandsDiffer(run, level, levelOf)
+			cut, err := tower.bands(run)
+			return err == nil && level != hullLevel &&
+				tower.bandsDiffer(run, cut, level, levelOf)
 		},
 		Unfurl: func(Detail) ([]placedElement, error) { return tower.banded(run) }}
 }
@@ -74,14 +90,11 @@ func (tower *Tower) bands(run segmentRun) ([]storeyBand, error) {
 	return cut, nil
 }
 
-// bandsDiffer is whether any band of a segment is drawn at another level
-// than the segment whole.
-func (tower *Tower) bandsDiffer(run segmentRun, level Detail,
-	levelOf func(maths.Box) Detail) bool {
-	cut, err := tower.bands(run)
-	if err != nil || len(cut) < 2 {
-		return false
-	}
+// bandsDiffer is whether any of a run of bands is drawn at another level
+// than the run whole. A run of one band fills the box the run does, so
+// it is at the run's level and does not differ.
+func (tower *Tower) bandsDiffer(run segmentRun, cut []storeyBand,
+	level Detail, levelOf func(maths.Box) Detail) bool {
 	for _, each := range cut {
 		if levelOf(tower.bandBox(run, each)) != level {
 			return true
@@ -90,31 +103,56 @@ func (tower *Tower) bandsDiffer(run segmentRun, level Detail,
 	return false
 }
 
-// banded is a segment's body and a node for each band of its storeys.
+// banded is a segment's body and the node of all its bands.
 func (tower *Tower) banded(run segmentRun) ([]placedElement, error) {
 	cut, err := tower.bands(run)
 	if err != nil {
 		return nil, err
 	}
 	tower.grown[run.grown] = map[int][]Tree{}
-	parts := slices.Clone(run.body)
-	for _, each := range cut {
-		parts = append(parts, deferred(tower.bandNode(run, each)))
-	}
-	return parts, nil
+	return append(slices.Clone(run.body),
+		deferred(tower.bandsNode(run, cut))), nil
 }
 
-// bandNode is one band of a segment as a node: bare at the hull, and its
-// faces dressed at any other level.
-func (tower *Tower) bandNode(run segmentRun, each storeyBand) *node {
-	return &node{Bounds: tower.bandBox(run, each),
+// joined is a run of bands as one band: the index and the first storey
+// of the first of them, and the storeys of them all.
+func joined(cut []storeyBand) storeyBand {
+	whole := storeyBand{index: cut[0].index, from: cut[0].from}
+	for _, each := range cut {
+		whole.storeys += each.storeys
+	}
+	return whole
+}
+
+// bandsNode is a run of a segment's bands as a node. It is drawn as one
+// band, bare at the hull and its faces dressed at any other level, and
+// its trees are kept under its first band. It opens into its two halves
+// where any of its bands would be drawn at another level than the run;
+// a run of one band has no halves and never opens.
+func (tower *Tower) bandsNode(run segmentRun, cut []storeyBand) *node {
+	whole := joined(cut)
+	made := &node{Bounds: tower.bandBox(run, whole),
 		Draw: func(level Detail) ([]placedElement, error) {
-			delete(tower.grown[run.grown], each.index)
-			if level == hullLevel {
-				return tower.lights(run, each), tower.drawing.trouble
+			for _, each := range cut {
+				delete(tower.grown[run.grown], each.index)
 			}
-			return tower.bandFaces(run, each, level), tower.drawing.trouble
+			if level == hullLevel {
+				return tower.lights(run, whole), tower.drawing.trouble
+			}
+			return tower.bandFaces(run, whole, level), tower.drawing.trouble
 		}}
+	if len(cut) < leastRun {
+		return made
+	}
+	made.Opens = func(level Detail, levelOf func(maths.Box) Detail) bool {
+		return tower.bandsDiffer(run, cut, level, levelOf)
+	}
+	made.Unfurl = func(Detail) ([]placedElement, error) {
+		half := len(cut) / halves
+		return []placedElement{deferred(tower.bandsNode(run, cut[:half])),
+			deferred(tower.bandsNode(run, cut[half:]))}, nil
+	}
+	return made
 }
 
 // lights are what of a band's faces gives light when it is drawn bare,
