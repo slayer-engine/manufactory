@@ -181,6 +181,32 @@ func TestWalrusOutlineHasNoFlankAboveItsBack(t *testing.T) {
 	}
 }
 
+func TestWalrusOutlineBackLiesOnTheRoundedEnd(t *testing.T) {
+	const exact, across, tenfold = 1e-9, .04, 10
+	outline := testWalrusOutline(t)
+	drops := map[string]float64{}
+	for name, x := range map[string]float64{"mid-body": 0,
+		"a rim from the nose": outline.last - walrusOutlineRim} {
+		top, found := outline.crown(x, across)
+		back, ok := outline.back(x, across)
+		if !found || !ok || back > top {
+			t.Fatalf("%s: back %.5f under crown %.5f, found %v", name,
+				back, top, ok)
+		}
+		if on := outline.distance(maths.V(x, back, across)); math.Abs(on) > exact {
+			t.Errorf("%s: the back reads %g from the outline", name, on)
+		}
+		drops[name] = top - back
+	}
+	if !(drops["a rim from the nose"] > tenfold*drops["mid-body"]) {
+		t.Errorf("the rim lowers the back by %v at the nose, %v mid-body",
+			drops["a rim from the nose"], drops["mid-body"])
+	}
+	if _, ok := outline.back(0, outline.at(0).wide+.01); ok {
+		t.Error("a back wider than the body")
+	}
+}
+
 func TestWalrusOutlineRefusesABadTable(t *testing.T) {
 	good := walrusSections(walrusStations, 1)
 	swapped := append([]walrusSection{}, good...)

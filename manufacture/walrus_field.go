@@ -68,7 +68,7 @@ func walrusEyeOn(outline *walrusOutline, side float64) (maths.Vec, error) {
 // refuses a pit the outline has no back over.
 func walrusNostrilOn(outline *walrusOutline, side float64) (maths.Vec, error) {
 	pit := walrusNostril(side)
-	top, ok := outline.crown(pit.X, pit.Z)
+	top, ok := outline.back(pit.X, pit.Z)
 	if !ok {
 		return maths.Vec{}, fmt.Errorf("%w: the outline has no back over "+
 			"the nostril on side %g", errWalrusLandmark, side)
