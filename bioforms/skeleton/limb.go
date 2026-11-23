@@ -16,6 +16,7 @@ var errRay = errors.New("skeleton: a ray needs a bone and a thickness")
 // Ray adds one ray of a foot or a hand laid out bone by bone: a
 // metapodial (metatarsal or metacarpal) and its phalanges, end to end
 // from start along direction, lengths in metres from the base outward.
+//
 // The first is prefix followed by 1, under parent, thick in half
 // thickness at its base; each later one hangs on the one before and
 // tapers. Hand makes a fore flipper's; Ray is for a foot, or any ray

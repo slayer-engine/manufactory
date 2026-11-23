@@ -169,8 +169,9 @@ func (rig *SealRig) join(first, second, third, fourth int) {
 // ring. The columns of the ring's first half are cut along the diagonal
 // join cuts and those of its second half along the other, so that a quad
 // and its mirror image across the midline plane (a ring's column c lies
-// opposite its column sealSections - c) are cut as mirror images. The
-// skin is then as bilateral in its faces, and so in the normals the
+// opposite its column sealSections - c) are cut as mirror images.
+//
+// The skin is then as bilateral in its faces, and so in the normals the
 // landmarks are set by, as it is in its points. A plain rig is the bay
 // scene's seal, held to its original skin by bay_seal_original_test.go,
 // and keeps the one diagonal.

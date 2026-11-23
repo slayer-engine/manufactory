@@ -204,11 +204,12 @@ func (l orcaLattice) joinAll(values []float32) {
 
 // joined puts inside the surface one sample of every lattice face whose
 // corners are inside and outside by turns, as a thin tip leaves them,
-// and reports how many faces it did. Such a face has two inside corners
-// that meet only along its diagonal: the surface touches itself there,
-// four quads share one edge between two cells, and the twins dropped for
-// it leave a hole. Joining the inside across the face lets the surface
-// pass round it once.
+// and reports how many faces it did.
+//
+// Such a face has two inside corners that meet only along its diagonal:
+// the surface touches itself there, four quads share one edge between two
+// cells, and the twins dropped for it leave a hole. Joining the inside
+// across the face lets the surface pass round it once.
 func (l orcaLattice) joined(values []float32) int {
 	faces := 0
 	for k := 0; k < l.nz; k++ {
