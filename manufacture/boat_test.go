@@ -123,15 +123,46 @@ func TestTheBoatsFloatOnTheirOrigin(t *testing.T) {
 	}
 }
 
+// hullLength is how far along z the lofts of a boat reach: its hull, decks
+// and bulwarks, and not the gear, an outboard or a boom, that stands out of
+// either end of them.
+func hullLength(made good) float64 {
+	low, high := math.Inf(1), math.Inf(-1)
+	for _, piece := range made.parts {
+		if _, lofted := piece.shape.(boatLoft); !lofted {
+			continue
+		}
+		for _, face := range piece.skin() {
+			for _, corner := range face {
+				low, high = math.Min(low, corner.Z), math.Max(high, corner.Z)
+			}
+		}
+	}
+	return high - low
+}
+
+// stemReach is the most a design's stem can lean past the length drawn.
+// The stem leans by the rake over the height of the bow's top above the keel
+// as a share of the freeboard and draught, so the bow's top, which stands
+// the freeboard, the spring, the camber and a rail over the waterline, leans
+// the rake times that share: most with every figure at its largest over
+// the freeboard and draught at their least.
+func stemReach(design string) float64 {
+	ranges := boatRead.Kinds[design].Ranges
+	top := ranges["draught"].Most + ranges["freeboard"].Most +
+		ranges["spring"].Most + ranges["camber"].Most + ranges["rail"].Most
+	base := ranges["draught"].Least + ranges["freeboard"].Least
+	return ranges["rake"].Most * top / base
+}
+
 func TestEachSeedMakesItsOwnBoatInsideTheDesignsRange(t *testing.T) {
 	t.Parallel()
 	for _, design := range boatDesigns {
 		row := boatRead.Kinds[design].Ranges["length"]
-		reach := boatRead.Kinds[design].Ranges["rake"].Most
+		reach := stemReach(design)
 		seen := map[float64]bool{}
 		for number := range uint64(40) {
-			box := mustMake(t, design, number).Bounds()
-			long := box.Max.Z - box.Min.Z
+			long := hullLength(mustMake(t, design, number))
 			seen[math.Round(long*1000)] = true
 			if long < row.Least || long > row.Most+reach+1e-6 {
 				t.Errorf("%s from %d is %v m long, outside %v to %v", design,
@@ -141,6 +172,18 @@ func TestEachSeedMakesItsOwnBoatInsideTheDesignsRange(t *testing.T) {
 		if len(seen) < 30 {
 			t.Errorf("%s: forty seeds made only %d lengths", design, len(seen))
 		}
+	}
+}
+
+// A sampan of seed 5 has a fitting 1.6 m past the end of its hull, measured:
+// the box of the whole boat is longer than its hull, and the hull is what
+// the design's length is.
+func TestTheBoxOfABoatWithGearIsLongerThanItsHull(t *testing.T) {
+	made := mustMake(t, "sampan", 5)
+	box := made.Bounds()
+	if hull, whole := hullLength(made), box.Max.Z-box.Min.Z; !(hull <
+		whole-1e-3) {
+		t.Errorf("the hull is %v m long and the boat %v m", hull, whole)
 	}
 }
 
