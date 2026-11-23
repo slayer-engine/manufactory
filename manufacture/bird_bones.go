@@ -163,10 +163,13 @@ func (body *birdBody) add(name, parent string, head, tail maths.Vec,
 	return err
 }
 
+// birdShaft is the share of its ends' radius that a long bone's shaft
+// keeps; picked.
+const birdShaft = .7
+
 // rod is a long bone's form from head to tail.
 func birdRod(head, tail maths.Vec, thick float64) skeleton.BoneForm {
-	const shaft = .7 // the share of its ends a shaft keeps; picked
-	return skeleton.NewRod(head, tail, thick, shaft)
+	return skeleton.NewRod(head, tail, thick, birdShaft)
 }
 
 // trunkBones are the synsacrum, the thoracics before it and the
