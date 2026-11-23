@@ -383,11 +383,12 @@ func taken(sites []Site, most int, seed Seed) []Site {
 
 // scatter lays places evenly over the ground by the seed, as a stand
 // without a habit does: member n is placed from the stream of the seed and
-// n alone, so its place does not depend on how many others are laid. Each
-// is turned to face the way the item's people prefer, within the spread,
-// if the data says one, by a draw from the same member's stream after its
-// place. An item with no preferred facing is left to face as the stand
-// would have it. The ground is a wedge about a centre, or a rectangle.
+// n alone, so its place does not depend on how many others are laid. The
+// ground is a wedge about a centre, or a rectangle.
+//
+// Each is turned to face the way the item's people prefer, within the
+// spread, if the data says one, by a draw from its own stream after its
+// place. An item with no preferred facing faces as the stand would have it.
 type scatter struct{}
 
 // scattered is a place the seed's stream offers over the ground: in the
