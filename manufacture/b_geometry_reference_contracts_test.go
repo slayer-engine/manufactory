@@ -1,5 +1,3 @@
-//go:build darwin && arm64
-
 package manufacture
 
 import (
@@ -21,6 +19,10 @@ import (
 // of plants or an exact-pixel GPU comparison. The original 144 entries and
 // their provenance are unchanged; additions have separate files and producer
 // records, captured after their independent geometry checks.
+//
+// The digest here is built on every machine, since a test may set two
+// digests made on one machine against each other. The records are
+// Darwin/ARM64's, and the tests that read them are built only there.
 
 func referenceWrite(h hash.Hash, values any) {
 	if err := binary.Write(h, binary.LittleEndian, values); err != nil {
