@@ -54,23 +54,28 @@ func (row spacecraft) spitzerPanel(assembly *instrumentAssembly, size spacecraft
 	assembly.object.dressed[leaf] = look
 	panel := spitzerPanels(size.aperture)
 	for _, side := range []float64{-spaceOne, spaceOne} {
-		pose := spitzerChevron(side, size.aperture)
+		// the rails across a leaf's ends stand a rail's width past its
+		// sides, so the leaf stands that far up from the floor, and the
+		// lowest face of its frame is on the floor and not under it
+		rise := spitzerLeaf(panel, side, maths.Local()).rail()
+		pose := spitzerChevron(side, size.aperture, rise)
 		spitzerLeaf(panel, side, pose).lay(assembly)
 		// the upper extension is a bare panel in line with the leaf,
-		// past the end of its cells
+		// past the end of its cells; it is shorter by the rise, so that
+		// the leaf and it end at the published length
 		left := math.Min(spaceZero, side*panel.width)
-		assembly.boxAt(panel.width, panel.extension, panel.thickness,
+		assembly.boxAt(panel.width, panel.extension-rise, panel.thickness,
 			maths.V(left, panel.height, spaceZero), pose, spaceFoil)
 	}
 }
 
 // spitzerChevron is where a leaf stands: turned by the chevron angle
 // about the seam, a seam gap apart from the other leaf, behind the
-// optical axis.
-func spitzerChevron(side, aperture float64) maths.Subspace {
+// optical axis, and a rise up from the floor.
+func spitzerChevron(side, aperture, rise float64) maths.Subspace {
 	angle := side * spacecraftValue("spitzer-chevron-degrees") * math.Pi / 180
 	seam := aperture * spacecraftValue("spitzer-seam-gap")
-	return maths.NewSubspace(maths.V(side*seam*spaceHalf, spaceZero,
+	return maths.NewSubspace(maths.V(side*seam*spaceHalf, rise,
 		-aperture*spacecraftValue("spitzer-panel-offset")),
 		maths.Rotation(maths.YAxis, angle), spaceOne)
 }

@@ -78,12 +78,13 @@ const (
 )
 
 // hubblePanels puts a rolled wing on each side of the body, each on a
-// yoke from the body's wall to the wing's tip.
+// yoke from the body's wall to the wing's tip. The craft's span is to the
+// outer face of a wing's end bar, so each wing is laid pulled in.
 func (row spacecraft) hubblePanels(assembly *instrumentAssembly,
 	size spacecraftSize,
 ) {
 	for _, side := range []float64{-spaceOne, spaceOne} {
-		hubbleWing(size, side).lay(assembly)
+		hubbleWing(size, side).pulledIn().lay(assembly)
 	}
 }
 
