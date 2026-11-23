@@ -92,10 +92,13 @@ func (body *birdBody) bonePieces() []birdPiece {
 	return pieces
 }
 
-// barePieces are the parts round the outline that are not feathers:
-// the bare face, the eyes, the bill, the thighs, the legs and the toes.
+// barePieces are the parts round the outline that are not feathers: the
+// bare face, the eyes and their rings, the bill, the thighs, the legs
+// with their scutes, and the toes with their claws and webs.
 func (body *birdBody) barePieces() []birdPiece {
 	pieces := append(body.headPieces(), body.legPieces()...)
+	pieces = append(pieces, body.scutePieces()...)
+	pieces = append(pieces, body.clawPieces()...)
 	return append(pieces, body.webPieces()...)
 }
 
