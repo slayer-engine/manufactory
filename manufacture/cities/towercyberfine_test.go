@@ -1,6 +1,7 @@
 package cities
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -55,13 +56,21 @@ func TestFineGreeblesAreSteelSoTheWorldRustsThem(t *testing.T) {
 }
 
 func TestEveryFineGreebleStaysOnItsFace(t *testing.T) {
-	_, outer := boundsOf(drawnTower(t, towerOf(t, 3, 0, cyberPins()),
-		"quick", 0))
 	drawn := drawnTower(t, towerOf(t, 3, 0, cyberPins()), "demo", 0)
+	// The demo level is a tower of its own height, a ground floor deeper and
+	// a storey taller than the quick level's: the faces are the demo
+	// tower's, as the parts that are not these greebles reach.
+	var body []Rendered
+	for _, one := range drawn {
+		if !slices.Contains(fineGreebleParts, one.Mesh.Name) {
+			body = append(body, one)
+		}
+	}
+	floor, outer := boundsOf(body)
 	for _, name := range fineGreebleParts {
 		for _, one := range named(drawn, name) {
 			low, high := boundsOf([]Rendered{one})
-			if low.Y < -tolerance || high.Y > outer.Y+tolerance {
+			if low.Y < floor.Y-tolerance || high.Y > outer.Y+tolerance {
 				t.Errorf("a %s runs from %v to %v, off its face", name,
 					low.Y, high.Y)
 			}
