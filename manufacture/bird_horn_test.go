@@ -48,13 +48,13 @@ func TestEveryBirdHasAClawOnEachToe(t *testing.T) {
 	})
 }
 
-// TestAClawCoversTheEndOfItsToeAndReachesPastIt works a claw by hand. The
+// TestABirdsClawCoversTheEndOfItsToeAndReachesPastIt works a claw by hand. The
 // last bone of a toe is half the thickness of a small bone, since its
 // thickness is 1 - .5 k / k of that, so its skin is 1.5 x .003 x length
 // / 2. The claw begins half way along the bone and its tip is .6 of the
 // bone's length past the bone's end, and .8 of a skin below the bone's
 // axis.
-func TestAClawCoversTheEndOfItsToeAndReachesPastIt(t *testing.T) {
+func TestABirdsClawCoversTheEndOfItsToeAndReachesPastIt(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		skin := birdLegSkin * birdSmallBone * body.measures.length / 2
 		for i, claw := range body.clawPieces() {
@@ -78,10 +78,10 @@ func TestAClawCoversTheEndOfItsToeAndReachesPastIt(t *testing.T) {
 	})
 }
 
-// TestAClawDoesNotStandBelowTheToes is an anti-test: standing, the lowest
+// TestABirdsClawDoesNotStandBelowTheToes is an anti-test: standing, the lowest
 // point of the claws is no lower than the lowest point of the toes, to a
 // millimetre, so the claws do not dig in.
-func TestAClawDoesNotStandBelowTheToes(t *testing.T) {
+func TestABirdsClawDoesNotStandBelowTheToes(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(body.standing())
 		toes := []birdPiece{}
@@ -117,13 +117,13 @@ func TestEveryBirdHasSixScutesDownEachTarsus(t *testing.T) {
 	})
 }
 
-// TestAScuteLiesInItsPlaceOnTheFrontOfTheTarsus works each one by hand.
+// TestABirdsScuteLiesInItsPlaceOnTheFrontOfTheTarsus works each one by hand.
 // The i-th of six is centred (i + .5) / 6 of the way from the ankle to
 // the foot, on the tarsus's own line across the bird, and its middle is
 // out in front of the bone, +x, by the radius of the bone there: the
 // skin, 1.5 x .006 x the bird's length, times .7 plus .3 of (2s - 1)^4
 // for s that share along.
-func TestAScuteLiesInItsPlaceOnTheFrontOfTheTarsus(t *testing.T) {
+func TestABirdsScuteLiesInItsPlaceOnTheFrontOfTheTarsus(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		skin := birdLegSkin * birdLimbBone * body.measures.length
 		for i, scute := range body.scutePieces() {
@@ -148,11 +148,11 @@ func TestAScuteLiesInItsPlaceOnTheFrontOfTheTarsus(t *testing.T) {
 	})
 }
 
-// TestAScuteWrapsTheFrontAndNotTheBack is an anti-test. Each scute's ends
+// TestABirdsScuteWrapsTheFrontAndNotTheBack is an anti-test. Each scute's ends
 // lie to either side of its middle, across the leg, by the sine of fifty
 // degrees of the radius, .764, and each end is nearer the front than the
 // leg's side is: ahead of the bone's line.
-func TestAScuteWrapsTheFrontAndNotTheBack(t *testing.T) {
+func TestABirdsScuteWrapsTheFrontAndNotTheBack(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		for i, scute := range body.scutePieces() {
 			ankle, _ := birdEnds(t, body, scute.bone)
@@ -168,9 +168,9 @@ func TestAScuteWrapsTheFrontAndNotTheBack(t *testing.T) {
 	})
 }
 
-// TestScutesDoNotOverlapEachOther is an anti-test: each scute's corners
+// TestABirdsScutesDoNotOverlapEachOther is an anti-test: each scute's corners
 // lie within its own sixth of the tarsus's length, so no two touch.
-func TestScutesDoNotOverlapEachOther(t *testing.T) {
+func TestABirdsScutesDoNotOverlapEachOther(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(skeleton.Pose{})
 		for i, scute := range body.scutePieces() {
@@ -188,8 +188,8 @@ func TestScutesDoNotOverlapEachOther(t *testing.T) {
 	})
 }
 
-// TestNoClawOrScuteIsASpeck: each has some size along every axis.
-func TestNoClawOrScuteIsASpeck(t *testing.T) {
+// TestNoBirdClawOrScuteIsASpeck: each has some size along every axis.
+func TestNoBirdClawOrScuteIsASpeck(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(skeleton.Pose{})
 		pieces := append(body.clawPieces(), body.scutePieces()...)

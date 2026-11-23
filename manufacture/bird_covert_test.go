@@ -46,11 +46,11 @@ func TestEveryBirdHasALesserCovertOverEachFlightFeatherOfTheArm(
 	})
 }
 
-// TestALesserCovertLiesOverItsFlightFeather works the place by hand. The
+// TestABirdsLesserCovertLiesOverItsFlightFeather works the place by hand. The
 // covert is the third row, so its root is lifted 3 x .004 of the bird's
 // length above its flight feather's root and forward of it twice that;
 // it is .18 of the flight feather's length and points the same way.
-func TestALesserCovertLiesOverItsFlightFeather(t *testing.T) {
+func TestABirdsLesserCovertLiesOverItsFlightFeather(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		lift := birdLesserRow * birdCovertLift * body.measures.length
 		offset := maths.V(birdCovertForward*lift, lift, 0)
@@ -78,11 +78,11 @@ func TestALesserCovertLiesOverItsFlightFeather(t *testing.T) {
 	})
 }
 
-// TestALesserCovertIsOnTheBoneOfTheArm: a secondary's covert hangs on the
+// TestABirdsLesserCovertIsOnTheBoneOfTheArm: a secondary's covert hangs on the
 // ulna and a tertial's on the humerus, and its root lies between that
 // bone's ends across the bird. None is on the hand, so none is rooted
 // further out than the wrist.
-func TestALesserCovertIsOnTheBoneOfTheArm(t *testing.T) {
+func TestABirdsLesserCovertIsOnTheBoneOfTheArm(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		for _, side := range birdSides {
 			_, wrist := birdEnds(t, body, "ulna-"+side.name)
@@ -112,12 +112,12 @@ func TestALesserCovertIsOnTheBoneOfTheArm(t *testing.T) {
 	})
 }
 
-// TestTheRowsOfCovertsGrowSmallerAndFurtherForward: over each flight
+// TestABirdsRowsOfCovertsGrowSmallerAndFurtherForward: over each flight
 // feather the greater covert is the longest and lies nearest, then the
 // median, then the lesser, which is the shortest and lies furthest
 // forward: lengths .55, .32 and .18 of the feather's, and roots 1, 2 and
 // 3 lifts above it.
-func TestTheRowsOfCovertsGrowSmallerAndFurtherForward(t *testing.T) {
+func TestABirdsRowsOfCovertsGrowSmallerAndFurtherForward(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		rows := []string{"", birdGreater + "-", birdMedian + "-",
 			birdLesser + "-"}
@@ -141,10 +141,10 @@ func TestTheRowsOfCovertsGrowSmallerAndFurtherForward(t *testing.T) {
 	})
 }
 
-// TestLesserCovertsFollowTheRowsSecondaries is an anti-test: the count is
+// TestABirdsLesserCovertsFollowTheRowsSecondaries is an anti-test: the count is
 // not fixed. A bird of nine secondaries has 2 x (9 + 4) = 26, one of
 // eleven has 2 x (11 + 4) = 30.
-func TestLesserCovertsFollowTheRowsSecondaries(t *testing.T) {
+func TestABirdsLesserCovertsFollowTheRowsSecondaries(t *testing.T) {
 	for secondaries, want := range map[float64]int{9: 26, 11: 30} {
 		body := birdWorkedUp(t, "grey-heron", "secondaries", secondaries)
 		if got := birdBonesWith(body, birdLesser+"-", true); got != want {
@@ -164,10 +164,10 @@ func TestEveryBirdHasItsScapulars(t *testing.T) {
 	})
 }
 
-// TestAScapularIsRootedAlongTheShoulderBlade works the root by hand: the
+// TestABirdsScapularIsRootedAlongTheShoulderBlade works the root by hand: the
 // i-th of six is i/5 of the way from the blade's head to its tail, and
 // lifted .004 of the bird's length so it lies on the skin, not in it.
-func TestAScapularIsRootedAlongTheShoulderBlade(t *testing.T) {
+func TestABirdsScapularIsRootedAlongTheShoulderBlade(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		lift := maths.V(0, birdCovertLift*body.measures.length, 0)
 		for _, side := range birdSides {
@@ -190,12 +190,12 @@ func TestAScapularIsRootedAlongTheShoulderBlade(t *testing.T) {
 	})
 }
 
-// TestAScapularLiesBackOverTheBackAndNotOffTheBody is an anti-test. Each
+// TestABirdsScapularLiesBackOverTheBackAndNotOffTheBody is an anti-test. Each
 // points back, toward the tail, its length is .7 of a secondary's, and its
 // tip lies no further out across the bird than the shoulder: the
 // shoulder's out share, .8 of the trunk's half width, so none reaches over
 // the wing.
-func TestAScapularLiesBackOverTheBackAndNotOffTheBody(t *testing.T) {
+func TestABirdsScapularLiesBackOverTheBackAndNotOffTheBody(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		m := body.measures
 		reach := birdShoulderOut * m.width / 2
@@ -221,9 +221,9 @@ func TestAScapularLiesBackOverTheBackAndNotOffTheBody(t *testing.T) {
 	})
 }
 
-// TestScapularsAreColouredAsTheBackAndCovertsAsTheWing: the scapulars are
+// TestABirdsScapularsAreColouredAsTheBackAndCovertsAsTheWing: the scapulars are
 // the back's feathers and a lesser covert is the wing's.
-func TestScapularsAreColouredAsTheBackAndCovertsAsTheWing(t *testing.T) {
+func TestABirdsScapularsAreColouredAsTheBackAndCovertsAsTheWing(t *testing.T) {
 	if got := birdRegionOf(birdScapular); got != "back" {
 		t.Errorf("scapular coloured as %s", got)
 	}
@@ -232,8 +232,8 @@ func TestScapularsAreColouredAsTheBackAndCovertsAsTheWing(t *testing.T) {
 	}
 }
 
-// TestNoCovertOrScapularIsASpeck: each has some size along every axis.
-func TestNoCovertOrScapularIsASpeck(t *testing.T) {
+// TestNoBirdCovertOrScapularIsASpeck: each has some size along every axis.
+func TestNoBirdCovertOrScapularIsASpeck(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(body.pose(birdBones))
 		for _, feather := range body.feathers {

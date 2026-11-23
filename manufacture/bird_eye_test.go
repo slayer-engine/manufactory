@@ -40,11 +40,11 @@ func TestEveryBirdHasAnEyeRingOnEachEye(t *testing.T) {
 	})
 }
 
-// TestAnEyeRingIsAroundItsEyeAndLiesOutside works the ring by hand. The
+// TestABirdsEyeRingIsAroundItsEyeAndLiesOutside works the ring by hand. The
 // eye is a ball of radius .09 of the head's length; the ring starts at the
 // ball's middle, reaches out along the side by .5 of that radius, and is
 // 1.8 of it across: wider than the ball, so that a ring shows round it.
-func TestAnEyeRingIsAroundItsEyeAndLiesOutside(t *testing.T) {
+func TestABirdsEyeRingIsAroundItsEyeAndLiesOutside(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		radius := birdEyeShare * body.measures.head
 		pieces := body.headPieces()
@@ -80,8 +80,8 @@ func TestAnEyeRingIsAroundItsEyeAndLiesOutside(t *testing.T) {
 	})
 }
 
-// TestNoEyeRingIsASpeck: each ring has some size along every axis.
-func TestNoEyeRingIsASpeck(t *testing.T) {
+// TestNoBirdEyeRingIsASpeck: each ring has some size along every axis.
+func TestNoBirdEyeRingIsASpeck(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(skeleton.Pose{})
 		for i, ring := range birdRingsOf(body) {

@@ -101,15 +101,50 @@ func birdSolid(corners []maths.Vec) bool {
 		size.Z > birdTiniest
 }
 
-// TestAFlatThingIsNotSolid is the anti-test of birdSolid: two points and a
-// flat square are not parts, a small cube is.
-func TestAFlatThingIsNotSolid(t *testing.T) {
+// TestAFlatThingIsNotASolidBirdPart is the anti-test of birdSolid: two
+// points and a flat square are not parts, a small cube is.
+func TestAFlatThingIsNotASolidBirdPart(t *testing.T) {
 	line := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0)}
 	square := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 1, 0)}
 	cube := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 1, 1)}
 	if birdSolid(line) || birdSolid(square) || !birdSolid(cube) {
 		t.Error("birdSolid does not tell a part from a line and a plane")
 	}
+}
+
+// TestABirdsPartsAreTheSumOfWhatItIsMadeOf works the count of a bird's
+// parts by hand from its row, and checks it against the maker's. Each side
+// has three feathers to a primary (it, its greater and its median
+// covert), four to a secondary or a tertial (those and the lesser
+// covert), the alula's three and the six scapulars; the tail has three to
+// a rectrix, the nape the row's plumes. The bare parts are the face, two
+// eyes with their rings and two bill sheaths, seven; on each leg the
+// femur, shank and tarsus and every toe bone; twelve scutes; eight claws;
+// two webs for each pair of toes of a webbed bird; and the three small
+// coverts on each wing's bones. One more is the outline.
+func TestABirdsPartsAreTheSumOfWhatItIsMadeOf(t *testing.T) {
+	const head, legBones, wingCoverts = 7, 3, 6
+	toeBones := 0
+	for _, toe := range birdToes {
+		toeBones += toe.phalanges
+	}
+	birdEachBody(t, func(key string, body *birdBody) {
+		m := body.measures
+		side := 3*m.primaries + 4*(m.secondaries+birdTertials) +
+			birdAlulaFeathers + birdScapulars
+		feathers := 2*side + 3*m.rectrices + m.plumes
+		webs := 0
+		if m.web > 0 {
+			webs = 2 * len(birdWebPairs)
+		}
+		bare := head + 2*(legBones+toeBones) + 2*birdScutes +
+			2*len(birdToes) + webs + wingCoverts
+		want, got := feathers+bare+1, len(body.skinPieces())+1
+		t.Logf("%s: %d parts", key, got)
+		if got != want {
+			t.Errorf("%s: %d parts, worked %d", key, got, want)
+		}
+	})
 }
 
 // birdWorkedUp is a species' body with the figure named figure set to
