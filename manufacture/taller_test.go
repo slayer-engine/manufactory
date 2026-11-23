@@ -204,8 +204,7 @@ func TestAGrownLimbFlows(t *testing.T) {
 				before := runs[at-1].space.Orientation.Out(maths.YAxis)
 				alignment := before.Dot(along)
 				turn := math.Acos(math.Min(1, alignment))
-				sharpest = math.Max(sharpest,
-					turn)
+				sharpest = math.Max(sharpest, turn)
 			}
 		}
 		return sharpest, out
