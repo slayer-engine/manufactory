@@ -161,26 +161,68 @@ func (laid scavenged) report() string {
 
 // drawPart draws one part: a kind, by the set's weights or from the whole
 // catalogue, a seed for it and a turn, and makes it. A kind drawn from the
-// catalogue is tried again if it cannot be made or does not fit the size
-// range; one the set names must be made. It says so if no kind fits in the
-// tries the plan allows.
+// catalogue is tried again if it cannot be made, is too heavy for a part
+// or does not fit the size range; one the set names must be made. It says
+// so if no kind fits in the tries the plan allows.
 func drawPart(plan cities.ClusterPlan, ask ClusterAsk, rng *rand.Rand,
 	detail string,
 ) (scavengedPart, error) {
 	for range plan.DrawTries {
 		name := drawKind(ask, rng)
 		number := rng.Uint64()
-		part, err := partOf(name, number, randomTurn(rng), detail)
+		turn := randomTurn(rng)
 		if len(ask.Parts) > 0 {
-			return part, err
+			return partOf(name, number, turn, detail)
 		}
-		if err == nil && fitsSize(plan, part.piece.Length) {
+		if part, err := fittingPart(plan, name, number, turn,
+			detail); err == nil {
 			return part, nil
 		}
 	}
 	return scavengedPart{}, fmt.Errorf("manufacture: no kind of a size "+
 		"from %v to %v m was made in %d draws", plan.SizeLeast,
 		plan.SizeMost, plan.DrawTries)
+}
+
+var (
+	// errNoFit is a kind drawn from the catalogue whose size is outside
+	// the plan's range.
+	errNoFit = fmt.Errorf("manufacture: a part outside the size range")
+	// errHeavy is a kind drawn from the catalogue that comes to more
+	// faces, each repeated mesh counted where it stands, than a made
+	// thing's budgets are drawn up within.
+	errHeavy = fmt.Errorf("manufacture: a part of more than %d faces",
+		mostFaces)
+)
+
+// fittingPart is a part drawn from the catalogue, or why it is not one:
+// it cannot be made, it is too heavy, or it does not fit the plan's size
+// range.
+//
+// A part is docked by its faces, every one of them held at once, so a kind
+// that comes to more than mostFaces with its repeated meshes counted where
+// they stand, a kelp forest, is not drawn for a part: another kind is.
+// That is a choice among kinds nobody asked for by name, and no refusal of
+// a thing: a set that names such a kind for a part has it made. The size
+// is taken before any face is kept.
+func fittingPart(plan cities.ClusterPlan, name string, number uint64,
+	turn maths.Orientation, detail string,
+) (scavengedPart, error) {
+	made, err := madePart(name, number, detail)
+	if err != nil {
+		return scavengedPart{}, err
+	}
+	if heldFaces(made) > mostFaces {
+		return scavengedPart{}, errHeavy
+	}
+	length, err := longestSide(made)
+	if err != nil {
+		return scavengedPart{}, err
+	}
+	if !fitsSize(plan, length) {
+		return scavengedPart{}, errNoFit
+	}
+	return turnedPart(name, made, turn)
 }
 
 // drawKind is a kind name drawn from the set's parts by weight if it has
@@ -239,19 +281,85 @@ func fitsSize(plan cities.ClusterPlan, length float64) bool {
 func partOf(name string, number uint64, turn maths.Orientation,
 	detail string,
 ) (scavengedPart, error) {
+	made, err := madePart(name, number, detail)
+	if err != nil {
+		return scavengedPart{}, err
+	}
+	return turnedPart(name, made, turn)
+}
+
+// madePart is one of a kind made from a number at a detail level, before
+// it is turned and before its faces are taken. A cluster is refused.
+func madePart(name string, number uint64, detail string) (good, error) {
 	if name == ClusterKind {
-		return scavengedPart{}, fmt.Errorf("manufacture: a cluster is not "+
+		return good{}, fmt.Errorf("manufacture: a cluster is not "+
 			"a part of a cluster, and %s was drawn", name)
 	}
 	row, err := kindNamed(name)
 	if err != nil {
-		return scavengedPart{}, err
+		return good{}, err
 	}
 	made, err := MakeWithComplexity(row, sow(number), detail)
 	if err != nil {
-		return scavengedPart{}, fmt.Errorf("manufacture: part %s: %w", name,
-			err)
+		return good{}, fmt.Errorf("manufacture: part %s: %w", name, err)
 	}
+	return made, nil
+}
+
+// heldFaces is how many faces a good comes to when every one is held, as
+// trianglesOf holds them: each repeated mesh counted at every place it
+// stands. It walks no face. A native shape that is no mesh counts for none
+// here, and is refused when its faces are asked for.
+func heldFaces(made good) int {
+	faces := 0
+	for _, native := range made.native {
+		switch body := native.Shape.(type) {
+		case *mesh.Mesh:
+			if body != nil {
+				faces += body.FaceCount()
+			}
+		case *shape.Mesh:
+			if body != nil {
+				faces += len(body.Faces)
+			}
+		case *shape.MeshGroup:
+			if body != nil {
+				faces += body.FaceCount()
+			}
+		}
+	}
+	skins := made.skins()
+	for _, of := range made.slots() {
+		if group := made.groups[of]; group != nil {
+			faces += group.FaceCount()
+			continue
+		}
+		faces += len(skins[of])
+	}
+	return faces
+}
+
+// longestSide is how long a good is along its longest axis: the longest side
+// of the box of its faces, taken face by face and holding none of them.
+func longestSide(made good) (float64, error) {
+	box := cities.BoxOf(nil)
+	low, high := box.Min, box.Max
+	err := eachTriangle(made, func(face cities.Triangle) {
+		for _, corner := range face {
+			low = maths.V(math.Min(low.X, corner.X),
+				math.Min(low.Y, corner.Y), math.Min(low.Z, corner.Z))
+			high = maths.V(math.Max(high.X, corner.X),
+				math.Max(high.Y, corner.Y), math.Max(high.Z, corner.Z))
+		}
+	})
+	_, length := longest(high.Sub(low))
+	return length, err
+}
+
+// turnedPart is a made good turned, as a part: its faces, their box, the
+// volume they enclose and its long axis.
+func turnedPart(name string, made good, turn maths.Orientation,
+) (scavengedPart, error) {
 	faces, err := trianglesOf(made)
 	if err != nil {
 		return scavengedPart{}, fmt.Errorf("manufacture: part %s: %w", name, err)
@@ -291,26 +399,38 @@ func longest(size maths.Vec) (axis maths.Vec, length float64) {
 // same order.
 func trianglesOf(made good) ([]cities.Triangle, error) {
 	var triangles []cities.Triangle
+	err := eachTriangle(made, func(face cities.Triangle) {
+		triangles = append(triangles, face)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return triangles, nil
+}
+
+// eachTriangle shows every face of a good, in its own space, to see, and
+// holds none of them: each part's surface, and each member of its repeated
+// meshes, the matters in their order.
+func eachTriangle(made good, see func(cities.Triangle)) error {
 	for _, native := range made.native {
-		faces, err := nativeTriangles(native.Shape, native.At(0))
+		err := eachNativeTriangle(native.Shape, native.At(0), see)
 		if err != nil {
-			return nil, err
+			return err
 		}
-		triangles = append(triangles, faces...)
 	}
 	skins := made.skins()
 	for _, of := range made.slots() {
 		if group := made.groups[of]; group != nil {
 			for _, member := range group.Members() {
-				triangles = append(triangles, memberTriangles(member)...)
+				eachMemberTriangle(member, see)
 			}
 			continue
 		}
 		for _, each := range skins[of] {
-			triangles = append(triangles, cities.Triangle(each))
+			see(cities.Triangle(each))
 		}
 	}
-	return triangles, nil
+	return nil
 }
 
 // nativeTriangles expands a native mesh in the good's local space. A shape
@@ -318,51 +438,64 @@ func trianglesOf(made good) ([]cities.Triangle, error) {
 // would calculate the wrong volume and leave its berth too small.
 func nativeTriangles(solid shape.Shape, at maths.Subspace) ([]cities.Triangle, error) {
 	var triangles []cities.Triangle
-	switch body := solid.(type) {
-	case *mesh.Mesh:
-		if body == nil {
-			return nil, fmt.Errorf("native mesh is nil")
-		}
-		for i := 0; i < body.FaceCount(); i++ {
-			a, b, c := body.Corners(i)
-			triangles = append(triangles, cities.Triangle{at.Out(a), at.Out(b), at.Out(c)})
-		}
-	case *shape.Mesh:
-		if body == nil {
-			return nil, fmt.Errorf("native shape mesh is nil")
-		}
-		for _, face := range body.Faces {
-			triangles = append(triangles, cities.Triangle{at.Out(body.Vertices[face[0]]), at.Out(body.Vertices[face[1]]), at.Out(body.Vertices[face[2]])})
-		}
-	case *shape.MeshGroup:
-		if body == nil {
-			return nil, fmt.Errorf("native mesh group is nil")
-		}
-		for _, member := range body.Members() {
-			faces, err := nativeTriangles(member.Mesh, member.Space.Within(at))
-			if err != nil {
-				return nil, err
-			}
-			triangles = append(triangles, faces...)
-		}
-	default:
-		return nil, fmt.Errorf("native shape %T has no triangle representation", solid)
+	err := eachNativeTriangle(solid, at, func(face cities.Triangle) {
+		triangles = append(triangles, face)
+	})
+	if err != nil {
+		return nil, err
 	}
 	return triangles, nil
 }
 
-// memberTriangles is the faces of one member of a mesh group, in the
-// space the group is in. A member that is not a triangle mesh has none.
-func memberTriangles(member shape.MeshMember) []cities.Triangle {
+// eachNativeTriangle shows every face of a native mesh, in the good's
+// local space, to see, or refuses a shape with no triangle representation.
+func eachNativeTriangle(solid shape.Shape, at maths.Subspace,
+	see func(cities.Triangle),
+) error {
+	switch body := solid.(type) {
+	case *mesh.Mesh:
+		if body == nil {
+			return fmt.Errorf("native mesh is nil")
+		}
+		for i := 0; i < body.FaceCount(); i++ {
+			a, b, c := body.Corners(i)
+			see(cities.Triangle{at.Out(a), at.Out(b), at.Out(c)})
+		}
+	case *shape.Mesh:
+		if body == nil {
+			return fmt.Errorf("native shape mesh is nil")
+		}
+		for _, face := range body.Faces {
+			see(cities.Triangle{at.Out(body.Vertices[face[0]]), at.Out(body.Vertices[face[1]]), at.Out(body.Vertices[face[2]])})
+		}
+	case *shape.MeshGroup:
+		if body == nil {
+			return fmt.Errorf("native mesh group is nil")
+		}
+		for _, member := range body.Members() {
+			err := eachNativeTriangle(member.Mesh, member.Space.Within(at),
+				see)
+			if err != nil {
+				return err
+			}
+		}
+	default:
+		return fmt.Errorf("native shape %T has no triangle representation", solid)
+	}
+	return nil
+}
+
+// eachMemberTriangle shows the faces of one member of a mesh group, in the
+// space the group is in, to see. A member that is not a triangle mesh has
+// none.
+func eachMemberTriangle(member shape.MeshMember, see func(cities.Triangle)) {
 	made, isMesh := member.Mesh.(*mesh.Mesh)
 	if !isMesh {
-		return nil
+		return
 	}
-	triangles := make([]cities.Triangle, made.FaceCount())
-	for index := range triangles {
+	for index := range made.FaceCount() {
 		first, second, third := made.Corners(index)
-		triangles[index] = cities.Triangle{member.Space.Out(first),
-			member.Space.Out(second), member.Space.Out(third)}
+		see(cities.Triangle{member.Space.Out(first),
+			member.Space.Out(second), member.Space.Out(third)})
 	}
-	return triangles
 }

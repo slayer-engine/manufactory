@@ -302,3 +302,106 @@ func TestOnlyALengthInTheSizeRangeFits(t *testing.T) {
 		}
 	}
 }
+
+// a good's length, taken face by face, is the longest side of the box of
+// the faces it would keep.
+func TestALengthIsTheLongestSideOfTheBoxOfTheFaces(t *testing.T) {
+	for _, name := range []string{"yurt", "winnebago", "sls-core-tank"} {
+		made, err := madePart(name, 1, "quick")
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		faces, err := trianglesOf(made)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		box := cities.BoxOf(faces)
+		_, want := longest(box.Max.Sub(box.Min))
+		if got, err := longestSide(made); err != nil || got != want {
+			t.Errorf("%s is %v m long face by face, %v by its box: %v",
+				name, got, want, err)
+		}
+	}
+}
+
+// the faces a good is said to come to, walking none, are the faces it
+// gives when every one is held: a yurt of plain surfaces, and a hubble
+// with meshes that repeat.
+func TestTheFacesAGoodComesToAreTheFacesItHolds(t *testing.T) {
+	for _, name := range []string{"yurt", "hubble"} {
+		made, err := madePart(name, 1, "quick")
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		faces, err := trianglesOf(made)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if got := heldFaces(made); got != len(faces) || got == 0 {
+			t.Errorf("%s comes to %d faces and holds %d", name, got,
+				len(faces))
+		}
+	}
+}
+
+// a kind too heavy for a part is not drawn for one from the catalogue,
+// and is still made when a set names it: a stand of kelp, whose fronds
+// repeat past what a made thing's budgets are drawn up within.
+func TestAKindTooHeavyForAPartIsDrawnAgain(t *testing.T) {
+	const kelp = "giant-kelp-moderate"
+	made, err := madePart(kelp, 1, "quick")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if heldFaces(made) <= mostFaces {
+		t.Fatalf("the kelp comes to %d faces, within %d: no heavy kind "+
+			"is tried", heldFaces(made), mostFaces)
+	}
+	plan := cities.ClusterPlan{SizeLeast: 3, SizeMost: 120}
+	_, err = fittingPart(plan, kelp, 1, maths.Identity, "quick")
+	if !errors.Is(err, errHeavy) {
+		t.Errorf("a heavy kind drawn from the catalogue: %v", err)
+	}
+	if _, err := fittingPart(plan, "yurt", 1, maths.Identity,
+		"quick"); errors.Is(err, errHeavy) {
+		t.Error("a yurt was too heavy for a part")
+	}
+}
+
+// a kind drawn from the catalogue is measured before its faces are kept:
+// one in the size range is the part partOf makes of it.
+func TestAPartDrawnFromTheCatalogueThatFitsIsMade(t *testing.T) {
+	plan := cities.ClusterPlan{SizeLeast: 3, SizeMost: 120}
+	drawn, err := fittingPart(plan, "yurt", 1, maths.Identity, "quick")
+	if err != nil {
+		t.Fatal(err)
+	}
+	whole, err := partOf("yurt", 1, maths.Identity, "quick")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if drawn.piece.Length != whole.piece.Length ||
+		drawn.piece.Volume != whole.piece.Volume {
+		t.Errorf("drawn %v m and %v m^3, made %v m and %v m^3",
+			drawn.piece.Length, drawn.piece.Volume, whole.piece.Length,
+			whole.piece.Volume)
+	}
+}
+
+// and one outside the size range is said not to fit, whichever side of
+// the range it is on, and a kind that cannot be made says why itself.
+func TestAPartDrawnFromTheCatalogueThatDoesNotFitIsNotMade(t *testing.T) {
+	for name, plan := range map[string]cities.ClusterPlan{
+		"too small": {SizeLeast: 1000, SizeMost: 2000},
+		"too large": {SizeLeast: 0.001, SizeMost: 0.002}} {
+		_, err := fittingPart(plan, "yurt", 1, maths.Identity, "quick")
+		if !errors.Is(err, errNoFit) {
+			t.Errorf("a yurt %s for the range: %v", name, err)
+		}
+	}
+	_, err := fittingPart(cities.ClusterPlan{SizeLeast: 3, SizeMost: 120},
+		"no-such-kind", 1, maths.Identity, "quick")
+	if err == nil || errors.Is(err, errNoFit) {
+		t.Errorf("a kind nobody makes: %v", err)
+	}
+}
