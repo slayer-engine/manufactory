@@ -169,11 +169,18 @@ func TestFoliageGroupFailureReturnsNoPartialSpecimen(t *testing.T) {
 	}
 	box := maths.Box{Min: maths.Vec{}, Max: maths.V(1, 1, 0)}
 	original := good{extent: &box, dressed: looks{body: plain("test wood", .2, .1, .1)}}
+	// Both are invalid for different reasons. Body must be checked first.
+	_, err = original.withMeshGroups(map[slot][]shape.MeshMember{
+		leaf: {{Mesh: nil}}, body: nil,
+	})
+	if err == nil || !strings.Contains(err.Error(), "invalid mesh group member count") {
+		t.Fatalf("body must be refused before foliage: %v", err)
+	}
 	for _, members := range [][2][]shape.MeshMember{
 		{nil, {{Mesh: triangle}}},
 		{{{Mesh: triangle}}, nil},
 	} {
-		got, err := original.withFoliageGroups(members[0], members[1])
+		got, err := original.withMeshGroups(map[slot][]shape.MeshMember{body: members[0], leaf: members[1]})
 		if err == nil || !strings.Contains(err.Error(), "invalid mesh group member count") {
 			t.Fatalf("invalid foliage group cause: %v", err)
 		}

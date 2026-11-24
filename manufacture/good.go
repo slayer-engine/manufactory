@@ -328,3 +328,24 @@ func (made good) things(at maths.Subspace) ([]thing.Thing, error) {
 	}
 	return things, nil
 }
+
+// withMeshGroups validates each material before installing any groups.
+// Slot order keeps body errors ahead of foliage errors.
+func (made good) withMeshGroups(members map[slot][]shape.MeshMember) (good, error) {
+	order := make([]int, 0, len(members))
+	for of := range members {
+		order = append(order, int(of))
+	}
+	sort.Ints(order)
+	groups := make(map[slot]*shape.MeshGroup, len(members))
+	for _, index := range order {
+		of := slot(index)
+		group, err := shape.NewMeshGroup(members[of])
+		if err != nil {
+			return good{}, err
+		}
+		groups[of] = group
+	}
+	made.groups = groups
+	return made, nil
+}

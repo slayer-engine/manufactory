@@ -188,9 +188,9 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 		made.parts = []part{{shape: crownShape{box}, of: leaf, space: maths.Subspace{}}}
 		return made, nil
 	}
-	return made.withFoliageGroups(
-		[]shape.MeshMember{{Mesh: shoot.wood, Space: space}},
-		[]shape.MeshMember{{Mesh: shoot.leaves, Space: space}})
+	return made.withMeshGroups(map[slot][]shape.MeshMember{
+		body: {{Mesh: shoot.wood, Space: space}}, leaf: {{Mesh: shoot.leaves, Space: space}},
+	})
 }
 
 func prototypeWith(style, bin, variant int, detail string, foliage shootProfile, cache *sync.Map) (*shootPrototype, error) {
@@ -491,23 +491,5 @@ func recursiveFoliageWith(made good, from seed, style int, detail string, config
 		return good{}, err
 	}
 	wood = append(wood, shape.MeshMember{Mesh: barkMesh})
-	return made.withFoliageGroups(wood, leaves)
-}
-
-// withFoliageGroups validates both materials before returning the specimen.
-// A failed group leaves the caller with no partially assembled good.
-func (made good) withFoliageGroups(wood, leaves []shape.MeshMember) (good, error) {
-	groups := make(map[slot]*shape.MeshGroup, 2)
-	for _, part := range []struct {
-		of      slot
-		members []shape.MeshMember
-	}{{body, wood}, {leaf, leaves}} {
-		group, err := shape.NewMeshGroup(part.members)
-		if err != nil {
-			return good{}, err
-		}
-		groups[part.of] = group
-	}
-	made.groups = groups
-	return made, nil
+	return made.withMeshGroups(map[slot][]shape.MeshMember{body: wood, leaf: leaves})
 }
