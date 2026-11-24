@@ -300,3 +300,25 @@ func TestConiferProfileCountsShootWhorlMinimumInBudget(t *testing.T) {
 		t.Fatalf("excessive shoot whorls: %v", err)
 	}
 }
+
+func TestConiferProfilesRejectUnmeshableNeedles(t *testing.T) {
+	raw, err := os.ReadFile("conifer-profiles.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ name, from, to string }{
+		{"tiny width", "width: 0.0012", "width: 1e-300"},
+		{"tiny thickness", "thickness: 0.0012", "thickness: 1e-300"},
+		{"tiny length", "length: [0.014, 0.022]", "length: [1e-300, 1e-300]"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !bytes.Contains(raw, []byte(tc.from)) {
+				t.Fatal("fixture absent")
+			}
+			changed := bytes.Replace(raw, []byte(tc.from), []byte(tc.to), 1)
+			if _, err := ReadConiferProfiles("bad.yaml", changed); err == nil {
+				t.Fatal("accepted unmeshable foliage")
+			}
+		})
+	}
+}

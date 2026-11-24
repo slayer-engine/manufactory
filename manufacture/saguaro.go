@@ -241,9 +241,13 @@ func (plant saguaro) columnSpines(column cactusColumn, members []shape.MeshMembe
 
 // validCactusChoices bounds private data edits before integer loops and sweeps.
 func (plant saguaro) validCactusChoices() error {
+	// Tiny positive dimensions can collapse after rounding when a stem is
+	// meshed. These are numerical margins, not botanical measurements.
+	largest := math.Max(plant.value("height-maximum"), math.Max(plant.value("radius-maximum"), plant.value("arm-run-maximum")))
+	minimum := math.Max(1e-9, largest*1e-9)
 	for _, name := range []string{"height", "radius", "arm-run", "bend", "attachment"} {
 		low, high := plant.value(name+"-minimum"), plant.value(name+"-maximum")
-		if !positive(low) || !positive(high) || high < low ||
+		if !positive(low) || low < minimum || !positive(high) || high < low ||
 			high > plantValue("maximum-cactus-metres") {
 			return fmt.Errorf("manufacture: invalid cactus range %s", name)
 		}
@@ -293,6 +297,11 @@ func (plant saguaro) validCactusSpines() error {
 		if !positive(plant.value(name)) || plant.value(name) > plantValue("maximum-cactus-metres") {
 			return fmt.Errorf("manufacture: invalid cactus %s", name)
 		}
+	}
+	// The cone's cap has area proportional to radius squared; finite but
+	// vanishing radii otherwise become zero-area triangles.
+	if plant.value("spine-radius") < math.Max(1e-9, plant.value("spine-length")*1e-9) || plant.value("spine-length") < 1e-9 {
+		return fmt.Errorf("manufacture: cactus spine is too small to mesh")
 	}
 	if !cactusBetween(plant.value("spine-root-share"), spaceZero, spaceOne) {
 		return fmt.Errorf("manufacture: invalid cactus spine root")

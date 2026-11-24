@@ -206,7 +206,7 @@ func (l coniferLimb) make() (limbing, error) {
 }
 
 func coniferSpan(pair [2]float64, high float64, whole bool) (span, error) {
-	if !positive(pair[0]) || !positive(pair[1]) || pair[1] < pair[0] || pair[1] > high || (whole && (math.Trunc(pair[0]) != pair[0] || math.Trunc(pair[1]) != pair[1])) {
+	if !positive(pair[0]) || pair[0] < 1e-9 || !positive(pair[1]) || pair[1] < pair[0] || pair[1] > high || (whole && (math.Trunc(pair[0]) != pair[0] || math.Trunc(pair[1]) != pair[1])) {
 		return span{}, fmt.Errorf("invalid conifer range")
 	}
 	return span{least: pair[0], most: pair[1]}, nil
@@ -325,6 +325,12 @@ func (n coniferNeedle) valid(form string) error {
 		n.Rows < 1 || n.Rows > 8 || n.WoodSides < 3 || n.WoodSides > 64 || n.WoodSides%n.Rows != 0 ||
 		(form == "flat-spray" && n.Rows != 2) {
 		return fmt.Errorf("invalid foliage dimensions")
+	}
+	// Leaves share coordinates with a physical shoot cell. Sub-resolution
+	// lengths or cross sections collapse to zero-area mesh triangles.
+	minimum := math.Max(1e-9, math.Max(shootValue("shoot-cell-length"), n.Length[1])*1e-8)
+	if n.Length[0] < minimum || n.Width < minimum || n.Thickness < minimum {
+		return fmt.Errorf("foliage dimensions too small for stable geometry")
 	}
 	if math.Ceil(shootValue("shoot-cell-length")/n.Spacing)*float64(n.Rows) > 4096 {
 		return fmt.Errorf("foliage exceeds its needle budget")

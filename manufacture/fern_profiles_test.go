@@ -116,3 +116,20 @@ func TestFernProfilesRejectTrailingDocumentsAndMergeKeys(t *testing.T) {
 		})
 	}
 }
+
+func TestFernProfilesRejectUnmeshableDimensions(t *testing.T) {
+	base := string(fernProfilesRaw)
+	for _, tc := range []struct{ name, from, to string }{
+		{"tiny stalk", "stalk-radius: {minimum: 0.005, maximum: 0.008}", "stalk-radius: {minimum: 1e-300, maximum: 1e-300}"},
+		{"tiny frond", "frond-length: {minimum: 0.4, maximum: 0.9}", "frond-length: {minimum: 1e-300, maximum: 1e-300}"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !strings.Contains(base, tc.from) {
+				t.Fatal("fixture absent")
+			}
+			if _, err := ReadFernProfiles("bad.yaml", []byte(strings.Replace(base, tc.from, tc.to, 1))); err == nil {
+				t.Fatal("accepted unmeshable fern")
+			}
+		})
+	}
+}

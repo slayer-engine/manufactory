@@ -91,6 +91,13 @@ func (profile fernProfile) validate() error {
 			return fmt.Errorf("invalid fern dimensions for %q", profile.Kind)
 		}
 	}
+	// The stalk and frond are meshed together; a nearly vanishing one
+	// collapses after coordinate rounding despite being positive.
+	largest := math.Max(profile.FrondLength.Maximum, profile.StalkRadius.Maximum)
+	minimum := math.Max(1e-9, largest*1e-9)
+	if profile.FrondLength.Minimum < minimum || profile.StalkRadius.Minimum < minimum {
+		return fmt.Errorf("fern dimensions too small for stable geometry for %q", profile.Kind)
+	}
 	for _, r := range []fernCountRange{profile.Fronds, profile.Leaflets} {
 		if r.Minimum < 1 || r.Maximum < r.Minimum || r.Maximum > 256 {
 			return fmt.Errorf("invalid fern counts for %q", profile.Kind)

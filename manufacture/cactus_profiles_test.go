@@ -131,3 +131,34 @@ func TestCactusProfilesRejectTrailingDocumentsAndMergeKeys(t *testing.T) {
 		})
 	}
 }
+
+func TestCactusProfileRejectsUnmeshableSpines(t *testing.T) {
+	base := string(cactusProfilesRaw)
+	for _, tc := range []struct{ name, from, to string }{
+		{"tiny radius", "spine-radius: 0.0015", "spine-radius: 1e-300"},
+		{"tiny length", "spine-length: 0.03", "spine-length: 1e-300"},
+		{"tiny stem radius", "radius-minimum: 0.22", "radius-minimum: 1e-300"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !strings.Contains(base, tc.from) {
+				t.Fatal("fixture absent")
+			}
+			if _, err := ReadCactusProfiles("bad.yaml", []byte(strings.Replace(base, tc.from, tc.to, 1))); err == nil {
+				t.Fatal("accepted unmeshable cactus")
+			}
+		})
+	}
+	book, err := ReadCactusProfiles("cactus.yaml", cactusProfilesRaw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	row, err := book.NewSaguaro()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, detail := range []string{"quick", "demo"} {
+		if _, err := row.how.(saguaro).spine(detail); err != nil {
+			t.Fatalf("%s spine: %v", detail, err)
+		}
+	}
+}
