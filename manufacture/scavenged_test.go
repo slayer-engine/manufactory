@@ -283,11 +283,14 @@ func TestAScavengedClusterNeedsASownSeed(t *testing.T) {
 func TestWithNoPartsTheCatalogueIsDrawnFromLessTheClusterItself(t *testing.T) {
 	rng := newDraws(1)
 	for range 50 {
-		name := drawKind(ClusterAsk{}, rng)
+		name, err := drawKind(ClusterAsk{}, rng)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if name == ClusterKind {
 			t.Fatal("a cluster drew itself")
 		}
-		if _, err := kindNamed(name); err != nil {
+		if _, err := scavengedModel(name); err != nil {
 			t.Fatalf("drew %q: %v", name, err)
 		}
 	}
