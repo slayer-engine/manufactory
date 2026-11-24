@@ -442,10 +442,6 @@ type conifer struct {
 	flare                          float64
 }
 
-// spruceRow and norwayRow select their whorled architecture from data.
-func spruceRow() conifer { return defaultConiferRow("spruce") }
-func norwayRow() conifer { return defaultConiferRow("norway") }
-
 const (
 	// branchGrowth is how a grown tree's branches lengthen with its
 	// height: so many times taller, its branches that many times to
@@ -637,15 +633,6 @@ func grownIn(grown growth, length, girth measure.Length,
 type fern struct {
 	long, stalk, fronds, leaflets span
 	dressed                       looks
-}
-
-// fernRow is the fern.
-func fernRow() fern {
-	row, err := defaultFernProfiles.NewGenericFern()
-	if err != nil {
-		panic(err)
-	}
-	return row.how.(fern)
 }
 
 // made is a fern from a seed.

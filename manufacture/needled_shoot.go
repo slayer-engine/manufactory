@@ -116,18 +116,6 @@ type shootConfig struct {
 	measured, picked []numbers.Number
 }
 
-// defaultShootProfile reads the same species data as the default kinds.
-func defaultShootProfile(style int) shootProfile {
-	name := "coast-redwood"
-	if style == 2 {
-		name = "giant-sequoia"
-	}
-	if style == spruceShootStyle {
-		name = "spruce"
-	}
-	return defaultConiferProfiles.profiles[name].Needle.geometry()
-}
-
 // NewConiferShoot constructs a loose shoot from the checked species profile.
 // Flat sprays and scale foliage have defined specimen representations.
 func (book *ConiferProfiles) NewConiferShoot(name string) (Kind, error) {
@@ -146,7 +134,7 @@ func (book *ConiferProfiles) NewConiferShoot(name string) (Kind, error) {
 		return Kind{}, fmt.Errorf("manufacture: conifer %q has no loose shoot representation", name)
 	}
 	return Kind{name: name + "-shoot", how: shootKind{style: row.foliageStyle,
-		config: profile.shootConfig(book.shoots), dressed: &row.dressed}}, nil
+		config: profile.shootConfig(book.shoots), dressed: row.dressed}}, nil
 }
 
 // NewCoastRedwoodShoot and NewGiantSequoiaShoot are named conveniences.
@@ -162,7 +150,7 @@ func (book *ConiferProfiles) NewGiantSequoiaShoot() (Kind, error) {
 type shootKind struct {
 	style   int
 	config  *shootConfig
-	dressed *looks
+	dressed looks
 }
 
 // made is the loose shoot at the default surface detail.
@@ -179,40 +167,13 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 	if level == "hull" {
 		level = "quick"
 	}
-	var foliage shootProfile
-	var store *shootStore
-	if row.config != nil {
-		noteConiferFoliage(row.config)
-		foliage, store = row.config.profile, row.config.store
-	} else if row.style == 1 || row.style == 2 {
-		species := "coast-redwood"
-		if row.style == 2 {
-			species = "giant-sequoia"
-		}
-		profile := defaultConiferProfiles.profiles[species]
-		noteConiferFoliage(profile.shootConfig(defaultConiferProfiles.shoots))
-		foliage = profile.Needle.geometry()
-		store = defaultConiferProfiles.shoots
-	} else {
-		foliage = defaultShootProfile(row.style)
+	if row.config == nil || row.config.store == nil {
+		return good{}, fmt.Errorf("manufacture: shoot needs a checked profile")
 	}
-	var shoot *shootPrototype
-	var err error
-	if store != nil {
-		shoot, err = store.prototype(row.style, bin, int(from.number%2), level, foliage)
-	} else {
-		shoot, err = prototypeWith(row.style, bin, int(from.number%2), level, foliage, &shootPrototypes)
-	}
+	noteConiferFoliage(row.config)
+	shoot, err := row.config.store.prototype(row.style, bin, int(from.number%2), level, row.config.profile)
 	if err != nil {
 		return good{}, err
-	}
-	var dressed looks
-	if row.dressed != nil {
-		dressed = *row.dressed
-	} else if row.style == 2 {
-		dressed = sequoiaRow().dressed
-	} else {
-		dressed = redwoodRow().dressed
 	}
 	box := shoot.physical
 	// A loose shoot lies horizontally, with its lowest point on the ground.
@@ -222,7 +183,7 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 	space.Origin.X = -(turned.Min.X + turned.Max.X) / 2
 	space.Origin.Z = -(turned.Min.Z + turned.Max.Z) / 2
 	box = transformed(box, space)
-	made := good{dressed: dressed, extent: &box}
+	made := good{dressed: row.dressed, extent: &box}
 	if detail == "hull" {
 		made.parts = []part{{shape: crownShape{box}, of: leaf, space: maths.Subspace{}}}
 		return made, nil
@@ -230,14 +191,6 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 	return made.withFoliageGroups(
 		[]shape.MeshMember{{Mesh: shoot.wood, Space: space}},
 		[]shape.MeshMember{{Mesh: shoot.leaves, Space: space}})
-}
-
-var shootPrototypes sync.Map
-
-// prototype uses fixed physical size bins: scaling a twig must not turn
-// a centimetre needle into a metre leaf. The variants are seeded microforms.
-func prototype(style, bin, variant int, detail string) (*shootPrototype, error) {
-	return prototypeWith(style, bin, variant, detail, defaultShootProfile(style), &shootPrototypes)
 }
 
 func prototypeWith(style, bin, variant int, detail string, foliage shootProfile, cache *sync.Map) (*shootPrototype, error) {
@@ -319,10 +272,6 @@ func axisSpace(axis shootAxis) maths.Subspace {
 // contracting lateral axes, alternating left and right in the spray plane.
 // Child radii use Weber and Penn (1995), section 4.4. This is an adaptation,
 // not their complete tree model. Choices live in needled-shoot.yml.
-func planShoot(style int, length float64, from seed) shootPlan {
-	return planShootWith(style, length, from, defaultShootProfile(style))
-}
-
 func planShootWith(style int, length float64, from seed, foliage shootProfile) shootPlan {
 	plan := shootPlan{}
 	var grow func(shootAxis)
@@ -381,7 +330,6 @@ func planShootWith(style int, length float64, from seed, foliage shootProfile) s
 }
 
 // needleSpacing is an authored spacing, not implied by a published length.
-func needleSpacing(style int) float64 { return defaultShootProfile(style).spacing }
 
 // addNeedles uses redwood's flat ranks, sequoia's appressed scale rows, or
 // spruce needles around the stem. Redwood/sequoia lengths are in research
@@ -458,23 +406,15 @@ func (needle attachedNeedle) skin(detail string) surface {
 	return skin
 }
 
-// recursiveFoliage keeps the existing seeded woody scaffold and replaces
-// terminal sleeves with repeated, recursively branched physical shoots.
-func recursiveFoliage(made good, from seed, style int, detail string) (good, error) {
-	return recursiveFoliageWith(made, from, style, detail, nil)
-}
-
 // maxConiferCells bounds actual placed shoot prototypes; excess is refused.
 const maxConiferCells = 100000
 
 func recursiveFoliageWith(made good, from seed, style int, detail string, config *shootConfig) (good, error) {
-	var foliage shootProfile
-	if config != nil {
-		noteConiferFoliage(config)
-		foliage = config.profile
-	} else {
-		foliage = defaultShootProfile(style)
+	if config == nil || config.store == nil {
+		return good{}, fmt.Errorf("manufacture: conifer foliage needs a checked profile")
 	}
+	noteConiferFoliage(config)
+	foliage := config.profile
 	var woodParts []part
 	var wood, leaves []shape.MeshMember
 	count := 0
@@ -510,13 +450,7 @@ func recursiveFoliageWith(made good, from seed, style int, detail string, config
 			if detail == "hull" {
 				level = "quick"
 			}
-			var shoot *shootPrototype
-			var err error
-			if config != nil {
-				shoot, err = config.store.prototype(style, bin, variant, level, foliage)
-			} else {
-				shoot, err = prototypeWith(style, bin, variant, level, foliage, &shootPrototypes)
-			}
+			shoot, err := config.store.prototype(style, bin, variant, level, foliage)
 			if err != nil {
 				return good{}, err
 			}

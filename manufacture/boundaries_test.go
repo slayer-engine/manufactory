@@ -22,9 +22,17 @@ func TestSpecializedMakersRequireTheirSeedAndSupportedRepresentation(t *testing.
 			t.Fatalf("unsown seed cause: %v", err)
 		}
 	}
-	if _, err := (shootKind{style: 4}).madeAt(Sow(1), "quick"); err == nil ||
+	if _, err := (shootKind{style: 4, config: &shootConfig{profile: defaultShootProfile(1), store: &shootStore{}}}).madeAt(Sow(1), "quick"); err == nil ||
 		!strings.Contains(err.Error(), "unsupported shoot prototype key") {
 		t.Fatalf("unsupported shoot style: %v", err)
+	}
+	if _, err := (shootKind{style: 1}).madeAt(Sow(1), "quick"); err == nil ||
+		!strings.Contains(err.Error(), "needs a checked profile") {
+		t.Fatalf("unconfigured shoot did not refuse: %v", err)
+	}
+	if _, err := recursiveFoliageWith(good{}, Sow(1), 1, "quick", nil); err == nil ||
+		!strings.Contains(err.Error(), "needs a checked profile") {
+		t.Fatalf("unconfigured foliage did not refuse: %v", err)
 	}
 	if _, err := (optical{spec: opticalSpec()}).madeAt(Sow(1), "unknown"); err == nil ||
 		!strings.Contains(err.Error(), `unknown complexity "unknown"`) {

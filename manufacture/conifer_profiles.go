@@ -23,21 +23,6 @@ func mustConiferProfiles(raw []byte) *ConiferProfiles {
 	return book
 }
 
-// defaultConiferRow retains the private scaffold entry points used by the
-// independent whorled-reference checks, with species values from data.
-func defaultConiferRow(name string) conifer {
-	profile, found := defaultConiferProfiles.profiles[name]
-	if !found {
-		panic(fmt.Errorf("missing default conifer %q", name))
-	}
-	row, err := profile.row()
-	if err != nil {
-		panic(err)
-	}
-	row.shootConfig = profile.shootConfig(defaultConiferProfiles.shoots)
-	return row
-}
-
 // ConiferProfiles is an immutable, checked book of whorled-tree profiles.
 // Species are data; the construction methods choose a profile by name.
 type ConiferProfiles struct {

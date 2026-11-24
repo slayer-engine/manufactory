@@ -11,8 +11,6 @@ import (
 //go:embed fern-profiles.yaml
 var fernProfilesRaw []byte
 
-var defaultFernProfiles = mustFernProfiles()
-
 type fernFloatRange struct{ Minimum, Maximum float64 }
 type fernCountRange struct{ Minimum, Maximum int }
 type fernProfile struct {
@@ -100,11 +98,3 @@ func (book *FernProfiles) NewFern(name string) (Kind, error) {
 
 // NewGenericFern selects the existing authored fern, not a named species.
 func (book *FernProfiles) NewGenericFern() (Kind, error) { return book.NewFern("fern") }
-
-func mustFernProfiles() *FernProfiles {
-	book, err := ReadFernProfiles("fern-profiles.yaml", fernProfilesRaw)
-	if err != nil {
-		panic(err)
-	}
-	return book
-}

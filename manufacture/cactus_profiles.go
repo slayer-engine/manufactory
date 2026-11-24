@@ -78,21 +78,3 @@ func (book *CactusProfiles) NewCactus(name string) (Kind, error) {
 
 // NewSaguaro selects the saguaro profile from this book.
 func (book *CactusProfiles) NewSaguaro() (Kind, error) { return book.NewCactus("saguaro") }
-
-var defaultCactusProfiles = mustCactusProfiles()
-
-func mustCactusProfiles() *CactusProfiles {
-	book, err := ReadCactusProfiles("cactus-profiles.yaml", cactusProfilesRaw)
-	if err != nil {
-		panic(err)
-	}
-	return book
-}
-
-func defaultSaguaro() saguaro {
-	row, err := defaultCactusProfiles.NewSaguaro()
-	if err != nil {
-		panic(err)
-	}
-	return row.how.(saguaro)
-}
