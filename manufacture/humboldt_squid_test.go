@@ -3,9 +3,14 @@ package manufacture
 import (
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/scene/shape"
 	"math"
 	"testing"
 )
+
+func humboldtSquidRest() (*shape.Mesh, error) {
+	return defaultSquidProfiles.profiles["humboldt-squid"].rest()
+}
 
 func TestNewHumboldtSquidCorrespondence(t *testing.T) {
 	a, err := NewHumboldtSquid(0)

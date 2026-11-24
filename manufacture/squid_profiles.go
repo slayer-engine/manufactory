@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/janearc/slayer/manufacture/animals/molluscs/squid"
 	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
@@ -21,17 +22,12 @@ type squidProfile struct {
 	Kind, Status, By, Date, Source string
 	Mantle                         float64 `yaml:"mantle-metres"`
 	Coat, Mottle                   maths.Light
-	Anatomy                        squidAnatomy
+	Anatomy                        squid.Anatomy
 	rest                           func() (*shape.Mesh, error)
 }
 
-// squidAnatomy gives the author's proportions in the scaffold's rest units.
-type squidAnatomy struct {
-	MantleRadius   float64 `yaml:"mantle-radius"`
-	HeadWidth      float64 `yaml:"head-width"`
-	FinSpan        float64 `yaml:"fin-span"`
-	ArmLength      float64 `yaml:"arm-length"`
-	TentacleLength float64 `yaml:"tentacle-length"`
+func (profile squidProfile) newSquid(phase float64) ([]thing.Thing, error) {
+	return squid.NewSquid(squid.Spec{Mantle: profile.Mantle, Coat: profile.Coat, Mottle: profile.Mottle, Anatomy: profile.Anatomy, Rest: profile.rest}, phase)
 }
 
 // SquidProfiles is an immutable, checked book of illustrative squid profiles.
@@ -69,7 +65,7 @@ func ReadSquidProfiles(file string, raw []byte) (*SquidProfiles, error) {
 				return nil, fmt.Errorf("%s: invalid squid coat for %q", file, profile.Kind)
 			}
 		}
-		profile.rest = sync.OnceValues(func() (*shape.Mesh, error) { return buildSquidRest(a) })
+		profile.rest = sync.OnceValues(func() (*shape.Mesh, error) { return squid.BuildRest(a) })
 		book.profiles[profile.Kind] = profile
 	}
 	return book, nil
@@ -94,7 +90,7 @@ func (book *SquidProfiles) NewSquid(species string, phase float64) ([]thing.Thin
 	if !found {
 		return nil, fmt.Errorf("squid: no species %q", species)
 	}
-	return squidFromProfile(profile, phase)
+	return profile.newSquid(phase)
 }
 
 // NewSquidKind makes a reusable scene recipe at an authored phase in radians.
@@ -122,7 +118,7 @@ func (row squidKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	parts, err := squidFromProfile(row.profile, row.phase)
+	parts, err := row.profile.newSquid(row.phase)
 	if err != nil {
 		return good{}, err
 	}
