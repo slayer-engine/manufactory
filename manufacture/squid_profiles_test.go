@@ -134,6 +134,11 @@ func TestHumboldtSquidProfileKeepsOriginalCoat(t *testing.T) {
 }
 
 func TestSquidLengthLimitsConstructFiniteDetails(t *testing.T) {
+	finite := func(p maths.Vec) bool {
+		return !math.IsNaN(p.X) && !math.IsInf(p.X, 0) &&
+			!math.IsNaN(p.Y) && !math.IsInf(p.Y, 0) &&
+			!math.IsNaN(p.Z) && !math.IsInf(p.Z, 0)
+	}
 	for _, length := range []float64{.01, 100} {
 		parts, err := NewSquid(length, .3)
 		if err != nil {
@@ -144,7 +149,7 @@ func TestSquidLengthLimitsConstructFiniteDetails(t *testing.T) {
 		}
 		for i, part := range parts {
 			box := part.Shape.Bounds()
-			if !molluscFinite(box.Min) || !molluscFinite(box.Max) || !molluscFinite(part.At(0).Origin) {
+			if !finite(box.Min) || !finite(box.Max) || !finite(part.At(0).Origin) {
 				t.Fatalf("length %g: nonfinite part %d", length, i)
 			}
 		}

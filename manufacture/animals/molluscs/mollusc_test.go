@@ -1,4 +1,4 @@
-package manufacture
+package molluscs
 
 import (
 	"math"
@@ -10,8 +10,8 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-func molluscTriangle() MolluscSpec {
-	return MolluscSpec{
+func molluscTriangle() Spec {
+	return Spec{
 		Rest:  &shape.Mesh{Vertices: []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}, Faces: [][3]int{{0, 1, 2}}},
 		Scale: 2, Pose: func(p maths.Vec) maths.Vec { return p.Scale(2).Add(maths.V(0, 0, 3)) },
 		Skin: &thing.Material{Name: "test skin"},
@@ -48,17 +48,17 @@ func TestMolluscBuildsAnIndependentPosedSoftBody(t *testing.T) {
 func TestMolluscRejectsInvalidInputs(t *testing.T) {
 	cases := []struct {
 		name   string
-		change func(*MolluscSpec)
+		change func(*Spec)
 	}{
-		{"missing rest", func(s *MolluscSpec) { s.Rest = nil }},
-		{"missing pose", func(s *MolluscSpec) { s.Pose = nil }},
-		{"missing skin", func(s *MolluscSpec) { s.Skin = nil }},
-		{"zero scale", func(s *MolluscSpec) { s.Scale = 0 }},
-		{"infinite scale", func(s *MolluscSpec) { s.Scale = math.Inf(1) }},
-		{"bad face", func(s *MolluscSpec) { s.Rest.Faces[0][2] = 3 }},
-		{"negative face", func(s *MolluscSpec) { s.Rest.Faces[0][2] = -1 }},
-		{"nonfinite pose", func(s *MolluscSpec) { s.Pose = func(maths.Vec) maths.Vec { return maths.V(math.NaN(), 0, 0) } }},
-		{"degenerate face", func(s *MolluscSpec) { s.Rest.Vertices[2] = s.Rest.Vertices[1] }},
+		{"missing rest", func(s *Spec) { s.Rest = nil }},
+		{"missing pose", func(s *Spec) { s.Pose = nil }},
+		{"missing skin", func(s *Spec) { s.Skin = nil }},
+		{"zero scale", func(s *Spec) { s.Scale = 0 }},
+		{"infinite scale", func(s *Spec) { s.Scale = math.Inf(1) }},
+		{"bad face", func(s *Spec) { s.Rest.Faces[0][2] = 3 }},
+		{"negative face", func(s *Spec) { s.Rest.Faces[0][2] = -1 }},
+		{"nonfinite pose", func(s *Spec) { s.Pose = func(maths.Vec) maths.Vec { return maths.V(math.NaN(), 0, 0) } }},
+		{"degenerate face", func(s *Spec) { s.Rest.Vertices[2] = s.Rest.Vertices[1] }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

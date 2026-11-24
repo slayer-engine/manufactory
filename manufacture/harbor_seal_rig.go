@@ -229,16 +229,3 @@ func (rig *SealRig) Skeleton(pose SealRigPose) ([][]maths.Vec, error) {
 	}
 	return chains, nil
 }
-
-// sealSmoothNormals is a normal for every point: the sum of the normals of
-// the faces that meet there, each weighted by its area.
-func sealSmoothNormals(points []maths.Vec, faces [][3]int) []maths.Vec {
-	normals := animalAreaNormals(points, faces)
-	for index, normal := range normals {
-		// Opening interiors leave a few unreferenced grid vertices.
-		if normal == (maths.Vec{}) {
-			normals[index] = maths.Up
-		}
-	}
-	return normals
-}

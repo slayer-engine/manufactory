@@ -1,21 +1,22 @@
-package manufacture
+package molluscs
 
 import (
 	"fmt"
 	"math"
 	"slices"
 
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// MolluscSpec supplies an authored soft body, its material and a deformation.
+// Spec supplies an authored soft body, its material and a deformation.
 // Rest is in the author's coordinates; Scale converts those to scene units.
 // Pose maps an author-coordinate point to its posed scene-coordinate point.
 // A species supplies its own anatomy: this does not prescribe a shell or limbs.
-type MolluscSpec struct {
+type Spec struct {
 	Rest  *shape.Mesh
 	Scale float64
 	Pose  func(maths.Vec) maths.Vec
@@ -36,7 +37,7 @@ func molluscFinite(p maths.Vec) bool {
 
 // NewMollusc makes a smooth deformable body and retains its rest coordinates
 // for attaching details. The input mesh may be released or changed afterwards.
-func NewMollusc(spec MolluscSpec) (*Mollusc, error) {
+func NewMollusc(spec Spec) (*Mollusc, error) {
 	if spec.Rest == nil || spec.Pose == nil || spec.Skin == nil ||
 		math.IsNaN(spec.Scale) || math.IsInf(spec.Scale, 0) || spec.Scale <= 0 || len(spec.Rest.Vertices) == 0 {
 		return nil, fmt.Errorf("mollusc: invalid body, scale, pose or skin")
@@ -56,7 +57,7 @@ func NewMollusc(spec MolluscSpec) (*Mollusc, error) {
 			return nil, fmt.Errorf("mollusc: nonfinite body point %d", i)
 		}
 	}
-	skin, err := mesh.NewWithRestPoints(posed, rest, spec.Rest.Faces, sealSmoothNormals(posed, spec.Rest.Faces), true)
+	skin, err := mesh.NewWithRestPoints(posed, rest, spec.Rest.Faces, geometry.SmoothNormals(posed, spec.Rest.Faces), true)
 	if err != nil {
 		return nil, fmt.Errorf("mollusc: %w", err)
 	}

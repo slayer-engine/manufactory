@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/animals/molluscs"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
 	"github.com/janearc/slayer/scene/shape"
@@ -124,7 +125,7 @@ func squidFromProfile(profile squidProfile, phase float64) ([]thing.Thing, error
 		return nil, err
 	}
 	hide := &thing.Material{Name: "squid 05 illustrated skin", Texture: squidCoat{base: profile.Coat, mottle: profile.Mottle}, Colour: profile.Coat, Satin: .47, Gloss: .12}
-	soft, err := NewMollusc(MolluscSpec{Rest: raw, Scale: scale, Skin: hide,
+	soft, err := molluscs.NewMollusc(molluscs.Spec{Rest: raw, Scale: scale, Skin: hide,
 		Pose: func(p maths.Vec) maths.Vec { return humboldtSquidPose(p, phase, scale) }})
 	if err != nil {
 		return nil, err
