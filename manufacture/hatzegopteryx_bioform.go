@@ -33,23 +33,12 @@ func hatzStudy(profile reptiles.Profile, fold, seconds float64, at maths.Subspac
 	}
 	items := []thing.Thing{{Shape: body, Material: hide, Motion: thing.Still(at)}}
 	loft := func(c []maths.Vec, r [][2]float64, mat *thing.Material, head bool) error {
-		var rings [][]maths.Vec
-		for i, p := range c {
-			axis := c[min(i+1, len(c)-1)].Sub(c[max(i-1, 0)]).Unit()
-			a := axis.Cross(maths.V(0, 0, 1))
-			if a.Len() < 1e-9 {
-				a = axis.Cross(maths.Up)
+		piece, e := animalJointLoft(c, r, mat, at, func(v maths.Vec) maths.Vec {
+			if head {
+				return hatzNeckPose(v, seconds, 1)
 			}
-			a = a.Unit()
-			b := axis.Cross(a).Unit()
-			rings = append(rings, sealRing(p, a.Scale(r[i][0]), b.Scale(r[i][1]), func(v maths.Vec) maths.Vec {
-				if head {
-					return hatzNeckPose(v, seconds, 1)
-				}
-				return v
-			}))
-		}
-		piece, e := sealPiece(rings, mat, at)
+			return v
+		})
 		if e != nil {
 			return e
 		}
