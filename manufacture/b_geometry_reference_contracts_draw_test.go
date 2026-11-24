@@ -191,7 +191,9 @@ func referenceSpecimen(t *testing.T, name string, seed uint64,
 	if err != nil {
 		t.Fatal(err)
 	}
-	referenceFingerprint(t, made, expected)
+	if got := referenceDigest(t, made); !referenceAccepted(name, seed, level, got, expected) {
+		t.Fatalf("authored geometry changed: %s, recorded %s", got, expected)
+	}
 }
 
 // referenceFingerprint holds the authored geometry and display material bytes.
