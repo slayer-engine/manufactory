@@ -61,12 +61,12 @@ var humboldtSquidRest = sync.OnceValues(func() (*shape.Mesh, error) {
 	return bioformFieldMeshFine(field, func(p maths.Vec) maths.Vec { return p })
 })
 
-type humboldtSquidCoat struct{}
+type squidCoat struct{ base, mottle maths.Light }
 
 // At is the coat's reddish-brown colour at a point, mottled by noise.
-func (humboldtSquidCoat) At(p maths.Vec) maths.Light {
+func (coat squidCoat) At(p maths.Vec) maths.Light {
 	n := noise.Fractal(1711, p.X*35, p.Y*35, p.Z*35, 4)
-	return maths.RGB(.32+.035*n, .09+.018*n, .085+.015*n)
+	return maths.RGB(coat.base.R+coat.mottle.R*n, coat.base.G+coat.mottle.G*n, coat.base.B+coat.mottle.B*n)
 }
 
 // humboldtSquidPose moves a point of the rest body by a displacement cage at a
@@ -96,18 +96,26 @@ func humboldtSquidPose(p maths.Vec, phase, scale float64) maths.Vec {
 
 // NewHumboldtSquid is the authored Humboldt squid with an 0.8 m mantle.
 func NewHumboldtSquid(phase float64) ([]thing.Thing, error) {
-	return NewSquid(.8, phase)
+	return defaultSquidProfiles.NewHumboldtSquid(phase)
 }
 
 // NewSquid builds the same authored squid in metres, with its anatomy scaled
 // uniformly to the given mantle length. Proportions and motion are illustrative,
 // not a model of every squid species. Phase is in radians.
 func NewSquid(mantleLength, phase float64) ([]thing.Thing, error) {
-	if math.IsNaN(mantleLength) || math.IsInf(mantleLength, 0) || mantleLength <= 0 {
+	if !validSquidLength(mantleLength) {
 		return nil, fmt.Errorf("squid: invalid mantle length")
 	}
-	scale := mantleLength / 1.6
-	detailScale := mantleLength / .8
+	profile := defaultSquidProfiles.profiles["humboldt-squid"]
+	profile.Mantle = mantleLength
+	return squidFromProfile(profile, phase)
+}
+
+// squidFromProfile shares the fixed illustrative anatomy and the mollusc
+// construction across checked profiles. Its rest grid never varies by species.
+func squidFromProfile(profile squidProfile, phase float64) ([]thing.Thing, error) {
+	scale := profile.Mantle / 1.6
+	detailScale := profile.Mantle / .8
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
 		return nil, fmt.Errorf("squid 05 invalid phase")
 	}
@@ -115,7 +123,7 @@ func NewSquid(mantleLength, phase float64) ([]thing.Thing, error) {
 	if err != nil {
 		return nil, err
 	}
-	hide := &thing.Material{Name: "squid 05 illustrated skin", Texture: humboldtSquidCoat{}, Colour: maths.RGB(.32, .09, .085), Satin: .47, Gloss: .12}
+	hide := &thing.Material{Name: "squid 05 illustrated skin", Texture: squidCoat{base: profile.Coat, mottle: profile.Mottle}, Colour: profile.Coat, Satin: .47, Gloss: .12}
 	soft, err := NewMollusc(MolluscSpec{Rest: raw, Scale: scale, Skin: hide,
 		Pose: func(p maths.Vec) maths.Vec { return humboldtSquidPose(p, phase, scale) }})
 	if err != nil {

@@ -1,0 +1,10 @@
+# The shared squid scaffold has illustrative proportions, not species-specific
+# anatomy. The size and colours below are authored choices, not measurements.
+profiles:
+  - kind: humboldt-squid
+    status: picked
+    by: Humboldt squid illustration study
+    date: '2026-11-24'
+    mantle-metres: 0.8
+    coat: {r: 0.32, g: 0.09, b: 0.085}
+    mottle: {r: 0.035, g: 0.018, b: 0.015}
