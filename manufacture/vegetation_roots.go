@@ -136,7 +136,7 @@ func (profile plantProfile) validRoots() error {
 	}
 	for _, value := range []float64{roots.Height.Minimum, roots.Height.Maximum,
 		roots.Radius, roots.Tip, roots.Spread} {
-		if math.IsNaN(value) || math.IsInf(value, spaceZero) {
+		if math.IsNaN(value) || math.IsInf(value, spaceZero) || math.Abs(value) > maximumPlantFigure {
 			return fmt.Errorf("manufacture: non-finite roots for %s", profile.Kind)
 		}
 	}

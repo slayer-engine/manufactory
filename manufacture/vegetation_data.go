@@ -20,7 +20,8 @@ var plantProfiles = readPlantProfiles(plantProfilesRaw)
 
 // plantProfile is a private, authored construction book, not a growth survey.
 type plantProfile struct {
-	Kind, Form, Status, By, Date                  string
+	cells                                         *plantCellStore
+	Kind, Form, Status, By, Date, Source          string
 	Scale                                         struct{ Minimum, Maximum float64 }
 	Slenderness, Trunk, Reach, Contraction, Taper float64
 	RadiusPower                                   float64 `yaml:"radius-power"`
@@ -47,24 +48,63 @@ type plantProfile struct {
 	Roots                                         *plantRoots
 }
 
-// readPlantProfiles checks the authored status and names before registration.
-func readPlantProfiles(raw []byte) map[string]plantProfile {
-	var book struct{ Profiles []plantProfile }
-	if err := yamlfile.Read("plant-profiles.yaml", raw, &book); err != nil {
-		panic(err)
+// PlantProfiles is a checked book of species profiles. Its data is private
+// so a constructed plant is independent of later edits to the source bytes.
+type PlantProfiles struct{ profiles map[string]plantProfile }
+
+// ReadPlantProfiles reads an authored profile book without registering its
+// species globally. A malformed, empty or oversized book is refused.
+func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
+	if len(raw) == 0 || len(raw) > 1<<20 {
+		return nil, fmt.Errorf("manufacture: %s: empty or oversized plant profile book", file)
 	}
-	profiles := map[string]plantProfile{}
+	var book struct{ Profiles []plantProfile }
+	if err := yamlfile.Read(file, raw, &book); err != nil {
+		return nil, err
+	}
+	if len(book.Profiles) == 0 {
+		return nil, fmt.Errorf("manufacture: %s: no plant profiles", file)
+	}
+	if len(book.Profiles) > 256 {
+		return nil, fmt.Errorf("manufacture: %s: too many plant profiles", file)
+	}
+	profiles := make(map[string]plantProfile, len(book.Profiles))
+	cells := &plantCellStore{}
 	for _, profile := range book.Profiles {
-		if profile.Status != "picked" || profile.By == "" || profile.Date == "" ||
+		if (profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") ||
+			((profile.Status == "read" || profile.Status == "derived") && profile.Source == "") ||
+			profile.By == "" || profile.Date == "" ||
 			profile.Kind == "" || profiles[profile.Kind].Kind != "" {
-			panic(fmt.Errorf("manufacture: invalid authored plant profile %q", profile.Kind))
+			return nil, fmt.Errorf("manufacture: %s: invalid authored plant profile %q", file, profile.Kind)
 		}
 		if err := profile.valid(); err != nil {
-			panic(err)
+			return nil, fmt.Errorf("%s: %w", file, err)
 		}
+		profile.cells = cells
 		profiles[profile.Kind] = profile
 	}
-	return profiles
+	return &PlantProfiles{profiles: profiles}, nil
+}
+
+// NewPlant makes a species from this book, without consulting the registry.
+func (book *PlantProfiles) NewPlant(name string) (Kind, error) {
+	if book == nil {
+		return Kind{}, fmt.Errorf("manufacture: no plant profile book")
+	}
+	profile, found := book.profiles[name]
+	if !found {
+		return Kind{}, fmt.Errorf("manufacture: no plant profile %q", name)
+	}
+	return Kind{name: name, how: seasonalPlant{profile: profile, season: "summer"}}, nil
+}
+
+// readPlantProfiles retains the checked default book for existing callers.
+func readPlantProfiles(raw []byte) map[string]plantProfile {
+	book, err := ReadPlantProfiles("plant-profiles.yaml", raw)
+	if err != nil {
+		panic(err)
+	}
+	return book.profiles
 }
 
 // readPlantChoices keeps shared numerical policies in Puzzlemouth data.
