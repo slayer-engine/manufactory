@@ -712,7 +712,7 @@ func logRow() log {
 // square to the trunk.
 func stubHabit() habit {
 	return habit{
-		Turn:  spruceHabit().Turn,
+		Turn:  measure.Radians(math.Pi * (3 - math.Sqrt(5))),
 		Start: 0.15, Top: 0.85,
 		Thinning: 0, Fewest: 1,
 		Stray: 0.1,

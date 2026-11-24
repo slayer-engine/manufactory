@@ -128,23 +128,6 @@ func trunkCarrying(trunk sleeve, count, lowest int, set habit,
 	return newGrowth(stem, carried{Where: whorled, What: what})
 }
 
-// norwayShoots is how a norway spruce sets its branchlets along each
-// piece of a branch: one at a time, each half a turn from the last, so
-// they stand in two rows, leaning out from the branch, shorter toward
-// its tip. set by eye, mine, 2026-10-14; none is measured.
-func norwayShoots() habit {
-	return habit{
-		Turn:  measure.Radians(fullTurn / 2),
-		Start: 0.15, Top: 0.95,
-		Thinning: 0, Fewest: 1,
-		Stray: 0.05,
-		Low:   measure.Degrees(65), Lift: measure.Degrees(10),
-		Sway:  measure.Degrees(8),
-		Reach: 1.1, Shortening: 0.4, Uneven: 0.2,
-		Girth: 0.4, Least: 0.01,
-	}
-}
-
 // fernGrowth gives the fern family the maker's material roles.
 func fernGrowth(fronds, leaflets int) (growth, error) {
 	return ferns.Growth(fronds, leaflets, int(body), int(leaf))
