@@ -83,7 +83,7 @@ func orcaTeeth(p maths.Vec) float64 {
 // horns forward, an opening whose inside is painted dark. It lies over
 // the back of the braincase, where the nasal passage rises from the
 // bony nares at the skull's vertex and leans back; the place is chosen
-// from the skull of orca_clean_05_bones.go.
+// from the skull of orca_anatomy.go.
 const (
 	orcaBlowX     = 1.92 // x of the slit's middle
 	orcaBlowHalf  = .10  // half the slit's length across the head
