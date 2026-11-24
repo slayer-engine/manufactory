@@ -474,8 +474,8 @@ func resampled(joints []joint, count int) []joint {
 		low := min(int(place), len(joints)-2)
 		f := place - float64(low)
 		a, b := joints[low], joints[low+1]
-		out[at] = joint{ofGirth: a.ofGirth + f*(b.ofGirth-a.ofGirth),
-			ofLength: a.ofLength + f*(b.ofLength-a.ofLength)}
+		out[at] = joint{OfGirth: a.OfGirth + f*(b.OfGirth-a.OfGirth),
+			OfLength: a.OfLength + f*(b.OfLength-a.OfLength)}
 	}
 	return out
 }
@@ -728,12 +728,12 @@ func stubHabit() habit {
 func (row log) made(from seed) (good, error) {
 	long := row.long.metres(from.draw(picking, 0, 0))
 	girth := long.Times(row.thick.pick(from.draw(picking, 1, 0)))
-	trunk, err := sleeved([]joint{{ofGirth: 1}, {ofGirth: row.taper}},
+	trunk, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: row.taper}},
 		row.around, body)
 	if err != nil {
 		return good{}, err
 	}
-	stub, err := sleeved([]joint{{ofGirth: 1}, {}}, row.stubAround,
+	stub, err := sleeved([]joint{{OfGirth: 1}, {}}, row.stubAround,
 		body)
 	if err != nil {
 		return good{}, err

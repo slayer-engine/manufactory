@@ -25,8 +25,8 @@ func TestDiagnosticLegacyBladePhaseDomain(t *testing.T) {
 				t.Fatal("legacy segment exceeds coordinate bound")
 			}
 			for i, joint := range sleeve.joints {
-				if joint.ofGirth != 0 || joint.ofLength < 0 || joint.ofLength*high >= 1 ||
-					(i < len(sleeve.joints)-1 && joint.ofLength*low <= .002) {
+				if joint.OfGirth != 0 || joint.OfLength < 0 || joint.OfLength*high >= 1 ||
+					(i < len(sleeve.joints)-1 && joint.OfLength*low <= .002) {
 					t.Fatal("legacy sleeve radii exceed analytic bounds", i, joint)
 				}
 			}

@@ -297,7 +297,7 @@ func TestWhatIsCarriedTakesItsCarriersScale(t *testing.T) {
 
 func TestALimbThatCannotBeIsRefused(t *testing.T) {
 	fine := mustCut(t, 5)
-	taper := []joint{{ofGirth: 1}, {ofGirth: 0.5}}
+	taper := []joint{{OfGirth: 1}, {OfGirth: 0.5}}
 	bark, err := newSleeve(taper, fine, body)
 	if err != nil {
 		t.Fatal(err)
@@ -330,10 +330,10 @@ func TestALimbThatCannotBeIsRefused(t *testing.T) {
 		}
 	}
 	sleeves := map[string][]joint{
-		"one joint":           {{ofGirth: 1}},
-		"a foot of nothing":   {{}, {ofGirth: 1}},
-		"a share below zero":  {{ofGirth: 1}, {ofLength: -0.1}},
-		"a share of no count": {{ofGirth: nan}, {ofGirth: 1}},
+		"one joint":           {{OfGirth: 1}},
+		"a foot of nothing":   {{}, {OfGirth: 1}},
+		"a share below zero":  {{OfGirth: 1}, {OfLength: -0.1}},
+		"a share of no count": {{OfGirth: nan}, {OfGirth: 1}},
 	}
 	for name, joints := range sleeves {
 		if _, err := newSleeve(joints, fine, body); !errors.Is(err,
@@ -352,7 +352,7 @@ func TestALimbThatCannotBeIsRefused(t *testing.T) {
 	}
 	// the edges: the coarsest cut there is, and a joint that is as
 	// much of the girth as of the length
-	even := []joint{{ofGirth: 0.5, ofLength: 0.5}, {}}
+	even := []joint{{OfGirth: 0.5, OfLength: 0.5}, {}}
 	if _, err := newSleeve(even, mustCut(t, leastAround),
 		body); err != nil {
 		t.Errorf("the coarsest sleeve was refused: %v", err)
@@ -378,8 +378,8 @@ func TestAGrowthThatCannotBeIsRefused(t *testing.T) {
 // join end to end.
 func TestALimbDroopsAndItsPiecesJoin(t *testing.T) {
 	fine := mustCut(t, 4)
-	skin, err := newSleeve([]joint{{ofGirth: 1}, {ofGirth: 0.8},
-		{ofGirth: 0.6}, {ofGirth: 0.4}}, fine, body)
+	skin, err := newSleeve([]joint{{OfGirth: 1}, {OfGirth: 0.8},
+		{OfGirth: 0.6}, {OfGirth: 0.4}}, fine, body)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -465,8 +465,8 @@ func TestAThingThatCannotGrowSaysWhy(t *testing.T) {
 	}
 	// a limb pointing straight up that droops by exactly its own
 	// length has no way left to go
-	twoPiece, err := sleeved([]joint{{ofGirth: 1}, {ofGirth: 1},
-		{ofGirth: 1}}, 4, body)
+	twoPiece, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: 1},
+		{OfGirth: 1}}, 4, body)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -539,12 +539,12 @@ func TestLyingAlongItsOwnRunLeavesASpaceAlone(t *testing.T) {
 // still draws from the seed itself, which is what keeps a spruce
 // ninja's.
 func TestPiecesOfOneStemCarryDifferentParts(t *testing.T) {
-	stem, err := sleeved([]joint{{ofGirth: 1}, {ofGirth: 0.8},
-		{ofGirth: 0.6}}, 4, body)
+	stem, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: 0.8},
+		{OfGirth: 0.6}}, 4, body)
 	if err != nil {
 		t.Fatal(err)
 	}
-	twig, err := sleeved([]joint{{ofGirth: 1}, {}}, 4, body)
+	twig, err := sleeved([]joint{{OfGirth: 1}, {}}, 4, body)
 	if err != nil {
 		t.Fatal(err)
 	}

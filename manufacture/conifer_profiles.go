@@ -7,6 +7,7 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/numbers"
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/research"
 )
@@ -163,9 +164,9 @@ func (s coniferSleeve) make() (round, error) {
 		if !finite(p[0]) || !finite(p[1]) || p[0] < 0 || p[1] < 0 || p[0] > maximumPlantFigure || p[1] > maximumPlantFigure {
 			return round{}, fmt.Errorf("invalid sleeve joint")
 		}
-		joints[i] = joint{ofGirth: p[0], ofLength: p[1]}
+		joints[i] = joint{OfGirth: p[0], OfLength: p[1]}
 	}
-	if !jointed(joints) {
+	if !branching.Jointed(joints) {
 		return round{}, fmt.Errorf("invalid sleeve joints")
 	}
 	return round{joints: joints, sides: s.Sides}, nil

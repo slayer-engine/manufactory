@@ -6,6 +6,7 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/manufacture/plants/ferns"
 	"github.com/janearc/slayer/maths"
 )
@@ -42,65 +43,18 @@ func (one part) skin() surface {
 	return one.shape.skin(one.fine).placed(one.space)
 }
 
-// joint is a limb's radius at one of its joints, as shares of the
-// limb's own size: so much of its girth and so much of its length. a
-// branch's bark narrows by its girth; its needles stand out by its
-// length.
-type joint struct{ ofGirth, ofLength float64 }
+// Joint and sleeve geometry is shared with branching forms.
+type joint = branching.Joint
+type sleeve = branching.Sleeve
 
-// radius is the joint's radius on a limb of a size, in the scene's unit
-// (see inScene).
-func (at joint) radius(of size) float64 {
-	return at.ofGirth*inScene(of.girth) + at.ofLength*inScene(of.length)
-}
+var errSleeve = branching.ErrSleeve
 
-// sleeve is one skin along a limb: a radius at every joint, foot to
-// tip, how finely it is cut, and what it is of. flat, it is a blade.
-//
-// made only by newSleeve and newLeaf.
-type sleeve struct {
-	joints   []joint
-	fine     cut
-	flat     bool
-	of       slot
-	terminal bool // terminal foliage, rather than a major branch sleeve
-}
-
-var errSleeve = errors.New("manufacture: a sleeve needs a cut, two " +
-	"joints or more, shares of nought or above, and a radius above " +
-	"nought at every joint but the last")
-
-// newSleeve is a round skin of these joints, or why there can be none.
 func newSleeve(joints []joint, fine cut, of slot) (sleeve, error) {
-	if fine.around < leastAround || !jointed(joints) {
-		return sleeve{}, errSleeve
-	}
-	return sleeve{joints: joints, fine: fine, of: of}, nil
+	return branching.NewSleeve(joints, fine.around, int(of))
 }
 
-// newLeaf is a flat skin of these joints, or why there can be none.
 func newLeaf(joints []joint, of slot) (sleeve, error) {
-	if !jointed(joints) {
-		return sleeve{}, errSleeve
-	}
-	return sleeve{joints: joints, flat: true, of: of}, nil
-}
-
-// jointed is whether joints can be a sleeve's.
-func jointed(joints []joint) bool {
-	if len(joints) < 2 {
-		return false
-	}
-	for index, at := range joints {
-		last := index == len(joints)-1
-		shares := at.ofGirth >= 0 && at.ofLength >= 0 &&
-			finite(at.ofGirth) && finite(at.ofLength)
-		none := at.ofGirth == 0 && at.ofLength == 0
-		if !shares || (!last && none) {
-			return false
-		}
-	}
-	return true
+	return branching.NewLeaf(joints, int(of))
 }
 
 // limb is a run of straight pieces, end to end, each drooping a
@@ -133,7 +87,7 @@ func newLimb(pieces int, span, droop float64,
 	sound := pieces >= 1 && span > 0 && span <= 1 && droop >= 0 &&
 		finite(droop) && len(skins) > 0
 	for _, skin := range skins {
-		sound = sound && len(skin.joints) == pieces+1
+		sound = sound && len(skin.Joints) == pieces+1
 	}
 	if !sound {
 		return limb{}, errLimb
@@ -145,7 +99,7 @@ func newLimb(pieces int, span, droop float64,
 // flat is whether the limb is all blade.
 func (made limb) flat() bool {
 	for _, skin := range made.skins {
-		if !skin.flat {
+		if !skin.Flat {
 			return false
 		}
 	}
@@ -209,7 +163,7 @@ func (made limb) along(of size, runs []place) ([]part, error) {
 	var parts []part
 	for piece, run := range runs {
 		for _, skin := range made.skins {
-			one, err := skin.piece(piece, of, run)
+			one, err := sleevePiece(skin, piece, of, run)
 			if err != nil {
 				return nil, err
 			}
@@ -221,19 +175,19 @@ func (made limb) along(of size, runs []place) ([]part, error) {
 
 // piece is one piece of the sleeve on a limb of a size: a tube from
 // one joint's radius to the next's, where the piece runs.
-func (skin sleeve) piece(index int, of size, run place) (part, error) {
+func sleevePiece(skin sleeve, index int, of size, run place) (part, error) {
 	door := newTube
-	if skin.flat {
+	if skin.Flat {
 		door = newBlade
 	}
 	shape, err := door(run.size.length,
-		measure.Metres(skin.joints[index].radius(of)),
-		measure.Metres(skin.joints[index+1].radius(of)))
+		measure.Metres(skin.Joints[index].Radius(inScene(of.length), inScene(of.girth))),
+		measure.Metres(skin.Joints[index+1].Radius(inScene(of.length), inScene(of.girth))))
 	if err != nil {
 		return part{}, err
 	}
-	return part{shape: shape, space: run.space, fine: skin.fine,
-		of: skin.of, terminal: skin.terminal}, nil
+	return part{shape: shape, space: run.space, fine: cut{around: skin.Sides},
+		of: slot(skin.Role), terminal: skin.Terminal}, nil
 }
 
 // arrangement is where the parts a thing carries go, and how big each
@@ -415,13 +369,13 @@ func norwayShoots() habit {
 func fernGrowth(fronds, leaflets int) (growth, error) {
 	const crownSides, stalkSides = 6, 4
 	const crownSpan, lean, stray, uneven = 0.03, -35, 0.3, 0.2
-	blade, bladeError := newLeaf([]joint{{ofGirth: 1}, {ofGirth: 0.2}}, leaf)
-	stalk, stalkError := sleeved([]joint{{ofGirth: 1}, {ofGirth: 0.15}},
+	blade, bladeError := newLeaf([]joint{{OfGirth: 1}, {OfGirth: 0.2}}, leaf)
+	stalk, stalkError := sleeved([]joint{{OfGirth: 1}, {OfGirth: 0.15}},
 		stalkSides, body)
 	pairs, pairsError := newWhorls(leaflets, 1, ferns.GrowthHabit())
 	frond, frondError := stemCarrying(1, 0, []sleeve{stalk}, pairs, 1, 0,
 		[]sleeve{blade})
-	stub, stubError := sleeved([]joint{{ofGirth: 3}, {ofGirth: 3}},
+	stub, stubError := sleeved([]joint{{OfGirth: 3}, {OfGirth: 3}},
 		crownSides, body)
 	crown, crownError := newLimb(1, crownSpan, 0, stub)
 	round, roundError := newRing(fronds, measure.Metres(0),

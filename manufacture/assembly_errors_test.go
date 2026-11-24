@@ -15,7 +15,7 @@ import (
 )
 
 func TestAssemblyPreservesLimbAndFormRefusals(t *testing.T) {
-	skin, err := sleeved([]joint{{ofGirth: 1}, {ofGirth: .2}}, 4, body)
+	skin, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: .2}}, 4, body)
 	if err != nil {
 		t.Fatal(err)
 	}
