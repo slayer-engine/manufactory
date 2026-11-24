@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,8 +19,10 @@ var whaleProfilesRaw []byte
 
 type whaleProfile struct {
 	Kind, Form, Status, By, Date, Source string
-	Cycle                                float64 `yaml:"cycle-seconds"`
-	Satin                                float64 `yaml:"satin"`
+	Cycle                                float64      `yaml:"cycle-seconds"`
+	Satin                                float64      `yaml:"satin"`
+	Stations                             [][4]float64 `yaml:"stations"`
+	model                                *orcaModel
 }
 
 // WhaleProfiles owns checked whale profiles. The current form uses the
@@ -44,6 +47,14 @@ func ReadWhaleProfiles(file string, raw []byte) (*WhaleProfiles, error) {
 		if p.Form != "orca" || math.IsNaN(p.Cycle) || math.IsInf(p.Cycle, 0) || p.Cycle < .01 || p.Cycle > 10000 || math.IsNaN(p.Satin) || math.IsInf(p.Satin, 0) || p.Satin < 0 || p.Satin > 1 {
 			return nil, fmt.Errorf("%s: invalid whale profile %q", file, p.Kind)
 		}
+		model, err := newOrcaModel(p.Stations)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %s: %w", file, p.Kind, err)
+		}
+		if canonicalOrca != nil && slices.Equal(model.stations, canonicalOrca.stations) {
+			model = canonicalOrca
+		}
+		p.model = model
 		book.profiles[p.Kind] = p
 	}
 	return book, nil
@@ -86,7 +97,7 @@ func (row whaleSwim) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	return row.profile.skin(orcaSwimming(0, maths.Local()))
+	return row.profile.skin(row.profile.model.swimming(0, maths.Local()))
 }
 
 func (row whaleSwim) madeAtTime(from seed, detail string, at time.Duration) (good, error) {
@@ -96,7 +107,7 @@ func (row whaleSwim) madeAtTime(from seed, detail string, at time.Duration) (goo
 	if detail != "quick" {
 		return good{}, fmt.Errorf("whale: unsupported complexity %q", detail)
 	}
-	return row.profile.skin(orcaSwimming(2*math.Pi*at.Seconds()/row.profile.Cycle, maths.Local()))
+	return row.profile.skin(row.profile.model.swimming(2*math.Pi*at.Seconds()/row.profile.Cycle, maths.Local()))
 }
 
 func (row whaleSwim) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
@@ -114,9 +125,9 @@ func (row whaleStill) made(from seed) (good, error) {
 		return good{}, errGood
 	}
 	if row.bones {
-		return orcaMade(orcaBones(maths.Local()))
+		return orcaMade(row.profile.model.orcaBones(maths.Local()))
 	}
-	return row.profile.skin(orcaSpyHop(maths.Local()))
+	return row.profile.skin(row.profile.model.spyHop(maths.Local()))
 }
 
 func (row whaleStill) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
@@ -132,10 +143,17 @@ func (p whaleProfile) skin(parts []thing.Thing, err error) (good, error) {
 	return orcaMade(parts, nil)
 }
 
+// The embedded profile is shared only by books with identical authored
+// stations; changed books retain their own independent immutable model.
+var canonicalOrca *orcaModel
+
+func defaultOrcaModel() *orcaModel { return canonicalOrca }
+
 var defaultWhaleProfiles = func() *WhaleProfiles {
 	book, err := ReadWhaleProfiles("whale-profiles.yaml", whaleProfilesRaw)
 	if err != nil {
 		panic(err)
 	}
+	canonicalOrca = book.profiles["orca"].model
 	return book
 }()

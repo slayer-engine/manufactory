@@ -2,7 +2,6 @@ package manufacture
 
 import (
 	"math"
-	"sync"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
@@ -65,17 +64,17 @@ func mammalAxialHold(spans []mammalSpan, x, reach float64, hold []skeleton.Influ
 // orcaFlipperShare is how far rest point p belongs to a flipper rather
 // than to the trunk: one on the paddle, zero on the body, eased across
 // the fillet between.
-func orcaFlipperShare(p maths.Vec) float64 {
-	lead := orcaFlipper(p) - orcaTrunk(p) + orcaFlipperLean
+func (model *orcaModel) orcaFlipperShare(p maths.Vec) float64 {
+	lead := orcaFlipper(p) - model.orcaTrunk(p) + orcaFlipperLean
 	return orcaStep(orcaFlipperHold/2, -orcaFlipperHold/2, lead)
 }
 
 // orcaBind is the bones that move rest point p and the share of each.
-func orcaBind(bones *skeleton.Skeleton, spans []mammalSpan,
+func (model *orcaModel) orcaBind(bones *skeleton.Skeleton, spans []mammalSpan,
 	p maths.Vec,
 ) []skeleton.Influence {
 	hold := mammalAxialHold(spans, p.X, orcaBlendReach, []skeleton.Influence{})
-	flipper := orcaFlipperShare(p)
+	flipper := model.orcaFlipperShare(p)
 	if flipper == 0 {
 		return hold
 	}
@@ -96,31 +95,24 @@ func orcaBind(bones *skeleton.Skeleton, spans []mammalSpan,
 		flipper))
 }
 
-// orcaBindingOnce binds the rest skin once; it is shared after.
-var (
-	orcaBindingOnce   sync.Once
-	orcaBindingShared [][]skeleton.Influence
-	orcaBindingErr    error
-)
-
 // orcaBinding is, for every point of the rest skin, the bones that move
 // it and the share of each.
-func orcaBinding() ([][]skeleton.Influence, error) {
-	orcaBindingOnce.Do(func() {
-		bones, err := orcaSkeleton()
+func (model *orcaModel) orcaBinding() ([][]skeleton.Influence, error) {
+	model.bindingOnce.Do(func() {
+		bones, err := model.orcaSkeleton()
 		if err != nil {
-			orcaBindingErr = err
+			model.bindingErr = err
 			return
 		}
 		spans := orcaAxis(bones)
-		rest := orcaRest()
+		rest := model.orcaRest()
 		binding := make([][]skeleton.Influence, len(rest.points))
 		for i, p := range rest.points {
-			binding[i] = orcaBind(bones, spans, p)
+			binding[i] = model.orcaBind(bones, spans, p)
 		}
-		orcaBindingShared = binding
+		model.binding = binding
 	})
-	return orcaBindingShared, orcaBindingErr
+	return model.binding, model.bindingErr
 }
 
 // orcaAcross is the axis across the body, about which the column bends

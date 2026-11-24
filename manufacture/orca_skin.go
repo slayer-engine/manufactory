@@ -27,23 +27,23 @@ const (
 )
 
 // orcaMouthLine is the height of the mouth line at x.
-func orcaMouthLine(x float64) float64 {
-	s := orcaTrunkProfile().at(x)
+func (model *orcaModel) orcaMouthLine(x float64) float64 {
+	s := model.orcaTrunkProfile().at(x)
 	return s.centre - orcaMouthLow*s.high +
 		orcaMouthLift*orcaStep(2.5, orcaMouthCorner, x)
 }
 
 // orcaMouth is how deep the lip groove cuts at p: zero away from the
 // mouth line, and fading out at the corner and at the snout.
-func orcaMouth(p maths.Vec) float64 {
+func (model *orcaModel) orcaMouth(p maths.Vec) float64 {
 	if p.X < orcaMouthCorner-.1 || p.X > orcaMouthFront+.05 {
 		return 0
 	}
-	s := orcaTrunkProfile().at(p.X)
+	s := model.orcaTrunkProfile().at(p.X)
 	side := orcaStep(.45, .75, math.Abs(p.Z)/s.wide)
 	ends := orcaStep(orcaMouthCorner-.05, orcaMouthCorner+.05, p.X) *
 		orcaStep(orcaMouthFront+.01, orcaMouthFront-.05, p.X)
-	gap := math.Abs(p.Y - orcaMouthLine(p.X))
+	gap := math.Abs(p.Y - model.orcaMouthLine(p.X))
 	return orcaMouthDepth * side * ends * orcaSlit(gap, orcaMouthWidth)
 }
 
@@ -53,19 +53,19 @@ func orcaMouth(p maths.Vec) float64 {
 // orcaTeethCount, six. That is fewer than the 10 to 12 of S3 in
 // doc/model/bioform/orca/SOURCES.md; the bone's rows have twelve a
 // jaw (orcaToothRows). The skin's count is kept as drawn.
-func orcaTeeth(p maths.Vec) float64 {
+func (model *orcaModel) orcaTeeth(p maths.Vec) float64 {
 	last := orcaTeethFirst + orcaTeethStep*(orcaTeethCount-1)
 	if p.X < orcaTeethFirst-.04 || p.X > last+.04 {
 		return orcaFar
 	}
-	s := orcaTrunkProfile().at(p.X)
+	s := model.orcaTrunkProfile().at(p.X)
 	if math.Abs(p.Z)/s.wide < .6 {
 		return orcaFar
 	}
 	index := math.Round((p.X - orcaTeethFirst) / orcaTeethStep)
 	index = math.Min(math.Max(index, 0), orcaTeethCount-1)
 	across := orcaTeethFirst + index*orcaTeethStep
-	line := orcaMouthLine(across)
+	line := model.orcaMouthLine(across)
 	sideways := math.Sqrt(math.Max(0, 1-(line-s.centre)*(line-s.centre)/
 		(s.high*s.high))) * s.wide
 	direction := 1.
@@ -93,12 +93,12 @@ const (
 )
 
 // orcaBlowhole is how deep the blowhole slit cuts at p.
-func orcaBlowhole(p maths.Vec) float64 {
+func (model *orcaModel) orcaBlowhole(p maths.Vec) float64 {
 	across := math.Abs(p.Z)
 	if p.X < orcaBlowX-.05 || p.X > orcaBlowX+.1 || across > orcaBlowHalf+.01 {
 		return 0
 	}
-	s := orcaTrunkProfile().at(p.X)
+	s := model.orcaTrunkProfile().at(p.X)
 	top := orcaStep(s.centre+s.high-.10, s.centre+s.high-.05, p.Y)
 	ends := orcaStep(orcaBlowHalf+.01, orcaBlowHalf-.03, across)
 	bend := across / orcaBlowHalf
@@ -116,15 +116,15 @@ const (
 
 // orcaEyeCentre is where the eye lies on the skin, on the right side;
 // the left is the mirror.
-func orcaEyeCentre() maths.Vec {
-	s := orcaTrunkProfile().at(orcaEyeX)
+func (model *orcaModel) orcaEyeCentre() maths.Vec {
+	s := model.orcaTrunkProfile().at(orcaEyeX)
 	rise := (orcaEyeY - s.centre) / s.high
 	return maths.V(orcaEyeX, orcaEyeY, s.wide*math.Sqrt(1-rise*rise))
 }
 
 // orcaEye is how deep the hollow round the eye cuts at p.
-func orcaEye(p maths.Vec) float64 {
-	centre := orcaEyeCentre()
+func (model *orcaModel) orcaEye(p maths.Vec) float64 {
+	centre := model.orcaEyeCentre()
 	gap := maths.V(p.X, p.Y, math.Abs(p.Z)).Sub(centre).Len()
 	if gap > orcaEyeRadius {
 		return 0
@@ -141,11 +141,11 @@ const (
 )
 
 // orcaVentral is how deep the belly slits and the anal dimple cut at p.
-func orcaVentral(p maths.Vec) float64 {
+func (model *orcaModel) orcaVentral(p maths.Vec) float64 {
 	if p.X < -.95 || p.X > -.1 || math.Abs(p.Z) > .15 {
 		return 0
 	}
-	s := orcaTrunkProfile().at(p.X)
+	s := model.orcaTrunkProfile().at(p.X)
 	belly := orcaStep(.80, .92, (s.centre-p.Y)/s.high)
 	if belly == 0 {
 		return 0
@@ -161,8 +161,8 @@ func orcaVentral(p maths.Vec) float64 {
 
 // orcaCarve is how far everything cut into the skin moves the surface
 // inward at p, in metres.
-func orcaCarve(p maths.Vec) float64 {
-	return orcaMouth(p) + orcaBlowhole(p) + orcaEye(p) + orcaVentral(p)
+func (model *orcaModel) orcaCarve(p maths.Vec) float64 {
+	return model.orcaMouth(p) + model.orcaBlowhole(p) + model.orcaEye(p) + model.orcaVentral(p)
 }
 
 // orcaWorkers is how many goroutines sample the field at once. It is
@@ -498,30 +498,31 @@ func orcaMix(a, b maths.Light, t float64) maths.Light {
 
 // orca05Paint is the animal's colour at a point of its rest shape: the
 // markings follow the body by where they lie on it, not by where it is.
-type orca05Paint struct{}
+type orca05Paint struct{ model *orcaModel }
 
 // At is the colour at rest point p.
-func (orca05Paint) At(p maths.Vec) maths.Light {
+func (paint orca05Paint) At(p maths.Vec) maths.Light {
+	model := paint.model
 	colour := orcaBlack
-	if orcaTrunk(p) < .03 {
-		colour = orcaMix(colour, orcaWhite, orcaBelly(p))
-		colour = orcaMix(colour, orcaSaddle, orcaSaddlePatch(p))
-		colour = orcaMix(colour, orcaWhite, orcaEyePatch(p))
+	if model.orcaTrunk(p) < .03 {
+		colour = orcaMix(colour, orcaWhite, model.orcaBelly(p))
+		colour = orcaMix(colour, orcaSaddle, model.orcaSaddlePatch(p))
+		colour = orcaMix(colour, orcaWhite, model.orcaEyePatch(p))
 	} else {
 		colour = orcaMix(colour, orcaWhite, orcaFlukeUnderside(p))
 	}
-	marks := math.Max(orcaRakeMark(p), orcaScarMark(p))
+	marks := math.Max(model.orcaRakeMark(p), model.orcaScarMark(p))
 	colour = orcaMix(colour, orcaPale, orcaMarkPigment*marks)
-	colour = orcaMix(colour, orcaGum, orcaStep(.01, .02, orcaMouth(p)))
-	colour = orcaMix(colour, orcaPupil, orcaStep(.01, .025, orcaBlowhole(p)))
-	colour = orcaMix(colour, orcaIvory, 1-orcaStep(.002, .006, orcaTeeth(p)))
-	return orcaEyeColour(p, colour)
+	colour = orcaMix(colour, orcaGum, orcaStep(.01, .02, model.orcaMouth(p)))
+	colour = orcaMix(colour, orcaPupil, orcaStep(.01, .025, model.orcaBlowhole(p)))
+	colour = orcaMix(colour, orcaIvory, 1-orcaStep(.002, .006, model.orcaTeeth(p)))
+	return model.orcaEyeColour(p, colour)
 }
 
 // orcaBelly is how far p lies in the white belly: one on the throat, the
 // belly and the lobes that climb the flanks, zero on the black above.
-func orcaBelly(p maths.Vec) float64 {
-	s := orcaTrunkProfile().at(p.X)
+func (model *orcaModel) orcaBelly(p maths.Vec) float64 {
+	s := model.orcaTrunkProfile().at(p.X)
 	height := (p.Y - s.centre) / s.high
 	climb := orcaStep(orcaLobeStart, orcaLobePeak, p.X) *
 		orcaStep(orcaLobeEnd, orcaLobePeak, p.X)
@@ -531,8 +532,8 @@ func orcaBelly(p maths.Vec) float64 {
 
 // orcaSaddlePatch is how far p lies in the grey saddle behind the dorsal
 // fin: soft at its lower edge and at its ends.
-func orcaSaddlePatch(p maths.Vec) float64 {
-	s := orcaTrunkProfile().at(p.X)
+func (model *orcaModel) orcaSaddlePatch(p maths.Vec) float64 {
+	s := model.orcaTrunkProfile().at(p.X)
 	height := (p.Y - s.centre) / s.high
 	// the patch's lower edge climbs from low behind the fin to the back
 	edge := .02 + .55*orcaStep(orcaSaddleFront-.2, orcaSaddleRear, p.X) +
@@ -545,15 +546,15 @@ func orcaSaddlePatch(p maths.Vec) float64 {
 
 // orcaEyePatch is how far p lies in the white oval above and behind the
 // eye, on either flank, with a hard edge.
-func orcaEyePatch(p maths.Vec) float64 {
-	if orcaFlank(p) == 0 {
+func (model *orcaModel) orcaEyePatch(p maths.Vec) float64 {
+	if model.orcaFlank(p) == 0 {
 		return 0
 	}
 	dx, dy := p.X-orcaPatchX, p.Y-orcaPatchY
 	cosine, sine := math.Cos(orcaPatchTilt), math.Sin(orcaPatchTilt)
 	along := (-dx*cosine + dy*sine) / orcaPatchLong
 	across := (dx*sine + dy*cosine) / orcaPatchShort
-	return orcaFlank(p) * (1 - orcaStep(.9, 1.0, math.Hypot(along, across)))
+	return model.orcaFlank(p) * (1 - orcaStep(.9, 1.0, math.Hypot(along, across)))
 }
 
 // orcaFlukeUnderside is how far p lies in the white underside of the
@@ -569,8 +570,8 @@ func orcaFlukeUnderside(p maths.Vec) float64 {
 
 // orcaEyeColour is colour, except inside the eye, where it is the iris
 // and the pupil.
-func orcaEyeColour(p maths.Vec, colour maths.Light) maths.Light {
-	gap := maths.V(p.X, p.Y, math.Abs(p.Z)).Sub(orcaEyeCentre()).Len()
+func (model *orcaModel) orcaEyeColour(p maths.Vec, colour maths.Light) maths.Light {
+	gap := maths.V(p.X, p.Y, math.Abs(p.Z)).Sub(model.orcaEyeCentre()).Len()
 	colour = orcaMix(colour, orcaIris, 1-orcaStep(.024, .028, gap))
 	return orcaMix(colour, orcaPupil, 1-orcaStep(.012, .016, gap))
 }
@@ -767,11 +768,11 @@ const (
 
 // orcaKeel is the distance from p to the dorsal keel (side one) or the
 // ventral keel (side minus one), each a thin ridge on the tail stock.
-func orcaKeel(p maths.Vec, side float64) float64 {
+func (model *orcaModel) orcaKeel(p maths.Vec, side float64) float64 {
 	if p.X < orcaKeelEnd || p.X > orcaKeelStart || math.Abs(p.Z) > .1 {
 		return orcaFar
 	}
-	s := orcaTrunkProfile().at(p.X)
+	s := model.orcaTrunkProfile().at(p.X)
 	rise := orcaKeelHeight * orcaStep(orcaKeelStart, orcaKeelFull, p.X)
 	depth := side * (p.Y - s.centre)
 	outline := math.Max(depth-(s.high+rise), (s.high-.05)-depth)
@@ -781,20 +782,20 @@ func orcaKeel(p maths.Vec, side float64) float64 {
 // orcaField is the signed distance, near the surface, from p to the
 // whole animal in rest space: the trunk, the fins and flukes joined to
 // it with filleted roots, the grooves cut into it, and the teeth.
-func orcaField(p maths.Vec) float64 {
+func (model *orcaModel) orcaField(p maths.Vec) float64 {
 	const (
 		rootBlend = .12 // fillet width at the dorsal fin and flukes
 		limbBlend = .10 // fillet width at the flipper
 		keelBlend = .05 // fillet width at the keels
 	)
-	d := orcaTrunk(p)
+	d := model.orcaTrunk(p)
 	d = orcaSmoothMin(d, orcaDorsal(p), rootBlend)
 	d = orcaSmoothMin(d, orcaFlipper(p), limbBlend)
 	d = orcaSmoothMin(d, orcaFlukes(p), rootBlend)
-	d = orcaSmoothMin(d, orcaKeel(p, 1), keelBlend)
-	d = orcaSmoothMin(d, orcaKeel(p, -1), keelBlend)
-	d += orcaCarve(p)
-	return math.Min(d, orcaTeeth(p))
+	d = orcaSmoothMin(d, model.orcaKeel(p, 1), keelBlend)
+	d = orcaSmoothMin(d, model.orcaKeel(p, -1), keelBlend)
+	d += model.orcaCarve(p)
+	return math.Min(d, model.orcaTeeth(p))
 }
 
 // The lattice the rest shape is cut on, in metres. The spacing is
@@ -802,6 +803,9 @@ func orcaField(p maths.Vec) float64 {
 // is read in seconds.
 const (
 	orcaLatticeStep = .0125
+	orcaLatticeLowX = -3.20
+	orcaLatticeLowY = -.75
+	orcaLatticeLowZ = -1.12
 	orcaLatticeNX   = 513 // points along the body: 6.4 m
 	orcaLatticeNY   = 199 // points from belly to the tip of the fin
 	orcaLatticeNZ   = 181 // points across the flukes
@@ -815,30 +819,25 @@ type orcaRestSkin struct {
 	faces            [][3]int
 }
 
-var (
-	orcaRestOnce   sync.Once
-	orcaRestShared *orcaRestSkin
-)
-
 // orcaRest returns the rest shape, cut from the field on first use and
 // shared afterwards.
-func orcaRest() *orcaRestSkin {
-	orcaRestOnce.Do(func() {
+func (model *orcaModel) orcaRest() *orcaRestSkin {
+	model.restOnce.Do(func() {
 		lattice := orcaLattice{
-			low:  maths.V(-3.20, -.75, -1.12),
+			low:  maths.V(orcaLatticeLowX, orcaLatticeLowY, orcaLatticeLowZ),
 			step: orcaLatticeStep,
 			nx:   orcaLatticeNX, ny: orcaLatticeNY, nz: orcaLatticeNZ,
 		}
-		points, faces := orcaContour(orcaField, lattice)
+		points, faces := orcaContour(model.orcaField, lattice)
 		normals := animalUnitNormals(points, faces)
 		relieved := make([]maths.Vec, len(points))
 		for i, p := range points {
-			relieved[i] = p.Add(normals[i].Scale(orcaRelief(p)))
+			relieved[i] = p.Add(normals[i].Scale(model.orcaRelief(p)))
 		}
-		orcaRestShared = &orcaRestSkin{points: points, relieved: relieved,
+		model.rest = &orcaRestSkin{points: points, relieved: relieved,
 			faces: faces}
 	})
-	return orcaRestShared
+	return model.rest
 }
 
 // The dermal ridges: faint lines running the length of the body with
@@ -852,8 +851,8 @@ const (
 
 // orcaRidge is the height of the dermal ridges at p, in metres, fading
 // out where the trunk is too slender for them to be a mesh apart.
-func orcaRidge(p maths.Vec) float64 {
-	s := orcaTrunkProfile().at(p.X)
+func (model *orcaModel) orcaRidge(p maths.Vec) float64 {
+	s := model.orcaTrunkProfile().at(p.X)
 	angle := math.Atan2(p.Z, p.Y-s.centre)
 	girth := math.Sqrt(s.high * s.wide)
 	phase := orcaRidgeCount*angle + orcaRidgeWander*math.Sin(2.1*p.X+3*angle)
@@ -903,8 +902,8 @@ const (
 
 // orcaFlank is how far p lies on the side of the body, rather than on
 // the back or the belly: one on the flank, zero off it.
-func orcaFlank(p maths.Vec) float64 {
-	s := orcaTrunkProfile().at(p.X)
+func (model *orcaModel) orcaFlank(p maths.Vec) float64 {
+	s := model.orcaTrunkProfile().at(p.X)
 	return orcaStep(.55, .80, math.Abs(p.Z)/s.wide)
 }
 
@@ -925,7 +924,7 @@ func orcaScratchTaper(along float64) float64 {
 
 // orcaRakeMark is how strongly the rake marks touch p: one on a
 // scratch's line, falling to zero at the scratch's edge.
-func orcaRakeMark(p maths.Vec) float64 {
+func (model *orcaModel) orcaRakeMark(p maths.Vec) float64 {
 	mark := 0.
 	for _, rake := range orcaRakes {
 		if rake.side*p.Z <= 0 {
@@ -946,12 +945,12 @@ func orcaRakeMark(p maths.Vec) float64 {
 				orcaSlit(gap, orcaRakeWidth)*orcaScratchTaper(along))
 		}
 	}
-	return mark * orcaFlank(p)
+	return mark * model.orcaFlank(p)
 }
 
 // orcaScarMark is how strongly the scars touch p: one at a scar's
 // middle, falling to zero at its edge.
-func orcaScarMark(p maths.Vec) float64 {
+func (model *orcaModel) orcaScarMark(p maths.Vec) float64 {
 	mark := 0.
 	for _, scar := range orcaScars {
 		if scar.side*p.Z <= 0 {
@@ -960,20 +959,20 @@ func orcaScarMark(p maths.Vec) float64 {
 		x, y := (p.X-scar.atX)/scar.halfX, (p.Y-scar.atY)/scar.halfY
 		mark = math.Max(mark, orcaSlit(math.Hypot(x, y), 1))
 	}
-	return mark * orcaFlank(p)
+	return mark * model.orcaFlank(p)
 }
 
 // orcaRelief is how far the skin at rest point p stands off the smooth
 // shape, along the outward normal, in metres: ridges up and down, rake
 // scratches and scars sunk. It is zero away from the trunk, so the thin
 // edges of the fins are left as they are.
-func orcaRelief(p maths.Vec) float64 {
-	onTrunk := 1 - orcaStep(0, .03, orcaTrunk(p))
+func (model *orcaModel) orcaRelief(p maths.Vec) float64 {
+	onTrunk := 1 - orcaStep(0, .03, model.orcaTrunk(p))
 	if onTrunk == 0 {
 		return 0
 	}
-	height := orcaRidge(p) - orcaRakeDepth*orcaRakeMark(p) -
-		orcaScarDepth*orcaScarMark(p)
+	height := model.orcaRidge(p) - orcaRakeDepth*model.orcaRakeMark(p) -
+		orcaScarDepth*model.orcaScarMark(p)
 	return onTrunk * height
 }
 
@@ -981,29 +980,6 @@ func orcaRelief(p maths.Vec) float64 {
 // lies along the body, the half height and half width of its ellipse,
 // and the height of the ellipse's centre.
 type orcaStation struct{ x, high, wide, centre float64 }
-
-// orcaStations lists the trunk's cross-sections from the tail stock to
-// the snout. The numbers were chosen for a cow of about six metres: the
-// greatest girth lies a third of the way back, the head is blunt, its
-// forehead (the melon) steep over a low short rostrum, and the tail
-// stock is deeper than it is wide.
-var orcaStations = []orcaStation{
-	{x: -2.60, high: .060, wide: .030, centre: 0},
-	{x: -2.45, high: .190, wide: .120, centre: -.010},
-	{x: -2.20, high: .260, wide: .175, centre: -.010},
-	{x: -1.80, high: .350, wide: .280, centre: -.005},
-	{x: -1.40, high: .430, wide: .370, centre: 0},
-	{x: -0.70, high: .530, wide: .480, centre: .020},
-	{x: 0.00, high: .600, wide: .550, centre: .030},
-	{x: 0.70, high: .610, wide: .560, centre: .030},
-	{x: 1.40, high: .570, wide: .520, centre: .020},
-	{x: 2.00, high: .500, wide: .470, centre: 0},
-	{x: 2.40, high: .400, wide: .380, centre: 0},
-	{x: 2.70, high: .290, wide: .270, centre: -.010},
-	{x: 2.90, high: .150, wide: .160, centre: -.055},
-	{x: 3.02, high: .060, wide: .075, centre: -.060},
-	{x: 3.06, high: .010, wide: .012, centre: -.050},
-}
 
 // orcaTrunkSamples is how many entries the interpolated profile holds.
 const orcaTrunkSamples = 4096
@@ -1015,54 +991,49 @@ type orcaTrunkTable struct {
 	entries           []orcaStation
 }
 
-var (
-	orcaTrunkOnce   sync.Once
-	orcaTrunkShared *orcaTrunkTable
-)
-
 // orcaTrunkProfile returns the interpolated profile, built on first use.
-func orcaTrunkProfile() *orcaTrunkTable {
-	orcaTrunkOnce.Do(func() {
-		first := orcaStations[0].x
-		last := orcaStations[len(orcaStations)-1].x
+func (model *orcaModel) orcaTrunkProfile() *orcaTrunkTable {
+	model.trunkOnce.Do(func() {
+		first := model.stations[0].x
+		last := model.stations[len(model.stations)-1].x
 		table := &orcaTrunkTable{first: first, last: last,
 			step: (last - first) / (orcaTrunkSamples - 1)}
 		for i := 0; i < orcaTrunkSamples; i++ {
 			table.entries = append(table.entries,
-				orcaStationAt(first+float64(i)*table.step))
+				model.orcaStationAt(first+float64(i)*table.step))
 		}
-		orcaTrunkShared = table
+		model.trunk = table
 	})
-	return orcaTrunkShared
+	return model.trunk
 }
 
 // orcaSlope is the finite-difference slope of one station quantity at
 // station index i, taken across its neighbours.
-func orcaSlope(i int, pick func(orcaStation) float64) float64 {
-	low, high := max(i-1, 0), min(i+1, len(orcaStations)-1)
-	return (pick(orcaStations[high]) - pick(orcaStations[low])) /
-		(orcaStations[high].x - orcaStations[low].x)
+func (model *orcaModel) orcaSlope(i int, pick func(orcaStation) float64) float64 {
+	low, high := max(i-1, 0), min(i+1, len(model.stations)-1)
+	return (pick(model.stations[high]) - pick(model.stations[low])) /
+		(model.stations[high].x - model.stations[low].x)
 }
 
 // orcaBlend is one station quantity interpolated at x.
-func orcaBlend(x float64, i int, pick func(orcaStation) float64) float64 {
-	a, b := orcaStations[i], orcaStations[i+1]
+func (model *orcaModel) orcaBlend(x float64, i int, pick func(orcaStation) float64) float64 {
+	a, b := model.stations[i], model.stations[i+1]
 	return mammalHermite(a.x, b.x, pick(a), pick(b),
-		orcaSlope(i, pick), orcaSlope(i+1, pick), x)
+		model.orcaSlope(i, pick), model.orcaSlope(i+1, pick), x)
 }
 
 // orcaStationAt is the smooth cross-section at x, from the cubic through
 // the listed stations.
-func orcaStationAt(x float64) orcaStation {
+func (model *orcaModel) orcaStationAt(x float64) orcaStation {
 	i := 0
-	for i < len(orcaStations)-2 && x > orcaStations[i+1].x {
+	for i < len(model.stations)-2 && x > model.stations[i+1].x {
 		i++
 	}
 	return orcaStation{
 		x:      x,
-		high:   orcaBlend(x, i, func(s orcaStation) float64 { return s.high }),
-		wide:   orcaBlend(x, i, func(s orcaStation) float64 { return s.wide }),
-		centre: orcaBlend(x, i, func(s orcaStation) float64 { return s.centre }),
+		high:   model.orcaBlend(x, i, func(s orcaStation) float64 { return s.high }),
+		wide:   model.orcaBlend(x, i, func(s orcaStation) float64 { return s.wide }),
+		centre: model.orcaBlend(x, i, func(s orcaStation) float64 { return s.centre }),
 	}
 }
 
@@ -1085,8 +1056,8 @@ func (table *orcaTrunkTable) at(x float64) orcaStation {
 // trunk: negative inside. Each cross-section is an ellipse and the
 // distance to it is the first-order estimate, the ellipse's own
 // function over the length of its gradient.
-func orcaTrunk(p maths.Vec) float64 {
-	table := orcaTrunkProfile()
+func (model *orcaModel) orcaTrunk(p maths.Vec) float64 {
+	table := model.orcaTrunkProfile()
 	s := table.at(p.X)
 	down := p.Y - s.centre
 	ring := math.Hypot(down/s.high, p.Z/s.wide)

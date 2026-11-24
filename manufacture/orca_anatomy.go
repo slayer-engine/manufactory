@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 	"strings"
-	"sync"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
@@ -43,9 +42,9 @@ const (
 
 // orcaSpinePath is the column's path: the point a share of the way from
 // the condyle to the last caudal, and a vertebral body's half thickness.
-func orcaSpinePath(share float64) (maths.Vec, float64) {
+func (model *orcaModel) orcaSpinePath(share float64) (maths.Vec, float64) {
 	x := orcaCondyleX + share*(orcaColumnEnd-orcaCondyleX)
-	s := orcaTrunkProfile().at(x)
+	s := model.orcaTrunkProfile().at(x)
 	lift := orcaSpineLow + (orcaSpineHigh-orcaSpineLow)*
 		orcaStep(orcaSpineLowest, orcaSpineFall, x)
 	thick := math.Max(orcaCentrumShare*math.Min(s.high, s.wide),
@@ -74,8 +73,8 @@ const (
 
 // orcaSkull adds the braincase, at the root of the skeleton, and the
 // rostrum and the two mandibles jointed to it.
-func orcaSkull(bones *skeleton.Skeleton) error {
-	condyle, _ := orcaSpinePath(0)
+func (model *orcaModel) orcaSkull(bones *skeleton.Skeleton) error {
+	condyle, _ := model.orcaSpinePath(0)
 	front := maths.V(orcaCraniumFront, condyle.Y, 0)
 	if err := bones.Add("cranium", "", condyle, front, orcaCraniumThick,
 		orcaCraniumTaper*orcaCraniumThick); err != nil {
@@ -183,36 +182,29 @@ type orcaSide struct {
 // orcaSides are the right (z positive) and the left.
 var orcaSides = []orcaSide{{"right", 1}, {"left", -1}}
 
-// orcaSkeletonOnce builds the rest skeleton once; it is shared after.
-var (
-	orcaSkeletonOnce   sync.Once
-	orcaSkeletonShared *skeleton.Skeleton
-	orcaSkeletonErr    error
-)
-
 // orcaSkeleton is the animal's rest skeleton: skull, column, the
 // processes of the vertebrae, ribs and sternum, the flippers' bones and
 // the pelvic vestiges. There is no hind limb, and no bone in the dorsal
 // fin or the flukes, which are fibrous.
-func orcaSkeleton() (*skeleton.Skeleton, error) {
-	orcaSkeletonOnce.Do(func() {
+func (model *orcaModel) orcaSkeleton() (*skeleton.Skeleton, error) {
+	model.skeletonOnce.Do(func() {
 		bones := skeleton.New()
-		for _, add := range []func(*skeleton.Skeleton) error{orcaSkull,
-			orcaToothRows, orcaColumn, orcaProcesses, orcaRibs,
+		for _, add := range []func(*skeleton.Skeleton) error{model.orcaSkull,
+			orcaToothRows, model.orcaColumn, model.orcaProcesses, model.orcaRibs,
 			orcaFlippers, orcaPelvis} {
 			if err := add(bones); err != nil {
-				orcaSkeletonErr = fmt.Errorf("orca skeleton: %w", err)
+				model.skeletonErr = fmt.Errorf("orca skeleton: %w", err)
 				return
 			}
 		}
-		orcaSkeletonShared = bones
+		model.skeleton = bones
 	})
-	return orcaSkeletonShared, orcaSkeletonErr
+	return model.skeleton, model.skeletonErr
 }
 
 // orcaColumn adds the vertebrae, the first jointed to the skull.
-func orcaColumn(bones *skeleton.Skeleton) error {
-	return bones.Column("cranium", orcaRegions, orcaSpinePath)
+func (model *orcaModel) orcaColumn(bones *skeleton.Skeleton) error {
+	return bones.Column("cranium", orcaRegions, model.orcaSpinePath)
 }
 
 // orcaBoneMaterial is dry bone: pale, matte, its colour chosen.
@@ -223,13 +215,13 @@ func orcaBoneMaterial() *thing.Material {
 
 // orcaBones is the animal's skeleton alone, at rest, every bone
 // closed in its own form: a study of what the skin lies over.
-func orcaBones(at maths.Subspace) ([]thing.Thing, error) {
-	bones, err := orcaSkeleton()
+func (model *orcaModel) orcaBones(at maths.Subspace) ([]thing.Thing, error) {
+	bones, err := model.orcaSkeleton()
 	if err != nil {
 		return nil, err
 	}
 	points, faces := bones.Draw(bones.Frames(skeleton.Pose{}),
-		orcaForms(bones))
+		model.orcaForms(bones))
 	normals := animalUnitNormals(points, faces)
 	drawn, err := mesh.New(points, faces, normals, true)
 	if err != nil {
@@ -308,11 +300,11 @@ func orcaMandibleForm(side float64) skeleton.Arc {
 // the skull's bones, the vertebrae, their processes as plates, the ribs
 // as arcs, the sternum and shoulder blades as blades, the limb bones as
 // rods. Teeth keep the spindle, a cone at each end.
-func orcaForms(bones *skeleton.Skeleton) map[string]skeleton.BoneForm {
+func (model *orcaModel) orcaForms(bones *skeleton.Skeleton) map[string]skeleton.BoneForm {
 	forms := map[string]skeleton.BoneForm{}
 	for i := 0; i < bones.Len(); i++ {
 		bone := bones.Bone(i)
-		if form := orcaFormOf(bones, bone); form != nil {
+		if form := model.orcaFormOf(bones, bone); form != nil {
 			forms[bone.Name()] = form
 		}
 	}
@@ -320,7 +312,7 @@ func orcaForms(bones *skeleton.Skeleton) map[string]skeleton.BoneForm {
 }
 
 // orcaFormOf is bone's form, or nil where it keeps the spindle.
-func orcaFormOf(bones *skeleton.Skeleton,
+func (model *orcaModel) orcaFormOf(bones *skeleton.Skeleton,
 	bone skeleton.Bone) skeleton.BoneForm {
 	name := bone.Name()
 	switch {
@@ -331,7 +323,7 @@ func orcaFormOf(bones *skeleton.Skeleton,
 	case strings.HasPrefix(name, "mandible-"):
 		return orcaMandibleForm(orcaSignOf(name))
 	case strings.HasPrefix(name, "rib") && !strings.HasSuffix(name, "sternal"):
-		return orcaRibForm(bones, name)
+		return model.orcaRibForm(bones, name)
 	case strings.HasPrefix(name, "scapula-"):
 		return orcaScapulaForm(bone, orcaSignOf(name))
 	case name == "sternum":
@@ -376,7 +368,7 @@ func orcaSignOf(name string) float64 {
 }
 
 // orcaRibForm is the rib named name as an arc through its curve.
-func orcaRibForm(bones *skeleton.Skeleton, name string) skeleton.BoneForm {
+func (model *orcaModel) orcaRibForm(bones *skeleton.Skeleton, name string) skeleton.BoneForm {
 	var n int
 	side := orcaSides[0]
 	if orcaSignOf(name) < 0 {
@@ -385,7 +377,7 @@ func orcaRibForm(bones *skeleton.Skeleton, name string) skeleton.BoneForm {
 	if _, err := fmt.Sscanf(name, "rib%d-"+side.name, &n); err != nil {
 		return nil
 	}
-	return skeleton.NewArc(orcaRibCurve(bones, n, side), orcaRibWide,
+	return skeleton.NewArc(model.orcaRibCurve(bones, n, side), orcaRibWide,
 		orcaRibDeep, orcaRibFlat)
 }
 
@@ -499,8 +491,8 @@ const (
 
 // orcaRibPoint is the point on the rib section at x, angle down from the
 // back, on side: the trunk's ellipse drawn in to the ribs.
-func orcaRibPoint(x, angle, side float64) maths.Vec {
-	s := orcaTrunkProfile().at(x)
+func (model *orcaModel) orcaRibPoint(x, angle, side float64) maths.Vec {
+	s := model.orcaTrunkProfile().at(x)
 	return maths.V(x, s.centre+orcaRibInside*s.high*math.Cos(angle),
 		side*orcaRibInside*s.wide*math.Sin(angle))
 }
@@ -514,13 +506,13 @@ func orcaRibEnd(n int) float64 {
 }
 
 // orcaRibs adds both sides' ribs, the sternum and the sternal ribs.
-func orcaRibs(bones *skeleton.Skeleton) error {
-	if err := orcaSternum(bones); err != nil {
+func (model *orcaModel) orcaRibs(bones *skeleton.Skeleton) error {
+	if err := model.orcaSternum(bones); err != nil {
 		return err
 	}
 	for n := 1; orcaHas(bones, fmt.Sprintf("T%d", n)); n++ {
 		for _, side := range orcaSides {
-			if err := orcaRib(bones, n, side); err != nil {
+			if err := model.orcaRib(bones, n, side); err != nil {
 				return err
 			}
 		}
@@ -532,7 +524,7 @@ func orcaRibs(bones *skeleton.Skeleton) error {
 // two the control points of a cubic: from the vertebra's transverse
 // process, out to the section and round it to the rib's lower end, the
 // middle bowed out so the cubic follows the section.
-func orcaRibCurve(bones *skeleton.Skeleton, n int,
+func (model *orcaModel) orcaRibCurve(bones *skeleton.Skeleton, n int,
 	side orcaSide) [4]maths.Vec {
 	vertebra := bones.Bone(orcaMust(bones, fmt.Sprintf("T%d", n)))
 	thick, _ := vertebra.Thickness()
@@ -542,10 +534,10 @@ func orcaRibCurve(bones *skeleton.Skeleton, n int,
 	for k := 1; k <= 3; k++ {
 		share := float64(k) / 3
 		angle := orcaRibStart + share*(end-orcaRibStart)
-		curve[k] = orcaRibPoint(head.X-orcaRibSweep*share, angle, side.sign)
+		curve[k] = model.orcaRibPoint(head.X-orcaRibSweep*share, angle, side.sign)
 	}
 	for k := 1; k <= 2; k++ {
-		s := orcaTrunkProfile().at(curve[k].X)
+		s := model.orcaTrunkProfile().at(curve[k].X)
 		centre := maths.V(curve[k].X, s.centre, 0)
 		curve[k] = centre.Add(curve[k].Sub(centre).Scale(orcaRibBow))
 	}
@@ -555,8 +547,8 @@ func orcaRibCurve(bones *skeleton.Skeleton, n int,
 // orcaRib adds rib n on side as one bone from the vertebra's transverse
 // process to its lower end, and for a sternal rib a sternal rib on from
 // there to the sternum.
-func orcaRib(bones *skeleton.Skeleton, n int, side orcaSide) error {
-	curve := orcaRibCurve(bones, n, side)
+func (model *orcaModel) orcaRib(bones *skeleton.Skeleton, n int, side orcaSide) error {
+	curve := model.orcaRibCurve(bones, n, side)
 	name := fmt.Sprintf("rib%d-%s", n, side.name)
 	if err := bones.Add(name, fmt.Sprintf("T%d", n), curve[0], curve[3],
 		orcaRibThick, .6*orcaRibThick); err != nil {
@@ -566,7 +558,7 @@ func orcaRib(bones *skeleton.Skeleton, n int, side orcaSide) error {
 		return nil
 	}
 	foot := curve[3]
-	s := orcaTrunkProfile().at(foot.X)
+	s := model.orcaTrunkProfile().at(foot.X)
 	low := maths.V(foot.X-.03, s.centre-orcaSternumLow*s.high,
 		side.sign*orcaSternumGap)
 	return bones.Add(name+"-sternal", name, foot, low, .6*orcaRibThick,
@@ -575,12 +567,12 @@ func orcaRib(bones *skeleton.Skeleton, n int, side orcaSide) error {
 
 // orcaSternum adds the breastbone on the belly's midline, under the
 // sternal ribs, jointed to the first thoracic.
-func orcaSternum(bones *skeleton.Skeleton) error {
+func (model *orcaModel) orcaSternum(bones *skeleton.Skeleton) error {
 	first := bones.Bone(orcaMust(bones, "T1")).Head()
 	last := bones.Bone(orcaMust(bones,
 		fmt.Sprintf("T%d", orcaRibSternal))).Head()
-	front := orcaTrunkProfile().at(first.X)
-	back := orcaTrunkProfile().at(last.X - orcaRibSweep)
+	front := model.orcaTrunkProfile().at(first.X)
+	back := model.orcaTrunkProfile().at(last.X - orcaRibSweep)
 	return bones.Add("sternum", "T1",
 		maths.V(first.X, front.centre-orcaSternumLow*front.high, 0),
 		maths.V(last.X-orcaRibSweep, back.centre-orcaSternumLow*back.high,
@@ -623,14 +615,14 @@ const (
 )
 
 // orcaProcesses adds the spines, transverse processes and chevrons.
-func orcaProcesses(bones *skeleton.Skeleton) error {
+func (model *orcaModel) orcaProcesses(bones *skeleton.Skeleton) error {
 	for i := 0; i < bones.Len(); i++ {
 		bone := bones.Bone(i)
 		region, n := orcaVertebraOf(bone.Name())
 		if region == "" {
 			continue
 		}
-		if err := orcaVertebralProcesses(bones, bone, region,
+		if err := model.orcaVertebralProcesses(bones, bone, region,
 			n); err != nil {
 			return err
 		}
@@ -652,22 +644,22 @@ func orcaVertebraOf(name string) (string, int) {
 }
 
 // orcaVertebralProcesses adds the processes vertebra n of region has.
-func orcaVertebralProcesses(bones *skeleton.Skeleton, vertebra skeleton.Bone,
+func (model *orcaModel) orcaVertebralProcesses(bones *skeleton.Skeleton, vertebra skeleton.Bone,
 	region string, n int,
 ) error {
 	caudal := region == "Ca"
 	if region == "T" || region == "L" || caudal && n <= orcaSpinedCaudals {
-		if err := orcaNeuralSpine(bones, vertebra); err != nil {
+		if err := model.orcaNeuralSpine(bones, vertebra); err != nil {
 			return err
 		}
 	}
 	if region == "L" || caudal && n <= orcaWingedCaudals {
-		if err := orcaTransverse(bones, vertebra); err != nil {
+		if err := model.orcaTransverse(bones, vertebra); err != nil {
 			return err
 		}
 	}
 	if caudal && n >= orcaChevronFirst && n <= orcaChevronLast {
-		return orcaChevron(bones, vertebra)
+		return model.orcaChevron(bones, vertebra)
 	}
 	return nil
 }
@@ -679,9 +671,9 @@ func orcaMiddle(vertebra skeleton.Bone) (maths.Vec, float64) {
 }
 
 // orcaNeuralSpine adds the spine above vertebra, leaning back.
-func orcaNeuralSpine(bones *skeleton.Skeleton, vertebra skeleton.Bone) error {
+func (model *orcaModel) orcaNeuralSpine(bones *skeleton.Skeleton, vertebra skeleton.Bone) error {
 	middle, thick := orcaMiddle(vertebra)
-	s := orcaTrunkProfile().at(middle.X)
+	s := model.orcaTrunkProfile().at(middle.X)
 	root := middle.Add(maths.V(0, thick, 0))
 	rise := orcaSpineReach * (s.centre + s.high - root.Y)
 	tip := root.Add(maths.V(-orcaSpineSlope*rise, rise, 0))
@@ -690,9 +682,9 @@ func orcaNeuralSpine(bones *skeleton.Skeleton, vertebra skeleton.Bone) error {
 }
 
 // orcaTransverse adds a transverse process each side of vertebra.
-func orcaTransverse(bones *skeleton.Skeleton, vertebra skeleton.Bone) error {
+func (model *orcaModel) orcaTransverse(bones *skeleton.Skeleton, vertebra skeleton.Bone) error {
 	middle, thick := orcaMiddle(vertebra)
-	s := orcaTrunkProfile().at(middle.X)
+	s := model.orcaTrunkProfile().at(middle.X)
 	for _, side := range orcaSides {
 		root := middle.Add(maths.V(0, 0, side.sign*thick))
 		reach := math.Max(orcaProcessReach*s.wide-thick, thick)
@@ -706,9 +698,9 @@ func orcaTransverse(bones *skeleton.Skeleton, vertebra skeleton.Bone) error {
 }
 
 // orcaChevron adds the chevron below vertebra.
-func orcaChevron(bones *skeleton.Skeleton, vertebra skeleton.Bone) error {
+func (model *orcaModel) orcaChevron(bones *skeleton.Skeleton, vertebra skeleton.Bone) error {
 	middle, thick := orcaMiddle(vertebra)
-	s := orcaTrunkProfile().at(middle.X)
+	s := model.orcaTrunkProfile().at(middle.X)
 	root := middle.Sub(maths.V(0, thick, 0))
 	drop := orcaChevronReach * (root.Y - (s.centre - s.high))
 	tip := root.Add(maths.V(-orcaSpineSlope*drop, -drop, 0))

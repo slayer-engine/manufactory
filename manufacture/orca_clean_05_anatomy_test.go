@@ -169,7 +169,7 @@ func TestOrcaSkinIsOneClosedSurface(t *testing.T) {
 // TestOrcaMarkingsFollowTheBody checks the colours by place: white belly,
 // black back, grey saddle, white eye patch and dark eye.
 func TestOrcaMarkingsFollowTheBody(t *testing.T) {
-	paint := orca05Paint{}
+	paint := orca05Paint{model: defaultOrcaModel()}
 	bright := func(p maths.Vec) float64 { c := paint.At(p); return (c.R + c.G + c.B) / 3 }
 	if bright(maths.V(0, -.55, 0)) < .5 {
 		t.Error("belly is not white")
@@ -250,7 +250,7 @@ func TestOrcaMarkingsAreNotADecal(t *testing.T) {
 		t.Fatalf("painted at %v and %v, not the rest point %v", first,
 			later, want)
 	}
-	paint := orca05Paint{}
+	paint := orca05Paint{model: defaultOrcaModel()}
 	if paint.At(first) != paint.At(later) {
 		t.Fatal("the colour changed with the pose")
 	}
