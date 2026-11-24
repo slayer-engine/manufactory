@@ -83,6 +83,24 @@ profiles:
       - [0.15, 2.80, 2.70]
       - [1.08, 0.10, 0.76]
     wing-lengths: [1.35, 1.45, 2.85]
+    # Cage wing: shoulder, open and folded wrists, open and folded tip
+    # offsets.
+    cage-wing:
+      - [0.16, 2.77, 0.34]
+      - [0.10, 2.75, 2.64]
+      - [0.55, 0.12, 0.90]
+      - [-0.35, 0.12, 2.18]
+      - [-0.60, 2.05, 0.20]
+    cage-wing-lengths: [1.22, 1.63, 1.25, 1.0]
+    cage-leg:
+      - [-0.75, 2.55, 0.30]
+      - [-1.00, 1.55, 0.60]
+      - [-0.62, 0.06, 0.45]
+    cage-leg-lengths: [1.18, 1.40]
+    cage-bends:
+      - [0.40, 0.20, 0.15]
+      - [-0.10, 0.25, 0.10]
+      - [-0.45, 0.05, 0.10]
     # Three independently authored representations; these stations and
     # masses are illustrative rather than measurements of soft tissue.
     body:

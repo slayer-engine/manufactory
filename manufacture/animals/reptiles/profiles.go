@@ -35,6 +35,11 @@ type Profile struct {
 	LimbRadii                          [3]float64
 	Wing                               [3][3]float64
 	WingLengths                        [3]float64
+	CageWing                           [5][3]float64
+	CageWingLengths                    [4]float64
+	CageLeg                            [3][3]float64
+	CageLegLengths                     [2]float64
+	CageBends                          [3][3]float64
 }
 
 type authored struct {
@@ -55,7 +60,12 @@ type authored struct {
 	LimbPoints                               *[3][3]float64 `yaml:"limb-points"`
 	LimbRadii                                *[3]float64    `yaml:"limb-radii"`
 	Wing                                     *[3][3]float64
-	WingLengths                              *[3]float64 `yaml:"wing-lengths"`
+	WingLengths                              *[3]float64    `yaml:"wing-lengths"`
+	CageWing                                 *[5][3]float64 `yaml:"cage-wing"`
+	CageWingLengths                          *[4]float64    `yaml:"cage-wing-lengths"`
+	CageLeg                                  *[3][3]float64 `yaml:"cage-leg"`
+	CageLegLengths                           *[2]float64    `yaml:"cage-leg-lengths"`
+	CageBends                                *[3][3]float64 `yaml:"cage-bends"`
 }
 
 // Book owns validated study profiles.
@@ -86,9 +96,10 @@ func Read(file string, raw []byte) (*Book, error) {
 			return nil, fmt.Errorf("%s: invalid phase for %q", file, row.Kind)
 		}
 		p := Profile{Kind: row.Kind, Scaffold: row.Scaffold, Phase: *row.Phase}
+		cageRig := row.CageWing != nil || row.CageWingLengths != nil || row.CageLeg != nil || row.CageLegLengths != nil || row.CageBends != nil
 		switch row.Scaffold {
 		case "pliosaur":
-			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots == nil || row.FinOrigin == nil || row.FinSections == nil || row.Eye == nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing != nil || row.WingLengths != nil {
+			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots == nil || row.FinOrigin == nil || row.FinSections == nil || row.Eye == nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing != nil || row.WingLengths != nil || cageRig {
 				return nil, fmt.Errorf("%s: invalid pliosaur controls", file)
 			}
 			p.Scale, p.Sections, p.Masses = *row.Scale, *row.Sections, *row.Masses
@@ -131,7 +142,7 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "crocodylian":
-			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots == nil || row.LimbPoints == nil || row.LimbRadii == nil || row.Wing != nil || row.WingLengths != nil {
+			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots == nil || row.LimbPoints == nil || row.LimbRadii == nil || row.Wing != nil || row.WingLengths != nil || cageRig {
 				return nil, fmt.Errorf("%s: invalid crocodylian controls", file)
 			}
 			p.Yaw, p.Posture = *row.Yaw, *row.Posture
@@ -173,7 +184,7 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "pterosaur":
-			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil || row.Body == nil || row.Cage == nil || row.Density == nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing == nil || row.WingLengths == nil {
+			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil || row.Body == nil || row.Cage == nil || row.Density == nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing == nil || row.WingLengths == nil || row.CageWing == nil || row.CageWingLengths == nil || row.CageLeg == nil || row.CageLegLengths == nil || row.CageBends == nil {
 				return nil, fmt.Errorf("%s: invalid pterosaur controls", file)
 			}
 			p.Fold, p.Seconds = *row.Fold, *row.Seconds
@@ -181,6 +192,10 @@ func Read(file string, raw []byte) (*Book, error) {
 			p.Wing, p.WingLengths = *row.Wing, *row.WingLengths
 			if !validWing(p.Wing, p.WingLengths) {
 				return nil, fmt.Errorf("%s: invalid pterosaur wing rig", file)
+			}
+			p.CageWing, p.CageWingLengths, p.CageLeg, p.CageLegLengths, p.CageBends = *row.CageWing, *row.CageWingLengths, *row.CageLeg, *row.CageLegLengths, *row.CageBends
+			if !validCage(p) {
+				return nil, fmt.Errorf("%s: invalid pterosaur cage rig", file)
 			}
 			for i, s := range p.Body {
 				for _, n := range s {
@@ -215,6 +230,40 @@ func Read(file string, raw []byte) (*Book, error) {
 		book.profiles[row.Kind] = p
 	}
 	return book, nil
+}
+
+func validCage(p Profile) bool {
+	var wing [3][3]float64
+	copy(wing[:], p.CageWing[:3])
+	if !validWing(wing, [3]float64{p.CageWingLengths[0], p.CageWingLengths[1], 1}) ||
+		!validWing(p.CageLeg, [3]float64{p.CageLegLengths[0], p.CageLegLengths[1], 1}) {
+		return false
+	}
+	for _, point := range p.CageWing[3:] {
+		for _, n := range point {
+			if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
+				return false
+			}
+		}
+	}
+	for _, length := range p.CageWingLengths[2:] {
+		if math.IsNaN(length) || math.IsInf(length, 0) || length < .001 || length > 10 {
+			return false
+		}
+	}
+	for _, bend := range p.CageBends {
+		length2 := 0.0
+		for _, n := range bend {
+			if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
+				return false
+			}
+			length2 += n * n
+		}
+		if length2 < 1e-12 {
+			return false
+		}
+	}
+	return true
 }
 
 // validWing checks that both wrist endpoints and the path between them can

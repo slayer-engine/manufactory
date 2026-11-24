@@ -335,3 +335,24 @@ func TestPterosaurWingRigComesFromProfile(t *testing.T) {
 		t.Fatal("wing rig ignored its profile")
 	}
 }
+
+func TestPterosaurCageRigComesFromProfile(t *testing.T) {
+	file, raw := EmbeddedReptileBook()
+	changed := bytes.Replace(raw, []byte("[-1.00, 1.55, 0.60]"), []byte("[-0.90, 1.55, 0.60]"), 1)
+	if bytes.Equal(raw, changed) {
+		t.Fatal("missing cage leg fixture")
+	}
+	first, err := ReadReptileProfiles(file, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := ReadReptileProfiles(file, changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, _ := first.book.Get("hatzegopteryx")
+	b, _ := second.book.Get("hatzegopteryx")
+	if reflect.DeepEqual(hatzCageLegRig(a, .5, 1), hatzCageLegRig(b, .5, 1)) {
+		t.Fatal("cage leg ignored its profile")
+	}
+}

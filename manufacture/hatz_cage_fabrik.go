@@ -45,7 +45,7 @@ func hatzCage(profile reptiles.Profile, fold, seconds float64, at maths.Subspace
 		return nil
 	}
 	for _, side := range []float64{-1, 1} {
-		wing := hatzCageWingRig(fold, seconds, side)
+		wing := hatzCageWingRig(profile, fold, seconds, side)
 		for i := 0; i < len(wing)-1; i++ {
 			if err := bone(wing[i], wing[i+1], .10-.015*float64(i), hide); err != nil {
 				return nil, err
@@ -56,7 +56,7 @@ func hatzCage(profile reptiles.Profile, fold, seconds float64, at maths.Subspace
 			return nil, err
 		}
 		pieces = append(pieces, thing.Thing{Shape: membrane, Material: cloth, Motion: thing.Still(at)})
-		leg := hatzCageLegRig(fold, side)
+		leg := hatzCageLegRig(profile, fold, side)
 		for i := 0; i < len(leg)-1; i++ {
 			if err := bone(leg[i], leg[i+1], .12-.035*float64(i), hide); err != nil {
 				return nil, err
@@ -199,27 +199,26 @@ func hatzSolveChain(root, target, bend maths.Vec, length []float64) []maths.Vec 
 // hatzCageWingRig is the points of one wing's arm, solved to reach a target
 // between the open wing and the wing folded to the ground, by fold from
 // nought to one.
-func hatzCageWingRig(fold, seconds, side float64) []maths.Vec {
-	root := maths.V(.16, 2.77, side*.34)
-	openW := maths.V(.10, 2.75, side*2.64)
-	groundW := maths.V(.55, .12, side*.90)
+func hatzCageWingRig(profile reptiles.Profile, fold, seconds, side float64) []maths.Vec {
+	point := func(p [3]float64) maths.Vec { return maths.V(p[0], p[1], side*p[2]) }
+	root, openW, groundW := point(profile.CageWing[0]), point(profile.CageWing[1]), point(profile.CageWing[2])
 	target := openW.Scale(1 - fold).Add(groundW.Scale(fold))
-	arm := hatzSolveChain(root, target, maths.V(.4, .2, side*.15), []float64{1.22, 1.63})
-	openTip := arm[2].Add(maths.V(-.35, .12*math.Sin(seconds*2*math.Pi/3), side*2.18))
-	foldTip := arm[2].Add(maths.V(-.60, 2.05, side*.20))
+	arm := hatzSolveChain(root, target, point(profile.CageBends[0]), profile.CageWingLengths[:2])
+	open := profile.CageWing[3]
+	openTip := arm[2].Add(maths.V(open[0], open[1]*math.Sin(seconds*2*math.Pi/3), side*open[2]))
+	foldTip := arm[2].Add(point(profile.CageWing[4]))
 	tipGoal := openTip.Scale(1 - fold).Add(foldTip.Scale(fold))
-	finger := hatzSolveChain(arm[2], tipGoal, maths.V(-.1, .25, side*.10), []float64{1.25, 1.0})
+	finger := hatzSolveChain(arm[2], tipGoal, point(profile.CageBends[1]), profile.CageWingLengths[2:])
 	return []maths.Vec{arm[0], arm[1], arm[2], finger[1], finger[2]}
 }
 
 // hatzCageLegRig is the points of one leg, solved to reach a target between
 // the leg in flight and the leg on the ground, by fold from nought to one.
-func hatzCageLegRig(fold, side float64) []maths.Vec {
-	root := maths.V(-.75, 2.55, side*.30)
-	ground := maths.V(-.62, .06, side*.45)
-	flight := maths.V(-1.0, 1.55, side*.60)
+func hatzCageLegRig(profile reptiles.Profile, fold, side float64) []maths.Vec {
+	point := func(p [3]float64) maths.Vec { return maths.V(p[0], p[1], side*p[2]) }
+	root, flight, ground := point(profile.CageLeg[0]), point(profile.CageLeg[1]), point(profile.CageLeg[2])
 	target := flight.Scale(1 - fold).Add(ground.Scale(fold))
-	return hatzSolveChain(root, target, maths.V(-.45, .05, side*.1), []float64{1.18, 1.40})
+	return hatzSolveChain(root, target, point(profile.CageBends[2]), profile.CageLegLengths[:])
 }
 
 // Each side is a bounded interpolated sheet. The fixed boundary is a
