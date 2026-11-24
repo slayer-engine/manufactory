@@ -6,12 +6,12 @@ import (
 	"testing"
 )
 
-func TestHumboldtSquidFiveCorrespondence(t *testing.T) {
-	a, err := HumboldtSquidFive(0)
+func TestNewHumboldtSquidCorrespondence(t *testing.T) {
+	a, err := NewHumboldtSquid(0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := HumboldtSquidFive(math.Pi / 2)
+	b, err := NewHumboldtSquid(math.Pi / 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,8 +44,8 @@ func TestHumboldtSquidFiveCorrespondence(t *testing.T) {
 	t.Logf("%d indexed mesh pieces, maximum movement %.5f m", meshes, max)
 }
 
-func TestHumboldtSquidFiveRestTopology(t *testing.T) {
-	m, err := squidFiveRest()
+func TestNewHumboldtSquidRestTopology(t *testing.T) {
+	m, err := humboldtSquidRest()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,8 +100,8 @@ func TestHumboldtSquidFiveRestTopology(t *testing.T) {
 	}
 }
 
-func TestHumboldtSquidFiveRestRelativeEdgeRange(t *testing.T) {
-	raw, err := squidFiveRest()
+func TestNewHumboldtSquidRestRelativeEdgeRange(t *testing.T) {
+	raw, err := humboldtSquidRest()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestHumboldtSquidFiveRestRelativeEdgeRange(t *testing.T) {
 	}
 	lo, hi := math.Inf(1), 0.
 	for k := 0; k < 8; k++ {
-		v, e := HumboldtSquidFive(2 * math.Pi * float64(k) / 8)
+		v, e := NewHumboldtSquid(2 * math.Pi * float64(k) / 8)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -141,5 +141,54 @@ func TestHumboldtSquidFiveRestRelativeEdgeRange(t *testing.T) {
 	t.Logf("8 phases, %d mesh edges, min/max rest-relative edge ratio %.5f / %.5f", len(edges), lo, hi)
 	if math.IsNaN(lo) || math.IsInf(lo, 0) || math.IsNaN(hi) || math.IsInf(hi, 0) {
 		t.Fatal("nonfinite deformation")
+	}
+}
+
+func TestHumboldtSquidRejectsNonfinitePhases(t *testing.T) {
+	for _, phase := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		if _, err := NewHumboldtSquid(phase); err == nil {
+			t.Fatalf("accepted nonfinite phase %v", phase)
+		}
+	}
+}
+
+func TestSquidSizeScalesSkinAndDetails(t *testing.T) {
+	small, err := NewSquid(.8, .3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	large, err := NewSquid(1.6, .3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(small) != len(large) {
+		t.Fatalf("piece count changed: %d and %d", len(small), len(large))
+	}
+	a := small[0].Shape.(*mesh.Mesh).Points()
+	b := large[0].Shape.(*mesh.Mesh).Points()
+	if len(a) != len(b) {
+		t.Fatal("skin topology changed with size")
+	}
+	for i := range a {
+		if b[i].Sub(a[i].Scale(2)).Len() > 1e-12 {
+			t.Fatalf("skin point %d did not double", i)
+		}
+	}
+	for i := 1; i < len(small); i++ {
+		if large[i].At(0).Origin.Sub(small[i].At(0).Origin.Scale(2)).Len() > 1e-12 {
+			t.Fatalf("detail %d did not move with skin", i)
+		}
+		a, b := small[i].Shape.Bounds(), large[i].Shape.Bounds()
+		if b.Min.Sub(a.Min.Scale(2)).Len() > 1e-12 || b.Max.Sub(a.Max.Scale(2)).Len() > 1e-12 {
+			t.Fatalf("detail %d did not double", i)
+		}
+	}
+}
+
+func TestSquidRejectsInvalidSize(t *testing.T) {
+	for _, size := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+		if _, err := NewSquid(size, 0); err == nil {
+			t.Fatalf("accepted mantle length %v", size)
+		}
 	}
 }

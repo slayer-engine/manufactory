@@ -11,9 +11,8 @@ import (
 	"sync"
 )
 
-// This final fresh construction uses a sector-defined appendage field, not
-// the earlier path, voxel or ring-assembly animal models. Two units are 1 m.
-var squidFiveRest = sync.OnceValues(func() (*shape.Mesh, error) {
+// The rest field uses two units per metre.
+var humboldtSquidRest = sync.OnceValues(func() (*shape.Mesh, error) {
 	field := func(p maths.Vec) float64 {
 		x := p.X
 		rad := math.Hypot(p.Y, p.Z)
@@ -63,17 +62,17 @@ var squidFiveRest = sync.OnceValues(func() (*shape.Mesh, error) {
 	return bioformFieldMeshFine(field, func(p maths.Vec) maths.Vec { return p })
 })
 
-type squidFiveCoat struct{}
+type humboldtSquidCoat struct{}
 
 // At is the coat's reddish-brown colour at a point, mottled by noise.
-func (squidFiveCoat) At(p maths.Vec) maths.Light {
+func (humboldtSquidCoat) At(p maths.Vec) maths.Light {
 	n := noise.Fractal(1711, p.X*35, p.Y*35, p.Z*35, 4)
 	return maths.RGB(.32+.035*n, .09+.018*n, .085+.015*n)
 }
 
-// squidFivePose moves a point of the rest body by a displacement cage at a
+// humboldtSquidPose moves a point of the rest body by a displacement cage at a
 // phase in radians.
-func squidFivePose(p maths.Vec, phase float64) maths.Vec {
+func humboldtSquidPose(p maths.Vec, phase, scale float64) maths.Vec {
 	// A new tensor-product Bernstein displacement cage; its authored nodal
 	// movements do not represent measured mantle or appendage tissue forces.
 	bern := func(t float64) [3]float64 {
@@ -93,28 +92,40 @@ func squidFivePose(p maths.Vec, phase float64) maths.Vec {
 			}
 		}
 	}
-	return p.Add(delta).Scale(.5)
+	return p.Add(delta).Scale(scale)
 }
 
-// HumboldtSquidFive is an authored single-field skin and separate details.
-func HumboldtSquidFive(phase float64) ([]thing.Thing, error) {
+// NewHumboldtSquid is the authored Humboldt squid with an 0.8 m mantle.
+func NewHumboldtSquid(phase float64) ([]thing.Thing, error) {
+	return NewSquid(.8, phase)
+}
+
+// NewSquid builds the same authored squid in metres, with its anatomy scaled
+// uniformly to the given mantle length. Proportions and motion are illustrative,
+// not a model of every squid species. Phase is in radians.
+func NewSquid(mantleLength, phase float64) ([]thing.Thing, error) {
+	if math.IsNaN(mantleLength) || math.IsInf(mantleLength, 0) || mantleLength <= 0 {
+		return nil, fmt.Errorf("squid: invalid mantle length")
+	}
+	scale := mantleLength / 1.6
+	detailScale := mantleLength / .8
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
 		return nil, fmt.Errorf("squid 05 invalid phase")
 	}
-	raw, err := squidFiveRest()
+	raw, err := humboldtSquidRest()
 	if err != nil {
 		return nil, err
 	}
 	rest, posed := make([]maths.Vec, len(raw.Vertices)), make([]maths.Vec, len(raw.Vertices))
 	for i, p := range raw.Vertices {
-		rest[i] = p.Scale(.5)
-		posed[i] = squidFivePose(p, phase)
+		rest[i] = p.Scale(scale)
+		posed[i] = humboldtSquidPose(p, phase, scale)
 	}
 	skin, err := mesh.NewWithRestPoints(posed, rest, raw.Faces, sealSmoothNormals(posed, raw.Faces), true)
 	if err != nil {
 		return nil, err
 	}
-	hide := &thing.Material{Name: "squid 05 illustrated skin", Texture: squidFiveCoat{}, Colour: maths.RGB(.32, .09, .085), Satin: .47, Gloss: .12}
+	hide := &thing.Material{Name: "squid 05 illustrated skin", Texture: humboldtSquidCoat{}, Colour: maths.RGB(.32, .09, .085), Satin: .47, Gloss: .12}
 	dark := &thing.Material{Name: "squid 05 eye", Colour: maths.RGB(.012, .015, .019), Gloss: .45}
 	pale := &thing.Material{Name: "squid 05 illustrative sucker details", Colour: maths.RGB(.56, .37, .31), Satin: .45}
 	out := []thing.Thing{{Shape: skin, Material: hide, Motion: thing.Still(maths.Local())}}
@@ -134,11 +145,11 @@ func HumboldtSquidFive(phase float64) ([]thing.Thing, error) {
 	}
 	for _, side := range []float64{-1, 1} {
 		i := closest(maths.V(.12, .02, side*.20))
-		out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .018}, Material: dark, Motion: thing.Still(maths.NewSubspace(posed[i], maths.Identity, 1))})
+		out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .018 * detailScale}, Material: dark, Motion: thing.Still(maths.NewSubspace(posed[i], maths.Identity, 1))})
 	}
 	// A visible hollow tube suggests a funnel opening; it is separate from the
 	// surface and is not an anatomical canal or a jet simulation.
-	out = append(out, thing.Thing{Shape: shape.Tube{Radius: .020, Thick: .008, Height: .05}, Material: hide, Motion: thing.Still(maths.NewSubspace(maths.V(.035, -.105, 0), maths.Identity, 1))})
+	out = append(out, thing.Thing{Shape: shape.Tube{Radius: .020 * detailScale, Thick: .008 * detailScale, Height: .05 * detailScale}, Material: hide, Motion: thing.Still(maths.NewSubspace(maths.V(.035, -.105, 0).Scale(detailScale), maths.Identity, 1))})
 	// Decorative two-row samples on each arm and four on club sectors. These
 	// coarse beads do not reproduce true counts, toothed rings or suction.
 	for k := 0; k < 10; k++ {
@@ -159,7 +170,7 @@ func HumboldtSquidFive(phase float64) ([]thing.Thing, error) {
 				offset := (float64(row) - float64(rows-1)/2) * .012
 				q := maths.V(x, (radius-.035)*math.Sin(angle)+offset*math.Cos(angle), (radius-.035)*math.Cos(angle)-offset*math.Sin(angle))
 				i := closest(q)
-				out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .003}, Material: pale, Motion: thing.Still(maths.NewSubspace(posed[i], maths.Identity, 1))})
+				out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .003 * detailScale}, Material: pale, Motion: thing.Still(maths.NewSubspace(posed[i], maths.Identity, 1))})
 			}
 		}
 	}
