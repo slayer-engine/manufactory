@@ -335,14 +335,7 @@ func walrusSurfaceZ(field func(maths.Vec) float64, x, y, side,
 		return 0, false
 	}
 	low, high := near, far
-	for i := 0; i < steps; i++ {
-		z := (low + high) / 2
-		if field(maths.V(x, y, side*z)) < 0 {
-			low = z
-		} else {
-			high = z
-		}
-	}
+	low, high = maths.Bisect(low, high, steps, func(z float64) bool { return field(maths.V(x, y, side*z)) < 0 })
 	return side * (low + high) / 2, true
 }
 
@@ -356,14 +349,7 @@ func walrusSurfaceY(field func(maths.Vec) float64, x, z, bottom,
 		return 0, false
 	}
 	low, high := bottom, top
-	for i := 0; i < steps; i++ {
-		y := (low + high) / 2
-		if field(maths.V(x, y, z)) < 0 {
-			low = y
-		} else {
-			high = y
-		}
-	}
+	low, high = maths.Bisect(low, high, steps, func(y float64) bool { return field(maths.V(x, y, z)) < 0 })
 	return (low + high) / 2, true
 }
 

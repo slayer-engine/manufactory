@@ -196,14 +196,9 @@ func hatzWingSurfaceWithProfile(profile reptiles.Profile, s, e, w, tip, inner ma
 	reference := hatzWingPoints(rs, re, rw, rt, ri, 0, side, 0)
 	target := hatzSurfaceArea(reference)
 	low, high := 0.0, .8
-	for i := 0; i < 24; i++ {
-		mid := (low + high) / 2
-		if hatzSurfaceArea(hatzWingPoints(s, e, w, tip, inner, fold, side, mid)) < target {
-			low = mid
-		} else {
-			high = mid
-		}
-	}
+	low, high = maths.Bisect(low, high, 24, func(mid float64) bool {
+		return hatzSurfaceArea(hatzWingPoints(s, e, w, tip, inner, fold, side, mid)) < target
+	})
 	amplitude := (low + high) / 2
 	if fold == 0 {
 		amplitude = 0

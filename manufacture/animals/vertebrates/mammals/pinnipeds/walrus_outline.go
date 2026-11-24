@@ -271,14 +271,7 @@ func (outline *walrusOutline) back(x, z float64) (float64, bool) {
 	if outline.distance(maths.V(x, low, z)) >= 0 {
 		return 0, false
 	}
-	for range walrusBackSteps {
-		middle := (low + high) / 2
-		if outline.distance(maths.V(x, middle, z)) < 0 {
-			low = middle
-		} else {
-			high = middle
-		}
-	}
+	low, high = maths.Bisect(low, high, walrusBackSteps, func(y float64) bool { return outline.distance(maths.V(x, y, z)) < 0 })
 	return (low + high) / 2, true
 }
 

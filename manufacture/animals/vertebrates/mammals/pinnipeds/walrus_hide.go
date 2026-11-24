@@ -379,14 +379,7 @@ func (rig *walrusRig) walrusPadSurface(field func(maths.Vec) float64, across,
 		return 0, false
 	}
 	low, high := inside, outside
-	for i := 0; i < steps; i++ {
-		middle := (low + high) / 2
-		if field(at(middle)) < 0 {
-			low = middle
-		} else {
-			high = middle
-		}
-	}
+	low, high = maths.Bisect(low, high, steps, func(t float64) bool { return field(at(t)) < 0 })
 	return (low + high) / 2, true
 }
 
