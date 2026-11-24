@@ -4,48 +4,46 @@ import (
 	_ "embed"
 	"fmt"
 	"math"
-	"reflect"
 	"strings"
+	"sync"
 
-	"github.com/janearc/puzzlemouth/yamlfile"
+	"github.com/janearc/slayer/manufacture/animals/molluscs/squid"
+	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
+	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 )
 
-//go:embed squid-profiles.yaml
+//go:embed animals/molluscs/squid/squid-profiles.yaml
 var squidProfilesRaw []byte
 
 type squidProfile struct {
 	Kind, Status, By, Date, Source string
 	Mantle                         float64 `yaml:"mantle-metres"`
 	Coat, Mottle                   maths.Light
+	Anatomy                        squid.Anatomy
+	rest                           func() (*shape.Mesh, error)
+}
+
+func (profile squidProfile) newSquid(phase float64) ([]thing.Thing, error) {
+	return squid.NewSquid(squid.Spec{Mantle: profile.Mantle, Coat: profile.Coat, Mottle: profile.Mottle, Anatomy: profile.Anatomy, Rest: profile.rest}, phase)
 }
 
 // SquidProfiles is an immutable, checked book of illustrative squid profiles.
-// Profiles select size and appearance; they share the authored body and pose.
+// Profiles select size, anatomy and appearance on the shared posed scaffold.
 type SquidProfiles struct{ profiles map[string]squidProfile }
 
 // ReadSquidProfiles checks and owns the data in one bounded species book.
 func ReadSquidProfiles(file string, raw []byte) (*SquidProfiles, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("%s: empty or oversized squid profile book", file)
-	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf(squidProfile{}), nil); err != nil {
+	rows, err := profilecheck.Rows[squidProfile](file, raw, "squid profile book", "squid profile", nil)
+	if err != nil {
 		return nil, err
 	}
-	var data struct{ Profiles []squidProfile }
-	if err := yamlfile.Read(file, raw, &data); err != nil {
-		return nil, err
-	}
-	if len(data.Profiles) == 0 || len(data.Profiles) > 256 {
-		return nil, fmt.Errorf("%s: invalid squid profile count", file)
-	}
-	book := &SquidProfiles{profiles: make(map[string]squidProfile, len(data.Profiles))}
-	for _, profile := range data.Profiles {
-		if strings.TrimSpace(profile.Kind) == "" || strings.TrimSpace(profile.By) == "" || strings.TrimSpace(profile.Date) == "" ||
-			(profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") ||
-			((profile.Status == "read" || profile.Status == "derived") && strings.TrimSpace(profile.Source) == "") {
+	book := &SquidProfiles{profiles: make(map[string]squidProfile, len(rows))}
+	for _, profile := range rows {
+		if !profilecheck.Authored(strings.TrimSpace(profile.Kind), profile.Status,
+			strings.TrimSpace(profile.By), strings.TrimSpace(profile.Date), strings.TrimSpace(profile.Source)) {
 			return nil, fmt.Errorf("%s: invalid squid provenance for %q", file, profile.Kind)
 		}
 		if _, found := book.profiles[profile.Kind]; found {
@@ -54,6 +52,12 @@ func ReadSquidProfiles(file string, raw []byte) (*SquidProfiles, error) {
 		if !validSquidLength(profile.Mantle) {
 			return nil, fmt.Errorf("%s: invalid mantle length for %q", file, profile.Kind)
 		}
+		a := profile.Anatomy
+		if !squidBetween(a.MantleRadius, .12, .36) || !squidBetween(a.HeadWidth, .15, .3) ||
+			!squidBetween(a.FinSpan, .18, .34) || !squidBetween(a.ArmLength, .85, 1.15) ||
+			!squidBetween(a.TentacleLength, 1.25, 1.65) {
+			return nil, fmt.Errorf("%s: invalid squid anatomy for %q", file, profile.Kind)
+		}
 		for _, pair := range [][2]float64{{profile.Coat.R, profile.Mottle.R}, {profile.Coat.G, profile.Mottle.G}, {profile.Coat.B, profile.Mottle.B}} {
 			base, variation := pair[0], pair[1]
 			if math.IsNaN(base) || math.IsInf(base, 0) || math.IsNaN(variation) || math.IsInf(variation, 0) ||
@@ -61,9 +65,14 @@ func ReadSquidProfiles(file string, raw []byte) (*SquidProfiles, error) {
 				return nil, fmt.Errorf("%s: invalid squid coat for %q", file, profile.Kind)
 			}
 		}
+		profile.rest = sync.OnceValues(func() (*shape.Mesh, error) { return squid.BuildRest(a) })
 		book.profiles[profile.Kind] = profile
 	}
 	return book, nil
+}
+
+func squidBetween(value, least, most float64) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0) && value >= least && value <= most
 }
 
 // validSquidLength is a numerical construction bound in metres, not a
@@ -81,7 +90,7 @@ func (book *SquidProfiles) NewSquid(species string, phase float64) ([]thing.Thin
 	if !found {
 		return nil, fmt.Errorf("squid: no species %q", species)
 	}
-	return squidFromProfile(profile, phase)
+	return profile.newSquid(phase)
 }
 
 // NewSquidKind makes a reusable scene recipe at an authored phase in radians.
@@ -109,7 +118,7 @@ func (row squidKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	parts, err := squidFromProfile(row.profile, row.phase)
+	parts, err := row.profile.newSquid(row.phase)
 	if err != nil {
 		return good{}, err
 	}

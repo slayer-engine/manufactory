@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 )
@@ -59,36 +60,9 @@ func (skin surface) placed(space maths.Subspace) surface {
 // it refuses a face with no area, neighbours wound against each other,
 // and a closed piece wound inside out, so a mesh that comes back is a
 // surface a scene can hold.
-func (skin surface) meshed() (*mesh.Mesh, error) {
-	corners, faces := skin.cornered()
-	return mesh.New(corners, faces, nil, false)
-}
+func (skin surface) meshed() (*mesh.Mesh, error) { return geometry.FaceMesh(skin, nil) }
 
-// shaded is the surface as slayer's mesh shaded smooth by the given
-// normals, three to a face in the order of its corners; given none, it
-// is meshed, with flat faces. The mesh refuses what meshed refuses, and
-// a normal that points nowhere.
+// shaded converts the surface with optional corner normals.
 func (skin surface) shaded(normals [][3]maths.Vec) (*mesh.Mesh, error) {
-	if normals == nil {
-		return skin.meshed()
-	}
-	corners, faces := skin.cornered()
-	each := make([]maths.Vec, 0, len(corners))
-	for _, three := range normals {
-		each = append(each, three[:]...)
-	}
-	return mesh.New(corners, faces, each, true)
-}
-
-// cornered is the surface's corners, three of its own to each face, and
-// its faces as three places among them.
-func (skin surface) cornered() ([]maths.Vec, [][3]int) {
-	corners := make([]maths.Vec, 0, len(skin)*len(face{}))
-	faces := make([][3]int, 0, len(skin))
-	for _, one := range skin {
-		first := len(corners)
-		corners = append(corners, one[0], one[1], one[2])
-		faces = append(faces, [3]int{first, first + 1, first + 2})
-	}
-	return corners, faces
+	return geometry.FaceMesh(skin, normals)
 }

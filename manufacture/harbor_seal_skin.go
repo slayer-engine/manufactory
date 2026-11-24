@@ -1,9 +1,12 @@
 package manufacture
 
 import (
+	"errors"
 	"fmt"
 	"math"
+	"strings"
 
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -41,13 +44,13 @@ func NewSealRigWithFlex(start float64) (*SealRig, error) {
 // newSealRig is the rig of the unposed body; start is the station along
 // the body where its flexing begins.
 func newSealRig(start float64) *SealRig {
-	return buildSealRig(start, (HarborSealPose{}).body(), true)
+	return buildSealRig(start, sealRestRings(), true)
 }
 
 // NewHarborSealRig builds the rest skin with five-digit flippers, a
 // grown tail and the folds a pose bunches up, on the drawn profile.
 func NewHarborSealRig() *SealRig {
-	return buildSealRig(sealShoulder, (HarborSealPose{}).body(), false)
+	return buildSealRig(sealShoulder, sealRestRings(), false)
 }
 
 // buildSealRig builds the rest skin on the trunk's rings, from the tail
@@ -72,12 +75,12 @@ func buildSealRig(start float64, rings [][]maths.Vec, plain bool) *SealRig {
 		}
 	}
 	if plain {
-		rig.cap(sealBodyLoop(0), alfaMiddle(rings[0]), true, 0, 0)
+		rig.cap(sealBodyLoop(0), geometry.Middle(rings[0]), true, 0, 0)
 	} else {
-		rig.tail(alfaMiddle(rings[0]))
+		rig.tail(geometry.Middle(rings[0]))
 	}
 	last := len(rings) - 1
-	rig.cap(sealBodyLoop(last), alfaMiddle(rings[last]), false, 0, 0)
+	rig.cap(sealBodyLoop(last), geometry.Middle(rings[last]), false, 0, 0)
 	for limb, opening := range sealOpenings {
 		rig.branch(limb, opening)
 	}
@@ -391,4 +394,299 @@ func (rig *SealRig) orient() {
 			face[1], face[2] = face[2], face[1]
 		}
 	}
+}
+
+// sealTailRing is one section of the tail: how far back of the last
+// trunk section it lies, and its share of that section's outline.
+type sealTailRing struct{ back, scale float64 }
+
+// sealTailRings make the short tail, about eight centimetres, that tapers
+// out of the end of the trunk between the hindflippers. The numbers are
+// chosen.
+var sealTailRings = []sealTailRing{
+	{-.026, .84}, {-.052, .62}, {-.070, .36}, {-.080, .12},
+}
+
+// tail grows the short tail out of the rear trunk ring, as more of the
+// same indexed skin, and closes it. middle is the centre of that ring.
+func (rig *SealRig) tail(middle maths.Vec) {
+	previous := sealBodyLoop(0)
+	for _, section := range sealTailRings {
+		ring := make([]int, len(previous))
+		for column := range ring {
+			offset := rig.vertices[sealIndex(0, column)].point.Sub(middle)
+			point := middle.Add(maths.V(section.back, 0, 0)).
+				Add(offset.Scale(section.scale))
+			ring[column] = rig.add(point, point.X, 0, 0)
+		}
+		for column, first := range ring {
+			next := (column + 1) % len(ring)
+			rig.joinAround(column, first, ring[next], previous[next],
+				previous[column])
+		}
+		previous = ring
+	}
+	end := sealTailRings[len(sealTailRings)-1].back
+	rig.cap(previous, middle.Add(maths.V(end, 0, 0)), true, 0, 0)
+}
+
+// settle works out what depends on the finished rest skin: its vertex
+// normals, the way the fur lies at each vertex, and which vertices are
+// bare skin, the digit tips, where claws grow instead of fur.
+func (rig *SealRig) settle() {
+	rig.normals = make([]maths.Vec, len(rig.rest))
+	for index, normal := range geometry.SmoothNormals(rig.rest, rig.faces) {
+		rig.normals[index] = normal.Unit()
+	}
+	field := rig.flowField()
+	rig.flows = make([]maths.Vec, len(rig.rest))
+	for index, point := range rig.rest {
+		rig.flows[index] = field.at(point)
+	}
+	rig.bare = make([]bool, len(rig.rest))
+	for _, limb := range rig.limbs {
+		for _, index := range limb.outer {
+			rig.bare[index] = true
+		}
+		rig.bare[limb.pole] = true
+	}
+}
+
+// sealFlow is the direction the coat lies at a point, in rest space.
+type sealFlow struct{ roots [len(sealOpenings)]maths.Vec }
+
+// flowField is the coat's direction field: from the muzzle back toward
+// the tail, fanned out from the midline on the head, and away from each
+// flipper root over the flipper.
+func (rig *SealRig) flowField() sealFlow {
+	var flow sealFlow
+	for index, limb := range rig.limbs {
+		flow.roots[index] = limb.root
+	}
+	return flow
+}
+
+const (
+	// sealFlowLean is the distance from the midline, in metres, at which
+	// the head's coat has leaned half way out. Chosen.
+	sealFlowLean = .04
+	// sealFlowFan is how far the head's coat fans out against how far it
+	// runs back. Chosen.
+	sealFlowFan = .8
+	// sealFlowRoot is how strongly a flipper root pulls the coat outward
+	// against the run toward the tail. Chosen.
+	sealFlowRoot = 1.6
+	// sealFlowNear and sealFlowFar are the distances from a flipper root,
+	// in metres, between which its pull falls away.
+	sealFlowNear, sealFlowFar = .04, .26
+	// sealFlowHeadStart and sealFlowHeadEnd are the X, in metres, over
+	// which the coat's fan comes in toward the muzzle.
+	sealFlowHeadStart, sealFlowHeadEnd = .58, .72
+)
+
+// at is the unit direction the coat lies at a rest point.
+func (flow sealFlow) at(point maths.Vec) maths.Vec {
+	lean := point.Z / (math.Abs(point.Z) + sealFlowLean)
+	head := maths.Smooth(sealFlowHeadStart, sealFlowHeadEnd, point.X)
+	direction := maths.V(-1, 0, sealFlowFan*head*lean)
+	for _, root := range flow.roots {
+		away := point.Sub(root)
+		if away.Len() == 0 {
+			continue
+		}
+		pull := 1 - maths.Smooth(sealFlowNear, sealFlowFar, away.Len())
+		direction = direction.Add(away.Unit().Scale(sealFlowRoot * pull))
+	}
+	return direction.Unit()
+}
+
+// restHit is where a ray first meets the rest skin, with the skin's unit
+// normal there. It is how every landmark is set on the surface, not near
+// it.
+func (rig *SealRig) restHit(origin, direction maths.Vec) (maths.Vec, maths.Vec, bool) {
+	best := math.Inf(1)
+	var point, normal maths.Vec
+	for _, face := range rig.faces {
+		corners := [3]maths.Vec{rig.rest[face[0]], rig.rest[face[1]], rig.rest[face[2]]}
+		distance, first, second, hit := sealRayTriangle(origin, direction, corners)
+		if !hit || distance >= best {
+			continue
+		}
+		best = distance
+		point = origin.Add(direction.Scale(distance))
+		normal = rig.normals[face[0]].Scale(1 - first - second).
+			Add(rig.normals[face[1]].Scale(first)).
+			Add(rig.normals[face[2]].Scale(second)).Unit()
+	}
+	return point, normal, !math.IsInf(best, 1)
+}
+
+// sealRayTriangle is the distance along a ray to a triangle and the
+// triangle's barycentric weights for its second and third corners.
+// Möller and Trumbore, "Fast, minimum storage ray-triangle intersection",
+// Journal of Graphics Tools 2(1), 1997. The triangle is hit from either
+// side, and a miss behind the origin is a miss.
+func sealRayTriangle(origin, direction maths.Vec, corners [3]maths.Vec) (float64, float64, float64, bool) {
+	const parallel = 1e-14
+	first, second := corners[1].Sub(corners[0]), corners[2].Sub(corners[0])
+	pivot := direction.Cross(second)
+	determinant := first.Dot(pivot)
+	if math.Abs(determinant) < parallel {
+		return 0, 0, 0, false
+	}
+	from := origin.Sub(corners[0])
+	u := from.Dot(pivot) / determinant
+	across := from.Cross(first)
+	v := direction.Dot(across) / determinant
+	distance := second.Dot(across) / determinant
+	return distance, u, v, u >= 0 && v >= 0 && u+v <= 1 && distance > 0
+}
+
+// sealMass is one mass of the body at rest, held on a bone: an
+// ellipsoid whose centre is offset from the bone's head, with half axes
+// along the body, up and across, all in metres. A mirrored mass is on
+// both sides, written for the right.
+type sealMass struct {
+	bone         string
+	offset, half maths.Vec
+	mirrored     bool
+}
+
+// sealMasses are the masses the trunk, neck and head are made of, from
+// the tail forward. Each is placed on the bone it lies against; offsets
+// and half axes are chosen, as no published girths were reached.
+var sealMasses = []sealMass{
+	// The root of the tail between the hind flippers.
+	{"caudal3", maths.V(-.123, -.054, 0), maths.V(.08, .05, .045), false},
+	// The hip and the muscles of the pelvic stroke.
+	{"sacral1", maths.V(-.11, -.074, .04), maths.V(.18, .10, .08), true},
+	// The gut and the belly wall under the lumbar column.
+	{"lumbar2", maths.V(-.03, -.099, 0), maths.V(.30, .17, .19), false},
+	// The long back muscles on each side of the column.
+	{"thoracic10", maths.V(-.17, -.024, .05), maths.V(.55, .07, .06), true},
+	// The heart, the lungs and the rib cage with its muscle.
+	{"thoracic8", maths.V(-.08, -.109, 0), maths.V(.36, .18, .20), false},
+	// The shoulder: the muscles over the scapula and the arm.
+	{"fore-right-scapula", maths.V(-.03, .04, -.05), maths.V(.12, .14, .10),
+		true},
+	// The neck's muscles round the cervical column.
+	{"neck3", maths.V(.007, -.04, 0), maths.V(.16, .11, .11), false},
+	// The throat and the floor of the mouth.
+	{"skull", maths.V(.02, -.101, 0), maths.V(.10, .06, .07), false},
+	// The braincase and its jaw muscles.
+	{"skull", maths.V(.06, -.016, 0), maths.V(.10, .085, .09), false},
+	// The muzzle over the rostrum, with the whisker pads.
+	{"skull", maths.V(.17, -.051, 0), maths.V(.06, .045, .055), false},
+}
+
+// Blubber over the masses, in metres: thick on the trunk, thin on the
+// head and gone at the nose's tip. Chosen, under the 25 mm a search
+// summary gave for one resting seal; that page was not opened.
+const (
+	sealTrunkBlubber = .025
+	sealHeadBlubber  = .012
+	sealBlubberFall  = .55 // the X where the head's thin blubber begins
+	sealBlubberBlend = .08 // how far along X the two blend
+	sealNoseStart    = .80 // the X where the blubber thins to the tip
+	sealNoseTip      = .835
+)
+
+// sealSoftness is how far, in metres, the join of two masses is rounded
+// rather than creased: the width of their soft maximum. Chosen.
+const sealSoftness = .012
+
+// sealLeast is the smallest reach of the skin from its centre, in
+// metres, where no mass lies, as at the tip of the tail. Chosen.
+const sealLeast = .004
+
+var errSealMassBone = errors.New("harbor seal: a mass's bone is not here")
+
+// sealBody is the masses placed in the rest space of the skeleton.
+type sealBody struct{ centres, halves []maths.Vec }
+
+// newSealBody places every mass on its bone, a mirrored one on both
+// sides.
+func newSealBody(bones *sealBones) (sealBody, error) {
+	var body sealBody
+	for _, mass := range sealMasses {
+		sides := []float64{1}
+		if mass.mirrored {
+			sides = []float64{-1, 1}
+		}
+		for _, side := range sides {
+			head, _, found := bones.ends(sealSideBone(mass.bone, side))
+			if !found {
+				return sealBody{}, errSealMassBone
+			}
+			body.centres = append(body.centres,
+				head.Add(sealMirror(mass.offset, side)))
+			body.halves = append(body.halves, mass.half)
+		}
+	}
+	return body, nil
+}
+
+// sealSideBone is a right-side bone's name for the side; a name with no
+// side is itself.
+func sealSideBone(name string, side float64) string {
+	return strings.Replace(name, "-right-", "-"+sealSideName(side)+"-", 1)
+}
+
+// reach is how far the body's surface lies from centre along way, a
+// unit direction: the soft maximum of where way leaves each mass it
+// passes through, and the blubber over it.
+func (body sealBody) reach(centre, way maths.Vec) float64 {
+	total, found := 0.0, false
+	for index, middle := range body.centres {
+		out, through := sealExit(centre, way, middle, body.halves[index])
+		if through {
+			total += math.Exp(out / sealSoftness)
+			found = true
+		}
+	}
+	reach := sealLeast
+	if found {
+		reach = math.Max(reach, sealSoftness*math.Log(total))
+	}
+	return reach + sealBlubber(centre.X)
+}
+
+// sealBlubber is the blubber's depth at x.
+func sealBlubber(x float64) float64 {
+	head := maths.Smooth(sealBlubberFall-sealBlubberBlend,
+		sealBlubberFall+sealBlubberBlend, x)
+	depth := sealTrunkBlubber + (sealHeadBlubber-sealTrunkBlubber)*head
+	return depth * (1 - maths.Smooth(sealNoseStart, sealNoseTip, x))
+}
+
+// sealExit is how far along way from start a ray leaves the ellipsoid
+// of centre middle and half axes half, and whether it leaves it ahead
+// of start at all.
+func sealExit(start, way, middle, half maths.Vec) (float64, bool) {
+	scale := func(point maths.Vec) maths.Vec {
+		return maths.V(point.X/half.X, point.Y/half.Y, point.Z/half.Z)
+	}
+	from, toward := scale(start.Sub(middle)), scale(way)
+	a := toward.Dot(toward)
+	b := 2 * from.Dot(toward)
+	c := from.Dot(from) - 1
+	discriminant := b*b - 4*a*c
+	if discriminant < 0 {
+		return 0, false
+	}
+	far := (-b + math.Sqrt(discriminant)) / (2 * a)
+	return far, far > 0
+}
+
+// shape is each rest ring moved out or in along its own spokes to the
+// body's surface. The rings are changed in place and returned.
+func (body sealBody) shape(rings [][]maths.Vec) [][]maths.Vec {
+	for _, ring := range rings {
+		centre := geometry.Middle(ring)
+		for index, point := range ring {
+			way := point.Sub(centre).Unit()
+			ring[index] = centre.Add(way.Scale(body.reach(centre, way)))
+		}
+	}
+	return rings
 }

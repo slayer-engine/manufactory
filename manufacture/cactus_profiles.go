@@ -4,9 +4,11 @@ import (
 	_ "embed"
 	"fmt"
 	"sync"
+
+	"github.com/janearc/slayer/manufacture/profilecheck"
 )
 
-//go:embed cactus-profiles.yaml
+//go:embed plants/cacti/cactus-profiles.yaml
 var cactusProfilesRaw []byte
 
 // cactusSpeciesFields are authored dimensions and looks. Detail and resource
@@ -33,15 +35,13 @@ type CactusProfiles struct {
 
 // ReadCactusProfiles reads a bounded, checked book without global mutation.
 func ReadCactusProfiles(file string, raw []byte) (*CactusProfiles, error) {
-	rows, err := readPlantBook[cactusProfile](file, raw, nil)
+	rows, err := profilecheck.PlantRows[cactusProfile](file, raw, nil)
 	if err != nil {
 		return nil, err
 	}
 	book := &CactusProfiles{profiles: make(map[string]cactusProfile, len(rows))}
 	for _, profile := range rows {
-		if profile.Kind == "" || profile.By == "" || profile.Date == "" ||
-			(profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") ||
-			((profile.Status == "read" || profile.Status == "derived") && profile.Source == "") {
+		if !profilecheck.Authored(profile.Kind, profile.Status, profile.By, profile.Date, profile.Source) {
 			return nil, fmt.Errorf("manufacture: %s: invalid cactus provenance for %q", file, profile.Kind)
 		}
 		if _, ok := book.profiles[profile.Kind]; ok {
@@ -55,7 +55,7 @@ func ReadCactusProfiles(file string, raw []byte) (*CactusProfiles, error) {
 				return nil, fmt.Errorf("manufacture: %s: cactus %q needs a numeric %s", file, profile.Kind, name)
 			}
 		}
-		plant := saguaro{values: profile.Values}
+		plant := columnarCactus{values: profile.Values}
 		if err := plant.validCactusChoices(); err != nil {
 			return nil, fmt.Errorf("manufacture: %s: cactus %q: %w", file, profile.Kind, err)
 		}
@@ -73,7 +73,7 @@ func (book *CactusProfiles) NewCactus(name string) (Kind, error) {
 	if !ok {
 		return Kind{}, fmt.Errorf("manufacture: no cactus profile %q", name)
 	}
-	return Kind{name: name, how: saguaro{name: name, values: profile.Values, spinesCache: &book.spines}}, nil
+	return Kind{name: name, how: columnarCactus{name: name, values: profile.Values, spinesCache: &book.spines}}, nil
 }
 
 // NewSaguaro selects the saguaro profile from this book.

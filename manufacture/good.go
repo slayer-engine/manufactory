@@ -245,10 +245,10 @@ func newGood(shape form, fine cut) (good, error) {
 // grow is a thing grown from a seed to a size, or why it cannot be: a
 // spruce, a fern.
 func grow(grown growth, to size, from seed) (good, error) {
-	if grown.stem.pieces < 1 || !from.made() {
+	if grown.Stem.Pieces < 1 || !from.made() {
 		return good{}, errGood
 	}
-	parts, err := grown.parts(place{size: to}, from)
+	parts, err := grownParts(grown, place{Size: to}, from)
 	if err != nil {
 		return good{}, err
 	}
@@ -327,4 +327,25 @@ func (made good) things(at maths.Subspace) ([]thing.Thing, error) {
 		})
 	}
 	return things, nil
+}
+
+// withMeshGroups validates each material before installing any groups.
+// Slot order keeps body errors ahead of foliage errors.
+func (made good) withMeshGroups(members map[slot][]shape.MeshMember) (good, error) {
+	order := make([]int, 0, len(members))
+	for of := range members {
+		order = append(order, int(of))
+	}
+	sort.Ints(order)
+	groups := make(map[slot]*shape.MeshGroup, len(members))
+	for _, index := range order {
+		of := slot(index)
+		group, err := shape.NewMeshGroup(members[of])
+		if err != nil {
+			return good{}, err
+		}
+		groups[of] = group
+	}
+	made.groups = groups
+	return made, nil
 }

@@ -5,6 +5,7 @@ package manufacture
 import (
 	"crypto/sha256"
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
@@ -72,8 +73,8 @@ func TestBioformMesherKeepsPreconsolidationGeometry(t *testing.T) {
 		vertices, faces int
 		want            string
 	}{
-		{"coarse", bioformFieldMesh, 2728, 5452, "482fb7e7a60bba39382bc52b1fdeb60d657e5ca6f7cbacf8ade484f66efd2fa1"},
-		{"fine", bioformFieldMeshFine, 7984, 15964, "9f8b0125e0b6fe20abbbb23b6490cf42ea48b1f4291296fabb6178fc155d8b2e"},
+		{"coarse", geometry.FieldMesh, 2728, 5452, "482fb7e7a60bba39382bc52b1fdeb60d657e5ca6f7cbacf8ade484f66efd2fa1"},
+		{"fine", geometry.FieldMeshFine, 7984, 15964, "9f8b0125e0b6fe20abbbb23b6490cf42ea48b1f4291296fabb6178fc155d8b2e"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			result, err := test.build(field, warp)

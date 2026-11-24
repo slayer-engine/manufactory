@@ -159,5 +159,13 @@ func TestAllosaurusProfileScaleAndBlackAreApplied(t *testing.T) {
 }
 
 func defaultAllosaurusProfileKind(seconds float64) theropodKind {
-	return theropodKind{profile: defaultAllosaurusProfile, seconds: seconds}
+	book, err := ReadTheropodProfiles("allosaurus-profiles.yaml", allosaurusProfilesRaw)
+	if err != nil {
+		panic(err)
+	}
+	row, err := book.NewAllosaurus(seconds)
+	if err != nil {
+		panic(err)
+	}
+	return row.how.(theropodKind)
 }

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/plants/ferns"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/texture"
@@ -63,8 +64,7 @@ func (of span) watts(share float64) measure.Power {
 // count is pick for whole numbers: each from the least to the most is
 // as likely as the next.
 func (of span) count(share float64) int {
-	wide := of.most - of.least + 1
-	return int(of.least + math.Min(math.Floor(share*wide), wide-1))
+	return maths.CountBetween(of.least, of.most, share)
 }
 
 // the places a row's picks are drawn from in its seed. the thing
@@ -120,9 +120,6 @@ func table() map[string]maker {
 		"bonfire": pyreRow(), "spotlight": spotRow(), "maser": maserRow(),
 		"home": homeRow()}
 	rows["guide-star-launcher"] = guideLauncher{}
-	rows["orca-clean-05"] = orcaClean05Kind{}
-	rows["orca-clean-05-bones"] = orcaClean05Still{bones: true}
-	rows["orca-clean-05-spy-hop"] = orcaClean05Still{}
 	rows["hatz-gargoyle"] = hatzGargoyleKind{}
 	rows["soho"] = soho{}
 	rows["cassini"] = cassiniHuygens{}
@@ -207,9 +204,6 @@ func table() map[string]maker {
 		rows[name] = row
 	}
 	for name, row := range boatRows() {
-		rows[name] = row
-	}
-	for name, row := range kelpRows() {
 		rows[name] = row
 	}
 	for name, row := range bubblesRows() {
@@ -480,8 +474,8 @@ func resampled(joints []joint, count int) []joint {
 		low := min(int(place), len(joints)-2)
 		f := place - float64(low)
 		a, b := joints[low], joints[low+1]
-		out[at] = joint{ofGirth: a.ofGirth + f*(b.ofGirth-a.ofGirth),
-			ofLength: a.ofLength + f*(b.ofLength-a.ofLength)}
+		out[at] = joint{OfGirth: a.OfGirth + f*(b.OfGirth-a.OfGirth),
+			OfLength: a.OfLength + f*(b.OfLength-a.OfLength)}
 	}
 	return out
 }
@@ -516,8 +510,8 @@ func (tree whorled) flowing(pieces int, wander float64) whorled {
 // flow in grownPieces pieces rather than kink in three.
 func (row conifer) taller(times float64) conifer {
 	row.tall = span{row.tall.least * times, row.tall.most * times}
-	row.hangs.reach *= math.Pow(times, branchGrowth-1)
-	row.hangs.own = grownGirth
+	row.hangs.Reach *= math.Pow(times, branchGrowth-1)
+	row.hangs.Own = grownGirth
 	fill := math.Pow(times, whorlFill)
 	row.lowest = span{row.lowest.least * fill, row.lowest.most * fill}
 	row.grows = row.grows.flowing(grownPieces, grownWander)
@@ -539,7 +533,7 @@ const (
 // their shape and takes the spacing.
 func (row conifer) branched() conifer {
 	pieces := float64(row.grows.branch.pieces)
-	longest := row.hangs.reach * (row.tall.least + row.tall.most) / 2
+	longest := row.hangs.Reach * (row.tall.least + row.tall.most) / 2
 	each := math.Max(2, longest/pieces/sideSpacing)
 	sides := branchlets{
 		per:   span{0.8 * each, 1.2 * each},
@@ -550,7 +544,7 @@ func (row conifer) branched() conifer {
 	// a side branch is sized against the piece it stands on, so a share
 	// of the whole limb is that share times the pieces, as the redwood's
 	// branchlets are
-	sides.set.reach = sideReach * pieces
+	sides.set.Reach = sideReach * pieces
 	if row.grows.shoots != nil {
 		sides.shoot = row.grows.shoots.shoot
 		sides.set = row.grows.shoots.set
@@ -567,14 +561,14 @@ func (row conifer) branched() conifer {
 // measured.
 func spruceSides() habit {
 	return habit{
-		turn:  measure.Radians(fullTurn / 2),
-		start: 0.05, top: 0.95,
-		thinning: 0, fewest: 1,
-		stray: 0.1,
-		low:   measure.Degrees(55), lift: measure.Degrees(10),
-		sway:  measure.Degrees(10),
-		reach: 1, shortening: 0.3, uneven: 0.25,
-		girth: 0.4, least: 0.002,
+		Turn:  measure.Radians(fullTurn / 2),
+		Start: 0.05, Top: 0.95,
+		Thinning: 0, Fewest: 1,
+		Stray: 0.1,
+		Low:   measure.Degrees(55), Lift: measure.Degrees(10),
+		Sway:  measure.Degrees(10),
+		Reach: 1, Shortening: 0.3, Uneven: 0.25,
+		Girth: 0.4, Least: 0.002,
 	}
 }
 
@@ -618,7 +612,7 @@ func (row conifer) scaffold(from seed) (good, error) {
 // in its looks.
 func grownIn(grown growth, length, girth measure.Length,
 	in maths.Subspace, from seed, dressed looks) (good, error) {
-	made, err := grow(grown, size{length: length, girth: girth},
+	made, err := grow(grown, size{Length: length, Girth: girth},
 		from.sprout(growing, 0))
 	if err != nil {
 		return good{}, err
@@ -633,12 +627,13 @@ func grownIn(grown growth, length, girth measure.Length,
 type fern struct {
 	long, stalk, fronds, leaflets span
 	dressed                       looks
+	anatomy                       ferns.Anatomy
 }
 
 // made is a fern from a seed.
 func (row fern) made(from seed) (good, error) {
-	grown, err := fernGrowth(row.fronds.count(from.draw(picking, 2, 0)),
-		row.leaflets.count(from.draw(picking, 3, 0)))
+	grown, err := ferns.Growth(row.fronds.count(from.draw(picking, 2, 0)),
+		row.leaflets.count(from.draw(picking, 3, 0)), int(body), int(leaf), row.anatomy)
 	if err != nil {
 		return good{}, err
 	}
@@ -718,14 +713,14 @@ func logRow() log {
 // square to the trunk.
 func stubHabit() habit {
 	return habit{
-		turn:  spruceHabit().turn,
-		start: 0.15, top: 0.85,
-		thinning: 0, fewest: 1,
-		stray: 0.1,
-		low:   measure.Degrees(80), lift: measure.Degrees(0),
-		sway:  measure.Degrees(15),
-		reach: 0.05, shortening: 0, uneven: 0.4,
-		girth: 0.5, least: 0.008,
+		Turn:  measure.Radians(math.Pi * (3 - math.Sqrt(5))),
+		Start: 0.15, Top: 0.85,
+		Thinning: 0, Fewest: 1,
+		Stray: 0.1,
+		Low:   measure.Degrees(80), Lift: measure.Degrees(0),
+		Sway:  measure.Degrees(15),
+		Reach: 0.05, Shortening: 0, Uneven: 0.4,
+		Girth: 0.5, Least: 0.008,
 	}
 }
 
@@ -734,12 +729,12 @@ func stubHabit() habit {
 func (row log) made(from seed) (good, error) {
 	long := row.long.metres(from.draw(picking, 0, 0))
 	girth := long.Times(row.thick.pick(from.draw(picking, 1, 0)))
-	trunk, err := sleeved([]joint{{ofGirth: 1}, {ofGirth: row.taper}},
+	trunk, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: row.taper}},
 		row.around, body)
 	if err != nil {
 		return good{}, err
 	}
-	stub, err := sleeved([]joint{{ofGirth: 1}, {}}, row.stubAround,
+	stub, err := sleeved([]joint{{OfGirth: 1}, {}}, row.stubAround,
 		body)
 	if err != nil {
 		return good{}, err

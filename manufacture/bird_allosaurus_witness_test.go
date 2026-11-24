@@ -83,7 +83,7 @@ var allosaurusBaselineWitness = map[float64]string{
 }
 
 func TestBirdAllosaurusBaselineWitness(t *testing.T) {
-	for _, species := range birdRead.keys() {
+	for _, species := range birdRead.Species() {
 		for _, stance := range birdStances {
 			parts, _, err := birdThings(species, stance, sow(7), maths.Local())
 			if err != nil {

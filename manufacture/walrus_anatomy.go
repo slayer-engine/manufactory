@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"sync"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
@@ -23,9 +24,12 @@ var walrusFrame = walrusSkullOf(walrusRest)
 
 // walrusRig keeps all anatomy derived from one skeleton together.
 type walrusRig struct {
-	body  *walrusBones
-	frame walrusSkullFrame
-	rays  [][walrusDigitCount][]maths.Vec
+	body          *walrusBones
+	frame         walrusSkullFrame
+	rays          [][walrusDigitCount][]maths.Vec
+	outlineOnce   sync.Once
+	cachedOutline *walrusOutline
+	outlineFault  error
 }
 
 func newWalrusRig(profile pinnipedProfile) (*walrusRig, error) {
@@ -34,7 +38,11 @@ func newWalrusRig(profile pinnipedProfile) (*walrusRig, error) {
 	if body.fault != nil {
 		return nil, body.fault
 	}
-	return &walrusRig{body: body, frame: frame, rays: walrusFlipperRays(body)}, nil
+	rig := &walrusRig{body: body, frame: frame, rays: walrusFlipperRays(body)}
+	if err := rig.checkWalrusOutline(); err != nil {
+		return nil, err
+	}
+	return rig, nil
 }
 
 func defaultWalrusRig() *walrusRig {
@@ -55,25 +63,10 @@ func walrusSkullOf(body *walrusBones) walrusSkullFrame {
 	return skull.frame
 }
 
-// walrusCanineOf is the tusk on one side of the skeleton at rest. A
-// skeleton with no such tusk is given a fault, which refuses every pose.
-func walrusCanineOf(side float64) walrusCanine {
-	name := "tusk " + walrusSideName(side)
-	canine, ok := walrusRest.forms[name].(walrusCanine)
-	if !ok && walrusRest.fault == nil {
-		walrusRest.fault = fmt.Errorf("%w: the %s", errWalrusForm, name)
-	}
-	return canine
-}
-
 // walrusMasses is the flesh of the four flippers on their bones and the
 // lids of the eyes on the outline given. The body, neck and head are that
 // one outline, from the stations in walrus_outline.go, and these are
 // joined to it.
-func walrusMasses(outline *walrusOutline) ([]walrusMass, error) {
-	return defaultWalrusRig().walrusMasses(outline)
-}
-
 func (rig *walrusRig) walrusMasses(outline *walrusOutline) ([]walrusMass, error) {
 	lids, err := rig.walrusLids(outline)
 	if err != nil {
@@ -130,8 +123,6 @@ func walrusLineDistance(p maths.Vec, line []maths.Vec) float64 {
 // walrusLimbShare is how much of a flipper's own skin there is at p: one
 // on and between its rays, nought on the body away from them. The hide's
 // colour uses it to darken the flippers.
-func walrusLimbShare(p maths.Vec) float64 { return defaultWalrusRig().walrusLimbShare(p) }
-
 func (rig *walrusRig) walrusLimbShare(p maths.Vec) float64 {
 	const near, far = .05, .11
 	nearest := math.Inf(1)

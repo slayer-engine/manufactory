@@ -30,6 +30,14 @@ var testPlantBooks = sync.OnceValues(func() (map[string]*PlantBook, error) {
 })
 
 func testKind(name string) (kind, error) {
+	switch name {
+	case "orca-clean-05":
+		return defaultWhaleProfiles.NewOrca("swim", "")
+	case "orca-clean-05-spy-hop":
+		return defaultWhaleProfiles.NewOrca("spy-hop", "")
+	case "orca-clean-05-bones":
+		return defaultWhaleProfiles.NewOrca("", "bones")
+	}
 	books, err := testPlantBooks()
 	if err != nil {
 		return kind{}, err

@@ -1,0 +1,135 @@
+# Each figure says whether it was chosen or read. The monk seal uses the
+# same rest skeleton as the harbor seal, under its own outline; its counts
+# are modelling choices, not claims about the monk seal's measurements.
+profiles:
+- kind: harbor-seal
+  form: harbor-loft
+  status: picked
+  by: Tinker
+  date: 2026-11-24
+  cervical: 7
+  thoracic: 15
+  lumbar: 5
+  sacral: 1
+  caudal: 12
+  sternal-ribs: 10
+  sternebrae: 8
+  ankle-forward: 0
+  # Rest-space stations: x, half-height, half-width and centre height.
+  length: 1.75
+  outline:
+    - [-.9200, .0060, .0080, -.015]
+    - [-.8600, .0260, .0300, -.012]
+    - [-.8052, .0640, .0876, -.008]
+    - [-.6619, .1227, .1303, 0]
+    - [-.3877, .1750, .1858, .012]
+    - [-.1421, .1992, .2116, .025]
+    - [.1115, .2048, .2174, .035]
+    - [.3183, .1956, .2077, .045]
+    - [.5551, .1400, .1550, .060]
+    - [.6650, .0960, .1080, .066]
+    - [.7226, .0760, .0870, .068]
+    - [.7500, .0690, .0790, .067]
+    - [.7750, .0590, .0700, .064]
+    - [.8000, .0480, .0590, .060]
+    - [.8220, .0330, .0400, .057]
+    - [.8300, .0190, .0230, .056]
+  # These drawn-rig studies do not use the loft skeleton counts below.
+  # Wetness and nostril closure are picked appearances, not measurements.
+  studies:
+    detailed-wet: {scaffold: detailed-rig, status: picked, by: Tinker, date: 2026-11-24, wet: 0.85, nostrils: 0.8}
+    detailed-dry: {scaffold: detailed-rig, status: picked, by: Tinker, date: 2026-11-24, wet: 0, nostrils: 1}
+    bay: {scaffold: bay-rig, status: picked, by: Tinker, date: 2026-11-24}
+  evidence:
+    cervical: {basis: picked}
+    thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 15}
+    lumbar: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 5}
+    sacral: {basis: picked}
+    caudal: {basis: picked}
+    sternal-ribs: {basis: picked}
+    sternebrae: {basis: picked}
+    ankle-forward: {basis: picked}
+- kind: hawaiian-monk-seal
+  form: monk-loft
+  status: picked
+  by: Tinker
+  date: 2026-11-24
+  cervical: 7
+  thoracic: 15
+  lumbar: 5
+  sacral: 1
+  caudal: 12
+  sternal-ribs: 10
+  sternebrae: 8
+  ankle-forward: 0
+  # Rest-space stations: x, half-height, half-width and centre height.
+  length: 2.13
+  outline:
+    - [-.9200, .0060, .0080, -.015]
+    - [-.8600, .0240, .0280, -.012]
+    - [-.8052, .0600, .0820, -.008]
+    - [-.6619, .1150, .1220, 0]
+    - [-.3877, .1640, .1740, .012]
+    - [-.1421, .1870, .1980, .025]
+    - [.1115, .1920, .2036, .035]
+    - [.3183, .1835, .1945, .045]
+    - [.5551, .1280, .1434, .060]
+    - [.6650, .0880, .1040, .066]
+    - [.7226, .0660, .0848, .068]
+    - [.7500, .0600, .0770, .067]
+    - [.7750, .0520, .0680, .064]
+    - [.8000, .0430, .0580, .060]
+    - [.8220, .0300, .0400, .057]
+    - [.8300, .0180, .0230, .056]
+  evidence:
+    cervical: {basis: picked}
+    thoracic: {basis: picked}
+    lumbar: {basis: picked}
+    sacral: {basis: picked}
+    caudal: {basis: picked}
+    sternal-ribs: {basis: picked}
+    sternebrae: {basis: picked}
+    ankle-forward: {basis: picked}
+- kind: walrus
+  form: walrus
+  status: picked
+  by: Tinker
+  date: 2026-11-24
+  cervical: 7
+  thoracic: 14
+  lumbar: 6
+  sacral: 3
+  caudal: 9
+  sternal-ribs: 9
+  sternebrae: 8
+  ankle-forward: 2.6
+  # Picked stations: distance behind nose, half-width, back, underside, exponent.
+  walrus-outline:
+    - [0.00, .172, .760, .480, 3.4]
+    - [0.05, .190, .795, .470, 3.4]
+    - [0.12, .198, .830, .465, 3.1]
+    - [0.22, .200, .865, .455, 2.8]
+    - [0.33, .205, .905, .440, 2.6]
+    - [0.45, .245, .915, .380, 2.4]
+    - [0.60, .330, .925, .260, 2.3]
+    - [0.80, .440, .945, .090, 2.2]
+    - [0.95, .480, .955, -.020, 2.2]
+    - [1.10, .498, .940, -.070, 2.2]
+    - [1.30, .502, .915, -.080, 2.2]
+    - [1.60, .478, .865, -.080, 2.2]
+    - [1.90, .434, .820, -.070, 2.2]
+    - [2.20, .372, .735, -.060, 2.2]
+    - [2.50, .305, .610, -.040, 2.2]
+    - [2.75, .230, .480, -.010, 2.2]
+    - [2.92, .160, .355, .020, 2.2]
+    - [3.02, .095, .250, .050, 2.2]
+    - [3.09, .030, .140, .080, 2.0]
+  evidence:
+    cervical: {basis: picked}
+    thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 14}
+    lumbar: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 6}
+    sacral: {basis: picked}
+    caudal: {basis: picked}
+    sternal-ribs: {basis: picked}
+    sternebrae: {basis: picked}
+    ankle-forward: {basis: picked}

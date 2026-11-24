@@ -38,6 +38,39 @@ func TestAnimalBookSharesFamilyOptionRules(t *testing.T) {
 	}
 }
 
+func TestAnimalBookWhaleOptions(t *testing.T) {
+	file, raw, err := EmbeddedAnimalBook("whale")
+	if err != nil {
+		t.Fatal(err)
+	}
+	book, err := ReadAnimalBook("whale", file, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	swim, spy, bones, volumes, blank, study := "swim", "spy-hop", "bones", "volumes", "", "study"
+	zero := 0
+	for _, tc := range []struct {
+		options          AnimalOptions
+		valid, deforming bool
+	}{
+		{AnimalOptions{Species: "orca"}, true, true},
+		{AnimalOptions{Species: "orca", Pose: &swim}, true, true},
+		{AnimalOptions{Species: "orca", Pose: &spy}, true, false},
+		{AnimalOptions{Species: "orca", Representation: &bones}, true, false},
+		{AnimalOptions{Species: "orca", Pose: &spy, Representation: &bones}, false, false},
+		{AnimalOptions{Species: "orca", Representation: &volumes}, false, false},
+		{AnimalOptions{Species: "orca", Pose: &blank}, false, false},
+		{AnimalOptions{Species: "orca", Representation: &blank}, false, false},
+		{AnimalOptions{Species: "orca", Count: &zero}, false, false},
+		{AnimalOptions{Species: "orca", Study: &study}, false, false},
+	} {
+		row, err := book.New(tc.options)
+		if (err == nil) != tc.valid || (err == nil && Deforms(row) != tc.deforming) {
+			t.Errorf("%+v: %v", tc.options, err)
+		}
+	}
+}
+
 func TestAnimalBookPinnipedStudiesAndRepresentations(t *testing.T) {
 	name, raw, err := EmbeddedAnimalBook("pinniped")
 	if err != nil {

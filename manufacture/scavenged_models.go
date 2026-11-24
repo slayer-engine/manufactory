@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	avian "github.com/janearc/slayer/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
 	"sync"
 )
 
@@ -14,6 +15,19 @@ var scavengedModels = sync.OnceValues(func() (map[string]func() (Kind, error), e
 	add := func(name string, makeModel func() (Kind, error)) {
 		if collision == nil {
 			collision = addScavengedModel(models, name, makeModel)
+		}
+	}
+	if kelpError != nil {
+		return nil, kelpError
+	}
+	for _, forest := range []bool{false, true} {
+		prefix := "giant-kelp"
+		if forest {
+			prefix = "kelp-forest"
+		}
+		add(prefix, func() (Kind, error) { return defaultKelpProfiles.NewGiantKelp(defaultKelpWater, forest) })
+		for _, water := range []string{"slack", "moderate", "surge"} {
+			add(prefix+"-"+water, func() (Kind, error) { return defaultKelpProfiles.NewGiantKelp(water, forest) })
 		}
 	}
 	plants := &PlantProfiles{profiles: plantProfiles}
@@ -41,7 +55,7 @@ var scavengedModels = sync.OnceValues(func() (map[string]func() (Kind, error), e
 		return nil, err
 	}
 	for _, species := range []string{"black-faced-spoonbill", "little-egret", "grey-heron", "pacific-reef-heron", "yellow-legged-gull", "white-tern", "great-frigatebird", "white-tailed-tropicbird"} {
-		for _, stance := range []string{birdStanding, birdGliding, birdBones, birdOutlined} {
+		for _, stance := range []string{avian.Standing, avian.Gliding, avian.Bones, avian.Outlined} {
 			add("bird-"+species+"-"+stance, func() (Kind, error) { return birds.NewBird(species, stance) })
 		}
 	}
@@ -89,6 +103,15 @@ var scavengedModels = sync.OnceValues(func() (map[string]func() (Kind, error), e
 				return defaultPinnipedProfiles.NewPinnipedStudy(variant.species, variant.study)
 			}
 			return defaultPinnipedProfiles.NewPinnipedRepresentation(variant.species, variant.pose, variant.representation)
+		})
+	}
+	for _, variant := range []struct{ label, pose, representation string }{
+		{"orca-clean-05", "swim", ""},
+		{"orca-clean-05-spy-hop", "spy-hop", ""},
+		{"orca-clean-05-bones", "", "bones"},
+	} {
+		add(variant.label, func() (Kind, error) {
+			return defaultWhaleProfiles.NewOrca(variant.pose, variant.representation)
 		})
 	}
 	return models, collision

@@ -7,10 +7,12 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/numbers"
+	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/research"
 )
 
-//go:embed conifer-profiles.yaml
+//go:embed plants/conifers/conifer-profiles.yaml
 var defaultConiferProfilesRaw []byte
 
 var defaultConiferProfiles = mustConiferProfiles(defaultConiferProfilesRaw)
@@ -83,15 +85,13 @@ type coniferShoots struct {
 // ReadConiferProfiles validates a bounded external book without registering
 // its species in global state. Angles low/lift/sway are degrees; turn is radians.
 func ReadConiferProfiles(file string, raw []byte) (*ConiferProfiles, error) {
-	rows, err := readPlantBook[coniferProfile](file, raw, nil)
+	rows, err := profilecheck.PlantRows[coniferProfile](file, raw, nil)
 	if err != nil {
 		return nil, err
 	}
 	profiles := make(map[string]coniferProfile, len(rows))
 	for _, p := range rows {
-		if p.Kind == "" || p.By == "" || p.Date == "" ||
-			(p.Status != "picked" && p.Status != "read" && p.Status != "derived") ||
-			((p.Status == "read" || p.Status == "derived") && p.Source == "") {
+		if !profilecheck.Authored(p.Kind, p.Status, p.By, p.Date, p.Source) {
 			return nil, fmt.Errorf("%s: invalid conifer provenance for %q", file, p.Kind)
 		}
 		if _, exists := profiles[p.Kind]; exists {
@@ -145,11 +145,11 @@ func (h coniferHabit) make() (habit, error) {
 	if h.Fewest < 1 || h.Fewest > 64 {
 		return habit{}, fmt.Errorf("invalid minimum branches")
 	}
-	made := habit{turn: measure.Radians(h.Turn), start: h.Start, top: h.Top, thinning: h.Thinning,
-		fewest: h.Fewest, stray: h.Stray, low: measure.Degrees(h.Low), lift: measure.Degrees(h.Lift),
-		sway: measure.Degrees(h.Sway), reach: h.Reach, shortening: h.Shortening, uneven: h.Uneven,
-		girth: h.Girth, least: h.Least, own: h.Own}
-	if err := made.sound(); err != nil {
+	made := habit{Turn: measure.Radians(h.Turn), Start: h.Start, Top: h.Top, Thinning: h.Thinning,
+		Fewest: h.Fewest, Stray: h.Stray, Low: measure.Degrees(h.Low), Lift: measure.Degrees(h.Lift),
+		Sway: measure.Degrees(h.Sway), Reach: h.Reach, Shortening: h.Shortening, Uneven: h.Uneven,
+		Girth: h.Girth, Least: h.Least, Own: h.Own}
+	if err := made.Sound(); err != nil {
 		return habit{}, err
 	}
 	return made, nil
@@ -164,9 +164,9 @@ func (s coniferSleeve) make() (round, error) {
 		if !finite(p[0]) || !finite(p[1]) || p[0] < 0 || p[1] < 0 || p[0] > maximumPlantFigure || p[1] > maximumPlantFigure {
 			return round{}, fmt.Errorf("invalid sleeve joint")
 		}
-		joints[i] = joint{ofGirth: p[0], ofLength: p[1]}
+		joints[i] = joint{OfGirth: p[0], OfLength: p[1]}
 	}
-	if !jointed(joints) {
+	if !branching.Jointed(joints) {
 		return round{}, fmt.Errorf("invalid sleeve joints")
 	}
 	return round{joints: joints, sides: s.Sides}, nil
@@ -250,12 +250,12 @@ func (p coniferProfile) row() (conifer, error) {
 			return conifer{}, fmt.Errorf("shoot and foliage joints disagree")
 		}
 		grow.shoots = &branchlets{per: per, shoot: shoot, set: set, wear: sleeveFoliage(wear)}
-		maxSprays = int(per.most) * max(1, set.fewest) * shoot.pieces
+		maxSprays = int(per.most) * max(1, set.Fewest) * shoot.pieces
 	}
 	whorls := int(math.Ceil(height.most / between.least))
 	// Each branch piece carries bark and clad; a shoot whorl can carry
 	// more than one shoot when its habit says a higher minimum.
-	parts := int64(whorls) * int64(max(int(lowest.most), h.fewest)) *
+	parts := int64(whorls) * int64(max(int(lowest.most), h.Fewest)) *
 		int64(branch.pieces) * int64(2+maxSprays)
 	if parts > 100000 {
 		return conifer{}, fmt.Errorf("conifer exceeds branch budget")

@@ -215,7 +215,7 @@ func familyOf(how maker) string {
 		return "engine"
 	case scaleHuman:
 		return "scale reference"
-	case orcaClean05Kind, orcaClean05Still, baySealKind, walrusKind,
+	case whaleSwim, whaleStill, reptileStudy, baySealKind, walrusKind,
 		harborSealKind, harborSealBonesKind, sealLoftedKind,
 		birdKind, fishRow, fishSchoolRow:
 		return "animal"
@@ -231,9 +231,10 @@ func familyOf(how maker) string {
 		return "summit instrument"
 	case personalTelescope:
 		return "personal telescope"
-	case physicalSpruce, conifer, seasonalPlant, saguaro, shootKind, fern,
-		kelpRow:
+	case physicalSpruce, conifer, seasonalPlant, columnarCactus, shootKind, fern:
 		return "plant"
+	case kelpRow:
+		return "alga"
 	case yardEquipment, owlShelter, guideLauncher, scaffolding, j58Stand:
 		return "site equipment"
 	case truck:

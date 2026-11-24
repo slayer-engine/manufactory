@@ -39,7 +39,7 @@ type round struct {
 func girths(shares ...float64) []joint {
 	joints := make([]joint, len(shares))
 	for at, share := range shares {
-		joints[at] = joint{ofGirth: share}
+		joints[at] = joint{OfGirth: share}
 	}
 	return joints
 }
@@ -48,7 +48,7 @@ func girths(shares ...float64) []joint {
 func lengths(shares ...float64) []joint {
 	joints := make([]joint, len(shares))
 	for at, share := range shares {
-		joints[at] = joint{ofLength: share}
+		joints[at] = joint{OfLength: share}
 	}
 	return joints
 }
@@ -56,7 +56,7 @@ func lengths(shares ...float64) []joint {
 // tapering is a trunk's two joints: its whole girth at its foot, and a
 // hundredth of its length at its tip.
 func tapering() []joint {
-	return []joint{{ofGirth: 1}, {ofLength: 0.01}}
+	return []joint{{OfGirth: 1}, {OfLength: 0.01}}
 }
 
 // in is the sleeve of this shape, of a matter.
@@ -145,7 +145,7 @@ func (tree whorled) branching(bark, clad sleeve, sprays int,
 		if err != nil {
 			return growth{}, err
 		}
-		bough.wander = tree.branch.wander
+		bough.Wander = tree.branch.wander
 		return newGrowth(bough)
 	}
 	shoots, err := newWhorls(sprays, 1, tree.shoots.set)
@@ -156,10 +156,10 @@ func (tree whorled) branching(bark, clad sleeve, sprays int,
 	if err != nil {
 		return growth{}, err
 	}
-	worn.terminal = true
+	worn.Terminal = true
 	carrying, err := stemCarrying(tree.branch.pieces, tree.branch.droop,
 		[]sleeve{bark, clad}, shoots, tree.shoots.shoot.pieces,
 		tree.shoots.shoot.droop, []sleeve{worn})
-	carrying.stem.wander = tree.branch.wander
+	carrying.Stem.Wander = tree.branch.wander
 	return carrying, err
 }

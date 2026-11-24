@@ -90,7 +90,7 @@ func TestWalrusOutlineHasNoRingBeadOrWaist(t *testing.T) {
 
 func TestWalrusHeadIsSmallOnItsNeck(t *testing.T) {
 	outline := testWalrusOutline(t)
-	eyes := outline.at(walrusEyeSocket(1).X).wide
+	eyes := outline.at(defaultWalrusRig().walrusEyeSocket(1).X).wide
 	shoulders := outline.at(outline.last - .95).wide
 	if !(eyes < .5*shoulders) {
 		t.Fatalf("the head is %.3f wide at the eyes, the shoulders %.3f",

@@ -352,7 +352,8 @@ func TestTheFacesAGoodComesToAreTheFacesItHolds(t *testing.T) {
 // repeat past what a made thing's budgets are drawn up within.
 func TestAKindTooHeavyForAPartIsDrawnAgain(t *testing.T) {
 	const kelp = "giant-kelp-moderate"
-	made, err := madePart(kelp, 1, "quick")
+	row := testKelp(t, false)
+	made, err := MakeWithComplexity(row, sow(1), "quick")
 	if err != nil {
 		t.Fatal(err)
 	}

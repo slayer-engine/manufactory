@@ -12,7 +12,7 @@ import (
 )
 
 func TestExternalConiferProfilesKeepExistingSpecimens(t *testing.T) {
-	raw, err := os.ReadFile("conifer-profiles.yaml")
+	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestExternalConiferProfilesKeepExistingSpecimens(t *testing.T) {
 }
 
 func TestExternalConiferProfilesRefuseBadData(t *testing.T) {
-	raw, err := os.ReadFile("conifer-profiles.yaml")
+	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +180,7 @@ func TestConiferProfileRequiresAtLeastOneWhorlAcrossRange(t *testing.T) {
 }
 
 func TestExternalConiferFoliageUsesTheSelectedProfile(t *testing.T) {
-	raw, err := os.ReadFile("conifer-profiles.yaml")
+	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -229,7 +229,7 @@ func TestConiferFoliageRefusesAnExcessiveAxisBeforeAllocating(t *testing.T) {
 }
 
 func TestConiferBookCacheBoundsAndRetainsExactGeometry(t *testing.T) {
-	raw, err := os.ReadFile("conifer-profiles.yaml")
+	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,7 +265,7 @@ func TestConiferBookCacheBoundsAndRetainsExactGeometry(t *testing.T) {
 }
 
 func TestConiferProfileMaturityNotesOnlyVerifiedSources(t *testing.T) {
-	raw, err := os.ReadFile("conifer-profiles.yaml")
+	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -297,7 +297,7 @@ func TestConiferProfileMaturityNotesOnlyVerifiedSources(t *testing.T) {
 }
 
 func TestConiferProfileCountsShootWhorlMinimumInBudget(t *testing.T) {
-	raw, err := os.ReadFile("conifer-profiles.yaml")
+	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -311,7 +311,7 @@ func TestConiferProfileCountsShootWhorlMinimumInBudget(t *testing.T) {
 }
 
 func TestConiferProfilesRejectUnmeshableNeedles(t *testing.T) {
-	raw, err := os.ReadFile("conifer-profiles.yaml")
+	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -133,15 +133,5 @@ func (plant seasonalPlant) foliage(made good, cells []plantAttachment,
 		}
 	}
 	made.parts = nil
-	made.groups = map[slot]*shape.MeshGroup{}
-	for role, members := range groups {
-		group, err := shape.NewMeshGroup(members)
-		if err != nil {
-			// Its caller refuses the incomplete plant.
-			//ninja:vow feint value API requires result
-			return good{}, err
-		}
-		made.groups[role] = group
-	}
-	return made, nil
+	return made.withMeshGroups(groups)
 }
