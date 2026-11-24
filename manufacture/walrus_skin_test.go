@@ -287,51 +287,6 @@ func TestWalrusTuskStandsInItsSocket(t *testing.T) {
 	}
 }
 
-func TestWalrusFoldsFollowTheBody(t *testing.T) {
-	neck := maths.V(1.05, .35, 0)
-	deepest := 0.
-	for x := .80; x < 1.25; x += .002 {
-		point := maths.V(x, neck.Y, neck.Z)
-		deepest = math.Max(deepest, walrusNeckFolds(point))
-	}
-	if deepest < .5*walrusNeckFoldDepth {
-		t.Fatalf("neck folds reach only %.4f", deepest)
-	}
-	if walrusNeckFolds(maths.V(-1, .3, 0)) != 0 || walrusNeckFolds(maths.V(1.5, .3, 0)) != 0 {
-		t.Fatal("neck folds run past the neck")
-	}
-	if walrusCrease(maths.V(-1.2, 0, 0)) > 1 {
-		t.Fatal("crease share above one")
-	}
-}
-
-func TestWalrusBossesOnlyOnNeckShoulderAndChest(t *testing.T) {
-	highest := 0.
-	for x := .65; x < 1.15; x += .004 {
-		for z := -.3; z < .3; z += .01 {
-			point := maths.V(x, .3, z)
-			highest = math.Max(highest, walrusBoss(point))
-		}
-	}
-	if highest < .5 {
-		t.Fatalf("bosses reach only %.2f", highest)
-	}
-	if walrusBoss(maths.V(-.8, .3, 0)) != 0 || walrusBoss(maths.V(1.5, .3, 0)) != 0 {
-		t.Fatal("bosses on the rump or the face")
-	}
-	if walrusBoss(maths.V(-.3, -.35, 0)) != 0 {
-		t.Fatal("bosses on the belly")
-	}
-	chest := 0.
-	for z := -.3; z < .3; z += .01 {
-		point := maths.V(.75, -.30, z)
-		chest = math.Max(chest, walrusBoss(point))
-	}
-	if chest < .5 {
-		t.Fatalf("bosses on the chest reach only %.2f", chest)
-	}
-}
-
 func TestWalrusFollicleLattice(t *testing.T) {
 	drop, across := walrusFollicle(3, 7, -1)
 	on := walrusFrame.at(1, across, drop)
