@@ -71,8 +71,7 @@ func (meshes *sharedMeshes) of(drawn *cities.Mesh) (*mesh.Mesh, error) {
 // its material, each placed where it was drawn. A drawing with no mesh or
 // no material is refused.
 func goodOfRendered(drawn []cities.Rendered) (good, error) {
-	made := good{dressed: looks{}, groups: map[slot]*shape.MeshGroup{},
-		groupParts: map[slot]int{}}
+	made := good{dressed: looks{}, groupParts: map[slot]int{}}
 	slots := map[string]slot{}
 	members := map[slot][]shape.MeshMember{}
 	var meshes sharedMeshes
@@ -96,21 +95,9 @@ func goodOfRendered(drawn []cities.Rendered) (good, error) {
 			lamps = append(lamps, one)
 		}
 	}
-	shaped, err := grouped(made, members)
+	shaped, err := made.withMeshGroups(members)
 	if err != nil {
 		return good{}, err
 	}
 	return lamped(shaped, lamps)
-}
-
-// grouped is the good with a group of the members of each slot.
-func grouped(made good, members map[slot][]shape.MeshMember) (good, error) {
-	for of, each := range members {
-		group, err := shape.NewMeshGroup(each)
-		if err != nil {
-			return good{}, err
-		}
-		made.groups[of], made.groupParts[of] = group, len(each)
-	}
-	return made, nil
 }

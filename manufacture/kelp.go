@@ -30,13 +30,6 @@ func (row kelpRow) madeAt(from seed, clock float64) (good, error) {
 		leaf:      plain("kelp blade", made.BladeColour[0], made.BladeColour[1], made.BladeColour[2]),
 		kelpFloat: plain("kelp bladder", made.FloatColour[0], made.FloatColour[1], made.FloatColour[2]),
 	}
-	grown := good{dressed: dressed, groups: map[slot]*shape.MeshGroup{}, groupParts: map[slot]int{}}
-	for of, members := range map[slot][]shape.MeshMember{body: made.Stipes, leaf: made.Blades, kelpFloat: made.Bladders} {
-		group, err := shape.NewMeshGroup(members)
-		if err != nil {
-			return good{}, err
-		}
-		grown.groups[of], grown.groupParts[of] = group, len(members)
-	}
-	return grown, nil
+	grown := good{dressed: dressed, groupParts: map[slot]int{}}
+	return grown.withMeshGroups(map[slot][]shape.MeshMember{body: made.Stipes, leaf: made.Blades, kelpFloat: made.Bladders})
 }

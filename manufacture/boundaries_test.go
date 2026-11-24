@@ -168,13 +168,17 @@ func TestFoliageGroupFailureReturnsNoPartialSpecimen(t *testing.T) {
 		t.Fatal(err)
 	}
 	box := maths.Box{Min: maths.Vec{}, Max: maths.V(1, 1, 0)}
-	original := good{extent: &box, dressed: looks{body: plain("test wood", .2, .1, .1)}}
+	original := good{extent: &box, dressed: looks{body: plain("test wood", .2, .1, .1)}, groupParts: map[slot]int{body: 23}}
 	// Both are invalid for different reasons. Body must be checked first.
 	_, err = original.withMeshGroups(map[slot][]shape.MeshMember{
 		leaf: {{Mesh: nil}}, body: nil,
 	})
 	if err == nil || !strings.Contains(err.Error(), "invalid mesh group member count") {
 		t.Fatalf("body must be refused before foliage: %v", err)
+	}
+	grouped, err := original.withMeshGroups(map[slot][]shape.MeshMember{body: {{Mesh: triangle}}})
+	if err != nil || grouped.groupParts[body] != 1 || original.groupParts[body] != 23 {
+		t.Fatalf("group success changed original part counts: %v", err)
 	}
 	for _, members := range [][2][]shape.MeshMember{
 		{nil, {{Mesh: triangle}}},
@@ -186,6 +190,9 @@ func TestFoliageGroupFailureReturnsNoPartialSpecimen(t *testing.T) {
 		}
 		if got.extent != nil || got.dressed != nil || len(got.groups) != 0 {
 			t.Fatal("group refusal returned a partially assembled specimen")
+		}
+		if len(original.groupParts) != 1 || original.groupParts[body] != 23 {
+			t.Fatal("group refusal changed the original part counts")
 		}
 	}
 }
