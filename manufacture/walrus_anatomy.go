@@ -63,17 +63,6 @@ func walrusSkullOf(body *walrusBones) walrusSkullFrame {
 	return skull.frame
 }
 
-// walrusCanineOf is the tusk on one side of the skeleton at rest. A
-// skeleton with no such tusk is given a fault, which refuses every pose.
-func walrusCanineOf(side float64) walrusCanine {
-	name := "tusk " + walrusSideName(side)
-	canine, ok := walrusRest.forms[name].(walrusCanine)
-	if !ok && walrusRest.fault == nil {
-		walrusRest.fault = fmt.Errorf("%w: the %s", errWalrusForm, name)
-	}
-	return canine
-}
-
 // walrusMasses is the flesh of the four flippers on their bones and the
 // lids of the eyes on the outline given. The body, neck and head are that
 // one outline, from the stations in walrus_outline.go, and these are

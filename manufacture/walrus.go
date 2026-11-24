@@ -137,12 +137,6 @@ const (
 	walrusHeadPartCount
 )
 
-// walrusPartIndex is the place in the parts of one head part on one side,
-// nought for the left and one for the right.
-func walrusPartIndex(sideIndex, part int) int {
-	return walrusHidePart + 1 + sideIndex*walrusHeadPartCount + part
-}
-
 // walrusHeadParts is the eye, nostril, tusk and bristles of one side, in
 // the order walrusEyePart to walrusWhiskerPart, each carried rigidly with
 // the head by head.

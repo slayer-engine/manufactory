@@ -264,19 +264,6 @@ func birdLoftFaces(count int) [][3]int {
 	return faces
 }
 
-// birdVertebraOf is the region of a vertebra's name, T, Ca or C, and
-// whether it is one.
-func birdVertebraOf(name string) (string, bool) {
-	for _, region := range []string{"Ca", "C", "T"} {
-		rest := name[min(len(region), len(name)):]
-		if len(name) > len(region) && name[:len(region)] == region &&
-			rest[0] >= '0' && rest[0] <= '9' {
-			return region, true
-		}
-	}
-	return "", false
-}
-
 // outlineThing is the outline carried by frames: one closed skin,
 // painted by rest point.
 func (body *birdBody) outlineThing(frames []skeleton.Frame,

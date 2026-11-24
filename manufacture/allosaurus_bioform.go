@@ -117,12 +117,6 @@ func allosaurusDeform(p maths.Vec, seconds float64) maths.Vec {
 	return p
 }
 
-// allosaurusBody lofts the trunk through the authored stations from tail
-// to snout, posed for the time in seconds.
-func allosaurusBody(seconds float64) (*mesh.Mesh, error) {
-	return allosaurusBodyWithStations(seconds, defaultAllosaurusProfile.Stations)
-}
-
 func allosaurusBodyWithStations(seconds float64, stations [][5]float64) (*mesh.Mesh, error) {
 	// x, center y, height radius, width radius, squareness (authored).
 	const around, steps = 32, 4

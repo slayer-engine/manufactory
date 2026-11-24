@@ -33,12 +33,6 @@ func (model *orcaModel) swimming(phase float64, at maths.Subspace) ([]thing.Thin
 	return model.orcaPosed(bones, orcaSwimPose(bones, phase), at)
 }
 
-// orcaSpyHop is the same skin spy-hopping: upright, its head
-// raised, its flippers out.
-func orcaSpyHop(at maths.Subspace) ([]thing.Thing, error) {
-	return defaultOrcaModel().spyHop(at)
-}
-
 func (model *orcaModel) spyHop(at maths.Subspace) ([]thing.Thing, error) {
 	bones, err := model.orcaSkeleton()
 	if err != nil {

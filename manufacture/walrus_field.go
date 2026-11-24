@@ -246,13 +246,6 @@ const (
 	walrusTuskCap = .008
 )
 
-// walrusTuskPath is the middle line of a tusk at rest, from its root deep
-// in the maxilla at t equal to nought to its worn end at one: the upper
-// canine of the skeleton.
-func walrusTuskPath(side, t float64) maths.Vec {
-	return walrusCanineOf(side).at(t)
-}
-
 // walrusTuskRadius is the tusk's radius at t along it and angle round it.
 // The surface carries fine growth rings and shallow ridges along its
 // length, and narrows to a worn tip.
