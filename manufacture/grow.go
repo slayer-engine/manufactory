@@ -6,6 +6,7 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/plants/ferns"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -391,33 +392,14 @@ func trunkCarrying(trunk sleeve, count, lowest int, set habit,
 // its tip. set by eye, mine, 2026-10-14; none is measured.
 func norwayShoots() habit {
 	return habit{
-		turn:  measure.Radians(fullTurn / 2),
-		start: 0.15, top: 0.95,
-		thinning: 0, fewest: 1,
-		stray: 0.05,
-		low:   measure.Degrees(65), lift: measure.Degrees(10),
-		sway:  measure.Degrees(8),
-		reach: 1.1, shortening: 0.4, uneven: 0.2,
-		girth: 0.4, least: 0.01,
-	}
-}
-
-// fernHabit is how a fern sets its leaflets along a frond: one at a time, each
-// half a turn from the last, so they stand in two rows; longest low on the
-// frond and shorter toward its tip.
-//
-// the half turn is what two rows means. the rest is set by eye, mine,
-// 2026-10-06, and moves to the kinds table as the spruce's have.
-func fernHabit() habit {
-	return habit{
-		turn:  measure.Radians(fullTurn / 2),
-		start: 0.12, top: 0.98,
-		thinning: 0, fewest: 1,
-		stray: 0.02,
-		low:   measure.Degrees(70), lift: measure.Degrees(15),
-		sway:  measure.Degrees(4),
-		reach: 0.22, shortening: 0.85, uneven: 0.06,
-		girth: 3, least: 0.01,
+		Turn:  measure.Radians(fullTurn / 2),
+		Start: 0.15, Top: 0.95,
+		Thinning: 0, Fewest: 1,
+		Stray: 0.05,
+		Low:   measure.Degrees(65), Lift: measure.Degrees(10),
+		Sway:  measure.Degrees(8),
+		Reach: 1.1, Shortening: 0.4, Uneven: 0.2,
+		Girth: 0.4, Least: 0.01,
 	}
 }
 
@@ -436,7 +418,7 @@ func fernGrowth(fronds, leaflets int) (growth, error) {
 	blade, bladeError := newLeaf([]joint{{ofGirth: 1}, {ofGirth: 0.2}}, leaf)
 	stalk, stalkError := sleeved([]joint{{ofGirth: 1}, {ofGirth: 0.15}},
 		stalkSides, body)
-	pairs, pairsError := newWhorls(leaflets, 1, fernHabit())
+	pairs, pairsError := newWhorls(leaflets, 1, ferns.GrowthHabit())
 	frond, frondError := stemCarrying(1, 0, []sleeve{stalk}, pairs, 1, 0,
 		[]sleeve{blade})
 	stub, stubError := sleeved([]joint{{ofGirth: 3}, {ofGirth: 3}},

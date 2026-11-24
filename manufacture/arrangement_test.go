@@ -24,7 +24,7 @@ func mustWhorls(t *testing.T, count, lowest int, set habit) whorls {
 // parameters carry, the crown's start and the reach, taken from them.
 func habitOf(params ProperConiferParams) habit {
 	set := spruceHabit()
-	set.start, set.reach = params.CrownStart, params.BranchLength
+	set.Start, set.Reach = params.CrownStart, params.BranchLength
 	return set
 }
 
@@ -110,7 +110,7 @@ func branchUnlike(got place, want Branch) string {
 func TestTheSpruceTurnsByTheGoldenAngle(t *testing.T) {
 	golden := (1 + math.Sqrt(5)) / 2
 	want := 2 * math.Pi / (golden * golden)
-	got := spruceHabit().turn.InRadians()
+	got := spruceHabit().Turn.InRadians()
 	if !(math.Abs(got-want) <= close) {
 		t.Errorf("the spruce turns %v a whorl, the golden angle is %v",
 			got, want)
@@ -129,22 +129,22 @@ func TestWhorlsThatCannotBeAreRefused(t *testing.T) {
 	none := measure.Radians(math.NaN())
 	endless := measure.Degrees(math.Inf(1))
 	spoils := map[string]func(set *habit){
-		"turn":       func(set *habit) { set.turn = none },
-		"start":      func(set *habit) { set.start = -0.1 },
-		"top":        func(set *habit) { set.top = set.start },
-		"top ":       func(set *habit) { set.top = 1.01 },
-		"thinning":   func(set *habit) { set.thinning = 1.2 },
-		"fewest":     func(set *habit) { set.fewest = 0 },
-		"stray":      func(set *habit) { set.stray = math.NaN() },
-		"low":        func(set *habit) { set.low = none },
-		"lift":       func(set *habit) { set.lift = endless },
-		"sway":       func(set *habit) { set.sway = none },
-		"reach":      func(set *habit) { set.reach = 0 },
-		"shortening": func(set *habit) { set.shortening = -1 },
-		"uneven":     func(set *habit) { set.uneven = 1 },
-		"girth":      func(set *habit) { set.girth = 0 },
-		"least":      func(set *habit) { set.least = -0.5 },
-		"own":        func(set *habit) { set.own = math.Inf(1) },
+		"turn":       func(set *habit) { set.Turn = none },
+		"start":      func(set *habit) { set.Start = -0.1 },
+		"top":        func(set *habit) { set.Top = set.Start },
+		"top ":       func(set *habit) { set.Top = 1.01 },
+		"thinning":   func(set *habit) { set.Thinning = 1.2 },
+		"fewest":     func(set *habit) { set.Fewest = 0 },
+		"stray":      func(set *habit) { set.Stray = math.NaN() },
+		"low":        func(set *habit) { set.Low = none },
+		"lift":       func(set *habit) { set.Lift = endless },
+		"sway":       func(set *habit) { set.Sway = none },
+		"reach":      func(set *habit) { set.Reach = 0 },
+		"shortening": func(set *habit) { set.Shortening = -1 },
+		"uneven":     func(set *habit) { set.Uneven = 1 },
+		"girth":      func(set *habit) { set.Girth = 0 },
+		"least":      func(set *habit) { set.Least = -0.5 },
+		"own":        func(set *habit) { set.Own = math.Inf(1) },
 	}
 	for name, spoil := range spoils {
 		set := spruceHabit()
@@ -399,16 +399,16 @@ func TestARingTakesEachNumberFromItsOwnDraw(t *testing.T) {
 // each bound, and one whorl of one part is whorls.
 func TestTheEdgesOfAHabitAreAllowed(t *testing.T) {
 	edges := map[string]func(set *habit){
-		"a top of one":      func(set *habit) { set.top = 1 },
-		"a start of nought": func(set *habit) { set.start = 0 },
-		"no thinning":       func(set *habit) { set.thinning = 0 },
-		"all thinned":       func(set *habit) { set.thinning = 1 },
-		"a fewest of one":   func(set *habit) { set.fewest = 1 },
-		"nothing uneven":    func(set *habit) { set.uneven = 0 },
-		"a least of nought": func(set *habit) { set.least = 0 },
-		"no stray":          func(set *habit) { set.stray = 0 },
+		"a top of one":      func(set *habit) { set.Top = 1 },
+		"a start of nought": func(set *habit) { set.Start = 0 },
+		"no thinning":       func(set *habit) { set.Thinning = 0 },
+		"all thinned":       func(set *habit) { set.Thinning = 1 },
+		"a fewest of one":   func(set *habit) { set.Fewest = 1 },
+		"nothing uneven":    func(set *habit) { set.Uneven = 0 },
+		"a least of nought": func(set *habit) { set.Least = 0 },
+		"no stray":          func(set *habit) { set.Stray = 0 },
 		"a turn the other way": func(set *habit) {
-			set.turn = measure.Degrees(-180)
+			set.Turn = measure.Degrees(-180)
 		},
 	}
 	for name, edge := range edges {
@@ -419,7 +419,7 @@ func TestTheEdgesOfAHabitAreAllowed(t *testing.T) {
 		}
 	}
 	lost := spruceHabit()
-	lost.least = math.Inf(1)
+	lost.Least = math.Inf(1)
 	if _, err := newWhorls(1, 1, lost); !errors.Is(err, errHabit) {
 		t.Errorf("an endless least girth: %v, not %v", err, errHabit)
 	}

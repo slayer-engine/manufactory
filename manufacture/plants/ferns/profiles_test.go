@@ -57,3 +57,14 @@ func TestBookCopiesAndChecksSpecies(t *testing.T) {
 		t.Fatal("accepted foliage beyond the construction budget")
 	}
 }
+
+func TestGrowthHabitKeepsFernLeafletsPairedAndTapered(t *testing.T) {
+	habit := GrowthHabit()
+	if err := habit.Sound(); err != nil {
+		t.Fatal(err)
+	}
+	if habit.Turn.InRadians() != math.Pi || habit.Fewest != 1 ||
+		habit.Reach != .22 || habit.Shortening != .85 {
+		t.Fatalf("fern frond habit changed: %+v", habit)
+	}
+}

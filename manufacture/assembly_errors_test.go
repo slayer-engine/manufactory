@@ -57,7 +57,7 @@ func TestRowAssembliesRefuseInvalidCountsAndGlassSizes(t *testing.T) {
 
 func TestUncheckedAssemblyDirectionsReturnTheRunRefusal(t *testing.T) {
 	where := whorls{count: 2, lowest: 2, set: spruceHabit()}
-	where.set.low = measure.Radians(math.NaN())
+	where.set.Low = measure.Radians(math.NaN())
 	if _, err := where.at(size{length: measure.Metres(1), girth: measure.Metres(.1)}, 0, 0, Sow(1)); !errors.Is(err, errNoRun) {
 		t.Fatalf("unchecked whorl direction cause: %v", err)
 	}

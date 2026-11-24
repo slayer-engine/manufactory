@@ -7,6 +7,8 @@ import (
 	"math"
 	"slices"
 
+	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 )
@@ -101,4 +103,16 @@ func (book *Book) Species() []string {
 		return nil
 	}
 	return slices.Sorted(maps.Keys(book.profiles))
+}
+
+// GrowthHabit arranges paired leaflets along a fern's fronds.
+// The shares and angles are authored scenery rather than measured biology.
+func GrowthHabit() branching.Habit {
+	return branching.Habit{
+		Turn: measure.Radians(math.Pi), Start: 0.12, Top: 0.98,
+		Thinning: 0, Fewest: 1, Stray: 0.02,
+		Low: measure.Degrees(70), Lift: measure.Degrees(15), Sway: measure.Degrees(4),
+		Reach: 0.22, Shortening: 0.85, Uneven: 0.06,
+		Girth: 3, Least: 0.01,
+	}
 }

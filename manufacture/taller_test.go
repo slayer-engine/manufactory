@@ -85,7 +85,7 @@ func TestATallerSpruceIsGrownNotMagnified(t *testing.T) {
 // thick.
 func TestAGrownBranchDoesNotThickenWithItsTrunk(t *testing.T) {
 	set := spruceHabit()
-	set.own = grownGirth
+	set.Own = grownGirth
 	up := mustWhorls(t, 20, 7, set)
 	thin := size{length: measure.Metres(20), girth: measure.Metres(0.4)}
 	stout := size{length: measure.Metres(20), girth: measure.Metres(0.8)}
@@ -101,7 +101,7 @@ func TestAGrownBranchDoesNotThickenWithItsTrunk(t *testing.T) {
 				length := inScene(at.size.length)
 				stemHere := inScene(stem.girth) *
 					(1 - at.space.Origin.Y/inScene(stem.length))
-				want := math.Min(set.own*length, set.girth*stemHere)
+				want := math.Min(set.Own*length, set.Girth*stemHere)
 				got[which] = inScene(at.size.girth)
 				if !(math.Abs(got[which]-want) <= close) {
 					t.Errorf("whorl %d branch %d is %v through, not %v",

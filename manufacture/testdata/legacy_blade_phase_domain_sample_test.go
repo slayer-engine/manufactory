@@ -13,8 +13,8 @@ func TestDiagnosticLegacyBladePhaseDomain(t *testing.T) {
 	}
 	for _, row := range []conifer{spruceRow(), norwayRow()} {
 		if row.foliageStyle != 0 || row.tall.least < 4 || row.tall.most > 13 ||
-			row.hangs.reach != .30 || row.hangs.shortening != .88 ||
-			row.hangs.uneven != .15 || row.grows.branch.pieces != 3 {
+			row.hangs.Reach != .30 || row.hangs.Shortening != .88 ||
+			row.hangs.Uneven != .15 || row.grows.branch.pieces != 3 {
 			t.Fatal("legacy primary envelope changed; review the domain argument")
 		}
 		minimum := row.tall.least * .30 * (1 - .88) * (1 - .15)
@@ -33,8 +33,8 @@ func TestDiagnosticLegacyBladePhaseDomain(t *testing.T) {
 		}
 		check(row.grows.clad, minimum, maximum, 3)
 		if shoots := row.grows.shoots; shoots != nil {
-			if shoots.set.reach != 1.1 || shoots.set.shortening != .4 ||
-				shoots.set.uneven != .2 || shoots.shoot.pieces != 2 {
+			if shoots.set.Reach != 1.1 || shoots.set.Shortening != .4 ||
+				shoots.set.Uneven != .2 || shoots.shoot.pieces != 2 {
 				t.Fatal("legacy terminal envelope changed; review the domain argument")
 			}
 			check(shoots.wear, minimum/3*1.1*(1-.4)*(1-.2), maximum/3*1.1*(1+.2), 2)
