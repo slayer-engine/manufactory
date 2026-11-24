@@ -53,8 +53,9 @@ const (
 
 // kelpRow is a kind of kelp: a plant or a forest of them, in a water.
 type kelpRow struct {
-	water  string
-	forest bool
+	water   string
+	forest  bool
+	profile *KelpProfiles
 }
 
 // kelpRows are the kinds, a plant and a forest in each water the file
@@ -86,13 +87,18 @@ func (row kelpRow) madeAtTime(from seed, _ string,
 
 // madeAt is the plant or the forest at a time in seconds.
 func (row kelpRow) madeAt(from seed, clock float64) (good, error) {
-	kit, err := kelpShared()
+	profile := row.profile
+	if profile == nil {
+		profile = defaultKelpProfiles
+	}
+	book := &profile.book
+	kit, err := profile.kit()
 	if err != nil {
 		return good{}, err
 	}
 	places, plants := []maths.Vec{{}}, []seed{from}
 	if row.forest {
-		places = kelpLayout(from)
+		places = kelpLayout(book, from)
 		plants = plants[:0]
 		for index := range places {
 			plants = append(plants, from.sprout(kelpPlantRow, index))
@@ -100,11 +106,11 @@ func (row kelpRow) madeAt(from seed, clock float64) (good, error) {
 	}
 	var made kelpMembers
 	for index, at := range places {
-		plant := kelpPlant{kit: kit, from: plants[index], at: at,
-			water: kelpRead.Conditions[row.water], clock: clock}
+		plant := kelpPlant{book: book, kit: kit, from: plants[index], at: at,
+			water: book.Conditions[row.water], clock: clock}
 		plant.grow(&made)
 	}
-	return made.good()
+	return made.good(book)
 }
 
 // kelpMembers are the placements of a plant, or of a forest, by matter.
@@ -113,8 +119,7 @@ type kelpMembers struct {
 }
 
 // good is the placements as a good: one shared group for each matter.
-func (made kelpMembers) good() (good, error) {
-	book := kelpRead
+func (made kelpMembers) good(book *kelpBook) (good, error) {
 	look := func(name string) *kelpLook {
 		row := book.Looks[name]
 		return &row
@@ -143,10 +148,10 @@ func (made kelpMembers) good() (good, error) {
 // kelpLayout is where a forest's plants stand: a grid as square as the
 // count allows, each plant strayed from its place by the seed. Places
 // are at the floor, y nought, about the origin.
-func kelpLayout(from seed) []maths.Vec {
-	count := kelpRead.count("plants", from, 0)
+func kelpLayout(book *kelpBook, from seed) []maths.Vec {
+	count := book.count("plants", from, 0)
 	side := int(math.Ceil(math.Sqrt(float64(count))))
-	gap := kelpRead.pick("spacing", from, 0)
+	gap := book.pick("spacing", from, 0)
 	places := make([]maths.Vec, count)
 	for index := range places {
 		east := float64(index%side) - float64(side-1)*kelpHalf

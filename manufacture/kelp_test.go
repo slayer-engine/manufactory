@@ -90,8 +90,8 @@ func TestKelpForestStoresNoMoreFacesThanAPlant(test *testing.T) {
 // a stipe's top farther downstream than in still water, and that the
 // swell moves it with time.
 func TestKelpLeansWithACurrent(test *testing.T) {
-	still := kelpPlant{from: sow(4), water: kelpRead.Conditions["slack"]}
-	moving := kelpPlant{from: sow(4), water: kelpRead.Conditions["surge"]}
+	still := kelpPlant{book: &kelpRead, from: sow(4), water: kelpRead.Conditions["slack"]}
+	moving := kelpPlant{book: &kelpRead, from: sow(4), water: kelpRead.Conditions["surge"]}
 	top := still.top()
 	if still.drift(top).X != 0 {
 		test.Fatal("still water moved a stipe")

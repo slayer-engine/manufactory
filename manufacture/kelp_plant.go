@@ -10,6 +10,7 @@ import (
 // kelpPlant is one plant being grown: the shared meshes, its seed, where
 // its holdfast is, the water it stands in and the time in seconds.
 type kelpPlant struct {
+	book  *kelpBook
 	kit   *kelpKit
 	from  seed
 	at    maths.Vec
@@ -19,19 +20,19 @@ type kelpPlant struct {
 
 // depth is how far the sea's surface is over the holdfast.
 func (plant kelpPlant) depth() float64 {
-	return kelpRead.pick("depth", plant.from, 0)
+	return plant.book.pick("depth", plant.from, 0)
 }
 
 // top is how high the plant's stipes reach, short of the surface by the
 // plant's drop.
 func (plant kelpPlant) top() float64 {
-	return plant.depth() - kelpRead.pick("drop", plant.from, 0)
+	return plant.depth() - plant.book.pick("drop", plant.from, 0)
 }
 
 // lean is the share of its greatest lean the current gives: half at the
 // file's reference current, nothing in still water.
 func (plant kelpPlant) lean() float64 {
-	reference := kelpRead.constantOf("lean-reference")
+	reference := plant.book.constantOf("lean-reference")
 	return plant.water.Current / (plant.water.Current + reference)
 }
 
@@ -44,13 +45,13 @@ func (plant kelpPlant) sway(height float64) float64 {
 	if water.SwellHeight <= 0 {
 		return 0
 	}
-	gravity := kelpRead.constantOf("gravity")
+	gravity := plant.book.constantOf("gravity")
 	wavelength := gravity * water.SwellPeriod * water.SwellPeriod / fullTurn
 	wave := fullTurn / wavelength
 	orbit := water.SwellHeight * kelpHalf *
 		math.Exp(-wave*(plant.depth()-height))
 	phase := fullTurn*plant.clock/water.SwellPeriod - wave*plant.at.X
-	return kelpRead.constantOf("follow") * orbit * math.Cos(phase)
+	return plant.book.constantOf("follow") * orbit * math.Cos(phase)
 }
 
 // drift is how far the current and the swell have taken a point of a
@@ -58,7 +59,7 @@ func (plant kelpPlant) sway(height float64) float64 {
 // stays where it is.
 func (plant kelpPlant) drift(height float64) maths.Vec {
 	share := height / plant.top()
-	lean := plant.lean() * kelpRead.constantOf("lean-share") *
+	lean := plant.lean() * plant.book.constantOf("lean-share") *
 		plant.top() * share * share
 	return maths.V(lean+plant.sway(height)-plant.sway(0), 0, 0)
 }
@@ -67,7 +68,7 @@ func (plant kelpPlant) drift(height float64) maths.Vec {
 // stipe with its blades and bladders.
 func (plant kelpPlant) grow(into *kelpMembers) {
 	plant.holdfast(into)
-	for stipe := range kelpRead.count("stipes", plant.from, 0) {
+	for stipe := range plant.book.count("stipes", plant.from, 0) {
 		path, canopy := plant.path(stipe)
 		plant.stipe(into, path)
 		plant.leaves(into, stipe, path, canopy)
@@ -77,7 +78,7 @@ func (plant kelpPlant) grow(into *kelpMembers) {
 // holdfast adds the fingers that grip the floor, outward and a little up
 // from the plant's foot.
 func (plant kelpPlant) holdfast(into *kelpMembers) {
-	book := kelpRead
+	book := plant.book
 	lobes := book.count("holdfast-lobes", plant.from, 0)
 	radius := book.pick("holdfast-radius", plant.from, 0)
 	foot := plant.at.Add(maths.V(0, kelpGround, 0))
@@ -101,7 +102,7 @@ func (plant kelpPlant) holdfast(into *kelpMembers) {
 // plant's middle and drifting with the water, and at its top it turns
 // and runs level for the canopy's reach.
 func (plant kelpPlant) path(stipe int) ([]maths.Vec, int) {
-	book := kelpRead
+	book := plant.book
 	turn := kelpGolden*float64(stipe) +
 		fullTurn*plant.from.draw(growing, stipe, 0)
 	out := maths.V(math.Cos(turn), 0, math.Sin(turn))
@@ -130,7 +131,7 @@ func (plant kelpPlant) path(stipe int) ([]maths.Vec, int) {
 // stipe adds the stipe's straight runs, each a shared cone of the girth
 // its place along the path gives, stretched to the run's length.
 func (plant kelpPlant) stipe(into *kelpMembers, path []maths.Vec) {
-	segment := kelpRead.middle("segment")
+	segment := plant.book.middle("segment")
 	for index := 0; index+1 < len(path); index++ {
 		run := path[index+1].Sub(path[index])
 		class := min(kelpClasses-1, index*kelpClasses/len(path))

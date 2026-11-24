@@ -34,7 +34,7 @@ func (plant kelpPlant) leaves(into *kelpMembers, stipe int,
 
 // gap is the distance from one node of a stipe to the next.
 func (plant kelpPlant) gap(stipe, node int) float64 {
-	return kelpRead.pick("node-spacing", plant.from,
+	return plant.book.pick("node-spacing", plant.from,
 		stipe*kelpNodeStride+node)
 }
 
@@ -42,7 +42,7 @@ func (plant kelpPlant) gap(stipe, node int) float64 {
 // way the stipe runs there, and whether it is on the canopy.
 func (plant kelpPlant) node(into *kelpMembers, key int, point, way maths.Vec,
 	floating bool) {
-	book := kelpRead
+	book := plant.book
 	side := kelpSide(way, kelpGolden*float64(key)+
 		fullTurn*plant.from.draw(growing, key, 5))
 	if floating && side.Y > 0 {
@@ -71,7 +71,7 @@ func (plant kelpPlant) node(into *kelpMembers, key int, point, way maths.Vec,
 // water it streams nowhere and stands out from its stipe all round.
 func (plant kelpPlant) bladeFrame(key int, way, side maths.Vec,
 	floating bool) maths.Orientation {
-	book := kelpRead
+	book := plant.book
 	lift := book.pick("blade-lift", plant.from, key)
 	stream := book.constantOf("blade-stream") * plant.lean()
 	axis := maths.XAxis.Scale(stream).

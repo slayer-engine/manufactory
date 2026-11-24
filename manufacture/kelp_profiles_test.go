@@ -1,0 +1,119 @@
+package manufacture
+
+import (
+	"bytes"
+	"testing"
+)
+
+// Kelp books select a species, water and stand without a public kind alias.
+func TestKelpProfilesSelectCheckedVariants(t *testing.T) {
+	book, err := ReadKelpProfiles("kelp.yaml", kelpRaw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := book.NewGiantKelp("", false); err != nil {
+		t.Fatal(err)
+	}
+	for _, options := range []KelpOptions{
+		{Species: "macrocystis-pyrifera", Condition: "slack"},
+		{Species: "macrocystis-pyrifera", Condition: "moderate", Forest: true},
+		{Species: "macrocystis-pyrifera", Condition: "surge"},
+	} {
+		row, err := book.NewKelp(options)
+		if err != nil {
+			t.Fatalf("%+v: %v", options, err)
+		}
+		if _, err := Make(row, Sow(5)); err != nil {
+			t.Fatalf("%+v: %v", options, err)
+		}
+	}
+	for _, options := range []KelpOptions{
+		{Species: "unknown", Condition: "slack"},
+		{Species: "macrocystis-pyrifera", Condition: "unknown"},
+	} {
+		if _, err := book.NewKelp(options); err == nil {
+			t.Errorf("accepted unknown variant %+v", options)
+		}
+	}
+	var missing *KelpProfiles
+	if _, err := missing.NewKelp(KelpOptions{}); err == nil {
+		t.Fatal("accepted a missing profile book")
+	}
+	if _, err := ReadKelpProfiles("broken.yaml", []byte("species: [")); err == nil {
+		t.Fatal("accepted malformed profile data")
+	}
+	withoutSpecies := bytes.Replace(kelpRaw, []byte("species: macrocystis-pyrifera\n"), nil, 1)
+	if bytes.Equal(withoutSpecies, kelpRaw) {
+		t.Fatal("species source not found")
+	}
+	if _, err := ReadKelpProfiles("no-species.yaml", withoutSpecies); err == nil {
+		t.Fatal("accepted a book without species identity")
+	}
+}
+
+// A book owns its checked values, including the shared mesh kit, even if the
+// caller changes its source bytes or reads a different book later.
+func TestKelpProfilesFreezeTheirSource(t *testing.T) {
+	raw := bytes.Clone(kelpRaw)
+	first, err := ReadKelpProfiles("first.yaml", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	options := KelpOptions{Species: "macrocystis-pyrifera", Condition: "moderate"}
+	row, err := first.NewKelp(options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := Make(row, Sow(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	changed := bytes.Replace(raw, []byte("depth: {least: 12, most: 12"), []byte("depth: {least: 8, most: 8"), 1)
+	if bytes.Equal(changed, raw) {
+		t.Fatal("depth source not found")
+	}
+	second, err := ReadKelpProfiles("second.yaml", changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherRow, err := second.NewKelp(options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := Make(otherRow, Sow(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wider := bytes.Replace(raw, []byte("blade-width: {least: 0.06, most: 0.12"), []byte("blade-width: {least: 0.12, most: 0.24"), 1)
+	if bytes.Equal(wider, raw) {
+		t.Fatal("blade width source not found")
+	}
+	third, err := ReadKelpProfiles("third.yaml", wider)
+	if err != nil {
+		t.Fatal(err)
+	}
+	widerRow, err := third.NewKelp(options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	widerPlant, err := Make(widerRow, Sow(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range raw {
+		raw[i] = 0
+	}
+	again, err := Make(row, Sow(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if referenceDigest(t, before) != referenceDigest(t, again) {
+		t.Fatal("changing source or reading a second book changed the first")
+	}
+	if referenceDigest(t, before) == referenceDigest(t, other) {
+		t.Fatal("changed depth did not change constructed geometry")
+	}
+	if referenceDigest(t, before) == referenceDigest(t, widerPlant) {
+		t.Fatal("changed blade geometry did not change the shared kit")
+	}
+}

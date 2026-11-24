@@ -73,6 +73,7 @@ type kelpCondition struct {
 
 // kelpBook is the file.
 type kelpBook struct {
+	Species    string
 	Read       string
 	Sources    map[string]string
 	Figures    map[string]kelpFigure
@@ -84,12 +85,17 @@ type kelpBook struct {
 // kelpRead is the file read and checked, and kelpError why it was not.
 var kelpRead, kelpError = readKelp(kelpRaw)
 
+var defaultKelpProfiles = makeKelpProfiles(kelpRead)
+
 // readKelp reads the file and checks every figure, so that making a
 // plant cannot fail for want of one.
 func readKelp(raw []byte) (kelpBook, error) {
 	var book kelpBook
 	if err := yamlfile.Read("kelp.yaml", raw, &book); err != nil {
 		return kelpBook{}, err
+	}
+	if strings.TrimSpace(book.Species) == "" {
+		return kelpBook{}, fmt.Errorf("manufacture: kelp has no species")
 	}
 	if book.Read == "" {
 		return kelpBook{}, fmt.Errorf("manufacture: kelp's figures " +

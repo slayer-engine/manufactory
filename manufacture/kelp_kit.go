@@ -2,7 +2,6 @@ package manufacture
 
 import (
 	"math"
-	"sync"
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/maths"
@@ -36,11 +35,6 @@ type kelpKit struct {
 	bladder *mesh.Mesh
 	blades  []*mesh.Mesh
 }
-
-// kelpShared is the kit, made on first use.
-var kelpShared = sync.OnceValues(func() (*kelpKit, error) {
-	return newKelpKit(kelpRead)
-})
 
 // middle is the middle of a figure's range.
 func (book kelpBook) middle(name string) float64 {
