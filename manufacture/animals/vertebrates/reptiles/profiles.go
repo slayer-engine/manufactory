@@ -27,6 +27,8 @@ type Profile struct {
 	Body                               [8][5]float64
 	Cage                               [11][4]float64
 	Density                            [8][7]float64
+	ContinuousHead                     [7]float64
+	ContinuousFins                     [6]float64
 	FinRoots, FinOrigin                [2]float64
 	FinSections                        [6][4]float64
 	Eye                                [4]float64
@@ -52,6 +54,8 @@ type authored struct {
 	Body                                     *[8][5]float64
 	Cage                                     *[11][4]float64
 	Density                                  *[8][7]float64
+	ContinuousHead                           *[7]float64    `yaml:"continuous-head"`
+	ContinuousFins                           *[6]float64    `yaml:"continuous-fins"`
 	FinRoots                                 *[2]float64    `yaml:"fin-roots"`
 	FinOrigin                                *[2]float64    `yaml:"fin-origin"`
 	FinSections                              *[6][4]float64 `yaml:"fin-sections"`
@@ -99,11 +103,15 @@ func Read(file string, raw []byte) (*Book, error) {
 		cageRig := row.CageWing != nil || row.CageWingLengths != nil || row.CageLeg != nil || row.CageLegLengths != nil || row.CageBends != nil
 		switch row.Scaffold {
 		case "pliosaur":
-			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots == nil || row.FinOrigin == nil || row.FinSections == nil || row.Eye == nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing != nil || row.WingLengths != nil || cageRig {
+			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.ContinuousHead == nil || row.ContinuousFins == nil || row.FinRoots == nil || row.FinOrigin == nil || row.FinSections == nil || row.Eye == nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing != nil || row.WingLengths != nil || cageRig {
 				return nil, fmt.Errorf("%s: invalid pliosaur controls", file)
 			}
 			p.Scale, p.Sections, p.Masses = *row.Scale, *row.Sections, *row.Masses
 			p.FinRoots, p.FinOrigin, p.FinSections, p.Eye = *row.FinRoots, *row.FinOrigin, *row.FinSections, *row.Eye
+			p.ContinuousHead, p.ContinuousFins = *row.ContinuousHead, *row.ContinuousFins
+			if !validContinuousPliosaur(p.ContinuousHead, p.ContinuousFins) {
+				return nil, fmt.Errorf("%s: invalid continuous pliosaur head or fins", file)
+			}
 			for _, values := range [][]float64{p.FinRoots[:], p.FinOrigin[:], p.Eye[:]} {
 				for _, n := range values {
 					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
@@ -142,7 +150,7 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "crocodylian":
-			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots == nil || row.LimbPoints == nil || row.LimbRadii == nil || row.Wing != nil || row.WingLengths != nil || cageRig {
+			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.ContinuousHead != nil || row.ContinuousFins != nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots == nil || row.LimbPoints == nil || row.LimbRadii == nil || row.Wing != nil || row.WingLengths != nil || cageRig {
 				return nil, fmt.Errorf("%s: invalid crocodylian controls", file)
 			}
 			p.Yaw, p.Posture = *row.Yaw, *row.Posture
@@ -184,7 +192,7 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "pterosaur":
-			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil || row.Body == nil || row.Cage == nil || row.Density == nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing == nil || row.WingLengths == nil || row.CageWing == nil || row.CageWingLengths == nil || row.CageLeg == nil || row.CageLegLengths == nil || row.CageBends == nil {
+			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil || row.Body == nil || row.Cage == nil || row.Density == nil || row.ContinuousHead != nil || row.ContinuousFins != nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing == nil || row.WingLengths == nil || row.CageWing == nil || row.CageWingLengths == nil || row.CageLeg == nil || row.CageLegLengths == nil || row.CageBends == nil {
 				return nil, fmt.Errorf("%s: invalid pterosaur controls", file)
 			}
 			p.Fold, p.Seconds = *row.Fold, *row.Seconds
@@ -328,4 +336,22 @@ func (book *Book) Species() []string {
 		return nil
 	}
 	return slices.Sorted(maps.Keys(book.profiles))
+}
+
+// validContinuousPliosaur bounds the authored head and fin controls to the
+// existing field grid and the fixed eye and tooth attachment region.
+func validContinuousPliosaur(head [7]float64, fins [6]float64) bool {
+	for _, values := range [][]float64{head[:], fins[:]} {
+		for _, v := range values {
+			if math.IsNaN(v) || math.IsInf(v, 0) {
+				return false
+			}
+		}
+	}
+	return head[0] >= .55 && head[0] <= .75 && head[1] >= 1.30 && head[1] <= 1.50 &&
+		head[2] >= .02 && head[2] <= .06 && head[3] >= .05 && head[3] <= .12 &&
+		head[4] >= 0 && head[4] <= .04 && head[5] >= .07 && head[5] <= .14 && head[6] >= .02 && head[6] <= .06 &&
+		fins[0] >= .12 && fins[0] <= .24 && fins[1] >= -.78 && fins[1] <= -.66 &&
+		fins[2] >= .18 && fins[2] <= .22 && fins[3] >= .80 && fins[3] <= 1.0 &&
+		fins[4] >= .12 && fins[4] <= .22 && fins[5] >= .18 && fins[5] <= .28
 }

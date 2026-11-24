@@ -33,21 +33,23 @@ func pliosaurContinuousSkin(profile reptiles.Profile, phase float64) ([]thing.Th
 		d := mass(p, maths.V(m[0][0], m[0][1], m[0][2]), maths.V(m[0][3], m[0][4], m[0][5]))
 		d = blend(d, mass(p, maths.V(m[1][0], m[1][1], m[1][2]), maths.V(m[1][3], m[1][4], m[1][5])), .06)
 		d = blend(d, mass(p, maths.V(m[2][0], m[2][1], m[2][2]), maths.V(m[2][3], m[2][4], m[2][5])), .07)
-		t := clamp((p.X-.66)/.67, 0, 1)
-		w := .035 + .085*math.Pow(1-t, 2) + .025*math.Exp(-math.Pow((t-.90)/.10, 2))
-		h := .105*(1-t) + .036*t
+		headSpec := profile.ContinuousHead
+		t := clamp((p.X-headSpec[0])/(headSpec[1]-headSpec[0]), 0, 1)
+		w := headSpec[2] + headSpec[3]*math.Pow(1-t, 2) + headSpec[4]*math.Exp(-math.Pow((t-.90)/.10, 2))
+		h := headSpec[5]*(1-t) + headSpec[6]*t
 		head := (math.Sqrt((p.Y/h)*(p.Y/h)+(p.Z/w)*(p.Z/w)) - 1) * math.Min(h, w)
-		head = math.Max(head, math.Max(.66-p.X, p.X-1.33))
+		head = math.Max(head, math.Max(headSpec[0]-p.X, p.X-headSpec[1]))
 		d = blend(d, head, .035)
-		for _, root := range []float64{.18, -.72} {
-			u := clamp((math.Abs(p.Z)-.20)/.70, 0, 1)
-			leading := root + .17*math.Pow(1-u, .6) - .11*u*u
-			trailing := root - .23*math.Pow(1-u, .8) - .11*u*u
+		fin := profile.ContinuousFins
+		for _, root := range fin[:2] {
+			u := clamp((math.Abs(p.Z)-fin[2])/(fin[3]-fin[2]), 0, 1)
+			leading := root + fin[4]*math.Pow(1-u, .6) - .11*u*u
+			trailing := root - fin[5]*math.Pow(1-u, .8) - .11*u*u
 			cx := (leading + trailing) / 2
 			half := math.Max(.008, (leading-trailing)/2)
 			thick := .040*math.Pow(math.Max(.02, 1-u), .45) + .005
 			wing := (math.Sqrt(math.Pow((p.X-cx)/half, 2)+math.Pow(p.Y/thick, 2)) - 1) * math.Min(half, thick)
-			wing = math.Max(wing, math.Max(.20-math.Abs(p.Z), math.Abs(p.Z)-.90))
+			wing = math.Max(wing, math.Max(fin[2]-math.Abs(p.Z), math.Abs(p.Z)-fin[3]))
 			d = blend(d, wing, .05)
 		}
 		return d
@@ -55,8 +57,8 @@ func pliosaurContinuousSkin(profile reptiles.Profile, phase float64) ([]thing.Th
 	warp := func(p maths.Vec) maths.Vec {
 		u := clamp((math.Abs(p.Z)-.18)/.34, 0, 1)
 		u = u * u * (3 - 2*u)
-		wf := math.Exp(-math.Pow((p.X-.18)/.31, 4))
-		wh := math.Exp(-math.Pow((p.X+.72)/.31, 4))
+		wf := math.Exp(-math.Pow((p.X-profile.ContinuousFins[0])/.31, 4))
+		wh := math.Exp(-math.Pow((p.X-profile.ContinuousFins[1])/.31, 4))
 		weight := math.Max(1, wf+wh)
 		a := .40 * u * (wf*math.Sin(phase) + wh*math.Sin(phase+.55)) / weight
 		c, s := math.Cos(a), math.Sin(a)

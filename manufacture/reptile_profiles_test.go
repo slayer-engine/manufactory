@@ -357,3 +357,37 @@ func TestPterosaurCageRigComesFromProfile(t *testing.T) {
 		t.Fatal("cage leg ignored its profile")
 	}
 }
+
+func TestContinuousPliosaurHeadAndFinsComeFromProfile(t *testing.T) {
+	file, raw := EmbeddedReptileBook()
+	changes := [][2]string{
+		{"continuous-head: [0.66, 1.33, 0.035, 0.085, 0.025, 0.105, 0.036]", "continuous-head: [0.66, 1.33, 0.045, 0.085, 0.025, 0.105, 0.036]"},
+		{"continuous-fins: [0.18, -0.72, 0.20, 0.90, 0.17, 0.23]", "continuous-fins: [0.18, -0.72, 0.20, 0.90, 0.20, 0.23]"},
+	}
+	points := func(data []byte) []maths.Vec {
+		t.Helper()
+		book, err := ReadReptileProfiles(file, data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		row, err := book.NewPliosaur("continuous")
+		if err != nil {
+			t.Fatal(err)
+		}
+		made, err := Make(row, Sow(1))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return made.native[0].Shape.(*shape.Mesh).Vertices
+	}
+	original := points(raw)
+	for _, change := range changes {
+		altered := bytes.Replace(raw, []byte(change[0]), []byte(change[1]), 1)
+		if bytes.Equal(altered, raw) {
+			t.Fatalf("missing fixture %q", change[0])
+		}
+		if reflect.DeepEqual(original, points(altered)) {
+			t.Errorf("profile change did not affect geometry: %s", change[1])
+		}
+	}
+}
