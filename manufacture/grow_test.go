@@ -27,7 +27,7 @@ func spruceOf(t *testing.T, params ProperConiferParams) []part {
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts, err := grown.parts(standing(params.Height,
+	parts, err := grownParts(grown, standing(params.Height,
 		params.TrunkRadius), sow(params.Seed))
 	if err != nil {
 		t.Fatal(err)
@@ -111,7 +111,7 @@ func fernOf(t *testing.T, number uint64) []part {
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts, err := grown.parts(standing(frondLength, stalkGirth),
+	parts, err := grownParts(grown, standing(frondLength, stalkGirth),
 		sow(number))
 	if err != nil {
 		t.Fatal(err)
@@ -280,8 +280,8 @@ func TestWhatIsCarriedTakesItsCarriersScale(t *testing.T) {
 	plain := standing(frondLength, stalkGirth)
 	doubled := plain
 	doubled.Space.Scale = 2
-	small, _ := grown.parts(plain, sow(3))
-	big, _ := grown.parts(doubled, sow(3))
+	small, _ := grownParts(grown, plain, sow(3))
+	big, _ := grownParts(grown, doubled, sow(3))
 	for index := range small {
 		want := 2 * small[index].space.Scale
 		if got := big[index].space.Scale; !(math.Abs(got-want) <= close) {
@@ -368,7 +368,7 @@ func TestAGrowthThatCannotBeIsRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := newGrowth(stem.stem, carried{}); !errors.Is(err,
+	if _, err := newGrowth(stem.Stem, carried{}); !errors.Is(err,
 		errGrowth) {
 		t.Errorf("a growth carrying nothing anywhere: %v, not %v", err,
 			errGrowth)
@@ -454,11 +454,11 @@ func TestAThingThatCannotGrowSaysWhy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bough := spruce.carries[0].what
+	bough := spruce.Carries[0].What
 	lost := errors.New("nowhere to go")
 	carrying := func(where arrangement) growth {
-		grown, err := newGrowth(spruce.stem, carried{where: where,
-			what: bough})
+		grown, err := newGrowth(spruce.Stem, carried{Where: where,
+			What: bough})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -495,7 +495,7 @@ func TestAThingThatCannotGrowSaysWhy(t *testing.T) {
 			errNoRun},
 	}
 	for _, refused := range cases {
-		parts, err := refused.grown.parts(refused.on, sow(1))
+		parts, err := grownParts(refused.grown, refused.on, sow(1))
 		if !errors.Is(err, refused.want) || parts != nil {
 			t.Errorf("%s: %d parts and %v, not none and %v",
 				refused.name, len(parts), err, refused.want)
@@ -523,10 +523,10 @@ func TestLyingAlongItsOwnRunLeavesASpaceAlone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := lyingAlong(space, space.Orientation.Y); got != space {
+	if got := branching.LyingAlong(space, space.Orientation.Y); got != space {
 		t.Errorf("the space was turned: %v", got.Orientation)
 	}
-	turned := lyingAlong(space, maths.V(0, 0, 1))
+	turned := branching.LyingAlong(space, maths.V(0, 0, 1))
 	if turned.Orientation.X.Dot(maths.V(0, 0, 1)) <= 0 {
 		t.Errorf("its x is %v, not toward the way asked",
 			turned.Orientation.X)
@@ -555,7 +555,7 @@ func TestPiecesOfOneStemCarryDifferentParts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts, err := grown.parts(standing(4, 0.2), sow(9))
+	parts, err := grownParts(grown, standing(4, 0.2), sow(9))
 	if err != nil {
 		t.Fatal(err)
 	}

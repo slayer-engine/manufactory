@@ -2,7 +2,6 @@ package manufacture
 
 import (
 	"cmp"
-	"errors"
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/manufacture/branching"
@@ -97,117 +96,16 @@ func sleevePiece(skin sleeve, index int, of size, run place) (part, error) {
 		of: slot(skin.Role), terminal: skin.Terminal}, nil
 }
 
-// arrangement is where the parts a thing carries go, and how big each
-// is: a closed form from a row, an index and the seed, on a carrier of
-// a size. whorls and ring are arrangements.
-type arrangement interface {
-	Rows() int
-	Across(row int) int
-	At(on size, row, index int, from branching.Draws) (place, error)
-}
+// Recursive growth and arrangements belong to the shared branching engine.
+type arrangement = branching.Arrangement
+type carried = branching.Carried
+type growth = branching.Growth
 
-// carried is what a growth carries, and where.
-type carried struct {
-	where arrangement
-	what  growth
-}
+var errGrowth = branching.ErrGrowth
+var newGrowth = branching.NewGrowth
 
-// growth is how a thing is grown: a limb, and what every piece of it carries,
-// each of those a growth of its own. a spruce is a trunk carrying whorls of
-// branches; a fern is a crown carrying a ring of fronds, each carrying
-// leaflets. there is no tree and no fern beyond that.
-//
-// made only by newGrowth.
-type growth struct {
-	stem    limb
-	carries []carried
-}
-
-var errGrowth = errors.New("manufacture: a growth needs a limb, and " +
-	"somewhere for each thing it carries to go")
-
-// newGrowth is a limb carrying these, or why there can be none.
-func newGrowth(stem limb, carries ...carried) (growth, error) {
-	if stem.Pieces < 1 {
-		return growth{}, errGrowth
-	}
-	for _, borne := range carries {
-		if borne.where == nil {
-			return growth{}, errGrowth
-		}
-	}
-	return growth{stem: stem, carries: carries}, nil
-}
-
-// parts is the growth at a place, from a seed: its limb's parts, then
-// what each piece of the limb carries, in the order of its rows.
-func (grown growth) parts(on place, from seed) ([]part, error) {
-	runs, err := grown.stem.Runs(on)
-	if err != nil {
-		return nil, err
-	}
-	parts, err := limbAlong(grown.stem, on.Size, runs)
-	if err != nil {
-		return nil, err
-	}
-	for piece, run := range runs {
-		for _, borne := range grown.carries {
-			more, err := borne.parts(run, on.Size,
-				from.onPiece(piece))
-			if err != nil {
-				return nil, err
-			}
-			parts = append(parts, more...)
-		}
-	}
-	return parts, nil
-}
-
-// parts is everything carried on one piece of a limb. each thing grows from a
-// sprout of the seed, at its place in the piece's space; where the arrangement
-// gave it no size it takes the whole limb's. a blade is turned to lie along its
-// carrier, so a leaflet lies in its frond's plane and is not edge on to it.
-func (borne carried) parts(run place, whole size,
-	from seed) ([]part, error) {
-	var parts []part
-	for row := range borne.where.Rows() {
-		for index := range borne.where.Across(row) {
-			there, err := borne.where.At(run.Size, row, index, from)
-			if err != nil {
-				return nil, err
-			}
-			there.Space = there.Space.Within(run.Space)
-			if there.Size == (size{}) {
-				there.Size = whole
-			}
-			if borne.what.stem.Flat() {
-				there.Space = lyingAlong(there.Space,
-					run.Space.Orientation.Out(maths.YAxis))
-			}
-			more, err := borne.what.parts(there,
-				from.sprout(row, index))
-			if err != nil {
-				return nil, err
-			}
-			parts = append(parts, more...)
-		}
-	}
-	return parts, nil
-}
-
-// lyingAlong is a space turned about its own y so that its x leans as
-// far toward a way as it can: a blade in it lies in the plane of its
-// own run and that way. a way along the space's y leaves it as it is.
-func lyingAlong(space maths.Subspace, toward maths.Vec) maths.Subspace {
-	run := space.Orientation.Out(maths.YAxis)
-	across := toward.Sub(run.Scale(toward.Dot(run)))
-	if !positive(across.Len()) {
-		return space
-	}
-	across = across.Unit()
-	space.Orientation = maths.Orientation{X: across, Y: run,
-		Z: across.Cross(run)}
-	return space
+func grownParts(grown growth, on place, from seed) ([]part, error) {
+	return branching.Parts(grown, on, from, limbAlong)
 }
 
 // sleeved is a round sleeve cut so many sides round.
@@ -230,7 +128,7 @@ func stemCarrying(stemPieces int, stemDroop float64, stemSkins []sleeve,
 	if err := cmp.Or(stemError, boughError, growthError); err != nil {
 		return growth{}, err
 	}
-	return newGrowth(stem, carried{where: where, what: borne})
+	return newGrowth(stem, carried{Where: where, What: borne})
 }
 
 // trunkCarrying is a trunk carrying whorls of a growth up its height.
@@ -244,7 +142,7 @@ func trunkCarrying(trunk sleeve, count, lowest int, set habit,
 	if err != nil {
 		return growth{}, err
 	}
-	return newGrowth(stem, carried{where: whorled, what: what})
+	return newGrowth(stem, carried{Where: whorled, What: what})
 }
 
 // norwayShoots is how a norway spruce sets its branchlets along each
@@ -293,5 +191,5 @@ func fernGrowth(fronds, leaflets int) (growth, error) {
 		stubError, crownError, roundError); err != nil {
 		return growth{}, err
 	}
-	return newGrowth(crown, carried{where: round, what: frond})
+	return newGrowth(crown, carried{Where: round, What: frond})
 }

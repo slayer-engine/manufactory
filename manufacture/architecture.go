@@ -160,6 +160,6 @@ func (tree whorled) branching(bark, clad sleeve, sprays int,
 	carrying, err := stemCarrying(tree.branch.pieces, tree.branch.droop,
 		[]sleeve{bark, clad}, shoots, tree.shoots.shoot.pieces,
 		tree.shoots.shoot.droop, []sleeve{worn})
-	carrying.stem.Wander = tree.branch.wander
+	carrying.Stem.Wander = tree.branch.wander
 	return carrying, err
 }
