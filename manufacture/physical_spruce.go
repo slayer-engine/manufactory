@@ -22,7 +22,7 @@ func (row physicalSpruce) madeAt(from seed, detail string) (good, error) {
 		return good{}, err
 	}
 	made = row.terminals(made)
-	return recursiveFoliage(made, from, spruceShootStyle, detail)
+	return recursiveFoliageWith(made, from, spruceShootStyle, detail, row.legacy.shootConfig)
 }
 
 // terminals identifies the leaf-bearing axes of a spruce without branchlets.

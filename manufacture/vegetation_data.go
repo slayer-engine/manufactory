@@ -3,10 +3,13 @@ package manufacture
 import (
 	_ "embed"
 	"fmt"
+	"reflect"
+	"strings"
 
 	"github.com/janearc/puzzlemouth/numbers"
 	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/maths"
+	"gopkg.in/yaml.v3"
 )
 
 //go:embed plant-profiles.yaml
@@ -62,6 +65,9 @@ func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
 	if err := yamlfile.Read(file, raw, &book); err != nil {
 		return nil, err
 	}
+	if err := profileNumbersPresent(file, raw, reflect.TypeOf(plantProfile{}), optionalPlantNumber); err != nil {
+		return nil, err
+	}
 	if len(book.Profiles) == 0 {
 		return nil, fmt.Errorf("manufacture: %s: no plant profiles", file)
 	}
@@ -84,6 +90,25 @@ func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
 		profiles[profile.Kind] = profile
 	}
 	return &PlantProfiles{profiles: profiles}, nil
+}
+
+// Fields for the other foliage form need not be written. A non-leader also
+// has no leader gain; explicit null is refused even for optional fields.
+func optionalPlantNumber(profile *yaml.Node, path string) bool {
+	leader := profileAlias(profileField(profile, "leader"))
+	if path == "leader-gain" && (leader == nil || strings.EqualFold(leader.Value, "false")) {
+		return true
+	}
+	form := profileAlias(profileField(profile, "form"))
+	if form != nil {
+		switch form.Value {
+		case "twig":
+			return path == "rosette-leaves" || path == "rosette-angle"
+		case "rosette":
+			return path == "twig-count" || path == "twig-length" || path == "leaf-pairs"
+		}
+	}
+	return false
 }
 
 // NewPlant makes a species from this book, without consulting the registry.

@@ -2,7 +2,9 @@ package manufacture
 
 import (
 	"bytes"
+	"fmt"
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -34,6 +36,25 @@ func TestExternalPlantProfilesConstructSpeciesWithoutRegistry(t *testing.T) {
 	source = bytes.ReplaceAll(source, []byte("meadow-oak"), []byte("vanished"))
 	if _, err := Make(row, Sow(5)); err != nil {
 		t.Fatalf("profile not retained: %v", err)
+	}
+}
+
+func TestPlantProfileYAMLAliasExpansionIsBounded(t *testing.T) {
+	var source strings.Builder
+	source.WriteString("profiles: []\na: &a [0,0,0,0,0,0,0,0,0,0]\n")
+	for letter := byte('b'); letter <= 'f'; letter++ {
+		fmt.Fprintf(&source, "%c: &%c [", letter, letter)
+		for i := 0; i < 10; i++ {
+			if i > 0 {
+				source.WriteByte(',')
+			}
+			fmt.Fprintf(&source, "*%c", letter-1)
+		}
+		source.WriteString("]\n")
+	}
+	err := profileNumbersPresent("aliases.yaml", []byte(source.String()), reflect.TypeOf(plantProfile{}), nil)
+	if err == nil || !strings.Contains(err.Error(), "node budget") {
+		t.Fatalf("alias expansion: %v", err)
 	}
 }
 
@@ -203,6 +224,83 @@ func TestPlantProfilesRejectNumbersThatCannotBeGrown(t *testing.T) {
 		plant := seasonalPlant{profile: profile, season: "summer"}
 		if _, err := plant.attachments(plan, "quick"); err == nil {
 			t.Fatalf("spacing %g accepted", spacing)
+		}
+	}
+}
+
+func TestPlantProfilesDistinguishNullMissingAndZero(t *testing.T) {
+	for _, edit := range [][2]string{
+		{"  fork: 48\n", "  fork: null\n"},
+		{"  twist: 150\n", ""},
+		{"  orders: 4\n", "  orders: null\n"},
+		{"    r: 0.27\n", "    r: null\n"},
+		{"  bark:\n    r: 0.27\n    g: 0.2\n    b: 0.13\n", ""},
+		{"    tip: 0.5\n", "    tip: null\n"},
+		{"  rosette-leaves: 0\n", "  rosette-leaves: null\n"},
+		{"  leader: false\n", "  leader: null\n"},
+		{"  deciduous: true\n", "  deciduous: null\n"},
+	} {
+		changed := bytes.Replace(plantProfilesRaw, []byte(edit[0]), []byte(edit[1]), 1)
+		if bytes.Equal(changed, plantProfilesRaw) {
+			t.Fatalf("missing fixture %q", edit[0])
+		}
+		if _, err := ReadPlantProfiles("plants.yaml", changed); err == nil {
+			t.Errorf("accepted %q", edit[1])
+		}
+	}
+	for _, edit := range [][2]string{
+		{"  fork: 48\n", "  fork: 0\n"},
+		{"    r: 0.27\n", "    r: 0\n"},
+		{"  rosette-leaves: 0\n", ""},
+		{"  rosette-angle: 70\n", ""},
+		{"  leader-gain: 1.1\n", ""},
+	} {
+		changed := bytes.Replace(plantProfilesRaw, []byte(edit[0]), []byte(edit[1]), 1)
+		if bytes.Equal(changed, plantProfilesRaw) {
+			t.Fatalf("missing fixture %q", edit[0])
+		}
+		if _, err := ReadPlantProfiles("plants.yaml", changed); err != nil {
+			t.Errorf("refused allowed edit %q: %v", edit[1], err)
+		}
+	}
+	rootStart := bytes.Index(plantProfilesRaw, []byte("  roots:\n"))
+	rootEnd := bytes.Index(plantProfilesRaw[rootStart:], []byte("  kind:")) + rootStart
+	rootNull := append(bytes.Clone(plantProfilesRaw[:rootStart]), []byte("  roots: null\n")...)
+	rootNull = append(rootNull, plantProfilesRaw[rootEnd:]...)
+	if _, err := ReadPlantProfiles("plants.yaml", rootNull); err == nil || !strings.Contains(err.Error(), "null field profiles[") {
+		t.Fatalf("null roots: %v", err)
+	}
+	rosetteStart := bytes.Index(plantProfilesRaw, []byte("  form: rosette\n"))
+	rosetteOptional := append(bytes.Clone(plantProfilesRaw[:rosetteStart]), bytes.Replace(plantProfilesRaw[rosetteStart:], []byte("  twig-count: 0\n"), nil, 1)...)
+	if _, err := ReadPlantProfiles("plants.yaml", rosetteOptional); err != nil {
+		t.Fatalf("rosette without twig-count: %v", err)
+	}
+	aliases := bytes.Replace(plantProfilesRaw, []byte("  form: twig\n"), []byte("  form: &twig twig\n"), 1)
+	aliases = bytes.Replace(aliases, []byte("  form: twig\n"), []byte("  form: *twig\n"), 1)
+	aliases = bytes.Replace(aliases, []byte("  leader: false\n"), []byte("  leader: &off false\n"), 1)
+	aliases = bytes.Replace(aliases, []byte("  leader: true\n"), []byte("  leader: *off\n"), 1)
+	aliases = bytes.Replace(aliases, []byte("  leader-gain: 1.3\n"), nil, 1)
+	second := bytes.Index(aliases, []byte("  form: *twig\n"))
+	aliases = append(bytes.Clone(aliases[:second]), bytes.Replace(aliases[second:], []byte("  rosette-leaves: 0\n"), nil, 1)...)
+	if _, err := ReadPlantProfiles("plants.yaml", aliases); err != nil {
+		t.Fatalf("aliased form and leader with omitted irrelevant fields: %v", err)
+	}
+	upperFalse := bytes.Replace(plantProfilesRaw, []byte("  leader: false\n"), []byte("  leader: FALSE\n"), 1)
+	upperFalse = bytes.Replace(upperFalse, []byte("  leader-gain: 1.1\n"), nil, 1)
+	if _, err := ReadPlantProfiles("plants.yaml", upperFalse); err != nil {
+		t.Fatalf("upper-case false with omitted leader gain: %v", err)
+	}
+	merged := bytes.Replace(plantProfilesRaw, []byte("  deciduous: true\n"), []byte("  <<: {deciduous: null}\n"), 1)
+	if _, err := ReadPlantProfiles("plants.yaml", merged); err == nil || !strings.Contains(err.Error(), "merge keys") {
+		t.Fatalf("merged null deciduous accepted: %v", err)
+	}
+	merged = bytes.Replace(plantProfilesRaw, []byte("  fork: 48\n"), []byte("  <<: {fork: 48}\n"), 1)
+	if _, err := ReadPlantProfiles("plants.yaml", merged); err == nil || !strings.Contains(err.Error(), "merge keys") {
+		t.Fatalf("merged numeric field accepted: %v", err)
+	}
+	for _, extra := range []string{"\n---\nprofiles: []\n", "\n---\nprofiles: [\n"} {
+		if _, err := ReadPlantProfiles("plants.yaml", append(bytes.Clone(plantProfilesRaw), extra...)); err == nil {
+			t.Fatalf("accepted trailing document %q", extra)
 		}
 	}
 }

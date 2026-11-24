@@ -4,6 +4,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/janearc/puzzlemouth/numbers"
@@ -98,8 +99,9 @@ func TestPrototypeRefusesInvalidAuthoredTubeAndNeedleGeometry(t *testing.T) {
 		}
 	})
 	t.Run("needle width", func(t *testing.T) {
-		changedShootChoice(t, "redwood-needle-width", 0)
-		if _, err := prototype(1, 0, 0, "quick"); err == nil || !strings.Contains(err.Error(), "has no area") {
+		profile := defaultShootProfile(1)
+		profile.width = 0
+		if _, err := prototypeWith(1, 0, 0, "quick", profile, &sync.Map{}); err == nil || !strings.Contains(err.Error(), "has no area") {
 			t.Fatalf("degenerate needle lost its mesh cause: %v", err)
 		}
 	})

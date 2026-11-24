@@ -109,7 +109,7 @@ func (row conifer) madeAt(from seed, detail string) (good, error) {
 		if err != nil {
 			return good{}, err
 		}
-		return recursiveFoliage(made, from, row.foliageStyle, detail)
+		return recursiveFoliageWith(made, from, row.foliageStyle, detail, row.shootConfig)
 	}
 	made, err := row.made(from)
 	if err != nil || detail == "quick" {
