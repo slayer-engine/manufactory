@@ -24,7 +24,7 @@ import (
 // the tail toward minus x, the middle of the length at x nought, and the
 // body's axis at y nought. Shares are of the fork length, from the snout.
 
-//go:embed fish.yaml
+//go:embed animals/vertebrates/fishes/fish.yaml
 var fishRaw []byte
 
 // Where a figure came from.

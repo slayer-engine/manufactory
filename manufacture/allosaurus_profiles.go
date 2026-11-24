@@ -14,7 +14,7 @@ import (
 	yaml "gopkg.in/yaml.v3"
 )
 
-//go:embed allosaurus-profiles.yaml
+//go:embed animals/vertebrates/dinosaurs/theropods/allosaurus-profiles.yaml
 var allosaurusProfilesRaw []byte
 
 type theropodProfile struct {

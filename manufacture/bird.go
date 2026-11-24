@@ -23,7 +23,7 @@ import (
 // right toward plus z. A standing bird's toes rest on y nought, so a
 // scene stands it by putting its origin on the ground or the mud.
 
-//go:embed birds.yaml
+//go:embed animals/vertebrates/dinosaurs/theropods/birds/birds.yaml
 var birdRaw []byte
 
 // Where a figure came from.
