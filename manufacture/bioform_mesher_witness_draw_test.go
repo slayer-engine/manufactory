@@ -47,10 +47,10 @@ func TestBioformMesherKeepsPreconsolidationGeometry(t *testing.T) {
 		parts int
 		want  [2]string
 	}{
-		{"purussaurus", func(phase float64) ([]thing.Thing, error) { return PurussaurusFresh5(phase, .15, .2) }, 15, [2]string{"c41c5140441f7ee8109e6cf6834a210a361bafb6b2d08c996b774d2e30934918", "512b55dc0ad219a5b91654dbcd64d99e4d103f30ecba3c95c6de2461dffeeaa0"}},
-		{"hatzegopteryx", func(phase float64) ([]thing.Thing, error) { return HatzFeedbackFour(phase, maths.Local()) }, 1, [2]string{"f3025031ecc36384365f0e5de82830f5d9dc68b4dda8a223077187d7f3cc6b39", "30f927f834043eebf13c6cac6cb143fa42c1da6e10b45edf543ec563484044ce"}},
+		{"purussaurus", func(phase float64) ([]thing.Thing, error) { return PurussaurusStudy(phase, .15, .2) }, 15, [2]string{"c41c5140441f7ee8109e6cf6834a210a361bafb6b2d08c996b774d2e30934918", "512b55dc0ad219a5b91654dbcd64d99e4d103f30ecba3c95c6de2461dffeeaa0"}},
+		{"hatzegopteryx", func(phase float64) ([]thing.Thing, error) { return HatzDensityStudy(phase, maths.Local()) }, 1, [2]string{"f3025031ecc36384365f0e5de82830f5d9dc68b4dda8a223077187d7f3cc6b39", "30f927f834043eebf13c6cac6cb143fa42c1da6e10b45edf543ec563484044ce"}},
 		{"humboldt-squid", NewHumboldtSquid, 292, [2]string{"7b439f611fadc0d85e8dbd8b556c71a9e169f896f21300e6d913e7c9f11677ef", "23fb58c0824c4eea4b9057acc981b4575b9d1b14ff789d82ee49b5ad7bf8d63b"}},
-		{"pliosaur", PliosaurFresh5, 19, [2]string{"38817309fb37f1bc064af7a7a99c15330131ec5dd2542c46d6257b31da5134ac", "e914c40c3a2d07fcde0b97c455ccba7a466fec2e4ad6458dce9bcd39872f96f9"}},
+		{"pliosaur", PliosaurContinuousSkin, 19, [2]string{"38817309fb37f1bc064af7a7a99c15330131ec5dd2542c46d6257b31da5134ac", "e914c40c3a2d07fcde0b97c455ccba7a466fec2e4ad6458dce9bcd39872f96f9"}},
 	} {
 		for i, phase := range []float64{0, 1.1} {
 			t.Run(fmt.Sprintf("%s_%g", model.name, phase), func(t *testing.T) {

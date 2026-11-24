@@ -7,9 +7,9 @@ import (
 	"math"
 )
 
-// PliosaurFresh5 builds a fresh axial/head field and four asymmetric wing
+// PliosaurContinuousSkin builds a fresh axial/head field and four asymmetric wing
 // fields. Fore and hind influences are continuous and independently phased.
-func PliosaurFresh5(phase float64) ([]thing.Thing, error) {
+func PliosaurContinuousSkin(phase float64) ([]thing.Thing, error) {
 	clamp := func(v, a, b float64) float64 { return math.Max(a, math.Min(b, v)) }
 	blend := func(a, b, k float64) float64 {
 		h := math.Max(k-math.Abs(a-b), 0) / k
@@ -66,7 +66,7 @@ func PliosaurFresh5(phase float64) ([]thing.Thing, error) {
 		return nil, e
 	}
 	place := maths.NewSubspace(maths.Vec{}, maths.Identity, 3)
-	coat := &thing.Material{Name: "pliosaur clay", Texture: pliosaurTexture5{}, Gloss: .14, Satin: .5}
+	coat := &thing.Material{Name: "pliosaur clay", Texture: pliosaurContinuousTexture{}, Gloss: .14, Satin: .5}
 	dark := &thing.Material{Name: "eye", Colour: maths.RGB(.025, .027, .023), Gloss: .28}
 	ivory := &thing.Material{Name: "inferred teeth", Colour: maths.RGB(.7, .67, .56), Gloss: .1}
 	parts := []thing.Thing{{Shape: skin, Material: coat, Motion: thing.Still(place)}}
@@ -104,11 +104,11 @@ func PliosaurFresh5(phase float64) ([]thing.Thing, error) {
 	return parts, nil
 }
 
-type pliosaurTexture5 struct{}
+type pliosaurContinuousTexture struct{}
 
 // At is the skin's colour at a point: a dark mark on each side of the
 // head, and a grey-green elsewhere.
-func (pliosaurTexture5) At(p maths.Vec) maths.Light {
+func (pliosaurContinuousTexture) At(p maths.Vec) maths.Light {
 	if p.X > .73 && p.X < 1.33 && p.Y < -.022 && p.Y > -.028 && math.Abs(p.Z) > .025 {
 		return maths.RGB(.055, .065, .06)
 	}

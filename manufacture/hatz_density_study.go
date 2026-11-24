@@ -8,26 +8,26 @@ import (
 	"math"
 )
 
-type hatzFourMass struct {
+type hatzDensityMass struct {
 	center, scale maths.Vec
 	weight        float64
 }
 
-// HatzFeedbackFour is an original density sculpture and qualitative wing
+// HatzDensityStudy is an original density sculpture and qualitative wing
 // deformation. Appearance, tissue and motion are not fossil measurements.
-func HatzFeedbackFour(phase float64, at maths.Subspace) ([]thing.Thing, error) {
-	return hatzFeedbackFour(phase, true, at)
+func HatzDensityStudy(phase float64, at maths.Subspace) ([]thing.Thing, error) {
+	return hatzDensityStudy(phase, true, at)
 }
 
-// hatzFeedbackFour is the fourth study, a pterosaur drawn as masses, at a
+// hatzDensityStudy is the fourth study, a pterosaur drawn as masses, at a
 // phase of its wing stroke in radians. It refuses a phase that is not
 // finite.
-func hatzFeedbackFour(phase float64, animated bool, at maths.Subspace) ([]thing.Thing, error) {
+func hatzDensityStudy(phase float64, animated bool, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
 		return nil, fmt.Errorf("hatz 04: nonfinite phase")
 	}
 	v := maths.V
-	masses := []hatzFourMass{
+	masses := []hatzDensityMass{
 		{v(-.80, 0, 0), v(.35, .20, .16), .95}, {v(-.38, .015, 0), v(.45, .24, .21), 1.1},
 		{v(.02, .025, 0), v(.30, .20, .16), .95}, {v(.32, .07, 0), v(.28, .13, .10), .90},
 		{v(.63, .11, 0), v(.25, .11, .085), .90}, {v(.88, .14, 0), v(.23, .15, .11), 1.02},
@@ -35,9 +35,9 @@ func hatzFeedbackFour(phase float64, animated bool, at maths.Subspace) ([]thing.
 	}
 	for _, s := range []float64{-1, 1} {
 		// Two distinct leg lobes merge to the body and to one another.
-		masses = append(masses, hatzFourMass{v(-.63, -.23, s*.10), v(.10, .23, .055), .85}, hatzFourMass{v(-.58, -.47, s*.115), v(.08, .19, .046), .72}, hatzFourMass{v(-.48, -.59, s*.12), v(.13, .055, .05), .75})
+		masses = append(masses, hatzDensityMass{v(-.63, -.23, s*.10), v(.10, .23, .055), .85}, hatzDensityMass{v(-.58, -.47, s*.115), v(.08, .19, .046), .72}, hatzDensityMass{v(-.48, -.59, s*.12), v(.13, .055, .05), .75})
 		// Individually authored membrane masses; a summed field is not a measured wing.
-		masses = append(masses, hatzFourMass{v(-.12, -.01, s*.21), v(.34, .085, .22), .95}, hatzFourMass{v(-.16, -.01, s*.45), v(.31, .065, .24), .90}, hatzFourMass{v(-.21, 0, s*.68), v(.24, .055, .22), .86}, hatzFourMass{v(-.24, .015, s*.84), v(.12, .045, .11), .80})
+		masses = append(masses, hatzDensityMass{v(-.12, -.01, s*.21), v(.34, .085, .22), .95}, hatzDensityMass{v(-.16, -.01, s*.45), v(.31, .065, .24), .90}, hatzDensityMass{v(-.21, 0, s*.68), v(.24, .055, .22), .86}, hatzDensityMass{v(-.24, .015, s*.84), v(.12, .045, .11), .80})
 	}
 	field := func(p maths.Vec) float64 {
 		sum := 0.
@@ -88,15 +88,15 @@ func hatzFeedbackFour(phase float64, animated bool, at maths.Subspace) ([]thing.
 	if err != nil {
 		return nil, err
 	}
-	mat := &thing.Material{Name: "hatz 04 speculative skin", Texture: hatzFourPaint{}, Colour: maths.RGB(.42, .33, .26), Satin: .42, Gloss: .06}
+	mat := &thing.Material{Name: "hatz 04 speculative skin", Texture: hatzDensityPaint{}, Colour: maths.RGB(.42, .33, .26), Satin: .42, Gloss: .06}
 	return []thing.Thing{{Shape: skin, Material: mat, Motion: thing.Still(at)}}, nil
 }
 
-type hatzFourPaint struct{}
+type hatzDensityPaint struct{}
 
 // At is the study's colour at a point: a dark eye on each side of the
 // head, and the body's colour elsewhere.
-func (hatzFourPaint) At(p maths.Vec) maths.Light {
+func (hatzDensityPaint) At(p maths.Vec) maths.Light {
 	x, y, z := p.X/2, p.Y/2, p.Z/5
 	eye := (x-.91)*(x-.91)/(.035*.035) + (y-.17)*(y-.17)/(.025*.025)
 	if eye < 1 && math.Abs(z) > .07 {

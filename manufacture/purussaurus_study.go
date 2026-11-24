@@ -7,9 +7,9 @@ import (
 	"math"
 )
 
-// PurussaurusFresh5 builds an original tapered-segment skin and weighted rig.
+// PurussaurusStudy builds an original tapered-segment skin and weighted rig.
 // The body, soft tissue, colors, posture and motion are scientific conjecture.
-func PurussaurusFresh5(phase, yaw, posture float64) ([]thing.Thing, error) {
+func PurussaurusStudy(phase, yaw, posture float64) ([]thing.Thing, error) {
 	type axial struct{ a, b, ry0, ry1, rz0, rz1 float64 }
 	bones := []axial{{-1.70, -1.28, .018, .095, .012, .055}, {-1.28, -.80, .095, .17, .055, .12}, {-.80, -.40, .17, .215, .12, .18}, {-.40, .12, .215, .24, .18, .34}, {.12, .60, .24, .20, .34, .28}, {.60, .90, .20, .105, .28, .155}, {.90, 1.10, .105, .09, .155, .147}, {1.10, 1.37, .09, .075, .147, .13}}
 	clamp := func(x, a, b float64) float64 { return math.Max(a, math.Min(b, x)) }
@@ -94,7 +94,7 @@ func PurussaurusFresh5(phase, yaw, posture float64) ([]thing.Thing, error) {
 		return nil, e
 	}
 	place := maths.NewSubspace(maths.Vec{}, maths.Identity, 2.8)
-	coat := &thing.Material{Name: "procedural caiman", Texture: purussaurusSkin5{}, Gloss: .08, Satin: .35}
+	coat := &thing.Material{Name: "procedural caiman", Texture: purussaurusSkin{}, Gloss: .08, Satin: .35}
 	dark := &thing.Material{Name: "eye and nostril", Colour: maths.RGB(.022, .02, .01), Gloss: .20}
 	ivory := &thing.Material{Name: "hypothetical tooth", Colour: maths.RGB(.67, .63, .49), Gloss: .10}
 	parts := []thing.Thing{{Shape: skin, Material: coat, Motion: thing.Still(place)}}
@@ -134,11 +134,11 @@ func PurussaurusFresh5(phase, yaw, posture float64) ([]thing.Thing, error) {
 	return parts, nil
 }
 
-type purussaurusSkin5 struct{}
+type purussaurusSkin struct{}
 
 // At is the skin's colour at a point: dark marks on the head, a different
 // tone along the back, and green elsewhere.
-func (purussaurusSkin5) At(p maths.Vec) maths.Light {
+func (purussaurusSkin) At(p maths.Vec) maths.Light {
 	if p.X > .96 && p.X < 1.37 && p.Y > -.035 && p.Y < -.026 && math.Abs(p.Z) > .09 {
 		return maths.RGB(.042, .044, .022)
 	}

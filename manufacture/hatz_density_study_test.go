@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-func TestHatzFourSampledSkinAndMotion(t *testing.T) {
+func TestHatzDensitySampledSkinAndMotion(t *testing.T) {
 	at := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
-	parts, err := hatzFeedbackFour(0, false, at)
+	parts, err := hatzDensityStudy(0, false, at)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func TestHatzFourSampledSkinAndMotion(t *testing.T) {
 	vmin, vmax := math.Inf(1), 0.
 	var first []maths.Vec
 	for frame := 0; frame < 13; frame++ {
-		p, err := HatzFeedbackFour(2*math.Pi*float64(frame)/12, at)
+		p, err := HatzDensityStudy(2*math.Pi*float64(frame)/12, at)
 		if err != nil {
 			t.Fatalf("phase %d: %v", frame, err)
 		}
@@ -95,7 +95,7 @@ func TestHatzFourSampledSkinAndMotion(t *testing.T) {
 	if tiphi-tiplo < .5 {
 		t.Fatal("insufficient outer-wing motion")
 	}
-	if _, err := HatzFeedbackFour(math.NaN(), at); err == nil {
+	if _, err := HatzDensityStudy(math.NaN(), at); err == nil {
 		t.Fatal("accepted NaN")
 	}
 }

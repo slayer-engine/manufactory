@@ -7,16 +7,16 @@ import (
 	"testing"
 )
 
-func TestPurussaurusFresh5(t *testing.T) {
-	a, e := PurussaurusFresh5(0, 0, 0)
+func TestPurussaurusStudy(t *testing.T) {
+	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
 		t.Fatal(e)
 	}
-	b, e := PurussaurusFresh5(math.Pi/2, .3, 1)
+	b, e := PurussaurusStudy(math.Pi/2, .3, 1)
 	if e != nil {
 		t.Fatal(e)
 	}
-	c, e := PurussaurusFresh5(2*math.Pi, 0, 0)
+	c, e := PurussaurusStudy(2*math.Pi, 0, 0)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -77,12 +77,12 @@ func TestPurussaurusFresh5(t *testing.T) {
 	t.Logf("skin vertices=%d faces=%d; volume rest %.4f m3 posed %.4f m3; pose max %.4f m loop %.3g m", len(m.Vertices), len(m.Faces), volume(m), volume(n), 2.8*delta, 2.8*loopErr)
 }
 
-func TestPurussaurusFresh5ShapeAndStrain(t *testing.T) {
-	a, e := PurussaurusFresh5(0, 0, 0)
+func TestPurussaurusStudyShapeAndStrain(t *testing.T) {
+	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
 		t.Fatal(e)
 	}
-	b, e := PurussaurusFresh5(math.Pi/2, .3, 1)
+	b, e := PurussaurusStudy(math.Pi/2, .3, 1)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -111,12 +111,12 @@ func TestPurussaurusFresh5ShapeAndStrain(t *testing.T) {
 	t.Logf("posed/rest edge length range %.5f..%.5f; extrema alone do not prove absence of folds or collisions", minStretch, maxStretch)
 }
 
-func TestPurussaurusFresh5EdgeDistribution(t *testing.T) {
-	a, e := PurussaurusFresh5(0, 0, 0)
+func TestPurussaurusStudyEdgeDistribution(t *testing.T) {
+	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
 		t.Fatal(e)
 	}
-	b, e := PurussaurusFresh5(math.Pi/2, .3, 1)
+	b, e := PurussaurusStudy(math.Pi/2, .3, 1)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -134,8 +134,8 @@ func TestPurussaurusFresh5EdgeDistribution(t *testing.T) {
 	t.Logf("absolute edge-length change p50 %.3f%% p95 %.3f%% p99 %.3f%% max %.3f%%; repeated triangle edges counted", 100*changes[len(changes)/2], 100*changes[len(changes)*95/100], 100*changes[len(changes)*99/100], 100*changes[len(changes)-1])
 }
 
-func TestPurussaurusFresh5NoTopologyHandle(t *testing.T) {
-	p, e := PurussaurusFresh5(0, 0, 0)
+func TestPurussaurusStudyNoTopologyHandle(t *testing.T) {
+	p, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -147,12 +147,12 @@ func TestPurussaurusFresh5NoTopologyHandle(t *testing.T) {
 	}
 }
 
-func TestPurussaurusFresh5ToothAttachments(t *testing.T) {
-	a, e := PurussaurusFresh5(0, 0, 0)
+func TestPurussaurusStudyToothAttachments(t *testing.T) {
+	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
 		t.Fatal(e)
 	}
-	b, e := PurussaurusFresh5(math.Pi/2, .3, 1)
+	b, e := PurussaurusStudy(math.Pi/2, .3, 1)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -177,12 +177,12 @@ func TestPurussaurusFresh5ToothAttachments(t *testing.T) {
 	}
 }
 
-func TestPurussaurusFresh5BoundsAndGround(t *testing.T) {
-	a, e := PurussaurusFresh5(0, 0, 0)
+func TestPurussaurusStudyBoundsAndGround(t *testing.T) {
+	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
 		t.Fatal(e)
 	}
-	g, e := PurussaurusFresh5(0, 0, 1)
+	g, e := PurussaurusStudy(0, 0, 1)
 	if e != nil {
 		t.Fatal(e)
 	}
