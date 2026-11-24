@@ -116,9 +116,7 @@ var errKind = errors.New("manufacture: no such kind")
 
 // table is every kind there is, by name.
 func table() map[string]maker {
-	rows := map[string]maker{"spruce": physicalSpruce{legacy: spruceRow()}, "fern": fernRow(),
-		"norway": physicalSpruce{legacy: norwayRow()},
-		"log":    logRow(), "can": canRow(), "campfire": fireRow(),
+	rows := map[string]maker{"log": logRow(), "can": canRow(), "campfire": fireRow(),
 		"bonfire": pyreRow(), "spotlight": spotRow(), "maser": maserRow(),
 		"home": homeRow()}
 	rows["guide-star-launcher"] = guideLauncher{}
@@ -132,7 +130,6 @@ func table() map[string]maker {
 	rows["cassini-huygens"] = cassiniHuygens{attached: true}
 	rows["new-horizons"] = newHorizons{}
 	rows["new-horizons-vtad"] = newHorizonsVTAD{}
-	rows["saguaro"] = defaultSaguaro()
 	rows["human-scale-2m"] = scaleHuman{}
 	rows["yurt"] = yurtRow{}
 	rows["winnebago"] = winnebagoRow{}
@@ -158,9 +155,6 @@ func table() map[string]maker {
 		Opening: measure.Degrees(35), Azimuth: measure.Degrees(180),
 		Altitude: measure.Degrees(55), Segmented: true,
 	}}
-	rows["coast-redwood"], rows["giant-sequoia"] = redwoodRow(), sequoiaRow()
-	rows["coast-redwood-shoot"] = shootKind{style: 1}
-	rows["giant-sequoia-shoot"] = shootKind{style: 2}
 	for name, row := range stoneRows() {
 		rows[name] = row
 	}
@@ -180,9 +174,6 @@ func table() map[string]maker {
 		rows[name] = row
 	}
 	for name, row := range yardRows() {
-		rows[name] = row
-	}
-	for name, row := range vegetationRows() {
 		rows[name] = row
 	}
 	for name, row := range owlRows() {

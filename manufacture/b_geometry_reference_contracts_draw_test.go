@@ -154,6 +154,13 @@ func referencePopulation(t *testing.T, names map[string]bool,
 		t.Fatalf("incomplete reference: %d cases, %d geometries, %d refusals", cases, geometries, refusals)
 	}
 	actual := KindNames()
+	// This is the retired catalogue population, fixed independently of any
+	// species subsequently added to the profile books.
+	actual = append(actual, "spruce", "norway", "coast-redwood", "giant-sequoia",
+		"coast-redwood-shoot", "giant-sequoia-shoot", "fern", "saguaro",
+		"valley-oak", "alder", "poplar", "manzanita", "chaparral-brush", "joshua-tree",
+		"kandelia-obovata", "aegiceras-corniculatum", "avicennia-marina", "bruguiera-gymnorhiza", "sonneratia-apetala",
+		"pandanus-tectorius", "scaevola-taccada", "metrosideros-polymorpha", "barringtonia-asiatica", "quercus-ilex", "erica-arborea", "salix-alba")
 	if len(actual) != len(names) {
 		t.Fatal("catalogue and geometry reference have different kind counts")
 	}
@@ -169,7 +176,7 @@ func referenceSpecimen(t *testing.T, name string, seed uint64,
 	level, expected, reason string,
 ) {
 	t.Helper()
-	kind, err := KindNamed(name)
+	kind, err := testKind(name)
 	if err != nil {
 		t.Fatal(err)
 	}

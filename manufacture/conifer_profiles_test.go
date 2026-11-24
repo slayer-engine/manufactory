@@ -33,9 +33,18 @@ func TestExternalConiferProfilesKeepExistingSpecimens(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			original, err := KindNamed(tc.name)
-			if err != nil {
-				t.Fatal(err)
+			// Compare against the former row constructors; the separate
+			// recorded pre-profile witness checks their historical output.
+			var original Kind
+			switch tc.name {
+			case "spruce":
+				original = kind{name: tc.name, how: physicalSpruce{legacy: spruceRow()}}
+			case "norway":
+				original = kind{name: tc.name, how: physicalSpruce{legacy: norwayRow()}}
+			case "coast-redwood":
+				original = kind{name: tc.name, how: redwoodRow()}
+			case "giant-sequoia":
+				original = kind{name: tc.name, how: sequoiaRow()}
 			}
 			for _, detail := range []string{"hull", "quick"} {
 				old, err := MakeWithComplexity(original, Sow(5), detail)

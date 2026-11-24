@@ -55,7 +55,7 @@ func TestEveryKindIsAnObjectAndTheHonestOnesSayTheirSize(t *testing.T) {
 		}
 	}
 	for _, name := range shoreKinds {
-		row, err := kindNamed(name)
+		row, err := testKind(name)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}

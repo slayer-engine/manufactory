@@ -60,7 +60,7 @@ func TestPlantProfileYAMLAliasExpansionIsBounded(t *testing.T) {
 
 func mustPlantKind(t *testing.T, name string) Kind {
 	t.Helper()
-	row, err := KindNamed(name)
+	row, err := testKind(name)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -19,7 +19,7 @@ import (
 // carry: three times the whorls, each with more branches by whorlFill,
 // each branch longer by branchGrowth.
 func TestATallerSpruceIsGrownNotMagnified(t *testing.T) {
-	short, err := KindNamed("spruce")
+	short, err := testKind("spruce")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,7 +128,7 @@ func TestAGrownBranchDoesNotThickenWithItsTrunk(t *testing.T) {
 // own size. A side branch is foliage on its own axis, its wood the
 // shoots' twigs, as the norway's branchlets are.
 func TestABranchedSpruceCarriesSideBranches(t *testing.T) {
-	spruce, err := KindNamed("spruce")
+	spruce, err := testKind("spruce")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -225,7 +225,7 @@ func TestAGrownLimbFlows(t *testing.T) {
 // mustKind is the kind of a name, or the test stops.
 func mustKind(t *testing.T, name string) kind {
 	t.Helper()
-	row, err := KindNamed(name)
+	row, err := testKind(name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -234,7 +234,7 @@ func mustKind(t *testing.T, name string) kind {
 
 // only a whorled tree grows taller, by a number of times above nought.
 func TestWhatCannotGrowTallerIsRefused(t *testing.T) {
-	spruce, err := KindNamed("spruce")
+	spruce, err := testKind("spruce")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -244,7 +244,7 @@ func TestWhatCannotGrowTallerIsRefused(t *testing.T) {
 				errTaller)
 		}
 	}
-	log, err := KindNamed("log")
+	log, err := testKind("log")
 	if err != nil {
 		t.Fatal(err)
 	}

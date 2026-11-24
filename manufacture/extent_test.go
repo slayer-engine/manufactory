@@ -30,7 +30,7 @@ func holds(outer, inner maths.Box) bool {
 
 func TestAnExtentHoldsEverythingTheKindMakes(t *testing.T) {
 	for _, name := range shoreKinds {
-		row, err := kindNamed(name)
+		row, err := testKind(name)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -54,7 +54,7 @@ func TestAnExtentHoldsEverythingTheKindMakes(t *testing.T) {
 
 func TestAnExtentIsTheSameForTheSameSeed(t *testing.T) {
 	for _, name := range shoreKinds {
-		row, err := kindNamed(name)
+		row, err := testKind(name)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}

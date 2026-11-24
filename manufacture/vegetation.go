@@ -35,15 +35,6 @@ func WithSeason(row Kind, season string) (Kind, error) {
 	return row, nil
 }
 
-// vegetationRows exposes the architecture names in the ordinary factory.
-func vegetationRows() map[string]maker {
-	rows := map[string]maker{}
-	for name, profile := range plantProfiles {
-		rows[name] = seasonalPlant{profile: profile, season: "summer"}
-	}
-	return rows
-}
-
 // made supplies the ordinary quick specimen.
 func (plant seasonalPlant) made(from seed) (good, error) {
 	return plant.madeAt(from, "quick")
