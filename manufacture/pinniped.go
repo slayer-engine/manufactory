@@ -22,6 +22,15 @@ type pinnipedProfile struct {
 	Sternebrae                                 int
 	AnkleForward                               float64 `yaml:"ankle-forward"`
 	Evidence                                   map[string]pinnipedEvidence
+	Studies                                    map[string]pinnipedStudy
+}
+
+// The detailed and bay studies use their own drawn-profile rigs. Their
+// material settings are profile data; their geometry does not use the loft
+// skeleton counts stored alongside them.
+type pinnipedStudy struct {
+	Scaffold, Status, By, Date, Source string
+	Wet, Nostrils                      *float64
 }
 
 type pinnipedEvidence struct {
@@ -75,6 +84,29 @@ func ReadPinnipedProfiles(file string, raw []byte) (*PinnipedProfiles, error) {
 		}
 		if p.Form != "harbor-loft" && p.Form != "monk-loft" && p.Form != "walrus" {
 			return nil, fmt.Errorf("%s: unsupported pinniped form %q", file, p.Form)
+		}
+		if len(p.Studies) > 32 {
+			return nil, fmt.Errorf("%s: too many pinniped studies for %q", file, p.Kind)
+		}
+		for name, study := range p.Studies {
+			if name == "" || p.Form != "harbor-loft" || study.By == "" || study.Date == "" ||
+				(study.Status != "picked" && study.Status != "read" && study.Status != "derived") ||
+				((study.Status == "read" || study.Status == "derived") && study.Source == "") {
+				return nil, fmt.Errorf("%s: invalid pinniped study %q", file, name)
+			}
+			switch study.Scaffold {
+			case "detailed-rig":
+				if study.Wet == nil || study.Nostrils == nil || !finite(*study.Wet) || *study.Wet < 0 || *study.Wet > 1 ||
+					!finite(*study.Nostrils) || *study.Nostrils < 0 || *study.Nostrils > 1 {
+					return nil, fmt.Errorf("%s: invalid pinniped study look %q", file, name)
+				}
+			case "bay-rig":
+				if study.Wet != nil || study.Nostrils != nil {
+					return nil, fmt.Errorf("%s: bay study %q has fixed materials", file, name)
+				}
+			default:
+				return nil, fmt.Errorf("%s: unknown pinniped study scaffold %q", file, study.Scaffold)
+			}
 		}
 		if p.Cervical < 7 || p.Cervical > 32 || p.Thoracic < 10 || p.Thoracic > 32 || p.Lumbar < 6 && p.Form == "walrus" || p.Lumbar < 5 || p.Lumbar > 32 || p.Sacral < 1 || p.Sacral > 8 || p.Caudal < 2 || p.Caudal > 32 || p.SternalRibs < 5 || p.SternalRibs > p.Thoracic || p.Sternebrae < 1 || p.Sternebrae > 32 || math.IsNaN(p.AnkleForward) || math.IsInf(p.AnkleForward, 0) || p.AnkleForward < 0 || p.AnkleForward > math.Pi {
 			return nil, fmt.Errorf("%s: invalid pinniped anatomy for %q", file, p.Kind)
@@ -213,6 +245,27 @@ func (book *PinnipedProfiles) NewPinnipedRepresentation(species, pose, represent
 		return Kind{}, fmt.Errorf("manufacture: unknown pinniped representation %q", representation)
 	}
 	return Kind{}, fmt.Errorf("manufacture: %s has no %s representation", species, representation)
+}
+
+// NewPinnipedStudy selects a profile-declared, fixed drawn-rig study.
+// These studies use their own rigs and do not use the loft skeleton counts.
+func (book *PinnipedProfiles) NewPinnipedStudy(species, name string) (Kind, error) {
+	profile, err := book.profile(species)
+	if err != nil {
+		return Kind{}, err
+	}
+	study, ok := profile.Studies[name]
+	if !ok {
+		return Kind{}, fmt.Errorf("manufacture: no pinniped study %q for %q", name, species)
+	}
+	switch study.Scaffold {
+	case "detailed-rig":
+		return Kind{name: species, how: harborSealKind{look: SealLook{Wet: *study.Wet, Nostrils: *study.Nostrils}, pose: harborSealRelaxed}}, nil
+	case "bay-rig":
+		return Kind{name: species, how: baySealKind{}}, nil
+	default:
+		return Kind{}, fmt.Errorf("manufacture: unsupported pinniped study scaffold %q", study.Scaffold)
+	}
 }
 
 // NewHarborSeal constructs a hauled-out harbor seal.

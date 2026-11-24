@@ -15,6 +15,12 @@ profiles:
   sternal-ribs: 10
   sternebrae: 8
   ankle-forward: 0
+  # These drawn-rig studies do not use the loft skeleton counts below.
+  # Wetness and nostril closure are picked appearances, not measurements.
+  studies:
+    detailed-wet: {scaffold: detailed-rig, status: picked, by: Tinker, date: 2026-11-24, wet: 0.85, nostrils: 0.8}
+    detailed-dry: {scaffold: detailed-rig, status: picked, by: Tinker, date: 2026-11-24, wet: 0, nostrils: 1}
+    bay: {scaffold: bay-rig, status: picked, by: Tinker, date: 2026-11-24}
   evidence:
     cervical: {basis: picked}
     thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 15}
