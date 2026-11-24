@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"sync"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
@@ -23,9 +24,12 @@ var walrusFrame = walrusSkullOf(walrusRest)
 
 // walrusRig keeps all anatomy derived from one skeleton together.
 type walrusRig struct {
-	body  *walrusBones
-	frame walrusSkullFrame
-	rays  [][walrusDigitCount][]maths.Vec
+	body          *walrusBones
+	frame         walrusSkullFrame
+	rays          [][walrusDigitCount][]maths.Vec
+	outlineOnce   sync.Once
+	cachedOutline *walrusOutline
+	outlineFault  error
 }
 
 func newWalrusRig(profile pinnipedProfile) (*walrusRig, error) {
@@ -34,7 +38,11 @@ func newWalrusRig(profile pinnipedProfile) (*walrusRig, error) {
 	if body.fault != nil {
 		return nil, body.fault
 	}
-	return &walrusRig{body: body, frame: frame, rays: walrusFlipperRays(body)}, nil
+	rig := &walrusRig{body: body, frame: frame, rays: walrusFlipperRays(body)}
+	if err := rig.checkWalrusOutline(); err != nil {
+		return nil, err
+	}
+	return rig, nil
 }
 
 func defaultWalrusRig() *walrusRig {

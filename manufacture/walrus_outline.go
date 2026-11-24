@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 	"sync"
 
 	"github.com/janearc/slayer/maths"
@@ -39,32 +40,7 @@ type walrusStation struct{ behind, wide, top, bottom, square float64 }
 // walrusStations is the outline from the nose to the tail. Picked, as
 // said above. The underside from the shoulders back lies a little under
 // the ground, so that the ground flattens it.
-var walrusStations = []walrusStation{
-	// the head: the pads' face, the nostrils, the back of the pads, the
-	// eyes, the braincase and the back of the head
-	{behind: 0.00, wide: .172, top: .760, bottom: .480, square: 3.4},
-	{behind: 0.05, wide: .190, top: .795, bottom: .470, square: 3.4},
-	{behind: 0.12, wide: .198, top: .830, bottom: .465, square: 3.1},
-	{behind: 0.22, wide: .200, top: .865, bottom: .455, square: 2.8},
-	{behind: 0.33, wide: .205, top: .905, bottom: .440, square: 2.6},
-	{behind: 0.45, wide: .245, top: .915, bottom: .380, square: 2.4},
-	// the neck, to the shoulders
-	{behind: 0.60, wide: .330, top: .925, bottom: .260, square: 2.3},
-	{behind: 0.80, wide: .440, top: .945, bottom: .090, square: 2.2},
-	{behind: 0.95, wide: .480, top: .955, bottom: -.020, square: 2.2},
-	// the trunk: the fore flippers, the greatest girth, the navel, the hips
-	{behind: 1.10, wide: .498, top: .940, bottom: -.070, square: 2.2},
-	{behind: 1.30, wide: .502, top: .915, bottom: -.080, square: 2.2},
-	{behind: 1.60, wide: .478, top: .865, bottom: -.080, square: 2.2},
-	{behind: 1.90, wide: .434, top: .820, bottom: -.070, square: 2.2},
-	{behind: 2.20, wide: .372, top: .735, bottom: -.060, square: 2.2},
-	{behind: 2.50, wide: .305, top: .610, bottom: -.040, square: 2.2},
-	// the rump and the tail, to its tip
-	{behind: 2.75, wide: .230, top: .480, bottom: -.010, square: 2.2},
-	{behind: 2.92, wide: .160, top: .355, bottom: .020, square: 2.2},
-	{behind: 3.02, wide: .095, top: .250, bottom: .050, square: 2.2},
-	{behind: 3.09, wide: .030, top: .140, bottom: .080, square: 2.0},
-}
+var walrusStations = defaultPinniped("walrus").walrusStations()
 
 const (
 	// walrusPadFlesh is how far the face of the muzzle pads lies in front
@@ -119,7 +95,11 @@ func (rig *walrusRig) outline() (*walrusOutline, error) {
 	if rig.body == walrusRest {
 		return walrusTheOutline()
 	}
-	return walrusOutlineOf(walrusSections(walrusStations, walrusNoseAt(rig.frame)))
+	rig.outlineOnce.Do(func() {
+		rig.cachedOutline, rig.outlineFault = walrusOutlineOf(
+			walrusSections(rig.body.profile.walrusStations(), walrusNoseAt(rig.frame)))
+	})
+	return rig.cachedOutline, rig.outlineFault
 }
 
 // walrusNoseAt is where along the body the face of the muzzle pads lies:
@@ -347,4 +327,77 @@ func (section walrusSection) area(floor float64) float64 {
 		half += math.Max(top-bottom, 0) * section.wide / strips
 	}
 	return 2 * half
+}
+
+// walrusStations copies the authored outline into the scaffold's units.
+func (profile pinnipedProfile) walrusStations() []walrusStation {
+	stations := make([]walrusStation, len(profile.WalrusOutline))
+	for i, row := range profile.WalrusOutline {
+		stations[i] = walrusStation{behind: row[0], wide: row[1], top: row[2], bottom: row[3], square: row[4]}
+	}
+	return stations
+}
+
+func validWalrusStations(rows [][5]float64) bool {
+	if len(rows) < 2 || len(rows) > 64 {
+		return false
+	}
+	for i, row := range rows {
+		for _, value := range row {
+			if !finite(value) {
+				return false
+			}
+		}
+		if row[0] < 0 || row[0] > 4 || row[1] <= 0 || row[1] > 1 || row[2] <= row[3] || row[2] > 2 || row[3] < -1 || row[4] < 1 || row[4] > 5 || (i > 0 && row[0] <= rows[i-1][0]) {
+			return false
+		}
+	}
+	return true
+}
+
+// checkWalrusOutline permits a small change to trunk dimensions on the
+// existing rig; its head and flipper attachments still use fixed anatomy.
+func (rig *walrusRig) checkWalrusOutline() error {
+	stations := rig.body.profile.walrusStations()
+	if len(stations) != len(walrusStations) {
+		return fmt.Errorf("walrus: outline must retain scaffold stations")
+	}
+	changed := false
+	for i, row := range stations {
+		base := walrusStations[i]
+		if row == base {
+			continue
+		}
+		changed = true
+		height := base.top - base.bottom
+		if i < 7 || i >= 16 || row.behind != base.behind || row.square != base.square ||
+			math.Abs(row.wide-base.wide) > .05*base.wide ||
+			math.Abs(row.top-base.top) > .05*height || math.Abs(row.bottom-base.bottom) > .05*height {
+			return fmt.Errorf("walrus: outline station %d exceeds the shared rig's range", i)
+		}
+	}
+	if !changed {
+		return nil
+	}
+	outline, err := rig.outline()
+	if err != nil {
+		return err
+	}
+	for name, form := range rig.body.forms {
+		inside := false
+		for _, prefix := range []string{"cervical", "thoracic", "lumbar", "sacral", "caudal", "skull", "mandible", "sternebra", "scapula", "humerus", "innominate", "femur"} {
+			if strings.HasPrefix(name, prefix) {
+				inside = true
+				break
+			}
+		}
+		if inside {
+			for _, p := range form.Middle() {
+				if !(outline.distance(p) < 0) {
+					return fmt.Errorf("walrus: %s lies outside the profile outline", name)
+				}
+			}
+		}
+	}
+	return nil
 }

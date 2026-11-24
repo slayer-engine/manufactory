@@ -24,6 +24,7 @@ type pinnipedProfile struct {
 	AnkleForward                               float64 `yaml:"ankle-forward"`
 	Length                                     *float64
 	Outline                                    [][4]float64
+	WalrusOutline                              [][5]float64 `yaml:"walrus-outline"`
 	Evidence                                   map[string]pinnipedEvidence
 	Studies                                    map[string]pinnipedStudy
 }
@@ -46,7 +47,7 @@ type PinnipedProfiles struct{ profiles map[string]pinnipedProfile }
 
 // ReadPinnipedProfiles reads a bounded authored anatomy book.
 func ReadPinnipedProfiles(file string, raw []byte) (*PinnipedProfiles, error) {
-	rows, err := profilecheck.Rows[pinnipedProfile](file, raw, "pinniped book", "pinniped profile", func(_ *yaml.Node, path string) bool { return path == "outline" })
+	rows, err := profilecheck.Rows[pinnipedProfile](file, raw, "pinniped book", "pinniped profile", func(_ *yaml.Node, path string) bool { return path == "outline" || path == "walrus-outline" })
 	if err != nil {
 		return nil, err
 	}
@@ -80,10 +81,10 @@ func ReadPinnipedProfiles(file string, raw []byte) (*PinnipedProfiles, error) {
 			return nil, fmt.Errorf("%s: unsupported pinniped form %q", file, p.Form)
 		}
 		if p.Form == "walrus" {
-			if p.Length != nil || p.Outline != nil {
-				return nil, fmt.Errorf("%s: walrus %q cannot use a seal loft outline", file, p.Kind)
+			if p.Length != nil || p.Outline != nil || !validWalrusStations(p.WalrusOutline) {
+				return nil, fmt.Errorf("%s: invalid walrus outline for %q", file, p.Kind)
 			}
-		} else if p.Length == nil || !finite(*p.Length) || *p.Length < 1 || *p.Length > 4 || !validSealOutline(p.Outline) {
+		} else if p.WalrusOutline != nil || p.Length == nil || !finite(*p.Length) || *p.Length < 1 || *p.Length > 4 || !validSealOutline(p.Outline) {
 			return nil, fmt.Errorf("%s: invalid loft outline or length for pinniped %q", file, p.Kind)
 		}
 		if len(p.Studies) > 32 {

@@ -3,6 +3,8 @@ package manufacture
 import (
 	"bytes"
 	"testing"
+
+	"github.com/janearc/slayer/maths"
 )
 
 func TestPinnipedProfilesDriveEachSkeleton(t *testing.T) {
@@ -374,6 +376,77 @@ func TestPinnipedRejectsOutlineOutsideSharedRig(t *testing.T) {
 		}
 		if _, err := book.NewHarborSeal(); err == nil {
 			t.Errorf("accepted incompatible station %q", edit[1])
+		}
+	}
+}
+
+// Independent profile books retain their own production volume fields.
+func TestWalrusOutlineBooksKeepIndependentGeometry(t *testing.T) {
+	changed := bytes.Replace(pinnipedProfilesRaw, []byte("[1.30, .502, .915, -.080, 2.2]"), []byte("[1.30, .522, .915, -.080, 2.2]"), 1)
+	if bytes.Equal(changed, pinnipedProfilesRaw) {
+		t.Fatal("missing walrus station fixture")
+	}
+	a, err := ReadPinnipedProfiles("original.yaml", pinnipedProfilesRaw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := ReadPinnipedProfiles("changed.yaml", changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := a.NewWalrus()
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := b.NewWalrus()
+	if err != nil {
+		t.Fatal(err)
+	}
+	field := func(row Kind) (func(maths.Vec) float64, maths.Vec) {
+		t.Helper()
+		rig, err := newWalrusRig(*row.how.(walrusKind).profile)
+		if err != nil {
+			t.Fatal(err)
+		}
+		outline, err := rig.outline()
+		if err != nil {
+			t.Fatal(err)
+		}
+		masses, err := rig.walrusMasses(outline)
+		if err != nil {
+			t.Fatal(err)
+		}
+		point := maths.V(walrusNoseAt(rig.frame)-1.30, walrusFloor+(.915-.080)/2, .50)
+		return walrusVolumeField(outline, masses), point
+	}
+	before, sample := field(first)
+	want := before(sample)
+	other, otherSample := field(second)
+	if got := other(otherSample); got == want {
+		t.Fatal("changed outline made the original volume field")
+	}
+	again, againSample := field(first)
+	if got := again(againSample); got != want || before(sample) != want {
+		t.Fatal("second book changed the first recipe")
+	}
+}
+
+func TestWalrusRejectsOutlineOutsideItsRig(t *testing.T) {
+	for _, edit := range [][2]string{
+		{"[1.30, .502, .915, -.080, 2.2]", "[1.30, .75, .915, -.080, 2.2]"},
+		{"[0.05, .190, .795, .470, 3.4]", "[0.05, .191, .795, .470, 3.4]"},
+		{"[1.30, .502, .915, -.080, 2.2]", "[1.30, .nan, .915, -.080, 2.2]"},
+	} {
+		raw := bytes.Replace(pinnipedProfilesRaw, []byte(edit[0]), []byte(edit[1]), 1)
+		if bytes.Equal(raw, pinnipedProfilesRaw) {
+			t.Fatalf("missing fixture %q", edit[0])
+		}
+		book, err := ReadPinnipedProfiles("bad.yaml", raw)
+		if err == nil {
+			_, err = book.NewWalrus()
+		}
+		if err == nil {
+			t.Errorf("accepted incompatible outline %q", edit[1])
 		}
 	}
 }
