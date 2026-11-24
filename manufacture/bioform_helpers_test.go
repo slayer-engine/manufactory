@@ -5,7 +5,6 @@ import (
 
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
 )
 
 // walrusRestOnGround turns the bone named about the side axis through its
@@ -73,10 +72,4 @@ func walrusCanineOf(side float64) walrusCanine {
 // nought for the left and one for the right.
 func walrusPartIndex(sideIndex, part int) int {
 	return walrusHidePart + 1 + sideIndex*walrusHeadPartCount + part
-}
-
-// allosaurusBody lofts the trunk through the authored stations from tail
-// to snout, posed for the time in seconds.
-func allosaurusBody(seconds float64) (*mesh.Mesh, error) {
-	return allosaurusBodyWithStations(seconds, defaultAllosaurusProfile.Stations)
 }

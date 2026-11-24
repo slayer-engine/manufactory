@@ -99,21 +99,10 @@ func alfaLoop(chord float64,
 // Catmull-Rom spline gives them from their neighbours, a share of the
 // way from the first to the second.
 func alfaHermite(before, low, high, after, share float64) float64 {
-	rest := spaceOne - share
-	lowSlope := (high - before) * spaceHalf
-	highSlope := (after - low) * spaceHalf
-	return (spaceOne+alfaCubicTwo*share)*rest*rest*low +
-		share*rest*rest*lowSlope +
-		share*share*(alfaCubicThree-alfaCubicTwo*share)*high -
-		share*share*rest*highSlope
+	return geometry.CatmullRom(before, low, high, after, share)
 }
 
-// The cubic Hermite basis's coefficients.
-const (
-	alfaCubicTwo   = 2 // defined: the Hermite basis, (1+2t)(1-t)^2 and t^2(3-2t)
-	alfaCubicThree = 3 // defined: the same basis
-	alfaSailSteps  = 4 // chosen: levels drawn from each of the file's to the next, so the sail curves and does not facet
-)
+const alfaSailSteps = 4 // chosen: interpolated levels between authored sections
 
 // sailLevels is the sail's levels as drawn: the file's, and between each
 // two, levels on a Catmull-Rom spline through them, so its height,

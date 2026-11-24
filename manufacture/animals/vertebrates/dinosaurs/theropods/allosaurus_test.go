@@ -1,4 +1,4 @@
-package manufacture
+package theropods
 
 import (
 	"github.com/janearc/slayer/maths"
@@ -34,7 +34,7 @@ func TestAllosaurusPlantedFootWorldContact(t *testing.T) {
 }
 func TestAllosaurusRejectsNonfiniteTime(t *testing.T) {
 	for _, bad := range []float64{math.NaN(), math.Inf(1)} {
-		if _, err := AllosaurusStudy(bad, maths.Local()); err == nil {
+		if _, err := DefaultStudy(bad, maths.Local()); err == nil {
 			t.Fatalf("accepted %g", bad)
 		}
 	}
@@ -45,7 +45,7 @@ func TestAllosaurusRejectsNonfiniteTime(t *testing.T) {
 func TestAllosaurusClosedBodyVolumeAndDeformation(t *testing.T) {
 	var volume [3]float64
 	for i, at := range []float64{0, .5, 1.5} {
-		body, err := allosaurusBody(at)
+		body, err := allosaurusBodyWithStations(at, defaultAllosaurusProfile.Stations)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -81,7 +81,7 @@ func TestAllosaurusClosedBodyVolumeAndDeformation(t *testing.T) {
 
 func TestAllosaurusSeparateMeshPiecesClosed(t *testing.T) {
 	for _, at := range []float64{0, .5, 1.5} {
-		pieces, err := AllosaurusStudy(at, maths.Local())
+		pieces, err := DefaultStudy(at, maths.Local())
 		if err != nil {
 			t.Fatal(err)
 		}
