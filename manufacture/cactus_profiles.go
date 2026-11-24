@@ -1,14 +1,9 @@
 package manufacture
 
 import (
-	"bytes"
 	_ "embed"
 	"fmt"
-	"io"
-	"reflect"
 	"sync"
-
-	yaml "gopkg.in/yaml.v3"
 )
 
 //go:embed cactus-profiles.yaml
@@ -30,11 +25,6 @@ type cactusProfile struct {
 	Values                         map[string]float64
 }
 
-type cactusProfileInput struct {
-	Kind, Status, By, Date, Source string
-	Values                         map[string]*float64
-}
-
 // CactusProfiles is a checked book of authored cactus profiles.
 type CactusProfiles struct {
 	profiles map[string]cactusProfile
@@ -43,29 +33,12 @@ type CactusProfiles struct {
 
 // ReadCactusProfiles reads a bounded, checked book without global mutation.
 func ReadCactusProfiles(file string, raw []byte) (*CactusProfiles, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("manufacture: %s: empty or oversized cactus book", file)
+	rows, err := readPlantBook[cactusProfile](file, raw, nil)
+	if err != nil {
+		return nil, err
 	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf(cactusProfileInput{}), nil); err != nil {
-		return nil, fmt.Errorf("manufacture: %s: %w", file, err)
-	}
-	var data struct{ Profiles []cactusProfileInput }
-	decoder := yaml.NewDecoder(bytes.NewReader(raw))
-	decoder.KnownFields(true)
-	if err := decoder.Decode(&data); err != nil {
-		return nil, fmt.Errorf("manufacture: %s: %w", file, err)
-	}
-	var trailing yaml.Node
-	if err := decoder.Decode(&trailing); err != io.EOF {
-		return nil, fmt.Errorf("manufacture: %s: cactus book must contain one document", file)
-	}
-	if len(data.Profiles) == 0 || len(data.Profiles) > 256 {
-		return nil, fmt.Errorf("manufacture: %s: invalid cactus profile count", file)
-	}
-	book := &CactusProfiles{profiles: make(map[string]cactusProfile, len(data.Profiles))}
-	for _, input := range data.Profiles {
-		profile := cactusProfile{Kind: input.Kind, Status: input.Status, By: input.By,
-			Date: input.Date, Source: input.Source, Values: make(map[string]float64, len(input.Values))}
+	book := &CactusProfiles{profiles: make(map[string]cactusProfile, len(rows))}
+	for _, profile := range rows {
 		if profile.Kind == "" || profile.By == "" || profile.Date == "" ||
 			(profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") ||
 			((profile.Status == "read" || profile.Status == "derived") && profile.Source == "") {
@@ -74,15 +47,13 @@ func ReadCactusProfiles(file string, raw []byte) (*CactusProfiles, error) {
 		if _, ok := book.profiles[profile.Kind]; ok {
 			return nil, fmt.Errorf("manufacture: %s: duplicate cactus %q", file, profile.Kind)
 		}
-		if len(input.Values) != len(cactusSpeciesFields) {
+		if len(profile.Values) != len(cactusSpeciesFields) {
 			return nil, fmt.Errorf("manufacture: %s: wrong cactus values for %q", file, profile.Kind)
 		}
 		for _, name := range cactusSpeciesFields {
-			value, ok := input.Values[name]
-			if !ok || value == nil {
+			if _, ok := profile.Values[name]; !ok {
 				return nil, fmt.Errorf("manufacture: %s: cactus %q needs a numeric %s", file, profile.Kind, name)
 			}
-			profile.Values[name] = *value
 		}
 		plant := saguaro{values: profile.Values}
 		if err := plant.validCactusChoices(); err != nil {

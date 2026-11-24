@@ -55,28 +55,36 @@ type plantProfile struct {
 // so a constructed plant is independent of later edits to the source bytes.
 type PlantProfiles struct{ profiles map[string]plantProfile }
 
-// ReadPlantProfiles reads an authored profile book without registering its
-// species globally. A malformed, empty or oversized book is refused.
-func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
+// readPlantBook checks the common YAML boundary once for each family:
+// one bounded document, no nulls or merges, required numeric values, and
+// only fields declared by the profile type. The returned rows own their data.
+func readPlantBook[T any](file string, raw []byte, optional func(*yaml.Node, string) bool) ([]T, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("manufacture: %s: empty or oversized plant profile book", file)
+		return nil, fmt.Errorf("%s: empty or oversized plant profile book", file)
 	}
-	var book struct{ Profiles []plantProfile }
+	if err := profileNumbersPresent(file, raw, reflect.TypeOf((*T)(nil)).Elem(), optional); err != nil {
+		return nil, err
+	}
+	var book struct{ Profiles []T }
 	if err := yamlfile.Read(file, raw, &book); err != nil {
 		return nil, err
 	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf(plantProfile{}), optionalPlantNumber); err != nil {
+	if len(book.Profiles) == 0 || len(book.Profiles) > 256 {
+		return nil, fmt.Errorf("%s: invalid plant profile count", file)
+	}
+	return book.Profiles, nil
+}
+
+// ReadPlantProfiles reads an authored profile book without registering its
+// species globally. A malformed, empty or oversized book is refused.
+func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
+	rows, err := readPlantBook[plantProfile](file, raw, optionalPlantNumber)
+	if err != nil {
 		return nil, err
 	}
-	if len(book.Profiles) == 0 {
-		return nil, fmt.Errorf("manufacture: %s: no plant profiles", file)
-	}
-	if len(book.Profiles) > 256 {
-		return nil, fmt.Errorf("manufacture: %s: too many plant profiles", file)
-	}
-	profiles := make(map[string]plantProfile, len(book.Profiles))
+	profiles := make(map[string]plantProfile, len(rows))
 	cells := &plantCellStore{}
-	for _, profile := range book.Profiles {
+	for _, profile := range rows {
 		if (profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") ||
 			((profile.Status == "read" || profile.Status == "derived") && profile.Source == "") ||
 			profile.By == "" || profile.Date == "" ||
@@ -122,6 +130,34 @@ func (book *PlantProfiles) NewPlant(name string) (Kind, error) {
 	}
 	return Kind{name: name, how: seasonalPlant{profile: profile, season: "summer"}}, nil
 }
+
+// Named species constructors use profile data from the caller's book.
+func (b *PlantProfiles) NewValleyOak() (Kind, error)       { return b.NewPlant("valley-oak") }
+func (b *PlantProfiles) NewAlder() (Kind, error)           { return b.NewPlant("alder") }
+func (b *PlantProfiles) NewPoplar() (Kind, error)          { return b.NewPlant("poplar") }
+func (b *PlantProfiles) NewManzanita() (Kind, error)       { return b.NewPlant("manzanita") }
+func (b *PlantProfiles) NewChaparralBrush() (Kind, error)  { return b.NewPlant("chaparral-brush") }
+func (b *PlantProfiles) NewJoshuaTree() (Kind, error)      { return b.NewPlant("joshua-tree") }
+func (b *PlantProfiles) NewKandeliaObovata() (Kind, error) { return b.NewPlant("kandelia-obovata") }
+func (b *PlantProfiles) NewAegicerasCorniculatum() (Kind, error) {
+	return b.NewPlant("aegiceras-corniculatum")
+}
+func (b *PlantProfiles) NewAvicenniaMarina() (Kind, error) { return b.NewPlant("avicennia-marina") }
+func (b *PlantProfiles) NewBruguieraGymnorhiza() (Kind, error) {
+	return b.NewPlant("bruguiera-gymnorhiza")
+}
+func (b *PlantProfiles) NewSonneratiaApetala() (Kind, error) { return b.NewPlant("sonneratia-apetala") }
+func (b *PlantProfiles) NewPandanusTectorius() (Kind, error) { return b.NewPlant("pandanus-tectorius") }
+func (b *PlantProfiles) NewScaevolaTaccada() (Kind, error)   { return b.NewPlant("scaevola-taccada") }
+func (b *PlantProfiles) NewMetrosiderosPolymorpha() (Kind, error) {
+	return b.NewPlant("metrosideros-polymorpha")
+}
+func (b *PlantProfiles) NewBarringtoniaAsiatica() (Kind, error) {
+	return b.NewPlant("barringtonia-asiatica")
+}
+func (b *PlantProfiles) NewQuercusIlex() (Kind, error)  { return b.NewPlant("quercus-ilex") }
+func (b *PlantProfiles) NewEricaArborea() (Kind, error) { return b.NewPlant("erica-arborea") }
+func (b *PlantProfiles) NewSalixAlba() (Kind, error)    { return b.NewPlant("salix-alba") }
 
 // readPlantProfiles retains the checked default book for existing callers.
 func readPlantProfiles(raw []byte) map[string]plantProfile {

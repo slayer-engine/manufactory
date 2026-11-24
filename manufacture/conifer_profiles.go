@@ -4,11 +4,9 @@ import (
 	_ "embed"
 	"fmt"
 	"math"
-	"reflect"
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/research"
 )
 
@@ -100,21 +98,12 @@ type coniferShoots struct {
 // ReadConiferProfiles validates a bounded external book without registering
 // its species in global state. Angles low/lift/sway are degrees; turn is radians.
 func ReadConiferProfiles(file string, raw []byte) (*ConiferProfiles, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("%s: empty or oversized conifer book", file)
-	}
-	var source struct{ Profiles []coniferProfile }
-	if err := yamlfile.Read(file, raw, &source); err != nil {
+	rows, err := readPlantBook[coniferProfile](file, raw, nil)
+	if err != nil {
 		return nil, err
 	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf(coniferProfile{}), nil); err != nil {
-		return nil, err
-	}
-	if len(source.Profiles) == 0 || len(source.Profiles) > 256 {
-		return nil, fmt.Errorf("%s: invalid conifer profile count", file)
-	}
-	profiles := make(map[string]coniferProfile, len(source.Profiles))
-	for _, p := range source.Profiles {
+	profiles := make(map[string]coniferProfile, len(rows))
+	for _, p := range rows {
 		if p.Kind == "" || p.By == "" || p.Date == "" ||
 			(p.Status != "picked" && p.Status != "read" && p.Status != "derived") ||
 			((p.Status == "read" || p.Status == "derived") && p.Source == "") {

@@ -1,15 +1,11 @@
 package manufacture
 
 import (
-	"bytes"
 	_ "embed"
 	"fmt"
-	"io"
 	"math"
-	"reflect"
 
 	"github.com/janearc/slayer/maths"
-	yaml "gopkg.in/yaml.v3"
 )
 
 //go:embed fern-profiles.yaml
@@ -27,48 +23,18 @@ type fernProfile struct {
 	Colour                         maths.Light
 }
 
-type fernProfileInput struct {
-	Kind, Status, By, Date, Source string
-	FrondLength                    fernFloatRange `yaml:"frond-length"`
-	StalkRadius                    fernFloatRange `yaml:"stalk-radius"`
-	Fronds, Leaflets               fernCountRange
-	Colour                         *struct{ R, G, B *float64 }
-}
-
 // FernProfiles is a checked, immutable book of authored fern profiles.
 type FernProfiles struct{ profiles map[string]fernProfile }
 
 // ReadFernProfiles reads species data without modifying the global registry.
 // The book snapshots its input; invalid and excessive construction is refused.
 func ReadFernProfiles(file string, raw []byte) (*FernProfiles, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("manufacture: %s: empty or oversized fern book", file)
+	rows, err := readPlantBook[fernProfile](file, raw, nil)
+	if err != nil {
+		return nil, err
 	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf(fernProfileInput{}), nil); err != nil {
-		return nil, fmt.Errorf("manufacture: %s: %w", file, err)
-	}
-	var book struct{ Profiles []fernProfileInput }
-	decoder := yaml.NewDecoder(bytes.NewReader(raw))
-	decoder.KnownFields(true)
-	if err := decoder.Decode(&book); err != nil {
-		return nil, fmt.Errorf("manufacture: %s: %w", file, err)
-	}
-	var trailing yaml.Node
-	if err := decoder.Decode(&trailing); err != io.EOF {
-		return nil, fmt.Errorf("manufacture: %s: fern book must contain one document", file)
-	}
-	if len(book.Profiles) == 0 || len(book.Profiles) > 256 {
-		return nil, fmt.Errorf("manufacture: %s: invalid fern profile count", file)
-	}
-	profiles := make(map[string]fernProfile, len(book.Profiles))
-	for _, input := range book.Profiles {
-		if input.Colour == nil || input.Colour.R == nil || input.Colour.G == nil || input.Colour.B == nil {
-			return nil, fmt.Errorf("manufacture: %s: fern %q needs numeric colour components", file, input.Kind)
-		}
-		profile := fernProfile{Kind: input.Kind, Status: input.Status, By: input.By,
-			Date: input.Date, Source: input.Source, FrondLength: input.FrondLength,
-			StalkRadius: input.StalkRadius, Fronds: input.Fronds, Leaflets: input.Leaflets,
-			Colour: maths.Light{R: *input.Colour.R, G: *input.Colour.G, B: *input.Colour.B}}
+	profiles := make(map[string]fernProfile, len(rows))
+	for _, profile := range rows {
 		if err := profile.validate(); err != nil {
 			return nil, fmt.Errorf("manufacture: %s: %w", file, err)
 		}
