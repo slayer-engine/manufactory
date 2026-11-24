@@ -10,7 +10,6 @@ import (
 	"github.com/janearc/slayer/embers"
 	"github.com/janearc/slayer/flame"
 	"github.com/janearc/slayer/geom"
-	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -57,9 +56,9 @@ func TestRowAssembliesRefuseInvalidCountsAndGlassSizes(t *testing.T) {
 }
 
 func TestUncheckedAssemblyDirectionsReturnTheRunRefusal(t *testing.T) {
-	where := whorls{Whorls: branching.Whorls{Count: 2, Lowest: 2, Habit: spruceHabit()}}
+	where := whorls{Count: 2, Lowest: 2, Habit: spruceHabit()}
 	where.Habit.Low = measure.Radians(math.NaN())
-	if _, err := where.at(size{Length: measure.Metres(1), Girth: measure.Metres(.1)}, 0, 0, Sow(1)); !errors.Is(err, errNoRun) {
+	if _, err := where.At(size{Length: measure.Metres(1), Girth: measure.Metres(.1)}, 0, 0, Sow(1)); !errors.Is(err, errNoRun) {
 		t.Fatalf("unchecked whorl direction cause: %v", err)
 	}
 	spec := opticalSpec()

@@ -53,3 +53,12 @@ func (ring Ring) Place(row, index int, from Draws) maths.Subspace {
 		Scale:       1 + ring.Uneven*from.Swing(row, index, 2),
 	}
 }
+
+// Rows and Across describe one row around the ring.
+func (ring Ring) Rows() int      { return 1 }
+func (ring Ring) Across(int) int { return ring.Count }
+
+// At locates a member without assigning it a physical size.
+func (ring Ring) At(_ Size, row, index int, from Draws) (Place, error) {
+	return Place{Space: ring.Place(row, index, from)}, nil
+}

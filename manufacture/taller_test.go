@@ -90,11 +90,11 @@ func TestAGrownBranchDoesNotThickenWithItsTrunk(t *testing.T) {
 	thin := size{Length: measure.Metres(20), Girth: measure.Metres(0.4)}
 	stout := size{Length: measure.Metres(20), Girth: measure.Metres(0.8)}
 	same, all := 0, 0
-	for row := range up.rows() {
-		for index := range up.across(row) {
+	for row := range up.Rows() {
+		for index := range up.Across(row) {
 			var got [2]float64
 			for which, stem := range []size{thin, stout} {
-				at, err := up.at(stem, row, index, sow(5))
+				at, err := up.At(stem, row, index, sow(5))
 				if err != nil {
 					t.Fatal(err)
 				}

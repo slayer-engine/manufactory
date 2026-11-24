@@ -50,43 +50,16 @@ func finite(number float64) bool {
 // share is a number from zero to one.
 func share(number float64) bool { return number >= 0 && number <= 1 }
 
-// whorls adapts the shared arrangement to manufactory units.
-type whorls struct{ branching.Whorls }
+// Ring and whorl arrangements share the branching engine's representation.
+type whorls = branching.Whorls
+type ring = branching.Ring
 
 var errWhorls = branching.ErrWhorls
 var errStem = branching.ErrStem
-
-func newWhorls(count, lowest int, set habit) (whorls, error) {
-	pattern, err := branching.NewWhorls(count, lowest, set)
-	return whorls{pattern}, err
-}
-
-func (up whorls) rows() int          { return up.Count }
-func (up whorls) across(row int) int { return up.Across(row) }
-func (up whorls) at(stem size, row, index int, from seed) (place, error) {
-	located, err := up.Whorls.At(inScene(stem.Length), inScene(stem.Girth), row, index, from)
-	if err != nil {
-		return place{}, err
-	}
-	return place{Space: located.Space, Size: size{Length: measure.Metres(located.Length), Girth: measure.Metres(located.Girth)}}, nil
-}
-
-// ring is the shared radial arrangement used by plant and scenery makers.
-type ring struct{ branching.Ring }
-
 var errRing = branching.ErrRing
+var newWhorls = branching.NewWhorls
 
 // newRing checks a ring while keeping the manufactory units at its boundary.
 func newRing(count int, radius measure.Length, lean measure.Angle, stray, uneven, twist float64) (ring, error) {
-	pattern, err := branching.NewRing(count, inScene(radius), lean.InRadians(), stray, uneven, twist)
-	return ring{pattern}, err
-}
-
-func (round ring) rows() int      { return 1 }
-func (round ring) across(int) int { return round.Count }
-func (round ring) at(_ size, row, index int, from seed) (place, error) {
-	return round.place(row, index, from), nil
-}
-func (round ring) place(row, index int, from seed) place {
-	return place{Space: round.Ring.Place(row, index, from)}
+	return branching.NewRing(count, inScene(radius), lean.InRadians(), stray, uneven, twist)
 }

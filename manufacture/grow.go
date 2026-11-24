@@ -101,9 +101,9 @@ func sleevePiece(skin sleeve, index int, of size, run place) (part, error) {
 // is: a closed form from a row, an index and the seed, on a carrier of
 // a size. whorls and ring are arrangements.
 type arrangement interface {
-	rows() int
-	across(row int) int
-	at(on size, row, index int, from seed) (place, error)
+	Rows() int
+	Across(row int) int
+	At(on size, row, index int, from branching.Draws) (place, error)
 }
 
 // carried is what a growth carries, and where.
@@ -170,9 +170,9 @@ func (grown growth) parts(on place, from seed) ([]part, error) {
 func (borne carried) parts(run place, whole size,
 	from seed) ([]part, error) {
 	var parts []part
-	for row := range borne.where.rows() {
-		for index := range borne.where.across(row) {
-			there, err := borne.where.at(run.Size, row, index, from)
+	for row := range borne.where.Rows() {
+		for index := range borne.where.Across(row) {
+			there, err := borne.where.At(run.Size, row, index, from)
 			if err != nil {
 				return nil, err
 			}

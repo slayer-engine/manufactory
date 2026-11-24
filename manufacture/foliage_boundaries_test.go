@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/plume"
 )
@@ -79,7 +78,7 @@ func TestUncheckedFireSmokeKeepsItsPlumeRefusal(t *testing.T) {
 
 func TestRingAssemblyRefusesAnUncheckedNonfinitePose(t *testing.T) {
 	nonfinite := measure.Metres(math.NaN())
-	if _, err := around(ring{Ring: branching.Ring{Count: 1, Radius: nonfinite.InMetres()}}, canRow(), Sow(5)); err == nil || !strings.Contains(err.Error(), "invalid placement") {
+	if _, err := around(ring{Count: 1, Radius: nonfinite.InMetres()}, canRow(), Sow(5)); err == nil || !strings.Contains(err.Error(), "invalid placement") {
 		t.Fatalf("nonfinite ring placement: %v", err)
 	}
 }

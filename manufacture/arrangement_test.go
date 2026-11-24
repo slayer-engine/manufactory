@@ -48,8 +48,8 @@ func TestWhorlsAreNinjasBranches(t *testing.T) {
 	for _, params := range all {
 		up := mustWhorls(t, params.Whorls, params.PerWhorl,
 			habitOf(params))
-		if up.rows() != params.Whorls {
-			t.Fatalf("%d rows, %d whorls", up.rows(), params.Whorls)
+		if up.Rows() != params.Whorls {
+			t.Fatalf("%d rows, %d whorls", up.Rows(), params.Whorls)
 		}
 		for whorl := range params.Whorls {
 			flaw := whorlUnlike(up, params, whorl)
@@ -64,14 +64,14 @@ func TestWhorlsAreNinjasBranches(t *testing.T) {
 // whorlUnlike is how one whorl differs from ninja's, or nothing.
 func whorlUnlike(up whorls, params ProperConiferParams,
 	whorl int) string {
-	if got, want := up.across(whorl), BranchCount(params,
+	if got, want := up.Across(whorl), BranchCount(params,
 		whorl); got != want {
 		return fmt.Sprintf("%d branches, ninja's has %d", got, want)
 	}
 	stem := size{Length: measure.Metres(params.Height),
 		Girth: measure.Metres(params.TrunkRadius)}
-	for index := range up.across(whorl) {
-		got, err := up.at(stem, whorl, index, sow(params.Seed))
+	for index := range up.Across(whorl) {
+		got, err := up.At(stem, whorl, index, sow(params.Seed))
 		if err != nil {
 			return err.Error()
 		}
@@ -188,13 +188,13 @@ func turnOf(point maths.Vec) float64 {
 func TestARingIsEvenRoundItsMiddle(t *testing.T) {
 	const count, radius, stray = 9, 0.7, 0.4
 	round := mustRing(t, count, radius, 0, stray, 0)
-	if round.rows() != 1 || round.across(0) != count {
-		t.Fatalf("%d rows of %d, not one of %d", round.rows(),
-			round.across(0), count)
+	if round.Rows() != 1 || round.Across(0) != count {
+		t.Fatalf("%d rows of %d, not one of %d", round.Rows(),
+			round.Across(0), count)
 	}
 	strayed := 0
 	for index := range count {
-		got, err := round.at(size{}, 0, index, sow(5))
+		got, err := round.At(size{}, 0, index, sow(5))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -224,7 +224,7 @@ func TestARingWithNoStrayIsExact(t *testing.T) {
 	const count = 6
 	round := mustRing(t, count, 2, 0, 0, 0)
 	for index := range count {
-		got, err := round.at(size{}, 0, index, sow(1))
+		got, err := round.At(size{}, 0, index, sow(1))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -247,7 +247,7 @@ func TestARingsPartsLeanInOrOut(t *testing.T) {
 		round := mustRing(t, 5, 1.5, lean, 0.2, 0)
 		faces := map[float64]bool{}
 		for index := range 5 {
-			got, err := round.at(size{}, 0, index, sow(8))
+			got, err := round.At(size{}, 0, index, sow(8))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -286,9 +286,9 @@ func TestARingsPartsAreUnevenByTheSeed(t *testing.T) {
 	round := mustRing(t, 40, 1, 0, 0, uneven)
 	low, high := math.Inf(1), math.Inf(-1)
 	for index := range 40 {
-		got, _ := round.at(size{}, 0, index, sow(2))
-		same, _ := round.at(size{}, 0, index, sow(2))
-		other, _ := round.at(size{}, 0, index, sow(3))
+		got, _ := round.At(size{}, 0, index, sow(2))
+		same, _ := round.At(size{}, 0, index, sow(2))
+		other, _ := round.At(size{}, 0, index, sow(3))
 		if got != same {
 			t.Fatalf("place %d changed for the same seed", index)
 		}
@@ -345,7 +345,7 @@ func TestARingUntwistedFacesItsMiddle(t *testing.T) {
 		t.Fatal(err)
 	}
 	for index := range 6 {
-		got, _ := round.at(size{}, 0, index, sow(4))
+		got, _ := round.At(size{}, 0, index, sow(4))
 		axes, out := got.Space.Orientation, got.Space.Origin.Unit()
 		if axes.X.Y != 0 || !(math.Abs(axes.X.Dot(out)) <= close) {
 			t.Errorf("place %d: its x is %v, not level and round "+
@@ -367,7 +367,7 @@ func TestARingTakesEachNumberFromItsOwnDraw(t *testing.T) {
 	const count, stray, uneven = 7, 0.3, 0.2
 	round, from := mustRing(t, count, 1, 0, stray, uneven), sow(21)
 	for index := range count {
-		got, err := round.at(size{}, 0, index, from)
+		got, err := round.At(size{}, 0, index, from)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -463,7 +463,7 @@ func TestWhorlsOnAStemOfNoSizeSayWhy(t *testing.T) {
 	for name, of := range stems {
 		stem := size{Length: measure.Metres(of[0]),
 			Girth: measure.Metres(of[1])}
-		got, err := up.at(stem, 0, 0, sow(1))
+		got, err := up.At(stem, 0, 0, sow(1))
 		if !errors.Is(err, errStem) || got != (place{}) {
 			t.Errorf("a stem with %s: %v, not %v", name, err,
 				errStem)

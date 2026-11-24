@@ -18,11 +18,11 @@ func TestWhorlsPlaceAndSizeBranchesFromOrderedDraws(t *testing.T) {
 		t.Fatal(err)
 	}
 	draws := &ringDraws{}
-	got, err := whorls.At(10, 1, 0, 0, draws)
+	got, err := whorls.At(Size{Length: measure.Metres(10), Girth: measure.Metres(1)}, 0, 0, draws)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if math.Abs(got.Space.Origin.Y-3) > 1e-12 || math.Abs(got.Length-5) > 1e-12 || math.Abs(got.Girth-.14) > 1e-12 {
+	if math.Abs(got.Space.Origin.Y-3) > 1e-12 || math.Abs(got.Size.Length.InMetres()-5) > 1e-12 || math.Abs(got.Size.Girth.InMetres()-.14) > 1e-12 {
 		t.Fatalf("unexpected placement: %+v", got)
 	}
 	if !reflect.DeepEqual(draws.calls, []int{0, 1, 2}) {
@@ -47,11 +47,11 @@ func TestWhorlsRejectInvalidCountsAndStem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := whorls.At(0, 1, 0, 0, &ringDraws{}); !errors.Is(err, ErrStem) {
+	if _, err := whorls.At(Size{Length: measure.Metres(0), Girth: measure.Metres(1)}, 0, 0, &ringDraws{}); !errors.Is(err, ErrStem) {
 		t.Fatalf("zero stem: %v", err)
 	}
 	whorls.Habit.Low = measure.Radians(math.NaN())
-	if _, err := whorls.At(1, 1, 0, 0, &ringDraws{}); !errors.Is(err, ErrNoRun) {
+	if _, err := whorls.At(Size{Length: measure.Metres(1), Girth: measure.Metres(1)}, 0, 0, &ringDraws{}); !errors.Is(err, ErrNoRun) {
 		t.Fatalf("invalid run: %v", err)
 	}
 	if _, err := SpaceAlong(maths.Vec{}, maths.Vec{}); !errors.Is(err, ErrNoRun) {

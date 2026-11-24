@@ -8,6 +8,7 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/geom"
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -429,9 +430,9 @@ func TestALimbDroopsAndItsPiecesJoin(t *testing.T) {
 // nowhere is an arrangement that cannot say where its one part goes.
 type nowhere struct{ why error }
 
-func (nowhere) rows() int      { return 1 }
-func (nowhere) across(int) int { return 1 }
-func (lost nowhere) at(size, int, int, seed) (place, error) {
+func (nowhere) Rows() int      { return 1 }
+func (nowhere) Across(int) int { return 1 }
+func (lost nowhere) At(size, int, int, branching.Draws) (place, error) {
 	return place{}, lost.why
 }
 
@@ -439,9 +440,9 @@ func (lost nowhere) at(size, int, int, seed) (place, error) {
 // can have.
 type sizeless struct{}
 
-func (sizeless) rows() int      { return 1 }
-func (sizeless) across(int) int { return 1 }
-func (sizeless) at(on size, _, _ int, _ seed) (place, error) {
+func (sizeless) Rows() int      { return 1 }
+func (sizeless) Across(int) int { return 1 }
+func (sizeless) At(on size, _, _ int, _ branching.Draws) (place, error) {
 	return place{Size: size{Length: measure.Metres(0),
 		Girth: on.Girth}}, nil
 }

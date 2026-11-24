@@ -4,6 +4,8 @@ import (
 	"errors"
 	"math"
 
+	"github.com/janearc/celestial/measure"
+
 	"github.com/janearc/slayer/maths"
 )
 
@@ -26,12 +28,6 @@ type Whorls struct {
 	Habit         Habit
 }
 
-// BranchPlace is a branch's pose and physical dimensions on its carrier.
-type BranchPlace struct {
-	Space         maths.Subspace
-	Length, Girth float64
-}
-
 // NewWhorls checks branch counts and their arrangement habit.
 func NewWhorls(count, lowest int, habit Habit) (Whorls, error) {
 	if count < 1 || lowest < 1 {
@@ -47,6 +43,9 @@ func (up Whorls) climb(row int) float64 {
 	return (float64(row) + .5) / float64(up.Count)
 }
 
+// Rows is the number of rows on the carrier.
+func (up Whorls) Rows() int { return up.Count }
+
 // Across counts the branches on one row.
 func (up Whorls) Across(row int) int {
 	kept := 1 - up.Habit.Thinning*up.climb(row)
@@ -54,10 +53,11 @@ func (up Whorls) Across(row int) int {
 }
 
 // At picks a branch's physical dimensions and local pose from stable draws.
-func (up Whorls) At(length, girth float64, row, index int, from Draws) (BranchPlace, error) {
+func (up Whorls) At(stem Size, row, index int, from Draws) (Place, error) {
+	length, girth := stem.Length.InMetres(), stem.Girth.InMetres()
 	set, climb := up.Habit, up.climb(row)
 	if !(length > 0) || math.IsInf(length, 0) || !(girth > 0) || math.IsInf(girth, 0) {
-		return BranchPlace{}, ErrStem
+		return Place{}, ErrStem
 	}
 	height := length * (set.Start + (set.Top-set.Start)*climb)
 	gap := (2 * math.Pi) / float64(up.Across(row))
@@ -72,13 +72,13 @@ func (up Whorls) At(length, girth float64, row, index int, from Draws) (BranchPl
 		-math.Sin(down)*math.Sin(turn))
 	space, err := SpaceAlong(maths.V(0, height, 0), way)
 	if err != nil {
-		return BranchPlace{}, err
+		return Place{}, err
 	}
 	thick := math.Max(set.Girth*stemHere, set.Least*length)
 	if set.Own > 0 {
 		thick = math.Min(set.Own*reach, set.Girth*stemHere)
 	}
-	return BranchPlace{Space: space, Length: reach, Girth: thick}, nil
+	return Place{Space: space, Size: Size{Length: measure.Metres(reach), Girth: measure.Metres(thick)}}, nil
 }
 
 // SpaceAlong places a right-handed local frame along a finite run.
