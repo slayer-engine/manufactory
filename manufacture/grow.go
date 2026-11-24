@@ -3,7 +3,6 @@ package manufacture
 import (
 	"cmp"
 	"errors"
-	"math"
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/manufacture/branching"
@@ -57,112 +56,20 @@ func newLeaf(joints []joint, of slot) (sleeve, error) {
 	return branching.NewLeaf(joints, int(of))
 }
 
-// limb is a run of straight pieces, end to end, each drooping a
-// little further toward the ground than the last, wearing one sleeve
-// or more: ninja's branch, which is three pieces in bark and needles.
-// a trunk is a limb of one piece that does not droop.
-//
-// a limb that wanders turns at each joint a little to one side and up
-// or down as well as drooping, by two slow sines of the joint's count
-// at a phase its place picks, so it flows and twists, and no two
-// limbs alike; wander is the most a joint turns, in radians.
-//
-// made only by newLimb.
-type limb struct {
-	pieces              int
-	span, droop, wander float64
-	skins               []sleeve
-}
+// Limb state and placement belong to the shared branching engine.
+type limb = branching.Limb
 
-var errLimb = errors.New("manufacture: a limb needs a piece or more, " +
-	"a span above nought and no more than one, a droop of nought or " +
-	"above with an end, and a sleeve or more with a joint for each " +
-	"end of each piece")
-
-// newLimb is a limb of so many pieces, spanning a share of the length
-// it is given, drooping so far a piece, in these sleeves, or why there
-// can be none.
-func newLimb(pieces int, span, droop float64,
-	skins ...sleeve) (limb, error) {
-	sound := pieces >= 1 && span > 0 && span <= 1 && droop >= 0 &&
-		finite(droop) && len(skins) > 0
-	for _, skin := range skins {
-		sound = sound && len(skin.Joints) == pieces+1
-	}
-	if !sound {
-		return limb{}, errLimb
-	}
-	return limb{pieces: pieces, span: span, droop: droop,
-		skins: skins}, nil
-}
-
-// flat is whether the limb is all blade.
-func (made limb) flat() bool {
-	for _, skin := range made.skins {
-		if !skin.Flat {
-			return false
-		}
-	}
-	return true
-}
-
-// scaleOf is a space's scale, where zero means one.
-func scaleOf(space maths.Subspace) float64 {
-	if space.Scale == 0 {
-		return 1
-	}
-	return space.Scale
-}
-
-// phaseAt is an angle a place picks, the same for the same place: where
-// a wandering limb's sines begin.
-func phaseAt(at maths.Vec) float64 {
-	mixed := math.Float64bits(at.X)*0x9e3779b97f4a7c15 ^
-		math.Float64bits(at.Y)*0xbf58476d1ce4e5b9 ^
-		math.Float64bits(at.Z)*0x94d049bb133111eb
-	mixed ^= mixed >> 31
-	return float64(mixed%1_000_003) / 1_000_003 * fullTurn
-}
-
-// runs is where each piece of the limb goes when the limb is put at a
-// place: the first piece in the place's own space, each later one
-// where the last ended, its way the last's with the droop added toward
-// the ground, in the space orientedTube would stand a tube in.
-func (made limb) runs(on place) ([]place, error) {
-	step := inScene(on.Size.Length) * made.span / float64(made.pieces)
-	each := size{Length: measure.Metres(step), Girth: on.Size.Girth}
-	at, scale := on.Space.Origin, scaleOf(on.Space)
-	way := on.Space.Orientation.Out(maths.YAxis)
-	first := on.Space
-	first.Scale = scale
-	runs := []place{{Space: first, Size: each}}
-	phase := phaseAt(on.Space.Origin)
-	for len(runs) < made.pieces {
-		at = at.Add(way.Scale(step * scale))
-		way = way.Sub(maths.Up.Scale(made.droop)).Unit()
-		if side := way.Cross(maths.Up); made.wander > 0 && positive(side.Len()) {
-			joint := float64(len(runs))
-			way = way.Add(side.Unit().Scale(made.wander * math.Sin(1.3*joint+phase))).
-				Add(maths.Up.Scale(0.5 * made.wander * math.Sin(0.9*joint+2*phase))).
-				Unit()
-		}
-		space, err := spaceAlong(at, way)
-		if err != nil {
-			return nil, err
-		}
-		space.Scale = scale
-		runs = append(runs, place{Space: space, Size: each})
-	}
-	return runs, nil
-}
+var errLimb = branching.ErrLimb
+var newLimb = branching.NewLimb
+var scaleOf = branching.ScaleOf
 
 // along is the limb's parts on runs already worked out, for a limb of
 // a size: every piece in every sleeve, piece by piece, and within a
 // piece sleeve by sleeve, which is ninja's order.
-func (made limb) along(of size, runs []place) ([]part, error) {
+func limbAlong(made limb, of size, runs []place) ([]part, error) {
 	var parts []part
 	for piece, run := range runs {
-		for _, skin := range made.skins {
+		for _, skin := range made.Skins {
 			one, err := sleevePiece(skin, piece, of, run)
 			if err != nil {
 				return nil, err
@@ -221,7 +128,7 @@ var errGrowth = errors.New("manufacture: a growth needs a limb, and " +
 
 // newGrowth is a limb carrying these, or why there can be none.
 func newGrowth(stem limb, carries ...carried) (growth, error) {
-	if stem.pieces < 1 {
+	if stem.Pieces < 1 {
 		return growth{}, errGrowth
 	}
 	for _, borne := range carries {
@@ -235,11 +142,11 @@ func newGrowth(stem limb, carries ...carried) (growth, error) {
 // parts is the growth at a place, from a seed: its limb's parts, then
 // what each piece of the limb carries, in the order of its rows.
 func (grown growth) parts(on place, from seed) ([]part, error) {
-	runs, err := grown.stem.runs(on)
+	runs, err := grown.stem.Runs(on)
 	if err != nil {
 		return nil, err
 	}
-	parts, err := grown.stem.along(on.Size, runs)
+	parts, err := limbAlong(grown.stem, on.Size, runs)
 	if err != nil {
 		return nil, err
 	}
@@ -273,7 +180,7 @@ func (borne carried) parts(run place, whole size,
 			if there.Size == (size{}) {
 				there.Size = whole
 			}
-			if borne.what.stem.flat() {
+			if borne.what.stem.Flat() {
 				there.Space = lyingAlong(there.Space,
 					run.Space.Orientation.Out(maths.YAxis))
 			}

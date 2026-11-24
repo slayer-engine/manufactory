@@ -394,11 +394,11 @@ func TestALimbDroopsAndItsPiecesJoin(t *testing.T) {
 	space.Scale = 1.5
 	on := place{Space: space, Size: size{Length: measure.Metres(3),
 		Girth: measure.Metres(0.1)}}
-	runs, err := bough.runs(on)
+	runs, err := bough.Runs(on)
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts, err := bough.along(on.Size, runs)
+	parts, err := limbAlong(bough, on.Size, runs)
 	if err != nil {
 		t.Fatal(err)
 	}

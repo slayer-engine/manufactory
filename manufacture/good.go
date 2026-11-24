@@ -245,7 +245,7 @@ func newGood(shape form, fine cut) (good, error) {
 // grow is a thing grown from a seed to a size, or why it cannot be: a
 // spruce, a fern.
 func grow(grown growth, to size, from seed) (good, error) {
-	if grown.stem.pieces < 1 || !from.made() {
+	if grown.stem.Pieces < 1 || !from.made() {
 		return good{}, errGood
 	}
 	parts, err := grown.parts(place{Size: to}, from)

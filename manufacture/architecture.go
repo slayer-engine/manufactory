@@ -145,7 +145,7 @@ func (tree whorled) branching(bark, clad sleeve, sprays int,
 		if err != nil {
 			return growth{}, err
 		}
-		bough.wander = tree.branch.wander
+		bough.Wander = tree.branch.wander
 		return newGrowth(bough)
 	}
 	shoots, err := newWhorls(sprays, 1, tree.shoots.set)
@@ -160,6 +160,6 @@ func (tree whorled) branching(bark, clad sleeve, sprays int,
 	carrying, err := stemCarrying(tree.branch.pieces, tree.branch.droop,
 		[]sleeve{bark, clad}, shoots, tree.shoots.shoot.pieces,
 		tree.shoots.shoot.droop, []sleeve{worn})
-	carrying.stem.wander = tree.branch.wander
+	carrying.stem.Wander = tree.branch.wander
 	return carrying, err
 }

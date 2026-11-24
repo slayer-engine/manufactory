@@ -190,8 +190,8 @@ func TestAGrownLimbFlows(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		made.wander = wander
-		runs, err := made.runs(on)
+		made.Wander = wander
+		runs, err := made.Runs(on)
 		if err != nil {
 			t.Fatal(err)
 		}
