@@ -113,30 +113,24 @@ func Read(file string, raw []byte) (*Book, error) {
 				return nil, fmt.Errorf("%s: invalid continuous pliosaur head or fins", file)
 			}
 			for _, values := range [][]float64{p.FinRoots[:], p.FinOrigin[:], p.Eye[:]} {
-				for _, n := range values {
-					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
-						return nil, fmt.Errorf("%s: invalid pliosaur landmarks", file)
-					}
+				if !boundedValues(values[:], 10) {
+					return nil, fmt.Errorf("%s: invalid pliosaur landmarks", file)
 				}
 			}
 			if p.FinRoots[0] <= 0 || p.FinRoots[1] >= 0 || p.FinOrigin[1] <= 0 || p.Eye[3] < .001 {
 				return nil, fmt.Errorf("%s: invalid pliosaur landmarks", file)
 			}
 			for i, f := range p.FinSections {
-				for _, n := range f {
-					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
-						return nil, fmt.Errorf("%s: invalid pliosaur fin section %d", file, i)
-					}
+				if !boundedValues(f[:], 10) {
+					return nil, fmt.Errorf("%s: invalid pliosaur fin section %d", file, i)
 				}
 				if f[1] < .001 || f[2] < .001 || (i > 0 && f[0] <= p.FinSections[i-1][0]) || (i == 0 && f[0] != p.FinOrigin[1]) {
 					return nil, fmt.Errorf("%s: invalid pliosaur fin section %d", file, i)
 				}
 			}
 			for i, section := range p.Sections {
-				for _, n := range section {
-					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
-						return nil, fmt.Errorf("%s: invalid pliosaur section %d", file, i)
-					}
+				if !boundedValues(section[:], 10) {
+					return nil, fmt.Errorf("%s: invalid pliosaur section %d", file, i)
 				}
 				if section[2] < .001 || section[3] < .001 || (i > 0 && section[0] <= p.Sections[i-1][0]) {
 					return nil, fmt.Errorf("%s: invalid pliosaur section %d", file, i)
@@ -165,10 +159,8 @@ func Read(file string, raw []byte) (*Book, error) {
 				return nil, fmt.Errorf("%s: invalid crocodylian limb roots", file)
 			}
 			for i, point := range p.LimbPoints {
-				for _, n := range point {
-					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 1.5 {
-						return nil, fmt.Errorf("%s: invalid crocodylian limb point %d", file, i)
-					}
+				if !boundedValues(point[:], 1.5) {
+					return nil, fmt.Errorf("%s: invalid crocodylian limb point %d", file, i)
 				}
 				if math.IsNaN(p.LimbRadii[i]) || math.IsInf(p.LimbRadii[i], 0) || p.LimbRadii[i] < .001 || p.LimbRadii[i] > 1 {
 					return nil, fmt.Errorf("%s: invalid crocodylian limb radius %d", file, i)
@@ -182,10 +174,8 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 			for i, s := range p.Axial {
-				for _, number := range s {
-					if math.IsNaN(number) || math.IsInf(number, 0) || math.Abs(number) > 1.8 {
-						return nil, fmt.Errorf("%s: invalid crocodylian station %d", file, i)
-					}
+				if !boundedValues(s[:], 1.8) {
+					return nil, fmt.Errorf("%s: invalid crocodylian station %d", file, i)
 				}
 				if s[1] <= s[0] || (i > 0 && s[0] != p.Axial[i-1][1]) || s[2] < .001 || s[3] < .001 || s[4] < .001 || s[5] < .001 {
 					return nil, fmt.Errorf("%s: invalid crocodylian station %d", file, i)
@@ -206,20 +196,16 @@ func Read(file string, raw []byte) (*Book, error) {
 				return nil, fmt.Errorf("%s: invalid pterosaur cage rig", file)
 			}
 			for i, s := range p.Body {
-				for _, n := range s {
-					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
-						return nil, fmt.Errorf("%s: invalid pterosaur body station %d", file, i)
-					}
+				if !boundedValues(s[:], 10) {
+					return nil, fmt.Errorf("%s: invalid pterosaur body station %d", file, i)
 				}
 				if s[3] < .001 || s[4] < .001 || (i > 0 && s[0] <= p.Body[i-1][0]) {
 					return nil, fmt.Errorf("%s: invalid pterosaur body station %d", file, i)
 				}
 			}
 			for i, s := range p.Cage {
-				for _, n := range s {
-					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
-						return nil, fmt.Errorf("%s: invalid pterosaur cage station %d", file, i)
-					}
+				if !boundedValues(s[:], 10) {
+					return nil, fmt.Errorf("%s: invalid pterosaur cage station %d", file, i)
 				}
 				if s[2] < .001 || s[3] < .001 || (i > 0 && s[0] <= p.Cage[i-1][0]) {
 					return nil, fmt.Errorf("%s: invalid pterosaur cage station %d", file, i)
@@ -248,10 +234,8 @@ func validCage(p Profile) bool {
 		return false
 	}
 	for _, point := range p.CageWing[3:] {
-		for _, n := range point {
-			if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
-				return false
-			}
+		if !boundedValues(point[:], 10) {
+			return false
 		}
 	}
 	for _, length := range p.CageWingLengths[2:] {
@@ -278,10 +262,8 @@ func validCage(p Profile) bool {
 // be reached by the two arm segments; it does not claim flight dynamics.
 func validWing(points [3][3]float64, lengths [3]float64) bool {
 	for _, p := range points {
-		for _, n := range p {
-			if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
-				return false
-			}
+		if !boundedValues(p[:], 10) {
+			return false
 		}
 	}
 	for _, n := range lengths {
@@ -319,6 +301,16 @@ func validWing(points [3][3]float64, lengths [3]float64) bool {
 	}
 	y, z := start[1]+perpT*delta[1], start[2]+perpT*delta[2]
 	return min2 > 1e-12 && y*y+z*z > 1e-12 && math.Sqrt(min2) >= math.Abs(lengths[0]-lengths[1]) && math.Sqrt(math.Max(start2, end2)) <= lengths[0]+lengths[1]
+}
+
+// boundedValues accepts only finite values within a symmetric bound.
+func boundedValues(values []float64, limit float64) bool {
+	for _, n := range values {
+		if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > limit {
+			return false
+		}
+	}
+	return true
 }
 
 // Get returns a value copy of one checked profile.
