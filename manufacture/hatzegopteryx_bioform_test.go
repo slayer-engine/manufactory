@@ -2,9 +2,20 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/mesh"
 	"math"
 	"testing"
 )
+
+func hatzWingControls(fold, seconds, side float64) (maths.Vec, maths.Vec, maths.Vec, maths.Vec, maths.Vec) {
+	p, _ := defaultReptileProfiles.book.Get("hatzegopteryx")
+	return hatzWingControlsWithProfile(p, fold, seconds, side)
+}
+
+func hatzWingSurface(s, e, w, tip, inner maths.Vec, fold, side float64) (*mesh.Mesh, error) {
+	p, _ := defaultReptileProfiles.book.Get("hatzegopteryx")
+	return hatzWingSurfaceWithProfile(p, s, e, w, tip, inner, fold, side)
+}
 
 func TestHatzWingSegmentLengths(t *testing.T) {
 	for _, side := range []float64{-1, 1} {

@@ -33,6 +33,8 @@ type Profile struct {
 	LimbRoots                          [2]float64
 	LimbPoints                         [3][3]float64
 	LimbRadii                          [3]float64
+	Wing                               [3][3]float64
+	WingLengths                        [3]float64
 }
 
 type authored struct {
@@ -52,6 +54,8 @@ type authored struct {
 	LimbRoots                                *[2]float64    `yaml:"limb-roots"`
 	LimbPoints                               *[3][3]float64 `yaml:"limb-points"`
 	LimbRadii                                *[3]float64    `yaml:"limb-radii"`
+	Wing                                     *[3][3]float64
+	WingLengths                              *[3]float64 `yaml:"wing-lengths"`
 }
 
 // Book owns validated study profiles.
@@ -84,7 +88,7 @@ func Read(file string, raw []byte) (*Book, error) {
 		p := Profile{Kind: row.Kind, Scaffold: row.Scaffold, Phase: *row.Phase}
 		switch row.Scaffold {
 		case "pliosaur":
-			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots == nil || row.FinOrigin == nil || row.FinSections == nil || row.Eye == nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil {
+			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots == nil || row.FinOrigin == nil || row.FinSections == nil || row.Eye == nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing != nil || row.WingLengths != nil {
 				return nil, fmt.Errorf("%s: invalid pliosaur controls", file)
 			}
 			p.Scale, p.Sections, p.Masses = *row.Scale, *row.Sections, *row.Masses
@@ -127,7 +131,7 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "crocodylian":
-			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots == nil || row.LimbPoints == nil || row.LimbRadii == nil {
+			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots == nil || row.LimbPoints == nil || row.LimbRadii == nil || row.Wing != nil || row.WingLengths != nil {
 				return nil, fmt.Errorf("%s: invalid crocodylian controls", file)
 			}
 			p.Yaw, p.Posture = *row.Yaw, *row.Posture
@@ -169,11 +173,15 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "pterosaur":
-			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil || row.Body == nil || row.Cage == nil || row.Density == nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil {
+			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil || row.Body == nil || row.Cage == nil || row.Density == nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil || row.Wing == nil || row.WingLengths == nil {
 				return nil, fmt.Errorf("%s: invalid pterosaur controls", file)
 			}
 			p.Fold, p.Seconds = *row.Fold, *row.Seconds
 			p.Body, p.Cage, p.Density = *row.Body, *row.Cage, *row.Density
+			p.Wing, p.WingLengths = *row.Wing, *row.WingLengths
+			if !validWing(p.Wing, p.WingLengths) {
+				return nil, fmt.Errorf("%s: invalid pterosaur wing rig", file)
+			}
 			for i, s := range p.Body {
 				for _, n := range s {
 					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
@@ -207,6 +215,53 @@ func Read(file string, raw []byte) (*Book, error) {
 		book.profiles[row.Kind] = p
 	}
 	return book, nil
+}
+
+// validWing checks that both wrist endpoints and the path between them can
+// be reached by the two arm segments; it does not claim flight dynamics.
+func validWing(points [3][3]float64, lengths [3]float64) bool {
+	for _, p := range points {
+		for _, n := range p {
+			if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
+				return false
+			}
+		}
+	}
+	for _, n := range lengths {
+		if math.IsNaN(n) || math.IsInf(n, 0) || n < .001 || n > 10 {
+			return false
+		}
+	}
+	if points[0][2] <= 0 || points[1][2] <= 0 || points[2][2] <= 0 {
+		return false
+	}
+	var start, delta [3]float64
+	var start2, end2, dot, step2 float64
+	for i := range 3 {
+		start[i] = points[1][i] - points[0][i]
+		delta[i] = points[2][i] - points[1][i]
+		start2 += start[i] * start[i]
+		end := points[2][i] - points[0][i]
+		end2 += end * end
+		dot += start[i] * delta[i]
+		step2 += delta[i] * delta[i]
+	}
+	t := 0.0
+	if step2 > 0 {
+		t = math.Max(0, math.Min(1, -dot/step2))
+	}
+	min2 := 0.0
+	for i := range 3 {
+		n := start[i] + t*delta[i]
+		min2 += n * n
+	}
+	perpStep := delta[1]*delta[1] + delta[2]*delta[2]
+	perpT := 0.0
+	if perpStep > 0 {
+		perpT = math.Max(0, math.Min(1, -(start[1]*delta[1]+start[2]*delta[2])/perpStep))
+	}
+	y, z := start[1]+perpT*delta[1], start[2]+perpT*delta[2]
+	return min2 > 1e-12 && y*y+z*z > 1e-12 && math.Sqrt(min2) >= math.Abs(lengths[0]-lengths[1]) && math.Sqrt(math.Max(start2, end2)) <= lengths[0]+lengths[1]
 }
 
 // Get returns a value copy of one checked profile.

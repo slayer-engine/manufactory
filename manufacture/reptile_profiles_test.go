@@ -305,3 +305,33 @@ func TestPterosaurStudiesReadTheirOwnBodyAnatomy(t *testing.T) {
 		})
 	}
 }
+
+func TestPterosaurWingRigComesFromProfile(t *testing.T) {
+	file, raw := EmbeddedReptileBook()
+	changed := bytes.Replace(raw, []byte("wing-lengths: [1.35, 1.45, 2.85]"), []byte("wing-lengths: [1.40, 1.45, 2.85]"), 1)
+	if bytes.Equal(raw, changed) {
+		t.Fatal("missing wing fixture")
+	}
+	first, err := ReadReptileProfiles(file, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := ReadReptileProfiles(file, changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	points := func(book *ReptileProfiles) []maths.Vec {
+		row, err := book.NewHatzegopteryx("composite")
+		if err != nil {
+			t.Fatal(err)
+		}
+		made, err := Make(row, Sow(1))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return made.native[3].Shape.(*mesh.Mesh).Points()
+	}
+	if reflect.DeepEqual(points(first), points(second)) {
+		t.Fatal("wing rig ignored its profile")
+	}
+}

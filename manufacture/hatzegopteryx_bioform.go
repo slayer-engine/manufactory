@@ -61,11 +61,11 @@ func hatzStudy(profile reptiles.Profile, fold, seconds float64, at maths.Subspac
 	for _, side := range []float64{-1, 1} {
 		eyeAt := hatzNeckPose(maths.V(1.8, 4.03, side*.25), seconds, 1)
 		items = append(items, thing.Thing{Shape: shape.Sphere{Radius: .045}, Material: eye, Motion: thing.Still(maths.NewSubspace(eyeAt, maths.Identity, 1).Within(at))})
-		shoulder, elbow, wrist, tip, inner := hatzWingControls(fold, seconds, side)
+		shoulder, elbow, wrist, tip, inner := hatzWingControlsWithProfile(profile, fold, seconds, side)
 		if err := loft([]maths.Vec{shoulder, elbow, wrist, tip}, [][2]float64{{.13, .13}, {.10, .09}, {.075, .07}, {.015, .015}}, hide, false); err != nil {
 			return nil, err
 		}
-		sheet, e := hatzWingSurface(shoulder, elbow, wrist, tip, inner, fold, side)
+		sheet, e := hatzWingSurfaceWithProfile(profile, shoulder, elbow, wrist, tip, inner, fold, side)
 		if e != nil {
 			return nil, e
 		}
@@ -164,13 +164,14 @@ func hatzMix(a, b maths.Vec, t float64) maths.Vec { return a.Scale(1 - t).Add(b.
 // hatzWingControls is the five control points of a wing, shoulder to tip,
 // for a fold from nought to one at the time in seconds; side is the sign
 // of z.
-func hatzWingControls(fold, seconds, side float64) (maths.Vec, maths.Vec, maths.Vec, maths.Vec, maths.Vec) {
-	s := maths.V(.32, 2.70, side*.36)
-	w := hatzMix(maths.V(.15, 2.80, side*2.70), maths.V(1.08, .10, side*.76), fold)
+func hatzWingControlsWithProfile(profile reptiles.Profile, fold, seconds, side float64) (maths.Vec, maths.Vec, maths.Vec, maths.Vec, maths.Vec) {
+	point := func(i int) maths.Vec { p := profile.Wing[i]; return maths.V(p[0], p[1], side*p[2]) }
+	s := point(0)
+	w := hatzMix(point(1), point(2), fold)
 	v := w.Sub(s)
 	d := v.Len()
 	u := v.Unit()
-	l1, l2 := 1.35, 1.45
+	l1, l2 := profile.WingLengths[0], profile.WingLengths[1]
 	a := (l1*l1 - l2*l2 + d*d) / (2 * d)
 	h := math.Sqrt(math.Max(0, l1*l1-a*a))
 	forward := maths.V(1, 0, 0).Sub(u.Scale(u.Dot(maths.V(1, 0, 0)))).Unit()
@@ -178,7 +179,7 @@ func hatzWingControls(fold, seconds, side float64) (maths.Vec, maths.Vec, maths.
 	flap := .1 * math.Sin(2*math.Pi*seconds/3) * (1 - fold)
 	flight := maths.V(-.25, flap, side).Unit()
 	ground := maths.V(-1.88, 2.15, side*.12).Unit()
-	tip := w.Add(hatzMix(flight, ground, fold).Unit().Scale(2.85))
+	tip := w.Add(hatzMix(flight, ground, fold).Unit().Scale(profile.WingLengths[2]))
 	inner := hatzMix(maths.V(-1.3, 2.38, side*.46), maths.V(-1.18, 2.36, side*.40), fold)
 	return s, e, w, tip, inner
 }
@@ -230,8 +231,8 @@ func hatzSurfaceArea(p []maths.Vec) float64 {
 
 // hatzWingSurface is the wing's mesh through its control points, with a
 // width found by bisection so that it keeps the area of the rest wing.
-func hatzWingSurface(s, e, w, tip, inner maths.Vec, fold, side float64) (*mesh.Mesh, error) {
-	rs, re, rw, rt, ri := hatzWingControls(0, 0, side)
+func hatzWingSurfaceWithProfile(profile reptiles.Profile, s, e, w, tip, inner maths.Vec, fold, side float64) (*mesh.Mesh, error) {
+	rs, re, rw, rt, ri := hatzWingControlsWithProfile(profile, 0, 0, side)
 	reference := hatzWingPoints(rs, re, rw, rt, ri, 0, side, 0)
 	target := hatzSurfaceArea(reference)
 	low, high := 0.0, .8
