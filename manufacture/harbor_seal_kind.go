@@ -13,17 +13,6 @@ import (
 type harborSealKind struct {
 	look SealLook
 	pose SealRigPose
-	// onBones builds the skin from the skeleton's masses and binds it to
-	// the bones, instead of the drawn profile and the rig's own frames.
-	onBones bool
-}
-
-// rig is the kind's rig: the drawn profile's, or one built on bones.
-func (kind harborSealKind) rig() (*SealRig, error) {
-	if kind.onBones {
-		return NewSealRigOnBones()
-	}
-	return NewHarborSealRig(), nil
 }
 
 // harborSealRelaxed is a seal at rest with the head a little tucked, so
@@ -41,10 +30,7 @@ func (kind harborSealKind) made(from seed) (good, error) {
 	}
 	look := kind.look
 	look.Seed = from.number
-	rig, err := kind.rig()
-	if err != nil {
-		return good{}, err
-	}
+	rig := NewHarborSealRig()
 	skin, err := rig.Skin(kind.pose)
 	if err != nil {
 		return good{}, err
