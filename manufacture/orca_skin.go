@@ -1049,16 +1049,6 @@ func orcaTrunkProfile() *orcaTrunkTable {
 	return orcaTrunkShared
 }
 
-// orcaHermite is the cubic through (x0, y0) and (x1, y1) with slopes m0
-// and m1 there, evaluated at x between them.
-func orcaHermite(x0, x1, y0, y1, m0, m1, x float64) float64 {
-	span := x1 - x0
-	t := (x - x0) / span
-	square, cube := t*t, t*t*t
-	return (2*cube-3*square+1)*y0 + (cube-2*square+t)*span*m0 +
-		(3*square-2*cube)*y1 + (cube-square)*span*m1
-}
-
 // orcaSlope is the finite-difference slope of one station quantity at
 // station index i, taken across its neighbours.
 func orcaSlope(i int, pick func(orcaStation) float64) float64 {
@@ -1070,7 +1060,7 @@ func orcaSlope(i int, pick func(orcaStation) float64) float64 {
 // orcaBlend is one station quantity interpolated at x.
 func orcaBlend(x float64, i int, pick func(orcaStation) float64) float64 {
 	a, b := orcaStations[i], orcaStations[i+1]
-	return orcaHermite(a.x, b.x, pick(a), pick(b),
+	return mammalHermite(a.x, b.x, pick(a), pick(b),
 		orcaSlope(i, pick), orcaSlope(i+1, pick), x)
 }
 

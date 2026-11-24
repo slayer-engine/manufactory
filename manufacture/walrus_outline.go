@@ -184,7 +184,7 @@ func walrusSectionAt(sections []walrusSection, x float64) walrusSection {
 	}
 	a, b := sections[i], sections[i+1]
 	blend := func(pick func(walrusSection) float64) float64 {
-		return walrusHermite(a.x, b.x, pick(a), pick(b),
+		return mammalHermite(a.x, b.x, pick(a), pick(b),
 			walrusSlope(sections, i, pick), walrusSlope(sections, i+1, pick), x)
 	}
 	wide := blend(func(s walrusSection) float64 { return s.wide })
@@ -194,16 +194,6 @@ func walrusSectionAt(sections []walrusSection, x float64) walrusSection {
 		high:   math.Max(high, math.Min(a.high, b.high)/2),
 		centre: blend(func(s walrusSection) float64 { return s.centre }),
 		square: a.square + (b.square-a.square)*maths.Smooth(a.x, b.x, x)}
-}
-
-// walrusHermite is the cubic through (x0, y0) and (x1, y1) with slopes m0
-// and m1 there, at x between them.
-func walrusHermite(x0, x1, y0, y1, m0, m1, x float64) float64 {
-	span := x1 - x0
-	t := (x - x0) / span
-	square, cube := t*t, t*t*t
-	return (2*cube-3*square+1)*y0 + (cube-2*square+t)*span*m0 +
-		(3*square-2*cube)*y1 + (cube-square)*span*m1
 }
 
 // walrusSlope is the slope of one quantity at section i, across its
