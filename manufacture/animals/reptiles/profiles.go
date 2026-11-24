@@ -6,11 +6,9 @@ import (
 	"fmt"
 	"maps"
 	"math"
-	"reflect"
 	"slices"
 	"strings"
 
-	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/manufacture/profilecheck"
 )
 
@@ -51,23 +49,12 @@ func Embedded() (string, []byte) { return "reptile-profiles.yaml", slices.Clone(
 
 // Read checks the complete book and copies its values.
 func Read(file string, raw []byte) (*Book, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("%s: empty or oversized reptile book", file)
-	}
-	if err := profilecheck.NumbersPresent(file, raw, reflect.TypeOf(authored{}), nil); err != nil {
-		return nil, err
-	}
-	var data struct{ Profiles []authored }
-	if err := yamlfile.Read(file, raw, &data); err != nil {
-		return nil, err
-	}
-	if len(data.Profiles) == 0 || len(data.Profiles) > 256 {
-		return nil, fmt.Errorf("%s: invalid reptile profile count", file)
-	}
-	book := &Book{profiles: make(map[string]Profile, len(data.Profiles))}
-	for _, row := range data.Profiles {
-		if strings.TrimSpace(row.Kind) == "" || strings.TrimSpace(row.By) == "" || strings.TrimSpace(row.Date) == "" ||
-			(row.Status != "picked" && row.Status != "read" && row.Status != "derived") || ((row.Status == "read" || row.Status == "derived") && strings.TrimSpace(row.Source) == "") {
+	rows, err := profilecheck.Rows[authored](file, raw, "reptile book", "reptile profile", nil)
+	if err != nil { return nil, err }
+	book := &Book{profiles: make(map[string]Profile, len(rows))}
+	for _, row := range rows {
+		if !profilecheck.Authored(strings.TrimSpace(row.Kind), row.Status,
+			strings.TrimSpace(row.By), strings.TrimSpace(row.Date), strings.TrimSpace(row.Source)) {
 			return nil, fmt.Errorf("%s: invalid reptile provenance for %q", file, row.Kind)
 		}
 		if _, exists := book.profiles[row.Kind]; exists {

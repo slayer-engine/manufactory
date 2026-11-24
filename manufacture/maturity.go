@@ -215,7 +215,7 @@ func familyOf(how maker) string {
 		return "engine"
 	case scaleHuman:
 		return "scale reference"
-	case whaleSwim, whaleStill, baySealKind, walrusKind,
+	case whaleSwim, whaleStill, reptileStudy, baySealKind, walrusKind,
 		harborSealKind, harborSealBonesKind, sealLoftedKind,
 		birdKind, fishRow, fishSchoolRow:
 		return "animal"
