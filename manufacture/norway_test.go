@@ -38,8 +38,8 @@ func TestTheLargestNorwaySpruceFits(t *testing.T) {
 		t.Fatal(err)
 	}
 	tall := measure.Metres(row.tall.most)
-	made, err := grow(grown, size{length: tall,
-		girth: tall.Times(row.slender.most)}, sow(1))
+	made, err := grow(grown, size{Length: tall,
+		Girth: tall.Times(row.slender.most)}, sow(1))
 	if err != nil {
 		t.Fatal(err)
 	}

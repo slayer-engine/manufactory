@@ -87,8 +87,8 @@ func TestAGrownBranchDoesNotThickenWithItsTrunk(t *testing.T) {
 	set := spruceHabit()
 	set.Own = grownGirth
 	up := mustWhorls(t, 20, 7, set)
-	thin := size{length: measure.Metres(20), girth: measure.Metres(0.4)}
-	stout := size{length: measure.Metres(20), girth: measure.Metres(0.8)}
+	thin := size{Length: measure.Metres(20), Girth: measure.Metres(0.4)}
+	stout := size{Length: measure.Metres(20), Girth: measure.Metres(0.8)}
 	same, all := 0, 0
 	for row := range up.rows() {
 		for index := range up.across(row) {
@@ -98,11 +98,11 @@ func TestAGrownBranchDoesNotThickenWithItsTrunk(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				length := inScene(at.size.length)
-				stemHere := inScene(stem.girth) *
-					(1 - at.space.Origin.Y/inScene(stem.length))
+				length := inScene(at.Size.Length)
+				stemHere := inScene(stem.Girth) *
+					(1 - at.Space.Origin.Y/inScene(stem.Length))
 				want := math.Min(set.Own*length, set.Girth*stemHere)
-				got[which] = inScene(at.size.girth)
+				got[which] = inScene(at.Size.Girth)
 				if !(math.Abs(got[which]-want) <= close) {
 					t.Errorf("whorl %d branch %d is %v through, not %v",
 						row, index, got[which], want)
@@ -177,8 +177,8 @@ func TestAGrownLimbFlows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	on := place{space: space, size: size{length: measure.Metres(10),
-		girth: measure.Metres(0.1)}}
+	on := place{Space: space, Size: size{Length: measure.Metres(10),
+		Girth: measure.Metres(0.1)}}
 	bent := func(pieces int, droop, wander float64) (sharpest, out float64) {
 		widths := girths(1, 0.75, 0.5, 0.25)
 		bark, err := sleeved(resampled(widths, pieces+1),
@@ -197,11 +197,11 @@ func TestAGrownLimbFlows(t *testing.T) {
 		}
 		plane := way.Cross(maths.Up).Unit()
 		for at, run := range runs {
-			along := run.space.Orientation.Out(maths.YAxis)
+			along := run.Space.Orientation.Out(maths.YAxis)
 			component := math.Abs(along.Dot(plane))
 			out = math.Max(out, component)
 			if at > 0 {
-				before := runs[at-1].space.Orientation.Out(maths.YAxis)
+				before := runs[at-1].Space.Orientation.Out(maths.YAxis)
 				alignment := before.Dot(along)
 				turn := math.Acos(math.Min(1, alignment))
 				sharpest = math.Max(sharpest, turn)

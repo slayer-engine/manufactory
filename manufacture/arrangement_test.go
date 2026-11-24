@@ -68,8 +68,8 @@ func whorlUnlike(up whorls, params ProperConiferParams,
 		whorl); got != want {
 		return fmt.Sprintf("%d branches, ninja's has %d", got, want)
 	}
-	stem := size{length: measure.Metres(params.Height),
-		girth: measure.Metres(params.TrunkRadius)}
+	stem := size{Length: measure.Metres(params.Height),
+		Girth: measure.Metres(params.TrunkRadius)}
 	for index := range up.across(whorl) {
 		got, err := up.at(stem, whorl, index, sow(params.Seed))
 		if err != nil {
@@ -89,11 +89,11 @@ func branchUnlike(got place, want Branch) string {
 		what string
 		same bool
 	}{
-		{"foot", got.space.Origin.Near(turned(want.Base), close)},
-		{"way", got.space.Orientation.Y.Near(turned(want.Dir), close)},
-		{"length", math.Abs(inScene(got.size.length)-want.Length) <
+		{"foot", got.Space.Origin.Near(turned(want.Base), close)},
+		{"way", got.Space.Orientation.Y.Near(turned(want.Dir), close)},
+		{"length", math.Abs(inScene(got.Size.Length)-want.Length) <
 			close},
-		{"girth", math.Abs(inScene(got.size.girth)-want.Radius) <
+		{"girth", math.Abs(inScene(got.Size.Girth)-want.Radius) <
 			close},
 	}
 	for _, check := range checks {
@@ -198,7 +198,7 @@ func TestARingIsEvenRoundItsMiddle(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		foot := got.space.Origin
+		foot := got.Space.Origin
 		if foot.Y != 0 || !(math.Abs(foot.Len()-radius) <= close) {
 			t.Errorf("place %d is at %v, not %v out on the ground",
 				index, foot, radius)
@@ -229,11 +229,11 @@ func TestARingWithNoStrayIsExact(t *testing.T) {
 			t.Fatal(err)
 		}
 		want := float64(index) / count
-		if !(math.Abs(turnOf(got.space.Origin)-want) <= close) {
+		if !(math.Abs(turnOf(got.Space.Origin)-want) <= close) {
 			t.Errorf("place %d is %v of a turn round, not %v",
-				index, turnOf(got.space.Origin), want)
+				index, turnOf(got.Space.Origin), want)
 		}
-		if scale := got.space.Scale; scale != 1 {
+		if scale := got.Space.Scale; scale != 1 {
 			t.Errorf("place %d is scaled %v", index, scale)
 		}
 	}
@@ -251,11 +251,11 @@ func TestARingsPartsLeanInOrOut(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if flaw := leanUnlike(got.space, lean); flaw != "" {
+			if flaw := leanUnlike(got.Space, lean); flaw != "" {
 				t.Errorf("lean %v, place %d: %s", lean, index,
 					flaw)
 			}
-			faces[math.Round(got.space.Orientation.X.X*1e6)] = true
+			faces[math.Round(got.Space.Orientation.X.X*1e6)] = true
 		}
 		if len(faces) < 4 {
 			t.Errorf("lean %v: five parts face only %d ways", lean,
@@ -295,8 +295,8 @@ func TestARingsPartsAreUnevenByTheSeed(t *testing.T) {
 		if got == other {
 			t.Fatalf("place %d is the same for another seed", index)
 		}
-		low = math.Min(low, got.space.Scale)
-		high = math.Max(high, got.space.Scale)
+		low = math.Min(low, got.Space.Scale)
+		high = math.Max(high, got.Space.Scale)
 	}
 	if low < 1-uneven || high > 1+uneven {
 		t.Errorf("sizes from %v to %v, past %v either way", low, high,
@@ -346,7 +346,7 @@ func TestARingUntwistedFacesItsMiddle(t *testing.T) {
 	}
 	for index := range 6 {
 		got, _ := round.at(size{}, 0, index, sow(4))
-		axes, out := got.space.Orientation, got.space.Origin.Unit()
+		axes, out := got.Space.Orientation, got.Space.Origin.Unit()
 		if axes.X.Y != 0 || !(math.Abs(axes.X.Dot(out)) <= close) {
 			t.Errorf("place %d: its x is %v, not level and round "+
 				"the ring", index, axes.X)
@@ -371,7 +371,7 @@ func TestARingTakesEachNumberFromItsOwnDraw(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		off := turnOf(got.space.Origin)*count - float64(index)
+		off := turnOf(got.Space.Origin)*count - float64(index)
 		off -= math.Round(off/count) * count
 		if want := stray * from.swing(0, index, 0); !(math.Abs(off-
 			want) <= 1e-9) {
@@ -380,14 +380,14 @@ func TestARingTakesEachNumberFromItsOwnDraw(t *testing.T) {
 		}
 		// untwisted, a part's x runs round the ring, a quarter turn on
 		// from where the part stands
-		spun := turnOf(got.space.Orientation.X) -
-			turnOf(got.space.Origin) - 0.25
+		spun := turnOf(got.Space.Orientation.X) -
+			turnOf(got.Space.Origin) - 0.25
 		spun -= math.Floor(spun)
 		if want := from.draw(0, index, 1); !(math.Abs(spun-want) <= 1e-9) {
 			t.Errorf("place %d is spun %v, its draw says %v",
 				index, spun, want)
 		}
-		scale := got.space.Scale
+		scale := got.Space.Scale
 		if want := 1 + uneven*from.swing(0, index, 2); scale != want {
 			t.Errorf("place %d is scaled %v, its draw says %v",
 				index, scale, want)
@@ -461,8 +461,8 @@ func TestWhorlsOnAStemOfNoSizeSayWhy(t *testing.T) {
 		"a girth below nought":  {10, -0.3},
 	}
 	for name, of := range stems {
-		stem := size{length: measure.Metres(of[0]),
-			girth: measure.Metres(of[1])}
+		stem := size{Length: measure.Metres(of[0]),
+			Girth: measure.Metres(of[1])}
 		got, err := up.at(stem, 0, 0, sow(1))
 		if !errors.Is(err, errStem) || got != (place{}) {
 			t.Errorf("a stem with %s: %v, not %v", name, err,

@@ -129,14 +129,14 @@ func phaseAt(at maths.Vec) float64 {
 // where the last ended, its way the last's with the droop added toward
 // the ground, in the space orientedTube would stand a tube in.
 func (made limb) runs(on place) ([]place, error) {
-	step := inScene(on.size.length) * made.span / float64(made.pieces)
-	each := size{length: measure.Metres(step), girth: on.size.girth}
-	at, scale := on.space.Origin, scaleOf(on.space)
-	way := on.space.Orientation.Out(maths.YAxis)
-	first := on.space
+	step := inScene(on.Size.Length) * made.span / float64(made.pieces)
+	each := size{Length: measure.Metres(step), Girth: on.Size.Girth}
+	at, scale := on.Space.Origin, scaleOf(on.Space)
+	way := on.Space.Orientation.Out(maths.YAxis)
+	first := on.Space
 	first.Scale = scale
-	runs := []place{{space: first, size: each}}
-	phase := phaseAt(on.space.Origin)
+	runs := []place{{Space: first, Size: each}}
+	phase := phaseAt(on.Space.Origin)
 	for len(runs) < made.pieces {
 		at = at.Add(way.Scale(step * scale))
 		way = way.Sub(maths.Up.Scale(made.droop)).Unit()
@@ -151,7 +151,7 @@ func (made limb) runs(on place) ([]place, error) {
 			return nil, err
 		}
 		space.Scale = scale
-		runs = append(runs, place{space: space, size: each})
+		runs = append(runs, place{Space: space, Size: each})
 	}
 	return runs, nil
 }
@@ -180,13 +180,13 @@ func sleevePiece(skin sleeve, index int, of size, run place) (part, error) {
 	if skin.Flat {
 		door = newBlade
 	}
-	shape, err := door(run.size.length,
-		measure.Metres(skin.Joints[index].Radius(inScene(of.length), inScene(of.girth))),
-		measure.Metres(skin.Joints[index+1].Radius(inScene(of.length), inScene(of.girth))))
+	shape, err := door(run.Size.Length,
+		measure.Metres(skin.Joints[index].Radius(inScene(of.Length), inScene(of.Girth))),
+		measure.Metres(skin.Joints[index+1].Radius(inScene(of.Length), inScene(of.Girth))))
 	if err != nil {
 		return part{}, err
 	}
-	return part{shape: shape, space: run.space, fine: cut{around: skin.Sides},
+	return part{shape: shape, space: run.Space, fine: cut{around: skin.Sides},
 		of: slot(skin.Role), terminal: skin.Terminal}, nil
 }
 
@@ -239,13 +239,13 @@ func (grown growth) parts(on place, from seed) ([]part, error) {
 	if err != nil {
 		return nil, err
 	}
-	parts, err := grown.stem.along(on.size, runs)
+	parts, err := grown.stem.along(on.Size, runs)
 	if err != nil {
 		return nil, err
 	}
 	for piece, run := range runs {
 		for _, borne := range grown.carries {
-			more, err := borne.parts(run, on.size,
+			more, err := borne.parts(run, on.Size,
 				from.onPiece(piece))
 			if err != nil {
 				return nil, err
@@ -265,17 +265,17 @@ func (borne carried) parts(run place, whole size,
 	var parts []part
 	for row := range borne.where.rows() {
 		for index := range borne.where.across(row) {
-			there, err := borne.where.at(run.size, row, index, from)
+			there, err := borne.where.at(run.Size, row, index, from)
 			if err != nil {
 				return nil, err
 			}
-			there.space = there.space.Within(run.space)
-			if there.size == (size{}) {
-				there.size = whole
+			there.Space = there.Space.Within(run.Space)
+			if there.Size == (size{}) {
+				there.Size = whole
 			}
 			if borne.what.stem.flat() {
-				there.space = lyingAlong(there.space,
-					run.space.Orientation.Out(maths.YAxis))
+				there.Space = lyingAlong(there.Space,
+					run.Space.Orientation.Out(maths.YAxis))
 			}
 			more, err := borne.what.parts(there,
 				from.sprout(row, index))

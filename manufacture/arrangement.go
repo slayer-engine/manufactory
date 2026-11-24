@@ -5,20 +5,11 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/manufacture/branching"
-	"github.com/janearc/slayer/maths"
 )
 
-// size is how big a part is: how long, and its radius at its foot.
-type size struct{ length, girth measure.Length }
-
-// place is where a part goes on what carries it, and how big it is
-// there. the space is the part's own in its carrier's: its foot at the
-// space's start, its length up the space's y. an arrangement that does
-// not size its parts leaves the size empty and scales the space.
-type place struct {
-	space maths.Subspace
-	size  size
-}
+// Growth geometry is shared with the branching engine.
+type size = branching.Size
+type place = branching.Place
 
 const (
 	// fullTurn is once round, in radians.
@@ -73,11 +64,11 @@ func newWhorls(count, lowest int, set habit) (whorls, error) {
 func (up whorls) rows() int          { return up.Count }
 func (up whorls) across(row int) int { return up.Across(row) }
 func (up whorls) at(stem size, row, index int, from seed) (place, error) {
-	located, err := up.Whorls.At(inScene(stem.length), inScene(stem.girth), row, index, from)
+	located, err := up.Whorls.At(inScene(stem.Length), inScene(stem.Girth), row, index, from)
 	if err != nil {
 		return place{}, err
 	}
-	return place{space: located.Space, size: size{length: measure.Metres(located.Length), girth: measure.Metres(located.Girth)}}, nil
+	return place{Space: located.Space, Size: size{Length: measure.Metres(located.Length), Girth: measure.Metres(located.Girth)}}, nil
 }
 
 // ring is the shared radial arrangement used by plant and scenery makers.
@@ -97,5 +88,5 @@ func (round ring) at(_ size, row, index int, from seed) (place, error) {
 	return round.place(row, index, from), nil
 }
 func (round ring) place(row, index int, from seed) place {
-	return place{space: round.Ring.Place(row, index, from)}
+	return place{Space: round.Ring.Place(row, index, from)}
 }

@@ -612,7 +612,7 @@ func (row conifer) scaffold(from seed) (good, error) {
 // in its looks.
 func grownIn(grown growth, length, girth measure.Length,
 	in maths.Subspace, from seed, dressed looks) (good, error) {
-	made, err := grow(grown, size{length: length, girth: girth},
+	made, err := grow(grown, size{Length: length, Girth: girth},
 		from.sprout(growing, 0))
 	if err != nil {
 		return good{}, err

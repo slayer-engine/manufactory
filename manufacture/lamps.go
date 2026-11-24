@@ -115,7 +115,7 @@ func around(where ring, of maker, from seed) (good, error) {
 		if err != nil {
 			return good{}, err
 		}
-		placed, err := one.placed(there.space)
+		placed, err := one.placed(there.Space)
 		if err != nil {
 			return good{}, err
 		}

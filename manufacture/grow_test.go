@@ -13,8 +13,8 @@ import (
 
 // standing is a place at the middle of the world, upright, of a size.
 func standing(length, girth float64) place {
-	return place{size: size{length: measure.Metres(length),
-		girth: measure.Metres(girth)}}
+	return place{Size: size{Length: measure.Metres(length),
+		Girth: measure.Metres(girth)}}
 }
 
 // spruceOf is the growth and the parts of ninja's conifer, by the
@@ -278,7 +278,7 @@ func TestWhatIsCarriedTakesItsCarriersScale(t *testing.T) {
 	}
 	plain := standing(frondLength, stalkGirth)
 	doubled := plain
-	doubled.space.Scale = 2
+	doubled.Space.Scale = 2
 	small, _ := grown.parts(plain, sow(3))
 	big, _ := grown.parts(doubled, sow(3))
 	for index := range small {
@@ -392,20 +392,20 @@ func TestALimbDroopsAndItsPiecesJoin(t *testing.T) {
 		t.Fatal(err)
 	}
 	space.Scale = 1.5
-	on := place{space: space, size: size{length: measure.Metres(3),
-		girth: measure.Metres(0.1)}}
+	on := place{Space: space, Size: size{Length: measure.Metres(3),
+		Girth: measure.Metres(0.1)}}
 	runs, err := bough.runs(on)
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts, err := bough.along(on.size, runs)
+	parts, err := bough.along(on.Size, runs)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(parts) != 3 {
 		t.Fatalf("%d parts for three pieces of one skin", len(parts))
 	}
-	end, fall := on.space.Origin, math.Inf(1)
+	end, fall := on.Space.Origin, math.Inf(1)
 	for index, one := range parts {
 		if !one.space.Origin.Near(end, 1e-9) {
 			t.Errorf("piece %d starts at %v, the last ended at %v",
@@ -442,8 +442,8 @@ type sizeless struct{}
 func (sizeless) rows() int      { return 1 }
 func (sizeless) across(int) int { return 1 }
 func (sizeless) at(on size, _, _ int, _ seed) (place, error) {
-	return place{size: size{length: measure.Metres(0),
-		girth: on.girth}}, nil
+	return place{Size: size{Length: measure.Metres(0),
+		Girth: on.Girth}}, nil
 }
 
 // whatever goes wrong while a thing grows comes back as the error it

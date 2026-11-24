@@ -248,7 +248,7 @@ func grow(grown growth, to size, from seed) (good, error) {
 	if grown.stem.pieces < 1 || !from.made() {
 		return good{}, errGood
 	}
-	parts, err := grown.parts(place{size: to}, from)
+	parts, err := grown.parts(place{Size: to}, from)
 	if err != nil {
 		return good{}, err
 	}
