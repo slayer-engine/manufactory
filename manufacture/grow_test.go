@@ -342,7 +342,7 @@ func TestALimbThatCannotBeIsRefused(t *testing.T) {
 			t.Errorf("a sleeve with %s: %v, not %v", name, err,
 				errSleeve)
 		}
-		if _, err := newLeaf(joints, leaf); !errors.Is(err, errSleeve) {
+		if _, err := branching.NewLeaf(joints, int(leaf)); !errors.Is(err, errSleeve) {
 			t.Errorf("a leaf with %s: %v, not %v", name, err,
 				errSleeve)
 		}

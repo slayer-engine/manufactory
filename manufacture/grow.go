@@ -1,8 +1,6 @@
 package manufacture
 
 import (
-	"cmp"
-
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/manufacture/plants/ferns"
@@ -49,10 +47,6 @@ var errSleeve = branching.ErrSleeve
 
 func newSleeve(joints []joint, fine cut, of slot) (sleeve, error) {
 	return branching.NewSleeve(joints, fine.around, int(of))
-}
-
-func newLeaf(joints []joint, of slot) (sleeve, error) {
-	return branching.NewLeaf(joints, int(of))
 }
 
 // Limb state and placement belong to the shared branching engine.
@@ -117,19 +111,8 @@ func sleeved(joints []joint, around int, of slot) (sleeve, error) {
 	return newSleeve(joints, fine, of)
 }
 
-// stemCarrying is a stem of so many pieces in its sleeves, each piece
-// carrying limbs of so many pieces in theirs, set by an arrangement.
-func stemCarrying(stemPieces int, stemDroop float64, stemSkins []sleeve,
-	where arrangement, pieces int, droop float64,
-	skins []sleeve) (growth, error) {
-	stem, stemError := newLimb(stemPieces, 1, stemDroop, stemSkins...)
-	bough, boughError := newLimb(pieces, 1, droop, skins...)
-	borne, growthError := newGrowth(bough)
-	if err := cmp.Or(stemError, boughError, growthError); err != nil {
-		return growth{}, err
-	}
-	return newGrowth(stem, carried{Where: where, What: borne})
-}
+// Stem construction is shared with other branching recipes.
+var stemCarrying = branching.StemCarrying
 
 // trunkCarrying is a trunk carrying whorls of a growth up its height.
 func trunkCarrying(trunk sleeve, count, lowest int, set habit,
@@ -162,34 +145,7 @@ func norwayShoots() habit {
 	}
 }
 
-// fernGrowth is how a fern is grown: a short crown carrying a ring of fronds
-// leaning out, each a tapering stalk carrying leaflets, each a blade.
-//
-// the size it is grown at is a frond's length and its stalk's radius at the
-// foot. the numbers are set by eye, mine, 2026-10-06, and are not in the fern's
-// row yet, as the spruce's now are (families step 4).
-//
-// only newWhorls and newRing can refuse here, for a count a row got
-// wrong; the rest is made of this function's own numbers.
+// fernGrowth gives the fern family the maker's material roles.
 func fernGrowth(fronds, leaflets int) (growth, error) {
-	const crownSides, stalkSides = 6, 4
-	const crownSpan, lean, stray, uneven = 0.03, -35, 0.3, 0.2
-	blade, bladeError := newLeaf([]joint{{OfGirth: 1}, {OfGirth: 0.2}}, leaf)
-	stalk, stalkError := sleeved([]joint{{OfGirth: 1}, {OfGirth: 0.15}},
-		stalkSides, body)
-	pairs, pairsError := newWhorls(leaflets, 1, ferns.GrowthHabit())
-	frond, frondError := stemCarrying(1, 0, []sleeve{stalk}, pairs, 1, 0,
-		[]sleeve{blade})
-	stub, stubError := sleeved([]joint{{OfGirth: 3}, {OfGirth: 3}},
-		crownSides, body)
-	crown, crownError := newLimb(1, crownSpan, 0, stub)
-	round, roundError := newRing(fronds, measure.Metres(0),
-		measure.Degrees(lean), stray, uneven, 0)
-	// These constructors are pure. Return the first refusal in the same
-	// order as the recipe, before any provisional growth is used.
-	if err := cmp.Or(bladeError, stalkError, pairsError, frondError,
-		stubError, crownError, roundError); err != nil {
-		return growth{}, err
-	}
-	return newGrowth(crown, carried{Where: round, What: frond})
+	return ferns.Growth(fronds, leaflets, int(body), int(leaf))
 }

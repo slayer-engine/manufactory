@@ -1,6 +1,7 @@
 package branching
 
 import (
+	"cmp"
 	"errors"
 	"math"
 
@@ -110,4 +111,16 @@ func LyingAlong(space maths.Subspace, toward maths.Vec) maths.Subspace {
 	across = across.Unit()
 	space.Orientation = maths.Orientation{X: across, Y: run, Z: across.Cross(run)}
 	return space
+}
+
+// StemCarrying grows a stem whose pieces each carry a second limb.
+func StemCarrying(stemPieces int, stemDroop float64, stemSkins []Sleeve,
+	where Arrangement, pieces int, droop float64, skins []Sleeve) (Growth, error) {
+	stem, stemError := NewLimb(stemPieces, 1, stemDroop, stemSkins...)
+	bough, boughError := NewLimb(pieces, 1, droop, skins...)
+	borne, growthError := NewGrowth(bough)
+	if err := cmp.Or(stemError, boughError, growthError); err != nil {
+		return Growth{}, err
+	}
+	return NewGrowth(stem, Carried{Where: where, What: borne})
 }
