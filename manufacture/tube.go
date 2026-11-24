@@ -6,6 +6,7 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -183,31 +184,9 @@ func (made tube) skin(fine cut) surface {
 	return append(made.wall(fine), made.caps(fine)...)
 }
 
-// nearlyAlong is how much of a run may lie along x before x stops
-// being a good side to stand a ring on. it is orientedTube's number,
-// and the kernel's tube must use the same or its rings turn.
-const nearlyAlong = 0.9
+var errNoRun = branching.ErrNoRun
 
-var errNoRun = errors.New("manufacture: a run needs a way to go, with " +
-	"an end")
-
-// spaceAlong is the space of a tube that starts at a place and runs a way: its
-// y is the run, and its x is square to it by orientedTube's rule, the world's x
-// unless the run is nearly along x, and then the world's minus z (ninja's y, in
-// the world's space).
-//
-// a tube's skin placed in it is the tube orientedTube makes between the two
-// points.
+// spaceAlong returns the shared right-handed frame of a run.
 func spaceAlong(at, run maths.Vec) (maths.Subspace, error) {
-	if !positive(run.Len()) {
-		return maths.Subspace{}, errNoRun
-	}
-	axis := run.Unit()
-	side := maths.XAxis
-	if math.Abs(axis.X) >= nearlyAlong {
-		side = maths.ZAxis.Neg()
-	}
-	side = side.Sub(axis.Scale(side.Dot(axis))).Unit()
-	return maths.Subspace{Origin: at, Orientation: maths.Orientation{
-		X: side, Y: axis, Z: side.Cross(axis)}}, nil
+	return branching.SpaceAlong(at, run)
 }
