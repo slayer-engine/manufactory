@@ -38,15 +38,11 @@ const (
 // stroke of the flippers, and at zero of each the walrus lies at rest. A
 // study, not a specimen.
 func WalrusStudy(yaw, phase float64) ([]thing.Thing, error) {
-	return walrusAtPose(walrusLying, yaw, phase)
+	return defaultWalrusRig().walrusAtPose(walrusLying, yaw, phase)
 }
 
 // walrusAtPose builds the walrus in a pose, bent and stroked. Only a
 // walrus lying or hauled out has the underside its weight flattens.
-func walrusAtPose(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
-	return defaultWalrusRig().walrusAtPose(pose, yaw, phase)
-}
-
 func (rig *walrusRig) walrusAtPose(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
 	skin, head, err := rig.skin(pose, yaw, phase)
 	if err != nil {
@@ -100,13 +96,9 @@ func walrusRestMesh(field func(maths.Vec) float64,
 		animalAreaNormals(posed, still.Faces), true)
 }
 
-// walrusVolumes is the walrus's volumes alone, at rest: the hide the
+// volumes is the walrus's volumes alone, at rest: the hide the
 // outline and the flippers' flesh make before any face cut, in a plain
 // grey, for seeing the form.
-func walrusVolumes() ([]thing.Thing, error) {
-	return defaultWalrusRig().volumes()
-}
-
 func (rig *walrusRig) volumes() ([]thing.Thing, error) {
 	outline, err := rig.outline()
 	if err != nil {
@@ -153,10 +145,6 @@ func walrusPartIndex(sideIndex, part int) int {
 // walrusHeadParts is the eye, nostril, tusk and bristles of one side, in
 // the order walrusEyePart to walrusWhiskerPart, each carried rigidly with
 // the head by head.
-func walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.Vec, side float64) ([]thing.Thing, error) {
-	return defaultWalrusRig().walrusHeadParts(field, head, side)
-}
-
 func (rig *walrusRig) walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.Vec,
 	side float64) ([]thing.Thing, error) {
 	ivory := &thing.Material{Name: "walrus ivory", Colour: maths.RGB(.66, .55, .39),
@@ -191,10 +179,8 @@ func (rig *walrusRig) walrusHeadParts(field func(maths.Vec) float64, head func(m
 	return parts, nil
 }
 
-// walrusHideMaterial is the hide's material: its colour by region, and a
+// hideMaterial is the hide's material: its colour by region, and a
 // satin sheen.
-func walrusHideMaterial() *thing.Material { return defaultWalrusRig().hideMaterial() }
-
 func (rig *walrusRig) hideMaterial() *thing.Material {
 	return &thing.Material{Name: "walrus hide", Colour: walrusCinnamon,
 		Texture: walrusHideTexture{rig: rig}, Gloss: .13, Satin: .59}
@@ -212,10 +198,6 @@ var errWalrusLandmark = errors.New("walrus: no hide near a head landmark")
 // walrusEyeAt is the centre of the eye on one side: on the hide itself,
 // at the bottom of the hollow cut for it, looked for within
 // walrusLandmarkReach of the socket's own depth.
-func walrusEyeAt(field func(maths.Vec) float64, side float64) (maths.Vec, error) {
-	return defaultWalrusRig().walrusEyeAt(field, side)
-}
-
 func (rig *walrusRig) walrusEyeAt(field func(maths.Vec) float64, side float64) (maths.Vec, error) {
 	socket := rig.walrusEyeSocket(side)
 	depth := math.Abs(socket.Z)
@@ -230,10 +212,6 @@ func (rig *walrusRig) walrusEyeAt(field func(maths.Vec) float64, side float64) (
 // walrusNostrilAt is the centre of the dark sphere in one nostril, just
 // under the hide at the pit cut for it, looked for within
 // walrusLandmarkReach of the pit's own height.
-func walrusNostrilAt(field func(maths.Vec) float64, side float64) (maths.Vec, error) {
-	return defaultWalrusRig().walrusNostrilAt(field, side)
-}
-
 func (rig *walrusRig) walrusNostrilAt(field func(maths.Vec) float64, side float64) (maths.Vec, error) {
 	pit := rig.walrusNostril(side)
 	y, ok := walrusSurfaceY(field, pit.X, pit.Z,
@@ -292,9 +270,9 @@ func (row walrusKind) parts() ([]thing.Thing, error) {
 		return WalrusSkeleton()
 	}
 	if row.volumes {
-		return walrusVolumes()
+		return defaultWalrusRig().volumes()
 	}
-	return walrusAtPose(row.pose, 0, 0)
+	return defaultWalrusRig().walrusAtPose(row.pose, 0, 0)
 }
 
 // The hide is bound to the skeleton: every point of it at rest is held by
@@ -318,13 +296,9 @@ func walrusBendingJoints(profile pinnipedProfile) []string {
 	return append(names, "sacral 1")
 }
 
-// walrusStroke is pose with the loins bent by yaw and the flippers at
+// stroke is pose with the loins bent by yaw and the flippers at
 // phase of their stroke: the hind flippers sweep side to side at the
 // ankle, the fore flippers at the shoulder.
-func walrusStroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
-	return defaultWalrusRig().stroke(pose, yaw, phase)
-}
-
 func (rig *walrusRig) stroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
 	pose, _ = pinnipedSpinePose(pose, walrusBendingJoints(rig.body.profile), 0, yaw,
 		func(string) (float64, float64) { return 0, 1 },
@@ -340,15 +314,10 @@ func (rig *walrusRig) stroke(pose skeleton.Pose, yaw, phase float64) skeleton.Po
 	return pose
 }
 
-// walrusSkin binds the hide to the skeleton in the pose, bent by yaw and
+// skin binds the hide to the skeleton in the pose, bent by yaw and
 // stroked by phase. It gives back the function that carries a point of the
 // rest hide to its place, and the motion of the skull, which carries every
 // tusk, bristle, eye and nostril rigidly with the head.
-func walrusSkin(pose walrusPose, yaw, phase float64) (func(maths.Vec) maths.Vec,
-	func(maths.Vec) maths.Vec, error) {
-	return defaultWalrusRig().skin(pose, yaw, phase)
-}
-
 func (rig *walrusRig) skin(pose walrusPose, yaw, phase float64) (func(maths.Vec) maths.Vec,
 	func(maths.Vec) maths.Vec, error) {
 	body := rig.body

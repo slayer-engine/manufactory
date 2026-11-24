@@ -18,7 +18,7 @@ const walrusStrandFaces = 2*walrusStrandSides*walrusStrandSegments + 2*walrusStr
 func testWalrusSkin(t *testing.T, pose walrusPose, yaw, phase float64) (func(maths.Vec) maths.Vec,
 	func(maths.Vec) maths.Vec) {
 	t.Helper()
-	hide, head, err := walrusSkin(pose, yaw, phase)
+	hide, head, err := defaultWalrusRig().skin(pose, yaw, phase)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestWalrusSkinKeepsLengthsAcrossAJoint(t *testing.T) {
 
 func TestWalrusPosesKeepTheAnkleInItsReach(t *testing.T) {
 	for _, pose := range []walrusPose{walrusLying, walrusHauledOut, walrusSwimming} {
-		if _, _, err := walrusSkin(pose, 0, 0); err != nil {
+		if _, _, err := defaultWalrusRig().skin(pose, 0, 0); err != nil {
 			t.Fatalf("pose %d: %v", pose, err)
 		}
 	}
@@ -219,7 +219,7 @@ func TestWalrusSkeletonWithNoSkullIsFaulted(t *testing.T) {
 func TestWalrusFollicleOffTheHideIsRefused(t *testing.T) {
 	outside := func(maths.Vec) float64 { return 1 }
 	still := func(p maths.Vec) maths.Vec { return p }
-	if _, err := walrusVibrissae(1, outside, still); !errors.Is(err,
+	if _, err := defaultWalrusRig().walrusVibrissae(1, outside, still); !errors.Is(err,
 		errWalrusLandmark) {
 		t.Fatalf("bristles with no hide under them gave %v", err)
 	}
@@ -229,11 +229,11 @@ func TestWalrusEyesAndNostrilsLieOnTheOutline(t *testing.T) {
 	const near = .003
 	outline := testWalrusOutline(t)
 	for _, side := range []float64{-1, 1} {
-		eye, err := walrusEyeOn(outline, side)
+		eye, err := defaultWalrusRig().walrusEyeOn(outline, side)
 		if err != nil || !(math.Abs(outline.distance(eye)) <= near) {
 			t.Fatalf("side %g: the eye at %v, fault %v", side, eye, err)
 		}
-		nostril, err := walrusNostrilOn(outline, side)
+		nostril, err := defaultWalrusRig().walrusNostrilOn(outline, side)
 		if err != nil || !(math.Abs(outline.distance(nostril)) <= near) {
 			t.Fatalf("side %g: the nostril at %v, fault %v", side, nostril, err)
 		}
@@ -246,13 +246,13 @@ func TestWalrusFaceOffTheOutlineIsRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := walrusFaceOf(short); !errors.Is(err, errWalrusLandmark) {
+	if _, err := defaultWalrusRig().walrusFaceOf(short); !errors.Is(err, errWalrusLandmark) {
 		t.Fatalf("a face on an outline without a head gave %v", err)
 	}
-	if _, err := walrusLids(short); !errors.Is(err, errWalrusLandmark) {
+	if _, err := defaultWalrusRig().walrusLids(short); !errors.Is(err, errWalrusLandmark) {
 		t.Fatalf("lids on an outline without a head gave %v", err)
 	}
-	if _, err := walrusField(short, nil, true); !errors.Is(err, errWalrusLandmark) {
+	if _, err := defaultWalrusRig().walrusField(short, nil, true); !errors.Is(err, errWalrusLandmark) {
 		t.Fatalf("a field on an outline without a head gave %v", err)
 	}
 }
@@ -290,11 +290,11 @@ func TestWalrusTuskStandsInItsSocket(t *testing.T) {
 func TestWalrusFollicleLattice(t *testing.T) {
 	drop, across := walrusFollicle(3, 7, -1)
 	on := walrusFrame.at(1, across, drop)
-	if across >= 0 || walrusFollicleDistance(on) > 1e-9 {
+	if across >= 0 || defaultWalrusRig().walrusFollicleDistance(on) > 1e-9 {
 		t.Fatalf("follicle at %g,%g is not on the lattice", drop, across)
 	}
 	off := walrusFrame.at(1, across, drop+.005)
-	if walrusFollicleDistance(off) < .003 {
+	if defaultWalrusRig().walrusFollicleDistance(off) < .003 {
 		t.Fatal("a point off the lattice counts as a follicle")
 	}
 }

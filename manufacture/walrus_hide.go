@@ -104,8 +104,6 @@ func walrusHair(p maths.Vec) float64 {
 // thin and the blood comes back out of the water, and the darker bare
 // flippers, all broken by slow mottling, a back darker than the flanks,
 // and broad darker blotches. Scales and shares chosen.
-func walrusBody(p maths.Vec) maths.Light { return defaultWalrusRig().walrusBody(p) }
-
 func (rig *walrusRig) walrusBody(p maths.Vec) maths.Light {
 	const (
 		mottleScale, mottleShare = 2.5, .85
@@ -139,8 +137,6 @@ func (rig *walrusRig) walrusBody(p maths.Vec) maths.Light {
 // walrusPadShare is how much of the muzzle pad's skin there is at rest
 // point p, from nought to one: in front of the skull's snout, between
 // the nostrils and the mouth, as far out as the pad reaches. Chosen.
-func walrusPadShare(p maths.Vec) float64 { return defaultWalrusRig().walrusPadShare(p) }
-
 func (rig *walrusRig) walrusPadShare(p maths.Vec) float64 {
 	const (
 		start, top, bottom, width = .96, -.11, .18, .165
@@ -349,8 +345,6 @@ func walrusFollicle(row, column int, side float64) (drop, across float64) {
 
 // walrusFollicleDistance is how far, across the pad, rest point p lies from
 // the nearest follicle, measured in the skull's frame.
-func walrusFollicleDistance(p maths.Vec) float64 { return defaultWalrusRig().walrusFollicleDistance(p) }
-
 func (rig *walrusRig) walrusFollicleDistance(p maths.Vec) float64 {
 	_, across, drop := rig.frame.local(p)
 	side := 1.
@@ -374,10 +368,6 @@ func (rig *walrusRig) walrusFollicleDistance(p maths.Vec) float64 {
 // of the skull's length, the hide lies at that offset to the side and drop
 // below the axis, looking from behind the pad, or false if no hide lies on
 // that line.
-func walrusPadSurface(field func(maths.Vec) float64, across, drop float64) (float64, bool) {
-	return defaultWalrusRig().walrusPadSurface(field, across, drop)
-}
-
 func (rig *walrusRig) walrusPadSurface(field func(maths.Vec) float64, across,
 	drop float64) (float64, bool) {
 	const (
@@ -453,10 +443,6 @@ func walrusAddStrand(vs []maths.Vec, fs [][3]int, root, grow maths.Vec, length f
 // moustache does, splayed a little outward toward the pad's edge and a
 // little at random. Lengths spread round 8 cm. The strands move with the head by skin. A follicle with no
 // hide under it is refused, not left out.
-func walrusVibrissae(side float64, field func(maths.Vec) float64, skin func(maths.Vec) maths.Vec) (*shape.Mesh, error) {
-	return defaultWalrusRig().walrusVibrissae(side, field, skin)
-}
-
 func (rig *walrusRig) walrusVibrissae(side float64, field func(maths.Vec) float64,
 	skin func(maths.Vec) maths.Vec) (*shape.Mesh, error) {
 	const (

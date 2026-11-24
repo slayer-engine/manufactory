@@ -41,16 +41,12 @@ const (
 // walrusEyeSocket is about where each eye lies, in the skull's frame:
 // high on the side of the head. The eye itself is set on the hide near
 // here, by walrusEyeOn and walrusEyeAt.
-func walrusEyeSocket(side float64) maths.Vec { return defaultWalrusRig().walrusEyeSocket(side) }
-
 func (rig *walrusRig) walrusEyeSocket(side float64) maths.Vec {
 	return rig.frame.at(walrusEyeStation, side*walrusEyeOut, walrusEyeDrop)
 }
 
 // walrusNostril is about where each nostril opens, in the skull's frame:
 // on the top of the muzzle, over the front of the premaxilla.
-func walrusNostril(side float64) maths.Vec { return defaultWalrusRig().walrusNostril(side) }
-
 func (rig *walrusRig) walrusNostril(side float64) maths.Vec {
 	return rig.frame.at(walrusNostrilStation, side*walrusNostrilOut,
 		walrusNostrilDrop)
@@ -60,10 +56,6 @@ func (rig *walrusRig) walrusNostril(side float64) maths.Vec {
 // socket's place along the body and its height, as far out as the
 // outline's flank lies there. It refuses a socket the outline has no
 // flank beside.
-func walrusEyeOn(outline *walrusOutline, side float64) (maths.Vec, error) {
-	return defaultWalrusRig().walrusEyeOn(outline, side)
-}
-
 func (rig *walrusRig) walrusEyeOn(outline *walrusOutline, side float64) (maths.Vec, error) {
 	socket := rig.walrusEyeSocket(side)
 	out, ok := outline.flank(socket.X, socket.Y)
@@ -77,10 +69,6 @@ func (rig *walrusRig) walrusEyeOn(outline *walrusOutline, side float64) (maths.V
 // walrusNostrilOn is a nostril's place on the outline's own surface: at
 // the pit's place along the body and across it, on the outline's back. It
 // refuses a pit the outline has no back over.
-func walrusNostrilOn(outline *walrusOutline, side float64) (maths.Vec, error) {
-	return defaultWalrusRig().walrusNostrilOn(outline, side)
-}
-
 func (rig *walrusRig) walrusNostrilOn(outline *walrusOutline, side float64) (maths.Vec, error) {
 	pit := rig.walrusNostril(side)
 	top, ok := outline.back(pit.X, pit.Z)
@@ -99,8 +87,6 @@ func walrusPit(p, centre maths.Vec, width, depth float64) float64 {
 
 // walrusCleft cuts the shallow groove down the middle of the muzzle that
 // divides the two upper lip pads, in the skull's frame. Picked.
-func walrusCleft(p maths.Vec) float64 { return defaultWalrusRig().walrusCleft(p) }
-
 func (rig *walrusRig) walrusCleft(p maths.Vec) float64 {
 	const (
 		start, width, depth = .85, .016, .14
@@ -118,10 +104,6 @@ func (rig *walrusRig) walrusCleft(p maths.Vec) float64 {
 // hollows round the eyes, the nostrils and the cleft between the pads.
 // Nothing behind the back of the skull is cut. It refuses an outline that
 // one of them does not lie on.
-func walrusFaceOf(outline *walrusOutline) (func(maths.Vec) float64, error) {
-	return defaultWalrusRig().walrusFaceOf(outline)
-}
-
 func (rig *walrusRig) walrusFaceOf(outline *walrusOutline) (func(maths.Vec) float64, error) {
 	const behind = -.25
 	var eyes, nostrils [2]maths.Vec
@@ -233,10 +215,6 @@ func walrusSoftMax(a, b, round float64) float64 {
 // the outline with the masses joined to it, the face's pits cut and the
 // neck and shoulders creased; on the ground, it flattens the underside
 // where the body's weight rests.
-func walrusField(outline *walrusOutline, masses []walrusMass, ground bool) (func(maths.Vec) float64, error) {
-	return defaultWalrusRig().walrusField(outline, masses, ground)
-}
-
 func (rig *walrusRig) walrusField(outline *walrusOutline, masses []walrusMass,
 	ground bool) (func(maths.Vec) float64, error) {
 	face, err := rig.walrusFaceOf(outline)
@@ -299,10 +277,6 @@ func walrusTuskRadius(t, angle float64) float64 {
 // of the root and the middle of the worn end. Every vertex is moved by skin
 // so the tusk follows the head, and keeps its rest place so the ivory's
 // stain and rings are read along the tusk as it lies at rest.
-func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*mesh.Mesh, error) {
-	return defaultWalrusRig().walrusTusk(side, skin)
-}
-
 func (rig *walrusRig) walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*mesh.Mesh, error) {
 	const sections, radial = walrusTuskSections, walrusTuskRadial
 	rest := make([]maths.Vec, 0, (sections+1)*radial+2)
@@ -654,10 +628,6 @@ const (
 // walrusLids is the upper and lower lid of each eye as masses on the
 // outline's surface: each a short roll of skin lying fore and aft, above
 // and below the eye. It refuses an outline the eyes do not lie on.
-func walrusLids(outline *walrusOutline) ([]walrusMass, error) {
-	return defaultWalrusRig().walrusLids(outline)
-}
-
 func (rig *walrusRig) walrusLids(outline *walrusOutline) ([]walrusMass, error) {
 	var masses []walrusMass
 	for _, side := range []float64{-1, 1} {

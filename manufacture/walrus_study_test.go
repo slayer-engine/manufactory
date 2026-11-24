@@ -125,13 +125,13 @@ func TestWalrusStudyEyesAndNostrilsAreOnTheHide(t *testing.T) {
 
 func TestWalrusLandmarkOffTheHideIsRefused(t *testing.T) {
 	outside := func(maths.Vec) float64 { return 1 }
-	if _, err := walrusEyeAt(outside, 1); !errors.Is(err, errWalrusLandmark) {
+	if _, err := defaultWalrusRig().walrusEyeAt(outside, 1); !errors.Is(err, errWalrusLandmark) {
 		t.Fatalf("an eye with no hide gave %v", err)
 	}
-	if _, err := walrusNostrilAt(outside, -1); !errors.Is(err, errWalrusLandmark) {
+	if _, err := defaultWalrusRig().walrusNostrilAt(outside, -1); !errors.Is(err, errWalrusLandmark) {
 		t.Fatalf("a nostril with no hide gave %v", err)
 	}
-	if _, err := walrusHeadParts(outside, func(p maths.Vec) maths.Vec { return p },
+	if _, err := defaultWalrusRig().walrusHeadParts(outside, func(p maths.Vec) maths.Vec { return p },
 		1); !errors.Is(err, errWalrusLandmark) {
 		t.Fatalf("head parts with no hide gave %v", err)
 	}

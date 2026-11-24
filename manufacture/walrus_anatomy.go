@@ -70,10 +70,6 @@ func walrusCanineOf(side float64) walrusCanine {
 // lids of the eyes on the outline given. The body, neck and head are that
 // one outline, from the stations in walrus_outline.go, and these are
 // joined to it.
-func walrusMasses(outline *walrusOutline) ([]walrusMass, error) {
-	return defaultWalrusRig().walrusMasses(outline)
-}
-
 func (rig *walrusRig) walrusMasses(outline *walrusOutline) ([]walrusMass, error) {
 	lids, err := rig.walrusLids(outline)
 	if err != nil {
@@ -130,8 +126,6 @@ func walrusLineDistance(p maths.Vec, line []maths.Vec) float64 {
 // walrusLimbShare is how much of a flipper's own skin there is at p: one
 // on and between its rays, nought on the body away from them. The hide's
 // colour uses it to darken the flippers.
-func walrusLimbShare(p maths.Vec) float64 { return defaultWalrusRig().walrusLimbShare(p) }
-
 func (rig *walrusRig) walrusLimbShare(p maths.Vec) float64 {
 	const near, far = .05, .11
 	nearest := math.Inf(1)
