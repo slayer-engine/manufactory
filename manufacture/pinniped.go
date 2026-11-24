@@ -3,22 +3,27 @@ package manufacture
 import (
 	_ "embed"
 	"fmt"
+	"math"
+
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/profilecheck"
-	"math"
+	"gopkg.in/yaml.v3"
 )
 
 //go:embed animals/vertebrates/mammals/pinnipeds/profiles.yaml
 var pinnipedProfilesRaw []byte
 
-// pinnipedProfile describes the shared skeleton's variable anatomy. The
-// skin, rest positions and tusks remain the species' own construction.
+// pinnipedProfile describes the shared skeleton's variable anatomy and,
+// for lofted seals, the rest-space outline and length. The bones' rest
+// positions, paddles, pelts, and walrus tusks remain in the scaffold.
 type pinnipedProfile struct {
 	Kind, Form, Status, By, Date, Source       string
 	Cervical, Thoracic, Lumbar, Sacral, Caudal int
 	SternalRibs                                int `yaml:"sternal-ribs"`
 	Sternebrae                                 int
 	AnkleForward                               float64 `yaml:"ankle-forward"`
+	Length                                     *float64
+	Outline                                    [][4]float64
 	Evidence                                   map[string]pinnipedEvidence
 	Studies                                    map[string]pinnipedStudy
 }
@@ -39,9 +44,9 @@ type pinnipedEvidence struct {
 // PinnipedProfiles is an immutable checked book of pinniped anatomy.
 type PinnipedProfiles struct{ profiles map[string]pinnipedProfile }
 
-// ReadPinnipedProfiles reads a bounded authored skeleton book.
+// ReadPinnipedProfiles reads a bounded authored anatomy book.
 func ReadPinnipedProfiles(file string, raw []byte) (*PinnipedProfiles, error) {
-	rows, err := profilecheck.Rows[pinnipedProfile](file, raw, "pinniped book", "pinniped profile", nil)
+	rows, err := profilecheck.Rows[pinnipedProfile](file, raw, "pinniped book", "pinniped profile", func(_ *yaml.Node, path string) bool { return path == "outline" })
 	if err != nil {
 		return nil, err
 	}
@@ -73,6 +78,13 @@ func ReadPinnipedProfiles(file string, raw []byte) (*PinnipedProfiles, error) {
 		}
 		if p.Form != "harbor-loft" && p.Form != "monk-loft" && p.Form != "walrus" {
 			return nil, fmt.Errorf("%s: unsupported pinniped form %q", file, p.Form)
+		}
+		if p.Form == "walrus" {
+			if p.Length != nil || p.Outline != nil {
+				return nil, fmt.Errorf("%s: walrus %q cannot use a seal loft outline", file, p.Kind)
+			}
+		} else if p.Length == nil || !finite(*p.Length) || *p.Length < 1 || *p.Length > 4 || !validSealOutline(p.Outline) {
+			return nil, fmt.Errorf("%s: invalid loft outline or length for pinniped %q", file, p.Kind)
 		}
 		if len(p.Studies) > 32 {
 			return nil, fmt.Errorf("%s: too many pinniped studies for %q", file, p.Kind)
@@ -139,6 +151,11 @@ func (book *PinnipedProfiles) NewPinniped(species, pose string) (Kind, error) {
 			return Kind{}, fmt.Errorf("manufacture: unsupported %s pose %q", species, pose)
 		}
 		row.form.profile = profile
+		row.form.outline = profile.sealOutline()
+		row.form.scale = *profile.Length / sealLength
+		if err := row.checkLoft(harborSealOutline); err != nil {
+			return Kind{}, err
+		}
 		return Kind{name: species, how: row}, nil
 	case "monk-loft":
 		if profile.AnkleForward != 0 {
@@ -149,6 +166,11 @@ func (book *PinnipedProfiles) NewPinniped(species, pose string) (Kind, error) {
 		}
 		row := sealBasking
 		row.form.profile = profile
+		row.form.outline = profile.sealOutline()
+		row.form.scale = *profile.Length / sealLength
+		if err := row.checkLoft(monkSealOutline); err != nil {
+			return Kind{}, err
+		}
 		return Kind{name: species, how: row}, nil
 	case "walrus":
 		posture := walrusLying
@@ -333,4 +355,90 @@ func pinnipedSpinePose(pose skeleton.Pose, names []string, flex, bend float64,
 		}
 	}
 	return pose, nil
+}
+
+// sealOutline returns the profile's stations as a private copy. The lofted
+// scaffold uses its shared rest space; only the animal's length scales it.
+func (p pinnipedProfile) sealOutline() sealOutline {
+	outline := make(sealOutline, len(p.Outline))
+	for i, station := range p.Outline {
+		outline[i] = sealStation{x: station[0], high: station[1], wide: station[2], centre: station[3]}
+	}
+	return outline
+}
+
+// validSealOutline bounds the authored cross sections and their interpolated
+// radii. Endpoints stay fixed because the shared skeleton uses that rest space.
+func validSealOutline(stations [][4]float64) bool {
+	if len(stations) < 2 || len(stations) > 64 || stations[0][0] != sealTailTipX || stations[len(stations)-1][0] != sealNoseX {
+		return false
+	}
+	for i, row := range stations {
+		for _, v := range row {
+			if !finite(v) {
+				return false
+			}
+		}
+		if row[1] <= 0 || row[1] > .75 || row[2] <= 0 || row[2] > .75 || math.Abs(row[3]) > .5 || (i > 0 && row[0] <= stations[i-1][0]) {
+			return false
+		}
+	}
+	outline := (pinnipedProfile{Outline: stations}).sealOutline()
+	for i := 1; i < len(outline); i++ {
+		for j := 1; j < 8; j++ {
+			x := outline[i-1].x + (outline[i].x-outline[i-1].x)*float64(j)/8
+			section := outline.at(x)
+			if !finite(section.height) || !finite(section.width) || section.height <= 0 || section.width <= 0 {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// checkLoft limits a profile to small changes around the scaffold it uses.
+// The fixed skeleton and flippers are not a general rig for arbitrary seals.
+// It also verifies that the posed trunk remains closed and carried.
+func (row sealLoftedKind) checkLoft(reference sealOutline) error {
+	outline := row.form.outline
+	if len(outline) != len(reference) {
+		return fmt.Errorf("manufacture: seal loft must retain the scaffold stations")
+	}
+	for i, station := range outline {
+		base := reference[i]
+		if station.x != base.x || math.Abs(station.high-base.high) > .1*base.high ||
+			math.Abs(station.wide-base.wide) > .1*base.wide || math.Abs(station.centre-base.centre) > .1*base.high {
+			return fmt.Errorf("manufacture: seal loft station %d exceeds the shared rig's range", i)
+		}
+	}
+	bones, err := newSealBones(row.form.profile)
+	if err != nil {
+		return err
+	}
+	trunk := sealHeldTrunk(bones, outline)
+	if trunk.surface.open() != 0 {
+		return fmt.Errorf("manufacture: seal loft is not closed")
+	}
+	for _, influences := range trunk.holds {
+		weight := 0.0
+		for _, influence := range influences {
+			weight += influence.Weight()
+		}
+		if !(weight > 0) || !finite(weight) {
+			return fmt.Errorf("manufacture: seal loft has an unbound point")
+		}
+	}
+	flippers, err := sealHeldFlippers(bones)
+	if err != nil {
+		return err
+	}
+	stance, err := row.stance(bones)
+	if err != nil {
+		return err
+	}
+	stance = stance.onGround(append([]sealHeld{trunk}, flippers...))
+	if _, err = trunk.posed(stance); err != nil {
+		return fmt.Errorf("manufacture: invalid posed seal loft: %w", err)
+	}
+	return nil
 }

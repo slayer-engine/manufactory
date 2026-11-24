@@ -85,24 +85,7 @@ const harborSealAxillary = .2017
 // each with its mean radius, the neck and the ears a little over; how
 // much wider than high each is, the centre heights, and the muzzle and
 // tail stations between the sites and the ends are picked.
-var harborSealOutline = sealOutline{
-	{x: -.9200, high: .0060, wide: .0080, centre: -.015}, // tail tip
-	{x: -.8600, high: .0260, wide: .0300, centre: -.012}, // tail base
-	{x: -.8052, high: .0640, wide: .0876, centre: -.008}, // ankles
-	{x: -.6619, high: .1227, wide: .1303, centre: 0},     // pelvis
-	{x: -.3877, high: .1750, wide: .1858, centre: .012},  // umbilicus
-	{x: -.1421, high: .1992, wide: .2116, centre: .025},  // middle
-	{x: .1115, high: .2048, wide: .2174, centre: .035},   // sternum
-	{x: .3183, high: .1956, wide: .2077, centre: .045},   // axillary
-	{x: .5551, high: .1400, wide: .1550, centre: .060},   // neck
-	{x: .6650, high: .0960, wide: .1080, centre: .066},   // back of skull
-	{x: .7226, high: .0760, wide: .0870, centre: .068},   // ears
-	{x: .7500, high: .0690, wide: .0790, centre: .067},   // eyes
-	{x: .7750, high: .0590, wide: .0700, centre: .064},   // whisker pads
-	{x: .8000, high: .0480, wide: .0590, centre: .060},   // muzzle
-	{x: .8220, high: .0330, wide: .0400, centre: .057},   // nose pad
-	{x: .8300, high: .0190, wide: .0230, centre: .056},   // nose tip
-}
+var harborSealOutline = defaultPinniped("harbor-seal").sealOutline()
 
 // sealOutlineAt is the harbor seal's cross-section at x, which the
 // seal's skeleton is laid inside.

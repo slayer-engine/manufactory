@@ -26,24 +26,7 @@ const monkSealAxillary = .189
 // little over; the head is flatter and broader than the harbor seal's.
 // Widths over heights, centre heights and the muzzle and tail stations
 // are picked.
-var monkSealOutline = sealOutline{
-	{x: -.9200, high: .0060, wide: .0080, centre: -.015}, // tail tip
-	{x: -.8600, high: .0240, wide: .0280, centre: -.012}, // tail base
-	{x: -.8052, high: .0600, wide: .0820, centre: -.008}, // ankles
-	{x: -.6619, high: .1150, wide: .1220, centre: 0},     // pelvis
-	{x: -.3877, high: .1640, wide: .1740, centre: .012},  // umbilicus
-	{x: -.1421, high: .1870, wide: .1980, centre: .025},  // middle
-	{x: .1115, high: .1920, wide: .2036, centre: .035},   // sternum
-	{x: .3183, high: .1835, wide: .1945, centre: .045},   // axillary
-	{x: .5551, high: .1280, wide: .1434, centre: .060},   // neck
-	{x: .6650, high: .0880, wide: .1040, centre: .066},   // back of skull
-	{x: .7226, high: .0660, wide: .0848, centre: .068},   // ears
-	{x: .7500, high: .0600, wide: .0770, centre: .067},   // eyes
-	{x: .7750, high: .0520, wide: .0680, centre: .064},   // whisker pads
-	{x: .8000, high: .0430, wide: .0580, centre: .060},   // muzzle
-	{x: .8220, high: .0300, wide: .0400, centre: .057},   // nose pad
-	{x: .8300, high: .0180, wide: .0230, centre: .056},   // nose tip
-}
+var monkSealOutline = defaultPinniped("hawaiian-monk-seal").sealOutline()
 
 // monkSealPelt is the monk seal's coat, with no marks: "dark gray to
 // brown fur on their back, and light gray to yellowish brown fur on

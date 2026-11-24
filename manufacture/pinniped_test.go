@@ -273,3 +273,107 @@ func TestPinnipedEvidenceRejectsMissingOrStaleClaims(t *testing.T) {
 		t.Fatalf("valid newly picked count: %v", err)
 	}
 }
+
+// An external profile changes the actual loft, its bone holds and its face,
+// rather than merely selecting one of the built-in species by name.
+func TestPinnipedOutlineFollowsExternalProfile(t *testing.T) {
+	raw := bytes.Replace(pinnipedProfilesRaw, []byte("[.7500, .0690, .0790, .067]"), []byte("[.7500, .0720, .0850, .067]"), 1)
+	if bytes.Equal(raw, pinnipedProfilesRaw) {
+		t.Fatal("head station fixture not found")
+	}
+	book, err := ReadPinnipedProfiles("changed.yaml", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changed, err := book.NewHarborSeal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := defaultPinnipedProfiles.NewHarborSeal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	row := changed.how.(sealLoftedKind)
+	old := original.how.(sealLoftedKind)
+	if row.form.outline.at(.75) == old.form.outline.at(.75) {
+		t.Fatal("profile did not change the head")
+	}
+	bones, err := newSealBones(row.form.profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	held := sealHeldTrunk(bones, row.form.outline)
+	if held.surface.open() != 0 {
+		t.Fatal("changed outline did not make a closed trunk")
+	}
+	for i, influences := range held.holds {
+		weight := 0.0
+		for _, influence := range influences {
+			weight += influence.Weight()
+		}
+		if !(weight > 0) {
+			t.Fatalf("changed trunk point %d has no skeletal influence", i)
+		}
+	}
+	a, err := Make(original, Sow(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := Make(changed, Sow(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"seal eye", "seal whisker"} {
+		found := false
+		for i, piece := range a.native {
+			if piece.Material != nil && piece.Material.Name == name {
+				if i >= len(b.native) || b.native[i].Material == nil || b.native[i].Material.Name != name {
+					t.Fatalf("missing %s in changed seal", name)
+				}
+				if piece.At(0).Origin == b.native[i].At(0).Origin {
+					t.Errorf("%s did not follow changed head", name)
+				}
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("missing %s in original seal", name)
+		}
+	}
+}
+
+func TestPinnipedRejectsInvalidLoftOutlines(t *testing.T) {
+	for _, edit := range [][2]string{
+		{"length: 1.75", "length: 0"},
+		{"length: 1.75", "length: .nan"},
+		{"[-.9200, .0060, .0080, -.015]", "[-.9100, .0060, .0080, -.015]"},
+		{"[-.8600, .0260, .0300, -.012]", "[-.9300, .0260, .0300, -.012]"},
+		{"[.7500, .0690, .0790, .067]", "[.7500, 0, .0790, .067]"},
+		{"[.7500, .0690, .0790, .067]", "[.7500, .0690, .0790, .nan]"},
+	} {
+		raw := bytes.Replace(pinnipedProfilesRaw, []byte(edit[0]), []byte(edit[1]), 1)
+		if bytes.Equal(raw, pinnipedProfilesRaw) {
+			t.Fatalf("missing fixture %q", edit[0])
+		}
+		if _, err := ReadPinnipedProfiles("bad.yaml", raw); err == nil {
+			t.Errorf("accepted %q", edit[1])
+		}
+	}
+}
+
+func TestPinnipedRejectsOutlineOutsideSharedRig(t *testing.T) {
+	for _, edit := range [][2]string{
+		{"[.7500, .0690, .0790, .067]", "[.7500, .20, .0790, .067]"},
+		{"[.7500, .0690, .0790, .067]", "[.7510, .0690, .0790, .067]"},
+	} {
+		raw := bytes.Replace(pinnipedProfilesRaw, []byte(edit[0]), []byte(edit[1]), 1)
+		book, err := ReadPinnipedProfiles("changed.yaml", raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := book.NewHarborSeal(); err == nil {
+			t.Errorf("accepted incompatible station %q", edit[1])
+		}
+	}
+}
