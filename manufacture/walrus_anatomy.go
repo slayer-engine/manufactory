@@ -419,10 +419,10 @@ func walrusSideName(side float64) string {
 	return "right"
 }
 
-// WalrusFresh5Skeleton is the walrus's skeleton alone, at rest lying on
+// WalrusSkeleton is the walrus's skeleton alone, at rest lying on
 // land, every bone a closed surface: the study of the bones the hide is
 // built over.
-func WalrusFresh5Skeleton() ([]thing.Thing, error) {
+func WalrusSkeleton() ([]thing.Thing, error) {
 	return walrusSkeletonThings(walrusSkeleton())
 }
 

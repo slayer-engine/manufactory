@@ -22,7 +22,7 @@ func TestWalrusSetKindIsTheWalrus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	original := testWalrusFresh5(t, 0, 0)
+	original := testWalrusStudy(t, 0, 0)
 	want := walrusPartIndex(1, walrusHeadPartCount)
 	if len(actual) != want || len(original) != want || made.PartCount() != want {
 		t.Fatalf("parts: made %d, direct %d, inventory %d, want %d",

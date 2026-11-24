@@ -25,11 +25,11 @@ func testWalrusMesh(t *testing.T, part thing.Thing) ([]maths.Vec, [][3]int, bool
 	return nil, nil, false
 }
 
-// testWalrusFresh5 is the walrus at yaw and phase, failing the test on an
+// testWalrusStudy is the walrus at yaw and phase, failing the test on an
 // error.
-func testWalrusFresh5(t *testing.T, yaw, phase float64) []thing.Thing {
+func testWalrusStudy(t *testing.T, yaw, phase float64) []thing.Thing {
 	t.Helper()
-	parts, err := WalrusFresh5(yaw, phase)
+	parts, err := WalrusStudy(yaw, phase)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,19 +71,19 @@ func testWalrusConnected(points []maths.Vec, faces [][3]int) (int, int) {
 	return reached, named
 }
 
-func TestWalrusFresh5Construction(t *testing.T) {
+func TestWalrusStudyConstruction(t *testing.T) {
 	for _, p := range []struct{ yaw, phase float64 }{{0, 0}, {.8, 0}, {.28, math.Pi / 2}} {
-		parts := testWalrusFresh5(t, p.yaw, p.phase)
+		parts := testWalrusStudy(t, p.yaw, p.phase)
 		if len(parts) != walrusPartIndex(1, walrusHeadPartCount) {
 			t.Fatalf("%d parts", len(parts))
 		}
 	}
 }
 
-func TestWalrusFresh5ConnectedAndMotion(t *testing.T) {
-	rest := testWalrusFresh5(t, 0, 0)
-	swim := testWalrusFresh5(t, .28, math.Pi/2)
-	loop := testWalrusFresh5(t, 0, 2*math.Pi)
+func TestWalrusStudyConnectedAndMotion(t *testing.T) {
+	rest := testWalrusStudy(t, 0, 0)
+	swim := testWalrusStudy(t, .28, math.Pi/2)
+	loop := testWalrusStudy(t, 0, 2*math.Pi)
 	a, faces, closed := testWalrusMesh(t, rest[walrusHidePart])
 	c, _, swimClosed := testWalrusMesh(t, swim[walrusHidePart])
 	d, _, _ := testWalrusMesh(t, loop[walrusHidePart])
@@ -103,9 +103,9 @@ func TestWalrusFresh5ConnectedAndMotion(t *testing.T) {
 	}
 }
 
-func TestWalrusFresh5EyesAndNostrilsAreOnTheHide(t *testing.T) {
+func TestWalrusStudyEyesAndNostrilsAreOnTheHide(t *testing.T) {
 	for _, yaw := range []float64{0, .8} {
-		parts := testWalrusFresh5(t, yaw, 0)
+		parts := testWalrusStudy(t, yaw, 0)
 		hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
 		for side := 0; side < 2; side++ {
 			for _, part := range []int{walrusEyePart, walrusNostrilPart} {
@@ -137,8 +137,8 @@ func TestWalrusLandmarkOffTheHideIsRefused(t *testing.T) {
 	}
 }
 
-func TestWalrusFresh5TuskIsItsLength(t *testing.T) {
-	parts := testWalrusFresh5(t, .8, 0)
+func TestWalrusStudyTuskIsItsLength(t *testing.T) {
+	parts := testWalrusStudy(t, .8, 0)
 	points, _, _ := testWalrusMesh(t, parts[walrusPartIndex(0, walrusTuskPart)])
 	length := 0.
 	var previous maths.Vec

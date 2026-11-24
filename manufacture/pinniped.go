@@ -192,7 +192,7 @@ func (book *PinnipedProfiles) NewPinniped(species, pose string) (Kind, error) {
 		if err := rig.checkFieldGrid(outline, posture); err != nil {
 			return Kind{}, err
 		}
-		return Kind{name: species, how: walrusFresh5Kind{profile: &profile, pose: posture}}, nil
+		return Kind{name: species, how: walrusKind{profile: &profile, pose: posture}}, nil
 	default:
 		return Kind{}, fmt.Errorf("manufacture: unsupported pinniped form %q", profile.Form)
 	}
@@ -223,7 +223,7 @@ func (book *PinnipedProfiles) NewPinnipedRepresentation(species, pose, represent
 			if _, err := newWalrusRig(profile); err != nil {
 				return Kind{}, err
 			}
-			return Kind{name: species, how: walrusFresh5Kind{profile: &profile, bones: true}}, nil
+			return Kind{name: species, how: walrusKind{profile: &profile, bones: true}}, nil
 		}
 	case "volumes":
 		if profile.Form != "walrus" || (pose != "" && pose != "lying") {
@@ -240,7 +240,7 @@ func (book *PinnipedProfiles) NewPinnipedRepresentation(species, pose, represent
 		if err := rig.checkVolumeGrid(outline); err != nil {
 			return Kind{}, err
 		}
-		return Kind{name: species, how: walrusFresh5Kind{profile: &profile, volumes: true}}, nil
+		return Kind{name: species, how: walrusKind{profile: &profile, volumes: true}}, nil
 	default:
 		return Kind{}, fmt.Errorf("manufacture: unknown pinniped representation %q", representation)
 	}

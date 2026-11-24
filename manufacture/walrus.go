@@ -24,7 +24,7 @@ const (
 	walrusNostrilSink = .004
 )
 
-// WalrusFresh5 builds an adult bull walrus lying on land, as geometry: one
+// WalrusStudy builds an adult bull walrus lying on land, as geometry: one
 // smooth hide for head, neck and trunk, cut from an outline of stations
 // from nose to tail and laid over a skeleton of the species' bones.
 //
@@ -37,17 +37,17 @@ const (
 // The hide is bound to the skeleton: yaw bends the loins, phase is the
 // stroke of the flippers, and at zero of each the walrus lies at rest. A
 // study, not a specimen.
-func WalrusFresh5(yaw, phase float64) ([]thing.Thing, error) {
-	return walrusFresh5(walrusLying, yaw, phase)
+func WalrusStudy(yaw, phase float64) ([]thing.Thing, error) {
+	return walrusAtPose(walrusLying, yaw, phase)
 }
 
-// walrusFresh5 builds the walrus in a pose, bent and stroked. Only a
+// walrusAtPose builds the walrus in a pose, bent and stroked. Only a
 // walrus lying or hauled out has the underside its weight flattens.
-func walrusFresh5(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
-	return defaultWalrusRig().walrusFresh5(pose, yaw, phase)
+func walrusAtPose(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
+	return defaultWalrusRig().walrusAtPose(pose, yaw, phase)
 }
 
-func (rig *walrusRig) walrusFresh5(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
+func (rig *walrusRig) walrusAtPose(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
 	skin, head, err := rig.skin(pose, yaw, phase)
 	if err != nil {
 		return nil, err
@@ -100,10 +100,10 @@ func walrusRestMesh(field func(maths.Vec) float64,
 		animalAreaNormals(posed, still.Faces), true)
 }
 
-// walrusFresh5Volumes is the walrus's volumes alone, at rest: the hide the
+// walrusVolumes is the walrus's volumes alone, at rest: the hide the
 // outline and the flippers' flesh make before any face cut, in a plain
 // grey, for seeing the form.
-func walrusFresh5Volumes() ([]thing.Thing, error) {
+func walrusVolumes() ([]thing.Thing, error) {
 	return defaultWalrusRig().volumes()
 }
 
@@ -245,17 +245,17 @@ func (rig *walrusRig) walrusNostrilAt(field func(maths.Vec) float64, side float6
 	return maths.V(pit.X, y-walrusNostrilSink, pit.Z), nil
 }
 
-// walrusFresh5Kind exposes the walrus in one pose, or, when bones is set,
+// walrusKind exposes the walrus in one pose, or, when bones is set,
 // its skeleton alone at rest, or, when volumes is set, the volumes over
 // the skeleton before any detail. This kind does not animate.
-type walrusFresh5Kind struct {
+type walrusKind struct {
 	bones, volumes bool
 	pose           walrusPose
 	profile        *pinnipedProfile
 }
 
 // made makes the walrus, or its bones, from a sown seed.
-func (row walrusFresh5Kind) made(from seed) (good, error) {
+func (row walrusKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
@@ -274,7 +274,7 @@ func (row walrusFresh5Kind) made(from seed) (good, error) {
 }
 
 // parts is the walrus in its pose, or its skeleton.
-func (row walrusFresh5Kind) parts() ([]thing.Thing, error) {
+func (row walrusKind) parts() ([]thing.Thing, error) {
 	if row.profile != nil {
 		rig, err := newWalrusRig(*row.profile)
 		if err != nil {
@@ -286,15 +286,15 @@ func (row walrusFresh5Kind) parts() ([]thing.Thing, error) {
 		if row.volumes {
 			return rig.volumes()
 		}
-		return rig.walrusFresh5(row.pose, 0, 0)
+		return rig.walrusAtPose(row.pose, 0, 0)
 	}
 	if row.bones {
-		return WalrusFresh5Skeleton()
+		return WalrusSkeleton()
 	}
 	if row.volumes {
-		return walrusFresh5Volumes()
+		return walrusVolumes()
 	}
-	return walrusFresh5(row.pose, 0, 0)
+	return walrusAtPose(row.pose, 0, 0)
 }
 
 // The hide is bound to the skeleton: every point of it at rest is held by

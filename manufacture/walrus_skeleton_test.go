@@ -103,7 +103,7 @@ func TestWalrusTusksClearTheGroundAtRest(t *testing.T) {
 }
 
 func TestWalrusSkeletonDrawsClosed(t *testing.T) {
-	parts, err := WalrusFresh5Skeleton()
+	parts, err := WalrusSkeleton()
 	if err != nil {
 		t.Fatal(err)
 	}

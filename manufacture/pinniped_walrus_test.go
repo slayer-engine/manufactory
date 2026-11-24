@@ -28,7 +28,7 @@ func TestPinnipedWalrusExternalSpecimen(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		profile := kind.how.(walrusFresh5Kind).profile
+		profile := kind.how.(walrusKind).profile
 		rig, err := newWalrusRig(*profile)
 		if err != nil {
 			t.Fatal(err)

@@ -110,7 +110,7 @@ func TestPinnipedWalrusUsesOneExternalRig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rig, err := newWalrusRig(*row.how.(walrusFresh5Kind).profile)
+	rig, err := newWalrusRig(*row.how.(walrusKind).profile)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -210,7 +210,7 @@ func TestPinnipedFormIsProfileData(t *testing.T) {
 	if walrus.name != "authored-walrus" {
 		t.Fatalf("got name %q", walrus.name)
 	}
-	if _, ok := walrus.how.(walrusFresh5Kind); !ok {
+	if _, ok := walrus.how.(walrusKind); !ok {
 		t.Fatal("profile did not select the walrus form")
 	}
 }
