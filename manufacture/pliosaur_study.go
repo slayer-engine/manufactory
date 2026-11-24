@@ -40,17 +40,18 @@ func pliosaurStudy(profile reptiles.Profile, phase float64, at maths.Subspace) (
 		return nil, err
 	}
 	out := []thing.Thing{body}
-	for _, root := range []float64{.65, -2.1} {
+	for _, root := range profile.FinRoots {
 		for _, side := range []float64{-1, 1} {
 			var fin [][]maths.Vec
 			stroke := .42 * math.Sin(phase)
 			if root < 0 {
 				stroke = .38 * math.Sin(phase+.55)
 			}
-			for _, s := range []struct{ span, chord, thick, sweep float64 }{{.65, .45, .14, 0}, {.95, .59, .12, -.06}, {1.5, .53, .085, -.25}, {2.05, .37, .05, -.48}, {2.45, .12, .025, -.72}, {2.52, .01, .006, -.77}} {
-				y := -.24 + math.Sin(stroke)*(s.span-.65)
-				z := side * (.65 + math.Cos(stroke)*(s.span-.65))
-				fin = append(fin, sealRing(maths.V(root+s.sweep, y, z), maths.V(s.chord, 0, 0), maths.V(0, s.thick*math.Cos(stroke), -side*s.thick*math.Sin(stroke)), identity))
+			for _, s := range profile.FinSections {
+				span, chord, thick, sweep := s[0], s[1], s[2], s[3]
+				y := profile.FinOrigin[0] + math.Sin(stroke)*(span-profile.FinOrigin[1])
+				z := side * (profile.FinOrigin[1] + math.Cos(stroke)*(span-profile.FinOrigin[1]))
+				fin = append(fin, sealRing(maths.V(root+sweep, y, z), maths.V(chord, 0, 0), maths.V(0, thick*math.Cos(stroke), -side*thick*math.Sin(stroke)), identity))
 			}
 			p, e := sealPiece(fin, clay, at)
 			if e != nil {
@@ -62,8 +63,8 @@ func pliosaurStudy(profile reptiles.Profile, phase float64, at maths.Subspace) (
 	dark := &thing.Material{Name: "pliosaur eye and mouth", Colour: maths.RGB(.025, .027, .022), Gloss: .25}
 	tooth := &thing.Material{Name: "illustrative pliosaur tooth", Colour: maths.RGB(.68, .65, .55), Gloss: .1}
 	for _, side := range []float64{-1, 1} {
-		eye := maths.V(2.67, .14, side*.37)
-		out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .045}, Material: dark, Motion: thing.Still(maths.NewSubspace(eye, maths.Identity, 1).Within(at))})
+		eye := maths.V(profile.Eye[0], profile.Eye[1], side*profile.Eye[2])
+		out = append(out, thing.Thing{Shape: shape.Sphere{Radius: profile.Eye[3]}, Material: dark, Motion: thing.Still(maths.NewSubspace(eye, maths.Identity, 1).Within(at))})
 		// An approximate line and individual cones make the baseline
 		// reviewable, not a measured reconstruction of the soft jaw.
 		for i := 0; i < 12; i++ {

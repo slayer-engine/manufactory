@@ -203,6 +203,41 @@ func TestPliosaurAnatomyComesFromProfile(t *testing.T) {
 	}
 }
 
+func TestPliosaurFinAndEyeComeFromProfile(t *testing.T) {
+	file, raw := EmbeddedReptileBook()
+	changed := bytes.Replace(raw, []byte("[0.95, 0.59, 0.12, -0.06]"), []byte("[0.95, 0.70, 0.12, -0.06]"), 1)
+	changed = bytes.Replace(changed, []byte("eye: [2.67, 0.14, 0.37, 0.045]"), []byte("eye: [2.60, 0.14, 0.37, 0.045]"), 1)
+	if bytes.Equal(raw, changed) {
+		t.Fatal("missing fin or eye fixture")
+	}
+	first, err := ReadReptileProfiles(file, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := ReadReptileProfiles(file, changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeParts := func(book *ReptileProfiles) good {
+		row, err := book.NewPliosaur("baseline")
+		if err != nil {
+			t.Fatal(err)
+		}
+		made, err := Make(row, Sow(1))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return made
+	}
+	a, b := makeParts(first), makeParts(second)
+	if reflect.DeepEqual(a.native[1].Shape.(*mesh.Mesh).Points(), b.native[1].Shape.(*mesh.Mesh).Points()) {
+		t.Fatal("fin section did not alter fin geometry")
+	}
+	if a.native[5].At(0) == b.native[5].At(0) {
+		t.Fatal("eye placement did not change")
+	}
+}
+
 func TestPterosaurStudiesReadTheirOwnBodyAnatomy(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	for _, tc := range []struct{ study, old, replacement string }{
