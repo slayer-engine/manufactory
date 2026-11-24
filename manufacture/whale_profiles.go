@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
+	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
@@ -32,7 +33,7 @@ func ReadWhaleProfiles(file string, raw []byte) (*WhaleProfiles, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {
 		return nil, fmt.Errorf("%s: empty or oversized whale book", file)
 	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf(whaleProfile{}), nil); err != nil {
+	if err := profilecheck.NumbersPresent(file, raw, reflect.TypeOf(whaleProfile{}), nil); err != nil {
 		return nil, err
 	}
 	var data struct{ Profiles []whaleProfile }

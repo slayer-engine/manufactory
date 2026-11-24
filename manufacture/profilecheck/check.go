@@ -26,9 +26,8 @@ func checkedProfileDocument(file string, raw []byte) (*yaml.Node, error) {
 		}
 		return nil, fmt.Errorf("%s: multiple YAML documents", file)
 	}
-	if len(document.Content) != 1 {
-		return nil, fmt.Errorf("%s: invalid profile book", file)
-	}
+	// yaml.v3's decoder returns EOF for an empty stream; a decoded document
+	// always contains its single root node.
 	visits := 0
 	if err := checkProfileNodes(document.Content[0], "", 0, &visits); err != nil {
 		return nil, fmt.Errorf("%s: %w", file, err)

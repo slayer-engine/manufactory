@@ -100,12 +100,6 @@ func (book *Book) Get(name string) (Profile, bool) {
 	return profile, ok
 }
 
-// HasSpecies reports whether the checked book contains name.
-func (book *Book) HasSpecies(name string) bool {
-	_, ok := book.Get(name)
-	return ok
-}
-
 // Species lists the profile names in a stable order.
 func (book *Book) Species() []string {
 	if book == nil {

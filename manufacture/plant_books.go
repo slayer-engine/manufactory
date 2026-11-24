@@ -58,7 +58,8 @@ func (book *PlantBook) HasSpecies(name string) bool {
 		_, ok := book.conifer.profiles[name]
 		return ok
 	case "fern":
-		return book.fern.profiles.HasSpecies(name)
+		_, ok := book.fern.profiles.Get(name)
+		return ok
 	case "cactus":
 		_, ok := book.cactus.profiles[name]
 		return ok

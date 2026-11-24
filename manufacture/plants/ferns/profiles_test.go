@@ -16,7 +16,7 @@ func specimen() Profile {
 
 func TestBookCopiesAndChecksSpecies(t *testing.T) {
 	var absent *Book
-	if _, ok := absent.Get("fern"); ok || absent.HasSpecies("fern") || len(absent.Species()) != 0 {
+	if _, ok := absent.Get("fern"); ok || len(absent.Species()) != 0 {
 		t.Fatal("nil book reports a species")
 	}
 	if _, err := NewBook("fern.yaml", nil); err == nil {
@@ -29,8 +29,11 @@ func TestBookCopiesAndChecksSpecies(t *testing.T) {
 	}
 	rows[0].Colour.R = .9
 	got, ok := book.Get("fern")
-	if !ok || got.Colour.R != .2 || !book.HasSpecies("fern") || book.HasSpecies("absent") {
+	if !ok || got.Colour.R != .2 {
 		t.Fatalf("profile or lookup changed: %+v", got)
+	}
+	if _, ok := book.Get("absent"); ok {
+		t.Fatal("found a missing profile")
 	}
 	got.Colour.R = .8
 	again, _ := book.Get("fern")
