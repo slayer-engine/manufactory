@@ -3,10 +3,12 @@ package pinnipeds
 import (
 	"errors"
 	"fmt"
-	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
+	"slices"
+	"sync"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
@@ -61,7 +63,7 @@ func (rig *walrusRig) walrusAtPose(pose walrusPose, yaw, phase float64) ([]thing
 	if err != nil {
 		return nil, err
 	}
-	hide, err := walrusRestMesh(field, skin)
+	hide, err := rig.walrusRestMesh(field, skin, pose != walrusSwimming)
 	if err != nil {
 		return nil, err
 	}
@@ -77,24 +79,51 @@ func (rig *walrusRig) walrusAtPose(pose walrusPose, yaw, phase float64) ([]thing
 	return parts, nil
 }
 
+// walrusRestSurface is a private, lazily meshed rest shape for one field.
+// It lives with the rig, with separate ground and swimming entries. At the
+// default grid a populated entry retains about 17 MB until the rig is freed.
+type walrusRestSurface struct {
+	once   sync.Once
+	points []maths.Vec
+	faces  [][3]int
+	err    error
+}
+
+// restSurface caches the field in its rest space for this rig and ground condition.
+// Each entry is used with one fixed field and grid for the lifetime of the rig.
+func (rig *walrusRig) restSurface(field func(maths.Vec) float64, ground bool, grid [3]int) (*walrusRestSurface, error) {
+	slot := &rig.restSurfaces[0]
+	if ground {
+		slot = &rig.restSurfaces[1]
+	}
+	slot.once.Do(func() {
+		rest := func(p maths.Vec) maths.Vec { return p }
+		still, err := geometry.FieldMeshGrid(field, rest, grid[0], grid[1], grid[2])
+		if err != nil {
+			slot.err = err
+			return
+		}
+		slot.points = slices.Clone(still.Vertices)
+		slot.faces = slices.Clone(still.Faces)
+	})
+	return slot, slot.err
+}
+
 // walrusRestMesh is the hide: the field meshed at rest, then every vertex
 // moved by skin, with each one's rest place kept beside it so the hide's
 // colour, read at the rest place, stays on the body as it bends. The
 // processor tracer reads the rest place; the GPU's paint does not yet.
-func walrusRestMesh(field func(maths.Vec) float64,
-	skin func(maths.Vec) maths.Vec) (*mesh.Mesh, error) {
-	rest := func(p maths.Vec) maths.Vec { return p }
-	still, err := geometry.FieldMeshGrid(field, rest, walrusGridX, walrusGridY,
-		walrusGridZ)
+func (rig *walrusRig) walrusRestMesh(field func(maths.Vec) float64,
+	skin func(maths.Vec) maths.Vec, ground bool) (*mesh.Mesh, error) {
+	slot, err := rig.restSurface(field, ground, [3]int{walrusGridX, walrusGridY, walrusGridZ})
 	if err != nil {
 		return nil, err
 	}
-	posed := make([]maths.Vec, len(still.Vertices))
-	for i, p := range still.Vertices {
+	posed := make([]maths.Vec, len(slot.points))
+	for i, p := range slot.points {
 		posed[i] = skin(p)
 	}
-	return mesh.NewWithRestPoints(posed, still.Vertices, still.Faces,
-		geometry.AreaNormals(posed, still.Faces), true)
+	return mesh.NewWithRestPoints(posed, slot.points, slot.faces, geometry.AreaNormals(posed, slot.faces), true)
 }
 
 // volumes is the walrus's volumes alone, at rest: the hide the
@@ -177,8 +206,11 @@ func (rig *walrusRig) walrusHeadParts(field func(maths.Vec) float64, head func(m
 // hideMaterial is the hide's material: its colour by region, and a
 // satin sheen.
 func (rig *walrusRig) hideMaterial() *thing.Material {
+	// Paint reads only the immutable frame and ray lines. Do not retain the
+	// recipe's cached rest surfaces merely because its output is still alive.
+	paint := &walrusRig{frame: rig.frame, rays: rig.rays}
 	return &thing.Material{Name: "walrus hide", Colour: walrusCinnamon,
-		Texture: walrusHideTexture{rig: rig}, Gloss: .13, Satin: .59}
+		Texture: walrusHideTexture{rig: paint}, Gloss: .13, Satin: .59}
 }
 
 // walrusStill is a part standing still at a point.

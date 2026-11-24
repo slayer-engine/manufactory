@@ -27,6 +27,7 @@ type walrusRig struct {
 	body          *walrusBones
 	frame         walrusSkullFrame
 	rays          [][walrusDigitCount][]maths.Vec
+	restSurfaces  [2]walrusRestSurface
 	outlineOnce   sync.Once
 	cachedOutline *walrusOutline
 	outlineFault  error
