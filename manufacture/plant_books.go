@@ -1,6 +1,10 @@
 package manufacture
 
-import "fmt"
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
 
 // PlantOptions identifies a species and optional seasonal or shoot form.
 // Pointers distinguish an omitted option from an explicitly empty value.
@@ -39,6 +43,46 @@ func ReadPlantBook(family, file string, raw []byte) (*PlantBook, error) {
 		return nil, err
 	}
 	return book, nil
+}
+
+// HasSpecies reports whether this checked book contains the named species.
+func (book *PlantBook) HasSpecies(name string) bool {
+	if book == nil {
+		return false
+	}
+	switch book.family {
+	case "seasonal":
+		_, ok := book.seasonal.profiles[name]
+		return ok
+	case "conifer":
+		_, ok := book.conifer.profiles[name]
+		return ok
+	case "fern":
+		_, ok := book.fern.profiles[name]
+		return ok
+	case "cactus":
+		_, ok := book.cactus.profiles[name]
+		return ok
+	}
+	return false
+}
+
+// Species lists the names in this checked book in a stable order.
+func (book *PlantBook) Species() []string {
+	if book == nil {
+		return nil
+	}
+	switch book.family {
+	case "seasonal":
+		return slices.Sorted(maps.Keys(book.seasonal.profiles))
+	case "conifer":
+		return slices.Sorted(maps.Keys(book.conifer.profiles))
+	case "fern":
+		return slices.Sorted(maps.Keys(book.fern.profiles))
+	case "cactus":
+		return slices.Sorted(maps.Keys(book.cactus.profiles))
+	}
+	return nil
 }
 
 // New applies the family's species and representation rules. An omitted
