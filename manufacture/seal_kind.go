@@ -4,6 +4,7 @@ import (
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
+	"github.com/janearc/slayer/scene/thing"
 )
 
 const (
@@ -11,6 +12,7 @@ const (
 	sealDetail
 	sealBones
 	sealBay
+	sealWalrus
 )
 
 // sealKind dispatches the four distinct family constructors from one Kind adapter.
@@ -19,6 +21,7 @@ type sealKind struct {
 	loft    *pinnipeds.Loft
 	profile *pinnipedProfile
 	look    pinnipeds.SealLook
+	walrus  *pinnipeds.Walrus
 }
 
 func (row sealKind) made(from seed) (good, error) {
@@ -36,6 +39,20 @@ func (row sealKind) made(from seed) (good, error) {
 		result, err = pinnipeds.Bones(*row.profile)
 	case sealBay:
 		result, err = pinnipeds.Bay()
+	case sealWalrus:
+		var parts []thing.Thing
+		parts, err = row.walrus.Build()
+		if err != nil {
+			return good{}, err
+		}
+		if len(parts) == 0 {
+			return good{}, errGood
+		}
+		bounds := transformed(parts[0].Shape.Bounds(), parts[0].At(0))
+		for _, part := range parts[1:] {
+			bounds = enclosing(bounds, transformed(part.Shape.Bounds(), part.At(0)))
+		}
+		result = pinnipeds.Result{Parts: parts, Bounds: bounds}
 	}
 	if err != nil {
 		return good{}, err

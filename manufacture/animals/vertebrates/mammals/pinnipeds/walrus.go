@@ -1,9 +1,8 @@
-package manufacture
+package pinnipeds
 
 import (
 	"errors"
 	"fmt"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
@@ -219,58 +218,6 @@ func (rig *walrusRig) walrusNostrilAt(field func(maths.Vec) float64, side float6
 	return maths.V(pit.X, y-walrusNostrilSink, pit.Z), nil
 }
 
-// walrusKind exposes the walrus in one pose, or, when bones is set,
-// its skeleton alone at rest, or, when volumes is set, the volumes over
-// the skeleton before any detail. This kind does not animate.
-type walrusKind struct {
-	bones, volumes bool
-	pose           walrusPose
-	profile        *pinnipedProfile
-}
-
-// made makes the walrus, or its bones, from a sown seed.
-func (row walrusKind) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
-	parts, err := row.parts()
-	if err != nil {
-		return good{}, err
-	}
-	if len(parts) == 0 {
-		return good{}, errGood
-	}
-	extent := transformed(parts[0].Shape.Bounds(), parts[0].At(0))
-	for _, part := range parts[1:] {
-		extent = enclosing(extent, transformed(part.Shape.Bounds(), part.At(0)))
-	}
-	return good{native: parts, extent: &extent}, nil
-}
-
-// parts is the walrus in its pose, or its skeleton.
-func (row walrusKind) parts() ([]thing.Thing, error) {
-	if row.profile != nil {
-		rig, err := newWalrusRig(*row.profile)
-		if err != nil {
-			return nil, err
-		}
-		if row.bones {
-			return walrusSkeletonThings(rig.body)
-		}
-		if row.volumes {
-			return rig.volumes()
-		}
-		return rig.walrusAtPose(row.pose, 0, 0)
-	}
-	if row.bones {
-		return WalrusSkeleton()
-	}
-	if row.volumes {
-		return defaultWalrusRig().volumes()
-	}
-	return defaultWalrusRig().walrusAtPose(row.pose, 0, 0)
-}
-
 // The hide is bound to the skeleton: every point of it at rest is held by
 // the bones near it and goes where they go in the pose. On top of a pose,
 // yaw bends the loins side to side, shared over the lumbar and first
@@ -284,7 +231,7 @@ const (
 // walrusBendJoints are the joints a yaw is shared over.
 var walrusBendJoints = walrusBendingJoints(defaultPinniped("walrus"))
 
-func walrusBendingJoints(profile pinnipedProfile) []string {
+func walrusBendingJoints(profile Profile) []string {
 	names := make([]string, 0, profile.Lumbar+1)
 	for i := 1; i <= profile.Lumbar; i++ {
 		names = append(names, fmt.Sprintf("lumbar %d", i))
@@ -296,7 +243,7 @@ func walrusBendingJoints(profile pinnipedProfile) []string {
 // phase of their stroke: the hind flippers sweep side to side at the
 // ankle, the fore flippers at the shoulder.
 func (rig *walrusRig) stroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
-	pose, _ = pinnipeds.SpinePose(pose, walrusBendingJoints(rig.body.profile), 0, yaw,
+	pose, _ = SpinePose(pose, walrusBendingJoints(rig.body.profile), 0, yaw,
 		func(string) (float64, float64) { return 0, 1 },
 		func(p skeleton.Pose, joint string, _, bend float64) (skeleton.Pose, error) {
 			return p.Compose(joint, skeleton.NewTurn(walrusUpAxis, bend)), nil

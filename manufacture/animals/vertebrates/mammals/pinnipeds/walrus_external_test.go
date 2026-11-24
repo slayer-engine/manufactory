@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"bytes"
@@ -11,33 +11,29 @@ import (
 // Exercise the complete external construction, including the field mesh,
 // skin, face and tusks, and then independently build the default profile.
 func TestPinnipedWalrusExternalSpecimen(t *testing.T) {
-	raw := bytes.Replace(pinnipedProfilesRaw, []byte("thoracic: 14"), []byte("thoracic: 15"), 1)
+	raw := bytes.Replace(profileRaw, []byte("thoracic: 14"), []byte("thoracic: 15"), 1)
 	raw = bytes.Replace(raw, []byte(`thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 14}`), []byte("thoracic: {basis: picked}"), 1)
-	custom, err := ReadPinnipedProfiles("custom.yaml", raw)
+	custom, err := Read("custom.yaml", raw)
 	if err != nil {
 		t.Fatal(err)
 	}
-	standard, err := ReadPinnipedProfiles("default.yaml", pinnipedProfilesRaw)
+	standard, err := Read("default.yaml", profileRaw)
 	if err != nil {
 		t.Fatal(err)
 	}
 	globalSkull := walrusFrame.condyle
 	var eyes [2]maths.Vec
-	for index, book := range []*PinnipedProfiles{custom, standard} {
-		kind, err := book.NewWalrus()
+	for index, book := range []*Book{custom, standard} {
+		profile, ok := book.Get("walrus")
+		if !ok {
+			t.Fatal("missing walrus")
+		}
+		kind, err := NewWalrus(profile, "lying", "skin")
 		if err != nil {
 			t.Fatal(err)
 		}
-		profile := kind.how.(walrusKind).profile
-		rig, err := newWalrusRig(*profile)
-		if err != nil {
-			t.Fatal(err)
-		}
-		made, err := MakeWithComplexity(kind, Sow(5), "quick")
-		if err != nil {
-			t.Fatal(err)
-		}
-		parts, err := made.Things(maths.Local())
+		rig := kind.rig
+		parts, err := kind.Build()
 		if err != nil {
 			t.Fatal(err)
 		}

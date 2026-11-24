@@ -24,7 +24,7 @@ func TestWalrusSetKindIsTheWalrus(t *testing.T) {
 		t.Fatal(err)
 	}
 	original := testWalrusStudy(t, 0, 0)
-	want := walrusPartIndex(1, walrusHeadPartCount)
+	want := 9
 	if len(actual) != want || len(original) != want || made.PartCount() != want {
 		t.Fatalf("parts: made %d, direct %d, inventory %d, want %d",
 			len(actual), len(original), made.PartCount(), want)
@@ -35,12 +35,12 @@ func TestWalrusSetKindIsTheWalrus(t *testing.T) {
 		}
 		checkWalrusMaterial(t, i, actual[i], original[i])
 	}
-	_, hideFaces, closed := testWalrusMesh(t, actual[walrusHidePart])
+	_, hideFaces, closed := testWalrusMesh(t, actual[0])
 	if !closed {
 		t.Fatal("the hide is open")
 	}
-	hide := actual[walrusHidePart].Material
-	if hide.Name != "walrus hide" || hide.Colour != walrusCinnamon ||
+	hide := actual[0].Material
+	if hide.Name != "walrus hide" || hide.Colour != maths.RGB(.25, .150, .085) ||
 		hide.Gloss != .13 || hide.Satin != .59 {
 		t.Fatalf("the hide's material is %+v", hide)
 	}
@@ -139,4 +139,27 @@ func checkWalrusMaterial(t *testing.T, index int, got, want thing.Thing) {
 			}
 		}
 	}
+}
+
+func testWalrusMesh(t *testing.T, part thing.Thing) ([]maths.Vec, [][3]int, bool) {
+	t.Helper()
+	switch made := part.Shape.(type) {
+	case *mesh.Mesh:
+		return made.Points(), made.Faces(), made.Closed()
+	case *shape.Mesh:
+		return made.Vertices, made.Faces, made.Closed()
+	}
+	t.Fatalf("part %q is not a mesh", part.Material.Name)
+	return nil, nil, false
+}
+
+// testWalrusStudy is the walrus at yaw and phase, failing the test on an
+// error.
+func testWalrusStudy(t *testing.T, yaw, phase float64) []thing.Thing {
+	t.Helper()
+	parts, err := WalrusStudy(yaw, phase)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return parts
 }

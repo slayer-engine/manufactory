@@ -45,37 +45,11 @@ func (book *PinnipedProfiles) NewPinniped(species, pose string) (Kind, error) {
 		}
 		return Kind{name: species, how: sealKind{form: sealLoft, loft: &loft}}, nil
 	case "walrus":
-		posture := walrusLying
-		switch pose {
-		case "", "lying":
-		case "hauled-out":
-			posture = walrusHauledOut
-		case "swimming":
-			posture = walrusSwimming
-		default:
-			return Kind{}, fmt.Errorf("manufacture: unsupported %s pose %q", species, pose)
-		}
-		rig, err := newWalrusRig(profile)
+		walrus, err := pinnipeds.NewWalrus(profile, pose, "skin")
 		if err != nil {
 			return Kind{}, err
 		}
-		outline, err := rig.outline()
-		if err != nil {
-			return Kind{}, err
-		}
-		// The field mesher spans -1.9 to 1.9 metres in X. Leave room for
-		// the outline's rounded ends so an authored skull does not get clipped.
-		const meshingHalfWidth = 1.9
-		if outline.first < -meshingHalfWidth+walrusOutlineRim || outline.last > meshingHalfWidth-walrusOutlineRim {
-			return Kind{}, fmt.Errorf("manufacture: walrus outline exceeds its field grid")
-		}
-		if _, err := walrusPosedFrames(rig.body, walrusPoseOf(rig.body, posture)); err != nil {
-			return Kind{}, err
-		}
-		if err := rig.checkFieldGrid(outline, posture); err != nil {
-			return Kind{}, err
-		}
-		return Kind{name: species, how: walrusKind{profile: &profile, pose: posture}}, nil
+		return Kind{name: species, how: sealKind{form: sealWalrus, walrus: walrus}}, nil
 	default:
 		return Kind{}, fmt.Errorf("manufacture: unsupported pinniped form %q", profile.Form)
 	}
@@ -103,27 +77,21 @@ func (book *PinnipedProfiles) NewPinnipedRepresentation(species, pose, represent
 			}
 			return Kind{name: species, how: sealKind{form: sealBones, profile: &profile}}, nil
 		case "walrus":
-			if _, err := newWalrusRig(profile); err != nil {
+			walrus, err := pinnipeds.NewWalrus(profile, "", "bones")
+			if err != nil {
 				return Kind{}, err
 			}
-			return Kind{name: species, how: walrusKind{profile: &profile, bones: true}}, nil
+			return Kind{name: species, how: sealKind{form: sealWalrus, walrus: walrus}}, nil
 		}
 	case "volumes":
 		if profile.Form != "walrus" || (pose != "" && pose != "lying") {
 			return Kind{}, fmt.Errorf("manufacture: volumes require a resting walrus")
 		}
-		rig, err := newWalrusRig(profile)
+		walrus, err := pinnipeds.NewWalrus(profile, pose, "volumes")
 		if err != nil {
 			return Kind{}, err
 		}
-		outline, err := rig.outline()
-		if err != nil {
-			return Kind{}, err
-		}
-		if err := rig.checkVolumeGrid(outline); err != nil {
-			return Kind{}, err
-		}
-		return Kind{name: species, how: walrusKind{profile: &profile, volumes: true}}, nil
+		return Kind{name: species, how: sealKind{form: sealWalrus, walrus: walrus}}, nil
 	default:
 		return Kind{}, fmt.Errorf("manufacture: unknown pinniped representation %q", representation)
 	}

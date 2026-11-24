@@ -3,30 +3,7 @@ package manufacture
 import (
 	"bytes"
 	"testing"
-
-	"github.com/janearc/slayer/maths"
 )
-
-func TestPinnipedProfilesDriveEachSkeleton(t *testing.T) {
-	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
-	if err != nil {
-		t.Fatal(err)
-	}
-	profile, err := book.profile("walrus")
-	if err != nil {
-		t.Fatal(err)
-	}
-	walrus := newWalrusBones(profile)
-	if walrus.fault != nil {
-		t.Fatal(walrus.fault)
-	}
-	if walrus.tree.Count("thoracic ") != 14 || walrus.tree.Count("rib ") != 28 || profile.AnkleForward != 2.6 {
-		t.Fatal("walrus anatomy lost")
-	}
-	if _, ok := walrus.tree.Find("tusk left"); !ok {
-		t.Fatal("walrus has no tusk")
-	}
-}
 
 func TestPinnipedProfileRefusals(t *testing.T) {
 	for _, edit := range [][2]string{
@@ -56,33 +33,6 @@ func TestPinnipedProfileRefusals(t *testing.T) {
 	}
 	if _, err := book.NewHarborSeal(); err == nil {
 		t.Fatal("accepted absent harbor profile")
-	}
-}
-
-func TestPinnipedWalrusUsesOneExternalRig(t *testing.T) {
-	raw := bytes.Replace(pinnipedProfilesRaw, []byte("thoracic: 14"), []byte("thoracic: 15"), 1)
-	raw = bytes.Replace(raw, []byte(`thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 14}`), []byte(`thoracic: {basis: picked}`), 1)
-	book, err := ReadPinnipedProfiles("changed.yaml", raw)
-	if err != nil {
-		t.Fatal(err)
-	}
-	row, err := book.NewWalrus()
-	if err != nil {
-		t.Fatal(err)
-	}
-	rig, err := newWalrusRig(*row.how.(walrusKind).profile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if rig.body.tree.Count("thoracic ") != 15 || rig.frame.condyle == walrusFrame.condyle {
-		t.Fatal("external skull did not follow its skeleton")
-	}
-	canine := rig.body.forms["tusk left"].(walrusCanine)
-	if canine.frame.condyle != rig.frame.condyle {
-		t.Fatal("tusk is attached to another skeleton")
-	}
-	if _, _, err := rig.skin(walrusLying, 0, 0); err != nil {
-		t.Fatal(err)
 	}
 }
 
@@ -170,7 +120,7 @@ func TestPinnipedFormIsProfileData(t *testing.T) {
 	if walrus.name != "authored-walrus" {
 		t.Fatalf("got name %q", walrus.name)
 	}
-	if _, ok := walrus.how.(walrusKind); !ok {
+	if row, ok := walrus.how.(sealKind); !ok || row.form != sealWalrus {
 		t.Fatal("profile did not select the walrus form")
 	}
 }
@@ -272,55 +222,6 @@ func TestPinnipedRejectsOutlineOutsideSharedRig(t *testing.T) {
 }
 
 // Independent profile books retain their own production volume fields.
-func TestWalrusOutlineBooksKeepIndependentGeometry(t *testing.T) {
-	changed := bytes.Replace(pinnipedProfilesRaw, []byte("[1.30, .502, .915, -.080, 2.2]"), []byte("[1.30, .522, .915, -.080, 2.2]"), 1)
-	if bytes.Equal(changed, pinnipedProfilesRaw) {
-		t.Fatal("missing walrus station fixture")
-	}
-	a, err := ReadPinnipedProfiles("original.yaml", pinnipedProfilesRaw)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b, err := ReadPinnipedProfiles("changed.yaml", changed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	first, err := a.NewWalrus()
-	if err != nil {
-		t.Fatal(err)
-	}
-	second, err := b.NewWalrus()
-	if err != nil {
-		t.Fatal(err)
-	}
-	field := func(row Kind) (func(maths.Vec) float64, maths.Vec) {
-		t.Helper()
-		rig, err := newWalrusRig(*row.how.(walrusKind).profile)
-		if err != nil {
-			t.Fatal(err)
-		}
-		outline, err := rig.outline()
-		if err != nil {
-			t.Fatal(err)
-		}
-		masses, err := rig.walrusMasses(outline)
-		if err != nil {
-			t.Fatal(err)
-		}
-		point := maths.V(walrusNoseAt(rig.frame)-1.30, walrusFloor+(.915-.080)/2, .50)
-		return walrusVolumeField(outline, masses), point
-	}
-	before, sample := field(first)
-	want := before(sample)
-	other, otherSample := field(second)
-	if got := other(otherSample); got == want {
-		t.Fatal("changed outline made the original volume field")
-	}
-	again, againSample := field(first)
-	if got := again(againSample); got != want || before(sample) != want {
-		t.Fatal("second book changed the first recipe")
-	}
-}
 
 func TestWalrusRejectsOutlineOutsideItsRig(t *testing.T) {
 	for _, edit := range [][2]string{

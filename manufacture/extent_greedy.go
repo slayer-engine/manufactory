@@ -182,17 +182,6 @@ func (row cityMaker) seen(from seed, at maths.Subspace,
 	return seenFrom(row, from, at, by)
 }
 
-// extent is the box of a walrus, made once to say.
-func (row walrusKind) extent(from seed) (maths.Box, error) {
-	return greedyExtent(row, from)
-}
-
-// seen is how an eye sees a walrus, from its extent.
-func (row walrusKind) seen(from seed, at maths.Subspace,
-	by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
 // extent is the box of a saucer, made once to say.
 func (row saucer) extent(from seed) (maths.Box, error) {
 	return greedyExtent(row, from)

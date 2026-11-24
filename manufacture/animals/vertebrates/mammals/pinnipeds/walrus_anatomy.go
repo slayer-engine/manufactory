@@ -1,9 +1,8 @@
-package manufacture
+package pinnipeds
 
 import (
 	"errors"
 	"fmt"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
 	"math"
 	"sync"
 
@@ -33,7 +32,7 @@ type walrusRig struct {
 	outlineFault  error
 }
 
-func newWalrusRig(profile pinnipedProfile) (*walrusRig, error) {
+func newWalrusRig(profile Profile) (*walrusRig, error) {
 	body := newWalrusBones(profile)
 	frame := walrusSkullOf(body)
 	if body.fault != nil {
@@ -192,7 +191,7 @@ var walrusThoracolumbar = maths.V(-.29, .14, 0)
 // walrusBones is the walrus's skeleton: the shared tree of bones, the form
 // of each bone, and the first fault met in laying them out.
 type walrusBones struct {
-	profile pinnipedProfile
+	profile Profile
 	tree    *skeleton.Skeleton
 	forms   map[string]skeleton.BoneForm
 	fault   error
@@ -230,7 +229,7 @@ func walrusSkeleton() *walrusBones {
 	return newWalrusBones(defaultPinniped("walrus"))
 }
 
-func newWalrusBones(profile pinnipedProfile) *walrusBones {
+func newWalrusBones(profile Profile) *walrusBones {
 	body := &walrusBones{profile: profile, tree: skeleton.New(),
 		forms: map[string]skeleton.BoneForm{}}
 	neck := walrusForeColumn(body)
@@ -342,7 +341,7 @@ func walrusTailTaper(run walrusRegion, i int) float64 {
 // breastbone under the first ribs.
 func walrusRibcage(body *walrusBones) {
 	const ribThickness = .015
-	_ = pinnipeds.Ribs(body.profile.Thoracic, func(number int, side float64) error {
+	_ = Ribs(body.profile.Thoracic, func(number int, side float64) error {
 		owner := fmt.Sprintf("thoracic %d", number)
 		vertebra, _ := body.bone(owner)
 		at := vertebra.Head().Add(vertebra.Tail()).Scale(.5)

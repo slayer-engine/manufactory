@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"errors"
@@ -331,7 +331,7 @@ func (section walrusSection) area(floor float64) float64 {
 }
 
 // walrusStations copies the authored outline into the scaffold's units.
-func walrusStationsOf(profile pinnipedProfile) []walrusStation {
+func walrusStationsOf(profile Profile) []walrusStation {
 	stations := make([]walrusStation, len(profile.WalrusOutline))
 	for i, row := range profile.WalrusOutline {
 		stations[i] = walrusStation{behind: row[0], wide: row[1], top: row[2], bottom: row[3], square: row[4]}

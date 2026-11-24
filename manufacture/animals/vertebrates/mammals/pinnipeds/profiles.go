@@ -125,6 +125,10 @@ func (book *Book) Get(name string) (Profile, bool) {
 		return Profile{}, false
 	}
 	p, found := book.profiles[name]
+	return p.snapshot(), found
+}
+
+func (p Profile) snapshot() Profile {
 	p.Outline = slices.Clone(p.Outline)
 	p.WalrusOutline = slices.Clone(p.WalrusOutline)
 	p.Length = copyNumber(p.Length)
@@ -138,7 +142,7 @@ func (book *Book) Get(name string) (Profile, bool) {
 		study.Wet, study.Nostrils = copyNumber(study.Wet), copyNumber(study.Nostrils)
 		p.Studies[name] = study
 	}
-	return p, found
+	return p
 }
 func copyNumber(p *float64) *float64 {
 	if p == nil {
