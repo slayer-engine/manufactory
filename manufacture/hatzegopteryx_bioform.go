@@ -33,7 +33,7 @@ func hatzStudy(profile reptiles.Profile, fold, seconds float64, at maths.Subspac
 	}
 	items := []thing.Thing{{Shape: body, Material: hide, Motion: thing.Still(at)}}
 	loft := func(c []maths.Vec, r [][2]float64, mat *thing.Material, head bool) error {
-		piece, e := animalJointLoft(c, r, mat, at, func(v maths.Vec) maths.Vec {
+		piece, e := geometry.JointLoft(c, r, mat, at, func(v maths.Vec) maths.Vec {
 			if head {
 				return hatzNeckPose(v, seconds, 1)
 			}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/hatzegopteryx"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
@@ -37,7 +38,7 @@ func hatzCage(profile reptiles.Profile, fold, seconds float64, at maths.Subspace
 		}
 		u = u.Unit().Scale(r)
 		v := axis.Cross(u).Unit().Scale(r)
-		piece, err := sealPiece([][]maths.Vec{sealRing(a, u, v, func(p maths.Vec) maths.Vec { return p }), sealRing(b, u.Scale(.6), v.Scale(.6), func(p maths.Vec) maths.Vec { return p })}, mat, at)
+		piece, err := geometry.LoftPiece([][]maths.Vec{geometry.Ring(a, u, v, func(p maths.Vec) maths.Vec { return p }), geometry.Ring(b, u.Scale(.6), v.Scale(.6), func(p maths.Vec) maths.Vec { return p })}, mat, at)
 		if err != nil {
 			return err
 		}

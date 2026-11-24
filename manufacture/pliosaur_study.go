@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
@@ -30,12 +31,12 @@ func pliosaurStudy(profile reptiles.Profile, phase float64, at maths.Subspace) (
 			t := float64(j) / 4
 			t = t * t * (3 - 2*t)
 			s := struct{ x, y, w, h float64 }{a.x + (b.x-a.x)*t, a.y + (b.y-a.y)*t, a.w + (b.w-a.w)*t, a.h + (b.h-a.h)*t}
-			rings = append(rings, sealRing(maths.V(s.x, s.y, 0), maths.V(0, s.h, 0), maths.V(0, 0, s.w), identity))
+			rings = append(rings, geometry.Ring(maths.V(s.x, s.y, 0), maths.V(0, s.h, 0), maths.V(0, 0, s.w), identity))
 		}
 	}
 	last := sections[len(sections)-1]
-	rings = append(rings, sealRing(maths.V(last.x, last.y, 0), maths.V(0, last.h, 0), maths.V(0, 0, last.w), identity))
-	body, err := sealPiece(rings, clay, at)
+	rings = append(rings, geometry.Ring(maths.V(last.x, last.y, 0), maths.V(0, last.h, 0), maths.V(0, 0, last.w), identity))
+	body, err := geometry.LoftPiece(rings, clay, at)
 	if err != nil {
 		return nil, err
 	}
@@ -51,9 +52,9 @@ func pliosaurStudy(profile reptiles.Profile, phase float64, at maths.Subspace) (
 				span, chord, thick, sweep := s[0], s[1], s[2], s[3]
 				y := profile.FinOrigin[0] + math.Sin(stroke)*(span-profile.FinOrigin[1])
 				z := side * (profile.FinOrigin[1] + math.Cos(stroke)*(span-profile.FinOrigin[1]))
-				fin = append(fin, sealRing(maths.V(root+sweep, y, z), maths.V(chord, 0, 0), maths.V(0, thick*math.Cos(stroke), -side*thick*math.Sin(stroke)), identity))
+				fin = append(fin, geometry.Ring(maths.V(root+sweep, y, z), maths.V(chord, 0, 0), maths.V(0, thick*math.Cos(stroke), -side*thick*math.Sin(stroke)), identity))
 			}
-			p, e := sealPiece(fin, clay, at)
+			p, e := geometry.LoftPiece(fin, clay, at)
 			if e != nil {
 				return nil, e
 			}

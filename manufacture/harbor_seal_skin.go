@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/maths"
@@ -72,12 +73,12 @@ func buildSealRig(start float64, rings [][]maths.Vec, plain bool) *SealRig {
 		}
 	}
 	if plain {
-		rig.cap(sealBodyLoop(0), alfaMiddle(rings[0]), true, 0, 0)
+		rig.cap(sealBodyLoop(0), geometry.Middle(rings[0]), true, 0, 0)
 	} else {
-		rig.tail(alfaMiddle(rings[0]))
+		rig.tail(geometry.Middle(rings[0]))
 	}
 	last := len(rings) - 1
-	rig.cap(sealBodyLoop(last), alfaMiddle(rings[last]), false, 0, 0)
+	rig.cap(sealBodyLoop(last), geometry.Middle(rings[last]), false, 0, 0)
 	for limb, opening := range sealOpenings {
 		rig.branch(limb, opening)
 	}

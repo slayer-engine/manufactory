@@ -33,7 +33,7 @@ func allosaurusAt(profile theropodProfile, seconds float64, at maths.Subspace) (
 	// A generic loft spans control joints. Attachments on the head are carried
 	// by the same skin deformation; limb lofts are freshly posed at each time.
 	loft := func(center []maths.Vec, rad [][2]float64, mat *thing.Material, head bool) error {
-		piece, err := animalJointLoft(center, rad, mat, root, func(q maths.Vec) maths.Vec {
+		piece, err := geometry.JointLoft(center, rad, mat, root, func(q maths.Vec) maths.Vec {
 			if head {
 				return allosaurusDeform(q, seconds)
 			}

@@ -1,10 +1,10 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // sealEase is a share clamped to nought to one and eased, so that it has
@@ -36,15 +36,6 @@ var harborSealProfile = []sealSection{
 	{0.83, 0.053, 0.005, 0.008},
 }
 
-// sealPiece is one part of the seal: rings lofted into a smooth skin in a
-// material, set at a place. It returns the error of the shading.
-func sealPiece(rings [][]maths.Vec, material *thing.Material, at maths.Subspace) (thing.Thing, error) {
-	loft := alfaLoft{rings: rings}
-	skin := loft.skin(cut{})
-	solid, err := skin.shaded(loft.normals(skin))
-	return thing.Thing{Shape: solid, Material: material, Motion: thing.Still(at)}, err
-}
-
 // sealRestRings subdivides the authored trunk profile into its rest rings.
 func sealRestRings() [][]maths.Vec {
 	const subdivisions = 4
@@ -70,18 +61,6 @@ func sealRestRings() [][]maths.Vec {
 
 // sealBodyRing is the ring around one rest section.
 func sealBodyRing(section sealSection) []maths.Vec {
-	return sealRing(maths.V(section.x, section.y, 0), maths.V(0, section.height, 0),
+	return geometry.Ring(maths.V(section.x, section.y, 0), maths.V(0, section.height, 0),
 		maths.V(0, 0, section.width), func(point maths.Vec) maths.Vec { return point })
-}
-
-// sealRing is a ring of corners round an ellipse at a centre, with up and
-// across its semi-axes, each corner moved by bend.
-func sealRing(centre, up, across maths.Vec, bend func(maths.Vec) maths.Vec) []maths.Vec {
-	const corners = 24
-	ring := make([]maths.Vec, corners)
-	for index := range ring {
-		sine, cosine := math.Sincos(2 * math.Pi * float64(index) / corners)
-		ring[index] = bend(centre.Add(up.Scale(cosine)).Add(across.Scale(sine)))
-	}
-	return ring
 }

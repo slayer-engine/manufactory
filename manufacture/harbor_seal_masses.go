@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"errors"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 	"strings"
 
@@ -148,7 +149,7 @@ func sealExit(start, way, middle, half maths.Vec) (float64, bool) {
 // body's surface. The rings are changed in place and returned.
 func (body sealBody) shape(rings [][]maths.Vec) [][]maths.Vec {
 	for _, ring := range rings {
-		centre := alfaMiddle(ring)
+		centre := geometry.Middle(ring)
 		for index, point := range ring {
 			way := point.Sub(centre).Unit()
 			ring[index] = centre.Add(way.Scale(body.reach(centre, way)))
