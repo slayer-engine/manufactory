@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
@@ -292,15 +293,7 @@ func (rig *walrusRig) walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (
 			rest = append(rest, centre.Add(ring))
 		}
 	}
-	for i := 0; i < sections; i++ {
-		for j := 0; j < radial; j++ {
-			a := i*radial + j
-			b := i*radial + (j+1)%radial
-			c := (i+1)*radial + (j+1)%radial
-			d := (i+1)*radial + j
-			fs = append(fs, [3]int{a, b, c}, [3]int{a, c, d})
-		}
-	}
+	fs = geometry.AppendIndexedLoftSides(fs, 0, sections+1, radial)
 	root := len(rest)
 	rest = append(rest, path(0))
 	end := len(rest)

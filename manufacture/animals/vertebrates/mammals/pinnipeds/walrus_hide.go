@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 )
@@ -409,15 +410,7 @@ func walrusAddStrand(vs []maths.Vec, fs [][3]int, root, grow maths.Vec, length f
 			vs = append(vs, skin(centre.Add(offset)))
 		}
 	}
-	for i := 0; i < steps; i++ {
-		for j := 0; j < sides; j++ {
-			a := first + i*sides + j
-			b := first + i*sides + (j+1)%sides
-			c := first + (i+1)*sides + (j+1)%sides
-			d := first + (i+1)*sides + j
-			fs = append(fs, [3]int{a, b, c}, [3]int{a, c, d})
-		}
-	}
+	fs = geometry.AppendIndexedLoftSides(fs, first, steps+1, sides)
 	rootMiddle := len(vs)
 	vs = append(vs, skin(start))
 	tipMiddle := len(vs)
