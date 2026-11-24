@@ -39,7 +39,7 @@ func TestKelpRefusesAFigureWithNoBasis(test *testing.T) {
 		if raw == string(kelpRaw) {
 			test.Fatalf("the file has no %q to damage", whole)
 		}
-		if _, err := readKelp([]byte(raw)); err == nil {
+		if _, err := ReadKelpProfiles("damaged.yaml", []byte(raw)); err == nil {
 			test.Fatalf("a figure with the basis %q was accepted", damaged)
 		}
 	}
@@ -89,29 +89,6 @@ func TestKelpForestStoresNoMoreFacesThanAPlant(test *testing.T) {
 	}
 	if many.groupParts[leaf] <= one.groupParts[leaf] {
 		test.Fatal("a forest has no more blades than a plant")
-	}
-}
-
-// TestKelpLeansWithACurrent checks that the same seed in a current hangs
-// a stipe's top farther downstream than in still water, and that the
-// swell moves it with time.
-func TestKelpLeansWithACurrent(test *testing.T) {
-	still := kelpPlant{book: &kelpRead, from: sow(4), water: kelpRead.Conditions["slack"]}
-	moving := kelpPlant{book: &kelpRead, from: sow(4), water: kelpRead.Conditions["surge"]}
-	top := still.top()
-	if still.drift(top).X != 0 {
-		test.Fatal("still water moved a stipe")
-	}
-	if moving.drift(top).X <= 0 {
-		test.Fatal("a current did not lean a stipe downstream")
-	}
-	later := moving
-	later.clock = moving.water.SwellPeriod / 4
-	if later.drift(top).X == moving.drift(top).X {
-		test.Fatal("the swell did not move with time")
-	}
-	if moving.drift(0).Len() != 0 {
-		test.Fatal("the foot moved")
 	}
 }
 

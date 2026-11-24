@@ -1,8 +1,9 @@
-package manufacture
+package kelp
 
 import (
 	"math"
 
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 )
@@ -12,7 +13,7 @@ import (
 type kelpPlant struct {
 	book  *kelpBook
 	kit   *kelpKit
-	from  seed
+	from  branching.Seed
 	at    maths.Vec
 	water kelpCondition
 	clock float64
@@ -46,11 +47,11 @@ func (plant kelpPlant) sway(height float64) float64 {
 		return 0
 	}
 	gravity := plant.book.constantOf("gravity")
-	wavelength := gravity * water.SwellPeriod * water.SwellPeriod / fullTurn
-	wave := fullTurn / wavelength
+	wavelength := gravity * water.SwellPeriod * water.SwellPeriod / (2 * math.Pi)
+	wave := (2 * math.Pi) / wavelength
 	orbit := water.SwellHeight * kelpHalf *
 		math.Exp(-wave*(plant.depth()-height))
-	phase := fullTurn*plant.clock/water.SwellPeriod - wave*plant.at.X
+	phase := (2*math.Pi)*plant.clock/water.SwellPeriod - wave*plant.at.X
 	return plant.book.constantOf("follow") * orbit * math.Cos(phase)
 }
 
@@ -83,13 +84,13 @@ func (plant kelpPlant) holdfast(into *kelpMembers) {
 	radius := book.pick("holdfast-radius", plant.from, 0)
 	foot := plant.at.Add(maths.V(0, kelpGround, 0))
 	for lobe := range lobes {
-		turn := fullTurn * (float64(lobe) +
-			plant.from.draw(growing, lobe, 2)) / float64(lobes)
-		rise := kelpRise * plant.from.draw(growing, lobe, 3)
+		turn := (2 * math.Pi) * (float64(lobe) +
+			plant.from.Draw(1, lobe, 2)) / float64(lobes)
+		rise := kelpRise * plant.from.Draw(1, lobe, 3)
 		way := maths.V(math.Cos(turn)*math.Cos(rise), math.Sin(rise),
 			math.Sin(turn)*math.Cos(rise))
 		size := radius * (kelpFingerLeast +
-			(1-kelpFingerLeast)*plant.from.draw(growing, lobe, 4))
+			(1-kelpFingerLeast)*plant.from.Draw(1, lobe, 4))
 		into.stipes = append(into.stipes, shape.MeshMember{
 			Mesh:  plant.kit.finger,
 			Space: maths.NewSubspace(foot, maths.Upright(way), size)})
@@ -104,7 +105,7 @@ func (plant kelpPlant) holdfast(into *kelpMembers) {
 func (plant kelpPlant) path(stipe int) ([]maths.Vec, int) {
 	book := plant.book
 	turn := kelpGolden*float64(stipe) +
-		fullTurn*plant.from.draw(growing, stipe, 0)
+		(2*math.Pi)*plant.from.Draw(1, stipe, 0)
 	out := maths.V(math.Cos(turn), 0, math.Sin(turn))
 	start := plant.at.Add(out.Scale(book.pick("spread", plant.from, stipe)))
 	fan := book.pick("fan", plant.from, stipe)

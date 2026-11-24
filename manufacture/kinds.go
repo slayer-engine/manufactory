@@ -64,8 +64,7 @@ func (of span) watts(share float64) measure.Power {
 // count is pick for whole numbers: each from the least to the most is
 // as likely as the next.
 func (of span) count(share float64) int {
-	wide := of.most - of.least + 1
-	return int(of.least + math.Min(math.Floor(share*wide), wide-1))
+	return maths.CountBetween(of.least, of.most, share)
 }
 
 // the places a row's picks are drawn from in its seed. the thing

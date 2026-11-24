@@ -2,46 +2,35 @@ package manufacture
 
 import (
 	"fmt"
-	"sync"
+
+	kelp "github.com/janearc/slayer/manufacture/algae/kelp"
+	"github.com/janearc/slayer/manufacture/branching"
 )
 
 // KelpOptions selects one checked alga, water condition and optional forest.
-type KelpOptions struct {
-	Species   string
-	Condition string
-	Forest    bool
-}
+type KelpOptions = kelp.Options
 
-// KelpProfiles owns the figures and shared geometry of one kelp species.
-type KelpProfiles struct {
-	book kelpBook
-	kit  func() (*kelpKit, error)
-}
+// KelpProfiles owns a checked kelp profile and its shared geometry.
+type KelpProfiles struct{ book *kelp.Profiles }
+
+var kelpRaw = kelp.Embedded()
+var defaultKelpProfiles, kelpError = ReadKelpProfiles("kelp.yaml", kelpRaw)
 
 // EmbeddedAlgaBook returns an independent copy of the default species book.
 func EmbeddedAlgaBook(family string) (string, []byte, error) {
 	if family != "kelp" {
 		return "", nil, fmt.Errorf("manufacture: unknown alga family %q", family)
 	}
-	return "kelp.yaml", append([]byte(nil), kelpRaw...), nil
+	return "kelp.yaml", kelp.Embedded(), nil
 }
 
 // ReadKelpProfiles checks and freezes a book before any recipe uses it.
 func ReadKelpProfiles(file string, raw []byte) (*KelpProfiles, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("%s: empty or oversized kelp book", file)
-	}
-	book, err := readKelp(raw)
+	book, err := kelp.Read(file, raw, func(number uint64) branching.Seed { return sow(number) })
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file, err)
+		return nil, err
 	}
-	return makeKelpProfiles(book), nil
-}
-
-func makeKelpProfiles(book kelpBook) *KelpProfiles {
-	return &KelpProfiles{book: book, kit: sync.OnceValues(func() (*kelpKit, error) {
-		return newKelpKit(book)
-	})}
+	return &KelpProfiles{book: book}, nil
 }
 
 // NewKelp selects a species and water without registering an alias.
@@ -49,17 +38,11 @@ func (profiles *KelpProfiles) NewKelp(options KelpOptions) (Kind, error) {
 	if profiles == nil {
 		return Kind{}, fmt.Errorf("manufacture: no kelp profiles")
 	}
-	if options.Species != profiles.book.Species {
-		return Kind{}, fmt.Errorf("manufacture: unknown kelp species %q", options.Species)
+	specimen, err := profiles.book.New(options)
+	if err != nil {
+		return Kind{}, err
 	}
-	condition := options.Condition
-	if condition == "" {
-		condition = defaultKelpWater
-	}
-	if _, ok := profiles.book.Conditions[condition]; !ok {
-		return Kind{}, fmt.Errorf("manufacture: unknown kelp water %q", condition)
-	}
-	return Kind{name: "alga-profile", how: kelpRow{water: condition, forest: options.Forest, profile: profiles}}, nil
+	return Kind{name: "alga-profile", how: kelpRow{specimen: &specimen}}, nil
 }
 
 // NewGiantKelp selects the giant-kelp profile and its water and stand.

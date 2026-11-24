@@ -1,4 +1,4 @@
-package manufacture
+package kelp
 
 import (
 	_ "embed"
@@ -8,6 +8,9 @@ import (
 	"strings"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
+	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufacture/profilecheck"
+	"github.com/janearc/slayer/maths"
 )
 
 // The figures of giant kelp are data: kelp.yaml. Each carries a basis
@@ -16,16 +19,8 @@ import (
 // name's place in that list is its place in a seed, so a name is added
 // at the end.
 
-//go:embed algae/kelp/kelp.yaml
+//go:embed kelp.yaml
 var kelpRaw []byte
-
-// the words a basis may begin with
-const (
-	kelpCited   = "cited"    // defined: a published page was read
-	kelpDerived = "derived"  // defined: worked from other figures
-	kelpPicked  = "picked"   // defined: chosen to look right
-	kelpRecall  = "recalled" // defined: from memory, not read
-)
 
 // kelpNames are the figures a plant is made from, in seed order.
 var kelpNames = []string{"depth", "drop", "stipes", "stipe-foot-radius",
@@ -43,23 +38,10 @@ var kelpPhysics = []string{"gravity", "lean-reference", "lean-share",
 // kelpLooks are the looks the file must give.
 var kelpLooks = []string{"stipe", "blade", "float"}
 
-// kelpFigure is a range a seed picks from, and where it came from.
-type kelpFigure struct {
-	Least, Most float64
-	Basis       string
-}
-
 // kelpLook is a reflectance in linear light, and where it came from.
 type kelpLook struct {
 	Colour []float64
 	Basis  string
-}
-
-// kelpConstant is a number that is not a range.
-type kelpConstant struct {
-	Value float64
-	Unit  string
-	Basis string
 }
 
 // kelpCondition is a named motion of the water: the current at the
@@ -77,16 +59,11 @@ type kelpBook struct {
 	Species    string
 	Read       string
 	Sources    map[string]string
-	Figures    map[string]kelpFigure
+	Figures    map[string]profilecheck.Figure
 	Looks      map[string]kelpLook
-	Physics    map[string]kelpConstant
+	Physics    map[string]profilecheck.Constant
 	Conditions map[string]kelpCondition
 }
-
-// kelpRead is the file read and checked, and kelpError why it was not.
-var kelpRead, kelpError = readKelp(kelpRaw)
-
-var defaultKelpProfiles = makeKelpProfiles(kelpRead)
 
 // readKelp reads the file and checks every figure, so that making a
 // plant cannot fail for want of one.
@@ -111,30 +88,13 @@ func readKelp(raw []byte) (kelpBook, error) {
 	return book, nil
 }
 
-// based is whether a basis begins with a word the file may use, and a
-// cited one names a source the file lists.
-func (book kelpBook) based(basis string) bool {
-	word, rest, _ := strings.Cut(basis, ":")
-	switch word {
-	case kelpPicked, kelpDerived, kelpRecall:
-		return true
-	case kelpCited:
-		for name := range book.Sources {
-			if strings.Contains(rest, name) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 // figured refuses a figure that is missing, unknown, not a range or
 // without a basis.
 func (book kelpBook) figured() error {
 	for _, name := range kelpNames {
 		row, given := book.Figures[name]
 		if !given || !(row.Least >= 0 && row.Most >= row.Least) ||
-			!positive(row.Most) || !book.based(row.Basis) {
+			!positive(row.Most) || !profilecheck.Based(book.Sources, row.Basis) {
 			return fmt.Errorf("manufacture: kelp's %s, %+v, is not a range "+
 				"with a basis", name, row)
 		}
@@ -164,7 +124,7 @@ func (book kelpBook) figured() error {
 func (book kelpBook) constant() error {
 	for _, name := range kelpPhysics {
 		row, given := book.Physics[name]
-		if !given || !positive(row.Value) || !book.based(row.Basis) {
+		if !given || !positive(row.Value) || !profilecheck.Based(book.Sources, row.Basis) {
 			return fmt.Errorf("manufacture: kelp's %s, %+v, is not a "+
 				"number with a basis", name, row)
 		}
@@ -176,7 +136,7 @@ func (book kelpBook) constant() error {
 func (book kelpBook) looked() error {
 	for _, name := range kelpLooks {
 		look, given := book.Looks[name]
-		if !given || !shares(look.Colour) || !book.based(look.Basis) {
+		if !given || !profilecheck.ColourShares(look.Colour) || !profilecheck.Based(book.Sources, look.Basis) {
 			return fmt.Errorf("manufacture: kelp's look %q is not a "+
 				"colour with a basis", name)
 		}
@@ -193,7 +153,7 @@ func (book kelpBook) conditioned() error {
 	for name, water := range book.Conditions {
 		if !(water.Current >= 0) || math.IsInf(water.Current, 0) ||
 			!(water.SwellHeight >= 0) || math.IsInf(water.SwellHeight, 0) ||
-			!positive(water.SwellPeriod) || !book.based(water.Basis) {
+			!positive(water.SwellPeriod) || !profilecheck.Based(book.Sources, water.Basis) {
 			return fmt.Errorf("manufacture: kelp's condition %q, %+v, is "+
 				"not a water", name, water)
 		}
@@ -203,21 +163,26 @@ func (book kelpBook) conditioned() error {
 
 // pick is a figure from a plant's seed: a share of the way across the
 // range, the share the seed draws for the name at an index.
-func (book kelpBook) pick(name string, from seed, index int) float64 {
+func (book kelpBook) pick(name string, from branching.Seed, index int) float64 {
 	row := book.Figures[name]
 	place := slices.Index(kelpNames, name)
-	return row.Least + (row.Most-row.Least)*from.draw(picking, place, index)
+	return row.Least + (row.Most-row.Least)*from.Draw(0, place, index)
 }
 
 // count is a pick of a whole number: each from the least to the most is
 // as likely as the next.
-func (book kelpBook) count(name string, from seed, index int) int {
+func (book kelpBook) count(name string, from branching.Seed, index int) int {
 	row := book.Figures[name]
 	place := slices.Index(kelpNames, name)
-	return span{row.Least, row.Most}.count(from.draw(picking, place, index))
+	return maths.CountBetween(row.Least, row.Most, from.Draw(0, place, index))
 }
 
 // constantOf is a constant by name.
 func (book kelpBook) constantOf(name string) float64 {
 	return book.Physics[name].Value
 }
+
+// Embedded returns an independent copy of the default species book.
+func Embedded() []byte { return append([]byte(nil), kelpRaw...) }
+
+func positive(n float64) bool { return n > 0 && !math.IsInf(n, 0) }

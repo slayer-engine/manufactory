@@ -1,121 +1,37 @@
 package manufacture
 
 import (
-	"math"
+	"fmt"
 	"time"
 
-	"github.com/janearc/slayer/maths"
+	kelp "github.com/janearc/slayer/manufacture/algae/kelp"
 	"github.com/janearc/slayer/scene/shape"
 )
 
-// Giant kelp: a holdfast of fingers on the floor, stipes rising from it,
-// at each node a blade with a ruffled edge and a gas bladder at its
-// base, and at the surface the stipes laid along it as a canopy. Every
-// figure is data, kelp.yaml, with its basis.
-//
-// A plant's own space is metres, y up, its holdfast at the origin on the
-// floor, and the sea's surface at the file's depth above it. The plant is
-// hung by its bladders: its stipes lean downstream with a current, and a
-// swell's orbit takes the water's motion down the stipe, less with depth.
-//
-// The swell and the current come from the profile's named water condition;
-// the swell moves with time (MakeAtTime), travelling
-// toward plus x, and the current runs toward plus x. A set turns the
-// thing by its heading to point them where it wants.
-//
-// A forest is the same plants by seed on a jittered grid. Every blade,
-// bladder and stipe is a placement of a shared mesh, so what a forest
-// stores in faces does not grow with its plants.
-
-// defaultKelpWater is the water used when a profile omits a condition.
 const defaultKelpWater = "moderate"
+const kelpFloat slot = 2
 
-// kelpFloat is the matter a gas bladder is of, after body and leaf.
-const kelpFloat slot = 2 // defined: the third matter a plant has
+type kelpRow struct{ specimen *kelp.Specimen }
 
-// the numbers of a plant's making
-const (
-	kelpPlantRow    = 7        // defined: the row a forest draws a plant's seed from
-	kelpNodeStride  = 4096     // defined: more nodes than any stipe has
-	kelpGolden      = 2.399963 // defined: the golden angle, in radians
-	kelpGround      = 0.03     // picked: how far above the floor a finger starts
-	kelpRise        = 0.5      // picked: the steepest a finger climbs, in radians
-	kelpFingerLeast = 0.6      // picked: the shortest a finger is, over the longest
-	kelpJitter      = 0.35     // picked: how far a plant strays from its grid place, over the gap
-	kelpSmall       = 1e-6     // picked: a length below which a direction is none
-	kelpAlong       = 0.3      // picked: how much of a blade's axis runs along its stipe
-)
-
-// kelpRow is a kind of kelp: a plant or a forest of them, in a water.
-type kelpRow struct {
-	water   string
-	forest  bool
-	profile *KelpProfiles
-}
-
-// made is the kelp at time nought.
-func (row kelpRow) made(from seed) (good, error) {
-	return row.madeAt(from, 0)
-}
-
-// madeAtTime is the kelp as the swell has it at a time. The detail is
-// not read: there is one representation.
-func (row kelpRow) madeAtTime(from seed, _ string,
-	at time.Duration) (good, error) {
+func (row kelpRow) made(from seed) (good, error) { return row.madeAt(from, 0) }
+func (row kelpRow) madeAtTime(from seed, _ string, at time.Duration) (good, error) {
 	return row.madeAt(from, at.Seconds())
 }
-
-// madeAt is the plant or the forest at a time in seconds.
 func (row kelpRow) madeAt(from seed, clock float64) (good, error) {
-	profile := row.profile
-	if profile == nil {
-		profile = defaultKelpProfiles
+	if row.specimen == nil {
+		return good{}, fmt.Errorf("manufacture: no kelp specimen")
 	}
-	book := &profile.book
-	kit, err := profile.kit()
+	made, err := row.specimen.Grow(from, clock)
 	if err != nil {
 		return good{}, err
 	}
-	places, plants := []maths.Vec{{}}, []seed{from}
-	if row.forest {
-		places = kelpLayout(book, from)
-		plants = plants[:0]
-		for index := range places {
-			plants = append(plants, from.sprout(kelpPlantRow, index))
-		}
-	}
-	var made kelpMembers
-	for index, at := range places {
-		plant := kelpPlant{book: book, kit: kit, from: plants[index], at: at,
-			water: book.Conditions[row.water], clock: clock}
-		plant.grow(&made)
-	}
-	return made.good(book)
-}
-
-// kelpMembers are the placements of a plant, or of a forest, by matter.
-type kelpMembers struct {
-	stipes, blades, bladders []shape.MeshMember
-}
-
-// good is the placements as a good: one shared group for each matter.
-func (made kelpMembers) good(book *kelpBook) (good, error) {
-	look := func(name string) *kelpLook {
-		row := book.Looks[name]
-		return &row
-	}
 	dressed := looks{
-		body: plain("kelp stipe", look("stipe").Colour[0],
-			look("stipe").Colour[1], look("stipe").Colour[2]),
-		leaf: plain("kelp blade", look("blade").Colour[0],
-			look("blade").Colour[1], look("blade").Colour[2]),
-		kelpFloat: plain("kelp bladder", look("float").Colour[0],
-			look("float").Colour[1], look("float").Colour[2]),
+		body:      plain("kelp stipe", made.StipeColour[0], made.StipeColour[1], made.StipeColour[2]),
+		leaf:      plain("kelp blade", made.BladeColour[0], made.BladeColour[1], made.BladeColour[2]),
+		kelpFloat: plain("kelp bladder", made.FloatColour[0], made.FloatColour[1], made.FloatColour[2]),
 	}
-	grown := good{dressed: dressed, groups: map[slot]*shape.MeshGroup{},
-		groupParts: map[slot]int{}}
-	for of, members := range map[slot][]shape.MeshMember{body: made.stipes,
-		leaf: made.blades, kelpFloat: made.bladders} {
+	grown := good{dressed: dressed, groups: map[slot]*shape.MeshGroup{}, groupParts: map[slot]int{}}
+	for of, members := range map[slot][]shape.MeshMember{body: made.Stipes, leaf: made.Blades, kelpFloat: made.Bladders} {
 		group, err := shape.NewMeshGroup(members)
 		if err != nil {
 			return good{}, err
@@ -123,22 +39,4 @@ func (made kelpMembers) good(book *kelpBook) (good, error) {
 		grown.groups[of], grown.groupParts[of] = group, len(members)
 	}
 	return grown, nil
-}
-
-// kelpLayout is where a forest's plants stand: a grid as square as the
-// count allows, each plant strayed from its place by the seed. Places
-// are at the floor, y nought, about the origin.
-func kelpLayout(book *kelpBook, from seed) []maths.Vec {
-	count := book.count("plants", from, 0)
-	side := int(math.Ceil(math.Sqrt(float64(count))))
-	gap := book.pick("spacing", from, 0)
-	places := make([]maths.Vec, count)
-	for index := range places {
-		east := float64(index%side) - float64(side-1)*kelpHalf
-		north := float64(index/side) - float64(side-1)*kelpHalf
-		places[index] = maths.V(
-			(east+kelpJitter*from.swing(kelpPlantRow, index, 0))*gap, 0,
-			(north+kelpJitter*from.swing(kelpPlantRow, index, 1))*gap)
-	}
-	return places
 }

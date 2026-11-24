@@ -1,4 +1,4 @@
-package manufacture
+package kelp
 
 import (
 	"math"
@@ -44,14 +44,14 @@ func (plant kelpPlant) node(into *kelpMembers, key int, point, way maths.Vec,
 	floating bool) {
 	book := plant.book
 	side := kelpSide(way, kelpGolden*float64(key)+
-		fullTurn*plant.from.draw(growing, key, 5))
+		(2*math.Pi)*plant.from.Draw(1, key, 5))
 	if floating && side.Y > 0 {
 		side = side.Neg()
 	}
 	frame := plant.bladeFrame(key, way, side, floating)
 	scale := book.pick("blade-length", plant.from, key) /
 		book.middle("blade-length")
-	variant := int(plant.from.draw(growing, key, 1) *
+	variant := int(plant.from.Draw(1, key, 1) *
 		float64(len(plant.kit.blades)))
 	into.blades = append(into.blades, shape.MeshMember{
 		Mesh:  plant.kit.blades[variant],
@@ -88,7 +88,7 @@ func (plant kelpPlant) bladeFrame(key int, way, side maths.Vec,
 	}
 	width = width.Unit()
 	normal := width.Cross(axis)
-	twist := math.Pi * plant.from.draw(growing, key, 6)
+	twist := math.Pi * plant.from.Draw(1, key, 6)
 	width = width.Scale(math.Cos(twist)).Add(normal.Scale(math.Sin(twist)))
 	return maths.Orientation{X: width, Y: axis, Z: width.Cross(axis)}
 }

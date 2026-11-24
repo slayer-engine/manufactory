@@ -50,16 +50,21 @@ func Loft[F Triangle](rings [][]maths.Vec) []F {
 		next := (at + 1) % len(first)
 		skin = append(skin, F{middle, first[next], first[at]}, F{end, last[at], last[next]})
 	}
-	volume := float64(0)
-	for _, one := range skin {
-		volume += one[0].Dot(one[1].Cross(one[2]))
-	}
-	if volume/6 < 0 {
+	if Volume(skin) < 0 {
 		for i := range skin {
 			skin[i][1], skin[i][2] = skin[i][2], skin[i][1]
 		}
 	}
 	return skin
+}
+
+// Volume is the signed volume held by an ordered triangle skin.
+func Volume[F Triangle](skin []F) float64 {
+	volume := float64(0)
+	for _, one := range skin {
+		volume += one[0].Dot(one[1].Cross(one[2]))
+	}
+	return volume / 6
 }
 
 // Creased smooths neighbouring faces while retaining edges over sixty degrees.

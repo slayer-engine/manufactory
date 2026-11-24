@@ -38,20 +38,8 @@ func (shape alfaLoft) normals(skin surface) [][3]maths.Vec { return geometry.Cre
 
 func creased(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
-// alfaTetra is what the triple product of a tetrahedron's edges is over
-// its volume.
-const alfaTetra = 6 // defined: a tetrahedron holds a sixth of the triple product
-
-// held is the volume a closed skin holds, by its winding: above nought
-// when it is wound counterclockwise as seen from outside.
-func (skin surface) held() float64 {
-	volume := float64(spaceZero)
-	for _, one := range skin {
-		volume += one[quadFirstCorner].Dot(one[quadSecondCorner].Cross(
-			one[quadThirdCorner]))
-	}
-	return volume / alfaTetra
-}
+// held is the signed volume a closed skin holds.
+func (skin surface) held() float64 { return geometry.Volume(skin) }
 
 // alfaHalf is a foil's half width a share of the way along its chord:
 // a quarter ellipse over its round nose, then tapering aft to its tail's
