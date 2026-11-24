@@ -14,7 +14,7 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-//go:embed squid-profiles.yaml
+//go:embed animals/molluscs/squid/squid-profiles.yaml
 var squidProfilesRaw []byte
 
 type squidProfile struct {
