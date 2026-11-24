@@ -21,7 +21,7 @@ type plantBlade struct {
 
 // plantCellPlan is a physical twig system before surface-detail selection.
 type plantCellPlan struct {
-	wood   []stemPiece
+	wood   surface
 	policy *Policy
 	blades []plantBlade
 	extent maths.Box
@@ -114,10 +114,6 @@ func (profile Profile) cellPlan(from branching.Seed) (plantCellPlan, error) {
 }
 
 // rod adds the actual woody support beneath the leaf attachments.
-type stemPiece struct{ faces surface }
-
-func (piece stemPiece) skin() surface { return piece.faces }
-
 func (plan *plantCellPlan) rod(root, end maths.Vec, radius float64) error {
 	run := end.Sub(root)
 	length := measure.Metres(run.Len())
@@ -132,7 +128,7 @@ func (plan *plantCellPlan) rod(root, end maths.Vec, radius float64) error {
 	}
 	sides := int(plan.policy.Value("twig-sides"))
 	skin := append(geometry.TubeWall[face](length.InMetres(), foot.InMetres(), tip.InMetres(), sides, false), geometry.TubeCaps[face](length.InMetres(), foot.InMetres(), tip.InMetres(), sides, false)...)
-	plan.wood = append(plan.wood, stemPiece{faces: geometry.Placed(skin, pose)})
+	plan.wood = append(plan.wood, geometry.Placed(skin, pose)...)
 	return nil
 }
 
@@ -201,10 +197,8 @@ func (profile Profile) rosetteBlade(plan *plantCellPlan,
 // physical encloses every blade and twig, without building a finer leaf mesh.
 func (plan *plantCellPlan) physical() {
 	plan.extent = maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)), Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
-	for _, piece := range plan.wood {
-		for _, tri := range piece.skin() {
-			plan.extent = geometry.GrowBox(plan.extent, tri[:])
-		}
+	for _, tri := range plan.wood {
+		plan.extent = geometry.GrowBox(plan.extent, tri[:])
 	}
 	for _, blade := range plan.blades {
 		plan.extent = enclosing(plan.extent, transformed(blade.shape.bounds(), blade.pose))
@@ -213,10 +207,7 @@ func (plan *plantCellPlan) physical() {
 
 // meshes turns one physical plan into a detail-specific set of shared surfaces.
 func (plan plantCellPlan) meshes(detail string) (*plantCell, error) {
-	var wood, green, dry surface
-	for _, piece := range plan.wood {
-		wood = append(wood, piece.skin()...)
-	}
+	var green, dry surface
 	if detail == "clumps" {
 		green = geometry.Crown[face](plan.extent)
 	} else {
@@ -232,7 +223,7 @@ func (plan plantCellPlan) meshes(detail string) (*plantCell, error) {
 	}
 	made := &plantCell{bounds: plan.extent}
 	var err error
-	if made.wood, err = wood.meshed(); err != nil {
+	if made.wood, err = plan.wood.meshed(); err != nil {
 		return nil, err
 	}
 	if made.green, err = green.meshed(); err != nil {

@@ -5,7 +5,6 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/manufacture/plants/cacti"
-	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
 )
@@ -64,11 +63,7 @@ func (plant columnarCactus) body(columns []cactusColumn, detail string) good {
 type cactusStem cacti.Stem
 
 func (stem cactusStem) skin(fine cut) surface {
-	var skin surface
-	cacti.Stem(stem).Skin(fine.around,
-		func(a, b, c maths.Vec) { skin = append(skin, face{a, b, c}) },
-		func(a, b, c, d maths.Vec) { skin = quad(skin, a, b, c, d) })
-	return skin
+	return cacti.Skin[face](cacti.Stem(stem), fine.around)
 }
 
 // cactusSpine shares one physical cone without scaling it to plant size.

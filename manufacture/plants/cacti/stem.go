@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 )
@@ -61,27 +62,28 @@ func (stem Stem) ring(row station, sides int) []maths.Vec {
 	return ring
 }
 
-// Skin sends a closed column to the caller's mesh builder. It emits a
-// triangle for each base and tip face and a quad for each intervening panel.
-func (stem Stem) Skin(sides int, triangle func(maths.Vec, maths.Vec, maths.Vec), quad func(maths.Vec, maths.Vec, maths.Vec, maths.Vec)) {
+// Skin returns the ordered faces of a closed column.
+func Skin[F geometry.Triangle](stem Stem, sides int) []F {
+	var skin []F
 	rows := stem.stations()
 	previous := stem.ring(rows[0], sides)
 	for index := range sides {
 		next := (index + 1) % sides
-		triangle(rows[0].at, previous[next], previous[index])
+		skin = append(skin, F{rows[0].at, previous[next], previous[index]})
 	}
 	for _, row := range rows[1:] {
 		current := stem.ring(row, sides)
 		for index := range previous {
 			next := (index + 1) % len(previous)
 			if row.radius == 0 {
-				triangle(previous[index], previous[next], row.at)
+				skin = append(skin, F{previous[index], previous[next], row.at})
 			} else {
-				quad(previous[index], previous[next], current[next], current[index])
+				skin = geometry.Quad(skin, previous[index], previous[next], current[next], current[index])
 			}
 		}
 		previous = current
 	}
+	return skin
 }
 
 // Bounds includes the extent of spine tips, including when they are not drawn.
