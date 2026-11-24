@@ -53,12 +53,6 @@ func lengths(shares ...float64) []joint {
 	return joints
 }
 
-// tapering is a trunk's two joints: its whole girth at its foot, and a
-// hundredth of its length at its tip.
-func tapering() []joint {
-	return []joint{{OfGirth: 1}, {OfLength: 0.01}}
-}
-
 // in is the sleeve of this shape, of a matter.
 func (shape round) in(of slot) (sleeve, error) {
 	return sleeved(shape.joints, shape.sides, of)
