@@ -7,6 +7,7 @@ import (
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/scene/thing"
 )
 
 func TestWalrusSetKindIsTheWalrus(t *testing.T) {
@@ -29,11 +30,10 @@ func TestWalrusSetKindIsTheWalrus(t *testing.T) {
 			len(actual), len(original), made.PartCount(), want)
 	}
 	for i := range original {
-		if !reflect.DeepEqual(actual[i].Shape, original[i].Shape) ||
-			!reflect.DeepEqual(actual[i].Material, original[i].Material) ||
-			actual[i].At(0) != original[i].At(0) {
-			t.Fatalf("geometry, look or placement changed at part %d", i)
+		if !reflect.DeepEqual(actual[i].Shape, original[i].Shape) || actual[i].At(0) != original[i].At(0) {
+			t.Fatalf("geometry or placement changed at part %d", i)
 		}
+		checkWalrusMaterial(t, i, actual[i], original[i])
 	}
 	_, hideFaces, closed := testWalrusMesh(t, actual[walrusHidePart])
 	if !closed {
@@ -91,5 +91,52 @@ func TestWalrusSetKindStaysInsideItsExtent(t *testing.T) {
 	}
 	if _, err = made.Things(maths.Subspace{Scale: -1}); err == nil {
 		t.Fatal("accepted invalid placement")
+	}
+}
+
+// checkWalrusMaterial compares every material field and samples the actual
+// texture. A texture's private rig may have a differently populated cache
+// even when its rendered appearance is identical.
+func checkWalrusMaterial(t *testing.T, index int, got, want thing.Thing) {
+	t.Helper()
+	if got.Material == nil || want.Material == nil {
+		if got.Material != want.Material {
+			t.Fatalf("part %d material presence changed", index)
+		}
+		return
+	}
+	a, b := *got.Material, *want.Material
+	gotTexture, wantTexture := a.Texture, b.Texture
+	a.Texture, b.Texture = nil, nil
+	if !reflect.DeepEqual(a, b) {
+		t.Fatalf("part %d material fields changed", index)
+	}
+	if gotTexture == nil || wantTexture == nil {
+		if gotTexture != nil || wantTexture != nil {
+			t.Fatalf("part %d texture presence changed", index)
+		}
+		return
+	}
+	check := func(p maths.Vec) {
+		if a, b := gotTexture.At(p), wantTexture.At(p); a != b {
+			t.Fatalf("part %d texture at %v: got %v, want %v", index, p, a, b)
+		}
+	}
+	// Include surface positions and a three-dimensional sweep covering the
+	// head, shoulders, flank, underside and tail in the walrus rest space.
+	switch got.Shape.(type) {
+	case *mesh.Mesh, *shape.Mesh:
+		points, _, _ := testWalrusMesh(t, got)
+		step := max(1, len(points)/512)
+		for i := 0; i < len(points); i += step {
+			check(points[i])
+		}
+	}
+	for x := -9; x <= 9; x++ {
+		for y := -2; y <= 3; y++ {
+			for z := -3; z <= 3; z++ {
+				check(maths.V(float64(x)*.2, float64(y)*.2, float64(z)*.2))
+			}
+		}
 	}
 }
