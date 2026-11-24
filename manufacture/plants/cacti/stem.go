@@ -2,9 +2,12 @@
 package cacti
 
 import (
+	"errors"
+	"fmt"
 	"math"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/shape"
 )
 
 // Stem is a pleated column with an optional quarter-circle bend, an upright
@@ -89,4 +92,36 @@ func (stem Stem) Bounds(spineLength float64) maths.Box {
 		bottom = -radius
 	}
 	return maths.SegmentBox(maths.V(-radius, bottom, -radius), maths.V(stem.Bend+radius, stem.Bend+stem.Run+radius, radius), 0)
+}
+
+var errUncountedSpines = errors.New("manufacture: a stem's spines along it are not a count")
+
+// Spines appends bounded, radial spine instances to the straight part of a
+// column. The bend and cap remain bare. The prototype can be shared by all
+// columns of the plant; the returned placements include the column's pose.
+func (stem Stem) Spines(members []shape.MeshMember, prototype shape.Shape,
+	pose maths.Subspace, spacing, rootShare float64, limit int,
+) ([]shape.MeshMember, error) {
+	ratio := stem.Run / spacing
+	if !(ratio > 0) || math.IsInf(ratio, 0) || ratio > float64(limit) {
+		return nil, errUncountedSpines
+	}
+	count := int(ratio)
+	remaining := limit - len(members)
+	if remaining < 0 || stem.Ribs <= 0 || count > remaining/stem.Ribs {
+		return nil, fmt.Errorf("manufacture: cactus exceeds spine budget")
+	}
+	for row := range count {
+		share := float64(row+1) / float64(count+1)
+		centre := maths.V(stem.Bend, stem.Bend+stem.Run*share, 0)
+		for rib := range stem.Ribs {
+			angle := (2 * math.Pi) * float64(rib) / float64(stem.Ribs)
+			sine, cosine := math.Sincos(angle)
+			out := maths.V(cosine, 0, -sine)
+			root := centre.Add(out.Scale(stem.Radius * rootShare))
+			local := maths.NewSubspace(root, maths.Upright(out), 1)
+			members = append(members, shape.MeshMember{Mesh: prototype, Space: local.Within(pose)})
+		}
+	}
+	return members, nil
 }

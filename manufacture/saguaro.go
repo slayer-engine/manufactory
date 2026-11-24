@@ -1,7 +1,6 @@
 package manufacture
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"sync"
@@ -78,8 +77,8 @@ func (plant saguaro) body(columns []cactusColumn, detail string) good {
 func (plant saguaro) columns(from seed) []cactusColumn {
 	height := plant.pick(from, "height", spaceZero)
 	radius := plant.pick(from, "radius", spaceOne)
-	columns := []cactusColumn{{stem: cactusStem{run: height, radius: radius,
-		ribs: int(plant.value("ribs")), depth: plant.value("pleat-depth")}, pose: maths.Local()}}
+	columns := []cactusColumn{{stem: cactusStem{Run: height, Radius: radius,
+		Ribs: int(plant.value("ribs")), Depth: plant.value("pleat-depth")}, pose: maths.Local()}}
 	counts := span{least: plant.value("arms-minimum"), most: plant.value("arms-maximum")}
 	count := counts.count(from.draw(picking, spaceZero, intPairCount))
 	for index := range count {
@@ -104,34 +103,29 @@ func (plant saguaro) arm(from seed, index, count int, height, radius float64) ca
 	inset := radius * plant.value("root-radius-share")
 	at := maths.V(inset*cosine, attachment, -inset*sine)
 	pose := maths.NewSubspace(at, maths.Rotation(maths.YAxis, turn), spaceOne)
-	return cactusColumn{stem: cactusStem{run: plant.pick(branch, "arm-run", spaceOne),
-		radius: radius * plant.value("arm-radius-share"),
-		bend:   plant.pick(branch, "bend", intPairCount),
-		ribs:   int(plant.value("ribs")), depth: plant.value("pleat-depth")}, pose: pose}
+	return cactusColumn{stem: cactusStem{Run: plant.pick(branch, "arm-run", spaceOne),
+		Radius: radius * plant.value("arm-radius-share"),
+		Bend:   plant.pick(branch, "bend", intPairCount),
+		Ribs:   int(plant.value("ribs")), Depth: plant.value("pleat-depth")}, pose: pose}
 }
 
 // surface changes path sampling and pleat resolution, never arm dimensions.
 func (plant saguaro) surface(column cactusColumn, detail string) (cactusStem, cut) {
 	stem := column.stem
-	stem.curve = int(plant.value("curve-" + detail))
-	stem.cap = int(plant.value("cap-" + detail))
+	stem.Curve = int(plant.value("curve-" + detail))
+	stem.Cap = int(plant.value("cap-" + detail))
 	sides := int(plant.value("sides-" + detail))
 	if detail == "hull" || detail == "clumps" {
-		stem.depth = spaceZero
+		stem.Depth = spaceZero
 	}
 	return stem, cut{around: sides}
 }
 
 // cactusStem carries a columnar cactus part through manufacture's mesh API.
-type cactusStem struct {
-	run, radius, bend, depth float64
-	ribs                     int
-	curve, cap               int
-}
+type cactusStem cacti.Stem
 
 func (stem cactusStem) part() cacti.Stem {
-	return cacti.Stem{Run: stem.run, Radius: stem.radius, Bend: stem.bend,
-		Depth: stem.depth, Ribs: stem.ribs, Curve: stem.curve, Cap: stem.cap}
+	return cacti.Stem(stem)
 }
 
 func (stem cactusStem) skin(fine cut) surface {
@@ -145,11 +139,6 @@ func (stem cactusStem) skin(fine cut) surface {
 func (stem cactusStem) bounds(spineLength float64) maths.Box {
 	return stem.part().Bounds(spineLength)
 }
-
-// errUncountedSpines is a stem whose spines along it are not a count: a
-// run or a spacing of nought, or one that is not a number.
-var errUncountedSpines = errors.New("manufacture: a stem's spines along it " +
-	"are not a count")
 
 // cactusSpineCache has only the two supported physical-spine detail keys.
 var cactusSpineCache sync.Map
@@ -193,7 +182,8 @@ func (plant saguaro) spines(made good, columns []cactusColumn, detail string) (g
 	}
 	var members []shape.MeshMember
 	for _, column := range columns {
-		members, err = plant.columnSpines(column, members, prototype)
+		members, err = column.stem.part().Spines(members, prototype, column.pose,
+			plant.value("spine-spacing"), plant.value("spine-root-share"), int(plant.value("maximum-spines")))
 		if err != nil {
 			// Its caller refuses the incomplete cactus.
 			//ninja:vow feint maker needs a value
@@ -208,35 +198,6 @@ func (plant saguaro) spines(made good, columns []cactusColumn, detail string) (g
 	}
 	made.groups = map[slot]*shape.MeshGroup{leaf: group}
 	return made, nil
-}
-
-// spines places short radial cones at the pleat crests of an upright column.
-func (plant saguaro) columnSpines(column cactusColumn, members []shape.MeshMember,
-	prototype *mesh.Mesh,
-) ([]shape.MeshMember, error) {
-	stem := column.stem
-	ratio := stem.run / plant.value("spine-spacing")
-	if !positive(ratio) || ratio > plant.value("maximum-spines") {
-		return nil, errUncountedSpines
-	}
-	count := int(ratio)
-	remaining := int(plant.value("maximum-spines")) - len(members)
-	if remaining < 0 || stem.ribs <= 0 || count > remaining/stem.ribs {
-		return nil, fmt.Errorf("manufacture: cactus exceeds spine budget")
-	}
-	for row := range count {
-		share := float64(row+spaceOne) / float64(count+spaceOne)
-		centre := maths.V(stem.bend, stem.bend+stem.run*share, spaceZero)
-		for rib := range stem.ribs {
-			angle := fullTurn * float64(rib) / float64(stem.ribs)
-			sine, cosine := math.Sincos(angle)
-			out := maths.V(cosine, spaceZero, -sine)
-			root := centre.Add(out.Scale(stem.radius * plant.value("spine-root-share")))
-			local := maths.NewSubspace(root, maths.Upright(out), spaceOne)
-			members = append(members, shape.MeshMember{Mesh: prototype, Space: local.Within(column.pose)})
-		}
-	}
-	return members, nil
 }
 
 // validCactusChoices bounds private data edits before integer loops and sweeps.
