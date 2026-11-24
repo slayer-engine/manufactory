@@ -1,11 +1,11 @@
 package manufacture
 
 import (
-	"fmt"
 	"math"
 	"sync"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/plants/conifers"
 )
 
 // defaultShootProfile reads the same species data as the default kinds.
@@ -17,7 +17,11 @@ func defaultShootProfile(style int) shootProfile {
 	if style == spruceShootStyle {
 		name = "spruce"
 	}
-	return defaultConiferProfiles.profiles[name].Needle.geometry()
+	profile, _, err := defaultConiferProfiles.book.Select(name)
+	if err != nil {
+		panic(err)
+	}
+	return profile.Needle.Geometry()
 }
 
 var shootPrototypes sync.Map
@@ -29,10 +33,10 @@ func prototype(style, bin, variant int, detail string) (*shootPrototype, error) 
 }
 
 func planShoot(style int, length float64, from seed) shootPlan {
-	return planShootWith(style, length, from, defaultShootProfile(style))
+	return conifers.PlanShoot(style, length, from, defaultShootProfile(style), shootValue, shootNormal)
 }
 
-func needleSpacing(style int) float64 { return defaultShootProfile(style).spacing }
+func needleSpacing(style int) float64 { return defaultShootProfile(style).Spacing }
 
 // recursiveFoliage keeps the existing seeded woody scaffold and replaces
 // terminal sleeves with repeated, recursively branched physical shoots.
@@ -43,15 +47,10 @@ func recursiveFoliage(made good, from seed, style int, detail string) (good, err
 // defaultConiferRow retains the private scaffold entry points used by the
 // independent whorled-reference checks, with species values from data.
 func defaultConiferRow(name string) conifer {
-	profile, found := defaultConiferProfiles.profiles[name]
-	if !found {
-		panic(fmt.Errorf("missing default conifer %q", name))
-	}
-	row, err := profile.row()
+	row, _, err := defaultConiferProfiles.selectTree(name)
 	if err != nil {
 		panic(err)
 	}
-	row.shootConfig = profile.shootConfig(defaultConiferProfiles.shoots)
 	return row
 }
 

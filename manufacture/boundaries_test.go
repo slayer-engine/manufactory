@@ -108,7 +108,7 @@ func TestPrototypeRefusesInvalidAuthoredTubeAndNeedleGeometry(t *testing.T) {
 	})
 	t.Run("needle width", func(t *testing.T) {
 		profile := defaultShootProfile(1)
-		profile.width = 0
+		profile.Width = 0
 		if _, err := prototypeWith(1, 0, 0, "quick", profile, &sync.Map{}); err == nil || !strings.Contains(err.Error(), "has no area") {
 			t.Fatalf("degenerate needle lost its mesh cause: %v", err)
 		}

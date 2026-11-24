@@ -124,3 +124,16 @@ func StemCarrying(stemPieces int, stemDroop float64, stemSkins []Sleeve,
 	}
 	return NewGrowth(stem, Carried{Where: where, What: borne})
 }
+
+// TrunkCarrying constructs a stem with whorled growth.
+func TrunkCarrying(trunk Sleeve, count, lowest int, set Habit, what Growth) (Growth, error) {
+	stem, err := NewLimb(1, 1, 0, trunk)
+	if err != nil {
+		return Growth{}, err
+	}
+	whorled, err := NewWhorls(count, lowest, set)
+	if err != nil {
+		return Growth{}, err
+	}
+	return NewGrowth(stem, Carried{Where: whorled, What: what})
+}

@@ -100,8 +100,8 @@ func reach(t *testing.T, made good) (float64, float64, float64) {
 // over forty seeds the picks spread across that range.
 func TestASeedPicksInsideItsKindsRange(t *testing.T) {
 	sizes := map[string]span{
-		"spruce":  spruceRow().tall,
-		"norway":  norwayRow().tall,
+		"spruce":  span{spruceRow().Tall[0], spruceRow().Tall[1]},
+		"norway":  span{norwayRow().Tall[0], norwayRow().Tall[1]},
 		"pebble":  stoneRows()["pebble"].long,
 		"cobble":  stoneRows()["cobble"].long,
 		"boulder": stoneRows()["boulder"].long,

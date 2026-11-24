@@ -55,8 +55,7 @@ func (book *PlantBook) HasSpecies(name string) bool {
 		_, ok := book.seasonal.profiles[name]
 		return ok
 	case "conifer":
-		_, ok := book.conifer.profiles[name]
-		return ok
+		return book.conifer.book.Has(name)
 	case "fern":
 		_, ok := book.fern.profiles.Get(name)
 		return ok
@@ -76,7 +75,7 @@ func (book *PlantBook) Species() []string {
 	case "seasonal":
 		return slices.Sorted(maps.Keys(book.seasonal.profiles))
 	case "conifer":
-		return slices.Sorted(maps.Keys(book.conifer.profiles))
+		return book.conifer.book.Species()
 	case "fern":
 		return book.fern.profiles.Species()
 	case "cactus":

@@ -113,16 +113,5 @@ func sleeved(joints []joint, around int, of slot) (sleeve, error) {
 // Stem construction is shared with other branching recipes.
 var stemCarrying = branching.StemCarrying
 
-// trunkCarrying is a trunk carrying whorls of a growth up its height.
-func trunkCarrying(trunk sleeve, count, lowest int, set habit,
-	what growth) (growth, error) {
-	stem, err := newLimb(1, 1, 0, trunk)
-	if err != nil {
-		return growth{}, err
-	}
-	whorled, err := newWhorls(count, lowest, set)
-	if err != nil {
-		return growth{}, err
-	}
-	return newGrowth(stem, carried{Where: whorled, What: what})
-}
+// trunkCarrying is the shared whorled-stem constructor.
+var trunkCarrying = branching.TrunkCarrying

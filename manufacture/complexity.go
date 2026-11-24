@@ -104,12 +104,12 @@ func (row conifer) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	if row.foliageStyle != 0 {
+	if row.FoliageStyle != 0 {
 		made, err := row.scaffold(from)
 		if err != nil {
 			return good{}, err
 		}
-		return recursiveFoliageWith(made, from, row.foliageStyle, detail, row.shootConfig)
+		return recursiveFoliageWith(made, from, row.FoliageStyle, detail, row.shootConfig)
 	}
 	made, err := row.made(from)
 	if err != nil || detail == "quick" {
@@ -133,7 +133,7 @@ func (row conifer) madeAt(from seed, detail string) (good, error) {
 			made.parts[i].fine.around = leastAround
 		}
 	case "demo":
-		made = individualFoliage(made, from, row.foliageStyle)
+		made = individualFoliage(made, from, row.FoliageStyle)
 	}
 	return made, nil
 }
