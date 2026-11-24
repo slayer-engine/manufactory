@@ -5,10 +5,12 @@ import "fmt"
 // AnimalOptions identifies one animal within a checked family book. Pointer
 // fields distinguish an omitted option from an explicitly supplied zero.
 type AnimalOptions struct {
-	Species string
-	Pose    *string
-	Count   *int
-	Seconds *float64
+	Species        string
+	Pose           *string
+	Count          *int
+	Seconds        *float64
+	Representation *string
+	Study          *string
 }
 
 // AnimalBook wraps one checked family book without registering its species.
@@ -47,8 +49,14 @@ func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 	if book == nil {
 		return Kind{}, fmt.Errorf("manufacture: no animal book")
 	}
+	if book.family != "pinniped" && (options.Representation != nil || options.Study != nil) {
+		return Kind{}, fmt.Errorf("representation and study are only supported for pinnipeds")
+	}
 	pose := ""
 	if options.Pose != nil {
+		if *options.Pose == "" {
+			return Kind{}, fmt.Errorf("empty animal pose")
+		}
 		pose = *options.Pose
 	}
 	switch book.family {
@@ -73,7 +81,20 @@ func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 		if options.Seconds != nil || options.Count != nil {
 			return Kind{}, fmt.Errorf("pinniped does not take count or time")
 		}
-		return book.pinniped.NewPinniped(options.Species, pose)
+		if options.Study != nil {
+			if *options.Study == "" || options.Pose != nil || options.Representation != nil {
+				return Kind{}, fmt.Errorf("a pinniped study takes no pose or representation")
+			}
+			return book.pinniped.NewPinnipedStudy(options.Species, *options.Study)
+		}
+		representation := ""
+		if options.Representation != nil {
+			representation = *options.Representation
+			if representation == "" {
+				return Kind{}, fmt.Errorf("empty pinniped representation")
+			}
+		}
+		return book.pinniped.NewPinnipedRepresentation(options.Species, pose, representation)
 	case "theropod":
 		if options.Pose != nil || options.Count != nil {
 			return Kind{}, fmt.Errorf("theropod takes time, not pose or count")

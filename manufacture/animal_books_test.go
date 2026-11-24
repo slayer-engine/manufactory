@@ -37,3 +37,60 @@ func TestAnimalBookSharesFamilyOptionRules(t *testing.T) {
 		t.Fatalf("embedded book was mutable: %v", err)
 	}
 }
+
+func TestAnimalBookPinnipedStudiesAndRepresentations(t *testing.T) {
+	name, raw, err := EmbeddedAnimalBook("pinniped")
+	if err != nil {
+		t.Fatal(err)
+	}
+	book, err := ReadAnimalBook("pinniped", name, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bones, volumes, skin, study := "bones", "volumes", "skin", "detailed-wet"
+	lying, swimming, empty := "lying", "swimming", ""
+	zero := 0
+	for _, tc := range []struct {
+		name    string
+		options AnimalOptions
+		valid   bool
+	}{
+		{"default", AnimalOptions{Species: "harbor-seal"}, true},
+		{"skin", AnimalOptions{Species: "harbor-seal", Pose: &swimming, Representation: &skin}, true},
+		{"harbor bones", AnimalOptions{Species: "harbor-seal", Representation: &bones}, true},
+		{"walrus bones", AnimalOptions{Species: "walrus", Representation: &bones}, true},
+		{"walrus volumes", AnimalOptions{Species: "walrus", Pose: &lying, Representation: &volumes}, true},
+		{"study", AnimalOptions{Species: "harbor-seal", Study: &study}, true},
+		{"study with pose", AnimalOptions{Species: "harbor-seal", Pose: &lying, Study: &study}, false},
+		{"study with representation", AnimalOptions{Species: "harbor-seal", Representation: &skin, Study: &study}, false},
+		{"empty study", AnimalOptions{Species: "harbor-seal", Study: &empty}, false},
+		{"explicit empty pose", AnimalOptions{Species: "walrus", Pose: &empty, Representation: &bones}, false},
+		{"empty representation", AnimalOptions{Species: "walrus", Representation: &empty}, false},
+		{"bones with pose", AnimalOptions{Species: "walrus", Pose: &lying, Representation: &bones}, false},
+		{"volumes swimming", AnimalOptions{Species: "walrus", Pose: &swimming, Representation: &volumes}, false},
+		{"study with count", AnimalOptions{Species: "harbor-seal", Count: &zero, Study: &study}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := book.New(tc.options)
+			if (err == nil) != tc.valid {
+				t.Fatalf("valid=%v: %v", tc.valid, err)
+			}
+		})
+	}
+	for _, family := range []string{"fish", "bird", "theropod"} {
+		name, raw, err := EmbeddedAnimalBook(family)
+		if err != nil {
+			t.Fatal(err)
+		}
+		other, err := ReadAnimalBook(family, name, raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := other.New(AnimalOptions{Species: "any", Representation: &bones}); err == nil {
+			t.Errorf("%s accepted pinniped representation", family)
+		}
+		if _, err := other.New(AnimalOptions{Species: "any", Study: &study}); err == nil {
+			t.Errorf("%s accepted pinniped study", family)
+		}
+	}
+}
