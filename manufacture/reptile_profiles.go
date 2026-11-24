@@ -3,7 +3,7 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/manufacture/animals/reptiles"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
