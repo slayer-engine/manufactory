@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
+	"github.com/janearc/slayer/manufacture/profilecheck"
 )
 
 // FishProfiles is a checked, immutable book of fish species.
@@ -25,7 +26,7 @@ func ReadFishProfiles(file string, raw []byte) (*FishProfiles, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {
 		return nil, fmt.Errorf("%s: empty or oversized fish book", file)
 	}
-	if err := profileSpeciesNumbersPresent(file, raw, []profileNumberSection{
+	if err := profilecheck.SpeciesNumbersPresent(file, raw, []profilecheck.Section{
 		{"figures", reflect.TypeOf(fishFigure{})}, {"looks", reflect.TypeOf(fishLook{})},
 	}); err != nil {
 		return nil, err

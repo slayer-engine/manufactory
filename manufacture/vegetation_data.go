@@ -3,11 +3,10 @@ package manufacture
 import (
 	_ "embed"
 	"fmt"
-	"reflect"
 	"strings"
 
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/puzzlemouth/yamlfile"
+	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"gopkg.in/yaml.v3"
 )
@@ -55,30 +54,10 @@ type plantProfile struct {
 // so a constructed plant is independent of later edits to the source bytes.
 type PlantProfiles struct{ profiles map[string]plantProfile }
 
-// readPlantBook checks the common YAML boundary once for each family:
-// one bounded document, no nulls or merges, required numeric values, and
-// only fields declared by the profile type. The returned rows own their data.
-func readPlantBook[T any](file string, raw []byte, optional func(*yaml.Node, string) bool) ([]T, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("%s: empty or oversized plant profile book", file)
-	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf((*T)(nil)).Elem(), optional); err != nil {
-		return nil, err
-	}
-	var book struct{ Profiles []T }
-	if err := yamlfile.Read(file, raw, &book); err != nil {
-		return nil, err
-	}
-	if len(book.Profiles) == 0 || len(book.Profiles) > 256 {
-		return nil, fmt.Errorf("%s: invalid plant profile count", file)
-	}
-	return book.Profiles, nil
-}
-
 // ReadPlantProfiles reads an authored profile book without registering its
 // species globally. A malformed, empty or oversized book is refused.
 func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
-	rows, err := readPlantBook[plantProfile](file, raw, optionalPlantNumber)
+	rows, err := profilecheck.PlantRows[plantProfile](file, raw, optionalPlantNumber)
 	if err != nil {
 		return nil, err
 	}
@@ -103,11 +82,11 @@ func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
 // Fields for the other foliage form need not be written. A non-leader also
 // has no leader gain; explicit null is refused even for optional fields.
 func optionalPlantNumber(profile *yaml.Node, path string) bool {
-	leader := profileAlias(profileField(profile, "leader"))
+	leader := profilecheck.Alias(profilecheck.Field(profile, "leader"))
 	if path == "leader-gain" && (leader == nil || strings.EqualFold(leader.Value, "false")) {
 		return true
 	}
-	form := profileAlias(profileField(profile, "form"))
+	form := profilecheck.Alias(profilecheck.Field(profile, "form"))
 	if form != nil {
 		switch form.Value {
 		case "twig":

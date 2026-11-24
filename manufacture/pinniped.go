@@ -8,6 +8,7 @@ import (
 
 	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufacture/profilecheck"
 )
 
 //go:embed pinniped_profiles.yaml
@@ -46,7 +47,7 @@ func ReadPinnipedProfiles(file string, raw []byte) (*PinnipedProfiles, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {
 		return nil, fmt.Errorf("%s: empty or oversized pinniped book", file)
 	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf(pinnipedProfile{}), nil); err != nil {
+	if err := profilecheck.NumbersPresent(file, raw, reflect.TypeOf(pinnipedProfile{}), nil); err != nil {
 		return nil, err
 	}
 	var source struct{ Profiles []pinnipedProfile }

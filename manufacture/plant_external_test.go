@@ -7,6 +7,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/janearc/slayer/manufacture/profilecheck"
 )
 
 func TestExternalPlantProfilesConstructSpeciesWithoutRegistry(t *testing.T) {
@@ -52,7 +54,7 @@ func TestPlantProfileYAMLAliasExpansionIsBounded(t *testing.T) {
 		}
 		source.WriteString("]\n")
 	}
-	err := profileNumbersPresent("aliases.yaml", []byte(source.String()), reflect.TypeOf(plantProfile{}), nil)
+	err := profilecheck.NumbersPresent("aliases.yaml", []byte(source.String()), reflect.TypeOf(plantProfile{}), nil)
 	if err == nil || !strings.Contains(err.Error(), "node budget") {
 		t.Fatalf("alias expansion: %v", err)
 	}

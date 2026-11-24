@@ -8,6 +8,7 @@ import (
 	"math"
 	"reflect"
 
+	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
 	yaml "gopkg.in/yaml.v3"
@@ -32,7 +33,7 @@ func ReadTheropodProfiles(file string, raw []byte) (*TheropodProfiles, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {
 		return nil, fmt.Errorf("%s: empty or oversized theropod book", file)
 	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf(theropodProfile{}), nil); err != nil {
+	if err := profilecheck.NumbersPresent(file, raw, reflect.TypeOf(theropodProfile{}), nil); err != nil {
 		return nil, fmt.Errorf("%s: %w", file, err)
 	}
 	var input struct{ Profiles []theropodProfile }

@@ -48,4 +48,9 @@ func TestBookCopiesAndChecksSpecies(t *testing.T) {
 	if _, err := NewBook("fern.yaml", []Profile{invalid}); err == nil {
 		t.Fatal("accepted nonfinite fern")
 	}
+	invalid = specimen()
+	invalid.Fronds.Maximum, invalid.Leaflets.Maximum = 65, 65
+	if _, err := NewBook("fern.yaml", []Profile{invalid}); err == nil {
+		t.Fatal("accepted foliage beyond the construction budget")
+	}
 }

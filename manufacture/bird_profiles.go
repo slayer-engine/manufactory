@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"slices"
 
+	"github.com/janearc/slayer/manufacture/profilecheck"
 	yaml "gopkg.in/yaml.v3"
 )
 
@@ -18,7 +19,7 @@ func ReadBirdProfiles(file string, raw []byte) (*BirdProfiles, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {
 		return nil, fmt.Errorf("%s: empty or oversized bird book", file)
 	}
-	if err := profileSpeciesNumbersPresent(file, raw, []profileNumberSection{
+	if err := profilecheck.SpeciesNumbersPresent(file, raw, []profilecheck.Section{
 		{"figures", reflect.TypeOf(birdFigure{})}, {"plumage", reflect.TypeOf(birdShade{})},
 	}); err != nil {
 		return nil, err

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
+	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
@@ -31,7 +32,7 @@ func ReadSquidProfiles(file string, raw []byte) (*SquidProfiles, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {
 		return nil, fmt.Errorf("%s: empty or oversized squid profile book", file)
 	}
-	if err := profileNumbersPresent(file, raw, reflect.TypeOf(squidProfile{}), nil); err != nil {
+	if err := profilecheck.NumbersPresent(file, raw, reflect.TypeOf(squidProfile{}), nil); err != nil {
 		return nil, err
 	}
 	var data struct{ Profiles []squidProfile }

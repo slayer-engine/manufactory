@@ -7,6 +7,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -27,6 +28,15 @@ type Profile struct {
 
 // Book owns validated fern profiles without exposing mutable shared state.
 type Book struct{ profiles map[string]Profile }
+
+// Read decodes and checks one authored fern profile book.
+func Read(file string, raw []byte) (*Book, error) {
+	rows, err := profilecheck.PlantRows[Profile](file, raw, nil)
+	if err != nil {
+		return nil, err
+	}
+	return NewBook(file, rows)
+}
 
 // NewBook validates and copies decoded profiles from one authored book.
 func NewBook(file string, rows []Profile) (*Book, error) {

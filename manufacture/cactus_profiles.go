@@ -4,6 +4,8 @@ import (
 	_ "embed"
 	"fmt"
 	"sync"
+
+	"github.com/janearc/slayer/manufacture/profilecheck"
 )
 
 //go:embed cactus-profiles.yaml
@@ -33,7 +35,7 @@ type CactusProfiles struct {
 
 // ReadCactusProfiles reads a bounded, checked book without global mutation.
 func ReadCactusProfiles(file string, raw []byte) (*CactusProfiles, error) {
-	rows, err := readPlantBook[cactusProfile](file, raw, nil)
+	rows, err := profilecheck.PlantRows[cactusProfile](file, raw, nil)
 	if err != nil {
 		return nil, err
 	}

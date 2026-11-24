@@ -7,6 +7,7 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/numbers"
+	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/research"
 )
 
@@ -83,7 +84,7 @@ type coniferShoots struct {
 // ReadConiferProfiles validates a bounded external book without registering
 // its species in global state. Angles low/lift/sway are degrees; turn is radians.
 func ReadConiferProfiles(file string, raw []byte) (*ConiferProfiles, error) {
-	rows, err := readPlantBook[coniferProfile](file, raw, nil)
+	rows, err := profilecheck.PlantRows[coniferProfile](file, raw, nil)
 	if err != nil {
 		return nil, err
 	}

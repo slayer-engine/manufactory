@@ -16,11 +16,7 @@ type FernProfiles struct{ profiles *ferns.Book }
 // ReadFernProfiles reads species data without modifying the global registry.
 // The book snapshots its input; invalid and excessive construction is refused.
 func ReadFernProfiles(file string, raw []byte) (*FernProfiles, error) {
-	rows, err := readPlantBook[ferns.Profile](file, raw, nil)
-	if err != nil {
-		return nil, err
-	}
-	profiles, err := ferns.NewBook(file, rows)
+	profiles, err := ferns.Read(file, raw)
 	if err != nil {
 		return nil, err
 	}
