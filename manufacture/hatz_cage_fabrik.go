@@ -3,6 +3,7 @@ package manufacture
 import (
 	"fmt"
 	"github.com/janearc/slayer/manufacture/animals/reptiles"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
@@ -154,14 +155,8 @@ func hatzCageBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error)
 	for i, p := range points {
 		posed[i] = hatzCageDeform(p, seconds)
 	}
-	volume := 0.0
-	for _, f := range refined {
-		volume += posed[f[0]].Dot(posed[f[1]].Cross(posed[f[2]]))
-	}
-	if volume < 0 {
-		for i := range refined {
-			refined[i][1], refined[i][2] = refined[i][2], refined[i][1]
-		}
+	if geometry.SignedVolume6(posed, refined) < 0 {
+		geometry.ReverseFaces(refined)
 	}
 	return mesh.NewWithRestPoints(posed, points, refined, sealSmoothNormals(posed, refined), true)
 }
@@ -270,14 +265,8 @@ func hatzCageMembrane(j []maths.Vec, side float64) (*mesh.Mesh, error) {
 		edge(idx(i, 0), idx(i+1, 0))
 		edge(idx(i+1, chord), idx(i, chord))
 	}
-	v := 0.0
-	for _, f := range faces {
-		v += points[f[0]].Dot(points[f[1]].Cross(points[f[2]]))
-	}
-	if v < 0 {
-		for i := range faces {
-			faces[i][1], faces[i][2] = faces[i][2], faces[i][1]
-		}
+	if geometry.SignedVolume6(points, faces) < 0 {
+		geometry.ReverseFaces(faces)
 	}
 	return mesh.New(points, faces, sealSmoothNormals(points, faces), true)
 }

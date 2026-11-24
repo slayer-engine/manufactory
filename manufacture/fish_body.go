@@ -3,6 +3,7 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -189,17 +190,11 @@ func fishLoftFaces(rings, around int) [][3]int {
 // fishOutward is faces turned inside out if, together, they enclose a
 // negative volume, so that a closed surface faces outward.
 func fishOutward(points []maths.Vec, faces [][3]int) [][3]int {
-	volume := 0.
-	for _, face := range faces {
-		a, b, c := points[face[0]], points[face[1]], points[face[2]]
-		volume += a.Dot(b.Cross(c))
-	}
-	if volume >= 0 {
+	if geometry.SignedVolume6(points, faces) >= 0 {
 		return faces
 	}
 	turned := make([][3]int, len(faces))
-	for i, face := range faces {
-		turned[i] = [3]int{face[0], face[2], face[1]}
-	}
+	copy(turned, faces)
+	geometry.ReverseFaces(turned)
 	return turned
 }

@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
@@ -188,14 +189,8 @@ func allosaurusBodyWithStations(seconds float64, stations [][5]float64) (*mesh.M
 			}
 		}
 	}
-	volume := 0.0
-	for _, f := range faces {
-		volume += posed[f[0]].Dot(posed[f[1]].Cross(posed[f[2]]))
-	}
-	if volume < 0 {
-		for i := range faces {
-			faces[i][1], faces[i][2] = faces[i][2], faces[i][1]
-		}
+	if geometry.SignedVolume6(posed, faces) < 0 {
+		geometry.ReverseFaces(faces)
 	}
 	return mesh.NewWithRestPoints(posed, rest, faces, sealSmoothNormals(posed, faces), true)
 }
