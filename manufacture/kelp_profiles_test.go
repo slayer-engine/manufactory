@@ -85,6 +85,27 @@ func TestKelpProfilesRefuseNonfiniteWater(t *testing.T) {
 	}
 }
 
+func TestKelpProfilesRefuseUngrowableFigures(t *testing.T) {
+	for _, pair := range [][2]string{
+		{"node-spacing: {least: 0.15", "node-spacing: {least: 0"},
+		{"segment: {least: 0.5", "segment: {least: 0"},
+		{"variants: {least: 6, most: 6", "variants: {least: 0, most: 6"},
+		{"variants: {least: 6, most: 6", "variants: {least: 6.5, most: 6.5"},
+		{"variants: {least: 6, most: 6", "variants: {least: 65, most: 65"},
+		{"depth: {least: 12, most: 12", "depth: {least: 0, most: 12"},
+		{"blade-length: {least: 0.4", "blade-length: {least: 0"},
+		{"drop: {least: 0, most: 0.8", "drop: {least: 0, most: 12"},
+	} {
+		bad := bytes.Replace(kelpRaw, []byte(pair[0]), []byte(pair[1]), 1)
+		if bytes.Equal(bad, kelpRaw) {
+			t.Fatalf("source does not contain %q", pair[0])
+		}
+		if _, err := ReadKelpProfiles("ungrowable.yaml", bad); err == nil {
+			t.Errorf("accepted %s", pair[1])
+		}
+	}
+}
+
 // A book owns its checked values, including the shared mesh kit, even if the
 // caller changes its source bytes or reads a different book later.
 func TestKelpProfilesFreezeTheirSource(t *testing.T) {

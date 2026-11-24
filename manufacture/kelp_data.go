@@ -16,7 +16,7 @@ import (
 // name's place in that list is its place in a seed, so a name is added
 // at the end.
 
-//go:embed kelp.yaml
+//go:embed algae/kelp/kelp.yaml
 var kelpRaw []byte
 
 // the words a basis may begin with
@@ -144,6 +144,18 @@ func (book kelpBook) figured() error {
 			return fmt.Errorf("manufacture: kelp's %s is read by nothing",
 				name)
 		}
+	}
+	for _, name := range []string{"depth", "segment", "node-spacing", "blade-length"} {
+		if !positive(book.Figures[name].Least) {
+			return fmt.Errorf("manufacture: kelp's %s must stay above zero", name)
+		}
+	}
+	if book.Figures["drop"].Most >= book.Figures["depth"].Least {
+		return fmt.Errorf("manufacture: kelp's drop must stay below its depth")
+	}
+	variants := book.Figures["variants"]
+	if variants.Least < 1 || variants.Least != math.Trunc(variants.Least) || variants.Most != variants.Least || variants.Most > 64 {
+		return fmt.Errorf("manufacture: kelp needs one to 64 whole blade variants")
 	}
 	return nil
 }
