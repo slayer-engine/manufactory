@@ -174,7 +174,6 @@ func CageMembrane(j []maths.Vec, side float64) (*mesh.Mesh, error) {
 		normal = maths.Up
 	}
 	normal = normal.Unit().Scale(.008)
-	n := len(surface)
 	var points []maths.Vec
 	for _, p := range surface {
 		points = append(points, p.Add(normal))
@@ -182,6 +181,16 @@ func CageMembrane(j []maths.Vec, side float64) (*mesh.Mesh, error) {
 	for _, p := range surface {
 		points = append(points, p.Sub(normal))
 	}
+	faces := sheetFaces(span, chord)
+	if geometry.SignedVolume6(points, faces) < 0 {
+		geometry.ReverseFaces(faces)
+	}
+	return mesh.New(points, faces, geometry.SmoothNormals(points, faces), true)
+}
+
+// sheetFaces closes a two-sided rectangular wing grid, keeping its authored face order.
+func sheetFaces(span, chord int) [][3]int {
+	n := (span + 1) * (chord + 1)
 	idx := func(i, k int) int { return i*(chord+1) + k }
 	var faces [][3]int
 	for i := 0; i < span; i++ {
@@ -199,10 +208,7 @@ func CageMembrane(j []maths.Vec, side float64) (*mesh.Mesh, error) {
 		edge(idx(i, 0), idx(i+1, 0))
 		edge(idx(i+1, chord), idx(i, chord))
 	}
-	if geometry.SignedVolume6(points, faces) < 0 {
-		geometry.ReverseFaces(faces)
-	}
-	return mesh.New(points, faces, geometry.SmoothNormals(points, faces), true)
+	return faces
 }
 
 // NewCage constructs the articulated cage study.

@@ -129,14 +129,8 @@ func hatzBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error) {
 			}
 		}
 	}
-	vol := 0.0
-	for _, f := range faces {
-		vol += posed[f[0]].Dot(posed[f[1]].Cross(posed[f[2]]))
-	}
-	if vol < 0 {
-		for i := range faces {
-			faces[i][1], faces[i][2] = faces[i][2], faces[i][1]
-		}
+	if geometry.SignedVolume6(posed, faces) < 0 {
+		geometry.ReverseFaces(faces)
 	}
 	return mesh.NewWithRestPoints(posed, rest, faces, geometry.SmoothNormals(posed, faces), true)
 }
@@ -234,7 +228,6 @@ func hatzWingSurfaceWithProfile(profile reptiles.Profile, s, e, w, tip, inner ma
 	surface := hatzWingPoints(s, e, w, tip, inner, fold, side, amplitude)
 	normal := maths.V(0, 1-fold, side*fold).Unit().Scale(.0075)
 	restNormal := maths.Up.Scale(.0075)
-	n := len(surface)
 	var points, rest []maths.Vec
 	for _, p := range surface {
 		points = append(points, p.Add(normal))
@@ -248,31 +241,9 @@ func hatzWingSurfaceWithProfile(profile reptiles.Profile, s, e, w, tip, inner ma
 	for _, p := range reference {
 		rest = append(rest, p.Sub(restNormal))
 	}
-	idx := func(i, j int) int { return i*(hatzChord+1) + j }
-	var faces [][3]int
-	for i := 0; i < hatzSpan; i++ {
-		for j := 0; j < hatzChord; j++ {
-			a, b, c, d := idx(i, j), idx(i+1, j), idx(i+1, j+1), idx(i, j+1)
-			faces = append(faces, [3]int{a, b, c}, [3]int{a, c, d}, [3]int{a + n, c + n, b + n}, [3]int{a + n, d + n, c + n})
-		}
-	}
-	edge := func(a, b int) { faces = append(faces, [3]int{b, a, a + n}, [3]int{b, a + n, b + n}) }
-	for j := 0; j < hatzChord; j++ {
-		edge(idx(0, j+1), idx(0, j))
-		edge(idx(hatzSpan, j), idx(hatzSpan, j+1))
-	}
-	for i := 0; i < hatzSpan; i++ {
-		edge(idx(i, 0), idx(i+1, 0))
-		edge(idx(i+1, hatzChord), idx(i, hatzChord))
-	}
-	vol := 0.0
-	for _, f := range faces {
-		vol += points[f[0]].Dot(points[f[1]].Cross(points[f[2]]))
-	}
-	if vol < 0 {
-		for i := range faces {
-			faces[i][1], faces[i][2] = faces[i][2], faces[i][1]
-		}
+	faces := sheetFaces(hatzSpan, hatzChord)
+	if geometry.SignedVolume6(points, faces) < 0 {
+		geometry.ReverseFaces(faces)
 	}
 	return mesh.NewWithRestPoints(points, rest, faces, geometry.SmoothNormals(points, faces), true)
 }
