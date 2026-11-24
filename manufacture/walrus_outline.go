@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -164,7 +165,7 @@ func walrusSectionAt(sections []walrusSection, x float64) walrusSection {
 	}
 	a, b := sections[i], sections[i+1]
 	blend := func(pick func(walrusSection) float64) float64 {
-		return mammalHermite(a.x, b.x, pick(a), pick(b),
+		return mammals.Hermite(a.x, b.x, pick(a), pick(b),
 			walrusSlope(sections, i, pick), walrusSlope(sections, i+1, pick), x)
 	}
 	wide := blend(func(s walrusSection) float64 { return s.wide })

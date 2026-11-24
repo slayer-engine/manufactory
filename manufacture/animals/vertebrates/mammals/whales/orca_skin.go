@@ -1,10 +1,11 @@
-package manufacture
+package whales
 
 import (
 	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 	"sync"
 
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -1026,7 +1027,7 @@ func (model *orcaModel) orcaSlope(i int, pick func(orcaStation) float64) float64
 // orcaBlend is one station quantity interpolated at x.
 func (model *orcaModel) orcaBlend(x float64, i int, pick func(orcaStation) float64) float64 {
 	a, b := model.stations[i], model.stations[i+1]
-	return mammalHermite(a.x, b.x, pick(a), pick(b),
+	return mammals.Hermite(a.x, b.x, pick(a), pick(b),
 		model.orcaSlope(i, pick), model.orcaSlope(i+1, pick), x)
 }
 

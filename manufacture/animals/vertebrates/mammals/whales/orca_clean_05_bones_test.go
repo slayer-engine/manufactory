@@ -1,4 +1,4 @@
-package manufacture
+package whales
 
 import (
 	"fmt"

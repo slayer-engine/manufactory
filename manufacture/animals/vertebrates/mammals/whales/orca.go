@@ -1,4 +1,4 @@
-package manufacture
+package whales
 
 import (
 	"errors"
@@ -11,19 +11,6 @@ import (
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
 )
-
-// orcaSwimming constructs one closed skin of an adult cow orca and
-// carries it through a swim at phase, made by turning the joints of its
-// skeleton. The trunk, the falcate dorsal fin, the paddle flippers, the
-// notched flukes, the melon, the mouth and teeth, the blowhole, the
-// eyes and the belly slits are all one surface, with filleted roots,
-// cut from a field and bound to the bones.
-//
-// The skin carries ridges,
-// rake marks and scars as geometry, and a wet sheen from its material.
-func orcaSwimming(phase float64, at maths.Subspace) ([]thing.Thing, error) {
-	return defaultOrcaModel().swimming(phase, at)
-}
 
 func (model *orcaModel) swimming(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	bones, err := model.orcaSkeleton()
@@ -90,13 +77,4 @@ func (model *orcaModel) orcaSkinMaterial() *thing.Material {
 		Index:   water,
 		Satin:   sheen,
 	}
-}
-
-// orcaMade retains the already indexed surface and its original bounds.
-func orcaMade(parts []thing.Thing, err error) (good, error) {
-	if err != nil {
-		return good{}, err
-	}
-	box := parts[0].Shape.Bounds()
-	return good{native: parts, extent: &box}, nil
 }

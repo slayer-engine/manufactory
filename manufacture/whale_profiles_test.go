@@ -144,7 +144,7 @@ func TestWhaleProfileControlsSwimAndSheen(t *testing.T) {
 }
 
 func TestWhaleMakersRefuseInvalidSeedAndDetail(t *testing.T) {
-	profile := defaultWhaleProfiles.profiles["orca"]
+	profile, _ := defaultWhaleProfiles.book.Get("orca")
 	swim, still := whaleSwim{profile}, whaleStill{profile: profile}
 	if _, err := swim.made(seed{}); err == nil {
 		t.Fatal("swim accepted an unmade seed")
@@ -159,7 +159,7 @@ func TestWhaleMakersRefuseInvalidSeedAndDetail(t *testing.T) {
 		t.Fatal("swim accepted hull detail")
 	}
 	want := errors.New("skin construction")
-	if _, err := profile.skin(nil, want); !errors.Is(err, want) {
+	if _, err := whaleSkin(profile.Satin, nil, want); !errors.Is(err, want) {
 		t.Fatalf("skin failure: %v", err)
 	}
 }

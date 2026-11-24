@@ -114,7 +114,7 @@ func (outline sealOutline) at(x float64) sealSection {
 	}
 	blend := func(pick func(sealStation) float64) float64 {
 		low, high := outline[at], outline[at+1]
-		return mammalHermite(low.x, high.x, pick(low), pick(high),
+		return mammals.Hermite(low.x, high.x, pick(low), pick(high),
 			outline.slope(at, pick), outline.slope(at+1, pick), x)
 	}
 	return sealSection{x: x,
@@ -137,16 +137,6 @@ func (outline sealOutline) slope(at int,
 	low, high := max(at-1, 0), min(at+1, len(outline)-1)
 	return (pick(outline[high]) - pick(outline[low])) /
 		(outline[high].x - outline[low].x)
-}
-
-// mammalHermite is the cubic through (x0, y0) and (x1, y1) with slopes m0
-// and m1 there, at x between them.
-func mammalHermite(x0, x1, y0, y1, m0, m1, x float64) float64 {
-	span := x1 - x0
-	t := (x - x0) / span
-	square, cube := t*t, t*t*t
-	return (2*cube-3*square+1)*y0 + (cube-2*square+t)*span*m0 +
-		(3*square-2*cube)*y1 + (cube-square)*span*m1
 }
 
 // meanRadius is the outline's mean radius at x: half the sum of its

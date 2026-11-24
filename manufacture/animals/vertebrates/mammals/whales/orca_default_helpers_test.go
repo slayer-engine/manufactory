@@ -1,4 +1,4 @@
-package manufacture
+package whales
 
 import (
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -28,4 +28,8 @@ func orcaBones(at maths.Subspace) ([]thing.Thing, error) {
 }
 func orcaForms(bones *skeleton.Skeleton) map[string]skeleton.BoneForm {
 	return defaultOrcaModel().orcaForms(bones)
+}
+
+func orcaSwimming(phase float64, at maths.Subspace) ([]thing.Thing, error) {
+	return defaultOrcaModel().swimming(phase, at)
 }
