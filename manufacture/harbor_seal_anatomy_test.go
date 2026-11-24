@@ -441,9 +441,9 @@ func TestSealPelageStreaksFollowTheFlowAndFadeWithFootprint(t *testing.T) {
 	}
 }
 
-func TestHarborSealKindsAreRegisteredAndMakeTheWholeAnimal(t *testing.T) {
+func TestHarborSealStudiesMakeTheWholeAnimal(t *testing.T) {
 	for _, name := range []string{"harbor-seal", "harbor-seal-dry"} {
-		kind, err := KindNamed(name)
+		kind, err := referencePinnipedKind(name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -466,8 +466,8 @@ func TestHarborSealKindsAreRegisteredAndMakeTheWholeAnimal(t *testing.T) {
 			t.Fatalf("%s: skin and hair are not the first two parts", name)
 		}
 	}
-	wet, _ := KindNamed("harbor-seal")
-	dry, _ := KindNamed("harbor-seal-dry")
+	wet, _ := referencePinnipedKind("harbor-seal")
+	dry, _ := referencePinnipedKind("harbor-seal-dry")
 	if wet == dry {
 		t.Fatal("wet and dry are one kind")
 	}
@@ -481,7 +481,7 @@ func TestHarborSealKindsAreRegisteredAndMakeTheWholeAnimal(t *testing.T) {
 // is a ring the mesh takes, at every seed.
 func TestAShutHarborSealIsMadeAtEverySeed(t *testing.T) {
 	for _, name := range []string{"harbor-seal", "harbor-seal-dry"} {
-		kind, err := KindNamed(name)
+		kind, err := referencePinnipedKind(name)
 		if err != nil {
 			t.Fatal(err)
 		}

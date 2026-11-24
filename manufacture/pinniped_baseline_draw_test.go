@@ -74,7 +74,7 @@ func TestPinnipedKeepsPreProfileOutput(t *testing.T) {
 		{"walrus-fresh-5", "1ee2ffe1a1097de486b0b2c13826a3281ab713a3ba76ef3f2c0545a8cff0699b"},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			kind, err := KindNamed(row.name)
+			kind, err := referencePinnipedKind(row.name)
 			if err != nil {
 				t.Fatal(err)
 			}

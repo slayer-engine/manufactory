@@ -9,7 +9,7 @@ import (
 )
 
 func TestBaySealKindOriginalSkinAndPlacement(t *testing.T) {
-	kind, err := KindNamed("bay-seal")
+	kind, err := referencePinnipedKind("bay-seal")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func TestBaySealKindOriginalSkinAndPlacement(t *testing.T) {
 }
 
 func TestBaySealExtentContainsAllStaticPieces(t *testing.T) {
-	kind, err := KindNamed("bay-seal")
+	kind, err := referencePinnipedKind("bay-seal")
 	if err != nil {
 		t.Fatal(err)
 	}

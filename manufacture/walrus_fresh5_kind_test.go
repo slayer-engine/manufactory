@@ -10,7 +10,7 @@ import (
 )
 
 func TestWalrusSetKindIsTheWalrus(t *testing.T) {
-	kind, err := KindNamed("walrus-fresh-5")
+	kind, err := referencePinnipedKind("walrus-fresh-5")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestWalrusSetKindIsTheWalrus(t *testing.T) {
 }
 
 func TestWalrusSetKindStaysInsideItsExtent(t *testing.T) {
-	kind, err := KindNamed("walrus-fresh-5")
+	kind, err := referencePinnipedKind("walrus-fresh-5")
 	if err != nil {
 		t.Fatal(err)
 	}

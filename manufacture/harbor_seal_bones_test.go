@@ -143,7 +143,7 @@ func TestSealAnkleRefusesATurnPastItsBones(t *testing.T) {
 }
 
 func TestSealBonesKindMakesOneClosedSolid(t *testing.T) {
-	kind, err := KindNamed("harbor-seal-bones")
+	kind, err := referencePinnipedKind("harbor-seal-bones")
 	if err != nil {
 		t.Fatal(err)
 	}

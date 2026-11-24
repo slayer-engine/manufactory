@@ -17,22 +17,16 @@ func TestPinnipedRepresentationBaselineWitness(t *testing.T) {
 		{"walrus-fresh-5-volumes", "walrus", "volumes", "751493516dcc248eb94b8420e7bcb0a8f3ad81cae8a1d3b3c20885ae680b470e"},
 	} {
 		t.Run(tc.legacy, func(t *testing.T) {
-			old, err := KindNamed(tc.legacy)
-			if err != nil {
-				t.Fatal(err)
-			}
 			newRow, err := book.NewPinnipedRepresentation(tc.species, "", tc.representation)
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, row := range []Kind{old, newRow} {
-				made, err := MakeWithComplexity(row, Sow(5), "quick")
-				if err != nil {
-					t.Fatal(err)
-				}
-				if got := pinnipedWitness(t, made); got != tc.digest {
-					t.Fatalf("got %s, want pre-profile %s", got, tc.digest)
-				}
+			made, err := MakeWithComplexity(newRow, Sow(5), "quick")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := pinnipedWitness(t, made); got != tc.digest {
+				t.Fatalf("got %s, want pre-profile %s", got, tc.digest)
 			}
 		})
 	}
