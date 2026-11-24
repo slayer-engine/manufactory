@@ -207,7 +207,7 @@ func (book *PinnipedProfiles) NewPinnipedRepresentation(species, pose, represent
 			if profile.AnkleForward != 0 {
 				return Kind{}, fmt.Errorf("manufacture: harbor-loft form has no forward ankle turn")
 			}
-			return Kind{name: species, how: harborSealBonesKind{profile: &profile}}, nil
+			return Kind{name: species, how: harborSealBonesKind{profile: profile}}, nil
 		case "walrus":
 			if _, err := newWalrusRig(profile); err != nil {
 				return Kind{}, err
