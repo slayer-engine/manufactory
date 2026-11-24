@@ -53,3 +53,45 @@ func TestNumberCheckerGuardsRecursiveCalls(t *testing.T) {
 		t.Fatal("accepted null numeric input")
 	}
 }
+
+func TestAuthoredProvenanceRequiresANameAuthorDateAndSourceWhenRead(t *testing.T) {
+	for _, status := range []string{"picked", "read", "derived"} {
+		if !Authored("fern", status, "observer", "2026", "source") {
+			t.Fatalf("refused %s provenance", status)
+		}
+	}
+	if !Authored("fern", "picked", "observer", "2026", "") {
+		t.Fatal("picked data must not require a source")
+	}
+	for _, row := range [][5]string{
+		{"", "picked", "observer", "2026", ""},
+		{"fern", "picked", "", "2026", ""},
+		{"fern", "picked", "observer", "", ""},
+		{"fern", "unknown", "observer", "2026", "source"},
+		{"fern", "read", "observer", "2026", ""},
+		{"fern", "derived", "observer", "2026", ""},
+	} {
+		if Authored(row[0], row[1], row[2], row[3], row[4]) {
+			t.Fatalf("accepted incomplete provenance %v", row)
+		}
+	}
+}
+
+func TestRowsKeepFamilyErrorsAndRejectIncompleteData(t *testing.T) {
+	type row struct{ Size float64 }
+	for _, tc := range []struct{ raw, want string }{
+		{"", "book.yaml: empty or oversized whale book"},
+		{"profiles: []\n", "book.yaml: invalid whale profile count"},
+		{"profiles: [{}]\n", "missing numeric field size"},
+		{"profiles: [{size: null}]\n", "null field"},
+	} {
+		_, err := Rows[row]("book.yaml", []byte(tc.raw), "whale book", "whale profile", nil)
+		if err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Fatalf("input %q: got %v, want %q", tc.raw, err, tc.want)
+		}
+	}
+	rows, err := Rows[row]("book.yaml", []byte("profiles: [{size: 2}]\n"), "whale book", "whale profile", nil)
+	if err != nil || len(rows) != 1 || rows[0].Size != 2 {
+		t.Fatalf("valid profile: %+v, %v", rows, err)
+	}
+}

@@ -11,6 +11,12 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+// Authored checks the shared provenance required of named profiles.
+func Authored(kind, status, by, date, source string) bool {
+	return kind != "" && by != "" && date != "" &&
+		(status == "picked" || ((status == "read" || status == "derived") && source != ""))
+}
+
 // checkedProfileDocument enforces one document with bounded alias traversal,
 // rejecting null and merge keys before they can disappear in value fields.
 func checkedProfileDocument(file string, raw []byte) (*yaml.Node, error) {

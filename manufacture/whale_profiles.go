@@ -4,11 +4,9 @@ import (
 	_ "embed"
 	"fmt"
 	"math"
-	"reflect"
 	"strings"
 	"time"
 
-	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
@@ -30,22 +28,14 @@ type WhaleProfiles struct{ profiles map[string]whaleProfile }
 
 // ReadWhaleProfiles snapshots and checks the species book.
 func ReadWhaleProfiles(file string, raw []byte) (*WhaleProfiles, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("%s: empty or oversized whale book", file)
-	}
-	if err := profilecheck.NumbersPresent(file, raw, reflect.TypeOf(whaleProfile{}), nil); err != nil {
+	rows, err := profilecheck.Rows[whaleProfile](file, raw, "whale book", "whale profile", nil)
+	if err != nil {
 		return nil, err
 	}
-	var data struct{ Profiles []whaleProfile }
-	if err := yamlfile.Read(file, raw, &data); err != nil {
-		return nil, err
-	}
-	if len(data.Profiles) == 0 || len(data.Profiles) > 256 {
-		return nil, fmt.Errorf("%s: invalid whale profile count", file)
-	}
-	book := &WhaleProfiles{profiles: make(map[string]whaleProfile, len(data.Profiles))}
-	for _, p := range data.Profiles {
-		if strings.TrimSpace(p.Kind) == "" || strings.TrimSpace(p.By) == "" || strings.TrimSpace(p.Date) == "" || (p.Status != "picked" && p.Status != "read" && p.Status != "derived") || ((p.Status == "read" || p.Status == "derived") && strings.TrimSpace(p.Source) == "") {
+	book := &WhaleProfiles{profiles: make(map[string]whaleProfile, len(rows))}
+	for _, p := range rows {
+		if !profilecheck.Authored(strings.TrimSpace(p.Kind), p.Status,
+			strings.TrimSpace(p.By), strings.TrimSpace(p.Date), strings.TrimSpace(p.Source)) {
 			return nil, fmt.Errorf("%s: invalid whale provenance for %q", file, p.Kind)
 		}
 		if _, found := book.profiles[p.Kind]; found {

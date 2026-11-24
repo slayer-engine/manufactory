@@ -4,10 +4,8 @@ import (
 	_ "embed"
 	"fmt"
 	"math"
-	"reflect"
 	"strings"
 
-	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
@@ -29,24 +27,14 @@ type SquidProfiles struct{ profiles map[string]squidProfile }
 
 // ReadSquidProfiles checks and owns the data in one bounded species book.
 func ReadSquidProfiles(file string, raw []byte) (*SquidProfiles, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("%s: empty or oversized squid profile book", file)
-	}
-	if err := profilecheck.NumbersPresent(file, raw, reflect.TypeOf(squidProfile{}), nil); err != nil {
+	rows, err := profilecheck.Rows[squidProfile](file, raw, "squid profile book", "squid profile", nil)
+	if err != nil {
 		return nil, err
 	}
-	var data struct{ Profiles []squidProfile }
-	if err := yamlfile.Read(file, raw, &data); err != nil {
-		return nil, err
-	}
-	if len(data.Profiles) == 0 || len(data.Profiles) > 256 {
-		return nil, fmt.Errorf("%s: invalid squid profile count", file)
-	}
-	book := &SquidProfiles{profiles: make(map[string]squidProfile, len(data.Profiles))}
-	for _, profile := range data.Profiles {
-		if strings.TrimSpace(profile.Kind) == "" || strings.TrimSpace(profile.By) == "" || strings.TrimSpace(profile.Date) == "" ||
-			(profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") ||
-			((profile.Status == "read" || profile.Status == "derived") && strings.TrimSpace(profile.Source) == "") {
+	book := &SquidProfiles{profiles: make(map[string]squidProfile, len(rows))}
+	for _, profile := range rows {
+		if !profilecheck.Authored(strings.TrimSpace(profile.Kind), profile.Status,
+			strings.TrimSpace(profile.By), strings.TrimSpace(profile.Date), strings.TrimSpace(profile.Source)) {
 			return nil, fmt.Errorf("%s: invalid squid provenance for %q", file, profile.Kind)
 		}
 		if _, found := book.profiles[profile.Kind]; found {

@@ -51,7 +51,7 @@ func ReadTheropodProfiles(file string, raw []byte) (*TheropodProfiles, error) {
 	}
 	book := &TheropodProfiles{profiles: make(map[string]theropodProfile, len(input.Profiles))}
 	for _, profile := range input.Profiles {
-		if profile.Kind == "" || profile.By == "" || profile.Date == "" || (profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") || ((profile.Status == "read" || profile.Status == "derived") && profile.Source == "") {
+		if !profilecheck.Authored(profile.Kind, profile.Status, profile.By, profile.Date, profile.Source) {
 			return nil, fmt.Errorf("%s: invalid provenance for %q", file, profile.Kind)
 		}
 		if profile.Scaffold != "allosaurus-study" {

@@ -35,14 +35,11 @@ func Read(file string, raw []byte) (*Book, error) {
 	if err != nil {
 		return nil, err
 	}
-	return NewBook(file, rows)
+	return newBook(file, rows)
 }
 
-// NewBook validates and copies decoded profiles from one authored book.
-func NewBook(file string, rows []Profile) (*Book, error) {
-	if len(rows) == 0 || len(rows) > 256 {
-		return nil, fmt.Errorf("%s: invalid plant profile count", file)
-	}
+// newBook validates and copies the rows from a checked authored book.
+func newBook(file string, rows []Profile) (*Book, error) {
 	profiles := make(map[string]Profile, len(rows))
 	for _, profile := range rows {
 		if err := profile.validate(); err != nil {
@@ -57,9 +54,7 @@ func NewBook(file string, rows []Profile) (*Book, error) {
 }
 
 func (profile Profile) validate() error {
-	if profile.Kind == "" || profile.By == "" || profile.Date == "" ||
-		(profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") ||
-		((profile.Status == "read" || profile.Status == "derived") && profile.Source == "") {
+	if !profilecheck.Authored(profile.Kind, profile.Status, profile.By, profile.Date, profile.Source) {
 		return fmt.Errorf("invalid fern provenance for %q", profile.Kind)
 	}
 	for _, r := range []FloatRange{profile.FrondLength, profile.StalkRadius} {

@@ -90,9 +90,7 @@ func ReadConiferProfiles(file string, raw []byte) (*ConiferProfiles, error) {
 	}
 	profiles := make(map[string]coniferProfile, len(rows))
 	for _, p := range rows {
-		if p.Kind == "" || p.By == "" || p.Date == "" ||
-			(p.Status != "picked" && p.Status != "read" && p.Status != "derived") ||
-			((p.Status == "read" || p.Status == "derived") && p.Source == "") {
+		if !profilecheck.Authored(p.Kind, p.Status, p.By, p.Date, p.Source) {
 			return nil, fmt.Errorf("%s: invalid conifer provenance for %q", file, p.Kind)
 		}
 		if _, exists := profiles[p.Kind]; exists {

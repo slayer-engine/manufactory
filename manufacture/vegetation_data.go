@@ -64,10 +64,8 @@ func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
 	profiles := make(map[string]plantProfile, len(rows))
 	cells := &plantCellStore{}
 	for _, profile := range rows {
-		if (profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") ||
-			((profile.Status == "read" || profile.Status == "derived") && profile.Source == "") ||
-			profile.By == "" || profile.Date == "" ||
-			profile.Kind == "" || profiles[profile.Kind].Kind != "" {
+		if !profilecheck.Authored(profile.Kind, profile.Status, profile.By, profile.Date, profile.Source) ||
+			profiles[profile.Kind].Kind != "" {
 			return nil, fmt.Errorf("manufacture: %s: invalid authored plant profile %q", file, profile.Kind)
 		}
 		if err := profile.valid(); err != nil {

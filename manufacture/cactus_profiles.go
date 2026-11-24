@@ -41,9 +41,7 @@ func ReadCactusProfiles(file string, raw []byte) (*CactusProfiles, error) {
 	}
 	book := &CactusProfiles{profiles: make(map[string]cactusProfile, len(rows))}
 	for _, profile := range rows {
-		if profile.Kind == "" || profile.By == "" || profile.Date == "" ||
-			(profile.Status != "picked" && profile.Status != "read" && profile.Status != "derived") ||
-			((profile.Status == "read" || profile.Status == "derived") && profile.Source == "") {
+		if !profilecheck.Authored(profile.Kind, profile.Status, profile.By, profile.Date, profile.Source) {
 			return nil, fmt.Errorf("manufacture: %s: invalid cactus provenance for %q", file, profile.Kind)
 		}
 		if _, ok := book.profiles[profile.Kind]; ok {

@@ -3,12 +3,9 @@ package manufacture
 import (
 	_ "embed"
 	"fmt"
-	"math"
-	"reflect"
-
-	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/profilecheck"
+	"math"
 )
 
 //go:embed pinniped_profiles.yaml
@@ -44,22 +41,13 @@ type PinnipedProfiles struct{ profiles map[string]pinnipedProfile }
 
 // ReadPinnipedProfiles reads a bounded authored skeleton book.
 func ReadPinnipedProfiles(file string, raw []byte) (*PinnipedProfiles, error) {
-	if len(raw) == 0 || len(raw) > 1<<20 {
-		return nil, fmt.Errorf("%s: empty or oversized pinniped book", file)
-	}
-	if err := profilecheck.NumbersPresent(file, raw, reflect.TypeOf(pinnipedProfile{}), nil); err != nil {
+	rows, err := profilecheck.Rows[pinnipedProfile](file, raw, "pinniped book", "pinniped profile", nil)
+	if err != nil {
 		return nil, err
 	}
-	var source struct{ Profiles []pinnipedProfile }
-	if err := yamlfile.Read(file, raw, &source); err != nil {
-		return nil, err
-	}
-	if len(source.Profiles) == 0 || len(source.Profiles) > 256 {
-		return nil, fmt.Errorf("%s: invalid pinniped profile count", file)
-	}
-	book := &PinnipedProfiles{profiles: make(map[string]pinnipedProfile, len(source.Profiles))}
-	for _, p := range source.Profiles {
-		if p.Kind == "" || p.By == "" || p.Date == "" || (p.Status != "picked" && p.Status != "read" && p.Status != "derived") || ((p.Status == "read" || p.Status == "derived") && p.Source == "") {
+	book := &PinnipedProfiles{profiles: make(map[string]pinnipedProfile, len(rows))}
+	for _, p := range rows {
+		if !profilecheck.Authored(p.Kind, p.Status, p.By, p.Date, p.Source) {
 			return nil, fmt.Errorf("%s: invalid pinniped provenance for %q", file, p.Kind)
 		}
 		if _, exists := book.profiles[p.Kind]; exists {

@@ -19,11 +19,11 @@ func TestBookCopiesAndChecksSpecies(t *testing.T) {
 	if _, ok := absent.Get("fern"); ok || len(absent.Species()) != 0 {
 		t.Fatal("nil book reports a species")
 	}
-	if _, err := NewBook("fern.yaml", nil); err == nil {
+	if _, err := Read("fern.yaml", nil); err == nil {
 		t.Fatal("accepted an empty species book")
 	}
 	rows := []Profile{specimen()}
-	book, err := NewBook("fern.yaml", rows)
+	book, err := newBook("fern.yaml", rows)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,17 +43,17 @@ func TestBookCopiesAndChecksSpecies(t *testing.T) {
 	if names := book.Species(); len(names) != 1 || names[0] != "fern" {
 		t.Fatalf("species: %v", names)
 	}
-	if _, err := NewBook("fern.yaml", []Profile{specimen(), specimen()}); err == nil {
+	if _, err := newBook("fern.yaml", []Profile{specimen(), specimen()}); err == nil {
 		t.Fatal("accepted duplicate species")
 	}
 	invalid := specimen()
 	invalid.FrondLength.Minimum = math.Inf(1)
-	if _, err := NewBook("fern.yaml", []Profile{invalid}); err == nil {
+	if _, err := newBook("fern.yaml", []Profile{invalid}); err == nil {
 		t.Fatal("accepted nonfinite fern")
 	}
 	invalid = specimen()
 	invalid.Fronds.Maximum, invalid.Leaflets.Maximum = 65, 65
-	if _, err := NewBook("fern.yaml", []Profile{invalid}); err == nil {
+	if _, err := newBook("fern.yaml", []Profile{invalid}); err == nil {
 		t.Fatal("accepted foliage beyond the construction budget")
 	}
 }
