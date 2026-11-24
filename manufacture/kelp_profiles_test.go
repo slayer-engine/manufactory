@@ -42,6 +42,11 @@ func TestKelpProfilesSelectCheckedVariants(t *testing.T) {
 	if _, err := ReadKelpProfiles("broken.yaml", []byte("species: [")); err == nil {
 		t.Fatal("accepted malformed profile data")
 	}
+	for _, raw := range [][]byte{nil, make([]byte, (1<<20)+1)} {
+		if _, err := ReadKelpProfiles("bounded.yaml", raw); err == nil {
+			t.Fatal("accepted an empty or oversized kelp book")
+		}
+	}
 	withoutSpecies := bytes.Replace(kelpRaw, []byte("species: macrocystis-pyrifera\n"), nil, 1)
 	if bytes.Equal(withoutSpecies, kelpRaw) {
 		t.Fatal("species source not found")
@@ -61,6 +66,21 @@ func TestKelpRetiresPublicVariantsButPreservesClusterPopulation(t *testing.T) {
 			if _, err := scavengedModel(name); err != nil {
 				t.Errorf("historical cluster variant %q: %v", name, err)
 			}
+		}
+	}
+}
+
+func TestKelpProfilesRefuseNonfiniteWater(t *testing.T) {
+	for _, pair := range [][2]string{
+		{"current: 0.15", "current: .inf"},
+		{"swell-height: 0.6", "swell-height: .inf"},
+	} {
+		bad := bytes.Replace(kelpRaw, []byte(pair[0]), []byte(pair[1]), 1)
+		if bytes.Equal(bad, kelpRaw) {
+			t.Fatalf("source does not contain %q", pair[0])
+		}
+		if _, err := ReadKelpProfiles("bad-water.yaml", bad); err == nil {
+			t.Errorf("accepted %s", pair[1])
 		}
 	}
 }

@@ -3,6 +3,7 @@ package manufacture
 import (
 	_ "embed"
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 
@@ -178,7 +179,8 @@ func (book kelpBook) conditioned() error {
 		return fmt.Errorf("manufacture: kelp has no water conditions")
 	}
 	for name, water := range book.Conditions {
-		if !(water.Current >= 0) || !(water.SwellHeight >= 0) ||
+		if !(water.Current >= 0) || math.IsInf(water.Current, 0) ||
+			!(water.SwellHeight >= 0) || math.IsInf(water.SwellHeight, 0) ||
 			!positive(water.SwellPeriod) || !book.based(water.Basis) {
 			return fmt.Errorf("manufacture: kelp's condition %q, %+v, is "+
 				"not a water", name, water)

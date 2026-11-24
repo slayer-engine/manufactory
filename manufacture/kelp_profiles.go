@@ -28,6 +28,9 @@ func EmbeddedAlgaBook(family string) (string, []byte, error) {
 
 // ReadKelpProfiles checks and freezes a book before any recipe uses it.
 func ReadKelpProfiles(file string, raw []byte) (*KelpProfiles, error) {
+	if len(raw) == 0 || len(raw) > 1<<20 {
+		return nil, fmt.Errorf("%s: empty or oversized kelp book", file)
+	}
 	book, err := readKelp(raw)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", file, err)
