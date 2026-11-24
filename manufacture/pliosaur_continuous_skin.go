@@ -18,10 +18,7 @@ func PliosaurContinuousSkin(phase float64) ([]thing.Thing, error) {
 
 func pliosaurContinuousSkin(profile reptiles.Profile, phase float64) ([]thing.Thing, error) {
 	clamp := func(v, a, b float64) float64 { return math.Max(a, math.Min(b, v)) }
-	blend := func(a, b, k float64) float64 {
-		h := math.Max(k-math.Abs(a-b), 0) / k
-		return math.Min(a, b) - k*h*h*.25
-	}
+	blend := geometry.SmoothMin
 	mass := func(p, c, r maths.Vec) float64 {
 		x := (p.X - c.X) / r.X
 		y := (p.Y - c.Y) / r.Y

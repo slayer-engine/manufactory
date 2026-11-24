@@ -2,10 +2,17 @@ package geometry
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 )
+
+// SmoothMin blends two signed fields over a positive width.
+func SmoothMin(a, b, width float64) float64 {
+	h := math.Max(width-math.Abs(a-b), 0) / width
+	return math.Min(a, b) - width*h*h*.25
+}
 
 // FieldMesh uses the original coarse grid for a scalar-field skin.
 func FieldMesh(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec) (*shape.Mesh, error) {

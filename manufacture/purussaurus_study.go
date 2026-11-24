@@ -23,10 +23,7 @@ func purussaurusStudy(profile reptiles.Profile, phase, yaw, posture float64) ([]
 		bones = append(bones, axial{p[0], p[1], p[2], p[3], p[4], p[5]})
 	}
 	clamp := func(x, a, b float64) float64 { return math.Max(a, math.Min(b, x)) }
-	blend := func(a, b, k float64) float64 {
-		h := math.Max(k-math.Abs(a-b), 0) / k
-		return math.Min(a, b) - k*h*h*.25
-	}
+	blend := geometry.SmoothMin
 	axialField := func(p maths.Vec, b axial) float64 {
 		t := clamp((p.X-b.a)/(b.b-b.a), 0, 1)
 		x := b.a + (b.b-b.a)*t
