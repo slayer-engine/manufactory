@@ -20,16 +20,16 @@ const (
 	orcaFlipperLean = .015 // how far the hold's edge lies toward the trunk
 )
 
-// orcaSpan is one bone of the axis, the skull or a vertebra, as the skin
-// is bound to it: its place, the x of its middle and its length in x.
-type orcaSpan struct {
+// mammalSpan is an axial bone as the skin is bound to it: its index,
+// the x of its middle and its length in x.
+type mammalSpan struct {
 	bone        int
 	middle, run float64
 }
 
 // orcaAxis is the skull and the column, front to back.
-func orcaAxis(bones *skeleton.Skeleton) []orcaSpan {
-	spans := []orcaSpan{}
+func orcaAxis(bones *skeleton.Skeleton) []mammalSpan {
+	spans := []mammalSpan{}
 	for i := 0; i < bones.Len(); i++ {
 		bone := bones.Bone(i)
 		region, _ := orcaVertebraOf(bone.Name())
@@ -37,16 +37,15 @@ func orcaAxis(bones *skeleton.Skeleton) []orcaSpan {
 			continue
 		}
 		head, tail := bone.Head().X, bone.Tail().X
-		spans = append(spans, orcaSpan{bone: i, middle: (head + tail) / 2,
+		spans = append(spans, mammalSpan{bone: i, middle: (head + tail) / 2,
 			run: math.Abs(head - tail)})
 	}
 	return spans
 }
 
-// orcaAxialHold is the bones of the axis that move a point at x, each
-// by its share. Ahead of the skull's middle the skull holds it alone;
-// behind the last vertebra's middle, the last vertebra.
-func orcaAxialHold(spans []orcaSpan, x float64) []skeleton.Influence {
+// mammalAxialHold gives the bones that carry a point and their shares.
+// An initial slice preserves the caller's nil or empty result for a gap.
+func mammalAxialHold(spans []mammalSpan, x, reach float64, hold []skeleton.Influence) []skeleton.Influence {
 	first, last := spans[0], spans[len(spans)-1]
 	if x >= first.middle {
 		return []skeleton.Influence{skeleton.NewInfluence(first.bone, 1)}
@@ -54,9 +53,8 @@ func orcaAxialHold(spans []orcaSpan, x float64) []skeleton.Influence {
 	if x <= last.middle {
 		return []skeleton.Influence{skeleton.NewInfluence(last.bone, 1)}
 	}
-	hold := []skeleton.Influence{}
 	for _, span := range spans {
-		share := 1 - math.Abs(x-span.middle)/(orcaBlendReach*span.run)
+		share := 1 - math.Abs(x-span.middle)/(reach*span.run)
 		if share > 0 {
 			hold = append(hold, skeleton.NewInfluence(span.bone, share))
 		}
@@ -73,10 +71,10 @@ func orcaFlipperShare(p maths.Vec) float64 {
 }
 
 // orcaBind is the bones that move rest point p and the share of each.
-func orcaBind(bones *skeleton.Skeleton, spans []orcaSpan,
+func orcaBind(bones *skeleton.Skeleton, spans []mammalSpan,
 	p maths.Vec,
 ) []skeleton.Influence {
-	hold := orcaAxialHold(spans, p.X)
+	hold := mammalAxialHold(spans, p.X, orcaBlendReach, []skeleton.Influence{})
 	flipper := orcaFlipperShare(p)
 	if flipper == 0 {
 		return hold
