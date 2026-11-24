@@ -238,6 +238,36 @@ func TestPliosaurFinAndEyeComeFromProfile(t *testing.T) {
 	}
 }
 
+func TestCrocodylianLimbsComeFromProfile(t *testing.T) {
+	file, raw := EmbeddedReptileBook()
+	changed := bytes.Replace(raw, []byte("[-0.04, -0.16, 0.40]"), []byte("[-0.04, -0.16, 0.45]"), 1)
+	if bytes.Equal(raw, changed) {
+		t.Fatal("missing limb fixture")
+	}
+	first, err := ReadReptileProfiles(file, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := ReadReptileProfiles(file, changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	points := func(book *ReptileProfiles) []maths.Vec {
+		row, err := book.NewPurussaurus()
+		if err != nil {
+			t.Fatal(err)
+		}
+		made, err := Make(row, Sow(1))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return made.native[0].Shape.(*shape.Mesh).Vertices
+	}
+	if reflect.DeepEqual(points(first), points(second)) {
+		t.Fatal("profile limb geometry was ignored")
+	}
+}
+
 func TestPterosaurStudiesReadTheirOwnBodyAnatomy(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	for _, tc := range []struct{ study, old, replacement string }{

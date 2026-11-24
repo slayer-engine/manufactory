@@ -46,12 +46,11 @@ func purussaurusStudy(profile reptiles.Profile, phase, yaw, posture float64) ([]
 			d = blend(d, axialField(p, b), .028)
 		}
 		for _, s := range []float64{-1, 1} {
-			for _, x := range []float64{.43, -.40} {
-				a := maths.V(x, -.075, s*.26)
-				b := maths.V(x-.04, -.16, s*.40)
-				c := maths.V(x+.03, -.23, s*.52)
-				d = blend(d, segment(p, a, b, .10, .08), .04)
-				d = blend(d, segment(p, b, c, .08, .06), .035)
+			for _, x := range profile.LimbRoots {
+				joint := func(i int) maths.Vec { v := profile.LimbPoints[i]; return maths.V(x+v[0], v[1], s*v[2]) }
+				a, b, c := joint(0), joint(1), joint(2)
+				d = blend(d, segment(p, a, b, profile.LimbRadii[0], profile.LimbRadii[1]), .04)
+				d = blend(d, segment(p, b, c, profile.LimbRadii[1], profile.LimbRadii[2]), .035)
 				for toe := 0; toe < 4; toe++ {
 					z := s * (.46 + .052*float64(toe))
 					from := maths.V(x+.01, -.245, z)
@@ -80,9 +79,9 @@ func purussaurusStudy(profile reptiles.Profile, phase, yaw, posture float64) ([]
 			side = -1
 		}
 		z := math.Abs(p.Z)
-		hipX := .43
-		if math.Abs(p.X+.4) < math.Abs(p.X-.43) {
-			hipX = -.4
+		hipX := profile.LimbRoots[0]
+		if math.Abs(p.X-profile.LimbRoots[1]) < math.Abs(p.X-profile.LimbRoots[0]) {
+			hipX = profile.LimbRoots[1]
 		}
 		weight := clamp((z-.28)/.27, 0, 1) * math.Exp(-math.Pow((p.X-hipX)/.22, 2))
 		theta := 0.
@@ -92,7 +91,7 @@ func purussaurusStudy(profile reptiles.Profile, phase, yaw, posture float64) ([]
 		if posture < 0 {
 			theta = -.15
 		}
-		dy, dz := p.Y+.075, z-.26
+		dy, dz := p.Y-profile.LimbPoints[0][1], z-profile.LimbPoints[0][2]
 		c, s := math.Cos(theta), math.Sin(theta)
 		p.Y += weight * (dy*c - dz*s - dy)
 		p.Z += side * weight * (dy*s + dz*c - dz)

@@ -62,6 +62,13 @@ profiles:
       - [0.60, 0.90, 0.20, 0.105, 0.28, 0.155]
       - [0.90, 1.10, 0.105, 0.09, 0.155, 0.147]
       - [1.10, 1.37, 0.09, 0.075, 0.147, 0.13]
+    limb-roots: [0.43, -0.40]
+    # Positions are x offsets from each root, y and outward z.
+    limb-points:
+      - [0, -0.075, 0.26]
+      - [-0.04, -0.16, 0.40]
+      - [0.03, -0.23, 0.52]
+    limb-radii: [0.10, 0.08, 0.06]
   - kind: hatzegopteryx
     scaffold: pterosaur
     status: picked

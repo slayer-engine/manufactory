@@ -30,6 +30,9 @@ type Profile struct {
 	FinRoots, FinOrigin                [2]float64
 	FinSections                        [6][4]float64
 	Eye                                [4]float64
+	LimbRoots                          [2]float64
+	LimbPoints                         [3][3]float64
+	LimbRadii                          [3]float64
 }
 
 type authored struct {
@@ -46,6 +49,9 @@ type authored struct {
 	FinOrigin                                *[2]float64    `yaml:"fin-origin"`
 	FinSections                              *[6][4]float64 `yaml:"fin-sections"`
 	Eye                                      *[4]float64
+	LimbRoots                                *[2]float64    `yaml:"limb-roots"`
+	LimbPoints                               *[3][3]float64 `yaml:"limb-points"`
+	LimbRadii                                *[3]float64    `yaml:"limb-radii"`
 }
 
 // Book owns validated study profiles.
@@ -78,7 +84,7 @@ func Read(file string, raw []byte) (*Book, error) {
 		p := Profile{Kind: row.Kind, Scaffold: row.Scaffold, Phase: *row.Phase}
 		switch row.Scaffold {
 		case "pliosaur":
-			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots == nil || row.FinOrigin == nil || row.FinSections == nil || row.Eye == nil {
+			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots == nil || row.FinOrigin == nil || row.FinSections == nil || row.Eye == nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil {
 				return nil, fmt.Errorf("%s: invalid pliosaur controls", file)
 			}
 			p.Scale, p.Sections, p.Masses = *row.Scale, *row.Sections, *row.Masses
@@ -121,11 +127,37 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "crocodylian":
-			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil {
+			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil || row.Body != nil || row.Cage != nil || row.Density != nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots == nil || row.LimbPoints == nil || row.LimbRadii == nil {
 				return nil, fmt.Errorf("%s: invalid crocodylian controls", file)
 			}
 			p.Yaw, p.Posture = *row.Yaw, *row.Posture
 			p.Scale, p.Axial = *row.Scale, *row.Axial
+			p.LimbRoots, p.LimbPoints, p.LimbRadii = *row.LimbRoots, *row.LimbPoints, *row.LimbRadii
+			for _, n := range p.LimbRoots {
+				if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 1.8 {
+					return nil, fmt.Errorf("%s: invalid crocodylian limb roots", file)
+				}
+			}
+			if p.LimbRoots[0] <= p.LimbRoots[1] {
+				return nil, fmt.Errorf("%s: invalid crocodylian limb roots", file)
+			}
+			for i, point := range p.LimbPoints {
+				for _, n := range point {
+					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 1.5 {
+						return nil, fmt.Errorf("%s: invalid crocodylian limb point %d", file, i)
+					}
+				}
+				if math.IsNaN(p.LimbRadii[i]) || math.IsInf(p.LimbRadii[i], 0) || p.LimbRadii[i] < .001 || p.LimbRadii[i] > 1 {
+					return nil, fmt.Errorf("%s: invalid crocodylian limb radius %d", file, i)
+				}
+				if i > 0 {
+					prev := p.LimbPoints[i-1]
+					dx, dy, dz := point[0]-prev[0], point[1]-prev[1], point[2]-prev[2]
+					if dx*dx+dy*dy+dz*dz < 1e-10 {
+						return nil, fmt.Errorf("%s: coincident crocodylian joints", file)
+					}
+				}
+			}
 			for i, s := range p.Axial {
 				for _, number := range s {
 					if math.IsNaN(number) || math.IsInf(number, 0) || math.Abs(number) > 1.8 {
@@ -137,7 +169,7 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "pterosaur":
-			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil || row.Body == nil || row.Cage == nil || row.Density == nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil {
+			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil || row.Body == nil || row.Cage == nil || row.Density == nil || row.FinRoots != nil || row.FinOrigin != nil || row.FinSections != nil || row.Eye != nil || row.LimbRoots != nil || row.LimbPoints != nil || row.LimbRadii != nil {
 				return nil, fmt.Errorf("%s: invalid pterosaur controls", file)
 			}
 			p.Fold, p.Seconds = *row.Fold, *row.Seconds
