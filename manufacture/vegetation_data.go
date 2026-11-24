@@ -3,97 +3,33 @@ package manufacture
 import (
 	_ "embed"
 	"fmt"
-	"strings"
 
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/manufacture/profilecheck"
-	"github.com/janearc/slayer/maths"
-	"gopkg.in/yaml.v3"
+	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufacture/plants/seasonal"
 )
 
-//go:embed plants/plant-profiles.yaml
-var plantProfilesRaw []byte
+var plantProfilesRaw = seasonal.Embedded()
 
 //go:embed plant-choices.yaml
 var plantChoicesRaw []byte
 
 var plantChoices = readPlantChoices(plantChoicesRaw)
-var plantProfiles = readPlantProfiles(plantProfilesRaw)
+var defaultPlantProfiles = mustPlantProfiles(plantProfilesRaw)
 
-// plantProfile is a private, authored construction book, not a growth survey.
-type plantProfile struct {
-	cells                                         *plantCellStore
-	Kind, Form, Status, By, Date, Source          string
-	Scale                                         struct{ Minimum, Maximum float64 }
-	Slenderness, Trunk, Reach, Contraction, Taper float64
-	RadiusPower                                   float64 `yaml:"radius-power"`
-	Fork, Twist, Upward                           float64
-	LeaderGain                                    float64 `yaml:"leader-gain"`
-	StemSpread                                    float64 `yaml:"stem-spread"`
-	Orders, Children, Stems                       int
-	Leader, Deciduous                             bool
-	Bark, Green, Autumn, Dry                      maths.Light
-	LeafShape                                     string  `yaml:"leaf-shape"`
-	LeafLength                                    float64 `yaml:"leaf-length"`
-	LeafWidth                                     float64 `yaml:"leaf-width"`
-	LeafThickness                                 float64 `yaml:"leaf-thickness"`
-	Lobes                                         int
-	LobeDepth                                     float64 `yaml:"lobe-depth"`
-	CellLength                                    float64 `yaml:"cell-length"`
-	CellSpacing                                   float64 `yaml:"cell-spacing"`
-	TwigCount                                     int     `yaml:"twig-count"`
-	TwigLength                                    float64 `yaml:"twig-length"`
-	TwigRadius                                    float64 `yaml:"twig-radius"`
-	LeafPairs                                     int     `yaml:"leaf-pairs"`
-	RosetteLeaves                                 int     `yaml:"rosette-leaves"`
-	RosetteAngle                                  float64 `yaml:"rosette-angle"`
-	Roots                                         *plantRoots
-}
+const maximumPlantFigure = seasonal.MaximumFigure
 
-// PlantProfiles is a checked book of species profiles. Its data is private
-// so a constructed plant is independent of later edits to the source bytes.
-type PlantProfiles struct{ profiles map[string]plantProfile }
+type plantProfile = seasonal.Profile
 
-// ReadPlantProfiles reads an authored profile book without registering its
-// species globally. A malformed, empty or oversized book is refused.
+type PlantProfiles struct{ book *seasonal.Book }
+
 func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
-	rows, err := profilecheck.PlantRows[plantProfile](file, raw, optionalPlantNumber)
+	policy := &seasonal.Policy{Value: plantValue, Sow: func(n uint64) branching.Seed { return sow(n) }}
+	book, err := seasonal.Read(file, raw, policy)
 	if err != nil {
 		return nil, err
 	}
-	profiles := make(map[string]plantProfile, len(rows))
-	cells := &plantCellStore{}
-	for _, profile := range rows {
-		if !profilecheck.Authored(profile.Kind, profile.Status, profile.By, profile.Date, profile.Source) ||
-			profiles[profile.Kind].Kind != "" {
-			return nil, fmt.Errorf("manufacture: %s: invalid authored plant profile %q", file, profile.Kind)
-		}
-		if err := profile.valid(); err != nil {
-			return nil, fmt.Errorf("%s: %w", file, err)
-		}
-		profile.cells = cells
-		profiles[profile.Kind] = profile
-	}
-	return &PlantProfiles{profiles: profiles}, nil
-}
-
-// Fields for the other foliage form need not be written. A non-leader also
-// has no leader gain; explicit null is refused even for optional fields.
-func optionalPlantNumber(profile *yaml.Node, path string) bool {
-	leader := profilecheck.Alias(profilecheck.Field(profile, "leader"))
-	if path == "leader-gain" && (leader == nil || strings.EqualFold(leader.Value, "false")) {
-		return true
-	}
-	form := profilecheck.Alias(profilecheck.Field(profile, "form"))
-	if form != nil {
-		switch form.Value {
-		case "twig":
-			return path == "rosette-leaves" || path == "rosette-angle"
-		case "rosette":
-			return path == "twig-count" || path == "twig-length" || path == "leaf-pairs"
-		}
-	}
-	return false
+	return &PlantProfiles{book: book}, nil
 }
 
 // NewPlant makes a species from this book, without consulting the registry.
@@ -101,7 +37,7 @@ func (book *PlantProfiles) NewPlant(name string) (Kind, error) {
 	if book == nil {
 		return Kind{}, fmt.Errorf("manufacture: no plant profile book")
 	}
-	profile, found := book.profiles[name]
+	profile, found := book.book.Get(name)
 	if !found {
 		return Kind{}, fmt.Errorf("manufacture: no plant profile %q", name)
 	}
@@ -136,13 +72,13 @@ func (b *PlantProfiles) NewQuercusIlex() (Kind, error)  { return b.NewPlant("que
 func (b *PlantProfiles) NewEricaArborea() (Kind, error) { return b.NewPlant("erica-arborea") }
 func (b *PlantProfiles) NewSalixAlba() (Kind, error)    { return b.NewPlant("salix-alba") }
 
-// readPlantProfiles retains the checked default book for existing callers.
-func readPlantProfiles(raw []byte) map[string]plantProfile {
+// mustPlantProfiles retains the checked default book for existing callers.
+func mustPlantProfiles(raw []byte) *PlantProfiles {
 	book, err := ReadPlantProfiles("plant-profiles.yaml", raw)
 	if err != nil {
 		panic(err)
 	}
-	return book.profiles
+	return book
 }
 
 // readPlantChoices keeps shared numerical policies in Puzzlemouth data.

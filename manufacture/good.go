@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"errors"
+	"maps"
 	"sort"
 	"time"
 
@@ -345,6 +346,12 @@ func (made good) withMeshGroups(members map[slot][]shape.MeshMember) (good, erro
 			return good{}, err
 		}
 		groups[of] = group
+	}
+	if made.groupParts != nil {
+		made.groupParts = maps.Clone(made.groupParts)
+		for of := range groups {
+			made.groupParts[of] = len(members[of])
+		}
 	}
 	made.groups = groups
 	return made, nil

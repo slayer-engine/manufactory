@@ -115,14 +115,7 @@ func FieldMeshGrid(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec
 	for i := range verts {
 		verts[i] = warp(verts[i])
 	}
-	normals := make([]maths.Vec, len(verts))
-	for _, f := range faces {
-		a, b, c := verts[f[0]], verts[f[1]], verts[f[2]]
-		n := b.Sub(a).Cross(c.Sub(a))
-		for _, p := range f {
-			normals[p] = normals[p].Add(n)
-		}
-	}
+	normals := AreaNormals(verts, faces)
 	skin, e := shape.NewMesh(verts, faces, normals, true)
 	if e != nil {
 		return nil, fmt.Errorf("implicit bioform skin: %w", e)

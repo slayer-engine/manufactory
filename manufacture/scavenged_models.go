@@ -30,7 +30,7 @@ var scavengedModels = sync.OnceValues(func() (map[string]func() (Kind, error), e
 			add(prefix+"-"+water, func() (Kind, error) { return defaultKelpProfiles.NewGiantKelp(water, forest) })
 		}
 	}
-	plants := &PlantProfiles{profiles: plantProfiles}
+	plants := defaultPlantProfiles
 	for _, name := range []string{"valley-oak", "alder", "poplar", "manzanita", "chaparral-brush", "joshua-tree", "kandelia-obovata", "aegiceras-corniculatum", "avicennia-marina", "bruguiera-gymnorhiza", "sonneratia-apetala", "pandanus-tectorius", "scaevola-taccada", "metrosideros-polymorpha", "barringtonia-asiatica", "quercus-ilex", "erica-arborea", "salix-alba"} {
 		add(name, func() (Kind, error) { return plants.NewPlant(name) })
 	}

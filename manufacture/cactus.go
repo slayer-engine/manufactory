@@ -1,13 +1,10 @@
 package manufacture
 
 import (
-	"fmt"
-	"math"
 	"sync"
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/manufacture/plants/cacti"
-	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
 )
@@ -15,24 +12,13 @@ import (
 // columnarCactus is authored desert scenery, not an age or water-storage model.
 type columnarCactus struct {
 	name        string
-	values      map[string]float64
+	recipe      *cacti.Recipe
 	spinesCache *sync.Map
 }
 
-// value chooses immutable authored species data, with shared detail policies
-// from the number book.
-func (plant columnarCactus) value(name string) float64 {
-	if value, found := plant.values[name]; found {
-		return value
-	}
-	return cactusValue(name)
-}
+func (plant columnarCactus) value(name string) float64 { return plant.recipe.Value(name) }
 
-// cactusColumn retains the physical path independently of mesh detail.
-type cactusColumn struct {
-	stem cactusStem
-	pose maths.Subspace
-}
+type cactusColumn = cacti.Column
 
 // cactusValue keeps all picked cactus controls in the shared Pzm number book.
 func cactusValue(name string) float64 { return plantValue("cactus-" + name) }
@@ -46,11 +32,11 @@ func (plant columnarCactus) madeAt(from seed, detail string) (good, error) {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, errGood
 	}
-	if err := plant.validCactusChoices(); err != nil {
+	if err := plant.recipe.Validate(); err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
 	}
-	columns := plant.columns(from)
+	columns := plant.recipe.Columns(from)
 	made := plant.body(columns, detail)
 	return plant.spines(made, columns, detail)
 }
@@ -62,95 +48,28 @@ func (plant columnarCactus) body(columns []cactusColumn, detail string) good {
 		leaf: plain("cactus spines", plant.value("spine-r"), plant.value("spine-g"), plant.value("spine-b")),
 	}}
 	first := columns[spaceZero]
-	extent := transformed(first.stem.bounds(plant.value("spine-length")), first.pose)
+	extent := transformed(first.Stem.Bounds(plant.value("spine-length")), first.Pose)
 	for _, column := range columns {
-		stem, fine := plant.surface(column, detail)
-		made.parts = append(made.parts, part{shape: stem, fine: fine, space: column.pose, of: body})
-		box := transformed(column.stem.bounds(plant.value("spine-length")), column.pose)
+		stem, sides := plant.recipe.Surface(column, detail)
+		made.parts = append(made.parts, part{shape: cactusStem(stem), fine: cut{around: sides}, space: column.Pose, of: body})
+		box := transformed(column.Stem.Bounds(plant.value("spine-length")), column.Pose)
 		extent = enclosing(extent, box)
 	}
 	made.extent = &extent
 	return made
 }
 
-// columns selects zero or more arms around a single upright stem.
-func (plant columnarCactus) columns(from seed) []cactusColumn {
-	height := plant.pick(from, "height", spaceZero)
-	radius := plant.pick(from, "radius", spaceOne)
-	columns := []cactusColumn{{stem: cactusStem{Run: height, Radius: radius,
-		Ribs: int(plant.value("ribs")), Depth: plant.value("pleat-depth")}, pose: maths.Local()}}
-	counts := span{least: plant.value("arms-minimum"), most: plant.value("arms-maximum")}
-	count := counts.count(from.draw(picking, spaceZero, intPairCount))
-	for index := range count {
-		columns = append(columns, plant.arm(from, index, count, height, radius))
-	}
-	return columns
-}
-
-// cactusPick samples a named, picked physical range without coupling channels.
-func (plant columnarCactus) pick(from seed, name string, index int) float64 {
-	rangeOf := span{least: plant.value(name + "-minimum"), most: plant.value(name + "-maximum")}
-	return rangeOf.pick(from.draw(picking, index, spaceZero))
-}
-
-// arm begins inside the trunk and curves out into a separate upright column.
-func (plant columnarCactus) arm(from seed, index, count int, height, radius float64) cactusColumn {
-	branch := from.sprout(index, spaceOne)
-	turn := fullTurn * (float64(index)/float64(count) +
-		plant.value("arm-turn-variation")*branch.swing(growing, index, spaceZero))
-	sine, cosine := math.Sincos(turn)
-	attachment := plant.pick(branch, "attachment", spaceZero) * height
-	inset := radius * plant.value("root-radius-share")
-	at := maths.V(inset*cosine, attachment, -inset*sine)
-	pose := maths.NewSubspace(at, maths.Rotation(maths.YAxis, turn), spaceOne)
-	return cactusColumn{stem: cactusStem{Run: plant.pick(branch, "arm-run", spaceOne),
-		Radius: radius * plant.value("arm-radius-share"),
-		Bend:   plant.pick(branch, "bend", intPairCount),
-		Ribs:   int(plant.value("ribs")), Depth: plant.value("pleat-depth")}, pose: pose}
-}
-
-// surface changes path sampling and pleat resolution, never arm dimensions.
-func (plant columnarCactus) surface(column cactusColumn, detail string) (cactusStem, cut) {
-	stem := column.stem
-	stem.Curve = int(plant.value("curve-" + detail))
-	stem.Cap = int(plant.value("cap-" + detail))
-	sides := int(plant.value("sides-" + detail))
-	if detail == "hull" || detail == "clumps" {
-		stem.Depth = spaceZero
-	}
-	return stem, cut{around: sides}
-}
-
 // cactusStem carries a columnar cactus part through manufacture's mesh API.
 type cactusStem cacti.Stem
 
-func (stem cactusStem) part() cacti.Stem {
-	return cacti.Stem(stem)
-}
-
 func (stem cactusStem) skin(fine cut) surface {
-	var skin surface
-	stem.part().Skin(fine.around,
-		func(a, b, c maths.Vec) { skin = append(skin, face{a, b, c}) },
-		func(a, b, c, d maths.Vec) { skin = quad(skin, a, b, c, d) })
-	return skin
+	return cacti.Skin[face](cacti.Stem(stem), fine.around)
 }
-
-func (stem cactusStem) bounds(spineLength float64) maths.Box {
-	return stem.part().Bounds(spineLength)
-}
-
-// cactusSpineCache has only the two supported physical-spine detail keys.
-var cactusSpineCache sync.Map
 
 // cactusSpine shares one physical cone without scaling it to plant size.
 func (plant columnarCactus) spine(detail string) (*mesh.Mesh, error) {
-	cache := plant.spinesCache
-	if cache == nil {
-		cache = &cactusSpineCache
-	}
 	key := struct{ name, detail string }{plant.name, detail}
-	if known, found := cache.Load(key); found {
+	if known, found := plant.spinesCache.Load(key); found {
 		return known.(*mesh.Mesh), nil
 	}
 	length := measure.Metres(plant.value("spine-length"))
@@ -164,7 +83,7 @@ func (plant columnarCactus) spine(detail string) (*mesh.Mesh, error) {
 	if err != nil {
 		return nil, err
 	}
-	actual, _ := cache.LoadOrStore(key, made)
+	actual, _ := plant.spinesCache.LoadOrStore(key, made)
 	return actual.(*mesh.Mesh), nil
 }
 
@@ -182,7 +101,7 @@ func (plant columnarCactus) spines(made good, columns []cactusColumn, detail str
 	}
 	var members []shape.MeshMember
 	for _, column := range columns {
-		members, err = column.stem.part().Spines(members, prototype, column.pose,
+		members, err = column.Stem.Spines(members, prototype, column.Pose,
 			plant.value("spine-spacing"), plant.value("spine-root-share"), int(plant.value("maximum-spines")))
 		if err != nil {
 			// Its caller refuses the incomplete cactus.
@@ -198,109 +117,4 @@ func (plant columnarCactus) spines(made good, columns []cactusColumn, detail str
 	}
 	made.groups = map[slot]*shape.MeshGroup{leaf: group}
 	return made, nil
-}
-
-// validCactusChoices bounds private data edits before integer loops and sweeps.
-func (plant columnarCactus) validCactusChoices() error {
-	// Tiny positive dimensions can collapse after rounding when a stem is
-	// meshed. These are numerical margins, not botanical measurements.
-	largest := math.Max(plant.value("height-maximum"), math.Max(plant.value("radius-maximum"), plant.value("arm-run-maximum")))
-	minimum := math.Max(1e-9, largest*1e-9)
-	for _, name := range []string{"height", "radius", "arm-run", "bend", "attachment"} {
-		low, high := plant.value(name+"-minimum"), plant.value(name+"-maximum")
-		if !positive(low) || low < minimum || !positive(high) || high < low ||
-			high > plantValue("maximum-cactus-metres") {
-			return fmt.Errorf("manufacture: invalid cactus range %s", name)
-		}
-	}
-	for _, name := range []string{"ribs", "maximum-spines", "arms-minimum", "arms-maximum"} {
-		value := plant.value(name)
-		if !cactusBetween(value, spaceZero, plantValue("maximum-cactus-count")) ||
-			value != math.Trunc(value) {
-			return fmt.Errorf("manufacture: invalid cactus count %s", name)
-		}
-	}
-	if err := plant.validCactusShape(); err != nil {
-		return err
-	}
-	return plant.validCactusDetail()
-}
-
-// cactusBetween explicitly refuses NaN as well as infinities outside a range.
-func cactusBetween(value, low, high float64) bool { return value >= low && value <= high }
-
-// validCactusShape prevents an arm's inner bend from folding over itself.
-func (plant columnarCactus) validCactusShape() error {
-	if plant.value("arms-minimum") > plant.value("arms-maximum") ||
-		plant.value("arms-maximum") > plantValue("maximum-stems") ||
-		plant.value("ribs") < leastAround || plant.value("ribs") > mostAround ||
-		plant.value("maximum-spines") < spaceOne {
-		return fmt.Errorf("manufacture: excessive cactus construction")
-	}
-	armRadius := plant.value("radius-maximum") * plant.value("arm-radius-share")
-	rootEnvelope := math.Hypot(plant.value("root-radius-share"), plant.value("arm-radius-share"))
-	innerSkin := spaceOne - 2*plant.value("pleat-depth")
-	if !positive(armRadius) || armRadius >= plant.value("bend-minimum") ||
-		!(rootEnvelope < innerSkin) ||
-		plant.value("attachment-maximum") >= spaceOne ||
-		!cactusBetween(plant.value("pleat-depth"), spaceZero, plantValue("maximum-pleat-depth")) ||
-		!cactusBetween(plant.value("root-radius-share"), spaceZero, spaceOne) ||
-		!cactusBetween(plant.value("arm-turn-variation"), spaceZero, spaceHalf) {
-		return fmt.Errorf("manufacture: invalid cactus arm or pleat")
-	}
-	return plant.validCactusSpines()
-}
-
-// validCactusSpines checks fixed physical microgeometry and its painted
-// colours.
-func (plant columnarCactus) validCactusSpines() error {
-	for _, name := range []string{"spine-length", "spine-radius", "spine-spacing"} {
-		if !positive(plant.value(name)) || plant.value(name) > plantValue("maximum-cactus-metres") {
-			return fmt.Errorf("manufacture: invalid cactus %s", name)
-		}
-	}
-	// The cone's cap has area proportional to radius squared; finite but
-	// vanishing radii otherwise become zero-area triangles.
-	if plant.value("spine-radius") < math.Max(1e-9, plant.value("spine-length")*1e-9) || plant.value("spine-length") < 1e-9 {
-		return fmt.Errorf("manufacture: cactus spine is too small to mesh")
-	}
-	if !cactusBetween(plant.value("spine-root-share"), spaceZero, spaceOne) {
-		return fmt.Errorf("manufacture: invalid cactus spine root")
-	}
-	// Check the worst possible selected size and arm count before converting
-	// ratios to integers or allocating any spine instances.
-	rows := math.Floor(plant.value("height-maximum")/plant.value("spine-spacing")) +
-		plant.value("arms-maximum")*math.Floor(plant.value("arm-run-maximum")/plant.value("spine-spacing"))
-	if math.IsNaN(rows) || math.IsInf(rows, 0) ||
-		rows > plant.value("maximum-spines")/plant.value("ribs") {
-		return fmt.Errorf("manufacture: cactus exceeds spine budget")
-	}
-	for _, name := range []string{"green-r", "green-g", "green-b", "spine-r", "spine-g", "spine-b"} {
-		if !cactusBetween(plant.value(name), spaceZero, spaceOne) {
-			return fmt.Errorf("manufacture: invalid cactus colour %s", name)
-		}
-	}
-	return nil
-}
-
-// validCactusDetail bounds all path and ring subdivisions before allocation.
-func (plant columnarCactus) validCactusDetail() error {
-	for _, detail := range Complexities() {
-		for _, field := range []string{"curve-", "cap-", "sides-"} {
-			value := plant.value(field + detail)
-			if !cactusBetween(value, spaceOne, mostAround) || value != math.Trunc(value) {
-				return fmt.Errorf("manufacture: invalid cactus detail %s%s", field, detail)
-			}
-		}
-		if plant.value("sides-"+detail) < leastAround {
-			return fmt.Errorf("manufacture: cactus ring cannot close")
-		}
-	}
-	for _, detail := range []string{"quick", "demo"} {
-		value := plant.value("spine-sides-" + detail)
-		if !cactusBetween(value, leastAround, mostAround) || value != math.Trunc(value) {
-			return fmt.Errorf("manufacture: invalid cactus spine detail %s", detail)
-		}
-	}
-	return nil
 }

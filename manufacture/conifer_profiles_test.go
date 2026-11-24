@@ -238,7 +238,11 @@ func TestConiferBookCacheBoundsAndRetainsExactGeometry(t *testing.T) {
 		t.Fatal(err)
 	}
 	store := &shootStore{limit: 1}
-	spec := book.profiles["spruce"].Needle.geometry()
+	profile, _, err := book.book.Select("spruce")
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := profile.Needle.Geometry()
 	first, err := store.prototype(3, 0, 0, "quick", spec)
 	if err != nil {
 		t.Fatal(err)
@@ -247,7 +251,7 @@ func TestConiferBookCacheBoundsAndRetainsExactGeometry(t *testing.T) {
 	if err != nil || first != again {
 		t.Fatalf("same profile did not reuse its prototype: %v", err)
 	}
-	spec.width *= 2
+	spec.Width *= 2
 	second, err := store.prototype(3, 0, 0, "quick", spec)
 	if err != nil {
 		t.Fatal(err)

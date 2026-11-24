@@ -58,6 +58,32 @@ func Loft[F Triangle](rings [][]maths.Vec) []F {
 	return skin
 }
 
+// IndexedLoftFaces joins equal rings and caps them with two final vertices.
+// Side faces precede the first and last cap fans.
+func IndexedLoftFaces(rows, around int) [][3]int {
+	var faces [][3]int
+	for i := 0; i < rows-1; i++ {
+		for j := 0; j < around; j++ {
+			a := i*around + j
+			b := i*around + (j+1)%around
+			c, d := b+around, a+around
+			faces = append(faces, [3]int{a, b, c}, [3]int{a, c, d})
+		}
+	}
+	for end, i := range []int{0, rows - 1} {
+		n := rows*around + end
+		for j := 0; j < around; j++ {
+			k := (j + 1) % around
+			if i == 0 {
+				faces = append(faces, [3]int{n, k, j})
+			} else {
+				faces = append(faces, [3]int{n, i*around + j, i*around + k})
+			}
+		}
+	}
+	return faces
+}
+
 // Volume is the signed volume held by an ordered triangle skin.
 func Volume[F Triangle](skin []F) float64 {
 	volume := float64(0)
@@ -144,4 +170,11 @@ func JointLoft(centres []maths.Vec, radii [][2]float64, material *thing.Material
 		rings = append(rings, Ring(p, a.Scale(radii[i][0]), b.Scale(radii[i][1]), bend))
 	}
 	return LoftPiece(rings, material, at)
+}
+
+// HasArea rejects a repeated or nearly collinear triangle.
+func HasArea[F Triangle](one F) bool {
+	first, second := one[1].Sub(one[0]), one[2].Sub(one[0])
+	across := first.Cross(second)
+	return across.Dot(across) > 1e-12*1e-12*first.Dot(first)*second.Dot(second)
 }

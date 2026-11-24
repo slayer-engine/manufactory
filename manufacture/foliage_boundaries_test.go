@@ -57,8 +57,8 @@ func TestRecursiveFoliagePropagatesPrototypeAndBarkRefusals(t *testing.T) {
 		}
 	}
 	row := norwayRow()
-	row.foliageStyle = 1
-	row.grows.trunk.sides = 2
+	row.FoliageStyle = 1
+	row.Grows.Trunk.Sides = 2
 	if _, err := row.madeAt(Sow(5), "quick"); !errors.Is(err, errCut) {
 		t.Fatalf("recursive tree lost scaffold cause: %v", err)
 	}

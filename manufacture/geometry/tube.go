@@ -2,6 +2,7 @@ package geometry
 
 import (
 	"errors"
+	"fmt"
 	"math"
 
 	"github.com/janearc/slayer/maths"
@@ -9,6 +10,7 @@ import (
 )
 
 var (
+	ErrCut        = fmt.Errorf("manufacture: a ring is cut into %d to %d sides", 3, 64)
 	ErrTubeLength = errors.New("manufacture: a tube needs a length " +
 		"above nought, with an end")
 	ErrTubeFoot = errors.New("manufacture: a tube needs a radius at " +

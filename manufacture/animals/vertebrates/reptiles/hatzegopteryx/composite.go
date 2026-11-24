@@ -92,7 +92,6 @@ func hatzBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error) {
 	}
 	const around = 24
 	var rest, posed []maths.Vec
-	var faces [][3]int
 	for i, p := range c {
 		axis := c[min(i+1, len(c)-1)].Sub(c[max(i-1, 0)]).Unit()
 		u := axis.Cross(maths.V(0, 0, 1)).Unit()
@@ -105,38 +104,16 @@ func hatzBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error) {
 			posed = append(posed, hatzNeckPose(q, seconds, weight))
 		}
 	}
-	for i := 0; i < len(c)-1; i++ {
-		for j := 0; j < around; j++ {
-			a := i*around + j
-			b := i*around + (j+1)%around
-			d := a + around
-			z := b + around
-			faces = append(faces, [3]int{a, b, z}, [3]int{a, z, d})
-		}
-	}
 	for _, i := range []int{0, len(c) - 1} {
 		p := c[i]
-		n := len(rest)
 		rest = append(rest, p)
 		weight := math.Max(0, math.Min(1, (p.Y-2.8)/.9))
 		posed = append(posed, hatzNeckPose(p, seconds, weight))
-		for j := 0; j < around; j++ {
-			k := (j + 1) % around
-			if i == 0 {
-				faces = append(faces, [3]int{n, k, j})
-			} else {
-				faces = append(faces, [3]int{n, i*around + j, i*around + k})
-			}
-		}
+
 	}
-	vol := 0.0
-	for _, f := range faces {
-		vol += posed[f[0]].Dot(posed[f[1]].Cross(posed[f[2]]))
-	}
-	if vol < 0 {
-		for i := range faces {
-			faces[i][1], faces[i][2] = faces[i][2], faces[i][1]
-		}
+	faces := geometry.IndexedLoftFaces(len(c), around)
+	if geometry.SignedVolume6(posed, faces) < 0 {
+		geometry.ReverseFaces(faces)
 	}
 	return mesh.NewWithRestPoints(posed, rest, faces, geometry.SmoothNormals(posed, faces), true)
 }
@@ -219,14 +196,9 @@ func hatzWingSurfaceWithProfile(profile reptiles.Profile, s, e, w, tip, inner ma
 	reference := hatzWingPoints(rs, re, rw, rt, ri, 0, side, 0)
 	target := hatzSurfaceArea(reference)
 	low, high := 0.0, .8
-	for i := 0; i < 24; i++ {
-		mid := (low + high) / 2
-		if hatzSurfaceArea(hatzWingPoints(s, e, w, tip, inner, fold, side, mid)) < target {
-			low = mid
-		} else {
-			high = mid
-		}
-	}
+	low, high = maths.Bisect(low, high, 24, func(mid float64) bool {
+		return hatzSurfaceArea(hatzWingPoints(s, e, w, tip, inner, fold, side, mid)) < target
+	})
 	amplitude := (low + high) / 2
 	if fold == 0 {
 		amplitude = 0
@@ -234,7 +206,6 @@ func hatzWingSurfaceWithProfile(profile reptiles.Profile, s, e, w, tip, inner ma
 	surface := hatzWingPoints(s, e, w, tip, inner, fold, side, amplitude)
 	normal := maths.V(0, 1-fold, side*fold).Unit().Scale(.0075)
 	restNormal := maths.Up.Scale(.0075)
-	n := len(surface)
 	var points, rest []maths.Vec
 	for _, p := range surface {
 		points = append(points, p.Add(normal))
@@ -248,31 +219,9 @@ func hatzWingSurfaceWithProfile(profile reptiles.Profile, s, e, w, tip, inner ma
 	for _, p := range reference {
 		rest = append(rest, p.Sub(restNormal))
 	}
-	idx := func(i, j int) int { return i*(hatzChord+1) + j }
-	var faces [][3]int
-	for i := 0; i < hatzSpan; i++ {
-		for j := 0; j < hatzChord; j++ {
-			a, b, c, d := idx(i, j), idx(i+1, j), idx(i+1, j+1), idx(i, j+1)
-			faces = append(faces, [3]int{a, b, c}, [3]int{a, c, d}, [3]int{a + n, c + n, b + n}, [3]int{a + n, d + n, c + n})
-		}
-	}
-	edge := func(a, b int) { faces = append(faces, [3]int{b, a, a + n}, [3]int{b, a + n, b + n}) }
-	for j := 0; j < hatzChord; j++ {
-		edge(idx(0, j+1), idx(0, j))
-		edge(idx(hatzSpan, j), idx(hatzSpan, j+1))
-	}
-	for i := 0; i < hatzSpan; i++ {
-		edge(idx(i, 0), idx(i+1, 0))
-		edge(idx(i+1, hatzChord), idx(i, hatzChord))
-	}
-	vol := 0.0
-	for _, f := range faces {
-		vol += points[f[0]].Dot(points[f[1]].Cross(points[f[2]]))
-	}
-	if vol < 0 {
-		for i := range faces {
-			faces[i][1], faces[i][2] = faces[i][2], faces[i][1]
-		}
+	faces := sheetFaces(hatzSpan, hatzChord)
+	if geometry.SignedVolume6(points, faces) < 0 {
+		geometry.ReverseFaces(faces)
 	}
 	return mesh.NewWithRestPoints(points, rest, faces, geometry.SmoothNormals(points, faces), true)
 }

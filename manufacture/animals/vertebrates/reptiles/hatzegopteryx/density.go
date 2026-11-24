@@ -69,13 +69,7 @@ func NewDensity(profile reptiles.Profile, phase float64, animated bool, at maths
 		}
 		posed[i] = q
 	}
-	normals := make([]maths.Vec, len(posed))
-	for _, f := range original.Faces {
-		n := posed[f[1]].Sub(posed[f[0]]).Cross(posed[f[2]].Sub(posed[f[0]]))
-		for _, i := range f {
-			normals[i] = normals[i].Add(n)
-		}
-	}
+	normals := geometry.AreaNormals(posed, original.Faces)
 	skin, err := mesh.NewWithRestPoints(posed, rest, original.Faces, normals, true)
 	if err != nil {
 		return nil, err

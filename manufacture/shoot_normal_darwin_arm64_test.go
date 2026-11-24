@@ -28,12 +28,12 @@ func TestShootNormalKeepsOriginalArm64Rounding(t *testing.T) {
 // inlining changed its evaluation order in the initial profile refactor.
 func TestShootPlanKeepsOriginalArm64NeedleNormal(t *testing.T) {
 	plan := planShoot(spruceShootStyle, .025, Sow(0))
-	if len(plan.needles) <= 63 {
+	if len(plan.Needles) <= 63 {
 		t.Fatal("missing reference needle")
 	}
-	needle := plan.needles[63]
-	values := []float64{needle.normal.X, needle.normal.Y, needle.normal.Z,
-		needle.across.X, needle.across.Y, needle.across.Z}
+	needle := plan.Needles[63]
+	values := []float64{needle.Normal.X, needle.Normal.Y, needle.Normal.Z,
+		needle.Across.X, needle.Across.Y, needle.Across.Z}
 	want := []uint64{0x3fde98053c4c8b9f, 0x3fe0ac681eb00619, 0xbfe6a09e667f3bcc,
 		0x3feb63c052232051, 0xbfdd4069f13ccdff, 0x3fcef4c4e924167e}
 	for i, value := range values {

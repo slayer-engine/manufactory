@@ -72,27 +72,13 @@ func NewContinuous(profile reptiles.Profile, phase float64) ([]thing.Thing, erro
 	parts := []thing.Thing{{Shape: skin, Material: coat, Motion: thing.Still(place)}}
 	for _, side := range []float64{-1, 1} {
 		lo, hi := 0., .24
-		for j := 0; j < 28; j++ {
-			z := (lo + hi) / 2
-			if field(maths.V(.87, .025, side*z)) < 0 {
-				lo = z
-			} else {
-				hi = z
-			}
-		}
+		lo, hi = maths.Bisect(lo, hi, 28, func(z float64) bool { return field(maths.V(.87, .025, side*z)) < 0 })
 		at := warp(maths.V(.87, .025, side*((lo+hi)/2+.002)))
 		parts = append(parts, thing.Thing{Shape: shape.Sphere{Radius: .012}, Material: dark, Motion: thing.Still(maths.NewSubspace(at, maths.Identity, 1).Within(place))})
 		for j := 0; j < 8; j++ {
 			x := .95 + .044*float64(j)
 			lo, hi = 0, .18
-			for k := 0; k < 25; k++ {
-				z := (lo + hi) / 2
-				if field(maths.V(x, -.025, side*z)) < 0 {
-					lo = z
-				} else {
-					hi = z
-				}
-			}
+			lo, hi = maths.Bisect(lo, hi, 25, func(z float64) bool { return field(maths.V(x, -.025, side*z)) < 0 })
 			root := warp(maths.V(x, -.027, side*((lo+hi)/2-.003)))
 			tooth, e := reptiles.Tooth(root, .006, .033, 12, .004)
 			if e != nil {

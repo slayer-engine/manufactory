@@ -11,17 +11,6 @@ import (
 // be taught its own size. They are found by the name greedyExtent, and the
 // ones a set asks for come first.
 
-// extent is the box of a bay seal, made once to say.
-func (row baySealKind) extent(from seed) (maths.Box, error) {
-	return greedyExtent(row, from)
-}
-
-// seen is how an eye sees a bay seal, from its extent.
-func (row baySealKind) seen(from seed, at maths.Subspace,
-	by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
 // extent is the box of a voyager's part, made once to say.
 func (row voyagerMaker) extent(from seed) (maths.Box, error) {
 	return greedyExtent(row, from)
@@ -193,17 +182,6 @@ func (row cityMaker) seen(from seed, at maths.Subspace,
 	return seenFrom(row, from, at, by)
 }
 
-// extent is the box of a walrus, made once to say.
-func (row walrusKind) extent(from seed) (maths.Box, error) {
-	return greedyExtent(row, from)
-}
-
-// seen is how an eye sees a walrus, from its extent.
-func (row walrusKind) seen(from seed, at maths.Subspace,
-	by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
 // extent is the box of a saucer, made once to say.
 func (row saucer) extent(from seed) (maths.Box, error) {
 	return greedyExtent(row, from)
@@ -244,17 +222,6 @@ func (row truck) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees a truck, from its extent.
 func (row truck) seen(from seed, at maths.Subspace,
-	by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
-// extent is the box of a lofted seal, made once to say.
-func (row sealLoftedKind) extent(from seed) (maths.Box, error) {
-	return greedyExtent(row, from)
-}
-
-// seen is how an eye sees a lofted seal, from its extent.
-func (row sealLoftedKind) seen(from seed, at maths.Subspace,
 	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
@@ -512,17 +479,6 @@ func (row cityFamily) seen(from seed, at maths.Subspace,
 	return seenFrom(row, from, at, by)
 }
 
-// extent is the box of a seal's bones, made once to say.
-func (row harborSealBonesKind) extent(from seed) (maths.Box, error) {
-	return greedyExtent(row, from)
-}
-
-// seen is how an eye sees a seal's bones, from its extent.
-func (row harborSealBonesKind) seen(from seed, at maths.Subspace,
-	by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
 // extent is the box of a fire, made once to say.
 func (row fire) extent(from seed) (maths.Box, error) {
 	return greedyExtent(row, from)
@@ -690,17 +646,6 @@ func (row frontageRow) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees a shop front, from its extent.
 func (row frontageRow) seen(from seed, at maths.Subspace,
-	by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
-// extent is the box of a harbor seal, made once to say.
-func (row harborSealKind) extent(from seed) (maths.Box, error) {
-	return greedyExtent(row, from)
-}
-
-// seen is how an eye sees a harbor seal, from its extent.
-func (row harborSealKind) seen(from seed, at maths.Subspace,
 	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }

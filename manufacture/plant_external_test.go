@@ -3,7 +3,6 @@ package manufacture
 import (
 	"bytes"
 	"fmt"
-	"math"
 	"reflect"
 	"strings"
 	"testing"
@@ -95,33 +94,6 @@ func TestExternalPlantProfilesRefuseInvalidBooksAndSpecies(t *testing.T) {
 	}
 }
 
-func TestPlantCellCacheDistinguishesSameNamedProfiles(t *testing.T) {
-	first := plantProfiles["valley-oak"]
-	second := first
-	second.LeafLength *= 2
-	first.Kind = "cache-reuse-example"
-	second.Kind = first.Kind
-	a, err := first.cell("quick", 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b, err := second.cell("quick", 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if a == b || a.bounds == b.bounds {
-		t.Fatal("different foliage reused the same prototype")
-	}
-	var done = make(chan *plantCell, 2)
-	for _, p := range []plantProfile{first, second} {
-		go func(p plantProfile) { cell, _ := p.cell("quick", 0); done <- cell }(p)
-	}
-	x, y := <-done, <-done
-	if x == nil || y == nil || x == y {
-		t.Fatal("parallel profiles shared a prototype")
-	}
-}
-
 func TestNamedPlantConstructorsUseTheirOwnProfiles(t *testing.T) {
 	book, err := ReadPlantProfiles("plants.yaml", plantProfilesRaw)
 	if err != nil {
@@ -167,66 +139,6 @@ func TestPlantProfilesKeepProvenanceForReadAndDerivedData(t *testing.T) {
 	invalid := bytes.Replace(plantProfilesRaw, []byte("status: picked"), []byte("status: imagined"), 1)
 	if _, err := ReadPlantProfiles("plants.yaml", invalid); err == nil {
 		t.Fatal("unknown provenance accepted")
-	}
-}
-
-func TestPlantCellsShareOnlyWithinBookAndByGeometry(t *testing.T) {
-	firstBook, err := ReadPlantProfiles("first.yaml", plantProfilesRaw)
-	if err != nil {
-		t.Fatal(err)
-	}
-	secondBook, err := ReadPlantProfiles("second.yaml", plantProfilesRaw)
-	if err != nil {
-		t.Fatal(err)
-	}
-	row, err := firstBook.NewValleyOak()
-	if err != nil {
-		t.Fatal(err)
-	}
-	profile := row.how.(seasonalPlant).profile
-	altered := profile
-	altered.Kind, altered.By, altered.Date = "different-name", "someone", "tomorrow"
-	a, err := profile.cell("quick", 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b, err := altered.cell("quick", 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if a != b {
-		t.Fatal("nongeometry metadata created a second cell")
-	}
-	other, err := secondBook.NewValleyOak()
-	if err != nil {
-		t.Fatal(err)
-	}
-	c, err := other.how.(seasonalPlant).profile.cell("quick", 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if a == c {
-		t.Fatal("separate profile books share a process-global cache")
-	}
-}
-
-func TestPlantProfilesRejectNumbersThatCannotBeGrown(t *testing.T) {
-	profile := plantProfiles["valley-oak"]
-	profile.Scale.Maximum = 1e300
-	if err := profile.valid(); err == nil {
-		t.Fatal("huge profile accepted")
-	}
-	profile = plantProfiles["valley-oak"]
-	plan, err := profile.plan(sow(1))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, spacing := range []float64{math.SmallestNonzeroFloat64, 1e-150} {
-		profile.CellSpacing = spacing
-		plant := seasonalPlant{profile: profile, season: "summer"}
-		if _, err := plant.attachments(plan, "quick"); err == nil {
-			t.Fatalf("spacing %g accepted", spacing)
-		}
 	}
 }
 

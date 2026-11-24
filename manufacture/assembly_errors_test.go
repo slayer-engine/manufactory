@@ -22,7 +22,7 @@ func TestAssemblyPreservesLimbAndFormRefusals(t *testing.T) {
 		func() (growth, error) { return stemCarrying(0, 0, []sleeve{skin}, ring{}, 1, 0, []sleeve{skin}) },
 		func() (growth, error) { return stemCarrying(1, 0, []sleeve{skin}, ring{}, 0, 0, []sleeve{skin}) },
 		func() (growth, error) { return trunkCarrying(sleeve{}, 1, 1, spruceHabit(), growth{}) },
-		func() (growth, error) { return (whorled{}).branching(skin, skin, 1, atQuick) },
+		func() (growth, error) { return (whorled{}).Branching(skin, skin, 1, int(leaf)) },
 	} {
 		if _, err := make(); !errors.Is(err, errLimb) {
 			t.Fatalf("assembly lost the invalid-limb cause: %v", err)

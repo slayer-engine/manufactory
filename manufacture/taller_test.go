@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/plants/conifers"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -181,7 +182,7 @@ func TestAGrownLimbFlows(t *testing.T) {
 		Girth: measure.Metres(0.1)}}
 	bent := func(pieces int, droop, wander float64) (sharpest, out float64) {
 		widths := girths(1, 0.75, 0.5, 0.25)
-		bark, err := sleeved(resampled(widths, pieces+1),
+		bark, err := sleeved(conifers.Resampled(widths, pieces+1),
 			5, body)
 		if err != nil {
 			t.Fatal(err)

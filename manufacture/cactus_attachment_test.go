@@ -15,7 +15,7 @@ func TestSaguaroArmCapsRemainBuriedInsideThePleatedTrunk(test *testing.T) {
 	if !(math.Hypot(root, arm) < trough) {
 		test.Fatal("an arm cap can protrude through a pleat trough", root, arm, trough)
 	}
-	if err := plant.validCactusShape(); err != nil {
+	if err := plant.recipe.Validate(); err != nil {
 		test.Fatal(err)
 	}
 }

@@ -8,6 +8,7 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/numbers"
+	"github.com/janearc/slayer/manufacture/plants/conifers"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
@@ -31,25 +32,7 @@ func shootValue(name string) float64 {
 	return value.Value
 }
 
-// shootAxis is one continuing woody axis and its recursive parent.
-type shootAxis struct {
-	at, direction, normal maths.Vec
-	length, radius        float64
-	parent, order         int
-}
-
-// attachedNeedle keeps physical leaf dimensions separate from shoot size.
-type attachedNeedle struct {
-	root, tip, across, normal maths.Vec
-	width, thickness          float64
-	axis, rank                int
-}
-
-// shootPlan is the botanical scaffold. Detail changes only its surfaces.
-type shootPlan struct {
-	axes    []shootAxis
-	needles []attachedNeedle
-}
+type shootPlan = conifers.Plan
 
 // shootPrototype is shared geometry, not a new copy for every branchlet.
 type shootPrototype struct {
@@ -63,11 +46,7 @@ type shootKey struct {
 	detail              string
 }
 
-// shootProfile holds only species-specific geometry, not provenance.
-type shootProfile struct {
-	low, high, width, thickness, spacing, angle float64
-	rows, woodSides                             int
-}
+type shootProfile = conifers.ShootProfile
 
 // A book retains a bounded number of reusable prototypes. Once full,
 // construction still works, but additional prototypes are not retained.
@@ -119,22 +98,15 @@ type shootConfig struct {
 // NewConiferShoot constructs a loose shoot from the checked species profile.
 // Flat sprays and scale foliage have defined specimen representations.
 func (book *ConiferProfiles) NewConiferShoot(name string) (Kind, error) {
-	if book == nil {
-		return Kind{}, fmt.Errorf("manufacture: no conifer profile book")
-	}
-	profile, found := book.profiles[name]
-	if !found {
-		return Kind{}, fmt.Errorf("manufacture: no conifer profile %q", name)
-	}
-	row, err := profile.row()
+	row, _, err := book.selectTree(name)
 	if err != nil {
 		return Kind{}, err
 	}
-	if row.foliageStyle != 1 && row.foliageStyle != 2 {
+	if row.FoliageStyle != 1 && row.FoliageStyle != 2 {
 		return Kind{}, fmt.Errorf("manufacture: conifer %q has no loose shoot representation", name)
 	}
-	return Kind{name: name + "-shoot", how: shootKind{style: row.foliageStyle,
-		config: profile.shootConfig(book.shoots), dressed: row.dressed}}, nil
+	return Kind{name: name + "-shoot", how: shootKind{style: row.FoliageStyle,
+		config: row.shootConfig, dressed: row.dressed}}, nil
 }
 
 // NewCoastRedwoodShoot and NewGiantSequoiaShoot are named conveniences.
@@ -207,34 +179,34 @@ func prototypeWith(style, bin, variant int, detail string, foliage shootProfile,
 		return known.(*shootPrototype), nil
 	}
 	length := shootValue("shoot-minimum-cell") * math.Pow(2, float64(bin))
-	plan := planShootWith(style, length, Sow(uint64(variant)), foliage)
+	plan := conifers.PlanShoot(style, length, Sow(uint64(variant)), foliage, shootValue, shootNormal)
 	var wood, leaves, physical surface
 	// Both redwood ranks and all three sequoia rows land on tube vertices.
 	// Finer cuts retain those vertices; leaf bases stay attached. Six is
 	// the smallest common ring for two ranks and three rows. Spruce uses
 	// eight vertices for four ranks at alternating half-rank phases.
-	coarse := foliage.woodSides
+	coarse := foliage.WoodSides
 	fine := cut{around: coarse}
 	if detail == "demo" {
 		fine.around = 2 * coarse
 	}
-	for _, axis := range plan.axes {
-		tube, err := newTube(measure.Metres(axis.length),
-			measure.Metres(axis.radius),
-			measure.Metres(axis.radius*shootValue("shoot-tip-radius")))
+	for _, axis := range plan.Axes {
+		tube, err := newTube(measure.Metres(axis.Length),
+			measure.Metres(axis.Radius),
+			measure.Metres(axis.Radius*shootValue("shoot-tip-radius")))
 		if err != nil {
 			return nil, err
 		}
-		space := axisSpace(axis)
+		space := conifers.AxisSpace(axis)
 		wood = append(wood, tube.skin(fine).placed(space)...)
 		physical = append(physical,
 			tube.skin(cut{around: 2 * coarse}).placed(space)...)
 	}
-	for _, needle := range plan.needles {
-		leaves = append(leaves, needle.skin(detail)...)
+	for _, needle := range plan.Needles {
+		leaves = append(leaves, conifers.NeedleSkin[face](needle, detail)...)
 		// Bound all detail levels, including the quick tetrahedra.
-		physical = append(physical, needle.skin("quick")...)
-		physical = append(physical, needle.skin("demo")...)
+		physical = append(physical, conifers.NeedleSkin[face](needle, "quick")...)
+		physical = append(physical, conifers.NeedleSkin[face](needle, "demo")...)
 	}
 	if style == spruceShootStyle && detail == "clumps" {
 		bounds := partBounds([]part{{shape: fixedSurface(physical), space: maths.Local()}})
@@ -259,152 +231,6 @@ type fixedSurface surface
 
 // skin supplies vertices already resolved by the shoot construction.
 func (skin fixedSurface) skin(cut) surface { return surface(skin) }
-
-// axisSpace retains a spray plane through successive lateral branches.
-func axisSpace(axis shootAxis) maths.Subspace {
-	side := axis.direction.Cross(axis.normal).Unit()
-	return maths.Subspace{Origin: axis.at, Orientation: maths.Orientation{
-		X: side, Y: axis.direction, Z: side.Cross(axis.direction),
-	}}
-}
-
-// planShoot adapts ABOP chapter 2, figure 2.6: a continuing axis produces
-// contracting lateral axes, alternating left and right in the spray plane.
-// Child radii use Weber and Penn (1995), section 4.4. This is an adaptation,
-// not their complete tree model. Choices live in needled-shoot.yml.
-func planShootWith(style int, length float64, from seed, foliage shootProfile) shootPlan {
-	plan := shootPlan{}
-	var grow func(shootAxis)
-	grow = func(axis shootAxis) {
-		index := len(plan.axes)
-		plan.axes = append(plan.axes, axis)
-		plan.addNeedles(style, axis, index, from.sprout(index, 0), foliage)
-		if axis.order >= int(shootValue("shoot-orders")) {
-			return
-		}
-		count := int(shootValue("shoot-first-laterals"))
-		if axis.order > 0 {
-			count = int(shootValue("shoot-second-laterals"))
-		}
-		contraction := shootValue("shoot-internode-contraction")
-		total := (1 - math.Pow(contraction, float64(count))) / (1 - contraction)
-		position := 0.0
-		space := axisSpace(axis)
-		for node := range count {
-			internode := math.Pow(contraction, float64(node))
-			u := (position + internode/2) / total
-			position += internode
-			childLength := axis.length * shootValue("shoot-lateral-contraction") * (1 - u)
-			if childLength < 2*foliage.spacing {
-				continue
-			}
-			side := space.Orientation.X
-			if style == 2 {
-				side = maths.About(axis.direction, float64(node)*math.Pi*(3-math.Sqrt(5))).Out(side)
-			} else if node%2 != 0 {
-				side = side.Neg()
-			}
-			angle := (shootValue("shoot-lateral-angle") +
-				shootValue("shoot-angle-variation")*from.swing(index, node, 0)) * maths.Degree
-			direction := axis.direction.Scale(math.Cos(angle)).Add(
-				side.Scale(math.Sin(angle))).Unit()
-			// Twig radius follows the length ratio.
-			radius := axis.radius * math.Pow(childLength/axis.length,
-				shootValue("shoot-radius-power"))
-			normal := axis.normal
-			if style == 2 {
-				normal = side.Cross(axis.direction).Unit()
-			}
-			grow(shootAxis{
-				at:        axis.at.Add(axis.direction.Scale(u * axis.length)),
-				direction: direction, normal: normal, length: childLength, radius: radius,
-				parent: index, order: axis.order + 1,
-			})
-		}
-	}
-	grow(shootAxis{
-		direction: maths.YAxis, normal: maths.ZAxis, length: length,
-		radius: shootValue("shoot-base-radius") * length / shootValue("shoot-cell-length"), parent: -1,
-	})
-	return plan
-}
-
-// needleSpacing is an authored spacing, not implied by a published length.
-
-// addNeedles uses redwood's flat ranks, sequoia's appressed scale rows, or
-// spruce needles around the stem. Redwood/sequoia lengths are in research
-// data. Spruce dimensions, rows and alternating phases are authored choices.
-func (plan *shootPlan) addNeedles(style int, axis shootAxis, index int, from seed, foliage shootProfile) {
-	rows, low, high := foliage.rows, foliage.low, foliage.high
-	count := max(1, int(axis.length/foliage.spacing))
-	space := axisSpace(axis)
-	angle := foliage.angle * maths.Degree
-	for node := range count {
-		u := (float64(node) + 0.5) / float64(count)
-		for rank := range rows {
-			out := space.Orientation.X
-			if style == 2 || style == spruceShootStyle {
-				phase := 0.0
-				if style == spruceShootStyle && node%2 != 0 {
-					phase = math.Pi / float64(rows)
-				}
-				out = maths.Rotation(axis.direction,
-					fullTurn*float64(rank)/float64(rows)+phase).Out(out)
-			} else if rank != 0 {
-				out = out.Neg()
-			}
-			// Follow the woody taper, including its nonzero tip.
-			radius := axis.radius * (1 - (1-shootValue("shoot-tip-radius"))*u)
-			root := axis.at.Add(axis.direction.Scale(u * axis.length)).Add(
-				out.Scale(radius))
-			way := out.Scale(math.Sin(angle)).Add(axis.direction.Scale(math.Cos(angle)))
-			long := low + (high-low)*from.draw(node, rank, 0)
-			normal := axis.normal
-			if style == 2 || style == spruceShootStyle {
-				normal = shootNormal(axis.direction.Cross(out))
-			}
-			plan.needles = append(plan.needles, attachedNeedle{
-				root: root, tip: root.Add(way.Scale(long)),
-				across: normal.Cross(way).Unit(), normal: normal,
-				width: foliage.width, thickness: foliage.thickness, axis: index, rank: rank,
-			})
-		}
-	}
-}
-
-// skin resolves a needle as an open diamond, a closed tetrahedron, or a
-// thin closed diamond. No representation contains a green woody sleeve.
-func (needle attachedNeedle) skin(detail string) surface {
-	middle := needle.root.Add(needle.tip).Scale(0.5)
-	left, right := middle.Add(needle.across.Scale(needle.width/2)), middle.Sub(needle.across.Scale(needle.width/2))
-	if detail == "clumps" {
-		return surface{{needle.root, right, left}, {left, right, needle.tip}}
-	}
-	var skin surface
-	if detail == "quick" {
-		tip := needle.tip.Add(needle.normal.Scale(needle.thickness / 2))
-		skin = surface{{needle.root, left, right}, {needle.root, tip, left}, {left, tip, right}, {right, tip, needle.root}}
-	} else {
-		top, bottom := middle.Add(needle.normal.Scale(needle.thickness/2)), middle.Sub(needle.normal.Scale(needle.thickness/2))
-		ring := []maths.Vec{needle.root, left, needle.tip, right}
-		for i, point := range ring {
-			next := ring[(i+1)%4]
-			skin = append(skin, face{top, point, next}, face{bottom, next, point})
-		}
-	}
-	// The same construction serves both ranks and all three scale rows.
-	volume := 0.0
-	origin := skin[0][0]
-	for _, face := range skin {
-		volume += face[0].Sub(origin).Dot(face[1].Sub(origin).Cross(face[2].Sub(origin)))
-	}
-	if volume < 0 {
-		for i := range skin {
-			skin[i][1], skin[i][2] = skin[i][2], skin[i][1]
-		}
-	}
-	return skin
-}
 
 // maxConiferCells bounds actual placed shoot prototypes; excess is refused.
 const maxConiferCells = 100000

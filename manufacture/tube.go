@@ -1,7 +1,6 @@
 package manufacture
 
 import (
-	"fmt"
 	"math"
 
 	"github.com/janearc/celestial/measure"
@@ -34,8 +33,7 @@ const (
 	mostAround = 64
 )
 
-var errCut = fmt.Errorf("manufacture: a ring is cut into %d to %d sides",
-	leastAround, mostAround)
+var errCut = geometry.ErrCut
 
 // cutInto is a cut of so many sides round, or why there can be none.
 func cutInto(around int) (cut, error) {

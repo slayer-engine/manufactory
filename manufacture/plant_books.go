@@ -2,8 +2,6 @@ package manufacture
 
 import (
 	"fmt"
-	"maps"
-	"slices"
 )
 
 // PlantOptions identifies a species and optional seasonal or shoot form.
@@ -52,17 +50,16 @@ func (book *PlantBook) HasSpecies(name string) bool {
 	}
 	switch book.family {
 	case "seasonal":
-		_, ok := book.seasonal.profiles[name]
+		_, ok := book.seasonal.book.Get(name)
 		return ok
 	case "conifer":
-		_, ok := book.conifer.profiles[name]
-		return ok
+		return book.conifer.book.Has(name)
 	case "fern":
 		_, ok := book.fern.profiles.Get(name)
 		return ok
 	case "cactus":
-		_, ok := book.cactus.profiles[name]
-		return ok
+		_, err := book.cactus.book.New(name)
+		return err == nil
 	}
 	return false
 }
@@ -74,13 +71,13 @@ func (book *PlantBook) Species() []string {
 	}
 	switch book.family {
 	case "seasonal":
-		return slices.Sorted(maps.Keys(book.seasonal.profiles))
+		return book.seasonal.book.Species()
 	case "conifer":
-		return slices.Sorted(maps.Keys(book.conifer.profiles))
+		return book.conifer.book.Species()
 	case "fern":
 		return book.fern.profiles.Species()
 	case "cactus":
-		return slices.Sorted(maps.Keys(book.cactus.profiles))
+		return book.cactus.book.Species()
 	}
 	return nil
 }

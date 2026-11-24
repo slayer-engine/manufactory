@@ -100,28 +100,14 @@ func NewCrocodylian(profile reptiles.Profile, phase, yaw, posture float64) ([]th
 	for _, s := range []float64{-1, 1} {
 		for _, a := range []struct{ x, z, r float64 }{{1.00, .115, .010}, {1.31, .045, .006}} {
 			lo, hi := 0., .25
-			for i := 0; i < 28; i++ {
-				y := (lo + hi) / 2
-				if field(maths.V(a.x, y, s*a.z)) < 0 {
-					lo = y
-				} else {
-					hi = y
-				}
-			}
+			lo, hi = maths.Bisect(lo, hi, 28, func(y float64) bool { return field(maths.V(a.x, y, s*a.z)) < 0 })
 			at := warp(maths.V(a.x, (lo+hi)/2+.001, s*a.z))
 			parts = append(parts, thing.Thing{Shape: shape.Sphere{Radius: a.r}, Material: dark, Motion: thing.Still(maths.NewSubspace(at, maths.Identity, 1).Within(place))})
 		}
 		for j := 0; j < 5; j++ {
 			x := 1.06 + .065*float64(j)
 			lo, hi := 0., .25
-			for i := 0; i < 25; i++ {
-				z := (lo + hi) / 2
-				if field(maths.V(x, -.035, s*z)) < 0 {
-					lo = z
-				} else {
-					hi = z
-				}
-			}
+			lo, hi = maths.Bisect(lo, hi, 25, func(z float64) bool { return field(maths.V(x, -.035, s*z)) < 0 })
 			root := warp(maths.V(x, -.045, s*((lo+hi)/2-.003)))
 			tooth, e := reptiles.Tooth(root, .006, .035, 10, 0)
 			if e != nil {

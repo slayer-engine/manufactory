@@ -115,7 +115,6 @@ func allosaurusBodyWithStations(seconds float64, stations [][5]float64) (*mesh.M
 	const around, steps = 32, 4
 	signedPow := func(x, p float64) float64 { return math.Copysign(math.Pow(math.Abs(x), p), x) }
 	var rest, posed []maths.Vec
-	var faces [][3]int
 	row := func(s [5]float64) {
 		for j := 0; j < around; j++ {
 			a := 2 * math.Pi * float64(j) / around
@@ -138,33 +137,17 @@ func allosaurusBodyWithStations(seconds float64, stations [][5]float64) (*mesh.M
 	}
 	row(stations[len(stations)-1])
 	rows := len(rest) / around
-	for i := 0; i < rows-1; i++ {
-		for j := 0; j < around; j++ {
-			a := i*around + j
-			b := i*around + (j+1)%around
-			c := b + around
-			d := a + around
-			faces = append(faces, [3]int{a, b, c}, [3]int{a, c, d})
-		}
-	}
 	for _, i := range []int{0, rows - 1} {
 		s := stations[0]
 		if i > 0 {
 			s = stations[len(stations)-1]
 		}
 		p := maths.V(s[0], s[1], 0)
-		n := len(rest)
 		rest = append(rest, p)
 		posed = append(posed, allosaurusDeform(p, seconds))
-		for j := 0; j < around; j++ {
-			k := (j + 1) % around
-			if i == 0 {
-				faces = append(faces, [3]int{n, k, j})
-			} else {
-				faces = append(faces, [3]int{n, i*around + j, i*around + k})
-			}
-		}
+
 	}
+	faces := geometry.IndexedLoftFaces(rows, around)
 	if geometry.SignedVolume6(posed, faces) < 0 {
 		geometry.ReverseFaces(faces)
 	}
