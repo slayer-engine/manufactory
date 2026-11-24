@@ -98,11 +98,11 @@ func (row reptileStudy) made(from seed) (good, error) {
 	case "pterosaur":
 		switch row.study {
 		case "composite":
-			parts, err = HatzegopteryxStudy(p.Fold, p.Seconds, maths.Local())
+			parts, err = hatzStudy(p, p.Fold, p.Seconds, maths.Local())
 		case "cage":
-			parts, err = HatzCage(p.Fold, p.Seconds, maths.Local())
+			parts, err = hatzCage(p, p.Fold, p.Seconds, maths.Local())
 		case "density":
-			parts, err = HatzDensityStudy(p.Phase, maths.Local())
+			parts, err = hatzDensity(p, p.Phase, true, maths.Local())
 		default:
 			return good{}, fmt.Errorf("reptile: unsupported pterosaur study %q", row.study)
 		}

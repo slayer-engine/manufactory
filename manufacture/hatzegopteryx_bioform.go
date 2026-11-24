@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/animals/reptiles"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
@@ -13,6 +14,11 @@ import (
 // limbs and wings are separate overlapping pieces. The area-constrained wing
 // is not a stress, tissue, aerodynamics, or contact-force simulation.
 func HatzegopteryxStudy(fold, seconds float64, at maths.Subspace) ([]thing.Thing, error) {
+	profile, _ := defaultReptileProfiles.book.Get("hatzegopteryx")
+	return hatzStudy(profile, fold, seconds, at)
+}
+
+func hatzStudy(profile reptiles.Profile, fold, seconds float64, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(fold) || math.IsInf(fold, 0) || fold < 0 || fold > 1 || math.IsNaN(seconds) || math.IsInf(seconds, 0) {
 		return nil, fmt.Errorf("hatzegopteryx: invalid pose")
 	}
@@ -20,7 +26,7 @@ func HatzegopteryxStudy(fold, seconds float64, at maths.Subspace) ([]thing.Thing
 	membrane := &thing.Material{Name: "inferred membrane", Colour: maths.RGB(.30, .20, .13), Gloss: .08, Satin: .45}
 	bill := &thing.Material{Name: "invented beak", Colour: maths.RGB(.23, .17, .12), Gloss: .10, Satin: .38}
 	eye := &thing.Material{Name: "eye", Colour: maths.RGB(.012, .009, .007), Gloss: .30}
-	body, err := hatzBody(seconds)
+	body, err := hatzBody(profile, seconds)
 	if err != nil {
 		return nil, err
 	}
@@ -94,9 +100,13 @@ func hatzNeckPose(p maths.Vec, seconds, weight float64) maths.Vec {
 
 // One continuous closed body/neck skin. Cross sections remain circular or
 // elliptical approximations rather than measured biological tissue.
-func hatzBody(seconds float64) (*mesh.Mesh, error) {
-	c := []maths.Vec{maths.V(-1.25, 2.55, 0), maths.V(-.9, 2.62, 0), maths.V(-.35, 2.68, 0), maths.V(.3, 2.7, 0), maths.V(.65, 2.85, 0), maths.V(.9, 3.2, 0), maths.V(1.18, 3.6, 0), maths.V(1.45, 3.9, 0)}
-	r := [][2]float64{{.04, .05}, {.31, .27}, {.45, .36}, {.38, .31}, {.25, .22}, {.19, .18}, {.16, .14}, {.14, .13}}
+func hatzBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error) {
+	c := make([]maths.Vec, 0, len(profile.Body))
+	r := make([][2]float64, 0, len(profile.Body))
+	for _, s := range profile.Body {
+		c = append(c, maths.V(s[0], s[1], s[2]))
+		r = append(r, [2]float64{s[3], s[4]})
+	}
 	const around = 24
 	var rest, posed []maths.Vec
 	var faces [][3]int

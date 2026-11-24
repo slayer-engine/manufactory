@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/animals/reptiles"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
@@ -12,13 +13,18 @@ import (
 // HatzCage is an authored reconstruction built around a subdivided skin cage
 // and numerical endpoint-constrained control chains, not fossil motion data.
 func HatzCage(fold, seconds float64, at maths.Subspace) ([]thing.Thing, error) {
+	profile, _ := defaultReptileProfiles.book.Get("hatzegopteryx")
+	return hatzCage(profile, fold, seconds, at)
+}
+
+func hatzCage(profile reptiles.Profile, fold, seconds float64, at maths.Subspace) ([]thing.Thing, error) {
 	if fold < 0 || fold > 1 || math.IsNaN(fold) || math.IsInf(fold, 0) || math.IsNaN(seconds) || math.IsInf(seconds, 0) {
 		return nil, fmt.Errorf("hatz cage: invalid pose")
 	}
 	hide := &thing.Material{Name: "invented hide", Colour: maths.RGB(.28, .26, .19), Satin: .45}
 	cloth := &thing.Material{Name: "inferred membrane", Colour: maths.RGB(.30, .19, .13), Satin: .48}
 	dark := &thing.Material{Name: "invented claws and eyes", Colour: maths.RGB(.07, .05, .035), Satin: .3}
-	body, e := hatzCageBody(seconds)
+	body, e := hatzCageBody(profile, seconds)
 	if e != nil {
 		return nil, e
 	}
@@ -86,9 +92,12 @@ type hatzCageEdge struct{ a, b int }
 
 // The coarse cage is authored in space; one generic midpoint subdivision
 // smooths each triangle while preserving connectivity and its rest vertices.
-func hatzCageBody(seconds float64) (*mesh.Mesh, error) {
+func hatzCageBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error) {
 	type section struct{ x, y, up, side float64 }
-	sections := []section{{-1.30, 2.54, .04, .04}, {-.92, 2.58, .29, .25}, {-.28, 2.68, .43, .34}, {.30, 2.73, .35, .29}, {.65, 2.98, .22, .19}, {1.05, 3.49, .17, .15}, {1.52, 3.89, .20, .18}, {1.85, 3.95, .29, .24}, {2.48, 3.82, .22, .18}, {3.47, 3.59, .07, .06}, {3.82, 3.48, .015, .015}}
+	sections := make([]section, 0, len(profile.Cage))
+	for _, s := range profile.Cage {
+		sections = append(sections, section{s[0], s[1], s[2], s[3]})
+	}
 	const n = 8
 	var cage []maths.Vec
 	var faces [][3]int

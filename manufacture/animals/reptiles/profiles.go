@@ -26,6 +26,9 @@ type Profile struct {
 	Axial                              [8][6]float64
 	Sections                           [16][4]float64
 	Masses                             [3][6]float64
+	Body                               [8][5]float64
+	Cage                               [11][4]float64
+	Density                            [8][7]float64
 }
 
 type authored struct {
@@ -35,6 +38,9 @@ type authored struct {
 	Axial                                    *[8][6]float64
 	Sections                                 *[16][4]float64
 	Masses                                   *[3][6]float64
+	Body                                     *[8][5]float64
+	Cage                                     *[11][4]float64
+	Density                                  *[8][7]float64
 }
 
 // Book owns validated study profiles.
@@ -76,7 +82,7 @@ func Read(file string, raw []byte) (*Book, error) {
 		p := Profile{Kind: row.Kind, Scaffold: row.Scaffold, Phase: *row.Phase}
 		switch row.Scaffold {
 		case "pliosaur":
-			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil {
+			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil || row.Body != nil || row.Cage != nil || row.Density != nil {
 				return nil, fmt.Errorf("%s: invalid pliosaur controls", file)
 			}
 			p.Scale, p.Sections, p.Masses = *row.Scale, *row.Sections, *row.Masses
@@ -98,7 +104,7 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "crocodylian":
-			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil {
+			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil || row.Body != nil || row.Cage != nil || row.Density != nil {
 				return nil, fmt.Errorf("%s: invalid crocodylian controls", file)
 			}
 			p.Yaw, p.Posture = *row.Yaw, *row.Posture
@@ -114,10 +120,38 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "pterosaur":
-			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil {
+			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil || row.Body == nil || row.Cage == nil || row.Density == nil {
 				return nil, fmt.Errorf("%s: invalid pterosaur controls", file)
 			}
 			p.Fold, p.Seconds = *row.Fold, *row.Seconds
+			p.Body, p.Cage, p.Density = *row.Body, *row.Cage, *row.Density
+			for i, s := range p.Body {
+				for _, n := range s {
+					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
+						return nil, fmt.Errorf("%s: invalid pterosaur body station %d", file, i)
+					}
+				}
+				if s[3] < .001 || s[4] < .001 || (i > 0 && s[0] <= p.Body[i-1][0]) {
+					return nil, fmt.Errorf("%s: invalid pterosaur body station %d", file, i)
+				}
+			}
+			for i, s := range p.Cage {
+				for _, n := range s {
+					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
+						return nil, fmt.Errorf("%s: invalid pterosaur cage station %d", file, i)
+					}
+				}
+				if s[2] < .001 || s[3] < .001 || (i > 0 && s[0] <= p.Cage[i-1][0]) {
+					return nil, fmt.Errorf("%s: invalid pterosaur cage station %d", file, i)
+				}
+			}
+			for i, s := range p.Density {
+				for j, n := range s {
+					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 5 || (j >= 3 && n < .001) {
+						return nil, fmt.Errorf("%s: invalid pterosaur density mass %d", file, i)
+					}
+				}
+			}
 		default:
 			return nil, fmt.Errorf("%s: unknown reptile scaffold %q", file, row.Scaffold)
 		}

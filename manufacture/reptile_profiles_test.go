@@ -202,3 +202,41 @@ func TestPliosaurAnatomyComesFromProfile(t *testing.T) {
 		})
 	}
 }
+
+func TestPterosaurStudiesReadTheirOwnBodyAnatomy(t *testing.T) {
+	file, raw := EmbeddedReptileBook()
+	for _, tc := range []struct{ study, old, replacement string }{
+		{"composite", "[-0.35, 2.68, 0, 0.45, 0.36]", "[-0.35, 2.68, 0, 0.55, 0.36]"},
+		{"cage", "[-0.28, 2.68, 0.43, 0.34]", "[-0.28, 2.68, 0.50, 0.34]"},
+		{"density", "[-0.80, 0, 0, 0.35, 0.20, 0.16, 0.95]", "[-0.80, 0, 0, 0.40, 0.20, 0.16, 0.95]"},
+	} {
+		t.Run(tc.study, func(t *testing.T) {
+			changed := bytes.Replace(raw, []byte(tc.old), []byte(tc.replacement), 1)
+			if bytes.Equal(raw, changed) {
+				t.Fatal("missing anatomy fixture")
+			}
+			first, err := ReadReptileProfiles(file, raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			second, err := ReadReptileProfiles(file, changed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			points := func(book *ReptileProfiles) []maths.Vec {
+				row, err := book.NewHatzegopteryx(tc.study)
+				if err != nil {
+					t.Fatal(err)
+				}
+				made, err := Make(row, Sow(1))
+				if err != nil {
+					t.Fatal(err)
+				}
+				return made.native[0].Shape.(*mesh.Mesh).Points()
+			}
+			if reflect.DeepEqual(points(first), points(second)) {
+				t.Fatal("study ignored its profile anatomy")
+			}
+		})
+	}
+}

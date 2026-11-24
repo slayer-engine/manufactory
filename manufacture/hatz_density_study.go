@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/animals/reptiles"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
@@ -23,15 +24,18 @@ func HatzDensityStudy(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 // phase of its wing stroke in radians. It refuses a phase that is not
 // finite.
 func hatzDensityStudy(phase float64, animated bool, at maths.Subspace) ([]thing.Thing, error) {
+	profile, _ := defaultReptileProfiles.book.Get("hatzegopteryx")
+	return hatzDensity(profile, phase, animated, at)
+}
+
+func hatzDensity(profile reptiles.Profile, phase float64, animated bool, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
 		return nil, fmt.Errorf("hatz 04: nonfinite phase")
 	}
 	v := maths.V
-	masses := []hatzDensityMass{
-		{v(-.80, 0, 0), v(.35, .20, .16), .95}, {v(-.38, .015, 0), v(.45, .24, .21), 1.1},
-		{v(.02, .025, 0), v(.30, .20, .16), .95}, {v(.32, .07, 0), v(.28, .13, .10), .90},
-		{v(.63, .11, 0), v(.25, .11, .085), .90}, {v(.88, .14, 0), v(.23, .15, .11), 1.02},
-		{v(1.10, .11, 0), v(.24, .105, .08), .85}, {v(1.33, .08, 0), v(.20, .065, .055), .80},
+	masses := make([]hatzDensityMass, 0, len(profile.Density))
+	for _, m := range profile.Density {
+		masses = append(masses, hatzDensityMass{v(m[0], m[1], m[2]), v(m[3], m[4], m[5]), m[6]})
 	}
 	for _, s := range []float64{-1, 1} {
 		// Two distinct leg lobes merge to the body and to one another.
