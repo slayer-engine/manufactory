@@ -94,7 +94,7 @@ func PliosaurFresh5(phase float64) ([]thing.Thing, error) {
 				}
 			}
 			root := warp(maths.V(x, -.027, side*((lo+hi)/2-.003)))
-			tooth, e := pliosaurTooth5(root, .006, .033)
+			tooth, e := reptileTooth(root, .006, .033, 12, .004)
 			if e != nil {
 				return nil, e
 			}
@@ -113,25 +113,4 @@ func (pliosaurTexture5) At(p maths.Vec) maths.Light {
 		return maths.RGB(.055, .065, .06)
 	}
 	return maths.RGB(.31, .35, .32)
-}
-
-// pliosaurTooth5 is the mesh of one pointed tooth of a radius and length,
-// set at a root point.
-func pliosaurTooth5(root maths.Vec, radius, length float64) (*shape.Mesh, error) {
-	const n = 12
-	v := []maths.Vec{}
-	f := [][3]int{}
-	for j := 0; j < n; j++ {
-		a := 2 * math.Pi * float64(j) / n
-		v = append(v, root.Add(maths.V(radius*math.Cos(a), 0, radius*math.Sin(a))))
-	}
-	base := len(v)
-	v = append(v, root)
-	tip := len(v)
-	v = append(v, root.Add(maths.V(.004, -length, 0)))
-	for j := 0; j < n; j++ {
-		k := (j + 1) % n
-		f = append(f, [3]int{j, k, tip}, [3]int{base, k, j})
-	}
-	return shape.NewMesh(v, f, nil, false)
 }

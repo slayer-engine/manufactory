@@ -124,7 +124,7 @@ func PurussaurusFresh5(phase, yaw, posture float64) ([]thing.Thing, error) {
 				}
 			}
 			root := warp(maths.V(x, -.045, s*((lo+hi)/2-.003)))
-			tooth, e := purussaurusTooth5(root, .006, .035)
+			tooth, e := reptileTooth(root, .006, .035, 10, 0)
 			if e != nil {
 				return nil, e
 			}
@@ -150,25 +150,4 @@ func (purussaurusSkin5) At(p maths.Vec) maths.Light {
 		}
 	}
 	return maths.RGB(.19, .21, .12)
-}
-
-// purussaurusTooth5 is the mesh of one pointed tooth of a radius and
-// length, set at a root point.
-func purussaurusTooth5(root maths.Vec, radius, length float64) (*shape.Mesh, error) {
-	const n = 10
-	v := make([]maths.Vec, 0, n+2)
-	f := make([][3]int, 0, 2*n)
-	for j := 0; j < n; j++ {
-		a := 2 * math.Pi * float64(j) / n
-		v = append(v, root.Add(maths.V(radius*math.Cos(a), 0, radius*math.Sin(a))))
-	}
-	base := len(v)
-	v = append(v, root)
-	tip := len(v)
-	v = append(v, root.Add(maths.V(0, -length, 0)))
-	for j := 0; j < n; j++ {
-		k := (j + 1) % n
-		f = append(f, [3]int{j, k, tip}, [3]int{base, k, j})
-	}
-	return shape.NewMesh(v, f, nil, false)
 }

@@ -69,7 +69,7 @@ func PliosaurStudy(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 			pos := maths.V(x, y, z)
 			dir := maths.V(.10, 0, -side*.014)
 			out = append(out, thing.Thing{Shape: shape.Tube{Radius: .008, Thick: .016, Height: dir.Len()}, Material: dark, Motion: thing.Still(maths.NewSubspace(pos.Add(dir.Scale(.5)), maths.Upright(dir), 1).Within(at))})
-			t, e := pliosaurBaselineTooth(pos, .025, .105)
+			t, e := reptileTooth(pos, .025, .105, 10, 0)
 			if e != nil {
 				return nil, e
 			}
@@ -77,25 +77,4 @@ func PliosaurStudy(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 		}
 	}
 	return out, nil
-}
-
-// pliosaurBaselineTooth is the mesh of one pointed tooth of a radius and
-// length, set at a root point, as the study's baseline draws it.
-func pliosaurBaselineTooth(root maths.Vec, radius, length float64) (*shape.Mesh, error) {
-	const n = 10
-	v := make([]maths.Vec, 0, n+2)
-	f := make([][3]int, 0, 2*n)
-	for j := 0; j < n; j++ {
-		a := 2 * math.Pi * float64(j) / n
-		v = append(v, root.Add(maths.V(radius*math.Cos(a), 0, radius*math.Sin(a))))
-	}
-	base := len(v)
-	v = append(v, root)
-	tip := len(v)
-	v = append(v, root.Add(maths.V(0, -length, 0)))
-	for j := 0; j < n; j++ {
-		k := (j + 1) % n
-		f = append(f, [3]int{j, k, tip}, [3]int{base, k, j})
-	}
-	return shape.NewMesh(v, f, nil, false)
 }
