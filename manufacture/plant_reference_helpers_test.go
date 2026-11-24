@@ -61,7 +61,7 @@ func norwayRow() conifer { return defaultConiferRow("norway") }
 func redwoodRow() conifer { return defaultConiferRow("coast-redwood") }
 func sequoiaRow() conifer { return defaultConiferRow("giant-sequoia") }
 
-func defaultSaguaro() saguaro {
+func defaultSaguaro() columnarCactus {
 	book, err := ReadCactusProfiles("cactus-profiles.yaml", cactusProfilesRaw)
 	if err != nil {
 		panic(err)
@@ -70,5 +70,5 @@ func defaultSaguaro() saguaro {
 	if err != nil {
 		panic(err)
 	}
-	return row.how.(saguaro)
+	return row.how.(columnarCactus)
 }

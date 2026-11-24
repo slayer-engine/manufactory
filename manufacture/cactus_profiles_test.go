@@ -61,11 +61,11 @@ func TestCactusProfileBooksKeepTheirOwnSpineMeshes(t *testing.T) {
 	}
 	a, _ := first.NewSaguaro()
 	b, _ := second.NewSaguaro()
-	one, err := a.how.(saguaro).spine("quick")
+	one, err := a.how.(columnarCactus).spine("quick")
 	if err != nil {
 		t.Fatal(err)
 	}
-	two, err := b.how.(saguaro).spine("quick")
+	two, err := b.how.(columnarCactus).spine("quick")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,7 +157,7 @@ func TestCactusProfileRejectsUnmeshableSpines(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, detail := range []string{"quick", "demo"} {
-		if _, err := row.how.(saguaro).spine(detail); err != nil {
+		if _, err := row.how.(columnarCactus).spine(detail); err != nil {
 			t.Fatalf("%s spine: %v", detail, err)
 		}
 	}

@@ -706,12 +706,12 @@ func (row harborSealKind) seen(from seed, at maths.Subspace,
 }
 
 // extent is the box of a saguaro, made once to say.
-func (row saguaro) extent(from seed) (maths.Box, error) {
+func (row columnarCactus) extent(from seed) (maths.Box, error) {
 	return greedyExtent(row, from)
 }
 
 // seen is how an eye sees a saguaro, from its extent.
-func (row saguaro) seen(from seed, at maths.Subspace,
+func (row columnarCactus) seen(from seed, at maths.Subspace,
 	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }

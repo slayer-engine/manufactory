@@ -55,7 +55,7 @@ func ReadCactusProfiles(file string, raw []byte) (*CactusProfiles, error) {
 				return nil, fmt.Errorf("manufacture: %s: cactus %q needs a numeric %s", file, profile.Kind, name)
 			}
 		}
-		plant := saguaro{values: profile.Values}
+		plant := columnarCactus{values: profile.Values}
 		if err := plant.validCactusChoices(); err != nil {
 			return nil, fmt.Errorf("manufacture: %s: cactus %q: %w", file, profile.Kind, err)
 		}
@@ -73,7 +73,7 @@ func (book *CactusProfiles) NewCactus(name string) (Kind, error) {
 	if !ok {
 		return Kind{}, fmt.Errorf("manufacture: no cactus profile %q", name)
 	}
-	return Kind{name: name, how: saguaro{name: name, values: profile.Values, spinesCache: &book.spines}}, nil
+	return Kind{name: name, how: columnarCactus{name: name, values: profile.Values, spinesCache: &book.spines}}, nil
 }
 
 // NewSaguaro selects the saguaro profile from this book.
