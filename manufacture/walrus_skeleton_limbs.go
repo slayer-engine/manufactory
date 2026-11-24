@@ -74,10 +74,13 @@ func walrusFlipperFrame(direction maths.Vec) (along, across maths.Vec) {
 // turned forward and outward, flat on the ground, where it carries the
 // chest. Places and thicknesses chosen: the wrist lies where the outline's
 // underside comes down to the ground.
-func walrusForeLimb(body *walrusBones, side float64) {
+func walrusForeLimb(body *walrusBones, side float64, shift maths.Vec) {
 	const bladeThickness = .012
 	name := walrusSideName(side)
 	shoulder := maths.V(.85, -.04, side*.22)
+	if shift != (maths.Vec{}) {
+		shoulder = shoulder.Add(shift)
+	}
 	blade := shoulder.Add(maths.V(-.40, .88, -side*.20).Unit().
 		Scale(walrusScapulaLength))
 	body.add("scapula "+name, "thoracic 4", shoulder, blade, bladeThickness,
@@ -186,12 +189,15 @@ func walrusDigits(body *walrusBones, hand walrusHand) {
 // turned forward along the flank, as the walrus holds it on land. Places
 // and thicknesses chosen: hip bone, thigh and knee lie inside the outline
 // of the rump.
-func walrusHindLimb(body *walrusBones, side float64, sacrum string) {
+func walrusHindLimb(body *walrusBones, side float64, sacrum string, shift maths.Vec) {
 	const bladeThickness = .015
 	name := walrusSideName(side)
 	joint := maths.V(-.86, .03, side*.075)
 	hip := maths.V(-.90, -.06, side*.11)
 	seat := maths.V(-1.12, -.14, side*.08)
+	if shift != (maths.Vec{}) {
+		joint, hip, seat = joint.Add(shift), hip.Add(shift), seat.Add(shift)
+	}
 	body.add("innominate "+name, sacrum, joint, seat, bladeThickness,
 		skeleton.NewBlade(joint, seat, .045, bladeThickness, .8,
 			maths.V(0, 0, 1)))

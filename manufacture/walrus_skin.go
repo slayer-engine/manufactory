@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"fmt"
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -18,17 +19,29 @@ const (
 )
 
 // walrusBendJoints are the joints a yaw is shared over.
-var walrusBendJoints = []string{"lumbar 1", "lumbar 2", "lumbar 3", "lumbar 4",
-	"lumbar 5", "lumbar 6", "sacral 1"}
+var walrusBendJoints = walrusBendingJoints(defaultPinniped("walrus"))
+
+func walrusBendingJoints(profile pinnipedProfile) []string {
+	names := make([]string, 0, profile.Lumbar+1)
+	for i := 1; i <= profile.Lumbar; i++ {
+		names = append(names, fmt.Sprintf("lumbar %d", i))
+	}
+	return append(names, "sacral 1")
+}
 
 // walrusStroke is pose with the loins bent by yaw and the flippers at
 // phase of their stroke: the hind flippers sweep side to side at the
 // ankle, the fore flippers at the shoulder.
 func walrusStroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
-	share := yaw / float64(len(walrusBendJoints))
-	for _, joint := range walrusBendJoints {
-		pose = pose.Compose(joint, skeleton.NewTurn(walrusUpAxis, share))
-	}
+	return defaultWalrusRig().stroke(pose, yaw, phase)
+}
+
+func (rig *walrusRig) stroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
+	pose, _ = pinnipedSpinePose(pose, walrusBendingJoints(rig.body.profile), 0, yaw,
+		func(string) (float64, float64) { return 0, 1 },
+		func(p skeleton.Pose, joint string, _, bend float64) (skeleton.Pose, error) {
+			return p.Compose(joint, skeleton.NewTurn(walrusUpAxis, bend)), nil
+		})
 	swing := walrusFlipperSwing * math.Sin(phase)
 	for _, side := range []float64{-1, 1} {
 		name := walrusSideName(side)
@@ -44,9 +57,14 @@ func walrusStroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
 // tusk, bristle, eye and nostril rigidly with the head.
 func walrusSkin(pose walrusPose, yaw, phase float64) (func(maths.Vec) maths.Vec,
 	func(maths.Vec) maths.Vec, error) {
-	body := walrusRest
+	return defaultWalrusRig().skin(pose, yaw, phase)
+}
+
+func (rig *walrusRig) skin(pose walrusPose, yaw, phase float64) (func(maths.Vec) maths.Vec,
+	func(maths.Vec) maths.Vec, error) {
+	body := rig.body
 	frames, err := walrusPosedFrames(body,
-		walrusStroke(walrusPoseOf(body, pose), yaw, phase))
+		rig.stroke(walrusPoseOf(body, pose), yaw, phase))
 	if err != nil {
 		return nil, nil, err
 	}

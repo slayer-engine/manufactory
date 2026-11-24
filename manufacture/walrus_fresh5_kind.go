@@ -8,6 +8,7 @@ import "github.com/janearc/slayer/scene/thing"
 type walrusFresh5Kind struct {
 	bones, volumes bool
 	pose           walrusPose
+	profile        *pinnipedProfile
 }
 
 // made makes the walrus, or its bones, from a sown seed.
@@ -36,6 +37,13 @@ func (row walrusFresh5Kind) parts() ([]thing.Thing, error) {
 	}
 	if row.volumes {
 		return walrusFresh5Volumes()
+	}
+	if row.profile != nil {
+		rig, err := newWalrusRig(*row.profile)
+		if err != nil {
+			return nil, err
+		}
+		return rig.walrusFresh5(row.pose, 0, 0)
 	}
 	return walrusFresh5(row.pose, 0, 0)
 }

@@ -20,6 +20,7 @@ var errSealCarrier = errors.New("seal: a flipper has no bone to carry it")
 // site, its length nose to tail tip over the rest space's, and its
 // coat. A second seal is a second form.
 type sealForm struct {
+	profile  pinnipedProfile
 	outline  sealOutline
 	source   sealSource
 	axillary float64
@@ -29,7 +30,7 @@ type sealForm struct {
 
 // harborSealForm is the harbor seal, Phoca vitulina, at the rest
 // space's own size.
-var harborSealForm = sealForm{outline: harborSealOutline,
+var harborSealForm = sealForm{profile: defaultPinniped("harbor-seal"), outline: harborSealOutline,
 	source: sealWeddellSource, axillary: harborSealAxillary, scale: 1,
 	pelt: harborSealPelt}
 
@@ -92,7 +93,7 @@ func (kind sealLoftedKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	made, err := harborSealBones()
+	made, err := newSealBones(kind.form.profile)
 	if err != nil {
 		return good{}, err
 	}

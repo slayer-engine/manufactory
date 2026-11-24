@@ -11,22 +11,20 @@ import (
 func TestWalrusColumnHasItsCounts(t *testing.T) {
 	body := walrusSkeleton()
 	for prefix, want := range map[string]int{
-		"cervical ": walrusCervicalCount, "thoracic ": walrusThoracicCount,
-		"lumbar ": walrusLumbarCount, "sacral ": walrusSacralCount,
-		"caudal ": walrusCaudalCount,
+		"cervical ": 7, "thoracic ": 14,
+		"lumbar ": 6, "sacral ": 3,
+		"caudal ": 9,
 	} {
 		if got := body.tree.Count(prefix); got != want {
 			t.Errorf("%s: %d vertebrae, want %d", prefix, got, want)
 		}
 	}
-	if walrusThoracicCount != 14 || walrusLumbarCount != 6 {
-		t.Fatal("the sourced counts are fourteen thoracic and six lumbar")
-	}
+
 }
 
 func TestWalrusHasARibPairToEachThoracicVertebra(t *testing.T) {
 	body := walrusSkeleton()
-	for number := 1; number <= walrusThoracicCount; number++ {
+	for number := 1; number <= 14; number++ {
 		for _, side := range []string{"left", "right"} {
 			at, there := body.tree.Find(fmt.Sprintf("rib %d %s", number, side))
 			if !there {
@@ -38,7 +36,7 @@ func TestWalrusHasARibPairToEachThoracicVertebra(t *testing.T) {
 			}
 		}
 	}
-	if got := body.tree.Count("rib "); got != 2*walrusThoracicCount {
+	if got := body.tree.Count("rib "); got != 28 {
 		t.Fatalf("%d ribs", got)
 	}
 }
@@ -119,7 +117,7 @@ func TestWalrusRestAnkleIsTurnedForwardWithinItsReach(t *testing.T) {
 	frames := body.tree.Frames(skeleton.Pose{})
 	for _, side := range []string{"left", "right"} {
 		turn := walrusAnkleTurn(body, frames, side)
-		if turn < 1.5 || turn > walrusAnkleForward {
+		if turn < 1.5 || turn > body.profile.AnkleForward {
 			t.Fatalf("%s ankle turned %.2f rad", side, turn)
 		}
 	}

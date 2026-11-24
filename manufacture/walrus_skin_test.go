@@ -112,7 +112,7 @@ func TestWalrusPosesKeepTheAnkleInItsReach(t *testing.T) {
 	base, tip := walrusRest.rod("metatarsal 3 right")
 	shank, sole := ankle.Sub(knee).Unit(), tip.Sub(base).Unit()
 	opens := shank.Cross(sole).Unit()
-	room := walrusAnkleForward - walrusAnkleTurn(walrusRest, rest, "right")
+	room := walrusRest.profile.AnkleForward - walrusAnkleTurn(walrusRest, rest, "right")
 	for _, step := range []struct {
 		angle   float64
 		refused bool

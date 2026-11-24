@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"fmt"
 	"math"
 	"sort"
 
@@ -29,6 +30,7 @@ const (
 // fishSchoolRow is a school of a species, so many fish.
 type fishSchoolRow struct {
 	species string
+	profile *fishSpecies
 	count   int
 }
 
@@ -38,7 +40,13 @@ func (row fishSchoolRow) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	plan := planFish(row.species, from)
+	if row.profile == nil {
+		return good{}, fmt.Errorf("manufacture: missing fish profile %q", row.species)
+	}
+	if row.count < 1 || row.count > mostSchool {
+		return good{}, fmt.Errorf("manufacture: invalid fish school size %d", row.count)
+	}
+	plan := fishPlan{name: row.species, species: *row.profile, from: from}
 	variants := plan.whole("school-variants")
 	places := plan.schoolPlaces(row.count)
 	made := good{dressed: looks{}, groups: map[slot]*shape.MeshGroup{}}
@@ -48,7 +56,7 @@ func (row fishSchoolRow) made(from seed) (good, error) {
 		for i := v; i < len(places); i += variants {
 			mine = append(mine, places[i])
 		}
-		fish := planFish(row.species, from.sprout(growing, v))
+		fish := fishPlan{name: row.species, species: *row.profile, from: from.sprout(growing, v)}
 		var err error
 		if next, err = made.school(fish, mine, next); err != nil {
 			return good{}, err

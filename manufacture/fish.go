@@ -6,8 +6,6 @@ import (
 	"math"
 	"slices"
 	"strconv"
-
-	"github.com/janearc/puzzlemouth/yamlfile"
 )
 
 // The fish: one maker for every bony fish the data gives, each species a
@@ -86,8 +84,8 @@ var fishMedianFins = []string{"first-dorsal", "second-dorsal", "anal"}
 var fishLookNames = []string{"back", "belly", "fin", "low-fin", "tail",
 	"finlet", "stripe", "spot", "iris", "pupil", "bone"}
 
-// mostSchool is the most fish a school may hold, as a stand may.
-const mostSchool = 100000 // picked: the stand's own most
+// mostSchool bounds placements and shared mesh members per school.
+const mostSchool = 5000
 
 // fishFigure is a range a seed picks from, where it came from, and the
 // page or the working that says so.
@@ -127,14 +125,11 @@ var fishRead, fishError = readFish(fishRaw)
 // readFish reads the fishes' data and checks it, so that making a fish
 // afterwards cannot fail for want of a figure.
 func readFish(raw []byte) (fishFile, error) {
-	var read fishFile
-	if err := yamlfile.Read("fish.yaml", raw, &read); err != nil {
+	book, err := ReadFishProfiles("fish.yaml", raw)
+	if err != nil {
 		return fishFile{}, err
 	}
-	if err := read.checked(); err != nil {
-		return fishFile{}, err
-	}
-	return read, nil
+	return book.file, nil
 }
 
 // checked refuses a file that says where nothing was read, or has a
@@ -276,6 +271,7 @@ func (species fishSpecies) schooled(name string) error {
 // alone, a fish gliding, or a fish at a phase of its stroke.
 type fishRow struct {
 	species string
+	profile *fishSpecies
 	bones   bool
 	glide   bool
 }
@@ -288,12 +284,13 @@ func fishRows() map[string]maker {
 	}
 	rows := map[string]maker{}
 	for name, species := range fishRead.Species {
-		rows[name] = fishRow{species: name}
-		rows[name+fishGlideKind] = fishRow{species: name, glide: true}
-		rows[name+fishBonesKind] = fishRow{species: name, bones: true}
+		profile := species
+		rows[name] = fishRow{species: name, profile: &profile}
+		rows[name+fishGlideKind] = fishRow{species: name, profile: &profile, glide: true}
+		rows[name+fishBonesKind] = fishRow{species: name, profile: &profile, bones: true}
 		for _, count := range species.Schools {
 			rows[name+fishSchoolKind+strconv.Itoa(count)] =
-				fishSchoolRow{species: name, count: count}
+				fishSchoolRow{species: name, profile: &profile, count: count}
 		}
 	}
 	return rows
@@ -345,7 +342,10 @@ func (row fishRow) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	body, err := buildFish(planFish(row.species, from))
+	if row.profile == nil {
+		return good{}, fmt.Errorf("manufacture: missing fish profile %q", row.species)
+	}
+	body, err := buildFish(fishPlan{name: row.species, species: *row.profile, from: from})
 	if err != nil {
 		return good{}, err
 	}

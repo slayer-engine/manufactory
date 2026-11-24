@@ -167,21 +167,10 @@ func (bound *sealBound) spine(turns skeleton.Pose, pose SealRigPose,
 	start float64,
 ) (skeleton.Pose, error) {
 	names := bound.aft(start)
-	var flexes, bends float64
-	for _, name := range names {
-		flex, bend := bound.ranges(name)
-		flexes, bends = flexes+flex, bends+bend
-	}
-	for _, name := range names {
-		flex, bend := bound.ranges(name)
-		var err error
-		turns, err = bound.turn(turns, name, -pose.Pitch*flex/flexes,
-			pose.Yaw*bend/bends, 0)
-		if err != nil {
-			return turns, err
-		}
-	}
-	return turns, nil
+	return pinnipedSpinePose(turns, names, -pose.Pitch, pose.Yaw, bound.ranges,
+		func(turns skeleton.Pose, name string, flex, bend float64) (skeleton.Pose, error) {
+			return bound.turn(turns, name, flex, bend, 0)
+		})
 }
 
 // aft is the column's bones whose heads lie behind start.

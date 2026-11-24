@@ -7,8 +7,6 @@ import (
 	"math"
 	"slices"
 	"sort"
-
-	"github.com/janearc/puzzlemouth/yamlfile"
 )
 
 // The birds: one maker for every bird, a species being a row of
@@ -159,21 +157,11 @@ var (
 // readBirds reads the birds' data and checks it, so that making a bird
 // afterwards cannot fail for want of a figure.
 func readBirds(raw []byte) (birdFile, error) {
-	var read birdFile
-	if err := yamlfile.Read("birds.yaml", raw, &read); err != nil {
+	book, err := ReadBirdProfiles("birds.yaml", raw)
+	if err != nil {
 		return birdFile{}, err
 	}
-	if read.Read == "" || len(read.Species) == 0 {
-		return birdFile{}, fmt.Errorf("%w: no species, or read nowhere",
-			errBirdFile)
-	}
-	for _, key := range read.keys() {
-		if err := read.Species[key].checked(); err != nil {
-			return birdFile{}, fmt.Errorf("%w: %s: %w", errBirdFile, key,
-				err)
-		}
-	}
-	return read, nil
+	return book.file, nil
 }
 
 // keys are the species' names in order.

@@ -54,10 +54,18 @@ func walrusTuskRadius(t, angle float64) float64 {
 // so the tusk follows the head, and keeps its rest place so the ivory's
 // stain and rings are read along the tusk as it lies at rest.
 func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*mesh.Mesh, error) {
+	return defaultWalrusRig().walrusTusk(side, skin)
+}
+
+func (rig *walrusRig) walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*mesh.Mesh, error) {
 	const sections, radial = walrusTuskSections, walrusTuskRadial
 	rest := make([]maths.Vec, 0, (sections+1)*radial+2)
 	fs := make([][3]int, 0, 2*sections*radial+2*radial)
-	path := func(t float64) maths.Vec { return walrusTuskPath(side, t) }
+	canine, ok := rig.body.forms["tusk "+walrusSideName(side)].(walrusCanine)
+	if !ok {
+		return nil, errWalrusForm
+	}
+	path := canine.at
 	for i := 0; i <= sections; i++ {
 		t := float64(i) / sections
 		centre := path(t)
@@ -81,10 +89,10 @@ func walrusTusk(side float64, skin func(maths.Vec) maths.Vec) (*mesh.Mesh, error
 		}
 	}
 	root := len(rest)
-	rest = append(rest, walrusTuskPath(side, 0))
+	rest = append(rest, path(0))
 	end := len(rest)
-	tip := walrusTuskPath(side, 1)
-	rounded := tip.Add(tip.Sub(walrusTuskPath(side, 1-1./sections)).Unit().Scale(walrusTuskCap))
+	tip := path(1)
+	rounded := tip.Add(tip.Sub(path(1 - 1./sections)).Unit().Scale(walrusTuskCap))
 	rest = append(rest, rounded)
 	for j := 0; j < radial; j++ {
 		k := (j + 1) % radial

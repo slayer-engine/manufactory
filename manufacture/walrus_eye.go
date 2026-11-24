@@ -21,9 +21,13 @@ const (
 // outline's surface: each a short roll of skin lying fore and aft, above
 // and below the eye. It refuses an outline the eyes do not lie on.
 func walrusLids(outline *walrusOutline) ([]walrusMass, error) {
+	return defaultWalrusRig().walrusLids(outline)
+}
+
+func (rig *walrusRig) walrusLids(outline *walrusOutline) ([]walrusMass, error) {
 	var masses []walrusMass
 	for _, side := range []float64{-1, 1} {
-		eye, err := walrusEyeOn(outline, side)
+		eye, err := rig.walrusEyeOn(outline, side)
 		if err != nil {
 			return nil, err
 		}

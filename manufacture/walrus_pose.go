@@ -45,7 +45,7 @@ var errWalrusGround = errors.New("walrus: no turn rests the flipper on the groun
 func walrusPoseOf(body *walrusBones, pose walrusPose) skeleton.Pose {
 	switch pose {
 	case walrusHauledOut:
-		return walrusHauledOutPose()
+		return walrusHauledOutPose(body)
 	case walrusSwimming:
 		return walrusSwimmingPose(body)
 	}
@@ -56,10 +56,11 @@ func walrusPoseOf(body *walrusBones, pose walrusPose) skeleton.Pose {
 // and turns the head back down to level. The chest and the fore flippers
 // stay where they rest: the fore limb at rest is at its full reach
 // downward, so a lifted chest would take the flippers off the ground.
-func walrusHauledOutPose() skeleton.Pose {
+func walrusHauledOutPose(body *walrusBones) skeleton.Pose {
+	root := body.profile.Cervical
 	return skeleton.Pose{}.
-		With("cervical 7", skeleton.NewTurn(walrusSideAxis, .28)).
-		With("cervical 4", skeleton.NewTurn(walrusSideAxis, .16)).
+		With(fmt.Sprintf("cervical %d", root), skeleton.NewTurn(walrusSideAxis, .28)).
+		With(fmt.Sprintf("cervical %d", (root+1)/2), skeleton.NewTurn(walrusSideAxis, .16)).
 		With("skull", skeleton.NewTurn(walrusSideAxis, -.26))
 }
 
@@ -68,7 +69,7 @@ func walrusHauledOutPose() skeleton.Pose {
 // loins to one side, as in a stroke.
 func walrusSwimmingPose(body *walrusBones) skeleton.Pose {
 	pose := skeleton.Pose{}.
-		With("cervical 7", skeleton.NewTurn(walrusSideAxis, -.30)).
+		With(fmt.Sprintf("cervical %d", body.profile.Cervical), skeleton.NewTurn(walrusSideAxis, -.30)).
 		With("skull", skeleton.NewTurn(walrusSideAxis, .18)).
 		With("lumbar 3", skeleton.NewTurn(walrusUpAxis, .08)).
 		With("sacral 1", skeleton.NewTurn(walrusUpAxis, .10))
@@ -156,7 +157,7 @@ func walrusPosedFrames(body *walrusBones, pose skeleton.Pose) ([]skeleton.Frame,
 	}
 	frames := body.tree.Frames(pose)
 	for _, side := range []string{"left", "right"} {
-		if turn := walrusAnkleTurn(body, frames, side); turn > walrusAnkleForward {
+		if turn := walrusAnkleTurn(body, frames, side); turn > body.profile.AnkleForward {
 			return nil, fmt.Errorf("%w: %s %.2f rad", errWalrusAnkle, side, turn)
 		}
 	}

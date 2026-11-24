@@ -129,7 +129,8 @@ func TestFishTunaBendsOnlyItsTail(t *testing.T) {
 // fishStored is the faces a school stores and the meshes it shares.
 func fishStored(t *testing.T, count int) (int, int) {
 	t.Helper()
-	made, err := fishSchoolRow{species: "pacific-sardine",
+	profile := fishRead.Species["pacific-sardine"]
+	made, err := fishSchoolRow{species: "pacific-sardine", profile: &profile,
 		count: count}.made(sow(9))
 	if err != nil {
 		t.Fatal(err)

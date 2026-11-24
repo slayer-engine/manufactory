@@ -17,6 +17,7 @@ import (
 // birdKind is one species in one stance.
 type birdKind struct {
 	species, stance string
+	profile         *birdSpecies
 }
 
 // birdKinds puts a kind for every species and stance in rows.
@@ -34,8 +35,14 @@ func (kind birdKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	parts, box, err := birdThings(kind.species, kind.stance, from,
-		maths.Local())
+	var parts []thing.Thing
+	var box maths.Box
+	var err error
+	if kind.profile == nil {
+		parts, box, err = birdThings(kind.species, kind.stance, from, maths.Local())
+	} else {
+		parts, box, err = birdSpeciesThings(*kind.profile, kind.stance, from, maths.Local())
+	}
 	if err != nil {
 		return good{}, err
 	}
@@ -51,6 +58,11 @@ func birdThings(key, stance string, from seed,
 	if err != nil {
 		return nil, maths.Box{}, err
 	}
+	return birdSpeciesThings(species, stance, from, at)
+}
+
+func birdSpeciesThings(species birdSpecies, stance string, from seed,
+	at maths.Subspace) ([]thing.Thing, maths.Box, error) {
 	measures, err := measured(species, from.draw(picking, 0, 0))
 	if err != nil {
 		return nil, maths.Box{}, err

@@ -43,19 +43,23 @@ func WalrusFresh5(yaw, phase float64) ([]thing.Thing, error) {
 // walrusFresh5 builds the walrus in a pose, bent and stroked. Only a
 // walrus lying or hauled out has the underside its weight flattens.
 func walrusFresh5(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
-	skin, head, err := walrusSkin(pose, yaw, phase)
+	return defaultWalrusRig().walrusFresh5(pose, yaw, phase)
+}
+
+func (rig *walrusRig) walrusFresh5(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
+	skin, head, err := rig.skin(pose, yaw, phase)
 	if err != nil {
 		return nil, err
 	}
-	outline, err := walrusTheOutline()
+	outline, err := rig.outline()
 	if err != nil {
 		return nil, err
 	}
-	masses, err := walrusMasses(outline)
+	masses, err := rig.walrusMasses(outline)
 	if err != nil {
 		return nil, err
 	}
-	field, err := walrusField(outline, masses, pose != walrusSwimming)
+	field, err := rig.walrusField(outline, masses, pose != walrusSwimming)
 	if err != nil {
 		return nil, err
 	}
@@ -63,10 +67,10 @@ func walrusFresh5(pose walrusPose, yaw, phase float64) ([]thing.Thing, error) {
 	if err != nil {
 		return nil, err
 	}
-	parts := []thing.Thing{{Shape: hide, Material: walrusHideMaterial(),
+	parts := []thing.Thing{{Shape: hide, Material: rig.hideMaterial(),
 		Motion: walrusStill(maths.Vec{})}}
 	for _, side := range []float64{-1, 1} {
-		attached, err := walrusHeadParts(field, head, side)
+		attached, err := rig.walrusHeadParts(field, head, side)
 		if err != nil {
 			return nil, err
 		}
@@ -158,25 +162,29 @@ func walrusPartIndex(sideIndex, part int) int {
 // walrusHeadParts is the eye, nostril, tusk and bristles of one side, in
 // the order walrusEyePart to walrusWhiskerPart, each carried rigidly with
 // the head by head.
-func walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.Vec,
+func walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.Vec, side float64) ([]thing.Thing, error) {
+	return defaultWalrusRig().walrusHeadParts(field, head, side)
+}
+
+func (rig *walrusRig) walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.Vec,
 	side float64) ([]thing.Thing, error) {
 	ivory := &thing.Material{Name: "walrus ivory", Colour: maths.RGB(.66, .55, .39),
 		Texture: walrusIvoryTexture{}, Gloss: .15, Satin: .42}
 	dark := &thing.Material{Name: "nostril", Colour: maths.RGB(.018, .013, .011), Gloss: .4}
 	bristle := &thing.Material{Name: "vibrissae", Colour: maths.RGB(.68, .58, .43), Gloss: .08}
-	eye, err := walrusEyeAt(field, side)
+	eye, err := rig.walrusEyeAt(field, side)
 	if err != nil {
 		return nil, err
 	}
-	nostril, err := walrusNostrilAt(field, side)
+	nostril, err := rig.walrusNostrilAt(field, side)
 	if err != nil {
 		return nil, err
 	}
-	tusk, err := walrusTusk(side, head)
+	tusk, err := rig.walrusTusk(side, head)
 	if err != nil {
 		return nil, err
 	}
-	whiskers, err := walrusVibrissae(side, field, head)
+	whiskers, err := rig.walrusVibrissae(side, field, head)
 	if err != nil {
 		return nil, err
 	}
@@ -194,9 +202,11 @@ func walrusHeadParts(field func(maths.Vec) float64, head func(maths.Vec) maths.V
 
 // walrusHideMaterial is the hide's material: its colour by region, and a
 // satin sheen.
-func walrusHideMaterial() *thing.Material {
+func walrusHideMaterial() *thing.Material { return defaultWalrusRig().hideMaterial() }
+
+func (rig *walrusRig) hideMaterial() *thing.Material {
 	return &thing.Material{Name: "walrus hide", Colour: walrusCinnamon,
-		Texture: walrusHideTexture{}, Gloss: .13, Satin: .59}
+		Texture: walrusHideTexture{rig: rig}, Gloss: .13, Satin: .59}
 }
 
 // walrusStill is a part standing still at a point.
@@ -212,7 +222,11 @@ var errWalrusLandmark = errors.New("walrus: no hide near a head landmark")
 // at the bottom of the hollow cut for it, looked for within
 // walrusLandmarkReach of the socket's own depth.
 func walrusEyeAt(field func(maths.Vec) float64, side float64) (maths.Vec, error) {
-	socket := walrusEyeSocket(side)
+	return defaultWalrusRig().walrusEyeAt(field, side)
+}
+
+func (rig *walrusRig) walrusEyeAt(field func(maths.Vec) float64, side float64) (maths.Vec, error) {
+	socket := rig.walrusEyeSocket(side)
 	depth := math.Abs(socket.Z)
 	z, ok := walrusSurfaceZ(field, socket.X, socket.Y, side,
 		math.Max(0, depth-walrusLandmarkReach), depth+walrusLandmarkReach)
@@ -226,7 +240,11 @@ func walrusEyeAt(field func(maths.Vec) float64, side float64) (maths.Vec, error)
 // under the hide at the pit cut for it, looked for within
 // walrusLandmarkReach of the pit's own height.
 func walrusNostrilAt(field func(maths.Vec) float64, side float64) (maths.Vec, error) {
-	pit := walrusNostril(side)
+	return defaultWalrusRig().walrusNostrilAt(field, side)
+}
+
+func (rig *walrusRig) walrusNostrilAt(field func(maths.Vec) float64, side float64) (maths.Vec, error) {
+	pit := rig.walrusNostril(side)
 	y, ok := walrusSurfaceY(field, pit.X, pit.Z,
 		pit.Y-walrusLandmarkReach, pit.Y+walrusLandmarkReach)
 	if !ok {

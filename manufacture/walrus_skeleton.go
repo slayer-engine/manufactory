@@ -12,26 +12,6 @@ import (
 // space: x forward, y up, z to the right, the ground at y of minus .41.
 // Every count and length says where it is from; "chosen" means no source
 // was read for it and the number was picked to fit the others.
-const (
-	// walrusCervicalCount is the neck's vertebrae. Chosen: the count
-	// nearly every mammal has; no walrus source read.
-	walrusCervicalCount = 7
-	// walrusThoracicCount and walrusLumbarCount are from Pierce, Clack and
-	// Hutchinson 2011, J. Anat. 219(4), 502-514: "except in Odobenus
-	// rosmarus and Hydrurga leptonyx which have 14 thoracic and six lumbar
-	// vertebrae". Thoracic there means rib-bearing: one rib pair to each.
-	walrusThoracicCount = 14
-	walrusLumbarCount   = 6
-	// walrusSacralCount and walrusCaudalCount are chosen.
-	walrusSacralCount = 3
-	walrusCaudalCount = 9
-	// walrusSternebraCount is the bones of the breastbone. Chosen.
-	walrusSternebraCount = 8
-	// walrusSternalRibs is how many rib pairs reach the breastbone; the
-	// rest float. Chosen.
-	walrusSternalRibs = 9
-)
-
 // Lengths along the backbone, in metres. Chosen, so that the hide over
 // skull and column comes to about the 315.2 cm asymptotic standard length
 // of bulls (Garlich-Miller and Stewart 1998, as quoted in the COSEWIC
@@ -67,17 +47,6 @@ const (
 	walrusTibiaLength = .38
 )
 
-// The ankle. Otariids and the walrus turn the hind flipper forward under
-// the body and walk on it; phocids cannot "because of their massive ankle
-// bones and flatter heels" (Riedman 1990, p. 64, as quoted by Wikipedia's
-// Pinniped page). In this skeleton the turn is at the joint of the shank
-// and the tarsus, and walrusAnkleForward is how far it may go.
-const (
-	// walrusAnkleForward is the most the hind flipper turns forward from
-	// lying in line with the shank, in radians. Chosen.
-	walrusAnkleForward = 2.6
-)
-
 // walrusRegion is a run of vertebrae: its name, how many, the length of
 // each, the centrum's radius, the neural spine's height, the transverse
 // process's reach, and how much the run curls down at each joint.
@@ -96,9 +65,10 @@ var walrusThoracolumbar = maths.V(-.29, .14, 0)
 // walrusBones is the walrus's skeleton: the shared tree of bones, the form
 // of each bone, and the first fault met in laying them out.
 type walrusBones struct {
-	tree  *skeleton.Skeleton
-	forms map[string]skeleton.BoneForm
-	fault error
+	profile pinnipedProfile
+	tree    *skeleton.Skeleton
+	forms   map[string]skeleton.BoneForm
+	fault   error
 }
 
 // add hangs a bone from the bone named parent, or makes it the root when
@@ -130,15 +100,34 @@ func (body *walrusBones) rod(name string) (maths.Vec, maths.Vec) {
 
 // walrusSkeleton lays out the whole walrus at rest.
 func walrusSkeleton() *walrusBones {
-	body := &walrusBones{tree: skeleton.New(),
+	return newWalrusBones(defaultPinniped("walrus"))
+}
+
+func newWalrusBones(profile pinnipedProfile) *walrusBones {
+	body := &walrusBones{profile: profile, tree: skeleton.New(),
 		forms: map[string]skeleton.BoneForm{}}
 	neck := walrusForeColumn(body)
 	walrusSkull(body, neck)
 	sacrum := walrusHindColumn(body)
 	walrusRibcage(body)
+	// The authored limb positions are relative to the default spine. Move
+	// the whole girdle with its parent when a profile changes that spine.
+	var foreShift, hindShift maths.Vec
+	standard := defaultPinniped("walrus")
+	if profile.Thoracic != standard.Thoracic || profile.Lumbar != standard.Lumbar {
+		reference := &walrusBones{profile: standard, tree: skeleton.New(), forms: map[string]skeleton.BoneForm{}}
+		walrusForeColumn(reference)
+		walrusHindColumn(reference)
+		fore, _ := body.bone("thoracic 4")
+		oldFore, _ := reference.bone("thoracic 4")
+		hind, _ := body.bone("sacral 1")
+		oldHind, _ := reference.bone("sacral 1")
+		foreShift = fore.Head().Sub(oldFore.Head())
+		hindShift = hind.Head().Sub(oldHind.Head())
+	}
 	for _, side := range []float64{-1, 1} {
-		walrusForeLimb(body, side)
-		walrusHindLimb(body, side, sacrum)
+		walrusForeLimb(body, side, foreShift)
+		walrusHindLimb(body, side, sacrum, hindShift)
 	}
 	return body
 }
@@ -146,10 +135,10 @@ func walrusSkeleton() *walrusBones {
 // walrusForeColumn lays the thoracic vertebrae from the root forward, then
 // the neck, rising to the skull, and gives back the name of the atlas.
 func walrusForeColumn(body *walrusBones) string {
-	thorax := walrusRegion{name: "thoracic", count: walrusThoracicCount,
+	thorax := walrusRegion{name: "thoracic", count: body.profile.Thoracic,
 		length: walrusThoracicLength, radius: .033, spine: .07, reach: .03,
 		curl: .0015}
-	neck := walrusRegion{name: "cervical", count: walrusCervicalCount,
+	neck := walrusRegion{name: "cervical", count: body.profile.Cervical,
 		length: walrusCervicalLength, radius: .030, spine: .03, reach: .05,
 		curl: -.012}
 	heading := maths.V(1, .02, 0).Unit()
@@ -164,16 +153,16 @@ func walrusForeColumn(body *walrusBones) string {
 // headings are chosen so the column falls with the back of the outline
 // over it, from the loins down over the rump to the tail.
 func walrusHindColumn(body *walrusBones) string {
-	loins := walrusRegion{name: "lumbar", count: walrusLumbarCount,
+	loins := walrusRegion{name: "lumbar", count: body.profile.Lumbar,
 		length: walrusLumbarLength, radius: .038, spine: .045, reach: .07,
 		curl: .006}
-	sacrum := walrusRegion{name: "sacral", count: walrusSacralCount,
+	sacrum := walrusRegion{name: "sacral", count: body.profile.Sacral,
 		length: walrusSacralLength, radius: .035, spine: .03, reach: .06,
 		curl: .01}
-	tail := walrusRegion{name: "caudal", count: walrusCaudalCount,
+	tail := walrusRegion{name: "caudal", count: body.profile.Caudal,
 		length: walrusCaudalLength, radius: .024, spine: .012, reach: .025,
 		curl: .06}
-	last, at := walrusRun(body, "thoracic 14", walrusThoracolumbar,
+	last, at := walrusRun(body, fmt.Sprintf("thoracic %d", body.profile.Thoracic), walrusThoracolumbar,
 		maths.V(-1, -.14, 0).Unit(), loins, false)
 	sacral, end := walrusRun(body, last, at, maths.V(-1, -.45, 0).Unit(),
 		sacrum, false)
@@ -226,16 +215,15 @@ func walrusTailTaper(run walrusRegion, i int) float64 {
 // breastbone under the first ribs.
 func walrusRibcage(body *walrusBones) {
 	const ribThickness = .015
-	for number := 1; number <= walrusThoracicCount; number++ {
+	_ = pinnipedRibs(body.profile.Thoracic, func(number int, side float64) error {
 		owner := fmt.Sprintf("thoracic %d", number)
 		vertebra, _ := body.bone(owner)
 		at := vertebra.Head().Add(vertebra.Tail()).Scale(.5)
-		for _, side := range []float64{-1, 1} {
-			name := fmt.Sprintf("rib %d %s", number, walrusSideName(side))
-			rib := walrusRib(number, at, side)
-			body.add(name, owner, at, rib.At(1), ribThickness, rib)
-		}
-	}
+		name := fmt.Sprintf("rib %d %s", number, walrusSideName(side))
+		rib := walrusRib(number, body.profile.SternalRibs, at, side)
+		body.add(name, owner, at, rib.At(1), ribThickness, rib)
+		return body.fault
+	})
 	walrusSternum(body)
 }
 
@@ -243,7 +231,7 @@ func walrusRibcage(body *walrusBones) {
 // the vertebra round the barrel of the chest: the sternal ribs to the
 // breastbone, the floating ribs short of it. The chest is narrow at the
 // first rib and widest from the sixth. Sizes chosen.
-func walrusRib(number int, at maths.Vec, side float64) skeleton.Arc {
+func walrusRib(number, sternalRibs int, at maths.Vec, side float64) skeleton.Arc {
 	const (
 		centre = -.05
 		breast = -.30
@@ -252,8 +240,8 @@ func walrusRib(number int, at maths.Vec, side float64) skeleton.Arc {
 	half := walrusRibHalf(number)
 	head := maths.V(at.X, at.Y, side*.045)
 	end := maths.V(at.X-sweep, breast, side*.03)
-	if number > walrusSternalRibs {
-		beyond := float64(number - walrusSternalRibs)
+	if number > sternalRibs {
+		beyond := float64(number - sternalRibs)
 		end = maths.V(at.X-sweep-.02, -.20+.025*beyond, side*half*.85)
 	}
 	out := side * (half - .125*(.045+math.Abs(end.Z))) / .75
@@ -277,10 +265,10 @@ func walrusRibHalf(number int) float64 {
 func walrusSternum(body *walrusBones) {
 	const breast, radius = -.31, .020
 	first, _ := body.bone("thoracic 1")
-	last, _ := body.bone(fmt.Sprintf("thoracic %d", walrusSternalRibs))
+	last, _ := body.bone(fmt.Sprintf("thoracic %d", body.profile.SternalRibs))
 	front, back := first.Head().X-.02, last.Head().X-.14
-	step := (front - back) / walrusSternebraCount
-	for i := 0; i < walrusSternebraCount; i++ {
+	step := (front - back) / float64(body.profile.Sternebrae)
+	for i := 0; i < body.profile.Sternebrae; i++ {
 		from := maths.V(front-float64(i)*step, breast, 0)
 		to := from.Sub(maths.V(step*.85, 0, 0))
 		body.add(fmt.Sprintf("sternebra %d", i+1), "thoracic 5", from, to,

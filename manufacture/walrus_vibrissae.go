@@ -65,8 +65,10 @@ func walrusFollicle(row, column int, side float64) (drop, across float64) {
 
 // walrusFollicleDistance is how far, across the pad, rest point p lies from
 // the nearest follicle, measured in the skull's frame.
-func walrusFollicleDistance(p maths.Vec) float64 {
-	_, across, drop := walrusFrame.local(p)
+func walrusFollicleDistance(p maths.Vec) float64 { return defaultWalrusRig().walrusFollicleDistance(p) }
+
+func (rig *walrusRig) walrusFollicleDistance(p maths.Vec) float64 {
+	_, across, drop := rig.frame.local(p)
 	side := 1.
 	if across < 0 {
 		side = -1
@@ -88,13 +90,17 @@ func walrusFollicleDistance(p maths.Vec) float64 {
 // of the skull's length, the hide lies at that offset to the side and drop
 // below the axis, looking from behind the pad, or false if no hide lies on
 // that line.
-func walrusPadSurface(field func(maths.Vec) float64, across,
+func walrusPadSurface(field func(maths.Vec) float64, across, drop float64) (float64, bool) {
+	return defaultWalrusRig().walrusPadSurface(field, across, drop)
+}
+
+func (rig *walrusRig) walrusPadSurface(field func(maths.Vec) float64, across,
 	drop float64) (float64, bool) {
 	const (
 		inside, outside = .70, 1.45
 		steps           = 26
 	)
-	at := func(t float64) maths.Vec { return walrusFrame.at(t, across, drop) }
+	at := func(t float64) maths.Vec { return rig.frame.at(t, across, drop) }
 	if field(at(inside)) >= 0 || field(at(outside)) < 0 {
 		return 0, false
 	}
@@ -163,7 +169,11 @@ func walrusAddStrand(vs []maths.Vec, fs [][3]int, root, grow maths.Vec, length f
 // moustache does, splayed a little outward toward the pad's edge and a
 // little at random. Lengths spread round 8 cm. The strands move with the head by skin. A follicle with no
 // hide under it is refused, not left out.
-func walrusVibrissae(side float64, field func(maths.Vec) float64,
+func walrusVibrissae(side float64, field func(maths.Vec) float64, skin func(maths.Vec) maths.Vec) (*shape.Mesh, error) {
+	return defaultWalrusRig().walrusVibrissae(side, field, skin)
+}
+
+func (rig *walrusRig) walrusVibrissae(side float64, field func(maths.Vec) float64,
 	skin func(maths.Vec) maths.Vec) (*shape.Mesh, error) {
 	const (
 		forward, downward = 0., 1.6
@@ -176,18 +186,18 @@ func walrusVibrissae(side float64, field func(maths.Vec) float64,
 	for row := 0; row < walrusFollicleRows; row++ {
 		for column := 0; column < walrusFollicleColumns; column++ {
 			drop, across := walrusFollicle(row, column, side)
-			t, ok := walrusPadSurface(field, across, drop)
+			t, ok := rig.walrusPadSurface(field, across, drop)
 			if !ok {
 				return nil, fmt.Errorf("%w: the follicle in row %d, column "+
 					"%d on side %g", errWalrusLandmark, row, column, side)
 			}
-			root := walrusFrame.at(t, across, drop)
+			root := rig.frame.at(t, across, drop)
 			stray := maths.V(walrusHash(row, column, sign, 13)-.5,
 				walrusHash(row, column, sign, 14)-.5,
 				walrusHash(row, column, sign, 15)-.5).Scale(2 * wander)
 			grow := walrusGradient(field, root).
-				Add(walrusFrame.axis.Scale(forward)).
-				Add(walrusFrame.down.Scale(downward)).
+				Add(rig.frame.axis.Scale(forward)).
+				Add(rig.frame.down.Scale(downward)).
 				Add(maths.V(0, 0, side*outward*math.Abs(across)/edge)).
 				Add(stray).Unit()
 			length := walrusStrandLength *

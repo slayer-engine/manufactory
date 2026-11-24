@@ -18,6 +18,26 @@ var walrusRest = walrusSkeleton()
 // walrusFrame is the skull's frame at rest.
 var walrusFrame = walrusSkullOf(walrusRest)
 
+// walrusRig keeps all anatomy derived from one skeleton together.
+type walrusRig struct {
+	body  *walrusBones
+	frame walrusSkullFrame
+	rays  [][walrusDigitCount][]maths.Vec
+}
+
+func newWalrusRig(profile pinnipedProfile) (*walrusRig, error) {
+	body := newWalrusBones(profile)
+	frame := walrusSkullOf(body)
+	if body.fault != nil {
+		return nil, body.fault
+	}
+	return &walrusRig{body: body, frame: frame, rays: walrusFlipperRays(body)}, nil
+}
+
+func defaultWalrusRig() *walrusRig {
+	return &walrusRig{body: walrusRest, frame: walrusFrame, rays: walrusRayLines}
+}
+
 // errWalrusForm is a skeleton that lacks a bone the hide is built on, or
 // has it in a form the hide cannot read.
 var errWalrusForm = errors.New("walrus: the skeleton lacks a bone the hide is built on")
@@ -48,11 +68,15 @@ func walrusCanineOf(side float64) walrusCanine {
 // one outline, from the stations in walrus_outline.go, and these are
 // joined to it.
 func walrusMasses(outline *walrusOutline) ([]walrusMass, error) {
-	lids, err := walrusLids(outline)
+	return defaultWalrusRig().walrusMasses(outline)
+}
+
+func (rig *walrusRig) walrusMasses(outline *walrusOutline) ([]walrusMass, error) {
+	lids, err := rig.walrusLids(outline)
 	if err != nil {
 		return nil, err
 	}
-	return append(walrusLimbMasses(walrusRest), lids...), nil
+	return append(walrusLimbMasses(rig.body), lids...), nil
 }
 
 // walrusRayLines is the middle line of every ray of every flipper at
@@ -103,10 +127,12 @@ func walrusLineDistance(p maths.Vec, line []maths.Vec) float64 {
 // walrusLimbShare is how much of a flipper's own skin there is at p: one
 // on and between its rays, nought on the body away from them. The hide's
 // colour uses it to darken the flippers.
-func walrusLimbShare(p maths.Vec) float64 {
+func walrusLimbShare(p maths.Vec) float64 { return defaultWalrusRig().walrusLimbShare(p) }
+
+func (rig *walrusRig) walrusLimbShare(p maths.Vec) float64 {
 	const near, far = .05, .11
 	nearest := math.Inf(1)
-	for _, flipper := range walrusRayLines {
+	for _, flipper := range rig.rays {
 		for _, ray := range flipper {
 			nearest = math.Min(nearest, walrusLineDistance(p, ray))
 		}

@@ -102,7 +102,9 @@ func walrusHair(p maths.Vec) float64 {
 // thin and the blood comes back out of the water, and the darker bare
 // flippers, all broken by slow mottling, a back darker than the flanks,
 // and broad darker blotches. Scales and shares chosen.
-func walrusBody(p maths.Vec) maths.Light {
+func walrusBody(p maths.Vec) maths.Light { return defaultWalrusRig().walrusBody(p) }
+
+func (rig *walrusRig) walrusBody(p maths.Vec) maths.Light {
 	const (
 		mottleScale, mottleShare = 2.5, .85
 		patchScale, patchShare   = 9., .22
@@ -127,7 +129,7 @@ func walrusBody(p maths.Vec) maths.Light {
 	colour = walrusMix(colour, walrusBackSkin, blotchShare*blotch*(1-belly))
 	flush := maths.Smooth(.35, .75, walrusNoise(p.Scale(flushScale).Add(maths.V(7, 3, 5))))
 	colour = walrusMix(colour, walrusFlush, flushShare*flush*(.35+.65*neck))
-	colour = walrusMix(colour, walrusFlipperSkin, walrusLimbShare(p))
+	colour = walrusMix(colour, walrusFlipperSkin, rig.walrusLimbShare(p))
 	tone := 1 - patchShare/2 + patchShare*walrusNoise(p.Scale(patchScale))
 	return maths.RGB(colour.R*tone, colour.G*tone, colour.B*tone)
 }
@@ -135,12 +137,14 @@ func walrusBody(p maths.Vec) maths.Light {
 // walrusPadShare is how much of the muzzle pad's skin there is at rest
 // point p, from nought to one: in front of the skull's snout, between
 // the nostrils and the mouth, as far out as the pad reaches. Chosen.
-func walrusPadShare(p maths.Vec) float64 {
+func walrusPadShare(p maths.Vec) float64 { return defaultWalrusRig().walrusPadShare(p) }
+
+func (rig *walrusRig) walrusPadShare(p maths.Vec) float64 {
 	const (
 		start, top, bottom, width = .96, -.11, .18, .165
 		edge                      = .03
 	)
-	t, across, drop := walrusFrame.local(p)
+	t, across, drop := rig.frame.local(p)
 	return maths.Smooth(start, start+edge, t) *
 		maths.Smooth(top-edge, top, drop) * (1 - maths.Smooth(bottom, bottom+edge, drop)) *
 		(1 - maths.Smooth(width, width+edge, math.Abs(across)))
@@ -151,18 +155,22 @@ func walrusPadShare(p maths.Vec) float64 {
 // mesh carries. It adds scars, the follicle dots on the muzzle pad, and
 // sparse short hair. Creases and bosses are not coloured: the hide has no
 // fold cut in it.
-type walrusHideTexture struct{}
+type walrusHideTexture struct{ rig *walrusRig }
 
 // At is the hide's reflectance at p.
-func (walrusHideTexture) At(p maths.Vec) maths.Light {
+func (texture walrusHideTexture) At(p maths.Vec) maths.Light {
+	rig := texture.rig
+	if rig == nil {
+		rig = defaultWalrusRig()
+	}
 	const (
 		dotWidth, padShare   = .0030, .75
 		scarShare, hairShare = .12, .22
 	)
-	colour := walrusBody(p)
-	pad := walrusPadShare(p)
+	colour := rig.walrusBody(p)
+	pad := rig.walrusPadShare(p)
 	colour = walrusMix(colour, walrusPadSkin, padShare*pad)
-	if pad > .5 && walrusFollicleDistance(p) < dotWidth {
+	if pad > .5 && rig.walrusFollicleDistance(p) < dotWidth {
 		colour = walrusMix(colour, walrusFollicleDot, 1)
 	}
 	colour = walrusMix(colour, walrusScarSkin, scarShare*walrusScarShare(p))

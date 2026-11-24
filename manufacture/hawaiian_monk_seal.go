@@ -57,7 +57,7 @@ var monkSealPelt = sealPelt{
 }
 
 // monkSealForm is the Hawaiian monk seal.
-var monkSealForm = sealForm{outline: monkSealOutline,
+var monkSealForm = sealForm{profile: defaultPinniped("hawaiian-monk-seal"), outline: monkSealOutline,
 	source: sealWeddellSource, axillary: monkSealAxillary,
 	scale: monkSealScale, pelt: monkSealPelt}
 

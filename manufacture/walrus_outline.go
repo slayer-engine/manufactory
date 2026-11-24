@@ -114,6 +114,14 @@ func walrusTheOutline() (*walrusOutline, error) {
 	return walrusOutlineShared, walrusOutlineFault
 }
 
+// outline belongs to the same skull frame as the rest rig.
+func (rig *walrusRig) outline() (*walrusOutline, error) {
+	if rig.body == walrusRest {
+		return walrusTheOutline()
+	}
+	return walrusOutlineOf(walrusSections(walrusStations, walrusNoseAt(rig.frame)))
+}
+
 // walrusNoseAt is where along the body the face of the muzzle pads lies:
 // walrusPadFlesh in front of the snout of the skull whose frame is given.
 func walrusNoseAt(frame walrusSkullFrame) float64 {
