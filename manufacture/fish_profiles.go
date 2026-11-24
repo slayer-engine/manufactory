@@ -27,7 +27,7 @@ func ReadFishProfiles(file string, raw []byte) (*FishProfiles, error) {
 		return nil, fmt.Errorf("%s: empty or oversized fish book", file)
 	}
 	if err := profilecheck.SpeciesNumbersPresent(file, raw, []profilecheck.Section{
-		{"figures", reflect.TypeOf(fishFigure{})}, {"looks", reflect.TypeOf(fishLook{})},
+		{Name: "figures", Kind: reflect.TypeOf(fishFigure{})}, {Name: "looks", Kind: reflect.TypeOf(fishLook{})},
 	}); err != nil {
 		return nil, err
 	}
