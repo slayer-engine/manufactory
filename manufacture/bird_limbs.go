@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
@@ -323,4 +324,183 @@ func birdScaled(stations []float64, size float64) []float64 {
 		scaled[i] = station * size
 	}
 	return scaled
+}
+
+// The horny parts of a bird's foot and leg. Every toe ends in a claw, a
+// sheath of horn over the toe's last bone that reaches a little past it
+// and curves down. The front of the tarsus is covered in scutes, broad
+// scales one above another, each wrapping the front of the leg.
+//
+// That every toe has a claw is the anatomy of the foot and no count to
+// cite; the claws are as many as the toes in birdToes. The scutes and the
+// sizes below are picked, to look as a heron's, gull's or tern's leg is
+// seen close; no count of scutes was read.
+
+// The claw's sheath, as shares: how much of the last bone it covers, how
+// far past the bone's end it reaches in that bone's lengths, its root's
+// radius of the bone's skin, and how far its tip lies below the toe's
+// axis in skins, so that the tip touches where the toe does. All picked.
+const (
+	birdClawCover = .5
+	birdClawReach = .6
+	birdClawGirth = 1.3
+	birdClawDrop  = .8
+)
+
+// The claw's stations, root to tip, as shares of its girth: narrower
+// across than deep, as a claw is flattened from the sides; picked.
+var (
+	birdClawWide = []float64{.8, .7, .5, .28, .06}
+	birdClawDeep = []float64{1, .9, .65, .38, .08}
+)
+
+// The scutes on each tarsus: how many, how much of the room each has
+// that it fills in height, how far round the front of the leg it wraps
+// either side of the middle in radians (50 degrees), and its thickness
+// outward of the leg's radius. All picked.
+const (
+	birdScutes         = 6
+	birdScuteHeight    = .8
+	birdScuteHalfAngle = .87
+	birdScuteThick     = .15
+)
+
+// birdRodFlare is the exponent of the rod maker's flare toward the ends
+// of a long bone: the radius there is the shaft's plus the rest of the
+// end's radius times (2t - 1) to this power, t along the bone.
+const birdRodFlare = 4
+
+// clawPieces are the claws, one on the last bone of each toe.
+func (body *birdBody) clawPieces() []birdPiece {
+	pieces := []birdPiece{}
+	for _, side := range birdSides {
+		for n, toe := range birdToes {
+			name := fmt.Sprintf("toe%d-%d-%s", n+1, toe.phalanges, side.name)
+			at, _ := body.bones.Find(name)
+			bone := body.bones.Bone(at)
+			thick, _ := bone.Thickness()
+			pieces = append(pieces, birdPiece{bone: name, region: "feet",
+				form: birdClaw(bone.Head(), bone.Tail(), birdLegSkin*thick)})
+		}
+	}
+	return pieces
+}
+
+// birdClaw is the claw over the toe's last bone from head to tail, whose
+// skin is skin thick: from half way along the bone to past its end, the
+// tip carried down.
+func birdClaw(head, tail maths.Vec, skin float64) skeleton.Profile {
+	step := tail.Sub(head)
+	root := head.Add(step.Scale(1 - birdClawCover))
+	tip := tail.Add(step.Scale(birdClawReach)).
+		Add(birdUp.Scale(-birdClawDrop * skin))
+	girth := birdClawGirth * skin
+	return skeleton.NewProfile(root, tip, birdUp,
+		birdScaled(birdClawWide, girth), birdScaled(birdClawDeep, girth))
+}
+
+// scutePieces are the scutes down the front of each tarsus, evenly
+// spaced, each in the middle of its share of the bone's length.
+func (body *birdBody) scutePieces() []birdPiece {
+	m := body.measures
+	skin := birdLegSkin * birdLimbBone * m.length
+	pieces := []birdPiece{}
+	for _, side := range birdSides {
+		name := "tarsometatarsus-" + side.name
+		at, _ := body.bones.Find(name)
+		bone := body.bones.Bone(at)
+		room := bone.Length() / birdScutes
+		for i := 0; i < birdScutes; i++ {
+			share := (float64(i) + .5) / birdScutes
+			middle := bone.Head().Add(bone.Tail().Sub(bone.Head()).Scale(share))
+			flare := math.Pow(2*share-1, birdRodFlare)
+			radius := skin * (birdShaft + (1-birdShaft)*flare)
+			pieces = append(pieces, birdPiece{bone: name, region: "legs",
+				form: skeleton.NewArc(birdScuteBand(middle, radius),
+					birdScuteThick*radius, birdScuteHeight*room/2, birdUp)})
+		}
+	}
+	return pieces
+}
+
+// birdScuteBand are the four points of the curve that wraps the front of
+// the leg, +x, at middle, radius out from its axis: the Bezier curve that
+// runs along that circle from the half angle behind the middle to the half
+// angle before it, with handles of 4/3 tan(angle / 2) of the radius.
+func birdScuteBand(middle maths.Vec, radius float64) [4]maths.Vec {
+	cos, sin := math.Cos(birdScuteHalfAngle), math.Sin(birdScuteHalfAngle)
+	handle := 4.0 / 3 * math.Tan(birdScuteHalfAngle/2) * radius
+	at := func(x, z float64) maths.Vec {
+		return maths.V(middle.X+x, middle.Y, middle.Z+z)
+	}
+	return [4]maths.Vec{at(radius*cos, -radius*sin),
+		at(radius*cos+handle*sin, -radius*sin+handle*cos),
+		at(radius*cos+handle*sin, radius*sin-handle*cos),
+		at(radius*cos, radius*sin)}
+}
+
+// A webbed foot: a thin web between each pair of neighbouring front
+// toes, from the foot out to the row's share of the toes' length, its
+// edge straight from one toe to the next. A row whose web is nought has
+// none. The web rides on the middle toe's first bone.
+
+// birdWebThick is a web's half thickness, of the bird's length; picked.
+const birdWebThick = .0006
+
+// birdWebPairs are the front toes, by place in birdToes, that a web
+// joins: the inner to the middle, the middle to the outer.
+var birdWebPairs = [][2]int{{1, 2}, {2, 3}}
+
+// birdWeb is one web: from the foot to the points on two toes it
+// reaches, thin through its face, the face looking toward up.
+type birdWeb struct {
+	foot, inner, outer maths.Vec
+	thick              float64
+}
+
+// Middle is the web's line, from the foot to the middle of its edge.
+func (web birdWeb) Middle() []maths.Vec {
+	return []maths.Vec{web.foot, web.inner.Add(web.outer).Scale(.5)}
+}
+
+// Build adds the web to the mesh: a blade from the foot, widening to
+// the distance between the toes at its edge.
+func (web birdWeb) Build(points []maths.Vec, faces [][3]int,
+	place func(maths.Vec) maths.Vec) ([]maths.Vec, [][3]int) {
+	const rings, least = 6, .05 // picked
+	edge := web.inner.Add(web.outer).Scale(.5)
+	half := web.outer.Sub(web.inner).Len() / 2
+	path := func(t float64) maths.Vec {
+		return web.foot.Add(edge.Sub(web.foot).Scale(t))
+	}
+	size := func(t float64) (float64, float64) {
+		return half * math.Max(least, t), web.thick
+	}
+	return skeleton.Sweep(points, faces, rings, path, size, birdUp, place)
+}
+
+// webPieces are the webs of both feet, as far as the row's web reaches.
+func (body *birdBody) webPieces() []birdPiece {
+	m := body.measures
+	if m.web <= 0 {
+		return nil
+	}
+	pieces := []birdPiece{}
+	for _, side := range birdSides {
+		at, _ := body.bones.Find("tarsometatarsus-" + side.name)
+		foot := body.bones.Bone(at).Tail()
+		reach := func(n int) maths.Vec {
+			toe := birdToes[n]
+			way := maths.V(toe.forward, 0, side.sign*toe.out).Unit()
+			return foot.Add(way.Scale(toe.length * m.toe * m.web))
+		}
+		for _, pair := range birdWebPairs {
+			pieces = append(pieces, birdPiece{
+				bone:   fmt.Sprintf("toe3-1-%s", side.name),
+				region: "feet", form: birdWeb{foot: foot,
+					inner: reach(pair[0]), outer: reach(pair[1]),
+					thick: birdWebThick * m.length}})
+		}
+	}
+	return pieces
 }

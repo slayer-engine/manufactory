@@ -830,7 +830,7 @@ func orcaRest() *orcaRestSkin {
 			nx:   orcaLatticeNX, ny: orcaLatticeNY, nz: orcaLatticeNZ,
 		}
 		points, faces := orcaContour(orcaField, lattice)
-		normals := orcaVertexNormals(points, faces)
+		normals := animalUnitNormals(points, faces)
 		relieved := make([]maths.Vec, len(points))
 		for i, p := range points {
 			relieved[i] = p.Add(normals[i].Scale(orcaRelief(p)))
@@ -839,19 +839,6 @@ func orcaRest() *orcaRestSkin {
 			faces: faces}
 	})
 	return orcaRestShared
-}
-
-// orcaVertexNormals is each point's outward direction: the sum of the
-// normals of the triangles that meet there, each weighted by its area,
-// then made a unit.
-func orcaVertexNormals(points []maths.Vec, faces [][3]int) []maths.Vec {
-	normals := animalAreaNormals(points, faces)
-	for i, n := range normals {
-		if n.Len() > 0 {
-			normals[i] = n.Unit()
-		}
-	}
-	return normals
 }
 
 // The dermal ridges: faint lines running the length of the body with

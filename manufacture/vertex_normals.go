@@ -15,3 +15,15 @@ func animalAreaNormals(points []maths.Vec, faces [][3]int) []maths.Vec {
 	}
 	return normals
 }
+
+// animalUnitNormals retains area weighting while normalizing every used
+// vertex; an unused vertex remains zero, as in fish, bird and orca meshes.
+func animalUnitNormals(points []maths.Vec, faces [][3]int) []maths.Vec {
+	normals := animalAreaNormals(points, faces)
+	for i, normal := range normals {
+		if normal.Len() > 0 {
+			normals[i] = normal.Unit()
+		}
+	}
+	return normals
+}

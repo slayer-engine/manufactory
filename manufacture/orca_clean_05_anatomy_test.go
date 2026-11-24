@@ -220,7 +220,7 @@ func orcaTestPaintPoint(t *testing.T, phase float64,
 	}
 	skin := parts[0].Shape.(*mesh.Mesh)
 	points := skin.Points()
-	normal := orcaVertexNormals(points, orcaRest().faces)[i]
+	normal := animalUnitNormals(points, orcaRest().faces)[i]
 	start := points[i].Add(normal.Scale(.05))
 	ray := maths.NewRay(start, normal.Neg())
 	met, ok := skin.Meet(ray, 0, 1)

@@ -97,7 +97,7 @@ func (body *birdBody) things(pieces []birdPiece, frames []skeleton.Frame,
 			continue
 		}
 		skin, err := mesh.New(corners, faces,
-			orcaVertexNormals(corners, faces), true)
+			animalUnitNormals(corners, faces), true)
 		if err != nil {
 			return nil, maths.Box{}, err
 		}

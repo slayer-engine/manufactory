@@ -286,7 +286,7 @@ func (body *birdBody) outlineThing(frames []skeleton.Frame,
 		posed[i] = skeleton.Carry(p, frames, held[i])
 	}
 	skin, err := mesh.NewWithRestPoints(posed, rest, faces,
-		orcaVertexNormals(posed, faces), true)
+		animalUnitNormals(posed, faces), true)
 	if err != nil {
 		return thing.Thing{}, nil, err
 	}

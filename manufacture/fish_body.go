@@ -203,22 +203,3 @@ func fishOutward(points []maths.Vec, faces [][3]int) [][3]int {
 	}
 	return turned
 }
-
-// fishNormals is the way a surface faces at each point: the sum of the
-// faces round it, each by its area.
-func fishNormals(points []maths.Vec, faces [][3]int) []maths.Vec {
-	normals := make([]maths.Vec, len(points))
-	for _, face := range faces {
-		a, b, c := points[face[0]], points[face[1]], points[face[2]]
-		facing := b.Sub(a).Cross(c.Sub(a))
-		for _, corner := range face {
-			normals[corner] = normals[corner].Add(facing)
-		}
-	}
-	for i, normal := range normals {
-		if normal.Len() > 0 {
-			normals[i] = normal.Unit()
-		}
-	}
-	return normals
-}

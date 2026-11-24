@@ -230,7 +230,7 @@ func OrcaClean05Bones(at maths.Subspace) ([]thing.Thing, error) {
 	}
 	points, faces := bones.Draw(bones.Frames(skeleton.Pose{}),
 		orcaForms(bones))
-	normals := orcaVertexNormals(points, faces)
+	normals := animalUnitNormals(points, faces)
 	drawn, err := mesh.New(points, faces, normals, true)
 	if err != nil {
 		return nil, err

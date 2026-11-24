@@ -62,7 +62,7 @@ func orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose,
 		posed[i] = skeleton.Carry(p, frames, binding[i])
 	}
 	faces := slices.Clone(rest.faces)
-	normals := orcaVertexNormals(posed, faces)
+	normals := animalUnitNormals(posed, faces)
 	skin, err := mesh.NewWithRestPoints(posed, rest.points, faces, normals,
 		true)
 	if err != nil {
