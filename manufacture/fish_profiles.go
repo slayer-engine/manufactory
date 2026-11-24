@@ -1,15 +1,12 @@
 package manufacture
 
 import (
-	"bytes"
 	"fmt"
-	"io"
 	"math"
 	"reflect"
 	"slices"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"gopkg.in/yaml.v3"
 )
 
 // FishProfiles is a checked, immutable book of fish species.
@@ -28,47 +25,10 @@ func ReadFishProfiles(file string, raw []byte) (*FishProfiles, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {
 		return nil, fmt.Errorf("%s: empty or oversized fish book", file)
 	}
-	decoder := yaml.NewDecoder(bytes.NewReader(raw))
-	var doc, extra yaml.Node
-	if err := decoder.Decode(&doc); err != nil {
+	if err := profileSpeciesNumbersPresent(file, raw, []profileNumberSection{
+		{"figures", reflect.TypeOf(fishFigure{})}, {"looks", reflect.TypeOf(fishLook{})},
+	}); err != nil {
 		return nil, err
-	}
-	if err := decoder.Decode(&extra); err != io.EOF {
-		if err != nil {
-			return nil, fmt.Errorf("%s: trailing YAML: %w", file, err)
-		}
-		return nil, fmt.Errorf("%s: multiple YAML documents", file)
-	}
-	if len(doc.Content) != 1 {
-		return nil, fmt.Errorf("%s: invalid fish book", file)
-	}
-	visits := 0
-	if err := checkProfileNodes(doc.Content[0], "", 0, &visits); err != nil {
-		return nil, fmt.Errorf("%s: %w", file, err)
-	}
-	species := profileAlias(profileField(doc.Content[0], "species"))
-	if species == nil || species.Kind != yaml.MappingNode {
-		return nil, fmt.Errorf("%s: fish species must be a mapping", file)
-	}
-	for i := 0; i+1 < len(species.Content); i += 2 {
-		name, node := species.Content[i].Value, profileAlias(species.Content[i+1])
-		for _, section := range []struct {
-			name string
-			typ  reflect.Type
-		}{
-			{"figures", reflect.TypeOf(fishFigure{})}, {"looks", reflect.TypeOf(fishLook{})},
-		} {
-			items := profileAlias(profileField(node, section.name))
-			if items == nil || items.Kind != yaml.MappingNode {
-				return nil, fmt.Errorf("%s: %s needs %s", file, name, section.name)
-			}
-			for j := 0; j+1 < len(items.Content); j += 2 {
-				path := name + "." + section.name + "." + items.Content[j].Value
-				if err := checkProfileNumbers(items.Content[j+1], section.typ, node, path, nil, 0); err != nil {
-					return nil, fmt.Errorf("%s: %w", file, err)
-				}
-			}
-		}
 	}
 	var data fishFile
 	if err := yamlfile.Read(file, raw, &data); err != nil {

@@ -106,6 +106,10 @@ func TestFishProfilesRejectUnsafeOrIncompleteInput(t *testing.T) {
 			t.Errorf("accepted trailing document %q", extra)
 		}
 	}
+	merged := bytes.Replace(fishRaw, []byte("    figures:\n"), []byte("    figures:\n      <<: {length: {least: 1.5, most: 2.4, basis: picked}}\n"), 1)
+	if _, err := ReadFishProfiles("fish.yaml", merged); err == nil || !strings.Contains(err.Error(), "merge keys") {
+		t.Fatalf("fish merge key: %v", err)
+	}
 	noFinletRoom := bytes.Replace(fishRaw, []byte("second-dorsal-end: {least: .57, most: .57"), []byte("second-dorsal-end: {least: .85, most: .85"), 1)
 	if _, err := ReadFishProfiles("fish.yaml", noFinletRoom); err == nil || !strings.Contains(err.Error(), "no room for dorsal-finlets") {
 		t.Fatalf("finlets need room behind the dorsal fin: %v", err)
@@ -128,5 +132,27 @@ func TestFishProfilesRejectUnsafeOrIncompleteInput(t *testing.T) {
 	zero := bytes.Replace(fishRaw, []byte("gloss: .45"), []byte("gloss: 0"), 1)
 	if _, err := ReadFishProfiles("fish.yaml", zero); err != nil {
 		t.Fatalf("zero gloss should be valid: %v", err)
+	}
+}
+
+func TestFishProfilesAcceptMappingAliases(t *testing.T) {
+	text := strings.Replace(string(fishRaw), "    figures:\n", "    figures: &tuna-figures\n", 1)
+	text = strings.Replace(text, "    looks:\n", "    looks: &tuna-looks\n", 1)
+	yellowtail := strings.Index(text, "  california-yellowtail:\n")
+	if yellowtail < 0 {
+		t.Fatal("missing yellowtail fixture")
+	}
+	figures := yellowtail + strings.Index(text[yellowtail:], "    figures:\n")
+	next := figures + strings.Index(text[figures:], "  california-barracuda:\n")
+	if figures < yellowtail || next < figures {
+		t.Fatal("missing figure or species fixture")
+	}
+	text = text[:figures] + "    figures: *tuna-figures\n    looks: *tuna-looks\n" + text[next:]
+	book, err := ReadFishProfiles("aliases.yaml", []byte(text))
+	if err != nil {
+		t.Fatalf("mapping aliases: %v", err)
+	}
+	if _, err := book.NewCaliforniaYellowtail(FishOptions{}); err != nil {
+		t.Fatal(err)
 	}
 }

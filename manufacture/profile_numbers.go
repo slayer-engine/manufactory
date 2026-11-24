@@ -10,36 +10,79 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// profileNumbersPresent checks presence before decoding into value fields:
-// yaml's null otherwise silently becomes an indistinguishable zero or false.
-// Optional pointer blocks can be omitted, but not supplied as null.
-func profileNumbersPresent(file string, raw []byte, profileType reflect.Type, optional func(*yaml.Node, string) bool) error {
+// checkedProfileDocument enforces one document with bounded alias traversal,
+// rejecting null and merge keys before they can disappear in value fields.
+func checkedProfileDocument(file string, raw []byte) (*yaml.Node, error) {
 	var document yaml.Node
 	decoder := yaml.NewDecoder(bytes.NewReader(raw))
 	if err := decoder.Decode(&document); err != nil {
-		return err
+		return nil, err
 	}
 	var extra yaml.Node
 	if err := decoder.Decode(&extra); err != io.EOF {
 		if err != nil {
-			return fmt.Errorf("%s: trailing YAML: %w", file, err)
+			return nil, fmt.Errorf("%s: trailing YAML: %w", file, err)
 		}
-		return fmt.Errorf("%s: multiple YAML documents", file)
+		return nil, fmt.Errorf("%s: multiple YAML documents", file)
 	}
 	if len(document.Content) != 1 {
-		return fmt.Errorf("%s: invalid profile book", file)
+		return nil, fmt.Errorf("%s: invalid profile book", file)
 	}
 	visits := 0
 	if err := checkProfileNodes(document.Content[0], "", 0, &visits); err != nil {
-		return fmt.Errorf("%s: %w", file, err)
+		return nil, fmt.Errorf("%s: %w", file, err)
 	}
-	profiles := profileAlias(profileField(document.Content[0], "profiles"))
+	return document.Content[0], nil
+}
+
+// profileNumbersPresent checks numeric presence in sequence-based books.
+// Optional pointer blocks can be omitted, but not supplied as null.
+func profileNumbersPresent(file string, raw []byte, profileType reflect.Type, optional func(*yaml.Node, string) bool) error {
+	document, err := checkedProfileDocument(file, raw)
+	if err != nil {
+		return err
+	}
+	profiles := profileAlias(profileField(document, "profiles"))
 	if profiles == nil || profiles.Kind != yaml.SequenceNode {
 		return fmt.Errorf("%s: profiles must be a sequence", file)
 	}
 	for i, node := range profiles.Content {
 		if err := checkProfileNumbers(node, profileType, node, "", optional, 0); err != nil {
 			return fmt.Errorf("%s: profile %d: %w", file, i+1, err)
+		}
+	}
+	return nil
+}
+
+// profileSpeciesNumbersPresent checks the figure and appearance maps shared
+// by the bird and fish books; family-specific bounds remain in their readers.
+type profileNumberSection struct {
+	name string
+	kind reflect.Type
+}
+
+func profileSpeciesNumbersPresent(file string, raw []byte, sections []profileNumberSection) error {
+	document, err := checkedProfileDocument(file, raw)
+	if err != nil {
+		return err
+	}
+	species := profileAlias(profileField(document, "species"))
+	if species == nil || species.Kind != yaml.MappingNode {
+		return fmt.Errorf("%s: species must be a mapping", file)
+	}
+	for i := 0; i+1 < len(species.Content); i += 2 {
+		name, row := species.Content[i].Value, species.Content[i+1]
+		for _, section := range sections {
+			items := profileAlias(profileField(row, section.name))
+			if items == nil || items.Kind != yaml.MappingNode {
+				return fmt.Errorf("%s: %s needs %s", file, name, section.name)
+			}
+			for j := 0; j+1 < len(items.Content); j += 2 {
+				path := name + "." + section.name + "." + items.Content[j].Value
+				if err := checkProfileNumbers(items.Content[j+1], section.kind, row, path, nil, 0); err != nil {
+					return fmt.Errorf("%s: %w", file, err)
+				}
+			}
 		}
 	}
 	return nil

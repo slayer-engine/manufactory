@@ -3,7 +3,6 @@ package manufacture
 import (
 	"bytes"
 	"fmt"
-	"io"
 	"math"
 	"reflect"
 	"slices"
@@ -19,43 +18,10 @@ func ReadBirdProfiles(file string, raw []byte) (*BirdProfiles, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {
 		return nil, fmt.Errorf("%s: empty or oversized bird book", file)
 	}
-	var document yaml.Node
-	decoder := yaml.NewDecoder(bytes.NewReader(raw))
-	if err := decoder.Decode(&document); err != nil {
-		return nil, fmt.Errorf("%s: %w", file, err)
-	}
-	var extra yaml.Node
-	if err := decoder.Decode(&extra); err != io.EOF {
-		return nil, fmt.Errorf("%s: bird book must contain one document", file)
-	}
-	if len(document.Content) != 1 {
-		return nil, fmt.Errorf("%s: invalid bird book", file)
-	}
-	visits := 0
-	if err := checkProfileNodes(document.Content[0], "", 0, &visits); err != nil {
-		return nil, fmt.Errorf("%s: %w", file, err)
-	}
-	speciesNode := profileAlias(profileField(document.Content[0], "species"))
-	if speciesNode == nil || speciesNode.Kind != yaml.MappingNode {
-		return nil, fmt.Errorf("%s: species must be a map", file)
-	}
-	for i := 0; i+1 < len(speciesNode.Content); i += 2 {
-		key, row := speciesNode.Content[i].Value, speciesNode.Content[i+1]
-		for _, group := range []struct {
-			name string
-			kind reflect.Type
-		}{{"figures", reflect.TypeOf(birdFigure{})}, {"plumage", reflect.TypeOf(birdShade{})}} {
-			node := profileAlias(profileField(row, group.name))
-			if node == nil || node.Kind != yaml.MappingNode {
-				return nil, fmt.Errorf("%s: %s needs %s", file, key, group.name)
-			}
-			for j := 0; j+1 < len(node.Content); j += 2 {
-				label, value := node.Content[j].Value, node.Content[j+1]
-				if err := checkProfileNumbers(value, group.kind, row, group.name+"."+label, nil, 0); err != nil {
-					return nil, fmt.Errorf("%s: %s: %w", file, key, err)
-				}
-			}
-		}
+	if err := profileSpeciesNumbersPresent(file, raw, []profileNumberSection{
+		{"figures", reflect.TypeOf(birdFigure{})}, {"plumage", reflect.TypeOf(birdShade{})},
+	}); err != nil {
+		return nil, err
 	}
 	var read birdFile
 	strict := yaml.NewDecoder(bytes.NewReader(raw))
