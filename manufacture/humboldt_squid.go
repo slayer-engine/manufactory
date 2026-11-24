@@ -8,19 +8,19 @@ import (
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 	"math"
-	"sync"
 )
 
-// The rest field uses two units per metre.
-var humboldtSquidRest = sync.OnceValues(func() (*shape.Mesh, error) {
+// The rest field uses two units per metre. Each checked anatomy owns its
+// mesh, so one profile cannot change the shape cached by another.
+func buildSquidRest(anatomy squidAnatomy) (*shape.Mesh, error) {
 	field := func(p maths.Vec) float64 {
 		x := p.X
 		rad := math.Hypot(p.Y, p.Z)
 		u := math.Max(0, math.Min(1, (x+1.6)/1.6))
 		// A smooth polynomial section, chosen as an illustrative .8 m mantle.
-		w := .018 + .255*(u*u*(3-2*u))
+		w := .018 + anatomy.MantleRadius*(u*u*(3-2*u))
 		mantle := math.Max(rad-w, math.Max(-1.6-x, x-.01))
-		head := (math.Sqrt(math.Pow((x-.12)/.26, 2)+math.Pow(p.Y/.20, 2)+math.Pow(p.Z/.21, 2)) - 1) * .20
+		head := (math.Sqrt(math.Pow((x-.12)/.26, 2)+math.Pow(p.Y/.20, 2)+math.Pow(p.Z/anatomy.HeadWidth, 2)) - 1) * .20
 		join := func(a, b float64) float64 {
 			h := math.Max(.075-math.Abs(a-b), 0) / .075
 			return math.Min(a, b) - .01875*h*h
@@ -30,7 +30,7 @@ var humboldtSquidRest = sync.OnceValues(func() (*shape.Mesh, error) {
 		// complex. Their dimensions are design targets, not measured silhouettes.
 		for _, side := range []float64{-1, 1} {
 			for _, xc := range []float64{-1.36, -1.08} {
-				v := math.Sqrt(math.Pow((x-xc)/.23, 2) + math.Pow(p.Y/.035, 2) + math.Pow((p.Z-side*.22)/.25, 2))
+				v := math.Sqrt(math.Pow((x-xc)/.23, 2) + math.Pow(p.Y/.035, 2) + math.Pow((p.Z-side*.22)/anatomy.FinSpan, 2))
 				d = join(d, (v-1)*.035)
 			}
 		}
@@ -38,29 +38,33 @@ var humboldtSquidRest = sync.OnceValues(func() (*shape.Mesh, error) {
 		// distinct analytic arrangement rather than prior swept Bezier models.
 		theta := math.Atan2(p.Y, p.Z)
 		nearest := math.Round(theta/(math.Pi/4)) * math.Pi / 4
-		armU := math.Max(0, math.Min(1, (x-.16)/1.0))
+		armU := math.Max(0, math.Min(1, (x-.16)/anatomy.ArmLength))
 		armRadius := .10 + .16*armU
 		cy, cz := armRadius*math.Sin(nearest), armRadius*math.Cos(nearest)
 		armWidth := .065 * (1 - .73*armU)
-		arm := math.Max(math.Hypot(p.Y-cy, p.Z-cz)-armWidth, math.Max(.14-x, x-1.16))
+		arm := math.Max(math.Hypot(p.Y-cy, p.Z-cz)-armWidth, math.Max(.14-x, x-(1.16+(anatomy.ArmLength-1))))
 		d = join(d, arm)
 		// The two longer sectors end in extended clubs. These are authored, not a
 		// prediction of the orientation of a particular living squid.
 		for _, a := range []float64{math.Pi / 8, math.Pi + math.Pi/8} {
-			t := math.Max(0, math.Min(1, (x-.16)/1.48))
+			t := math.Max(0, math.Min(1, (x-.16)/anatomy.TentacleLength))
 			r := .10 + .17*t
 			cy, cz := r*math.Sin(a), r*math.Cos(a)
 			width := .032 * (1 - .35*t)
 			if t > .78 {
 				width += .045 * math.Sin(math.Pi*(t-.78)/.22)
 			}
-			tent := math.Max(math.Hypot(p.Y-cy, p.Z-cz)-width, math.Max(.14-x, x-1.64))
+			tent := math.Max(math.Hypot(p.Y-cy, p.Z-cz)-width, math.Max(.14-x, x-(1.64+(anatomy.TentacleLength-1.48))))
 			d = join(d, tent)
 		}
 		return d
 	}
 	return bioformFieldMeshFine(field, func(p maths.Vec) maths.Vec { return p })
-})
+}
+
+func humboldtSquidRest() (*shape.Mesh, error) {
+	return defaultSquidProfiles.profiles["humboldt-squid"].rest()
+}
 
 type squidCoat struct{ base, mottle maths.Light }
 
@@ -112,15 +116,14 @@ func NewSquid(mantleLength, phase float64) ([]thing.Thing, error) {
 	return squidFromProfile(profile, phase)
 }
 
-// squidFromProfile shares the fixed illustrative anatomy and the mollusc
-// construction across checked profiles. Its rest grid never varies by species.
+// squidFromProfile uses the checked anatomy and the shared mollusc builder.
 func squidFromProfile(profile squidProfile, phase float64) ([]thing.Thing, error) {
 	scale := profile.Mantle / 1.6
 	detailScale := profile.Mantle / .8
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
 		return nil, fmt.Errorf("squid 05 invalid phase")
 	}
-	raw, err := humboldtSquidRest()
+	raw, err := profile.rest()
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +138,7 @@ func squidFromProfile(profile squidProfile, phase float64) ([]thing.Thing, error
 	out := []thing.Thing{soft.Body()}
 	// Details follow the nearest indexed skin point.
 	for _, side := range []float64{-1, 1} {
-		at := soft.Nearest(maths.V(.12, .02, side*.20))
+		at := soft.Nearest(maths.V(.12, .02, side*(.20+(profile.Anatomy.HeadWidth-.21))))
 		out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .018 * detailScale}, Material: dark, Motion: thing.Still(maths.NewSubspace(at, maths.Identity, 1))})
 	}
 	// A visible hollow tube suggests a funnel opening; it is separate from the
@@ -152,9 +155,9 @@ func squidFromProfile(profile squidProfile, phase float64) ([]thing.Thing, error
 		}
 		for j := 0; j < 12; j++ {
 			u := .18 + .052*float64(j)
-			x := .16 + u
+			x := .16 + u*profile.Anatomy.ArmLength
 			if k >= 8 {
-				x = 1.28 + .025*float64(j)
+				x = 1.28 + .025*float64(j) + (profile.Anatomy.TentacleLength - 1.48)
 			}
 			radius := .10 + .16*math.Min(1, u)
 			for row := 0; row < rows; row++ {

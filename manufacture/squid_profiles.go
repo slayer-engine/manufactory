@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"sync"
 
 	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
+	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -19,10 +21,21 @@ type squidProfile struct {
 	Kind, Status, By, Date, Source string
 	Mantle                         float64 `yaml:"mantle-metres"`
 	Coat, Mottle                   maths.Light
+	Anatomy                        squidAnatomy
+	rest                           func() (*shape.Mesh, error)
+}
+
+// squidAnatomy gives the author's proportions in the scaffold's rest units.
+type squidAnatomy struct {
+	MantleRadius   float64 `yaml:"mantle-radius"`
+	HeadWidth      float64 `yaml:"head-width"`
+	FinSpan        float64 `yaml:"fin-span"`
+	ArmLength      float64 `yaml:"arm-length"`
+	TentacleLength float64 `yaml:"tentacle-length"`
 }
 
 // SquidProfiles is an immutable, checked book of illustrative squid profiles.
-// Profiles select size and appearance; they share the authored body and pose.
+// Profiles select size, anatomy and appearance on the shared posed scaffold.
 type SquidProfiles struct{ profiles map[string]squidProfile }
 
 // ReadSquidProfiles checks and owns the data in one bounded species book.
@@ -43,6 +56,12 @@ func ReadSquidProfiles(file string, raw []byte) (*SquidProfiles, error) {
 		if !validSquidLength(profile.Mantle) {
 			return nil, fmt.Errorf("%s: invalid mantle length for %q", file, profile.Kind)
 		}
+		a := profile.Anatomy
+		if !squidBetween(a.MantleRadius, .12, .36) || !squidBetween(a.HeadWidth, .15, .3) ||
+			!squidBetween(a.FinSpan, .18, .34) || !squidBetween(a.ArmLength, .85, 1.15) ||
+			!squidBetween(a.TentacleLength, 1.25, 1.65) {
+			return nil, fmt.Errorf("%s: invalid squid anatomy for %q", file, profile.Kind)
+		}
 		for _, pair := range [][2]float64{{profile.Coat.R, profile.Mottle.R}, {profile.Coat.G, profile.Mottle.G}, {profile.Coat.B, profile.Mottle.B}} {
 			base, variation := pair[0], pair[1]
 			if math.IsNaN(base) || math.IsInf(base, 0) || math.IsNaN(variation) || math.IsInf(variation, 0) ||
@@ -50,9 +69,14 @@ func ReadSquidProfiles(file string, raw []byte) (*SquidProfiles, error) {
 				return nil, fmt.Errorf("%s: invalid squid coat for %q", file, profile.Kind)
 			}
 		}
+		profile.rest = sync.OnceValues(func() (*shape.Mesh, error) { return buildSquidRest(a) })
 		book.profiles[profile.Kind] = profile
 	}
 	return book, nil
+}
+
+func squidBetween(value, least, most float64) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0) && value >= least && value <= most
 }
 
 // validSquidLength is a numerical construction bound in metres, not a

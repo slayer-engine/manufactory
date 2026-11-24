@@ -4,12 +4,111 @@ import (
 	"bytes"
 	"math"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
 	"github.com/janearc/slayer/mesh"
 )
+
+// Anatomy belongs to the selected species, not a global cached Humboldt mesh.
+func TestSquidProfilesKeepDistinctConcurrentAnatomies(t *testing.T) {
+	changed := bytes.Replace(squidProfilesRaw, []byte("mantle-radius: 0.255"), []byte("mantle-radius: 0.34"), 1)
+	if bytes.Equal(changed, squidProfilesRaw) {
+		t.Fatal("profile has no mantle anatomy")
+	}
+	first, err := ReadSquidProfiles("humboldt.yaml", squidProfilesRaw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := ReadSquidProfiles("wide.yaml", changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range changed {
+		changed[i] = 0
+	}
+	var bounds [2]maths.Box
+	var errs [2]error
+	var group sync.WaitGroup
+	for i, book := range []*SquidProfiles{first, second} {
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			parts, err := book.NewHumboldtSquid(0)
+			if err != nil {
+				errs[i] = err
+				return
+			}
+			bounds[i] = parts[0].Shape.Bounds()
+		}()
+	}
+	group.Wait()
+	for _, err := range errs {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if bounds[0] == bounds[1] {
+		t.Fatal("different mantle anatomy shared one rest mesh")
+	}
+	again, err := first.NewHumboldtSquid(0)
+	if err != nil || again[0].Shape.Bounds() != bounds[0] {
+		t.Fatalf("first profile changed after constructing the second: %v", err)
+	}
+}
+
+// Each accepted extreme must still produce a closed surface in the bounded
+// scaffold grid, not merely pass the numerical reader.
+func TestSquidAnatomyLimitsProduceClosedSurfaces(t *testing.T) {
+	for _, tc := range []struct{ from, to string }{
+		{"mantle-radius: 0.255", "mantle-radius: 0.12"},
+		{"mantle-radius: 0.255", "mantle-radius: 0.36"},
+		{"head-width: 0.21", "head-width: 0.15"},
+		{"head-width: 0.21", "head-width: 0.3"},
+		{"fin-span: 0.25", "fin-span: 0.18"},
+		{"fin-span: 0.25", "fin-span: 0.34"},
+		{"arm-length: 1.0", "arm-length: 0.85"},
+		{"arm-length: 1.0", "arm-length: 1.15"},
+		{"tentacle-length: 1.48", "tentacle-length: 1.25"},
+		{"tentacle-length: 1.48", "tentacle-length: 1.65"},
+	} {
+		t.Run(tc.to, func(t *testing.T) {
+			raw := bytes.Replace(squidProfilesRaw, []byte(tc.from), []byte(tc.to), 1)
+			if bytes.Equal(raw, squidProfilesRaw) {
+				t.Fatal("anatomy fixture not found")
+			}
+			book, err := ReadSquidProfiles("limit.yaml", raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			parts, err := book.NewHumboldtSquid(0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			skin, ok := parts[0].Shape.(*mesh.Mesh)
+			if !ok {
+				t.Fatalf("unexpected skin %T", parts[0].Shape)
+			}
+			edges := map[[2]int]int{}
+			for _, face := range skin.Faces() {
+				for i := range 3 {
+					a, b := face[i], face[(i+1)%3]
+					if a > b {
+						a, b = b, a
+					}
+					edges[[2]int{a, b}]++
+				}
+			}
+			for edge, count := range edges {
+				if count != 2 {
+					t.Fatalf("edge %v has %d incident faces", edge, count)
+				}
+			}
+		})
+	}
+}
 
 func TestSquidProfilesSelectSizedAndColouredSpecimens(t *testing.T) {
 	original := bytes.Clone(squidProfilesRaw)
@@ -66,6 +165,12 @@ func TestSquidProfilesRejectInvalidOrAmbiguousData(t *testing.T) {
 		{"zero mantle", "mantle-metres: 0.8", "mantle-metres: 0"},
 		{"too large", "mantle-metres: 0.8", "mantle-metres: 1e300"},
 		{"nonfinite", "mantle-metres: 0.8", "mantle-metres: .nan"},
+		{"missing anatomy", "    anatomy: {mantle-radius: 0.255, head-width: 0.21, fin-span: 0.25, arm-length: 1.0, tentacle-length: 1.48}\n", ""},
+		{"missing mantle radius", "mantle-radius: 0.255, ", ""},
+		{"null head width", "head-width: 0.21", "head-width: null"},
+		{"nonfinite fin", "fin-span: 0.25", "fin-span: .inf"},
+		{"short arm", "arm-length: 1.0", "arm-length: 0.1"},
+		{"long tentacle", "tentacle-length: 1.48", "tentacle-length: 4"},
 		{"missing colour", "r: 0.32, ", ""},
 		{"null colour", "r: 0.32", "r: null"},
 		{"negative mottle", "r: 0.035", "r: -0.01"},
