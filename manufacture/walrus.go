@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
@@ -96,21 +97,7 @@ func walrusRestMesh(field func(maths.Vec) float64,
 		posed[i] = skin(p)
 	}
 	return mesh.NewWithRestPoints(posed, still.Vertices, still.Faces,
-		walrusVertexNormals(posed, still.Faces), true)
-}
-
-// walrusVertexNormals is the normal at each vertex: the sum of its faces'
-// normals, each as long as its face is large.
-func walrusVertexNormals(points []maths.Vec, faces [][3]int) []maths.Vec {
-	normals := make([]maths.Vec, len(points))
-	for _, face := range faces {
-		a, b, c := points[face[0]], points[face[1]], points[face[2]]
-		normal := b.Sub(a).Cross(c.Sub(a))
-		for _, corner := range face {
-			normals[corner] = normals[corner].Add(normal)
-		}
-	}
-	return normals
+		animalAreaNormals(posed, still.Faces), true)
 }
 
 // walrusFresh5Volumes is the walrus's volumes alone, at rest: the hide the
@@ -252,4 +239,181 @@ func (rig *walrusRig) walrusNostrilAt(field func(maths.Vec) float64, side float6
 			errWalrusLandmark, side)
 	}
 	return maths.V(pit.X, y-walrusNostrilSink, pit.Z), nil
+}
+
+// walrusFresh5Kind exposes the walrus in one pose, or, when bones is set,
+// its skeleton alone at rest, or, when volumes is set, the volumes over
+// the skeleton before any detail. This kind does not animate.
+type walrusFresh5Kind struct {
+	bones, volumes bool
+	pose           walrusPose
+	profile        *pinnipedProfile
+}
+
+// made makes the walrus, or its bones, from a sown seed.
+func (row walrusFresh5Kind) made(from seed) (good, error) {
+	if !from.made() {
+		return good{}, errGood
+	}
+	parts, err := row.parts()
+	if err != nil {
+		return good{}, err
+	}
+	if len(parts) == 0 {
+		return good{}, errGood
+	}
+	extent := transformed(parts[0].Shape.Bounds(), parts[0].At(0))
+	for _, part := range parts[1:] {
+		extent = enclosing(extent, transformed(part.Shape.Bounds(), part.At(0)))
+	}
+	return good{native: parts, extent: &extent}, nil
+}
+
+// parts is the walrus in its pose, or its skeleton.
+func (row walrusFresh5Kind) parts() ([]thing.Thing, error) {
+	if row.bones {
+		return WalrusFresh5Skeleton()
+	}
+	if row.volumes {
+		return walrusFresh5Volumes()
+	}
+	if row.profile != nil {
+		rig, err := newWalrusRig(*row.profile)
+		if err != nil {
+			return nil, err
+		}
+		return rig.walrusFresh5(row.pose, 0, 0)
+	}
+	return walrusFresh5(row.pose, 0, 0)
+}
+
+// The hide is bound to the skeleton: every point of it at rest is held by
+// the bones near it and goes where they go in the pose. On top of a pose,
+// yaw bends the loins side to side, shared over the lumbar and first
+// sacral joints, and phase is the stroke of the flippers.
+const (
+	// walrusFlipperSwing is the angle a flipper swings through, in radians
+	// at the top of the stroke. Chosen.
+	walrusFlipperSwing = .30
+)
+
+// walrusBendJoints are the joints a yaw is shared over.
+var walrusBendJoints = walrusBendingJoints(defaultPinniped("walrus"))
+
+func walrusBendingJoints(profile pinnipedProfile) []string {
+	names := make([]string, 0, profile.Lumbar+1)
+	for i := 1; i <= profile.Lumbar; i++ {
+		names = append(names, fmt.Sprintf("lumbar %d", i))
+	}
+	return append(names, "sacral 1")
+}
+
+// walrusStroke is pose with the loins bent by yaw and the flippers at
+// phase of their stroke: the hind flippers sweep side to side at the
+// ankle, the fore flippers at the shoulder.
+func walrusStroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
+	return defaultWalrusRig().stroke(pose, yaw, phase)
+}
+
+func (rig *walrusRig) stroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
+	pose, _ = pinnipedSpinePose(pose, walrusBendingJoints(rig.body.profile), 0, yaw,
+		func(string) (float64, float64) { return 0, 1 },
+		func(p skeleton.Pose, joint string, _, bend float64) (skeleton.Pose, error) {
+			return p.Compose(joint, skeleton.NewTurn(walrusUpAxis, bend)), nil
+		})
+	swing := walrusFlipperSwing * math.Sin(phase)
+	for _, side := range []float64{-1, 1} {
+		name := walrusSideName(side)
+		pose = pose.Compose("astragalus "+name, skeleton.NewTurn(walrusUpAxis, swing)).
+			Compose("humerus "+name, skeleton.NewTurn(walrusUpAxis, side*swing))
+	}
+	return pose
+}
+
+// walrusSkin binds the hide to the skeleton in the pose, bent by yaw and
+// stroked by phase. It gives back the function that carries a point of the
+// rest hide to its place, and the motion of the skull, which carries every
+// tusk, bristle, eye and nostril rigidly with the head.
+func walrusSkin(pose walrusPose, yaw, phase float64) (func(maths.Vec) maths.Vec,
+	func(maths.Vec) maths.Vec, error) {
+	return defaultWalrusRig().skin(pose, yaw, phase)
+}
+
+func (rig *walrusRig) skin(pose walrusPose, yaw, phase float64) (func(maths.Vec) maths.Vec,
+	func(maths.Vec) maths.Vec, error) {
+	body := rig.body
+	frames, err := walrusPosedFrames(body,
+		rig.stroke(walrusPoseOf(body, pose), yaw, phase))
+	if err != nil {
+		return nil, nil, err
+	}
+	holders := walrusHolders(body)
+	_, skull := body.bone("skull")
+	hide := func(p maths.Vec) maths.Vec {
+		return skeleton.Carry(p, frames, skeleton.Nearness(p, holders))
+	}
+	return hide, frames[skull].Apply, nil
+}
+
+// checkFieldGrid refuses a rig whose field would be cut at a mesher face.
+// The mesher samples this exact lattice before skinning the result, so a
+// negative boundary sample would produce an open, silently clipped hide.
+// Checking mass centres also catches a flipper wholly outside the grid.
+func (rig *walrusRig) checkFieldGrid(outline *walrusOutline, pose walrusPose) error {
+	masses, err := rig.walrusMasses(outline)
+	if err != nil {
+		return err
+	}
+	field, err := rig.walrusField(outline, masses, pose != walrusSwimming)
+	if err != nil {
+		return err
+	}
+	point := func(i, j, k int) maths.Vec {
+		return maths.V(-1.9+float64(i)*(3.8/walrusGridX)+.000137,
+			-.75+float64(j)*(1.5/walrusGridY)+.000193,
+			-1+float64(k)*(2.0/walrusGridZ)+.000233)
+	}
+	low, high := point(0, 0, 0), point(walrusGridX, walrusGridY, walrusGridZ)
+	for _, mass := range masses {
+		p := mass.centre
+		if p.X < low.X || p.X > high.X || p.Z < low.Z || p.Z > high.Z || p.Y < low.Y || p.Y > high.Y {
+			return fmt.Errorf("manufacture: walrus field mass lies outside its grid")
+		}
+	}
+	check := func(i, j, k int) error {
+		value := field(point(i, j, k))
+		if math.IsNaN(value) || math.IsInf(value, 0) || value <= 0 {
+			return fmt.Errorf("manufacture: walrus field reaches its grid boundary")
+		}
+		return nil
+	}
+	for j := 0; j <= walrusGridY; j++ {
+		for k := 0; k <= walrusGridZ; k++ {
+			if err := check(0, j, k); err != nil {
+				return err
+			}
+			if err := check(walrusGridX, j, k); err != nil {
+				return err
+			}
+		}
+	}
+	for i := 0; i <= walrusGridX; i++ {
+		for k := 0; k <= walrusGridZ; k++ {
+			if err := check(i, 0, k); err != nil {
+				return err
+			}
+			if err := check(i, walrusGridY, k); err != nil {
+				return err
+			}
+		}
+		for j := 0; j <= walrusGridY; j++ {
+			if err := check(i, j, 0); err != nil {
+				return err
+			}
+			if err := check(i, j, walrusGridZ); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
