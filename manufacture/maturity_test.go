@@ -274,7 +274,7 @@ func TestEachKindIsInTheFamilyItBelongsTo(t *testing.T) {
 		}
 	}
 	for _, how := range []maker{
-		birdKind{species: "grey-heron"}, fishRow{species: "california-barracuda"}, fishSchoolRow{species: "pacific-sardine"},
+		birdKind{species: "grey-heron"}, fishRow{}, fishSchoolRow{},
 		harborSealKind{}, harborSealBonesKind{}, sealLoftedKind{}, baySealKind{}, walrusKind{},
 	} {
 		if got := familyOf(how); got != "animal" {

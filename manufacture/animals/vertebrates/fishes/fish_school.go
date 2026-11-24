@@ -1,10 +1,10 @@
-package manufacture
+package fishes
 
 import (
-	"fmt"
 	"math"
 	"sort"
 
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 )
@@ -22,80 +22,49 @@ import (
 
 // How the school is laid out. Picked.
 const (
-	fishPlacing    = housing + 1 // defined: the seed's place for the school
-	fishSchoolSize = .08         // picked: a fish's size, of its made one
-	fishSchoolGrow = 1.1         // picked: the school's growth, to fit all
+	fishPlacing    = 6   // defined: the seed's place for the school
+	fishSchoolSize = .08 // picked: a fish's size, of its made one
+	fishSchoolGrow = 1.1 // picked: the school's growth, to fit all
 )
 
-// fishSchoolRow is a school of a species, so many fish.
-type fishSchoolRow struct {
-	species string
-	profile *fishSpecies
-	count   int
-}
-
-// made is the school from a seed: its made fish, and each fish of the
-// school placed as one of them. It refuses a seed never sown.
-func (row fishSchoolRow) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
-	if row.profile == nil {
-		return good{}, fmt.Errorf("manufacture: missing fish profile %q", row.species)
-	}
-	if row.count < 1 || row.count > mostSchool {
-		return good{}, fmt.Errorf("manufacture: invalid fish school size %d", row.count)
-	}
-	plan := fishPlan{name: row.species, species: *row.profile, from: from}
+// buildSchool makes one ordered set of shared mesh groups per variant.
+func (row *Recipe) buildSchool(from branching.Seed) (Result, error) {
+	plan := fishPlan{name: row.name, species: row.profile, from: from}
 	variants := plan.whole("school-variants")
-	places := plan.schoolPlaces(row.count)
-	made := good{dressed: looks{}, groups: map[slot]*shape.MeshGroup{}}
-	next := slot(0)
+	places := plan.schoolPlaces(row.options.School)
+	made := Result{}
 	for v := 0; v < min(variants, len(places)); v++ {
 		var mine []maths.Subspace
 		for i := v; i < len(places); i += variants {
 			mine = append(mine, places[i])
 		}
-		fish := fishPlan{name: row.species, species: *row.profile, from: from.sprout(growing, v)}
-		var err error
-		if next, err = made.school(fish, mine, next); err != nil {
-			return good{}, err
+		fish := fishPlan{name: row.name, species: row.profile, from: from.Sprout(growing, v)}
+		body, err := buildFish(fish)
+		if err != nil {
+			return Result{}, err
+		}
+		parts, err := body.posed(body.stroke(fish.figure("amplitude")), false)
+		if err != nil {
+			return Result{}, err
+		}
+		looks := body.looks()
+		for _, part := range parts {
+			prototype, err := part.meshed(false)
+			if err != nil {
+				return Result{}, err
+			}
+			members := make([]shape.MeshMember, len(mine))
+			for k, place := range mine {
+				members[k] = shape.MeshMember{Mesh: prototype, Space: place}
+			}
+			group, err := shape.NewMeshGroup(members)
+			if err != nil {
+				return Result{}, err
+			}
+			made.Groups = append(made.Groups, Group{Mesh: group, Material: looks[part.look]})
 		}
 	}
 	return made, nil
-}
-
-// school adds one made fish to the school at every place it stands, its
-// surfaces' groups and looks from slot first on, and is the slot after
-// its last.
-func (made good) school(fish fishPlan, places []maths.Subspace,
-	first slot) (slot, error) {
-	body, err := buildFish(fish)
-	if err != nil {
-		return first, err
-	}
-	parts, err := body.posed(body.stroke(fish.figure("amplitude")), false)
-	if err != nil {
-		return first, err
-	}
-	looks := body.looks()
-	for i, part := range parts {
-		prototype, err := part.meshed(false)
-		if err != nil {
-			return first, err
-		}
-		members := make([]shape.MeshMember, len(places))
-		for k, place := range places {
-			members[k] = shape.MeshMember{Mesh: prototype, Space: place}
-		}
-		group, err := shape.NewMeshGroup(members)
-		if err != nil {
-			return first, err
-		}
-		made.groups[first+slot(i)] = group
-		made.dressed[first+slot(i)] = looks[part.look]
-	}
-	return first + slot(len(parts)), nil
 }
 
 // schoolPlaces is where each of count fish stands in the school, and
@@ -164,13 +133,13 @@ func (plan fishPlan) schoolPlace(i int, middle maths.Vec,
 	cell float64) maths.Subspace {
 	from := plan.from
 	stray := plan.figure("school-scatter") * cell
-	at := middle.Add(maths.V(from.swing(fishPlacing, i, 0),
-		from.swing(fishPlacing, i, 1), from.swing(fishPlacing, i, 2)).
+	at := middle.Add(maths.V(from.Swing(fishPlacing, i, 0),
+		from.Swing(fishPlacing, i, 1), from.Swing(fishPlacing, i, 2)).
 		Scale(stray))
 	heading := plan.figure("school-heading") * math.Pi / 180
-	yaw := heading * from.swing(fishPlacing, i, 3)
-	pitch := heading / 2 * from.swing(fishPlacing, i, 4)
+	yaw := heading * from.Swing(fishPlacing, i, 3)
+	pitch := heading / 2 * from.Swing(fishPlacing, i, 4)
 	turn := maths.About(maths.YAxis, yaw).Then(maths.About(maths.ZAxis, pitch))
-	size := 1 + fishSchoolSize*from.swing(fishPlacing, i, 5)
+	size := 1 + fishSchoolSize*from.Swing(fishPlacing, i, 5)
 	return maths.NewSubspace(at, turn, size)
 }

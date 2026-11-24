@@ -1,6 +1,7 @@
-package manufacture
+package fishes
 
 import (
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/thing"
@@ -245,7 +246,7 @@ type fishPaint struct {
 	spotPitch, spotSize, spotRaise float64
 	barCount                       int
 	barWidth, barFrom              float64
-	number                         uint64
+	seed                           branching.Seed
 }
 
 // paint is the fish's body paint from its plan.
@@ -265,7 +266,7 @@ func (plan fishPlan) paint() fishPaint {
 		spotRaise:    plan.figure("spot-height"),
 		barCount:     plan.whole("bar-count"),
 		barWidth:     plan.figure("bar-width"),
-		barFrom:      plan.figure("bar-from"), number: plan.from.number}
+		barFrom:      plan.figure("bar-from"), seed: plan.from}
 }
 
 // barred is whether a point at share s, v of its half depth up, lies in
@@ -359,11 +360,11 @@ func (paint fishPaint) spotted(p maths.Vec, s, half float64) bool {
 func (paint fishPaint) inSpot(p maths.Vec, row, k int, height float64) bool {
 	out := paint.outline
 	along := paint.head + (float64(k)+fishHalf+fishSpotJitter*
-		across(paint.number, row, k, 0))*paint.spotPitch
+		paint.seed.Swing(row, k, 0))*paint.spotPitch
 	if along > out.stalkAt || along < paint.head {
 		return false
 	}
-	up := height + fishSpotJitter*paint.spotSize*across(paint.number, row, k, 1)
+	up := height + fishSpotJitter*paint.spotSize*paint.seed.Swing(row, k, 1)
 	off := math.Hypot(p.X-out.x(along), p.Y-up)
 	return off < paint.spotSize/2
 }

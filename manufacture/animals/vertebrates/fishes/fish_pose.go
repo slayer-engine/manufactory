@@ -1,4 +1,4 @@
-package manufacture
+package fishes
 
 import (
 	"github.com/janearc/slayer/manufacture/geometry"
@@ -212,18 +212,18 @@ func (part fishPart) meshed(smooth bool) (*mesh.Mesh, error) {
 
 // fleshGood is the fish in a pose as a good: each surface a mesh in its
 // look, cut finely where fine.
-func (body *fishBody) fleshGood(pose skeleton.Pose, fine bool) (good,
+func (body *fishBody) fleshGood(pose skeleton.Pose, fine bool) (Result,
 	error) {
 	parts, err := body.posed(pose, fine)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	looks := body.looks()
 	var native []thing.Thing
 	for _, part := range parts {
 		made, err := part.meshed(true)
 		if err != nil {
-			return good{}, err
+			return Result{}, err
 		}
 		native = append(native, thing.Thing{Shape: made,
 			Material: looks[part.look], Motion: thing.Still(maths.Local())})
@@ -233,12 +233,12 @@ func (body *fishBody) fleshGood(pose skeleton.Pose, fine bool) (good,
 
 // bonesGood is the fish's skeleton at rest as a good, each bone in its
 // form.
-func (body *fishBody) bonesGood() (good, error) {
+func (body *fishBody) bonesGood() (Result, error) {
 	frames := body.bones.Frames(skeleton.Pose{})
 	points, faces := body.bones.Draw(frames, body.forms)
 	made, err := mesh.New(points, faces, nil, false)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	bone := body.looks()["bone"]
 	return fishGood([]thing.Thing{{Shape: made, Material: bone,
@@ -246,10 +246,10 @@ func (body *fishBody) bonesGood() (good, error) {
 }
 
 // fishGood is native surfaces as a good, its extent theirs.
-func fishGood(native []thing.Thing) good {
+func fishGood(native []thing.Thing) Result {
 	box := native[0].Shape.Bounds()
 	for _, one := range native[1:] {
 		box = enclosing(box, one.Shape.Bounds())
 	}
-	return good{native: native, extent: &box}
+	return Result{Things: native, Bounds: box, HasBounds: true}
 }
