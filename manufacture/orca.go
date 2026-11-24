@@ -3,9 +3,7 @@ package manufacture
 import (
 	"errors"
 	"fmt"
-	"math"
 	"slices"
-	"time"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
@@ -13,7 +11,7 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// OrcaClean05 constructs one closed skin of an adult cow orca and
+// orcaSwimming constructs one closed skin of an adult cow orca and
 // carries it through a swim at phase, made by turning the joints of its
 // skeleton. The trunk, the falcate dorsal fin, the paddle flippers, the
 // notched flukes, the melon, the mouth and teeth, the blowhole, the
@@ -22,7 +20,7 @@ import (
 //
 // The skin carries ridges,
 // rake marks and scars as geometry, and a wet sheen from its material.
-func OrcaClean05(phase float64, at maths.Subspace) ([]thing.Thing, error) {
+func orcaSwimming(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	bones, err := orcaSkeleton()
 	if err != nil {
 		return nil, err
@@ -30,9 +28,9 @@ func OrcaClean05(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	return orcaPosed(bones, orcaSwimPose(bones, phase), at)
 }
 
-// OrcaClean05SpyHop is the same skin spy-hopping: upright, its head
+// orcaSpyHop is the same skin spy-hopping: upright, its head
 // raised, its flippers out.
-func OrcaClean05SpyHop(at maths.Subspace) ([]thing.Thing, error) {
+func orcaSpyHop(at maths.Subspace) ([]thing.Thing, error) {
 	bones, err := orcaSkeleton()
 	if err != nil {
 		return nil, err
@@ -89,51 +87,6 @@ func orcaSkinMaterial() *thing.Material {
 		Index:   water,
 		Satin:   sheen,
 	}
-}
-
-// orcaClean05Kind exposes the approved original as a timed skin study.
-// The three-second cycle is authored; it is not measured swimming.
-type orcaClean05Kind struct{}
-
-// made is the orca at phase nought of its swim. It refuses a seed that was
-// not made.
-func (orcaClean05Kind) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
-	return orcaMade(OrcaClean05(0, maths.Local()))
-}
-
-// madeAtTime is the orca at a time in its three-second swim. It refuses a
-// seed that was not made, and any detail but quick.
-func (orcaClean05Kind) madeAtTime(from seed, detail string, at time.Duration) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
-	if detail != "quick" {
-		return good{}, fmt.Errorf("orca-clean-05: unsupported complexity %q", detail)
-	}
-	return orcaMade(OrcaClean05(2*math.Pi*at.Seconds()/3, maths.Local()))
-}
-
-// orcaClean05Still is the orca-clean-05 animal held in one shape that
-// does not change with time: its skeleton alone at rest (bones), or its
-// skin spy-hopping. It is the same animal and the same code as
-// orcaClean05Kind; it is a type of its own because it does not deform,
-// so a renderer that refuses deforming geometry can draw it.
-type orcaClean05Still struct {
-	bones bool
-}
-
-// made is the orca in the selected still pose.
-func (kind orcaClean05Still) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
-	if kind.bones {
-		return orcaMade(OrcaClean05Bones(maths.Local()))
-	}
-	return orcaMade(OrcaClean05SpyHop(maths.Local()))
 }
 
 // orcaMade retains the already indexed surface and its original bounds.

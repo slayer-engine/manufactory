@@ -41,7 +41,7 @@ func referencePinnipedKind(name string) (Kind, error) {
 
 func referenceNativeKind(name string) (Kind, error) {
 	if name == "orca-clean-05" {
-		return KindNamed(name)
+		return defaultWhaleProfiles.NewOrca("swim", "")
 	}
 	return referencePinnipedKind(name)
 }

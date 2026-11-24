@@ -91,6 +91,15 @@ var scavengedModels = sync.OnceValues(func() (map[string]func() (Kind, error), e
 			return defaultPinnipedProfiles.NewPinnipedRepresentation(variant.species, variant.pose, variant.representation)
 		})
 	}
+	for _, variant := range []struct{ label, pose, representation string }{
+		{"orca-clean-05", "swim", ""},
+		{"orca-clean-05-spy-hop", "spy-hop", ""},
+		{"orca-clean-05-bones", "", "bones"},
+	} {
+		add(variant.label, func() (Kind, error) {
+			return defaultWhaleProfiles.NewOrca(variant.pose, variant.representation)
+		})
+	}
 	return models, collision
 })
 

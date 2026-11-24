@@ -22,6 +22,7 @@ type AnimalBook struct {
 	pinniped *PinnipedProfiles
 	theropod *TheropodProfiles
 	squid    *SquidProfiles
+	whale    *WhaleProfiles
 }
 
 // ReadAnimalBook checks and snapshots a family-specific authored book.
@@ -39,6 +40,8 @@ func ReadAnimalBook(family, file string, raw []byte) (*AnimalBook, error) {
 		book.theropod, err = ReadTheropodProfiles(file, raw)
 	case "squid":
 		book.squid, err = ReadSquidProfiles(file, raw)
+	case "whale":
+		book.whale, err = ReadWhaleProfiles(file, raw)
 	default:
 		return nil, fmt.Errorf("manufacture: unknown animal family %q", family)
 	}
@@ -56,8 +59,11 @@ func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 	if book.family != "squid" && options.Phase != nil {
 		return Kind{}, fmt.Errorf("phase is only supported for squid")
 	}
-	if book.family != "pinniped" && (options.Representation != nil || options.Study != nil) {
-		return Kind{}, fmt.Errorf("representation and study are only supported for pinnipeds")
+	if book.family != "pinniped" && book.family != "whale" && (options.Representation != nil || options.Study != nil) {
+		return Kind{}, fmt.Errorf("representation and study are unsupported for %s", book.family)
+	}
+	if book.family == "whale" && options.Study != nil {
+		return Kind{}, fmt.Errorf("whale does not take study")
 	}
 	pose := ""
 	if options.Pose != nil {
@@ -111,6 +117,18 @@ func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 			phase = *options.Phase
 		}
 		return book.squid.NewSquidKind(options.Species, phase)
+	case "whale":
+		if options.Seconds != nil || options.Count != nil {
+			return Kind{}, fmt.Errorf("whale does not take count or seconds")
+		}
+		representation := ""
+		if options.Representation != nil {
+			representation = *options.Representation
+			if representation == "" {
+				return Kind{}, fmt.Errorf("empty whale representation")
+			}
+		}
+		return book.whale.NewWhale(options.Species, pose, representation)
 	case "theropod":
 		if options.Pose != nil || options.Count != nil {
 			return Kind{}, fmt.Errorf("theropod takes time, not pose or count")
@@ -139,6 +157,8 @@ func EmbeddedAnimalBook(family string) (name string, raw []byte, err error) {
 		return "allosaurus-profiles.yaml", append([]byte(nil), allosaurusProfilesRaw...), nil
 	case "squid":
 		return "squid-profiles.yaml", append([]byte(nil), squidProfilesRaw...), nil
+	case "whale":
+		return "whale-profiles.yaml", append([]byte(nil), whaleProfilesRaw...), nil
 	default:
 		return "", nil, fmt.Errorf("manufacture: unknown animal family %q", family)
 	}

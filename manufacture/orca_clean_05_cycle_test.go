@@ -10,7 +10,7 @@ import (
 
 func TestOrcaClean05TwelvePhaseStrainSurvey(t *testing.T) {
 	at := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
-	first, err := OrcaClean05(0, at)
+	first, err := orcaSwimming(0, at)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,7 +20,7 @@ func TestOrcaClean05TwelvePhaseStrainSurvey(t *testing.T) {
 	minRatio, maxRatio := math.Inf(1), 0.
 	minVolume, maxVolume := math.Inf(1), math.Inf(-1)
 	for frame := 0; frame < 12; frame++ {
-		candidate, err := OrcaClean05(2*math.Pi*float64(frame)/12, at)
+		candidate, err := orcaSwimming(2*math.Pi*float64(frame)/12, at)
 		if err != nil {
 			t.Fatal(err)
 		}

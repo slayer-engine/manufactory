@@ -270,17 +270,6 @@ func (row hatzGargoyleKind) seen(from seed, at maths.Subspace,
 	return seenFrom(row, from, at, by)
 }
 
-// extent is the box of an orca, made once to say.
-func (row orcaClean05Kind) extent(from seed) (maths.Box, error) {
-	return greedyExtent(row, from)
-}
-
-// seen is how an eye sees an orca, from its extent.
-func (row orcaClean05Kind) seen(from seed, at maths.Subspace,
-	by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
 // extent is the box of a coral, made once to say.
 func (row coralMaker) extent(from seed) (maths.Box, error) {
 	return greedyExtent(row, from)
@@ -530,17 +519,6 @@ func (row harborSealBonesKind) extent(from seed) (maths.Box, error) {
 
 // seen is how an eye sees a seal's bones, from its extent.
 func (row harborSealBonesKind) seen(from seed, at maths.Subspace,
-	by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
-// extent is the box of an orca in a still pose, made once to say.
-func (row orcaClean05Still) extent(from seed) (maths.Box, error) {
-	return greedyExtent(row, from)
-}
-
-// seen is how an eye sees an orca in a still pose, from its extent.
-func (row orcaClean05Still) seen(from seed, at maths.Subspace,
 	by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }

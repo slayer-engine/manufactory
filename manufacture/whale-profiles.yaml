@@ -1,0 +1,10 @@
+# The authored orca scaffold keeps its documented body and skeleton. The
+# cycle and surface sheen below are illustrative controls, not measurements.
+profiles:
+  - kind: orca
+    form: orca
+    status: picked
+    by: Orca clean study
+    date: '2026-11-24'
+    cycle-seconds: 3
+    satin: 0.12

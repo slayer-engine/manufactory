@@ -221,9 +221,9 @@ func orcaBoneMaterial() *thing.Material {
 		Colour: maths.RGB(.62, .58, .50)}
 }
 
-// OrcaClean05Bones is the animal's skeleton alone, at rest, every bone
+// orcaBones is the animal's skeleton alone, at rest, every bone
 // closed in its own form: a study of what the skin lies over.
-func OrcaClean05Bones(at maths.Subspace) ([]thing.Thing, error) {
+func orcaBones(at maths.Subspace) ([]thing.Thing, error) {
 	bones, err := orcaSkeleton()
 	if err != nil {
 		return nil, err

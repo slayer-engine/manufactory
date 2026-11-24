@@ -145,7 +145,7 @@ func TestTheSkullRibsAndJawsHaveForms(test *testing.T) {
 }
 
 func TestTheDrawnSkeletonIsAMesh(test *testing.T) {
-	parts, err := OrcaClean05Bones(maths.Local())
+	parts, err := orcaBones(maths.Local())
 	if err != nil {
 		test.Fatal(err)
 	}

@@ -137,7 +137,7 @@ func TestOrcaHasNoToothPastTheLast(t *testing.T) {
 // TestOrcaSkinIsOneClosedSurface checks the cut skin is a single closed
 // piece, wound outward, with the relief small beside the body.
 func TestOrcaSkinIsOneClosedSurface(t *testing.T) {
-	parts, err := OrcaClean05(0, maths.Local())
+	parts, err := orcaSwimming(0, maths.Local())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,7 +214,7 @@ func orcaTestTailTop() int {
 func orcaTestPaintPoint(t *testing.T, phase float64,
 	i int) (rest, posed maths.Vec) {
 	t.Helper()
-	parts, err := OrcaClean05(phase, maths.Local())
+	parts, err := orcaSwimming(phase, maths.Local())
 	if err != nil {
 		t.Fatal(err)
 	}

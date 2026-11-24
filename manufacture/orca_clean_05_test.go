@@ -30,7 +30,7 @@ func TestOrcaClean05SkinRestPaintAndMotion(t *testing.T) {
 	var skins []*mesh.Mesh
 	var mats []interface{ At(maths.Vec) maths.Light }
 	for _, phase := range []float64{0, math.Pi / 2, 2 * math.Pi} {
-		parts, err := OrcaClean05(phase, at)
+		parts, err := orcaSwimming(phase, at)
 		if err != nil {
 			t.Fatal(err)
 		}
