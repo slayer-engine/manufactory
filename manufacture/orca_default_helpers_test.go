@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -16,7 +17,7 @@ func orcaField(p maths.Vec) float64                { return defaultOrcaModel().o
 func orcaMouthLine(x float64) float64              { return defaultOrcaModel().orcaMouthLine(x) }
 func orcaTeeth(p maths.Vec) float64                { return defaultOrcaModel().orcaTeeth(p) }
 func orcaEyeCentre() maths.Vec                     { return defaultOrcaModel().orcaEyeCentre() }
-func orcaBind(bones *skeleton.Skeleton, spans []mammalSpan, p maths.Vec) []skeleton.Influence {
+func orcaBind(bones *skeleton.Skeleton, spans []mammals.Span, p maths.Vec) []skeleton.Influence {
 	return defaultOrcaModel().orcaBind(bones, spans, p)
 }
 func orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose, at maths.Subspace) ([]thing.Thing, error) {

@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -19,16 +20,9 @@ const (
 	orcaFlipperLean = .015 // how far the hold's edge lies toward the trunk
 )
 
-// mammalSpan is an axial bone as the skin is bound to it: its index,
-// the x of its middle and its length in x.
-type mammalSpan struct {
-	bone        int
-	middle, run float64
-}
-
 // orcaAxis is the skull and the column, front to back.
-func orcaAxis(bones *skeleton.Skeleton) []mammalSpan {
-	spans := []mammalSpan{}
+func orcaAxis(bones *skeleton.Skeleton) []mammals.Span {
+	spans := []mammals.Span{}
 	for i := 0; i < bones.Len(); i++ {
 		bone := bones.Bone(i)
 		region, _ := orcaVertebraOf(bone.Name())
@@ -36,29 +30,10 @@ func orcaAxis(bones *skeleton.Skeleton) []mammalSpan {
 			continue
 		}
 		head, tail := bone.Head().X, bone.Tail().X
-		spans = append(spans, mammalSpan{bone: i, middle: (head + tail) / 2,
-			run: math.Abs(head - tail)})
+		spans = append(spans, mammals.Span{Bone: i, Middle: (head + tail) / 2,
+			Run: math.Abs(head - tail)})
 	}
 	return spans
-}
-
-// mammalAxialHold gives the bones that carry a point and their shares.
-// An initial slice preserves the caller's nil or empty result for a gap.
-func mammalAxialHold(spans []mammalSpan, x, reach float64, hold []skeleton.Influence) []skeleton.Influence {
-	first, last := spans[0], spans[len(spans)-1]
-	if x >= first.middle {
-		return []skeleton.Influence{skeleton.NewInfluence(first.bone, 1)}
-	}
-	if x <= last.middle {
-		return []skeleton.Influence{skeleton.NewInfluence(last.bone, 1)}
-	}
-	for _, span := range spans {
-		share := 1 - math.Abs(x-span.middle)/(reach*span.run)
-		if share > 0 {
-			hold = append(hold, skeleton.NewInfluence(span.bone, share))
-		}
-	}
-	return hold
 }
 
 // orcaFlipperShare is how far rest point p belongs to a flipper rather
@@ -70,10 +45,10 @@ func (model *orcaModel) orcaFlipperShare(p maths.Vec) float64 {
 }
 
 // orcaBind is the bones that move rest point p and the share of each.
-func (model *orcaModel) orcaBind(bones *skeleton.Skeleton, spans []mammalSpan,
+func (model *orcaModel) orcaBind(bones *skeleton.Skeleton, spans []mammals.Span,
 	p maths.Vec,
 ) []skeleton.Influence {
-	hold := mammalAxialHold(spans, p.X, orcaBlendReach, []skeleton.Influence{})
+	hold := mammals.AxialHold(spans, p.X, orcaBlendReach, []skeleton.Influence{})
 	flipper := model.orcaFlipperShare(p)
 	if flipper == 0 {
 		return hold

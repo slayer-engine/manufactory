@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -22,12 +23,12 @@ const (
 
 // sealAxis is the skull and the column's vertebrae as spans, the skull
 // first and the tail's tip last.
-func sealAxis(made *sealBones) []mammalSpan {
-	var spans []mammalSpan
+func sealAxis(made *sealBones) []mammals.Span {
+	var spans []mammals.Span
 	at, _ := made.bones.Find("skull")
 	skull := made.bones.Bone(at)
-	spans = append(spans, mammalSpan{bone: at,
-		middle: skull.Head().X + sealSkullHold, run: sealSkullRun})
+	spans = append(spans, mammals.Span{Bone: at,
+		Middle: skull.Head().X + sealSkullHold, Run: sealSkullRun})
 	neck := sealNamesWith(made.names(), "neck")
 	for index := len(neck) - 1; index >= 0; index-- {
 		spans = append(spans, made.span(neck[index]))
@@ -40,12 +41,12 @@ func sealAxis(made *sealBones) []mammalSpan {
 }
 
 // span is a named vertebra as a span of the axis.
-func (made *sealBones) span(name string) mammalSpan {
+func (made *sealBones) span(name string) mammals.Span {
 	at, _ := made.bones.Find(name)
 	bone := made.bones.Bone(at)
 	head, tail := bone.Head().X, bone.Tail().X
-	return mammalSpan{bone: at, middle: (head + tail) / 2,
-		run: math.Abs(head - tail)}
+	return mammals.Span{Bone: at, Middle: (head + tail) / 2,
+		Run: math.Abs(head - tail)}
 }
 
 // sealHeld is a surface with the bones that carry each of its points.
@@ -60,7 +61,7 @@ func sealHeldTrunk(made *sealBones, outline sealOutline) sealHeld {
 	surface := outline.surface()
 	holds := make([][]skeleton.Influence, len(surface.points))
 	for index, point := range surface.points {
-		holds[index] = mammalAxialHold(spans, point.X, sealHoldReach, nil)
+		holds[index] = mammals.AxialHold(spans, point.X, sealHoldReach, nil)
 	}
 	return sealHeld{surface: surface, holds: holds}
 }
