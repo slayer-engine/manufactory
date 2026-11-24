@@ -128,9 +128,42 @@ func defaultShootProfile(style int) shootProfile {
 	return defaultConiferProfiles.profiles[name].Needle.geometry()
 }
 
+// NewConiferShoot constructs a loose shoot from the checked species profile.
+// Flat sprays and scale foliage have defined specimen representations.
+func (book *ConiferProfiles) NewConiferShoot(name string) (Kind, error) {
+	if book == nil {
+		return Kind{}, fmt.Errorf("manufacture: no conifer profile book")
+	}
+	profile, found := book.profiles[name]
+	if !found {
+		return Kind{}, fmt.Errorf("manufacture: no conifer profile %q", name)
+	}
+	row, err := profile.row()
+	if err != nil {
+		return Kind{}, err
+	}
+	if row.foliageStyle != 1 && row.foliageStyle != 2 {
+		return Kind{}, fmt.Errorf("manufacture: conifer %q has no loose shoot representation", name)
+	}
+	return Kind{name: name + "-shoot", how: shootKind{style: row.foliageStyle,
+		config: profile.shootConfig(book.shoots), dressed: &row.dressed}}, nil
+}
+
+// NewCoastRedwoodShoot and NewGiantSequoiaShoot are named conveniences.
+func (book *ConiferProfiles) NewCoastRedwoodShoot() (Kind, error) {
+	return book.NewConiferShoot("coast-redwood")
+}
+func (book *ConiferProfiles) NewGiantSequoiaShoot() (Kind, error) {
+	return book.NewConiferShoot("giant-sequoia")
+}
+
 // shootKind exposes the same physical foliage used on trees as a specimen.
 // It is useful for close views and for checking a recipe before scattering it.
-type shootKind struct{ style int }
+type shootKind struct {
+	style   int
+	config  *shootConfig
+	dressed *looks
+}
 
 // made is the loose shoot at the default surface detail.
 func (row shootKind) made(from seed) (good, error) { return row.madeAt(from, "quick") }
@@ -148,7 +181,10 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 	}
 	var foliage shootProfile
 	var store *shootStore
-	if row.style == 1 || row.style == 2 {
+	if row.config != nil {
+		noteConiferFoliage(row.config)
+		foliage, store = row.config.profile, row.config.store
+	} else if row.style == 1 || row.style == 2 {
 		species := "coast-redwood"
 		if row.style == 2 {
 			species = "giant-sequoia"
@@ -170,9 +206,13 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	dressed := redwoodRow().dressed
-	if row.style == 2 {
+	var dressed looks
+	if row.dressed != nil {
+		dressed = *row.dressed
+	} else if row.style == 2 {
 		dressed = sequoiaRow().dressed
+	} else {
+		dressed = redwoodRow().dressed
 	}
 	box := shoot.physical
 	// A loose shoot lies horizontally, with its lowest point on the ground.
