@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"fmt"
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -9,25 +10,13 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// A bird kind is named bird, the species' name in birds.yaml, and the
-// stance: bird-grey-heron-standing, bird-grey-heron-gliding,
-// bird-grey-heron-bones. The seed picks the bird's size within the
-// species' ranges and turns each feather a little at its root.
+// A checked species profile and stance make a bird. The seed picks its
+// size within the species' ranges and turns each feather at its root.
 
 // birdKind is one species in one stance.
 type birdKind struct {
 	species, stance string
 	profile         *birdSpecies
-}
-
-// birdKinds puts a kind for every species and stance in rows.
-func birdKinds(rows map[string]maker) {
-	for _, key := range birdRead.keys() {
-		for _, stance := range birdStances {
-			rows["bird-"+key+"-"+stance] = birdKind{species: key,
-				stance: stance}
-		}
-	}
 }
 
 // made is the bird grown from from.
@@ -39,26 +28,13 @@ func (kind birdKind) made(from seed) (good, error) {
 	var box maths.Box
 	var err error
 	if kind.profile == nil {
-		parts, box, err = birdThings(kind.species, kind.stance, from, maths.Local())
-	} else {
-		parts, box, err = birdSpeciesThings(*kind.profile, kind.stance, from, maths.Local())
+		return good{}, fmt.Errorf("manufacture: missing bird profile %q", kind.species)
 	}
+	parts, box, err = birdSpeciesThings(*kind.profile, kind.stance, from, maths.Local())
 	if err != nil {
 		return good{}, err
 	}
 	return good{native: parts, extent: &box}, nil
-}
-
-// birdThings is the bird of species key in stance, grown from from and
-// placed at at: a thing for each region of its plumage and bare parts,
-// or one of bone, and the box round them all.
-func birdThings(key, stance string, from seed,
-	at maths.Subspace) ([]thing.Thing, maths.Box, error) {
-	species, err := birdSpeciesNamed(key)
-	if err != nil {
-		return nil, maths.Box{}, err
-	}
-	return birdSpeciesThings(species, stance, from, at)
 }
 
 func birdSpeciesThings(species birdSpecies, stance string, from seed,

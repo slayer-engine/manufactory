@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math"
 	"slices"
-	"strconv"
 )
 
 // The fish: one maker for every bony fish the data gives, each species a
@@ -18,12 +17,8 @@ import (
 // skin painted by the species' rule. It is posed by turning the joints of
 // its column, the way its species swims.
 //
-// Each species is three kinds and a school: the name alone is a fish at
-// some phase of its stroke, the name with "-glide" is one gliding, nearly
-// straight, and the name with "-bones" is its skeleton at rest. A species
-// whose row lists schools is also a kind named with "-school-" and the
-// count after it: that many fish, of a few made fish repeated. Nothing in
-// the code names a species; a species more is a row more.
+// A checked species profile can make a swimming fish, a glide, its bones,
+// or a school of repeated fish. Species are selected from the profile book.
 //
 // A fish's own space is metres, y up, the snout toward plus x, the fork of
 // the tail toward minus x, the middle of the length at x nought, and the
@@ -31,13 +26,6 @@ import (
 
 //go:embed fish.yaml
 var fishRaw []byte
-
-// The kinds a species is, by what follows its name.
-const (
-	fishGlideKind  = "-glide"
-	fishBonesKind  = "-bones"
-	fishSchoolKind = "-school-"
-)
 
 // Where a figure came from.
 const (
@@ -117,19 +105,6 @@ type fishSpecies struct {
 type fishFile struct {
 	Read    string
 	Species map[string]fishSpecies
-}
-
-// fishRead is the file read and checked. fishError is why it was not.
-var fishRead, fishError = readFish(fishRaw)
-
-// readFish reads the fishes' data and checks it, so that making a fish
-// afterwards cannot fail for want of a figure.
-func readFish(raw []byte) (fishFile, error) {
-	book, err := ReadFishProfiles("fish.yaml", raw)
-	if err != nil {
-		return fishFile{}, err
-	}
-	return book.file, nil
 }
 
 // checked refuses a file that says where nothing was read, or has a
@@ -276,37 +251,12 @@ type fishRow struct {
 	glide   bool
 }
 
-// fishRows supplies each fish by name. A file that cannot be read stops
-// the build, as the other embedded data files do.
-func fishRows() map[string]maker {
-	if fishError != nil {
-		panic(fishError)
-	}
-	rows := map[string]maker{}
-	for name, species := range fishRead.Species {
-		profile := species
-		rows[name] = fishRow{species: name, profile: &profile}
-		rows[name+fishGlideKind] = fishRow{species: name, profile: &profile, glide: true}
-		rows[name+fishBonesKind] = fishRow{species: name, profile: &profile, bones: true}
-		for _, count := range species.Schools {
-			rows[name+fishSchoolKind+strconv.Itoa(count)] =
-				fishSchoolRow{species: name, profile: &profile, count: count}
-		}
-	}
-	return rows
-}
-
 // fishPlan is one fish of a species before it is built: the species'
 // name and row, and the seed that picks every figure the row leaves open.
 type fishPlan struct {
 	name    string
 	species fishSpecies
 	from    seed
-}
-
-// planFish is the plan of a fish of the species named, from a seed.
-func planFish(name string, from seed) fishPlan {
-	return fishPlan{name: name, species: fishRead.Species[name], from: from}
 }
 
 // share is the seed's draw for a name, a figure's or one of the other

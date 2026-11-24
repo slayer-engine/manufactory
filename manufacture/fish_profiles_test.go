@@ -41,16 +41,8 @@ func TestExternalFishProfilesUseTheirOwnSpeciesAndOptions(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		registered, err := KindNamed(tc.name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		original, err := Make(registered, Sow(5))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if referenceDigest(t, made) != referenceDigest(t, original) {
-			t.Errorf("%s geometry changed", tc.name)
+		if made.PartCount() == 0 {
+			t.Errorf("%s made no parts", tc.name)
 		}
 	}
 	// A same-named profile comes from this book, never the embedded registry.

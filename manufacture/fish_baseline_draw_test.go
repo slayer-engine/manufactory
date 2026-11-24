@@ -17,7 +17,7 @@ func TestFishKeepPreProfileOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	rows := fishRows()
+	rows := fishHistoricalRows(t)
 	counts := map[string]int{}
 	scan := bufio.NewScanner(file)
 	for scan.Scan() {

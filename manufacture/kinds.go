@@ -137,7 +137,6 @@ func table() map[string]maker {
 	rows["walrus-fresh-5-volumes"] = walrusFresh5Kind{volumes: true}
 	rows["walrus-fresh-5-hauled-out"] = walrusFresh5Kind{pose: walrusHauledOut}
 	rows["walrus-fresh-5-swimming"] = walrusFresh5Kind{pose: walrusSwimming}
-	birdKinds(rows)
 	rows["hatz-gargoyle"] = hatzGargoyleKind{}
 	rows["soho"] = soho{}
 	rows["cassini"] = cassiniHuygens{}
@@ -229,9 +228,6 @@ func table() map[string]maker {
 		rows[name] = row
 	}
 	for name, row := range boatRows() {
-		rows[name] = row
-	}
-	for name, row := range fishRows() {
 		rows[name] = row
 	}
 	for name, row := range kelpRows() {

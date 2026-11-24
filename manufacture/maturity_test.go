@@ -249,9 +249,6 @@ func TestEveryKindHasAFamily(t *testing.T) {
 // so that a kind renamed fails here and is not skipped.
 func TestEachKindIsInTheFamilyItBelongsTo(t *testing.T) {
 	want := [][2]string{
-		{"bird-grey-heron-standing", "animal"},
-		{"california-barracuda", "animal"},
-		{"pacific-sardine-school-500", "animal"},
 		{"harbor-seal", "animal"},
 		{"harbor-seal-bones", "animal"},
 		{"hawaiian-monk-seal-hauled", "animal"},
@@ -276,6 +273,13 @@ func TestEachKindIsInTheFamilyItBelongsTo(t *testing.T) {
 		}
 		if got := familyOf(how); got != family {
 			t.Errorf("%s is of the family %q, want %q", name, got, family)
+		}
+	}
+	for _, how := range []maker{
+		birdKind{species: "grey-heron"}, fishRow{species: "california-barracuda"}, fishSchoolRow{species: "pacific-sardine"},
+	} {
+		if got := familyOf(how); got != "animal" {
+			t.Errorf("profiled animal classified as %q", got)
 		}
 	}
 }
