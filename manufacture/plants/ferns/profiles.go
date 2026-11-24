@@ -19,6 +19,26 @@ type FloatRange struct{ Minimum, Maximum float64 }
 // CountRange bounds a seeded whole-number count.
 type CountRange struct{ Minimum, Maximum int }
 
+// Anatomy holds the fern's authored crown, stalk and leaflet proportions.
+type Anatomy struct {
+	CrownSpan         float64 `yaml:"crown-span"`
+	CrownRadius       float64 `yaml:"crown-radius"`
+	StalkTip          float64 `yaml:"stalk-tip"`
+	LeafletTip        float64 `yaml:"leaflet-tip"`
+	LeafletReach      float64 `yaml:"leaflet-reach"`
+	LeafletShortening float64 `yaml:"leaflet-shortening"`
+	LeafletGirth      float64 `yaml:"leaflet-girth"`
+	LeafletMinimum    float64 `yaml:"leaflet-minimum"`
+}
+
+func (a Anatomy) valid() bool {
+	between := func(n, low, high float64) bool { return n >= low && n <= high }
+	return between(a.CrownSpan, .001, 1) && between(a.CrownRadius, .001, 16) &&
+		between(a.StalkTip, 0, 1) && between(a.LeafletTip, 0, 1) &&
+		between(a.LeafletReach, .001, 1) && between(a.LeafletShortening, 0, .999) &&
+		between(a.LeafletGirth, .001, 16) && between(a.LeafletMinimum, .001, 1)
+}
+
 // Profile gives one fern's dimensions, count ranges, colour and provenance.
 type Profile struct {
 	Kind, Status, By, Date, Source string
@@ -26,6 +46,7 @@ type Profile struct {
 	StalkRadius                    FloatRange `yaml:"stalk-radius"`
 	Fronds, Leaflets               CountRange
 	Colour                         maths.Light
+	Anatomy                        Anatomy
 }
 
 // Book owns validated fern profiles without exposing mutable shared state.
@@ -58,6 +79,9 @@ func newBook(file string, rows []Profile) (*Book, error) {
 func (profile Profile) validate() error {
 	if !profilecheck.Authored(profile.Kind, profile.Status, profile.By, profile.Date, profile.Source) {
 		return fmt.Errorf("invalid fern provenance for %q", profile.Kind)
+	}
+	if !profile.Anatomy.valid() {
+		return fmt.Errorf("invalid fern anatomy for %q", profile.Kind)
 	}
 	for _, r := range []FloatRange{profile.FrondLength, profile.StalkRadius} {
 		if !(r.Minimum > 0) || math.IsInf(r.Minimum, 0) || !(r.Maximum > 0) ||
@@ -105,14 +129,13 @@ func (book *Book) Species() []string {
 	return slices.Sorted(maps.Keys(book.profiles))
 }
 
-// GrowthHabit arranges paired leaflets along a fern's fronds.
-// The shares and angles are authored scenery rather than measured biology.
-func GrowthHabit() branching.Habit {
+// habit arranges paired leaflets along a fern's fronds.
+func (anatomy Anatomy) habit() branching.Habit {
 	return branching.Habit{
 		Turn: measure.Radians(math.Pi), Start: 0.12, Top: 0.98,
 		Thinning: 0, Fewest: 1, Stray: 0.02,
 		Low: measure.Degrees(70), Lift: measure.Degrees(15), Sway: measure.Degrees(4),
-		Reach: 0.22, Shortening: 0.85, Uneven: 0.06,
-		Girth: 3, Least: 0.01,
+		Reach: anatomy.LeafletReach, Shortening: anatomy.LeafletShortening, Uneven: 0.06,
+		Girth: anatomy.LeafletGirth, Least: anatomy.LeafletMinimum,
 	}
 }

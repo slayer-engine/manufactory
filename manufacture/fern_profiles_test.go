@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -131,5 +132,73 @@ func TestFernProfilesRejectUnmeshableDimensions(t *testing.T) {
 				t.Fatal("accepted unmeshable fern")
 			}
 		})
+	}
+}
+
+func TestFernAnatomyComesFromTheCheckedProfile(t *testing.T) {
+	base := string(fernProfilesRaw)
+	originalBook, err := ReadFernProfiles("original.yaml", []byte(base))
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := originalBook.NewGenericFern()
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := original.how.(fern).made(Sow(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ name, from, to string }{
+		{"crown span", "crown-span: 0.03", "crown-span: 0.06"},
+		{"crown radius", "crown-radius: 3", "crown-radius: 4"},
+		{"stalk taper", "stalk-tip: 0.15", "stalk-tip: 0.3"},
+		{"leaflet taper", "leaflet-tip: 0.2", "leaflet-tip: 0.4"},
+		{"leaflet reach", "leaflet-reach: 0.22", "leaflet-reach: 0.3"},
+		{"leaflet shortening", "leaflet-shortening: 0.85", "leaflet-shortening: 0.5"},
+		{"leaflet girth", "leaflet-girth: 3", "leaflet-girth: 4"},
+		{"leaflet minimum", "leaflet-minimum: 0.01", "leaflet-minimum: 0.2"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !strings.Contains(base, tc.from) {
+				t.Fatal("fixture absent")
+			}
+			book, err := ReadFernProfiles("variant.yaml", []byte(strings.Replace(base, tc.from, tc.to, 1)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			row, err := book.NewGenericFern()
+			if err != nil {
+				t.Fatal(err)
+			}
+			after, err := row.how.(fern).made(Sow(5))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if reflect.DeepEqual(before.parts, after.parts) {
+				t.Fatal("profile change did not affect geometry")
+			}
+		})
+	}
+}
+
+func TestFernAnatomyRefusesMissingAndOutOfRangeValues(t *testing.T) {
+	base := string(fernProfilesRaw)
+	for _, tc := range []struct{ from, to string }{
+		{"crown-span: 0.03", "crown-span: 0"},
+		{"crown-radius: 3", "crown-radius: .inf"},
+		{"stalk-tip: 0.15", "stalk-tip: -0.1"},
+		{"leaflet-tip: 0.2", "leaflet-tip: 2"},
+		{"leaflet-reach: 0.22", "leaflet-reach: 0"},
+		{"leaflet-shortening: 0.85", "leaflet-shortening: 1"},
+		{"leaflet-girth: 3", "leaflet-girth: null"},
+		{"leaflet-minimum: 0.01", ""},
+	} {
+		if !strings.Contains(base, tc.from) {
+			t.Fatalf("fixture absent: %s", tc.from)
+		}
+		if _, err := ReadFernProfiles("invalid.yaml", []byte(strings.Replace(base, tc.from, tc.to, 1))); err == nil {
+			t.Fatalf("accepted %s", tc.to)
+		}
 	}
 }

@@ -8,7 +8,7 @@ import (
 )
 
 func TestGrowthMakesFernAnatomyAndPreservesRefusals(t *testing.T) {
-	grown, err := Growth(5, 9, 8, 13)
+	grown, err := Growth(5, 9, 8, 13, specimen().Anatomy)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,10 +20,10 @@ func TestGrowthMakesFernAnatomyAndPreservesRefusals(t *testing.T) {
 		frond.Carries[0].What.Stem.Skins[0].Role != 13 || !frond.Carries[0].What.Stem.Flat() {
 		t.Fatalf("unexpected frond: %+v", frond)
 	}
-	if _, err := Growth(0, 9, 8, 13); !errors.Is(err, branching.ErrRing) {
+	if _, err := Growth(0, 9, 8, 13, specimen().Anatomy); !errors.Is(err, branching.ErrRing) {
 		t.Fatalf("zero fronds: %v", err)
 	}
-	if _, err := Growth(0, 0, 8, 13); !errors.Is(err, branching.ErrWhorls) {
+	if _, err := Growth(0, 0, 8, 13, specimen().Anatomy); !errors.Is(err, branching.ErrWhorls) {
 		t.Fatalf("first refusal: %v", err)
 	}
 }

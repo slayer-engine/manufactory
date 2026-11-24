@@ -11,7 +11,8 @@ func specimen() Profile {
 	return Profile{Kind: "fern", Status: "picked", By: "study", Date: "2026",
 		FrondLength: FloatRange{.4, .9}, StalkRadius: FloatRange{.005, .008},
 		Fronds: CountRange{6, 9}, Leaflets: CountRange{12, 24},
-		Colour: maths.RGB(.2, .5, .12)}
+		Colour:  maths.RGB(.2, .5, .12),
+		Anatomy: Anatomy{.03, 3, .15, .2, .22, .85, 3, .01}}
 }
 
 func TestBookCopiesAndChecksSpecies(t *testing.T) {
@@ -59,7 +60,7 @@ func TestBookCopiesAndChecksSpecies(t *testing.T) {
 }
 
 func TestGrowthHabitKeepsFernLeafletsPairedAndTapered(t *testing.T) {
-	habit := GrowthHabit()
+	habit := specimen().Anatomy.habit()
 	if err := habit.Sound(); err != nil {
 		t.Fatal(err)
 	}

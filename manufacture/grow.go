@@ -3,7 +3,6 @@ package manufacture
 import (
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/manufacture/branching"
-	"github.com/janearc/slayer/manufacture/plants/ferns"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -126,9 +125,4 @@ func trunkCarrying(trunk sleeve, count, lowest int, set habit,
 		return growth{}, err
 	}
 	return newGrowth(stem, carried{Where: whorled, What: what})
-}
-
-// fernGrowth gives the fern family the maker's material roles.
-func fernGrowth(fronds, leaflets int) (growth, error) {
-	return ferns.Growth(fronds, leaflets, int(body), int(leaf))
 }

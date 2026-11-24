@@ -37,7 +37,8 @@ func (book *FernProfiles) NewFern(name string) (Kind, error) {
 		stalk:    span{profile.StalkRadius.Minimum, profile.StalkRadius.Maximum},
 		fronds:   span{float64(profile.Fronds.Minimum), float64(profile.Fronds.Maximum)},
 		leaflets: span{float64(profile.Leaflets.Minimum), float64(profile.Leaflets.Maximum)},
-		dressed:  looks{body: green, leaf: green}}
+		dressed:  looks{body: green, leaf: green},
+		anatomy:  profile.Anatomy}
 	return Kind{name: name, how: row}, nil
 }
 

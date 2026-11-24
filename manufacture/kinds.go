@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/plants/ferns"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/texture"
@@ -627,12 +628,13 @@ func grownIn(grown growth, length, girth measure.Length,
 type fern struct {
 	long, stalk, fronds, leaflets span
 	dressed                       looks
+	anatomy                       ferns.Anatomy
 }
 
 // made is a fern from a seed.
 func (row fern) made(from seed) (good, error) {
-	grown, err := fernGrowth(row.fronds.count(from.draw(picking, 2, 0)),
-		row.leaflets.count(from.draw(picking, 3, 0)))
+	grown, err := ferns.Growth(row.fronds.count(from.draw(picking, 2, 0)),
+		row.leaflets.count(from.draw(picking, 3, 0)), int(body), int(leaf), row.anatomy)
 	if err != nil {
 		return good{}, err
 	}

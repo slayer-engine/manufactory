@@ -14,6 +14,15 @@ const authoredFern = `profiles:
     stalk-radius: {minimum: 0.005, maximum: 0.008}
     fronds: {minimum: 6, maximum: 11}
     leaflets: {minimum: 14, maximum: 24}
+    anatomy:
+      crown-span: 0.03
+      crown-radius: 3
+      stalk-tip: 0.15
+      leaflet-tip: 0.2
+      leaflet-reach: 0.22
+      leaflet-shortening: 0.85
+      leaflet-girth: 3
+      leaflet-minimum: 0.01
     colour: {r: 0.2, g: 0.5, b: 0.12}
 `
 
