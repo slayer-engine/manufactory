@@ -52,6 +52,19 @@ func seenFrom(row maker, from seed, at maths.Subspace,
 	return by.Cover(transformed(box, at)), nil
 }
 
+// seenObject projects an object's checked physical extent through the eye.
+func seenObject(row interface{ Extent() (maths.Box, error) }, at maths.Subspace,
+	by strategies.Eye) (strategies.Seen, error) {
+	if err := by.Check(); err != nil {
+		return strategies.Seen{}, err
+	}
+	box, err := row.Extent()
+	if err != nil {
+		return strategies.Seen{}, err
+	}
+	return by.Cover(transformed(box, at)), nil
+}
+
 // greedyExtent is the box of a maker that cannot yet say how big it is
 // from its recipe: it makes the thing once, at the level its made gives,
 // and takes the bounds of that. It is the step the plan of a set is meant
