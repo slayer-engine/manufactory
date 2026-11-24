@@ -92,7 +92,6 @@ func hatzBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error) {
 	}
 	const around = 24
 	var rest, posed []maths.Vec
-	var faces [][3]int
 	for i, p := range c {
 		axis := c[min(i+1, len(c)-1)].Sub(c[max(i-1, 0)]).Unit()
 		u := axis.Cross(maths.V(0, 0, 1)).Unit()
@@ -105,30 +104,14 @@ func hatzBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error) {
 			posed = append(posed, hatzNeckPose(q, seconds, weight))
 		}
 	}
-	for i := 0; i < len(c)-1; i++ {
-		for j := 0; j < around; j++ {
-			a := i*around + j
-			b := i*around + (j+1)%around
-			d := a + around
-			z := b + around
-			faces = append(faces, [3]int{a, b, z}, [3]int{a, z, d})
-		}
-	}
 	for _, i := range []int{0, len(c) - 1} {
 		p := c[i]
-		n := len(rest)
 		rest = append(rest, p)
 		weight := math.Max(0, math.Min(1, (p.Y-2.8)/.9))
 		posed = append(posed, hatzNeckPose(p, seconds, weight))
-		for j := 0; j < around; j++ {
-			k := (j + 1) % around
-			if i == 0 {
-				faces = append(faces, [3]int{n, k, j})
-			} else {
-				faces = append(faces, [3]int{n, i*around + j, i*around + k})
-			}
-		}
+
 	}
+	faces := geometry.IndexedLoftFaces(len(c), around)
 	if geometry.SignedVolume6(posed, faces) < 0 {
 		geometry.ReverseFaces(faces)
 	}
