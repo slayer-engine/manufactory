@@ -685,8 +685,15 @@ var (
 	// orcaFlipperChordway lies across the paddle, forward.
 	orcaFlipperChordway = maths.V(1, 0, 0).Sub(
 		orcaFlipperSpan.Scale(orcaFlipperSpan.X)).Unit()
-	// orcaFlipperNormal stands through the paddle's thickness.
-	orcaFlipperNormal = orcaFlipperSpan.Cross(orcaFlipperChordway).Unit()
+	// orcaFlipperNormal stands through the paddle's thickness. Its X
+	// component nearly cancels, so choose the fused operation explicitly:
+	// compiler-dependent fusion changes the flipper's skin binding.
+	orcaFlipperNormal = func() maths.Vec {
+		normal := orcaFlipperSpan.Cross(orcaFlipperChordway)
+		normal.X = math.FMA(-orcaFlipperSpan.Z, orcaFlipperChordway.Y,
+			orcaFlipperSpan.Y*orcaFlipperChordway.Z)
+		return normal.Unit()
+	}()
 )
 
 // orcaFlipper is the distance from p to the pair of flippers; the left
