@@ -4,7 +4,7 @@ package manufacture
 // defaults are used only when no external book was supplied.
 func seasonalTree(book *PlantProfiles, species string) (Kind, error) {
 	if book == nil {
-		book = &PlantProfiles{profiles: plantProfiles}
+		book = defaultPlantProfiles
 	}
 	return book.NewPlant(species)
 }

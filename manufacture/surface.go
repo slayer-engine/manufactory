@@ -31,13 +31,7 @@ func (skin surface) withArea() surface {
 
 // placed is the surface put in a space of its parent's.
 func (skin surface) placed(space maths.Subspace) surface {
-	out := make(surface, len(skin))
-	for index, one := range skin {
-		for corner, point := range one {
-			out[index][corner] = space.Out(point)
-		}
-	}
-	return out
+	return geometry.Placed(skin, space)
 }
 
 // meshed is the surface as slayer's mesh, with flat faces, three

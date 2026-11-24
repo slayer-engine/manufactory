@@ -1,4 +1,4 @@
-package manufacture
+package seasonal
 
 import (
 	"errors"
@@ -14,11 +14,11 @@ type plantAxis struct {
 	root, end   maths.Vec
 	radius, tip float64
 	order       int
-	seed        seed
+	seed        branching.Seed
 }
 
-// plantPlan separates the permanent scaffold from the foliage representation.
-type plantPlan struct {
+// Plan separates the permanent scaffold from the foliage representation.
+type Plan struct {
 	axes  []plantAxis
 	tips  []int
 	roots []plantAxis
@@ -26,32 +26,32 @@ type plantPlan struct {
 
 // woody is every woody axis the plan draws: the scaffold, then the roots
 // that show above the ground. Only the scaffold's tips carry foliage.
-func (plan plantPlan) woody() []plantAxis {
+func (plan Plan) woody() []plantAxis {
 	return append(append([]plantAxis{}, plan.axes...), plan.roots...)
 }
 
 // plan applies bounded parametric branching rules directly, without strings.
 // Length contraction and child-radius powers adapt ABOP chapter2 and
 // Weber-Penn.
-func (profile plantProfile) plan(from seed) (plantPlan, error) {
-	plan := plantPlan{}
+func (profile Profile) Plan(from branching.Seed) (Plan, error) {
+	plan := Plan{}
 	scale := profile.Scale.Minimum +
-		(profile.Scale.Maximum-profile.Scale.Minimum)*from.draw(picking, spaceZero, spaceZero)
+		(profile.Scale.Maximum-profile.Scale.Minimum)*from.Draw(picking, spaceZero, spaceZero)
 	if profile.Orders < spaceZero || profile.Children < spaceOne ||
 		profile.Stems < spaceOne || !positive(scale) {
 		return plan, fmt.Errorf("manufacture: invalid branching profile %q", profile.Kind)
 	}
 	if err := profile.validRoots(); err != nil {
-		return plantPlan{}, err
+		return Plan{}, err
 	}
 	plan.roots = profile.exposed(from, scale)
-	budget := int(plantValue("maximum-axes"))
+	budget := int(profile.value("maximum-axes"))
 	if len(plan.roots) >= budget {
-		return plantPlan{}, fmt.Errorf("manufacture: plant scaffold exceeds its axis budget")
+		return Plan{}, fmt.Errorf("manufacture: plant scaffold exceeds its axis budget")
 	}
 	for _, axis := range plan.roots {
 		if !validPlantAxis(axis) {
-			return plantPlan{}, fmt.Errorf("manufacture: invalid exposed root axis")
+			return Plan{}, fmt.Errorf("manufacture: invalid exposed root axis")
 		}
 	}
 	if err := profile.roots(&plan, from, scale); err != nil {
@@ -59,7 +59,7 @@ func (profile plantProfile) plan(from seed) (plantPlan, error) {
 	}
 	for _, axis := range plan.axes {
 		if !validPlantAxis(axis) {
-			return plantPlan{}, fmt.Errorf("manufacture: invalid plant stem axis")
+			return Plan{}, fmt.Errorf("manufacture: invalid plant stem axis")
 		}
 	}
 	axes, tips, err := branching.Expand(plan.axes, budget-len(plan.roots),
@@ -80,10 +80,10 @@ func (profile plantProfile) plan(from seed) (plantPlan, error) {
 			return next, nil
 		})
 	if errors.Is(err, branching.ErrBudget) {
-		return plantPlan{}, fmt.Errorf("manufacture: plant scaffold exceeds its axis budget")
+		return Plan{}, fmt.Errorf("manufacture: plant scaffold exceeds its axis budget")
 	}
 	if err != nil {
-		return plantPlan{}, err
+		return Plan{}, err
 	}
 	plan.axes, plan.tips = axes, tips
 	return plan, nil
@@ -102,8 +102,8 @@ func validPlantAxis(axis plantAxis) bool {
 }
 
 // roots gives multi-stem shrubs their own bases instead of scaled tree trunks.
-func (profile plantProfile) roots(plan *plantPlan, from seed, scale float64) error {
-	if profile.Stems > int(plantValue("maximum-axes")) {
+func (profile Profile) roots(plan *Plan, from branching.Seed, scale float64) error {
+	if profile.Stems > int(profile.value("maximum-axes")) {
 		return fmt.Errorf("manufacture: excessive plant stem count")
 	}
 	for index := range profile.Stems {
@@ -112,19 +112,19 @@ func (profile plantProfile) roots(plan *plantPlan, from seed, scale float64) err
 		radius := scale * profile.Slenderness
 		root := maths.V(profile.StemSpread*cosine, spaceZero,
 			profile.StemSpread*sine)
-		bend := scale * plantValue("root-lean") * from.swing(picking, index, spaceOne)
+		bend := scale * profile.value("root-lean") * from.Swing(picking, index, spaceOne)
 		end := root.Add(maths.V(bend*cosine, scale*profile.Trunk, bend*sine))
 		plan.axes = append(plan.axes, plantAxis{root: root, end: end,
-			radius: radius, tip: radius * profile.Taper, seed: from.sprout(index, spaceZero)})
+			radius: radius, tip: radius * profile.Taper, seed: from.Sprout(index, spaceZero)})
 	}
 	return nil
 }
 
 // child retains local branch planes and gives a leader a different contraction.
-func (profile plantProfile) child(parent plantAxis, index, child int,
+func (profile Profile) child(parent plantAxis, index, child int,
 	scale float64,
 ) (plantAxis, error) {
-	from := parent.seed.sprout(index, child)
+	from := parent.seed.Sprout(index, child)
 	run := parent.end.Sub(parent.root)
 	length := run.Len() * profile.Contraction
 	if parent.order == spaceZero {
@@ -132,12 +132,12 @@ func (profile plantProfile) child(parent plantAxis, index, child int,
 	}
 	angle := profile.Fork * maths.Degree
 	if profile.Leader && child == spaceZero {
-		angle *= plantValue("leader-angle-share")
+		angle *= profile.value("leader-angle-share")
 		length *= profile.LeaderGain
 	}
-	length *= spaceOne + plantValue("length-variation")*from.swing(growing, index, child)
+	length *= spaceOne + profile.value("length-variation")*from.Swing(growing, index, child)
 	turn := fullTurn*float64(child)/float64(profile.Children) +
-		profile.Twist*maths.Degree*from.swing(growing, child, spaceOne)
+		profile.Twist*maths.Degree*from.Swing(growing, child, spaceOne)
 	sinTurn, cosTurn := math.Sincos(turn)
 	sinAngle, cosAngle := math.Sincos(angle)
 	local := maths.V(sinAngle*cosTurn, cosAngle, -sinAngle*sinTurn)
@@ -149,7 +149,7 @@ func (profile plantProfile) child(parent plantAxis, index, child int,
 	if !positive(radius) || !positive(length) {
 		return plantAxis{}, fmt.Errorf("manufacture: invalid contracted plant axis")
 	}
-	inset := direction.Scale(radius * plantValue("branch-inset"))
+	inset := direction.Scale(radius * profile.value("branch-inset"))
 	root := parent.end.Sub(inset)
 	return plantAxis{root: root, end: parent.end.Add(direction.Scale(length)),
 		radius: radius, tip: radius * profile.Taper,

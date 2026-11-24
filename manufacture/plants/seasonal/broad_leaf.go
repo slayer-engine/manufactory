@@ -1,4 +1,4 @@
-package manufacture
+package seasonal
 
 import (
 	"math"
@@ -9,6 +9,7 @@ import (
 // broadLeaf is a thin closed blade with a picked outline and raised midrib.
 // Its physical dimensions never scale with the tree or detail selection.
 type broadLeaf struct {
+	policy                           *Policy
 	length, width, thickness, camber float64
 	outline                          string
 	lobes                            int
@@ -47,7 +48,7 @@ func (leaf broadLeaf) outlineWidth(share float64) float64 {
 	case "lance":
 		return math.Sin(math.Pi * share)
 	case "deltoid":
-		shoulder := plantValue("deltoid-shoulder")
+		shoulder := leaf.policy.Value("deltoid-shoulder")
 		if share < shoulder {
 			return share / shoulder
 		}

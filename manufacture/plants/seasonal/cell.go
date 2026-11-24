@@ -1,4 +1,4 @@
-package manufacture
+package seasonal
 
 import (
 	"fmt"
@@ -6,6 +6,8 @@ import (
 	"sync"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 )
@@ -19,7 +21,8 @@ type plantBlade struct {
 
 // plantCellPlan is a physical twig system before surface-detail selection.
 type plantCellPlan struct {
-	wood   []part
+	wood   []stemPiece
+	policy *Policy
 	blades []plantBlade
 	extent maths.Box
 }
@@ -47,7 +50,7 @@ type plantCellKey struct {
 
 type plantCellStore struct{ cells sync.Map }
 
-func (profile plantProfile) cellShape() plantCellShape {
+func (profile Profile) cellShape() plantCellShape {
 	return plantCellShape{form: profile.Form, leafShape: profile.LeafShape,
 		leafLength: profile.LeafLength, leafWidth: profile.LeafWidth,
 		leafThickness: profile.LeafThickness, lobeDepth: profile.LobeDepth,
@@ -59,8 +62,8 @@ func (profile plantProfile) cellShape() plantCellShape {
 
 // cell reuses foliage within its profile book; releasing the book and its
 // plants releases the cache. Standalone profiles without a book do not cache.
-func (profile plantProfile) cell(detail string, variant int) (*plantCell, error) {
-	if variant < spaceZero || variant >= int(plantValue("cell-variants")) ||
+func (profile Profile) cell(detail string, variant int) (*plantCell, error) {
+	if variant < spaceZero || variant >= int(profile.value("cell-variants")) ||
 		(detail != "clumps" && detail != "quick" && detail != "demo") {
 		return nil, fmt.Errorf("manufacture: unsupported plant cell key")
 	}
@@ -70,7 +73,7 @@ func (profile plantProfile) cell(detail string, variant int) (*plantCell, error)
 			return known.(*plantCell), nil
 		}
 	}
-	plan, err := profile.cellPlan(sow(uint64(variant)))
+	plan, err := profile.cellPlan(profile.policy.Sow(uint64(variant)))
 	if err != nil {
 		return nil, err
 	}
@@ -86,15 +89,15 @@ func (profile plantProfile) cell(detail string, variant int) (*plantCell, error)
 }
 
 // blade is an authored, closed leaf; its camber is a share of blade width.
-func (profile plantProfile) blade() broadLeaf {
-	return broadLeaf{length: profile.LeafLength, width: profile.LeafWidth,
-		thickness: profile.LeafThickness, camber: profile.LeafWidth * plantValue("leaf-camber"),
+func (profile Profile) blade() broadLeaf {
+	return broadLeaf{policy: profile.policy, length: profile.LeafLength, width: profile.LeafWidth,
+		thickness: profile.LeafThickness, camber: profile.LeafWidth * profile.value("leaf-camber"),
 		outline: profile.LeafShape, lobes: profile.Lobes, depth: profile.LobeDepth}
 }
 
 // cellPlan keeps attachment geometry independent of how it will be drawn.
-func (profile plantProfile) cellPlan(from seed) (plantCellPlan, error) {
-	var plan plantCellPlan
+func (profile Profile) cellPlan(from branching.Seed) (plantCellPlan, error) {
+	plan := plantCellPlan{policy: profile.policy}
 	if err := plan.rod(maths.V(spaceZero, spaceZero, spaceZero),
 		maths.YAxis.Scale(profile.CellLength), profile.TwigRadius); err != nil {
 		return plan, err
@@ -111,43 +114,48 @@ func (profile plantProfile) cellPlan(from seed) (plantCellPlan, error) {
 }
 
 // rod adds the actual woody support beneath the leaf attachments.
+type stemPiece struct{ faces surface }
+
+func (piece stemPiece) skin() surface { return piece.faces }
+
 func (plan *plantCellPlan) rod(root, end maths.Vec, radius float64) error {
 	run := end.Sub(root)
 	length := measure.Metres(run.Len())
-	tube, err := newTube(length,
-		measure.Metres(radius), measure.Metres(radius*plantValue("twig-taper")))
+	foot := measure.Metres(radius)
+	tip := measure.Metres(radius * plan.policy.Value("twig-taper"))
+	if err := geometry.CheckTube(length.InMetres(), foot.InMetres(), tip.InMetres()); err != nil {
+		return err
+	}
+	pose, err := branching.SpaceAlong(root, run)
 	if err != nil {
 		return err
 	}
-	pose, err := spaceAlong(root, run)
-	if err != nil {
-		return err
-	}
-	fine := cut{around: int(plantValue("twig-sides"))}
-	plan.wood = append(plan.wood, part{shape: tube, fine: fine, space: pose, of: body})
+	sides := int(plan.policy.Value("twig-sides"))
+	skin := append(geometry.TubeWall[face](length.InMetres(), foot.InMetres(), tip.InMetres(), sides, false), geometry.TubeCaps[face](length.InMetres(), foot.InMetres(), tip.InMetres(), sides, false)...)
+	plan.wood = append(plan.wood, stemPiece{faces: geometry.Placed(skin, pose)})
 	return nil
 }
 
 // twigs is a continuing axis with contracting lateral axes and attached leaves.
-func (profile plantProfile) twigs(plan *plantCellPlan, from seed) error {
+func (profile Profile) twigs(plan *plantCellPlan, from branching.Seed) error {
 	for index := range profile.TwigCount {
 		share := float64(index+spaceOne) / float64(profile.TwigCount+spaceOne)
 		root := maths.YAxis.Scale(profile.CellLength * share)
-		angle := float64(index) * plantValue("twig-divergence-deg") * maths.Degree
+		angle := float64(index) * profile.value("twig-divergence-deg") * maths.Degree
 		sine, cosine := math.Sincos(angle)
-		run := profile.TwigLength * (spaceOne - plantValue("twig-contraction")*share)
-		direction := maths.V(cosine, plantValue("twig-rise"), -sine).Unit()
+		run := profile.TwigLength * (spaceOne - profile.value("twig-contraction")*share)
+		direction := maths.V(cosine, profile.value("twig-rise"), -sine).Unit()
 		end := root.Add(direction.Scale(run))
 		if err := plan.rod(root, end, profile.TwigRadius); err != nil {
 			return err
 		}
-		profile.twigLeaves(plan, from.sprout(index, spaceZero), root, direction, run)
+		profile.twigLeaves(plan, from.Sprout(index, spaceZero), root, direction, run)
 	}
 	return nil
 }
 
 // twigLeaves roots paired blades in the twig, rather than floating in a crown.
-func (profile plantProfile) twigLeaves(plan *plantCellPlan, from seed,
+func (profile Profile) twigLeaves(plan *plantCellPlan, from branching.Seed,
 	root, direction maths.Vec, length float64,
 ) {
 	frame := maths.Upright(direction)
@@ -156,8 +164,8 @@ func (profile plantProfile) twigLeaves(plan *plantCellPlan, from seed,
 		share := float64(rank+spaceOne) / float64(profile.LeafPairs+spaceOne)
 		at := root.Add(direction.Scale(length * share))
 		for _, side := range []float64{-spaceOne, spaceOne} {
-			local := maths.V(side, plantValue("leaf-lift"),
-				from.swing(growing, rank, spaceZero)*plantValue("leaf-turn-variation")).Unit()
+			local := maths.V(side, profile.value("leaf-lift"),
+				from.Swing(growing, rank, spaceZero)*profile.value("leaf-turn-variation")).Unit()
 			along := frame.Out(local)
 			pose := maths.NewSubspace(at, maths.Upright(along), spaceOne)
 			plan.blades = append(plan.blades, plantBlade{shape: blade, pose: pose})
@@ -166,17 +174,17 @@ func (profile plantProfile) twigLeaves(plan *plantCellPlan, from seed,
 }
 
 // rosette attaches stiff green blades and a separate downward old-leaf skirt.
-func (profile plantProfile) rosette(plan *plantCellPlan, from seed) {
+func (profile Profile) rosette(plan *plantCellPlan, from branching.Seed) {
 	for index := range profile.RosetteLeaves {
 		turn := fullTurn * float64(index) / float64(profile.RosetteLeaves)
-		jitter := from.swing(growing, index, spaceZero) * plantValue("rosette-angle-variation")
+		jitter := from.Swing(growing, index, spaceZero) * profile.value("rosette-angle-variation")
 		profile.rosetteBlade(plan, turn, profile.RosetteAngle+jitter, false)
-		profile.rosetteBlade(plan, turn, plantValue("skirt-angle-deg")+jitter, true)
+		profile.rosetteBlade(plan, turn, profile.value("skirt-angle-deg")+jitter, true)
 	}
 }
 
 // rosetteBlade uses the same physical blade dimensions for both age roles.
-func (profile plantProfile) rosetteBlade(plan *plantCellPlan,
+func (profile Profile) rosetteBlade(plan *plantCellPlan,
 	turn, degrees float64, dry bool,
 ) {
 	sinTurn, cosTurn := math.Sincos(turn)
@@ -184,7 +192,7 @@ func (profile plantProfile) rosetteBlade(plan *plantCellPlan,
 	along := maths.V(sinTilt*cosTurn, cosTilt, -sinTilt*sinTurn)
 	at := maths.YAxis.Scale(profile.CellLength)
 	if dry {
-		at = at.Sub(maths.YAxis.Scale(plantValue("skirt-drop")))
+		at = at.Sub(maths.YAxis.Scale(profile.value("skirt-drop")))
 	}
 	pose := maths.NewSubspace(at, maths.Upright(along), spaceOne)
 	plan.blades = append(plan.blades, plantBlade{shape: profile.blade(), pose: pose, dry: dry})
@@ -192,7 +200,12 @@ func (profile plantProfile) rosetteBlade(plan *plantCellPlan,
 
 // physical encloses every blade and twig, without building a finer leaf mesh.
 func (plan *plantCellPlan) physical() {
-	plan.extent = partBounds(plan.wood)
+	plan.extent = maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)), Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	for _, piece := range plan.wood {
+		for _, tri := range piece.skin() {
+			plan.extent = geometry.GrowBox(plan.extent, tri[:])
+		}
+	}
 	for _, blade := range plan.blades {
 		plan.extent = enclosing(plan.extent, transformed(blade.shape.bounds(), blade.pose))
 	}
@@ -205,9 +218,9 @@ func (plan plantCellPlan) meshes(detail string) (*plantCell, error) {
 		wood = append(wood, piece.skin()...)
 	}
 	if detail == "clumps" {
-		green = crownShape{plan.extent}.skin(cut{})
+		green = geometry.Crown[face](plan.extent)
 	} else {
-		fine := cut{around: int(plantValue("leaf-sides-" + detail))}
+		fine := cut{around: int(plan.policy.Value("leaf-sides-" + detail))}
 		for _, blade := range plan.blades {
 			skin := blade.shape.skin(fine).placed(blade.pose)
 			if blade.dry {
@@ -234,4 +247,13 @@ func (plan plantCellPlan) meshes(detail string) (*plantCell, error) {
 		return nil, fmt.Errorf("manufacture: empty plant foliage cell")
 	}
 	return made, nil
+}
+
+// CellBounds returns the physical extent of the requested cached cell.
+func (profile Profile) CellBounds(detail string, variant int) (maths.Box, error) {
+	cell, err := profile.cell(detail, variant)
+	if err != nil {
+		return maths.Box{}, err
+	}
+	return cell.bounds, nil
 }

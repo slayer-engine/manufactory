@@ -1,18 +1,20 @@
-package manufacture
+package seasonal
 
 import (
 	"fmt"
 	"math"
 
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 )
 
-// plantRoots is the root system a plant shows above the ground, an
+// Roots is the root system a plant shows above the ground, an
 // optional block of a profile. Heights and radii are physical metres, as
 // leaf sizes are, and do not grow with the tree; the spread is a share
 // of the tree's scale. Tip is a root's radius at its far end as a share of
 // its radius at its foot, nought for a point.
-type plantRoots struct {
+type Roots struct {
+	policy *Policy
 	Habit  string
 	Count  struct{ Minimum, Maximum int }
 	Height struct{ Minimum, Maximum float64 }
@@ -46,15 +48,15 @@ const (
 // exposed grows a profile's visible roots from the seed, or none. The
 // count, places, heights and thicknesses are the seed's; every detail
 // level shows the same roots.
-func (profile plantProfile) exposed(from seed, scale float64) []plantAxis {
+func (profile Profile) exposed(from branching.Seed, scale float64) []plantAxis {
 	roots := profile.Roots
 	if roots == nil {
 		return nil
 	}
-	grown := from.sprout(rootsRow, spaceZero)
+	grown := from.Sprout(rootsRow, spaceZero)
 	counts := span{least: float64(roots.Count.Minimum),
 		most: float64(roots.Count.Maximum)}
-	count := counts.count(grown.draw(picking, spaceZero, spaceZero))
+	count := counts.count(grown.Draw(picking, spaceZero, spaceZero))
 	var axes []plantAxis
 	for index := range count {
 		if roots.Habit == rootProp {
@@ -69,33 +71,33 @@ func (profile plantProfile) exposed(from seed, scale float64) []plantAxis {
 }
 
 // thickness is a root's radius at its foot, varied by the seed.
-func (roots plantRoots) thickness(grown seed, index int) float64 {
-	return roots.Radius * (spaceOne + plantValue("root-variation")*
-		grown.swing(growing, index, rootThick))
+func (roots Roots) thickness(grown branching.Seed, index int) float64 {
+	return roots.Radius * (spaceOne + roots.policy.Value("root-variation")*
+		grown.Swing(growing, index, rootThick))
 }
 
 // risen is a root's height above the ground, picked from its range.
-func (roots plantRoots) risen(grown seed, index int) float64 {
+func (roots Roots) risen(grown branching.Seed, index int) float64 {
 	heights := span{least: roots.Height.Minimum, most: roots.Height.Maximum}
-	return heights.pick(grown.draw(growing, index, rootHeight))
+	return heights.pick(grown.Draw(growing, index, rootHeight))
 }
 
 // pencil is one upright root, a peg or a cone, in the field about the
 // trunk. It stands anywhere between the trunk's clearance and the field's
 // edge with an even chance for each patch of ground, and leans a little.
-func (roots plantRoots) pencil(grown seed, index int,
+func (roots Roots) pencil(grown branching.Seed, index int,
 	scale float64) []plantAxis {
-	inner := plantValue("root-clearance")
+	inner := roots.policy.Value("root-clearance")
 	edge := roots.Spread * scale
-	turn := fullTurn * grown.draw(growing, index, rootTurn)
-	out := inner + (edge-inner)*math.Sqrt(grown.draw(growing, index, rootOut))
+	turn := fullTurn * grown.Draw(growing, index, rootTurn)
+	out := inner + (edge-inner)*math.Sqrt(grown.Draw(growing, index, rootOut))
 	sine, cosine := math.Sincos(turn)
 	height := roots.risen(grown, index)
-	leanTurn := fullTurn * grown.draw(growing, index, rootLeanTurn)
-	lean := height * plantValue("pencil-lean") *
-		grown.swing(growing, index, rootLean)
+	leanTurn := fullTurn * grown.Draw(growing, index, rootLeanTurn)
+	lean := height * roots.policy.Value("pencil-lean") *
+		grown.Swing(growing, index, rootLean)
 	sideways, forwards := math.Sincos(leanTurn)
-	sink := plantValue("root-sink")
+	sink := roots.policy.Value("root-sink")
 	foot := maths.V(out*cosine, -sink, out*sine)
 	end := foot.Add(maths.V(lean*forwards, height+sink, lean*sideways))
 	radius := roots.thickness(grown, index)
@@ -106,22 +108,22 @@ func (roots plantRoots) pencil(grown seed, index int,
 // prop is one arching root: it leaves the trunk at a height, goes out and
 // a little down to an elbow, and goes on down into the ground. The props
 // of a trunk are evenly spaced about it, each strayed a little by the seed.
-func (roots plantRoots) prop(grown seed, index, count int,
+func (roots Roots) prop(grown branching.Seed, index, count int,
 	scale, trunk float64) []plantAxis {
-	strayed := float64(index) + plantValue("prop-turn-variation")*
-		grown.swing(growing, index, rootTurn)
+	strayed := float64(index) + roots.policy.Value("prop-turn-variation")*
+		grown.Swing(growing, index, rootTurn)
 	sine, cosine := math.Sincos(fullTurn * strayed / float64(count))
 	height := roots.risen(grown, index)
 	reach := roots.Spread * scale * (spaceOne +
-		plantValue("prop-landing-variation")*grown.swing(growing, index, rootOut))
-	start := trunk * plantValue("prop-start-share")
+		roots.policy.Value("prop-landing-variation")*grown.Swing(growing, index, rootOut))
+	start := trunk * roots.policy.Value("prop-start-share")
 	top := maths.V(start*cosine, height, start*sine)
-	across := reach * plantValue("prop-elbow-reach")
-	elbow := maths.V(across*cosine, height*plantValue("prop-elbow-height"),
+	across := reach * roots.policy.Value("prop-elbow-reach")
+	elbow := maths.V(across*cosine, height*roots.policy.Value("prop-elbow-height"),
 		across*sine)
-	land := maths.V(reach*cosine, -plantValue("root-sink"), reach*sine)
+	land := maths.V(reach*cosine, -roots.policy.Value("root-sink"), reach*sine)
 	radius := roots.thickness(grown, index)
-	narrow := radius * plantValue("prop-lower-share")
+	narrow := radius * roots.policy.Value("prop-lower-share")
 	return []plantAxis{
 		{root: top, end: elbow, radius: radius, tip: narrow},
 		{root: elbow, end: land, radius: narrow, tip: narrow * roots.Tip}}
@@ -129,14 +131,14 @@ func (roots plantRoots) prop(grown seed, index, count int,
 
 // validRoots refuses a malformed roots block before any root is grown.
 // A profile without one is valid.
-func (profile plantProfile) validRoots() error {
+func (profile Profile) validRoots() error {
 	roots := profile.Roots
 	if roots == nil {
 		return nil
 	}
 	for _, value := range []float64{roots.Height.Minimum, roots.Height.Maximum,
 		roots.Radius, roots.Tip, roots.Spread} {
-		if math.IsNaN(value) || math.IsInf(value, spaceZero) || math.Abs(value) > maximumPlantFigure {
+		if math.IsNaN(value) || math.IsInf(value, spaceZero) || math.Abs(value) > MaximumFigure {
 			return fmt.Errorf("manufacture: non-finite roots for %s", profile.Kind)
 		}
 	}
@@ -147,14 +149,14 @@ func (profile plantProfile) validRoots() error {
 			roots.Habit, profile.Kind)
 	case roots.Count.Minimum < spaceOne ||
 		roots.Count.Maximum < roots.Count.Minimum ||
-		roots.Count.Maximum > int(plantValue("maximum-roots")):
+		roots.Count.Maximum > int(profile.value("maximum-roots")):
 		return fmt.Errorf("manufacture: invalid root count for %s", profile.Kind)
 	case !positive(roots.Height.Minimum) ||
 		roots.Height.Maximum < roots.Height.Minimum ||
 		!positive(roots.Radius) || roots.Tip < spaceZero || roots.Tip >= spaceOne:
 		return fmt.Errorf("manufacture: invalid root dimensions for %s", profile.Kind)
 	case !positive(roots.Spread) ||
-		(roots.Habit == rootPencil && reach <= plantValue("root-clearance")):
+		(roots.Habit == rootPencil && reach <= profile.value("root-clearance")):
 		return fmt.Errorf("manufacture: roots of %s reach nowhere", profile.Kind)
 	}
 	return nil
