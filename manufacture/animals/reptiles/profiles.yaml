@@ -1,0 +1,25 @@
+# These are the authored studies, not claims that one scaffold represents
+# every member of its lineage. Soft tissue and movement remain conjectural.
+profiles:
+  - kind: pliosaur
+    scaffold: pliosaur
+    status: picked
+    by: Pliosaur study
+    date: '2026-11-24'
+    phase: 0
+  - kind: purussaurus
+    scaffold: crocodylian
+    status: picked
+    by: Purussaurus study
+    date: '2026-11-24'
+    phase: 0
+    yaw: 0.15
+    posture: 0.2
+  - kind: hatzegopteryx
+    scaffold: pterosaur
+    status: picked
+    by: Hatzegopteryx study
+    date: '2026-11-24'
+    phase: 0
+    fold: 0.5
+    seconds: 0

@@ -1,0 +1,69 @@
+package reptiles
+
+import (
+	"bytes"
+	"slices"
+	"testing"
+)
+
+func TestBookOwnsAuthoredSpeciesAndControls(t *testing.T) {
+	_, raw := Embedded()
+	book, err := Read("reptiles.yaml", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range raw {
+		raw[i] = 0
+	}
+	if got := book.Species(); !slices.Equal(got, []string{"hatzegopteryx", "pliosaur", "purussaurus"}) {
+		t.Fatalf("species %v", got)
+	}
+	for _, tc := range []struct {
+		species, scaffold                  string
+		phase, yaw, posture, fold, seconds float64
+	}{
+		{"pliosaur", "pliosaur", 0, 0, 0, 0, 0},
+		{"purussaurus", "crocodylian", 0, .15, .2, 0, 0},
+		{"hatzegopteryx", "pterosaur", 0, 0, 0, .5, 0},
+	} {
+		row, ok := book.Get(tc.species)
+		if !ok || row.Scaffold != tc.scaffold || row.Phase != tc.phase || row.Yaw != tc.yaw || row.Posture != tc.posture || row.Fold != tc.fold || row.Seconds != tc.seconds {
+			t.Errorf("profile %s: %+v", tc.species, row)
+		}
+	}
+	if _, ok := book.Get("unknown"); ok {
+		t.Fatal("unknown species accepted")
+	}
+	var absent *Book
+	if _, ok := absent.Get("pliosaur"); ok || len(absent.Species()) != 0 {
+		t.Fatal("nil book accepted")
+	}
+}
+
+func TestBookRejectsInvalidAndAmbiguousProfiles(t *testing.T) {
+	_, raw := Embedded()
+	for _, mutation := range [][2]string{
+		{"kind: pliosaur", "kind: ''"}, {"scaffold: pliosaur", "scaffold: unknown"},
+		{"phase: 0", "phase: .nan"}, {"phase: 0", "phase: null"},
+		{"fold: 0.5", "fold: 2"}, {"yaw: 0.15", "yaw: .inf"},
+		{"posture: 0.2", "posture: 2"}, {"status: picked", "status: read"},
+		{"by: Pliosaur study", "by: ''"}, {"phase: 0", "unexpected: 1"},
+	} {
+		bad := bytes.Replace(raw, []byte(mutation[0]), []byte(mutation[1]), 1)
+		if bytes.Equal(bad, raw) {
+			t.Fatalf("missing fixture %q", mutation[0])
+		}
+		if _, err := Read("bad.yaml", bad); err == nil {
+			t.Errorf("accepted %q", mutation[1])
+		}
+	}
+	for _, bad := range [][]byte{nil, make([]byte, (1<<20)+1), []byte("profiles: []\n"), append(bytes.Clone(raw), []byte("\n---\nprofiles: []\n")...)} {
+		if _, err := Read("bad.yaml", bad); err == nil {
+			t.Fatal("accepted invalid profile document")
+		}
+	}
+	duplicate := append(bytes.Clone(raw), raw[bytes.Index(raw, []byte("  - kind:")):]...)
+	if _, err := Read("duplicate.yaml", duplicate); err == nil {
+		t.Fatal("accepted duplicate species")
+	}
+}

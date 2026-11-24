@@ -1,0 +1,107 @@
+// Package reptiles describes the distinct authored reptile studies.
+package reptiles
+
+import (
+	_ "embed"
+	"fmt"
+	"maps"
+	"math"
+	"reflect"
+	"slices"
+	"strings"
+
+	"github.com/janearc/puzzlemouth/yamlfile"
+	"github.com/janearc/slayer/manufacture/profilecheck"
+)
+
+//go:embed profiles.yaml
+var embedded []byte
+
+// Profile holds the authored defaults for one explicitly named scaffold.
+// Its pose controls are not anatomical measurements.
+type Profile struct {
+	Kind, Scaffold                     string
+	Phase, Yaw, Posture, Fold, Seconds float64
+}
+
+type authored struct {
+	Kind, Scaffold, Status, By, Date, Source string
+	Phase, Yaw, Posture, Fold, Seconds       *float64
+}
+
+// Book owns validated study profiles.
+type Book struct{ profiles map[string]Profile }
+
+// Embedded returns an independent copy of the default authored book.
+func Embedded() (string, []byte) { return "reptile-profiles.yaml", slices.Clone(embedded) }
+
+// Read checks the complete book and copies its values.
+func Read(file string, raw []byte) (*Book, error) {
+	if len(raw) == 0 || len(raw) > 1<<20 {
+		return nil, fmt.Errorf("%s: empty or oversized reptile book", file)
+	}
+	if err := profilecheck.NumbersPresent(file, raw, reflect.TypeOf(authored{}), nil); err != nil {
+		return nil, err
+	}
+	var data struct{ Profiles []authored }
+	if err := yamlfile.Read(file, raw, &data); err != nil {
+		return nil, err
+	}
+	if len(data.Profiles) == 0 || len(data.Profiles) > 256 {
+		return nil, fmt.Errorf("%s: invalid reptile profile count", file)
+	}
+	book := &Book{profiles: make(map[string]Profile, len(data.Profiles))}
+	for _, row := range data.Profiles {
+		if strings.TrimSpace(row.Kind) == "" || strings.TrimSpace(row.By) == "" || strings.TrimSpace(row.Date) == "" ||
+			(row.Status != "picked" && row.Status != "read" && row.Status != "derived") || ((row.Status == "read" || row.Status == "derived") && strings.TrimSpace(row.Source) == "") {
+			return nil, fmt.Errorf("%s: invalid reptile provenance for %q", file, row.Kind)
+		}
+		if _, exists := book.profiles[row.Kind]; exists {
+			return nil, fmt.Errorf("%s: duplicate reptile %q", file, row.Kind)
+		}
+		valid := func(p *float64, max float64) bool {
+			return p != nil && !math.IsNaN(*p) && !math.IsInf(*p, 0) && math.Abs(*p) <= max
+		}
+		if !valid(row.Phase, 100000) {
+			return nil, fmt.Errorf("%s: invalid phase for %q", file, row.Kind)
+		}
+		p := Profile{Kind: row.Kind, Scaffold: row.Scaffold, Phase: *row.Phase}
+		switch row.Scaffold {
+		case "pliosaur":
+			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil {
+				return nil, fmt.Errorf("%s: invalid pliosaur controls", file)
+			}
+		case "crocodylian":
+			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil {
+				return nil, fmt.Errorf("%s: invalid crocodylian controls", file)
+			}
+			p.Yaw, p.Posture = *row.Yaw, *row.Posture
+		case "pterosaur":
+			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil {
+				return nil, fmt.Errorf("%s: invalid pterosaur controls", file)
+			}
+			p.Fold, p.Seconds = *row.Fold, *row.Seconds
+		default:
+			return nil, fmt.Errorf("%s: unknown reptile scaffold %q", file, row.Scaffold)
+		}
+		book.profiles[row.Kind] = p
+	}
+	return book, nil
+}
+
+// Get returns a value copy of one checked profile.
+func (book *Book) Get(name string) (Profile, bool) {
+	if book == nil {
+		return Profile{}, false
+	}
+	p, ok := book.profiles[name]
+	return p, ok
+}
+
+// Species lists profile names in stable order.
+func (book *Book) Species() []string {
+	if book == nil {
+		return nil
+	}
+	return slices.Sorted(maps.Keys(book.profiles))
+}
