@@ -55,13 +55,7 @@ func orcaRest() *orcaRestSkin {
 // normals of the triangles that meet there, each weighted by its area,
 // then made a unit.
 func orcaVertexNormals(points []maths.Vec, faces [][3]int) []maths.Vec {
-	normals := make([]maths.Vec, len(points))
-	for _, f := range faces {
-		n := points[f[1]].Sub(points[f[0]]).Cross(points[f[2]].Sub(points[f[0]]))
-		for _, v := range f {
-			normals[v] = normals[v].Add(n)
-		}
-	}
+	normals := animalAreaNormals(points, faces)
 	for i, n := range normals {
 		if n.Len() > 0 {
 			normals[i] = n.Unit()

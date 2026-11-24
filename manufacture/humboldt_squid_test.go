@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"math"
 	"testing"
@@ -189,6 +190,43 @@ func TestSquidRejectsInvalidSize(t *testing.T) {
 	for _, size := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 		if _, err := NewSquid(size, 0); err == nil {
 			t.Fatalf("accepted mantle length %v", size)
+		}
+	}
+}
+
+// The original squid's 3×3×3 Bernstein cage can be summed independently:
+// the first moment of each quadratic Bernstein basis is 2*t-1. Compare every
+// vertex to that closed form, rather than invoking the constructor's pose.
+func TestHumboldtSquidKeepsOriginalSkinPose(t *testing.T) {
+	raw, err := humboldtSquidRest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	clamp := func(x float64) float64 { return math.Max(0, math.Min(1, x)) }
+	for _, phase := range []float64{0, .3, 1.2} {
+		made, err := NewHumboldtSquid(phase)
+		if err != nil {
+			t.Fatal(err)
+		}
+		points := made[0].Shape.(*mesh.Mesh).Points()
+		if len(points) != len(raw.Vertices) {
+			t.Fatalf("skin point count %d, want %d", len(points), len(raw.Vertices))
+		}
+		for i, p := range raw.Vertices {
+			x := clamp((p.X + 1.7) / 3.5)
+			y := clamp((p.Y + .55) / 1.1)
+			z := clamp((p.Z + .65) / 1.3)
+			weights := [3]float64{(1 - x) * (1 - x), 2 * x * (1 - x), x * x}
+			sineY, sineZ := 0.0, 0.0
+			for n, w := range weights {
+				offset := float64(n - 1)
+				sineY += w * math.Sin(phase+.55*offset)
+				sineZ += w * math.Sin(phase+.45*offset)
+			}
+			original := p.Add(maths.V(.015*(2*x-1), .11*(2*y-1)*sineY, .085*(2*z-1)*sineZ)).Scale(.5)
+			if points[i].Sub(original).Len() > 1e-11 {
+				t.Fatalf("phase %v, point %d: got %v, want %v", phase, i, points[i], original)
+			}
 		}
 	}
 }

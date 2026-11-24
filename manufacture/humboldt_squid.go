@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
-	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 	"math"
@@ -116,36 +115,19 @@ func NewSquid(mantleLength, phase float64) ([]thing.Thing, error) {
 	if err != nil {
 		return nil, err
 	}
-	rest, posed := make([]maths.Vec, len(raw.Vertices)), make([]maths.Vec, len(raw.Vertices))
-	for i, p := range raw.Vertices {
-		rest[i] = p.Scale(scale)
-		posed[i] = humboldtSquidPose(p, phase, scale)
-	}
-	skin, err := mesh.NewWithRestPoints(posed, rest, raw.Faces, sealSmoothNormals(posed, raw.Faces), true)
+	hide := &thing.Material{Name: "squid 05 illustrated skin", Texture: humboldtSquidCoat{}, Colour: maths.RGB(.32, .09, .085), Satin: .47, Gloss: .12}
+	soft, err := NewMollusc(MolluscSpec{Rest: raw, Scale: scale, Skin: hide,
+		Pose: func(p maths.Vec) maths.Vec { return humboldtSquidPose(p, phase, scale) }})
 	if err != nil {
 		return nil, err
 	}
-	hide := &thing.Material{Name: "squid 05 illustrated skin", Texture: humboldtSquidCoat{}, Colour: maths.RGB(.32, .09, .085), Satin: .47, Gloss: .12}
 	dark := &thing.Material{Name: "squid 05 eye", Colour: maths.RGB(.012, .015, .019), Gloss: .45}
 	pale := &thing.Material{Name: "squid 05 illustrative sucker details", Colour: maths.RGB(.56, .37, .31), Satin: .45}
-	out := []thing.Thing{{Shape: skin, Material: hide, Motion: thing.Still(maths.Local())}}
-	// Choose nearest skin vertices for visible eyes; roots follow actual indexed
-	// points, but round eye geometry and surface contact remain approximations.
-	closest := func(q maths.Vec) int {
-		best := math.Inf(1)
-		at := 0
-		for i, p := range raw.Vertices {
-			v := p.Sub(q).Len()
-			if v < best {
-				best = v
-				at = i
-			}
-		}
-		return at
-	}
+	out := []thing.Thing{soft.Body()}
+	// Details follow the nearest indexed skin point.
 	for _, side := range []float64{-1, 1} {
-		i := closest(maths.V(.12, .02, side*.20))
-		out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .018 * detailScale}, Material: dark, Motion: thing.Still(maths.NewSubspace(posed[i], maths.Identity, 1))})
+		at := soft.Nearest(maths.V(.12, .02, side*.20))
+		out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .018 * detailScale}, Material: dark, Motion: thing.Still(maths.NewSubspace(at, maths.Identity, 1))})
 	}
 	// A visible hollow tube suggests a funnel opening; it is separate from the
 	// surface and is not an anatomical canal or a jet simulation.
@@ -169,8 +151,8 @@ func NewSquid(mantleLength, phase float64) ([]thing.Thing, error) {
 			for row := 0; row < rows; row++ {
 				offset := (float64(row) - float64(rows-1)/2) * .012
 				q := maths.V(x, (radius-.035)*math.Sin(angle)+offset*math.Cos(angle), (radius-.035)*math.Cos(angle)-offset*math.Sin(angle))
-				i := closest(q)
-				out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .003 * detailScale}, Material: pale, Motion: thing.Still(maths.NewSubspace(posed[i], maths.Identity, 1))})
+				at := soft.Nearest(q)
+				out = append(out, thing.Thing{Shape: shape.Sphere{Radius: .003 * detailScale}, Material: pale, Motion: thing.Still(maths.NewSubspace(at, maths.Identity, 1))})
 			}
 		}
 	}
