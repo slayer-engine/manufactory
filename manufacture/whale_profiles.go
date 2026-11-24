@@ -14,7 +14,7 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-//go:embed whale-profiles.yaml
+//go:embed animals/vertebrates/mammals/whales/profiles.yaml
 var whaleProfilesRaw []byte
 
 type whaleProfile struct {
@@ -150,7 +150,7 @@ var canonicalOrca *orcaModel
 func defaultOrcaModel() *orcaModel { return canonicalOrca }
 
 var defaultWhaleProfiles = func() *WhaleProfiles {
-	book, err := ReadWhaleProfiles("whale-profiles.yaml", whaleProfilesRaw)
+	book, err := ReadWhaleProfiles("animals/vertebrates/mammals/whales/profiles.yaml", whaleProfilesRaw)
 	if err != nil {
 		panic(err)
 	}

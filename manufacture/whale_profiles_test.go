@@ -17,7 +17,7 @@ func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
 		t.Skip("geometry witnesses were captured on Darwin/ARM64")
 	}
-	book, err := ReadWhaleProfiles("whale-profiles.yaml", whaleProfilesRaw)
+	book, err := ReadWhaleProfiles("animals/vertebrates/mammals/whales/profiles.yaml", whaleProfilesRaw)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +90,7 @@ func TestWhaleProfilesRejectInvalidAnatomyAndOptions(t *testing.T) {
 	if _, err := ReadWhaleProfiles("empty.yaml", []byte("profiles: []\n")); err == nil {
 		t.Fatal("accepted no profiles")
 	}
-	book, err := ReadWhaleProfiles("whale-profiles.yaml", whaleProfilesRaw)
+	book, err := ReadWhaleProfiles("animals/vertebrates/mammals/whales/profiles.yaml", whaleProfilesRaw)
 	if err != nil {
 		t.Fatal(err)
 	}

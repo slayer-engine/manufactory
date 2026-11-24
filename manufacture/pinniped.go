@@ -8,7 +8,7 @@ import (
 	"math"
 )
 
-//go:embed pinniped_profiles.yaml
+//go:embed animals/vertebrates/mammals/pinnipeds/profiles.yaml
 var pinnipedProfilesRaw []byte
 
 // pinnipedProfile describes the shared skeleton's variable anatomy. The
@@ -273,7 +273,7 @@ func (book *PinnipedProfiles) NewWalrus() (Kind, error) {
 }
 
 func mustPinnipedProfiles(raw []byte) *PinnipedProfiles {
-	book, err := ReadPinnipedProfiles("pinniped_profiles.yaml", raw)
+	book, err := ReadPinnipedProfiles("animals/vertebrates/mammals/pinnipeds/profiles.yaml", raw)
 	if err != nil {
 		panic(err)
 	}
