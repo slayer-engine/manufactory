@@ -166,6 +166,55 @@ func (book *PinnipedProfiles) NewPinniped(species, pose string) (Kind, error) {
 	}
 }
 
+// NewPinnipedRepresentation makes skin, a rest skeleton, or rest volumes.
+// Not every scaffold has every representation; unsupported poses are refused.
+func (book *PinnipedProfiles) NewPinnipedRepresentation(species, pose, representation string) (Kind, error) {
+	if representation == "" || representation == "skin" {
+		return book.NewPinniped(species, pose)
+	}
+	profile, err := book.profile(species)
+	if err != nil {
+		return Kind{}, err
+	}
+	switch representation {
+	case "bones":
+		if pose != "" {
+			return Kind{}, fmt.Errorf("manufacture: pinniped skeleton is at rest")
+		}
+		switch profile.Form {
+		case "harbor-loft":
+			if profile.AnkleForward != 0 {
+				return Kind{}, fmt.Errorf("manufacture: harbor-loft form has no forward ankle turn")
+			}
+			return Kind{name: species, how: harborSealBonesKind{profile: &profile}}, nil
+		case "walrus":
+			if _, err := newWalrusRig(profile); err != nil {
+				return Kind{}, err
+			}
+			return Kind{name: species, how: walrusFresh5Kind{profile: &profile, bones: true}}, nil
+		}
+	case "volumes":
+		if profile.Form != "walrus" || (pose != "" && pose != "lying") {
+			return Kind{}, fmt.Errorf("manufacture: volumes require a resting walrus")
+		}
+		rig, err := newWalrusRig(profile)
+		if err != nil {
+			return Kind{}, err
+		}
+		outline, err := rig.outline()
+		if err != nil {
+			return Kind{}, err
+		}
+		if err := rig.checkVolumeGrid(outline); err != nil {
+			return Kind{}, err
+		}
+		return Kind{name: species, how: walrusFresh5Kind{profile: &profile, volumes: true}}, nil
+	default:
+		return Kind{}, fmt.Errorf("manufacture: unknown pinniped representation %q", representation)
+	}
+	return Kind{}, fmt.Errorf("manufacture: %s has no %s representation", species, representation)
+}
+
 // NewHarborSeal constructs a hauled-out harbor seal.
 func (book *PinnipedProfiles) NewHarborSeal() (Kind, error) {
 	return book.NewPinniped("harbor-seal", "hauled")

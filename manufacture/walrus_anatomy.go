@@ -423,7 +423,10 @@ func walrusSideName(side float64) string {
 // land, every bone a closed surface: the study of the bones the hide is
 // built over.
 func WalrusFresh5Skeleton() ([]thing.Thing, error) {
-	body := walrusSkeleton()
+	return walrusSkeletonThings(walrusSkeleton())
+}
+
+func walrusSkeletonThings(body *walrusBones) ([]thing.Thing, error) {
 	if body.fault != nil {
 		return nil, body.fault
 	}

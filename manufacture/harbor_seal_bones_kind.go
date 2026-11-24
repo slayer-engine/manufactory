@@ -9,18 +9,24 @@ import (
 
 // harborSealBonesKind is the harbor seal's skeleton alone, at rest, in
 // the rig's space: the study each step of the animal is built over.
-type harborSealBonesKind struct{}
+type harborSealBonesKind struct{ profile *pinnipedProfile }
 
 // sealBone is the colour of dry bone, chosen.
 var sealBone = maths.RGB(.62, .57, .48)
 
 // made is the harbor seal's skeleton alone, bones without skin. It refuses
 // a seed that was not made.
-func (harborSealBonesKind) made(from seed) (good, error) {
+func (kind harborSealBonesKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	made, err := harborSealBones()
+	var made *sealBones
+	var err error
+	if kind.profile == nil {
+		made, err = harborSealBones()
+	} else {
+		made, err = newSealBones(*kind.profile)
+	}
 	if err != nil {
 		return good{}, err
 	}

@@ -104,11 +104,15 @@ func walrusRestMesh(field func(maths.Vec) float64,
 // outline and the flippers' flesh make before any face cut, in a plain
 // grey, for seeing the form.
 func walrusFresh5Volumes() ([]thing.Thing, error) {
-	outline, err := walrusTheOutline()
+	return defaultWalrusRig().volumes()
+}
+
+func (rig *walrusRig) volumes() ([]thing.Thing, error) {
+	outline, err := rig.outline()
 	if err != nil {
 		return nil, err
 	}
-	masses, err := walrusMasses(outline)
+	masses, err := rig.walrusMasses(outline)
 	if err != nil {
 		return nil, err
 	}
@@ -271,18 +275,24 @@ func (row walrusFresh5Kind) made(from seed) (good, error) {
 
 // parts is the walrus in its pose, or its skeleton.
 func (row walrusFresh5Kind) parts() ([]thing.Thing, error) {
-	if row.bones {
-		return WalrusFresh5Skeleton()
-	}
-	if row.volumes {
-		return walrusFresh5Volumes()
-	}
 	if row.profile != nil {
 		rig, err := newWalrusRig(*row.profile)
 		if err != nil {
 			return nil, err
 		}
+		if row.bones {
+			return walrusSkeletonThings(rig.body)
+		}
+		if row.volumes {
+			return rig.volumes()
+		}
 		return rig.walrusFresh5(row.pose, 0, 0)
+	}
+	if row.bones {
+		return WalrusFresh5Skeleton()
+	}
+	if row.volumes {
+		return walrusFresh5Volumes()
 	}
 	return walrusFresh5(row.pose, 0, 0)
 }
@@ -368,6 +378,18 @@ func (rig *walrusRig) checkFieldGrid(outline *walrusOutline, pose walrusPose) er
 	if err != nil {
 		return err
 	}
+	return checkWalrusGrid(masses, field)
+}
+
+func (rig *walrusRig) checkVolumeGrid(outline *walrusOutline) error {
+	masses, err := rig.walrusMasses(outline)
+	if err != nil {
+		return err
+	}
+	return checkWalrusGrid(masses, walrusVolumeField(outline, masses))
+}
+
+func checkWalrusGrid(masses []walrusMass, field func(maths.Vec) float64) error {
 	point := func(i, j, k int) maths.Vec {
 		return maths.V(-1.9+float64(i)*(3.8/walrusGridX)+.000137,
 			-.75+float64(j)*(1.5/walrusGridY)+.000193,
