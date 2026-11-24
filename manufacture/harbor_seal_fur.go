@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/maths"
@@ -120,7 +121,7 @@ func (rig *SealRig) Fur(pose SealRigPose, look SealLook) (*mesh.Mesh, error) {
 	}
 	points := rig.posed(pose)
 	normals := make([]maths.Vec, len(points))
-	for index, normal := range sealSmoothNormals(points, rig.faces) {
+	for index, normal := range geometry.SmoothNormals(points, rig.faces) {
 		normals[index] = normal.Unit()
 	}
 	blade := sealFurFor(look.Wet)

@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -203,7 +204,7 @@ func (part fishPart) meshed(smooth bool) (*mesh.Mesh, error) {
 	smooth = smooth && part.smooth
 	var normals []maths.Vec
 	if smooth {
-		normals = animalUnitNormals(part.points, part.faces)
+		normals = geometry.UnitNormals(part.points, part.faces)
 	}
 	return mesh.NewWithRestPoints(part.points, part.rest, part.faces,
 		normals, smooth)

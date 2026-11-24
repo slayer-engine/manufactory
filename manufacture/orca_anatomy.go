@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 	"strings"
 
@@ -222,7 +223,7 @@ func (model *orcaModel) orcaBones(at maths.Subspace) ([]thing.Thing, error) {
 	}
 	points, faces := bones.Draw(bones.Frames(skeleton.Pose{}),
 		model.orcaForms(bones))
-	normals := animalUnitNormals(points, faces)
+	normals := geometry.UnitNormals(points, faces)
 	drawn, err := mesh.New(points, faces, normals, true)
 	if err != nil {
 		return nil, err

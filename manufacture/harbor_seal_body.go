@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/maths"
@@ -45,7 +46,7 @@ func (rig *SealRig) tail(middle maths.Vec) {
 // bare skin, the digit tips, where claws grow instead of fur.
 func (rig *SealRig) settle() {
 	rig.normals = make([]maths.Vec, len(rig.rest))
-	for index, normal := range sealSmoothNormals(rig.rest, rig.faces) {
+	for index, normal := range geometry.SmoothNormals(rig.rest, rig.faces) {
 		rig.normals[index] = normal.Unit()
 	}
 	field := rig.flowField()

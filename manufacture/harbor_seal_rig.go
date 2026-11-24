@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/maths"
@@ -67,7 +68,7 @@ func (rig *SealRig) Skin(pose SealRigPose) (*mesh.Mesh, error) {
 	}
 	points := rig.posed(pose)
 	return mesh.NewWithRestPoints(points, rig.rest, rig.faces,
-		sealSmoothNormals(points, rig.faces), true)
+		geometry.SmoothNormals(points, rig.faces), true)
 }
 
 // posed is every rest vertex carried to the pose: the spine frame, the

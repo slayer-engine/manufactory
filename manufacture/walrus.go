@@ -3,6 +3,7 @@ package manufacture
 import (
 	"errors"
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -83,7 +84,7 @@ func (rig *walrusRig) walrusAtPose(pose walrusPose, yaw, phase float64) ([]thing
 func walrusRestMesh(field func(maths.Vec) float64,
 	skin func(maths.Vec) maths.Vec) (*mesh.Mesh, error) {
 	rest := func(p maths.Vec) maths.Vec { return p }
-	still, err := bioformFieldMeshGrid(field, rest, walrusGridX, walrusGridY,
+	still, err := geometry.FieldMeshGrid(field, rest, walrusGridX, walrusGridY,
 		walrusGridZ)
 	if err != nil {
 		return nil, err
@@ -93,7 +94,7 @@ func walrusRestMesh(field func(maths.Vec) float64,
 		posed[i] = skin(p)
 	}
 	return mesh.NewWithRestPoints(posed, still.Vertices, still.Faces,
-		animalAreaNormals(posed, still.Faces), true)
+		geometry.AreaNormals(posed, still.Faces), true)
 }
 
 // volumes is the walrus's volumes alone, at rest: the hide the
@@ -109,7 +110,7 @@ func (rig *walrusRig) volumes() ([]thing.Thing, error) {
 		return nil, err
 	}
 	rest := func(p maths.Vec) maths.Vec { return p }
-	hide, err := bioformFieldMeshGrid(walrusVolumeField(outline, masses),
+	hide, err := geometry.FieldMeshGrid(walrusVolumeField(outline, masses),
 		rest, walrusGridX, walrusGridY, walrusGridZ)
 	if err != nil {
 		return nil, err

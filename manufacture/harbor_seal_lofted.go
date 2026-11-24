@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"errors"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -154,7 +155,7 @@ func (part sealHeld) posed(stance sealStance) (*mesh.Mesh, error) {
 		points[index] = stance.placed(rest, part.holds[index])
 	}
 	return mesh.NewWithRestPoints(points, part.surface.points,
-		part.surface.faces, sealSmoothNormals(points, part.surface.faces),
+		part.surface.faces, geometry.SmoothNormals(points, part.surface.faces),
 		true)
 }
 

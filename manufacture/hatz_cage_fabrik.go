@@ -158,7 +158,7 @@ func hatzCageBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error)
 	if geometry.SignedVolume6(posed, refined) < 0 {
 		geometry.ReverseFaces(refined)
 	}
-	return mesh.NewWithRestPoints(posed, points, refined, sealSmoothNormals(posed, refined), true)
+	return mesh.NewWithRestPoints(posed, points, refined, geometry.SmoothNormals(posed, refined), true)
 }
 
 // FABRIK projects an authored chain toward its endpoint by alternating
@@ -268,5 +268,5 @@ func hatzCageMembrane(j []maths.Vec, side float64) (*mesh.Mesh, error) {
 	if geometry.SignedVolume6(points, faces) < 0 {
 		geometry.ReverseFaces(faces)
 	}
-	return mesh.New(points, faces, sealSmoothNormals(points, faces), true)
+	return mesh.New(points, faces, geometry.SmoothNormals(points, faces), true)
 }

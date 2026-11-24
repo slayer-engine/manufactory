@@ -192,7 +192,7 @@ func allosaurusBodyWithStations(seconds float64, stations [][5]float64) (*mesh.M
 	if geometry.SignedVolume6(posed, faces) < 0 {
 		geometry.ReverseFaces(faces)
 	}
-	return mesh.NewWithRestPoints(posed, rest, faces, sealSmoothNormals(posed, faces), true)
+	return mesh.NewWithRestPoints(posed, rest, faces, geometry.SmoothNormals(posed, faces), true)
 }
 
 // allosaurusLeg is the four points of one leg's chain at the time in

@@ -3,6 +3,7 @@ package manufacture
 import (
 	"fmt"
 	"github.com/janearc/slayer/manufacture/animals/reptiles"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
@@ -54,7 +55,7 @@ func hatzDensity(profile reptiles.Profile, phase float64, animated bool, at math
 		}
 		return .42 - sum
 	}
-	original, err := bioformFieldMesh(field, func(p maths.Vec) maths.Vec { return p })
+	original, err := geometry.FieldMesh(field, func(p maths.Vec) maths.Vec { return p })
 	if err != nil {
 		return nil, err
 	}

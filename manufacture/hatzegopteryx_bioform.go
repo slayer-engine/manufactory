@@ -3,6 +3,7 @@ package manufacture
 import (
 	"fmt"
 	"github.com/janearc/slayer/manufacture/animals/reptiles"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
@@ -155,7 +156,7 @@ func hatzBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error) {
 			faces[i][1], faces[i][2] = faces[i][2], faces[i][1]
 		}
 	}
-	return mesh.NewWithRestPoints(posed, rest, faces, sealSmoothNormals(posed, faces), true)
+	return mesh.NewWithRestPoints(posed, rest, faces, geometry.SmoothNormals(posed, faces), true)
 }
 
 // hatzMix is the point a share t of the way from a to b.
@@ -291,5 +292,5 @@ func hatzWingSurfaceWithProfile(profile reptiles.Profile, s, e, w, tip, inner ma
 			faces[i][1], faces[i][2] = faces[i][2], faces[i][1]
 		}
 	}
-	return mesh.NewWithRestPoints(points, rest, faces, sealSmoothNormals(points, faces), true)
+	return mesh.NewWithRestPoints(points, rest, faces, geometry.SmoothNormals(points, faces), true)
 }

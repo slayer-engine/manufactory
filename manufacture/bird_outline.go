@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -286,7 +287,7 @@ func (body *birdBody) outlineThing(frames []skeleton.Frame,
 		posed[i] = skeleton.Carry(p, frames, held[i])
 	}
 	skin, err := mesh.NewWithRestPoints(posed, rest, faces,
-		animalUnitNormals(posed, faces), true)
+		geometry.UnitNormals(posed, faces), true)
 	if err != nil {
 		return thing.Thing{}, nil, err
 	}

@@ -3,6 +3,7 @@ package manufacture
 import (
 	"errors"
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"slices"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -68,7 +69,7 @@ func (model *orcaModel) orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose,
 		posed[i] = skeleton.Carry(p, frames, binding[i])
 	}
 	faces := slices.Clone(rest.faces)
-	normals := animalUnitNormals(posed, faces)
+	normals := geometry.UnitNormals(posed, faces)
 	skin, err := mesh.NewWithRestPoints(posed, rest.points, faces, normals,
 		true)
 	if err != nil {

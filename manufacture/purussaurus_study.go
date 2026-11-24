@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/manufacture/animals/reptiles"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
@@ -97,7 +98,7 @@ func purussaurusStudy(profile reptiles.Profile, phase, yaw, posture float64) ([]
 		p.Z += side * weight * (dy*s + dz*c - dz)
 		return p
 	}
-	skin, e := bioformFieldMesh(field, warp)
+	skin, e := geometry.FieldMesh(field, warp)
 	if e != nil {
 		return nil, e
 	}

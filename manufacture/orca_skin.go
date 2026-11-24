@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 	"sync"
 
@@ -829,7 +830,7 @@ func (model *orcaModel) orcaRest() *orcaRestSkin {
 			nx:   orcaLatticeNX, ny: orcaLatticeNY, nz: orcaLatticeNZ,
 		}
 		points, faces := orcaContour(model.orcaField, lattice)
-		normals := animalUnitNormals(points, faces)
+		normals := geometry.UnitNormals(points, faces)
 		relieved := make([]maths.Vec, len(points))
 		for i, p := range points {
 			relieved[i] = p.Add(normals[i].Scale(model.orcaRelief(p)))

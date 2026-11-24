@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
@@ -97,7 +98,7 @@ func (body *birdBody) things(pieces []birdPiece, frames []skeleton.Frame,
 			continue
 		}
 		skin, err := mesh.New(corners, faces,
-			animalUnitNormals(corners, faces), true)
+			geometry.UnitNormals(corners, faces), true)
 		if err != nil {
 			return nil, maths.Box{}, err
 		}

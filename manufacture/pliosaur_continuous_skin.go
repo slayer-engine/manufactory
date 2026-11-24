@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/manufacture/animals/reptiles"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
@@ -68,7 +69,7 @@ func pliosaurContinuousSkin(profile reptiles.Profile, phase float64) ([]thing.Th
 		p.Z = side * (.18 + dy*s + dz*c)
 		return p
 	}
-	skin, e := bioformFieldMeshFine(field, warp)
+	skin, e := geometry.FieldMeshFine(field, warp)
 	if e != nil {
 		return nil, e
 	}
