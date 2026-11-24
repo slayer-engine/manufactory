@@ -1,19 +1,33 @@
-package manufacture
+package hatzegopteryx
 
 import (
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"math"
 	"testing"
 )
 
+var testHatzProfile = func() reptiles.Profile {
+	file, raw := reptiles.Embedded()
+	book, err := reptiles.Read(file, raw)
+	if err != nil {
+		panic(err)
+	}
+	profile, found := book.Get("hatzegopteryx")
+	if !found {
+		panic("missing Hatzegopteryx profile")
+	}
+	return profile
+}()
+
 func hatzWingControls(fold, seconds, side float64) (maths.Vec, maths.Vec, maths.Vec, maths.Vec, maths.Vec) {
-	p, _ := defaultReptileProfiles.book.Get("hatzegopteryx")
+	p := testHatzProfile
 	return hatzWingControlsWithProfile(p, fold, seconds, side)
 }
 
 func hatzWingSurface(s, e, w, tip, inner maths.Vec, fold, side float64) (*mesh.Mesh, error) {
-	p, _ := defaultReptileProfiles.book.Get("hatzegopteryx")
+	p := testHatzProfile
 	return hatzWingSurfaceWithProfile(p, s, e, w, tip, inner, fold, side)
 }
 
@@ -41,7 +55,7 @@ func TestHatzGroundContactAndInvalidPose(t *testing.T) {
 		}
 	}
 	for _, bad := range []float64{math.NaN(), math.Inf(1), -.01, 1.01} {
-		if _, err := HatzegopteryxStudy(bad, 0, maths.Local()); err == nil {
+		if _, err := NewComposite(testHatzProfile, bad, 0, maths.Local()); err == nil {
 			t.Fatalf("accepted %g", bad)
 		}
 	}

@@ -1,4 +1,4 @@
-package manufacture
+package hatzegopteryx
 
 import (
 	"fmt"
@@ -11,15 +11,8 @@ import (
 	"math"
 )
 
-// HatzegopteryxStudy makes an original, inferred giant azhdarchid. The body,
-// limbs and wings are separate overlapping pieces. The area-constrained wing
-// is not a stress, tissue, aerodynamics, or contact-force simulation.
-func HatzegopteryxStudy(fold, seconds float64, at maths.Subspace) ([]thing.Thing, error) {
-	profile, _ := defaultReptileProfiles.book.Get("hatzegopteryx")
-	return hatzStudy(profile, fold, seconds, at)
-}
-
-func hatzStudy(profile reptiles.Profile, fold, seconds float64, at maths.Subspace) ([]thing.Thing, error) {
+// NewComposite constructs the authored articulated pterosaur study.
+func NewComposite(profile reptiles.Profile, fold, seconds float64, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(fold) || math.IsInf(fold, 0) || fold < 0 || fold > 1 || math.IsNaN(seconds) || math.IsInf(seconds, 0) {
 		return nil, fmt.Errorf("hatzegopteryx: invalid pose")
 	}

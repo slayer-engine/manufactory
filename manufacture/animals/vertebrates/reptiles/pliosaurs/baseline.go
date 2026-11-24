@@ -1,4 +1,4 @@
-package manufacture
+package pliosaurs
 
 import (
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
@@ -9,15 +9,8 @@ import (
 	"math"
 )
 
-// PliosaurStudy is an original composite informed by the skull of P. kevani.
-// Its postcranial dimensions, tissue and swimming phase are hypotheses.
-// This baseline has detached fins and is not a single connected whole-animal skin.
-func PliosaurStudy(phase float64, at maths.Subspace) ([]thing.Thing, error) {
-	profile, _ := defaultReptileProfiles.book.Get("pliosaur")
-	return pliosaurStudy(profile, phase, at)
-}
-
-func pliosaurStudy(profile reptiles.Profile, phase float64, at maths.Subspace) ([]thing.Thing, error) {
+// NewComposite constructs the original composite pliosaur study.
+func NewComposite(profile reptiles.Profile, phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	clay := &thing.Material{Name: "pliosaur neutral study clay", Colour: maths.RGB(.31, .35, .32), Gloss: .16, Satin: .52}
 	sections := make([]struct{ x, y, w, h float64 }, 0, len(profile.Sections))
 	for _, s := range profile.Sections {

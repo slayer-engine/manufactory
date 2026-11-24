@@ -4,6 +4,8 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/hatzegopteryx"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pliosaurs"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
@@ -91,16 +93,16 @@ func (row reptileStudy) made(from seed) (good, error) {
 		if row.study == "continuous" {
 			parts, err = pliosaurContinuousSkin(p, p.Phase)
 		} else {
-			parts, err = pliosaurStudy(p, p.Phase, maths.Local())
+			parts, err = pliosaurs.NewComposite(p, p.Phase, maths.Local())
 		}
 	case "crocodylian":
 		parts, err = purussaurusStudy(p, p.Phase, p.Yaw, p.Posture)
 	case "pterosaur":
 		switch row.study {
 		case "composite":
-			parts, err = hatzStudy(p, p.Fold, p.Seconds, maths.Local())
+			parts, err = hatzegopteryx.NewComposite(p, p.Fold, p.Seconds, maths.Local())
 		case "cage":
-			parts, err = hatzCage(p, p.Fold, p.Seconds, maths.Local())
+			parts, err = hatzegopteryx.NewCage(p, p.Fold, p.Seconds, maths.Local())
 		case "density":
 			parts, err = hatzDensity(p, p.Phase, true, maths.Local())
 		default:
@@ -128,3 +130,9 @@ var defaultReptileProfiles = func() *ReptileProfiles {
 	}
 	return book
 }()
+
+// PliosaurStudy supplies the default composite to the gargoyle constructor.
+func PliosaurStudy(phase float64, at maths.Subspace) ([]thing.Thing, error) {
+	profile, _ := defaultReptileProfiles.book.Get("pliosaur")
+	return pliosaurs.NewComposite(profile, phase, at)
+}
