@@ -52,7 +52,8 @@ func TestCityTreeProfilesKeepGeometryAndSeededPrototypes(t *testing.T) {
 	if len(standard) != len(external) {
 		t.Fatal("prototype count changed")
 	}
-	legacy, err := KindNamed(base.Kind)
+	independent := checkedTreeBook(t, plantProfilesRaw)
+	legacy, err := independent.NewPlant(base.Kind)
 	if err != nil {
 		t.Fatal(err)
 	}
