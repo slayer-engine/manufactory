@@ -3,11 +3,13 @@ package manufacture
 import (
 	"bytes"
 	"fmt"
+	"github.com/janearc/slayer/manufacture/animals/molluscs/squid"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 	"math"
+	"sync"
 	"testing"
 )
 
@@ -25,9 +27,9 @@ func squidWithLength(length, phase float64) ([]thing.Thing, error) {
 	return book.NewSquid("humboldt-squid", phase)
 }
 
-func humboldtSquidRest() (*shape.Mesh, error) {
-	return defaultSquidProfiles.profiles["humboldt-squid"].rest()
-}
+var humboldtSquidRest = sync.OnceValues(func() (*shape.Mesh, error) {
+	return squid.BuildRest(squid.Anatomy{MantleRadius: .255, HeadWidth: .21, FinSpan: .25, ArmLength: 1, TentacleLength: 1.48})
+})
 
 func TestNewHumboldtSquidCorrespondence(t *testing.T) {
 	a, err := NewHumboldtSquid(0)
