@@ -4,6 +4,7 @@ import (
 	"github.com/janearc/libtheme-css/primitives/swatch"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/swatches"
+	"github.com/janearc/slayer/scene/thing"
 )
 
 // The measures of a hub bridge, in metres, for its first look. They move
@@ -46,9 +47,30 @@ const (
 	hubLitShare = 0.35
 	hubHeat     = 3500.0
 	hubGlow     = 0.3
-	// hubProud is how far a window stands out of its storey's face, so it
-	// is seen and not lost in the face.
+	// hubProud is the thickness of a pane, a lit wall and a ceiling light.
 	hubProud = 0.05
+	// hubRoom is how deep a room runs in from the glass to the core, and
+	// hubSlab the thickness of a floor; hubSpandrel is the thickness of the
+	// wall under and over the glass.
+	hubRoom     = 8.0
+	hubSlab     = 0.3
+	hubSpandrel = 0.3
+	// hubGlazingTone is the clear glass's tint and hubWallTone the rooms'
+	// walls'; a lit room's wall glows hubWash times a window's light and
+	// its ceiling light, hubPanel square, hubCeiling times, as a tower's
+	// office's do.
+	hubGlazingTone = 0.9
+	hubWallTone    = 0.7
+	hubWash        = 1.2
+	hubCeiling     = 40.0
+	hubPanel       = 1.2
+	// hubDeskShare is the share of bays with a desk, hubDesk, hubDeskHigh
+	// and hubDeskDeep its size, set hubDeskBack in from the glass.
+	hubDeskShare = 0.5
+	hubDesk      = 1.6
+	hubDeskHigh  = 0.75
+	hubDeskDeep  = 0.8
+	hubDeskBack  = 1.5
 	// hubColumns is how far apart the columns stand that carry the upper
 	// deck over the lower along an arm, and hubColumn how thick each is.
 	hubColumns = 25.0
@@ -82,67 +104,120 @@ func (bridge *Bridge) hubDesign() Design {
 	}
 	for _, side := range []float64{-1, 1} {
 		parts = append(parts, hubArm(side, arm, looks)...)
-		parts = append(parts, bridge.hubWindows(side, arm)...)
+		parts = append(parts, bridge.hubStoreys(side, arm, looks)...)
 	}
 	return Design{Name: "bridge", Elements: parts}
 }
 
-// hubWindows are the windows of one arm's storeys: on every storey, a
-// ribbon of dark glass along each face that looks out, the two long sides
-// of the arm and, beside a deck, the faces onto its roadway; and in front
-// of a share of its bays, a window lit from within.
-func (bridge *Bridge) hubWindows(side, arm float64) []placedElement {
-	glass, err := material(roleGlazing)
-	if err != nil {
-		bridge.drawing.fail(err)
-		return nil
-	}
-	lit := *glass
-	lit.Name = "cities lit window of a hub bridge"
-	lit.Glow = swatches.Light(swatch.Planckian(hubHeat)).Scale(
-		bridge.drawing.fixed("window-glow") * hubGlow)
-	long := arm + hubWide/2
-	start := min(0, side*long)
+// hubBlock is one storey of an arm's building across part of its width:
+// its floor, and its two long faces, at low and high across the arm. A
+// block whose storey is the top of its stack has a roof.
+type hubBlock struct {
+	floor, low, high float64
+	roof             bool
+}
+
+// hubBlocks are an arm's storeys: across the whole arm under the lower
+// deck, and on the strips either side of each deck's roadway beside it.
+func hubBlocks() []hubBlock {
 	half, road := hubBody/2, hubRoad/2
 	under := hubDeck - hubThick
-	// a face is where it stands across the arm, and which way it looks
-	type face struct{ z, out float64 }
-	var rows []struct {
-		floor float64
-		faces []face
-	}
+	var blocks []hubBlock
 	for floor := under - hubBodyDeep; floor+hubStorey <= under+1e-9; floor += hubStorey {
-		rows = append(rows, struct {
-			floor float64
-			faces []face
-		}{floor, []face{{-half, -1}, {half, 1}}})
+		blocks = append(blocks, hubBlock{floor: floor, low: -half, high: half,
+			roof: floor+2*hubStorey > under+1e-9})
 	}
 	for _, top := range []float64{hubDeck, hubDeck + hubDecks} {
 		for storey := range hubBeside {
-			rows = append(rows, struct {
-				floor float64
-				faces []face
-			}{top + float64(storey)*hubStorey, []face{{-half, -1},
-				{half, 1}, {-road, 1}, {road, -1}}})
+			floor := top + float64(storey)*hubStorey
+			for _, strip := range [][2]float64{{-half, -road}, {road, half}} {
+				blocks = append(blocks, hubBlock{floor: floor, low: strip[0],
+					high: strip[1], roof: storey == hubBeside-1})
+			}
 		}
 	}
+	return blocks
+}
+
+// hubStoreys are one arm's storeys as rooms. Each block has its floor, a
+// core down its middle, and along each long face a room hubRoom deep
+// behind clear glass, between a spandrel under the glass and one over it.
+// A share of each face's bays are lit: the core's wall behind the glass
+// glows warm and a light glows on the ceiling, as a tower's office does;
+// some bays have a desk. The faces are the arm's two long sides and,
+// beside a deck, the faces onto its roadway.
+func (bridge *Bridge) hubStoreys(side, arm float64,
+	looks deckLooks) []placedElement {
+	glow := swatches.Light(swatch.Planckian(hubHeat)).Scale(
+		bridge.drawing.fixed("window-glow") * hubGlow)
+	glazing := &thing.Material{Name: "cities clear glazing of a hub bridge",
+		Colour: maths.RGB(hubGlazingTone, hubGlazingTone, hubGlazingTone),
+		Gloss:  1, Through: 1}
+	wash := &thing.Material{Name: "cities lit room wall of a hub bridge",
+		Colour: maths.RGB(hubWallTone, hubWallTone, hubWallTone),
+		Glow:   glow.Scale(hubWash)}
+	panel := &thing.Material{Name: "cities ceiling light of a hub bridge",
+		Colour: maths.RGB(hubWallTone, hubWallTone, hubWallTone),
+		Glow:   glow.Scale(hubCeiling)}
+	long := arm + hubWide/2
+	start := min(0, side*long)
 	bays := int(long / hubBay)
 	var parts []placedElement
-	for storey, row := range rows {
-		up := row.floor + hubSill
-		for which, each := range row.faces {
-			z := each.z + each.out*hubProud/2 - hubProud/2
-			parts = append(parts, put("window", Box{long, hubGlass, hubProud},
-				glass, maths.V(start, up, z)))
-			for bay := range bays {
-				if hubSpot(uint64(bridge.seed), side, storey, which,
-					bay) >= hubLitShare {
-					continue
+	for index, block := range hubBlocks() {
+		width := block.high - block.low
+		room := min(hubRoom, (width-1)/2)
+		parts = append(parts,
+			put("arm floor", Box{long, hubSlab, width}, looks.deck,
+				maths.V(start, block.floor, block.low)),
+			put("arm storey", Box{long, hubStorey - hubSlab, width - 2*room},
+				looks.deck, maths.V(start, block.floor+hubSlab,
+					block.low+room)))
+		if block.roof {
+			parts = append(parts, put("arm roof", Box{long, hubSlab, width},
+				looks.deck, maths.V(start, block.floor+hubStorey-hubSlab,
+					block.low)))
+		}
+		for face, out := range []float64{-1, 1} {
+			// in is the place across the arm of something set back from
+			// this face by a distance, as thick as given
+			in := func(back, thick float64) float64 {
+				if out < 0 {
+					return block.low + back
 				}
-				x := start + float64(bay)*hubBay + hubBay*0.1
-				parts = append(parts, put("lit window", Box{hubBay * 0.8,
-					hubGlass, hubProud}, &lit, maths.V(x, up,
-					z+each.out*hubProud)))
+				return block.high - back - thick
+			}
+			over := hubStorey - hubSill - hubGlass
+			parts = append(parts,
+				put("spandrel", Box{long, hubSill - hubSlab, hubSpandrel},
+					looks.deck, maths.V(start, block.floor+hubSlab,
+						in(0, hubSpandrel))),
+				put("spandrel", Box{long, over, hubSpandrel}, looks.deck,
+					maths.V(start, block.floor+hubSill+hubGlass,
+						in(0, hubSpandrel))),
+				put("window", Box{long, hubGlass, hubProud}, glazing,
+					maths.V(start, block.floor+hubSill, in(hubSpandrel/2,
+						hubProud))))
+			for bay := range bays {
+				x := start + float64(bay)*hubBay
+				if hubSpot(uint64(bridge.seed), side, index, face,
+					bay) < hubLitShare {
+					parts = append(parts,
+						put("lit window", Box{hubBay * 0.95, hubStorey -
+							hubSlab - 0.1, hubProud}, wash, maths.V(x,
+							block.floor+hubSlab, in(room-hubProud,
+								hubProud))),
+						put("ceiling light", Box{hubPanel, hubProud,
+							hubPanel}, panel, maths.V(x+hubBay/2-hubPanel/2,
+							block.floor+hubStorey-hubSlab-hubProud,
+							in(room/2-hubPanel/2, hubPanel))))
+				}
+				if hubSpot(uint64(bridge.seed), side, index, face+2,
+					bay) < hubDeskShare {
+					parts = append(parts, put("desk", Box{hubDesk,
+						hubDeskHigh, hubDeskDeep}, looks.steel, maths.V(
+						x+hubBay/2-hubDesk/2, block.floor+hubSlab,
+						in(hubDeskBack, hubDeskDeep))))
+				}
 			}
 		}
 	}
@@ -185,26 +260,10 @@ func hubTower(looks deckLooks) []placedElement {
 // between the decks, and the stays.
 func hubArm(side, arm float64, looks deckLooks) []placedElement {
 	face := side * hubWide / 2
-	// the building runs on through the tower's void to its middle, where
-	// the other arm's meets it
+	// the columns run on through the tower's void to its middle, as the
+	// building does, where the other arm's meet them
 	long := arm + hubWide/2
-	start := min(0, side*long)
-	under := hubDeck - hubThick
 	var parts []placedElement
-	for floor := under - hubBodyDeep; floor+hubStorey <= under+1e-9; floor += hubStorey {
-		parts = append(parts, put("arm storey", Box{long, hubStorey, hubBody},
-			looks.deck, maths.V(start, floor, -hubBody/2)))
-	}
-	strip := (hubBody - hubRoad) / 2
-	for _, top := range []float64{hubDeck, hubDeck + hubDecks} {
-		for storey := range hubBeside {
-			floor := top + float64(storey)*hubStorey
-			for _, z := range []float64{-hubBody / 2, hubRoad / 2} {
-				parts = append(parts, put("arm storey", Box{long, hubStorey,
-					strip}, looks.deck, maths.V(start, floor, z)))
-			}
-		}
-	}
 	edge := hubRoad/2 + hubColumn
 	between := hubDecks - hubThick
 	for along := hubColumns; along < long; along += hubColumns {
