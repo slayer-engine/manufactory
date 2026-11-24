@@ -31,7 +31,7 @@ func gargoyleStudies() map[string]func() ([]thing.Thing, error) {
 		"pliosaur": func() ([]thing.Thing, error) {
 			return PliosaurStudy(0, rest)
 		},
-		"squid": func() ([]thing.Thing, error) { return HumboldtSquidFive(0) },
+		"squid": func() ([]thing.Thing, error) { return NewHumboldtSquid(0) },
 	}
 }
 

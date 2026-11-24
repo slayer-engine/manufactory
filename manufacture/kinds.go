@@ -116,28 +116,13 @@ var errKind = errors.New("manufacture: no such kind")
 
 // table is every kind there is, by name.
 func table() map[string]maker {
-	rows := map[string]maker{"spruce": physicalSpruce{legacy: spruceRow()}, "fern": fernRow(),
-		"norway": physicalSpruce{legacy: norwayRow()},
-		"log":    logRow(), "can": canRow(), "campfire": fireRow(),
+	rows := map[string]maker{"log": logRow(), "can": canRow(), "campfire": fireRow(),
 		"bonfire": pyreRow(), "spotlight": spotRow(), "maser": maserRow(),
 		"home": homeRow()}
 	rows["guide-star-launcher"] = guideLauncher{}
 	rows["orca-clean-05"] = orcaClean05Kind{}
 	rows["orca-clean-05-bones"] = orcaClean05Still{bones: true}
 	rows["orca-clean-05-spy-hop"] = orcaClean05Still{}
-	rows["bay-seal"] = baySealKind{}
-	rows["harbor-seal-hauled"] = sealBanana
-	rows["harbor-seal-swimming"] = sealStroke
-	rows["hawaiian-monk-seal-hauled"] = sealBasking
-	rows["harbor-seal-bones"] = harborSealBonesKind{}
-	rows["harbor-seal"] = harborSealKind{look: SealLook{Wet: .85, Nostrils: .8}, pose: harborSealRelaxed}
-	rows["harbor-seal-dry"] = harborSealKind{look: SealLook{Wet: 0, Nostrils: 1}, pose: harborSealRelaxed}
-	rows["walrus-fresh-5"] = walrusFresh5Kind{}
-	rows["walrus-fresh-5-skeleton"] = walrusFresh5Kind{bones: true}
-	rows["walrus-fresh-5-volumes"] = walrusFresh5Kind{volumes: true}
-	rows["walrus-fresh-5-hauled-out"] = walrusFresh5Kind{pose: walrusHauledOut}
-	rows["walrus-fresh-5-swimming"] = walrusFresh5Kind{pose: walrusSwimming}
-	birdKinds(rows)
 	rows["hatz-gargoyle"] = hatzGargoyleKind{}
 	rows["soho"] = soho{}
 	rows["cassini"] = cassiniHuygens{}
@@ -145,7 +130,6 @@ func table() map[string]maker {
 	rows["cassini-huygens"] = cassiniHuygens{attached: true}
 	rows["new-horizons"] = newHorizons{}
 	rows["new-horizons-vtad"] = newHorizonsVTAD{}
-	rows["saguaro"] = saguaro{}
 	rows["human-scale-2m"] = scaleHuman{}
 	rows["yurt"] = yurtRow{}
 	rows["winnebago"] = winnebagoRow{}
@@ -171,9 +155,6 @@ func table() map[string]maker {
 		Opening: measure.Degrees(35), Azimuth: measure.Degrees(180),
 		Altitude: measure.Degrees(55), Segmented: true,
 	}}
-	rows["coast-redwood"], rows["giant-sequoia"] = redwoodRow(), sequoiaRow()
-	rows["coast-redwood-shoot"] = shootKind{style: 1}
-	rows["giant-sequoia-shoot"] = shootKind{style: 2}
 	for name, row := range stoneRows() {
 		rows[name] = row
 	}
@@ -193,9 +174,6 @@ func table() map[string]maker {
 		rows[name] = row
 	}
 	for name, row := range yardRows() {
-		rows[name] = row
-	}
-	for name, row := range vegetationRows() {
 		rows[name] = row
 	}
 	for name, row := range owlRows() {
@@ -229,9 +207,6 @@ func table() map[string]maker {
 		rows[name] = row
 	}
 	for name, row := range boatRows() {
-		rows[name] = row
-	}
-	for name, row := range fishRows() {
 		rows[name] = row
 	}
 	for name, row := range kelpRows() {
@@ -463,64 +438,8 @@ type conifer struct {
 	grows                          whorled
 	dressed                        looks
 	foliageStyle                   int
+	shootConfig                    *shootConfig
 	flare                          float64
-}
-
-// spruceRow is the spruce, a pinaceae. how its branches hang is ninja's
-// habit, and how it grows is spruceWhorled.
-func spruceRow() conifer {
-	return conifer{tall: span{4, 11}, slender: span{0.02, 0.03},
-		between: span{0.4, 0.6}, lowest: span{5, 8},
-		hangs: spruceHabit(), grows: spruceWhorled(),
-		dressed: looks{body: plain("bark", 0.26, 0.17, 0.1),
-			leaf: plain("needles", 0.07, 0.24, 0.1)}}
-}
-
-// spruceWhorled is how a spruce grows, ninja's, from ConiferProper and
-// branchGeometry: a trunk of one piece carrying whorls of branches,
-// each three drooping pieces in bark with a sleeve of needles. set by
-// eye, none measured.
-func spruceWhorled() whorled {
-	return whorled{
-		trunk:  round{joints: tapering(), sides: 8},
-		bark:   round{joints: girths(1, 0.75, 0.5, 0.25), sides: 5},
-		branch: limbing{pieces: 3, droop: 0.22},
-		clad: sleeveFoliage{joints: lengths(0.10, 0.22, 0.15, 0),
-			sides: 6},
-	}
-}
-
-// norwayRow is the norway spruce, picea abies, a pinaceae: taller and
-// more slender than the spruce, its whorls further apart. its numbers
-// are set by eye, mine, 2026-10-14; its branches hang by the spruce's
-// habit, and how it grows is norwayWhorled.
-func norwayRow() conifer {
-	return conifer{tall: span{6, 13}, slender: span{0.015, 0.025},
-		between: span{0.5, 0.75}, lowest: span{5, 7},
-		hangs: spruceHabit(), grows: norwayWhorled(),
-		dressed: looks{body: plain("bark", 0.24, 0.15, 0.09),
-			leaf: plain("needles", 0.06, 0.2, 0.08)}}
-}
-
-// norwayWhorled is how a norway spruce grows: a spruce's trunk and
-// whorls, every piece of a branch carrying two rows of branchlets that
-// droop toward the ground. most of its needles are on the branchlets,
-// the curtains an old one hangs in. set by eye, mine, 2026-10-14.
-func norwayWhorled() whorled {
-	return whorled{
-		trunk:  round{joints: tapering(), sides: 8},
-		bark:   round{joints: girths(1, 0.7, 0.45, 0.2), sides: 5},
-		branch: limbing{pieces: 3, droop: 0.12},
-		clad: sleeveFoliage{joints: lengths(0.05, 0.07, 0.06, 0.03),
-			sides: 5},
-		shoots: &branchlets{
-			per:   span{4, 6},
-			shoot: limbing{pieces: 2, droop: 0.6},
-			set:   norwayShoots(),
-			wear: sleeveFoliage{joints: lengths(0.12, 0.2, 0.08),
-				sides: 4},
-		},
-	}
 }
 
 const (
@@ -666,7 +585,7 @@ func (row conifer) made(from seed) (good, error) {
 	if err != nil || row.foliageStyle == 0 {
 		return made, err
 	}
-	return recursiveFoliage(made, from, row.foliageStyle, "quick")
+	return recursiveFoliageWith(made, from, row.foliageStyle, "quick", row.shootConfig)
 }
 
 // scaffold retains the seeded major limbs while foliage is constructed
@@ -714,14 +633,6 @@ func grownIn(grown growth, length, girth measure.Length,
 type fern struct {
 	long, stalk, fronds, leaflets span
 	dressed                       looks
-}
-
-// fernRow is the fern.
-func fernRow() fern {
-	green := plain("frond", 0.2, 0.5, 0.12)
-	return fern{long: span{0.4, 0.9}, stalk: span{0.005, 0.008},
-		fronds: span{6, 11}, leaflets: span{14, 24},
-		dressed: looks{body: green, leaf: green}}
 }
 
 // made is a fern from a seed.

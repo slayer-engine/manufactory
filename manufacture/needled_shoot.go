@@ -10,7 +10,6 @@ import (
 	"github.com/janearc/puzzlemouth/numbers"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/research"
 	"github.com/janearc/slayer/scene/shape"
 )
 
@@ -64,9 +63,95 @@ type shootKey struct {
 	detail              string
 }
 
+// shootProfile holds only species-specific geometry, not provenance.
+type shootProfile struct {
+	low, high, width, thickness, spacing, angle float64
+	rows, woodSides                             int
+}
+
+// A book retains a bounded number of reusable prototypes. Once full,
+// construction still works, but additional prototypes are not retained.
+type shootStore struct {
+	mu    sync.Mutex
+	cache sync.Map
+	count int
+	limit int
+}
+
+const maxCachedShootPrototypes = 128
+
+type shootCacheKey struct {
+	shootKey
+	foliage shootProfile
+}
+
+func (store *shootStore) prototype(style, bin, variant int, detail string, foliage shootProfile) (*shootPrototype, error) {
+	key := shootCacheKey{shootKey{style, bin, variant, detail}, foliage}
+	if known, found := store.cache.Load(key); found {
+		return known.(*shootPrototype), nil
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if known, found := store.cache.Load(key); found {
+		return known.(*shootPrototype), nil
+	}
+	limit := store.limit
+	if limit == 0 {
+		limit = maxCachedShootPrototypes
+	}
+	if store.count >= limit {
+		var transient sync.Map
+		return prototypeWith(style, bin, variant, detail, foliage, &transient)
+	}
+	made, err := prototypeWith(style, bin, variant, detail, foliage, &store.cache)
+	if err == nil {
+		store.count++
+	}
+	return made, err
+}
+
+type shootConfig struct {
+	profile          shootProfile
+	store            *shootStore
+	measured, picked []numbers.Number
+}
+
+// NewConiferShoot constructs a loose shoot from the checked species profile.
+// Flat sprays and scale foliage have defined specimen representations.
+func (book *ConiferProfiles) NewConiferShoot(name string) (Kind, error) {
+	if book == nil {
+		return Kind{}, fmt.Errorf("manufacture: no conifer profile book")
+	}
+	profile, found := book.profiles[name]
+	if !found {
+		return Kind{}, fmt.Errorf("manufacture: no conifer profile %q", name)
+	}
+	row, err := profile.row()
+	if err != nil {
+		return Kind{}, err
+	}
+	if row.foliageStyle != 1 && row.foliageStyle != 2 {
+		return Kind{}, fmt.Errorf("manufacture: conifer %q has no loose shoot representation", name)
+	}
+	return Kind{name: name + "-shoot", how: shootKind{style: row.foliageStyle,
+		config: profile.shootConfig(book.shoots), dressed: row.dressed}}, nil
+}
+
+// NewCoastRedwoodShoot and NewGiantSequoiaShoot are named conveniences.
+func (book *ConiferProfiles) NewCoastRedwoodShoot() (Kind, error) {
+	return book.NewConiferShoot("coast-redwood")
+}
+func (book *ConiferProfiles) NewGiantSequoiaShoot() (Kind, error) {
+	return book.NewConiferShoot("giant-sequoia")
+}
+
 // shootKind exposes the same physical foliage used on trees as a specimen.
 // It is useful for close views and for checking a recipe before scattering it.
-type shootKind struct{ style int }
+type shootKind struct {
+	style   int
+	config  *shootConfig
+	dressed looks
+}
 
 // made is the loose shoot at the default surface detail.
 func (row shootKind) made(from seed) (good, error) { return row.madeAt(from, "quick") }
@@ -82,13 +167,13 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 	if level == "hull" {
 		level = "quick"
 	}
-	shoot, err := prototype(row.style, bin, int(from.number%2), level)
+	if row.config == nil || row.config.store == nil {
+		return good{}, fmt.Errorf("manufacture: shoot needs a checked profile")
+	}
+	noteConiferFoliage(row.config)
+	shoot, err := row.config.store.prototype(row.style, bin, int(from.number%2), level, row.config.profile)
 	if err != nil {
 		return good{}, err
-	}
-	dressed := redwoodRow().dressed
-	if row.style == 2 {
-		dressed = sequoiaRow().dressed
 	}
 	box := shoot.physical
 	// A loose shoot lies horizontally, with its lowest point on the ground.
@@ -98,7 +183,7 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 	space.Origin.X = -(turned.Min.X + turned.Max.X) / 2
 	space.Origin.Z = -(turned.Min.Z + turned.Max.Z) / 2
 	box = transformed(box, space)
-	made := good{dressed: dressed, extent: &box}
+	made := good{dressed: row.dressed, extent: &box}
 	if detail == "hull" {
 		made.parts = []part{{shape: crownShape{box}, of: leaf, space: maths.Subspace{}}}
 		return made, nil
@@ -108,11 +193,7 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 		[]shape.MeshMember{{Mesh: shoot.leaves, Space: space}})
 }
 
-var shootPrototypes sync.Map
-
-// prototype uses fixed physical size bins: scaling a twig must not turn
-// a centimetre needle into a metre leaf. The variants are seeded microforms.
-func prototype(style, bin, variant int, detail string) (*shootPrototype, error) {
+func prototypeWith(style, bin, variant int, detail string, foliage shootProfile, cache *sync.Map) (*shootPrototype, error) {
 	maximumBin := int(math.Ceil(math.Log2(
 		shootValue("shoot-cell-length") / shootValue("shoot-minimum-cell"))))
 	if style < 1 || style > spruceShootStyle || bin < 0 || bin > maximumBin ||
@@ -121,21 +202,18 @@ func prototype(style, bin, variant int, detail string) (*shootPrototype, error) 
 		return nil, fmt.Errorf("manufacture: unsupported shoot prototype key")
 	}
 
-	key := shootKey{style, bin, variant, detail}
-	if known, ok := shootPrototypes.Load(key); ok {
+	key := shootCacheKey{shootKey{style, bin, variant, detail}, foliage}
+	if known, ok := cache.Load(key); ok {
 		return known.(*shootPrototype), nil
 	}
 	length := shootValue("shoot-minimum-cell") * math.Pow(2, float64(bin))
-	plan := planShoot(style, length, Sow(uint64(variant)))
+	plan := planShootWith(style, length, Sow(uint64(variant)), foliage)
 	var wood, leaves, physical surface
 	// Both redwood ranks and all three sequoia rows land on tube vertices.
 	// Finer cuts retain those vertices; leaf bases stay attached. Six is
 	// the smallest common ring for two ranks and three rows. Spruce uses
 	// eight vertices for four ranks at alternating half-rank phases.
-	coarse := 6
-	if style == spruceShootStyle {
-		coarse = int(shootValue("spruce-wood-sides"))
-	}
+	coarse := foliage.woodSides
 	fine := cut{around: coarse}
 	if detail == "demo" {
 		fine.around = 2 * coarse
@@ -172,7 +250,7 @@ func prototype(style, bin, variant int, detail string) (*shootPrototype, error) 
 	}
 	bounds := partBounds([]part{{shape: fixedSurface(physical), space: maths.Subspace{}}})
 	made := &shootPrototype{wood: meshes[0], leaves: meshes[1], physical: bounds, plan: plan}
-	actual, _ := shootPrototypes.LoadOrStore(key, made)
+	actual, _ := cache.LoadOrStore(key, made)
 	return actual.(*shootPrototype), nil
 }
 
@@ -194,13 +272,13 @@ func axisSpace(axis shootAxis) maths.Subspace {
 // contracting lateral axes, alternating left and right in the spray plane.
 // Child radii use Weber and Penn (1995), section 4.4. This is an adaptation,
 // not their complete tree model. Choices live in needled-shoot.yml.
-func planShoot(style int, length float64, from seed) shootPlan {
+func planShootWith(style int, length float64, from seed, foliage shootProfile) shootPlan {
 	plan := shootPlan{}
 	var grow func(shootAxis)
 	grow = func(axis shootAxis) {
 		index := len(plan.axes)
 		plan.axes = append(plan.axes, axis)
-		plan.addNeedles(style, axis, index, from.sprout(index, 0))
+		plan.addNeedles(style, axis, index, from.sprout(index, 0), foliage)
 		if axis.order >= int(shootValue("shoot-orders")) {
 			return
 		}
@@ -217,7 +295,7 @@ func planShoot(style int, length float64, from seed) shootPlan {
 			u := (position + internode/2) / total
 			position += internode
 			childLength := axis.length * shootValue("shoot-lateral-contraction") * (1 - u)
-			if childLength < 2*needleSpacing(style) {
+			if childLength < 2*foliage.spacing {
 				continue
 			}
 			side := space.Orientation.X
@@ -252,34 +330,15 @@ func planShoot(style int, length float64, from seed) shootPlan {
 }
 
 // needleSpacing is an authored spacing, not implied by a published length.
-func needleSpacing(style int) float64 {
-	if style == spruceShootStyle {
-		return shootValue("spruce-needle-spacing")
-	}
-	if style == 2 {
-		return shootValue("sequoia-scale-spacing")
-	}
-	return shootValue("redwood-needle-spacing")
-}
 
 // addNeedles uses redwood's flat ranks, sequoia's appressed scale rows, or
 // spruce needles around the stem. Redwood/sequoia lengths are in research
 // data. Spruce dimensions, rows and alternating phases are authored choices.
-func (plan *shootPlan) addNeedles(style int, axis shootAxis, index int, from seed) {
-	rows, prefix := 2, "redwood-needle"
-	// SI definitions: centimetres and millimetres converted to metres.
-	low, high := research.Value("redwood-needle-minimum")/100, research.Value("redwood-needle-maximum")/100
-	if style == 2 {
-		rows, prefix = int(shootValue("sequoia-scale-rows")), "sequoia-scale"
-		low, high = research.Value("sequoia-scale-minimum")/1000, research.Value("sequoia-scale-maximum")/1000
-	}
-	if style == spruceShootStyle {
-		rows, prefix = int(shootValue("spruce-needle-rows")), "spruce-needle"
-		low, high = shootValue(prefix+"-minimum"), shootValue(prefix+"-maximum")
-	}
-	count := max(1, int(axis.length/needleSpacing(style)))
+func (plan *shootPlan) addNeedles(style int, axis shootAxis, index int, from seed, foliage shootProfile) {
+	rows, low, high := foliage.rows, foliage.low, foliage.high
+	count := max(1, int(axis.length/foliage.spacing))
 	space := axisSpace(axis)
-	angle := shootValue(prefix+"-angle") * maths.Degree
+	angle := foliage.angle * maths.Degree
 	for node := range count {
 		u := (float64(node) + 0.5) / float64(count)
 		for rank := range rows {
@@ -302,12 +361,12 @@ func (plan *shootPlan) addNeedles(style int, axis shootAxis, index int, from see
 			long := low + (high-low)*from.draw(node, rank, 0)
 			normal := axis.normal
 			if style == 2 || style == spruceShootStyle {
-				normal = axis.direction.Cross(out).Unit()
+				normal = shootNormal(axis.direction.Cross(out))
 			}
 			plan.needles = append(plan.needles, attachedNeedle{
 				root: root, tip: root.Add(way.Scale(long)),
 				across: normal.Cross(way).Unit(), normal: normal,
-				width: shootValue(prefix + "-width"), thickness: shootValue(prefix + "-thickness"), axis: index, rank: rank,
+				width: foliage.width, thickness: foliage.thickness, axis: index, rank: rank,
 			})
 		}
 	}
@@ -347,11 +406,18 @@ func (needle attachedNeedle) skin(detail string) surface {
 	return skin
 }
 
-// recursiveFoliage keeps the existing seeded woody scaffold and replaces
-// terminal sleeves with repeated, recursively branched physical shoots.
-func recursiveFoliage(made good, from seed, style int, detail string) (good, error) {
+// maxConiferCells bounds actual placed shoot prototypes; excess is refused.
+const maxConiferCells = 100000
+
+func recursiveFoliageWith(made good, from seed, style int, detail string, config *shootConfig) (good, error) {
+	if config == nil || config.store == nil {
+		return good{}, fmt.Errorf("manufacture: conifer foliage needs a checked profile")
+	}
+	noteConiferFoliage(config)
+	foliage := config.profile
 	var woodParts []part
 	var wood, leaves []shape.MeshMember
+	count := 0
 	var bounds *maths.Box
 	for index, piece := range made.parts {
 		if piece.of != leaf {
@@ -368,7 +434,14 @@ func recursiveFoliage(made good, from seed, style int, detail string) (good, err
 		}
 		length := tube.length.InMetres()
 		cell := shootValue("shoot-cell-length")
+		if !positive(length) || !positive(cell) || length/cell > float64(maxConiferCells) {
+			return good{}, fmt.Errorf("manufacture: conifer foliage exceeds its cell budget")
+		}
 		for node := 0; float64(node)*cell < length; node++ {
+			if count == maxConiferCells {
+				return good{}, fmt.Errorf("manufacture: conifer foliage exceeds its cell budget")
+			}
+			count++
 			remaining := math.Min(cell, length-float64(node)*cell)
 			minimum := shootValue("shoot-minimum-cell")
 			bin := max(0, int(math.Ceil(math.Log2(remaining/minimum))))
@@ -377,7 +450,7 @@ func recursiveFoliage(made good, from seed, style int, detail string) (good, err
 			if detail == "hull" {
 				level = "quick"
 			}
-			shoot, err := prototype(style, bin, variant, level)
+			shoot, err := config.store.prototype(style, bin, variant, level, foliage)
 			if err != nil {
 				return good{}, err
 			}

@@ -30,24 +30,45 @@ type plantCell struct {
 	bounds           maths.Box
 }
 
-// plantCellKey never includes tree height, world position or a frame number.
-type plantCellKey struct {
-	kind, detail string
-	variant      int
+// plantCellShape contains only the inputs that change a foliage cell.
+type plantCellShape struct {
+	form, leafShape                                  string
+	leafLength, leafWidth, leafThickness, lobeDepth  float64
+	cellLength, twigLength, twigRadius, rosetteAngle float64
+	lobes, twigCount, leafPairs, rosetteLeaves       int
 }
 
-var plantCellCache sync.Map
+// plantCellKey never includes placement, frame number or provenance.
+type plantCellKey struct {
+	shape   plantCellShape
+	detail  string
+	variant int
+}
 
-// cell reuses physical-size foliage instead of scaling leaves with branch
-// length.
+type plantCellStore struct{ cells sync.Map }
+
+func (profile plantProfile) cellShape() plantCellShape {
+	return plantCellShape{form: profile.Form, leafShape: profile.LeafShape,
+		leafLength: profile.LeafLength, leafWidth: profile.LeafWidth,
+		leafThickness: profile.LeafThickness, lobeDepth: profile.LobeDepth,
+		cellLength: profile.CellLength, twigLength: profile.TwigLength,
+		twigRadius: profile.TwigRadius, rosetteAngle: profile.RosetteAngle,
+		lobes: profile.Lobes, twigCount: profile.TwigCount,
+		leafPairs: profile.LeafPairs, rosetteLeaves: profile.RosetteLeaves}
+}
+
+// cell reuses foliage within its profile book; releasing the book and its
+// plants releases the cache. Standalone profiles without a book do not cache.
 func (profile plantProfile) cell(detail string, variant int) (*plantCell, error) {
 	if variant < spaceZero || variant >= int(plantValue("cell-variants")) ||
 		(detail != "clumps" && detail != "quick" && detail != "demo") {
 		return nil, fmt.Errorf("manufacture: unsupported plant cell key")
 	}
-	key := plantCellKey{kind: profile.Kind, detail: detail, variant: variant}
-	if known, found := plantCellCache.Load(key); found {
-		return known.(*plantCell), nil
+	key := plantCellKey{shape: profile.cellShape(), detail: detail, variant: variant}
+	if profile.cells != nil {
+		if known, found := profile.cells.cells.Load(key); found {
+			return known.(*plantCell), nil
+		}
 	}
 	plan, err := profile.cellPlan(sow(uint64(variant)))
 	if err != nil {
@@ -57,7 +78,10 @@ func (profile plantProfile) cell(detail string, variant int) (*plantCell, error)
 	if err != nil {
 		return nil, err
 	}
-	actual, _ := plantCellCache.LoadOrStore(key, made)
+	if profile.cells == nil {
+		return made, nil
+	}
+	actual, _ := profile.cells.cells.LoadOrStore(key, made)
 	return actual.(*plantCell), nil
 }
 

@@ -7,7 +7,37 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/thing"
 )
+
+var birdRead, birdError = readBirds(birdRaw)
+
+func readBirds(raw []byte) (birdFile, error) {
+	book, err := ReadBirdProfiles("birds.yaml", raw)
+	if err != nil {
+		return birdFile{}, err
+	}
+	return book.file, nil
+}
+
+func birdSpeciesNamed(key string) (birdSpecies, error) {
+	if birdError != nil {
+		return birdSpecies{}, birdError
+	}
+	species, ok := birdRead.Species[key]
+	if !ok {
+		return birdSpecies{}, fmt.Errorf("no such bird: %s", key)
+	}
+	return species, nil
+}
+
+func birdThings(key, stance string, from seed, at maths.Subspace) ([]thing.Thing, maths.Box, error) {
+	species, err := birdSpeciesNamed(key)
+	if err != nil {
+		return nil, maths.Box{}, err
+	}
+	return birdSpeciesThings(species, stance, from, at)
+}
 
 // birdTestSeed is the seed the bird tests grow from.
 const birdTestSeed = 7
@@ -40,22 +70,29 @@ func TestTheBirdsFileReads(t *testing.T) {
 	}
 }
 
-func TestEveryBirdKindIsInTheTable(t *testing.T) {
+func TestBirdSpeciesAreNotRegistryAliases(t *testing.T) {
 	rows := table()
 	for _, key := range birdRead.keys() {
 		for _, stance := range birdStances {
-			if _, ok := rows["bird-"+key+"-"+stance]; !ok {
-				t.Errorf("no kind bird-%s-%s", key, stance)
+			if _, ok := rows["bird-"+key+"-"+stance]; ok {
+				t.Errorf("registered old alias bird-%s-%s", key, stance)
 			}
 		}
+	}
+	if _, err := KindNamed("bird-grey-heron-standing"); err == nil {
+		t.Fatal("old bird kind still resolves")
 	}
 }
 
 func TestEveryBirdIsMadeInEveryStance(t *testing.T) {
+	book := &BirdProfiles{file: birdRead}
 	for _, key := range birdRead.keys() {
 		for _, stance := range birdStances {
-			made, err := birdKind{species: key, stance: stance}.made(
-				sow(birdTestSeed))
+			row, err := book.NewBird(key, stance)
+			if err != nil {
+				t.Fatal(err)
+			}
+			made, err := row.how.made(sow(birdTestSeed))
 			if err != nil {
 				t.Fatalf("%s %s: %v", key, stance, err)
 			}

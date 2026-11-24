@@ -16,7 +16,7 @@ const nativeSeeds = 6
 
 func TestNativeKindsAreGrownAtEveryDetailFromManySeeds(t *testing.T) {
 	for _, name := range nativeKinds {
-		row, err := KindNamed(name)
+		row, err := testKind(name)
 		if err != nil {
 			t.Fatalf("%s is not a kind: %v", name, err)
 		}

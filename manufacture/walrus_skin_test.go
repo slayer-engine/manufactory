@@ -112,7 +112,7 @@ func TestWalrusPosesKeepTheAnkleInItsReach(t *testing.T) {
 	base, tip := walrusRest.rod("metatarsal 3 right")
 	shank, sole := ankle.Sub(knee).Unit(), tip.Sub(base).Unit()
 	opens := shank.Cross(sole).Unit()
-	room := walrusAnkleForward - walrusAnkleTurn(walrusRest, rest, "right")
+	room := walrusRest.profile.AnkleForward - walrusAnkleTurn(walrusRest, rest, "right")
 	for _, step := range []struct {
 		angle   float64
 		refused bool
@@ -181,7 +181,7 @@ func TestWalrusHauledOutRestsOnItsForeFlippers(t *testing.T) {
 }
 
 func TestWalrusUndersideIsFlat(t *testing.T) {
-	parts := testWalrusFresh5(t, 0, 0)
+	parts := testWalrusStudy(t, 0, 0)
 	hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
 	lowest, resting := math.Inf(1), 0
 	for _, v := range hide {
@@ -258,7 +258,7 @@ func TestWalrusFaceOffTheOutlineIsRefused(t *testing.T) {
 }
 
 func TestWalrusVibrissaeInRows(t *testing.T) {
-	parts := testWalrusFresh5(t, 0, 0)
+	parts := testWalrusStudy(t, 0, 0)
 	for side := 0; side < 2; side++ {
 		index := walrusPartIndex(side, walrusWhiskerPart)
 		_, faces, _ := testWalrusMesh(t, parts[index])
@@ -270,7 +270,7 @@ func TestWalrusVibrissaeInRows(t *testing.T) {
 }
 
 func TestWalrusTuskStandsInItsSocket(t *testing.T) {
-	parts := testWalrusFresh5(t, 0, 0)
+	parts := testWalrusStudy(t, 0, 0)
 	hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
 	nearest := func(p maths.Vec) float64 {
 		best := math.Inf(1)

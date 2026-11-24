@@ -14,6 +14,10 @@ import (
 var errEndlessCells = errors.New("manufacture: a branch's cells along it " +
 	"are not a count")
 
+// maxPlantAttachments bounds the number of placed cells in one specimen.
+// An over-budget specimen is refused, never silently simplified.
+const maxPlantAttachments = 100000
+
 // plantAttachment shares a cell without scaling its physical leaves.
 type plantAttachment struct {
 	prototype *plantCell
@@ -31,10 +35,13 @@ func (plant seasonalPlant) attachments(plan plantPlan, detail string) ([]plantAt
 		count := spaceOne
 		if plant.profile.Form != "rosette" {
 			ratio := length / plant.profile.CellSpacing
-			if math.IsInf(ratio, spaceZero) || math.IsNaN(ratio) {
+			if math.IsInf(ratio, spaceZero) || math.IsNaN(ratio) || ratio < 0 || ratio >= float64(maxPlantAttachments) {
 				return nil, errEndlessCells
 			}
 			count = int(ratio) + spaceOne
+		}
+		if count > maxPlantAttachments-len(cells) {
+			return nil, errEndlessCells
 		}
 		for cell := range count {
 			share := float64(cell+spaceOne) / float64(count)

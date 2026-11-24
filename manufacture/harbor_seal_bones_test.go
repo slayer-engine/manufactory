@@ -29,10 +29,10 @@ func TestSealColumnHasItsRegionsCounts(t *testing.T) {
 	for _, name := range sealBonesForTest(t).names() {
 		counts[sealRegion(name)]++
 	}
-	want := map[string]int{"neck": sealCervicals,
-		"thoracic": sealThoracics, "lumbar": sealLumbars,
-		"caudal": sealCaudals, "sacral": 1, "skull": 1,
-		"sternebra": sealSternebrae, "rib": 2 * sealThoracics,
+	want := map[string]int{"neck": 7,
+		"thoracic": 15, "lumbar": 5,
+		"caudal": 12, "sacral": 1, "skull": 1,
+		"sternebra": 8, "rib": 30,
 		"tooth": 2 * (len(sealUpperTeeth) + len(sealLowerTeeth))}
 	if want["tooth"] != 34 {
 		t.Fatalf("the jaws hold %d teeth, not the formula's 34", want["tooth"])
@@ -143,7 +143,7 @@ func TestSealAnkleRefusesATurnPastItsBones(t *testing.T) {
 }
 
 func TestSealBonesKindMakesOneClosedSolid(t *testing.T) {
-	kind, err := KindNamed("harbor-seal-bones")
+	kind, err := referencePinnipedKind("harbor-seal-bones")
 	if err != nil {
 		t.Fatal(err)
 	}

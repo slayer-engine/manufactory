@@ -224,3 +224,14 @@ func (job faceJob) trees(at func(int) place, left, right, top,
 	}
 	return found
 }
+
+// TreeSpecies lists the planting culture's possible species in authored
+// order, without drawing or consuming any seed choices.
+func (tower *Tower) TreeSpecies() []string {
+	options := tower.drawing.options("planted-tree")
+	names := make([]string, 0, len(options))
+	for _, option := range options {
+		names = append(names, option.Name)
+	}
+	return names
+}

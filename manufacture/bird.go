@@ -7,8 +7,6 @@ import (
 	"math"
 	"slices"
 	"sort"
-
-	"github.com/janearc/puzzlemouth/yamlfile"
 )
 
 // The birds: one maker for every bird, a species being a row of
@@ -148,34 +146,6 @@ type birdFile struct {
 	Species map[string]birdSpecies
 }
 
-// birdRead is the file read and checked. birdError is why it was not.
-var birdRead, birdError = readBirds(birdRaw)
-
-var (
-	errBirdFile    = errors.New("manufacture: birds.yaml")
-	errBirdSpecies = errors.New("manufacture: no such bird")
-)
-
-// readBirds reads the birds' data and checks it, so that making a bird
-// afterwards cannot fail for want of a figure.
-func readBirds(raw []byte) (birdFile, error) {
-	var read birdFile
-	if err := yamlfile.Read("birds.yaml", raw, &read); err != nil {
-		return birdFile{}, err
-	}
-	if read.Read == "" || len(read.Species) == 0 {
-		return birdFile{}, fmt.Errorf("%w: no species, or read nowhere",
-			errBirdFile)
-	}
-	for _, key := range read.keys() {
-		if err := read.Species[key].checked(); err != nil {
-			return birdFile{}, fmt.Errorf("%w: %s: %w", errBirdFile, key,
-				err)
-		}
-	}
-	return read, nil
-}
-
 // keys are the species' names in order.
 func (file birdFile) keys() []string {
 	keys := make([]string, 0, len(file.Species))
@@ -275,16 +245,4 @@ func (species birdSpecies) pick(name string, share float64) float64 {
 // count is the figure named name as a whole number.
 func (species birdSpecies) count(name string, share float64) int {
 	return int(math.Round(species.pick(name, share)))
-}
-
-// birdSpeciesNamed is the row of the species named key.
-func birdSpeciesNamed(key string) (birdSpecies, error) {
-	if birdError != nil {
-		return birdSpecies{}, birdError
-	}
-	species, ok := birdRead.Species[key]
-	if !ok {
-		return birdSpecies{}, fmt.Errorf("%w: %s", errBirdSpecies, key)
-	}
-	return species, nil
 }

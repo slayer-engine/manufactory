@@ -38,6 +38,10 @@ func (profile plantProfile) valid() error {
 	return profile.validRoots()
 }
 
+// maximumPlantFigure bounds authored figures so intermediate geometry cannot
+// start from an unbounded magnitude. Units follow each profile field.
+const maximumPlantFigure = 1e6
+
 // finite checks every scalar, including optional controls on other forms.
 func (profile plantProfile) finite() error {
 	values := []float64{profile.Scale.Minimum, profile.Scale.Maximum,
@@ -48,7 +52,7 @@ func (profile plantProfile) finite() error {
 		profile.LobeDepth, profile.CellLength, profile.CellSpacing,
 		profile.TwigLength, profile.TwigRadius, profile.RosetteAngle}
 	for _, value := range values {
-		if math.IsNaN(value) || math.IsInf(value, spaceZero) {
+		if math.IsNaN(value) || math.IsInf(value, spaceZero) || math.Abs(value) > maximumPlantFigure {
 			return fmt.Errorf("manufacture: non-finite plant profile %s", profile.Kind)
 		}
 	}

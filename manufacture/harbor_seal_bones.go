@@ -8,26 +8,6 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// The harbor seal's vertebrae and ribs by region. Where a count is
-// sourced the comment quotes it; the others are chosen.
-const (
-	// sealCervicals is seven, the mammalian count; chosen, as no seal
-	// source giving it was reached.
-	sealCervicals = 7
-	// sealThoracics: "In pinnipeds there are typically 15 thoracic
-	// (rib-bearing) vertebrae and five lumbar vertebrae", Pierce, Clack
-	// and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755.
-	sealThoracics = 15
-	// sealLumbars is five, from the same sentence.
-	sealLumbars = 5
-	// sealCaudals is twelve; chosen, as no source was reached.
-	sealCaudals = 12
-	// sealSternalRibs is how many ribs reach the sternum; chosen.
-	sealSternalRibs = 10
-	// sealSternebrae is how many bones make the sternum; chosen.
-	sealSternebrae = 8
-)
-
 // Rest stations of the column on the rig's X axis, in metres, and the
 // skull's length. Chosen to sit in the rest skin of a 1.67 m animal
 // unless the comment names a source.
@@ -40,22 +20,6 @@ const (
 	// of Veterinary Research 57(3)); the paper was not opened. Chosen.
 	sealSkullLength = .205
 )
-
-// Each region's vertebrae's length, first and last, as a share of a
-// thoracic vertebra's: the lumbars longer, the sacrum one fused bone of
-// three, the tail shortening to its tip. Chosen.
-var sealTrunkRegions = []skeleton.Region{
-	skeleton.NewRegion("thoracic", sealThoracics, 1, 1),
-	skeleton.NewRegion("lumbar", sealLumbars, 1.25, 1.25),
-	skeleton.NewRegion("sacral", 1, 2.75, 2.75),
-	skeleton.NewRegion("caudal", sealCaudals, .85, .57),
-}
-
-// sealNeckRegion is the cervicals, laid by the shared column from the
-// thorax forward: neck1 is the seventh cervical and neck7 the atlas.
-var sealNeckRegion = []skeleton.Region{
-	skeleton.NewRegion("neck", sealCervicals, 1, 1),
-}
 
 // How high the column runs in the body, as a share of the section's half
 // height above its centre: high in the trunk, lower through the head.
@@ -81,9 +45,10 @@ const sealRibSlope = .35
 // sealBones is the seal's skeleton with each bone's joint range and the
 // form it is drawn with, beside the shared skeleton's bones.
 type sealBones struct {
-	bones  *skeleton.Skeleton
-	joints skeleton.Joints
-	forms  map[string]skeleton.BoneForm
+	profile pinnipedProfile
+	bones   *skeleton.Skeleton
+	joints  skeleton.Joints
+	forms   map[string]skeleton.BoneForm
 }
 
 // add places a bone of half thickness thick with its form and its joint.
@@ -122,7 +87,11 @@ func (made *sealBones) ends(name string) (maths.Vec, maths.Vec, bool) {
 // space: metres, +X toward the muzzle, +Y up, +Z to the right. The first
 // thoracic vertebra is its root.
 func harborSealBones() (*sealBones, error) {
-	made := &sealBones{bones: skeleton.New(),
+	return newSealBones(defaultPinniped("harbor-seal"))
+}
+
+func newSealBones(profile pinnipedProfile) (*sealBones, error) {
+	made := &sealBones{profile: profile, bones: skeleton.New(),
 		forms: map[string]skeleton.BoneForm{}}
 	steps := []func(*sealBones) error{sealTrunkColumn, sealNeckAndSkull,
 		sealRibs, sealSternum, sealTeeth}
@@ -204,7 +173,13 @@ var sealVertebrae = map[string]struct {
 // by the shared column, from the root at the first thoracic back to the
 // tip of the tail, each given its region's joint and form.
 func sealTrunkColumn(made *sealBones) error {
-	err := made.bones.Column("", sealTrunkRegions,
+	regions := []skeleton.Region{
+		skeleton.NewRegion("thoracic", made.profile.Thoracic, 1, 1),
+		skeleton.NewRegion("lumbar", made.profile.Lumbar, 1.25, 1.25),
+		skeleton.NewRegion("sacral", made.profile.Sacral, 2.75, 2.75),
+		skeleton.NewRegion("caudal", made.profile.Caudal, .85, .57),
+	}
+	err := made.bones.Column("", regions,
 		sealPath(sealFirstThoracic, sealLastCaudal))
 	if err != nil {
 		return err
@@ -233,7 +208,8 @@ func (made *sealBones) dressColumn(regions ...string) {
 // sealNeckAndSkull is the cervical vertebrae from the first thoracic
 // forward to the skull, the skull, and the two halves of the mandible.
 func sealNeckAndSkull(made *sealBones) error {
-	err := made.bones.Column("thoracic1", sealNeckRegion,
+	regions := []skeleton.Region{skeleton.NewRegion("neck", made.profile.Cervical, 1, 1)}
+	err := made.bones.Column("thoracic1", regions,
 		sealPath(sealFirstThoracic, sealCondyle))
 	if err != nil {
 		return err
@@ -241,7 +217,7 @@ func sealNeckAndSkull(made *sealBones) error {
 	made.dressColumn("neck")
 	condyle := sealSpinePoint(sealCondyle)
 	snout := sealSpinePoint(sealCondyle + sealSkullLength)
-	err = made.add("skull", fmt.Sprintf("neck%d", sealCervicals), condyle,
+	err = made.add("skull", fmt.Sprintf("neck%d", made.profile.Cervical), condyle,
 		snout, .04, sealSkullForm(condyle, snout),
 		skeleton.Limits(-.6, .6, -.3, .3, -.3, .3))
 	if err != nil {
@@ -382,16 +358,11 @@ func sealSideName(side float64) string {
 // curved round an ellipse inside the skin's section, the first ten
 // reaching the breastbone and the rest floating shorter.
 func sealRibs(made *sealBones) error {
-	for rib := 1; rib <= sealThoracics; rib++ {
+	return pinnipedRibs(made.profile.Thoracic, func(rib int, side float64) error {
 		head, tail, _ := made.ends(fmt.Sprintf("thoracic%d", rib))
 		middle := head.Add(tail).Scale(.5)
-		for _, side := range [...]float64{-1, 1} {
-			if err := sealRib(made, rib, side, middle); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
+		return sealRib(made, rib, side, middle)
+	})
 }
 
 // The rib's shape: where it leaves the vertebra's side, the angle round
@@ -410,8 +381,8 @@ const (
 // control points are worked so the curve meets them at thirds.
 func sealRib(made *sealBones, rib int, side float64, spine maths.Vec) error {
 	bottom := -math.Pi / 2
-	if rib > sealSternalRibs {
-		bottom += sealRibFloat * float64(rib-sealSternalRibs)
+	if rib > made.profile.SternalRibs {
+		bottom += sealRibFloat * float64(rib-made.profile.SternalRibs)
 	}
 	section := sealProfileAt(spine.X)
 	around := func(angle float64) maths.Vec {
@@ -443,11 +414,11 @@ func sealThroughFour(at [4]maths.Vec) [4]maths.Vec {
 // sealSternum is the breastbone along the belly under the sternal ribs.
 func sealSternum(made *sealBones) error {
 	first, _, _ := made.ends("thoracic1")
-	last, _, _ := made.ends(fmt.Sprintf("thoracic%d", sealSternalRibs))
+	last, _, _ := made.ends(fmt.Sprintf("thoracic%d", made.profile.SternalRibs))
 	parent := "thoracic1"
 	var previous maths.Vec
-	for index := 0; index <= sealSternebrae; index++ {
-		share := float64(index) / float64(sealSternebrae)
+	for index := 0; index <= made.profile.Sternebrae; index++ {
+		share := float64(index) / float64(made.profile.Sternebrae)
 		x := first.X + (last.X-first.X)*share
 		section := sealProfileAt(x)
 		point := maths.V(x, section.y-sealRibInset*section.height, 0)

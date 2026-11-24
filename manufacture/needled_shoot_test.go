@@ -119,7 +119,7 @@ func TestNeedledShootHasVisibleGapsAndClosedIndividualLeaves(t *testing.T) {
 
 func TestRedwoodTreeUsesSharedShootsInsteadOfGreenSleeves(t *testing.T) {
 	for _, detail := range []string{"clumps", "quick", "demo"} {
-		row, _ := KindNamed("coast-redwood")
+		row, _ := testKind("coast-redwood")
 		made, err := MakeWithComplexity(row, Sow(3), detail)
 		if err != nil {
 			t.Fatal(err)

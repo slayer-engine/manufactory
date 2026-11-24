@@ -41,7 +41,7 @@ func mangroveRoots(t *testing.T, change func(*plantRoots)) plantProfile {
 
 func TestMangroveKindsAreGrownFromTheirProfilesAtEveryDetail(t *testing.T) {
 	for _, name := range mangroveKinds {
-		row, err := KindNamed(name)
+		row, err := testKind(name)
 		if err != nil {
 			t.Fatalf("%s is not a kind: %v", name, err)
 		}

@@ -203,7 +203,7 @@ func (part fishPart) meshed(smooth bool) (*mesh.Mesh, error) {
 	smooth = smooth && part.smooth
 	var normals []maths.Vec
 	if smooth {
-		normals = fishNormals(part.points, part.faces)
+		normals = animalUnitNormals(part.points, part.faces)
 	}
 	return mesh.NewWithRestPoints(part.points, part.rest, part.faces,
 		normals, smooth)

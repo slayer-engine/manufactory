@@ -13,14 +13,18 @@ import (
 // fossil proportions. Its body skin is closed; limbs and jaw are separate,
 // intersecting pieces, and the motion is kinematic rather than physical.
 func AllosaurusStudy(seconds float64, at maths.Subspace) ([]thing.Thing, error) {
+	return allosaurusAt(defaultAllosaurusProfile, seconds, at)
+}
+
+func allosaurusAt(profile theropodProfile, seconds float64, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(seconds) || math.IsInf(seconds, 0) {
 		return nil, fmt.Errorf("allosaurus: non-finite time")
 	}
-	root := maths.NewSubspace(maths.V(seconds*(.56/1.2), 0, 0), maths.Identity, 1).Within(at)
-	hide := &thing.Material{Name: "speculative neutral hide", Colour: maths.RGB(.245, .265, .185), Gloss: .07, Satin: .48}
-	keratin := &thing.Material{Name: "speculative claws and mouth", Colour: maths.RGB(.08, .065, .045), Gloss: .12}
-	eye := &thing.Material{Name: "speculative eye", Colour: maths.RGB(.012, .01, .008), Gloss: .3}
-	main, e := allosaurusBody(seconds)
+	root := maths.NewSubspace(maths.V(seconds*(.56/1.2)*profile.Scale, 0, 0), maths.Identity, profile.Scale).Within(at)
+	hide := &thing.Material{Name: "speculative neutral hide", Colour: maths.RGB(profile.Hide[0], profile.Hide[1], profile.Hide[2]), Gloss: .07, Satin: .48}
+	keratin := &thing.Material{Name: "speculative claws and mouth", Colour: maths.RGB(profile.Keratin[0], profile.Keratin[1], profile.Keratin[2]), Gloss: .12}
+	eye := &thing.Material{Name: "speculative eye", Colour: maths.RGB(profile.Eye[0], profile.Eye[1], profile.Eye[2]), Gloss: .3}
+	main, e := allosaurusBodyWithStations(seconds, profile.Stations)
 	if e != nil {
 		return nil, e
 	}
@@ -126,8 +130,11 @@ func allosaurusDeform(p maths.Vec, seconds float64) maths.Vec {
 // allosaurusBody lofts the trunk through the authored stations from tail
 // to snout, posed for the time in seconds.
 func allosaurusBody(seconds float64) (*mesh.Mesh, error) {
+	return allosaurusBodyWithStations(seconds, defaultAllosaurusProfile.Stations)
+}
+
+func allosaurusBodyWithStations(seconds float64, stations [][5]float64) (*mesh.Mesh, error) {
 	// x, center y, height radius, width radius, squareness (authored).
-	stations := [][5]float64{{-4.2, 1.56, .02, .02, 1}, {-3.7, 1.61, .09, .08, 1}, {-3, 1.66, .20, .15, 1}, {-2.2, 1.72, .33, .25, 1}, {-1.5, 1.79, .47, .34, 1}, {-.8, 1.85, .60, .45, 1}, {-.2, 1.88, .67, .49, 1}, {.5, 1.91, .63, .47, 1}, {1.05, 1.95, .49, .38, 1}, {1.4, 2.06, .33, .26, 1}, {1.75, 2.23, .26, .22, 1}, {2.05, 2.34, .29, .23, .8}, {2.30, 2.39, .40, .27, .7}, {2.65, 2.37, .37, .25, .7}, {2.95, 2.30, .28, .19, .75}, {3.18, 2.25, .12, .10, .8}, {3.2, 2.24, .02, .02, 1}}
 	const around, steps = 32, 4
 	signedPow := func(x, p float64) float64 { return math.Copysign(math.Pow(math.Abs(x), p), x) }
 	var rest, posed []maths.Vec

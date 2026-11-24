@@ -124,7 +124,7 @@ func (outline sealOutline) at(x float64) sealSection {
 	}
 	blend := func(pick func(sealStation) float64) float64 {
 		low, high := outline[at], outline[at+1]
-		return sealHermite(low.x, high.x, pick(low), pick(high),
+		return mammalHermite(low.x, high.x, pick(low), pick(high),
 			outline.slope(at, pick), outline.slope(at+1, pick), x)
 	}
 	return sealSection{x: x,
@@ -149,9 +149,9 @@ func (outline sealOutline) slope(at int,
 		(outline[high].x - outline[low].x)
 }
 
-// sealHermite is the cubic through (x0, y0) and (x1, y1) with slopes m0
+// mammalHermite is the cubic through (x0, y0) and (x1, y1) with slopes m0
 // and m1 there, at x between them.
-func sealHermite(x0, x1, y0, y1, m0, m1, x float64) float64 {
+func mammalHermite(x0, x1, y0, y1, m0, m1, x float64) float64 {
 	span := x1 - x0
 	t := (x - x0) / span
 	square, cube := t*t, t*t*t

@@ -188,7 +188,11 @@ func TestTheCoatsMarksRepeatForASeed(t *testing.T) {
 func TestTheSealOnItsBonesHasItsOwnKinds(t *testing.T) {
 	for _, name := range []string{"harbor-seal-hauled",
 		"harbor-seal-swimming"} {
-		row, found := table()[name].(sealLoftedKind)
+		kind, err := referencePinnipedKind(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		row, found := kind.how.(sealLoftedKind)
 		if !found {
 			t.Fatalf("%s is not the seal built on its bones", name)
 		}
@@ -199,7 +203,11 @@ func TestTheSealOnItsBonesHasItsOwnKinds(t *testing.T) {
 }
 
 func TestTheBaySealIsNotTheSealOnItsBones(t *testing.T) {
-	if _, old := table()["bay-seal"].(baySealKind); !old {
+	bay, err := referencePinnipedKind("bay-seal")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, old := bay.how.(baySealKind); !old {
 		t.Fatal("bay-seal is no longer the bay scene's own seal")
 	}
 	if _, found := table()["bay-seal-swimming"]; found {

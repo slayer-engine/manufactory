@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"fmt"
 	"maps"
 	"math"
 	"testing"
@@ -8,6 +9,51 @@ import (
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/scene/shape"
 )
+
+var fishRead, fishError = func() (fishFile, error) {
+	book, err := ReadFishProfiles("fish.yaml", fishRaw)
+	if err != nil {
+		return fishFile{}, err
+	}
+	return book.file, nil
+}()
+
+func planFish(name string, from seed) fishPlan {
+	return fishPlan{name: name, species: fishRead.Species[name], from: from}
+}
+
+// fishHistoricalRows maps old record labels to checked constructors only
+// inside tests; it does not add the labels to the production registry.
+func fishHistoricalRows(t *testing.T) map[string]maker {
+	t.Helper()
+	if fishError != nil {
+		t.Fatal(fishError)
+	}
+	book := &FishProfiles{file: fishRead}
+	rows := map[string]maker{}
+	for name, species := range fishRead.Species {
+		for _, each := range []struct {
+			suffix  string
+			options FishOptions
+		}{
+			{"", FishOptions{}}, {"-glide", FishOptions{Glide: true}}, {"-bones", FishOptions{Bones: true}},
+		} {
+			row, err := book.NewFish(name, each.options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rows[name+each.suffix] = row.how
+		}
+		for _, count := range species.Schools {
+			row, err := book.NewFish(name, FishOptions{School: count})
+			if err != nil {
+				t.Fatal(err)
+			}
+			rows[fmt.Sprintf("%s-school-%d", name, count)] = row.how
+		}
+	}
+	return rows
+}
 
 // fishNames are the species the file gives.
 func fishNames(t *testing.T) []string {
@@ -36,7 +82,7 @@ func fishWith(name, key string, figure fishFigure) fishFile {
 // TestFishKindsAreMade holds every fish kind to being made from a seed,
 // as surfaces in looks.
 func TestFishKindsAreMade(t *testing.T) {
-	for name, row := range fishRows() {
+	for name, row := range fishHistoricalRows(t) {
 		made, err := row.made(sow(7))
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
@@ -49,6 +95,18 @@ func TestFishKindsAreMade(t *testing.T) {
 				t.Fatalf("%s has a surface in no look", name)
 			}
 		}
+	}
+}
+
+func TestFishSpeciesAreNotRegistryAliases(t *testing.T) {
+	rows := table()
+	for name := range fishHistoricalRows(t) {
+		if _, ok := rows[name]; ok {
+			t.Errorf("registered old fish alias %s", name)
+		}
+	}
+	if _, err := KindNamed("pacific-sardine-school-500"); err == nil {
+		t.Fatal("old fish kind still resolves")
 	}
 }
 
@@ -129,7 +187,8 @@ func TestFishTunaBendsOnlyItsTail(t *testing.T) {
 // fishStored is the faces a school stores and the meshes it shares.
 func fishStored(t *testing.T, count int) (int, int) {
 	t.Helper()
-	made, err := fishSchoolRow{species: "pacific-sardine",
+	profile := fishRead.Species["pacific-sardine"]
+	made, err := fishSchoolRow{species: "pacific-sardine", profile: &profile,
 		count: count}.made(sow(9))
 	if err != nil {
 		t.Fatal(err)

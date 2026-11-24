@@ -1,9 +1,11 @@
 package manufacture
 
 import (
+	"errors"
 	"fmt"
 	"math"
 
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -39,28 +41,64 @@ func (profile plantProfile) plan(from seed) (plantPlan, error) {
 		profile.Stems < spaceOne || !positive(scale) {
 		return plan, fmt.Errorf("manufacture: invalid branching profile %q", profile.Kind)
 	}
+	if err := profile.validRoots(); err != nil {
+		return plantPlan{}, err
+	}
+	plan.roots = profile.exposed(from, scale)
+	budget := int(plantValue("maximum-axes"))
+	if len(plan.roots) >= budget {
+		return plantPlan{}, fmt.Errorf("manufacture: plant scaffold exceeds its axis budget")
+	}
+	for _, axis := range plan.roots {
+		if !validPlantAxis(axis) {
+			return plantPlan{}, fmt.Errorf("manufacture: invalid exposed root axis")
+		}
+	}
 	if err := profile.roots(&plan, from, scale); err != nil {
 		return plan, err
 	}
-	for index := spaceZero; index < len(plan.axes); index++ {
-		axis := plan.axes[index]
-		if axis.order >= profile.Orders {
-			plan.tips = append(plan.tips, index)
-			continue
-		}
-		if len(plan.axes)+profile.Children > int(plantValue("maximum-axes")) {
-			return plantPlan{}, fmt.Errorf("manufacture: plant scaffold exceeds its axis budget")
-		}
-		for child := range profile.Children {
-			next, err := profile.child(axis, index, child, scale)
-			if err != nil {
-				return plantPlan{}, err
-			}
-			plan.axes = append(plan.axes, next)
+	for _, axis := range plan.axes {
+		if !validPlantAxis(axis) {
+			return plantPlan{}, fmt.Errorf("manufacture: invalid plant stem axis")
 		}
 	}
-	plan.roots = profile.exposed(from, scale)
+	axes, tips, err := branching.Expand(plan.axes, budget-len(plan.roots),
+		func(axis plantAxis, _ int) (int, error) {
+			if axis.order >= profile.Orders {
+				return 0, nil
+			}
+			return profile.Children, nil
+		},
+		func(axis plantAxis, index, child int) (plantAxis, error) {
+			next, err := profile.child(axis, index, child, scale)
+			if err != nil {
+				return plantAxis{}, err
+			}
+			if !validPlantAxis(next) {
+				return plantAxis{}, fmt.Errorf("manufacture: invalid plant branch axis")
+			}
+			return next, nil
+		})
+	if errors.Is(err, branching.ErrBudget) {
+		return plantPlan{}, fmt.Errorf("manufacture: plant scaffold exceeds its axis budget")
+	}
+	if err != nil {
+		return plantPlan{}, err
+	}
+	plan.axes, plan.tips = axes, tips
 	return plan, nil
+}
+
+// validPlantAxis refuses nonfinite or degenerate derived geometry before it
+// reaches the mesh builder. Root tips may legitimately taper to zero.
+func validPlantAxis(axis plantAxis) bool {
+	for _, value := range []float64{axis.root.X, axis.root.Y, axis.root.Z,
+		axis.end.X, axis.end.Y, axis.end.Z, axis.tip} {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return false
+		}
+	}
+	return positive(axis.radius) && axis.tip >= 0 && positive(axis.end.Sub(axis.root).Len())
 }
 
 // roots gives multi-stem shrubs their own bases instead of scaled tree trunks.

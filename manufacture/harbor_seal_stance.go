@@ -20,20 +20,13 @@ const (
 	sealSkullHold, sealSkullRun = .03, .05
 )
 
-// sealSpan is one bone of the axis as the skin is held by it: its place
-// in the skeleton, the X of its hold's middle, and its length along X.
-type sealSpan struct {
-	bone        int
-	middle, run float64
-}
-
 // sealAxis is the skull and the column's vertebrae as spans, the skull
 // first and the tail's tip last.
-func sealAxis(made *sealBones) []sealSpan {
-	var spans []sealSpan
+func sealAxis(made *sealBones) []mammalSpan {
+	var spans []mammalSpan
 	at, _ := made.bones.Find("skull")
 	skull := made.bones.Bone(at)
-	spans = append(spans, sealSpan{bone: at,
+	spans = append(spans, mammalSpan{bone: at,
 		middle: skull.Head().X + sealSkullHold, run: sealSkullRun})
 	neck := sealNamesWith(made.names(), "neck")
 	for index := len(neck) - 1; index >= 0; index-- {
@@ -47,33 +40,12 @@ func sealAxis(made *sealBones) []sealSpan {
 }
 
 // span is a named vertebra as a span of the axis.
-func (made *sealBones) span(name string) sealSpan {
+func (made *sealBones) span(name string) mammalSpan {
 	at, _ := made.bones.Find(name)
 	bone := made.bones.Bone(at)
 	head, tail := bone.Head().X, bone.Tail().X
-	return sealSpan{bone: at, middle: (head + tail) / 2,
+	return mammalSpan{bone: at, middle: (head + tail) / 2,
 		run: math.Abs(head - tail)}
-}
-
-// sealAxialHold is the bones of the axis that carry a point at x, each
-// with its share. Ahead of the skull's middle the skull carries it
-// alone; behind the last vertebra's middle, the last vertebra.
-func sealAxialHold(spans []sealSpan, x float64) []skeleton.Influence {
-	first, last := spans[0], spans[len(spans)-1]
-	if x >= first.middle {
-		return []skeleton.Influence{skeleton.NewInfluence(first.bone, 1)}
-	}
-	if x <= last.middle {
-		return []skeleton.Influence{skeleton.NewInfluence(last.bone, 1)}
-	}
-	var hold []skeleton.Influence
-	for _, span := range spans {
-		share := 1 - math.Abs(x-span.middle)/(sealHoldReach*span.run)
-		if share > 0 {
-			hold = append(hold, skeleton.NewInfluence(span.bone, share))
-		}
-	}
-	return hold
 }
 
 // sealHeld is a surface with the bones that carry each of its points.
@@ -88,7 +60,7 @@ func sealHeldTrunk(made *sealBones, outline sealOutline) sealHeld {
 	surface := outline.surface()
 	holds := make([][]skeleton.Influence, len(surface.points))
 	for index, point := range surface.points {
-		holds[index] = sealAxialHold(spans, point.X)
+		holds[index] = mammalAxialHold(spans, point.X, sealHoldReach, nil)
 	}
 	return sealHeld{surface: surface, holds: holds}
 }

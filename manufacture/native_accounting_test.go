@@ -20,7 +20,7 @@ func TestNativeMaturityCountsSharedLooks(t *testing.T) {
 		{"orca-clean-05", 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			row, err := KindNamed(tc.name)
+			row, err := referenceNativeKind(tc.name)
 			if err != nil {
 				t.Fatal(err)
 			}
