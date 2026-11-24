@@ -35,33 +35,17 @@ func CageBody(profile reptiles.Profile, seconds float64) (*mesh.Mesh, error) {
 	}
 	const n = 8
 	var cage []maths.Vec
-	var faces [][3]int
 	for _, s := range sections {
 		for j := 0; j < n; j++ {
 			a := 2 * math.Pi * float64(j) / n
 			cage = append(cage, maths.V(s.x, s.y+s.up*math.Cos(a), s.side*math.Sin(a)))
 		}
 	}
-	for i := 0; i < len(sections)-1; i++ {
-		for j := 0; j < n; j++ {
-			a, b := i*n+j, i*n+(j+1)%n
-			c, d := b+n, a+n
-			faces = append(faces, [3]int{a, b, c}, [3]int{a, c, d})
-		}
-	}
 	for _, row := range []int{0, len(sections) - 1} {
 		s := sections[row]
-		center := len(cage)
 		cage = append(cage, maths.V(s.x, s.y, 0))
-		for j := 0; j < n; j++ {
-			k := (j + 1) % n
-			if row == 0 {
-				faces = append(faces, [3]int{center, k, j})
-			} else {
-				faces = append(faces, [3]int{center, row*n + j, row*n + k})
-			}
-		}
 	}
+	faces := geometry.IndexedLoftFaces(len(sections), n)
 	// Shared edge midpoints give a single connected subdivided surface.
 	points := append([]maths.Vec(nil), cage...)
 	cache := map[hatzCageEdge]int{}

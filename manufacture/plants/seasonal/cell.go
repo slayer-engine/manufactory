@@ -142,6 +142,8 @@ func (profile Profile) twigs(plan *plantCellPlan, from branching.Seed) error {
 		run := profile.TwigLength * (spaceOne - profile.value("twig-contraction")*share)
 		direction := maths.V(cosine, profile.value("twig-rise"), -sine).Unit()
 		end := root.Add(direction.Scale(run))
+		// The original twig builder fused this product and addition.
+		end.Y = math.FMA(direction.Y, run, root.Y)
 		if err := plan.rod(root, end, profile.TwigRadius); err != nil {
 			return err
 		}
