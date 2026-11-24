@@ -1,4 +1,4 @@
-package manufacture
+package reptiles
 
 import (
 	"math"
@@ -7,8 +7,8 @@ import (
 	"github.com/janearc/slayer/scene/shape"
 )
 
-// reptileTooth makes a capped pointed tooth; lean offsets its tip sideways.
-func reptileTooth(root maths.Vec, radius, length float64, sides int, lean float64) (*shape.Mesh, error) {
+// Tooth makes a capped pointed tooth; lean offsets its tip sideways.
+func Tooth(root maths.Vec, radius, length float64, sides int, lean float64) (*shape.Mesh, error) {
 	vertices := make([]maths.Vec, 0, sides+2)
 	faces := make([][3]int, 0, 2*sides)
 	for j := 0; j < sides; j++ {

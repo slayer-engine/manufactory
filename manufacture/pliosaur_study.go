@@ -74,7 +74,7 @@ func pliosaurStudy(profile reptiles.Profile, phase float64, at maths.Subspace) (
 			pos := maths.V(x, y, z)
 			dir := maths.V(.10, 0, -side*.014)
 			out = append(out, thing.Thing{Shape: shape.Tube{Radius: .008, Thick: .016, Height: dir.Len()}, Material: dark, Motion: thing.Still(maths.NewSubspace(pos.Add(dir.Scale(.5)), maths.Upright(dir), 1).Within(at))})
-			t, e := reptileTooth(pos, .025, .105, 10, 0)
+			t, e := reptiles.Tooth(pos, .025, .105, 10, 0)
 			if e != nil {
 				return nil, e
 			}
