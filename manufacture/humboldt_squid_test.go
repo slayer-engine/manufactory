@@ -1,12 +1,29 @@
 package manufacture
 
 import (
+	"bytes"
+	"fmt"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/scene/thing"
 	"math"
 	"testing"
 )
+
+// squidWithLength builds through the same checked external profile path used by scenes.
+func squidWithLength(length, phase float64) ([]thing.Thing, error) {
+	old := []byte("mantle-metres: 0.8")
+	raw := bytes.Replace(squidProfilesRaw, old, []byte(fmt.Sprintf("mantle-metres: %g", length)), 1)
+	if bytes.Equal(raw, squidProfilesRaw) && length != .8 {
+		return nil, fmt.Errorf("missing mantle fixture")
+	}
+	book, err := ReadSquidProfiles("squid-test.yaml", raw)
+	if err != nil {
+		return nil, err
+	}
+	return book.NewSquid("humboldt-squid", phase)
+}
 
 func humboldtSquidRest() (*shape.Mesh, error) {
 	return defaultSquidProfiles.profiles["humboldt-squid"].rest()
@@ -159,11 +176,11 @@ func TestHumboldtSquidRejectsNonfinitePhases(t *testing.T) {
 }
 
 func TestSquidSizeScalesSkinAndDetails(t *testing.T) {
-	small, err := NewSquid(.8, .3)
+	small, err := squidWithLength(.8, .3)
 	if err != nil {
 		t.Fatal(err)
 	}
-	large, err := NewSquid(1.6, .3)
+	large, err := squidWithLength(1.6, .3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +210,7 @@ func TestSquidSizeScalesSkinAndDetails(t *testing.T) {
 
 func TestSquidRejectsInvalidSize(t *testing.T) {
 	for _, size := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-		if _, err := NewSquid(size, 0); err == nil {
+		if _, err := squidWithLength(size, 0); err == nil {
 			t.Fatalf("accepted mantle length %v", size)
 		}
 	}

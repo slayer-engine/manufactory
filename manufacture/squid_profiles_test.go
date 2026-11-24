@@ -206,9 +206,12 @@ func TestSquidProfilesRejectInvalidOrAmbiguousData(t *testing.T) {
 		t.Fatal("accepted an oversized book")
 	}
 	for _, size := range []float64{.001, 101, math.MaxFloat64} {
-		if _, err := NewSquid(size, 0); err == nil {
+		if _, err := squidWithLength(size, 0); err == nil {
 			t.Fatalf("accepted unsafe mantle %g", size)
 		}
+	}
+	if _, err := NewSquid("not-a-species", 0); err == nil {
+		t.Fatal("accepted an unknown default squid species")
 	}
 	var book *SquidProfiles
 	if _, err := book.NewSquid("humboldt-squid", 0); err == nil {
@@ -245,7 +248,7 @@ func TestSquidLengthLimitsConstructFiniteDetails(t *testing.T) {
 			!math.IsNaN(p.Z) && !math.IsInf(p.Z, 0)
 	}
 	for _, length := range []float64{.01, 100} {
-		parts, err := NewSquid(length, .3)
+		parts, err := squidWithLength(length, .3)
 		if err != nil {
 			t.Fatalf("length %g: %v", length, err)
 		}

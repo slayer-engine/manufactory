@@ -1,23 +1,13 @@
 package manufacture
 
-import (
-	"fmt"
-	"github.com/janearc/slayer/scene/thing"
-)
+import "github.com/janearc/slayer/scene/thing"
 
-// NewHumboldtSquid is the authored Humboldt squid with an 0.8 m mantle.
+// NewHumboldtSquid selects the authored Humboldt profile.
 func NewHumboldtSquid(phase float64) ([]thing.Thing, error) {
-	return defaultSquidProfiles.NewHumboldtSquid(phase)
+	return NewSquid("humboldt-squid", phase)
 }
 
-// NewSquid builds the same authored squid in metres, with its anatomy scaled
-// uniformly to the given mantle length. Proportions and motion are illustrative,
-// not a model of every squid species. Phase is in radians.
-func NewSquid(mantleLength, phase float64) ([]thing.Thing, error) {
-	if !validSquidLength(mantleLength) {
-		return nil, fmt.Errorf("squid: invalid mantle length")
-	}
-	profile := defaultSquidProfiles.profiles["humboldt-squid"]
-	profile.Mantle = mantleLength
-	return profile.newSquid(phase)
+// NewSquid constructs a named species from the default checked profile book.
+func NewSquid(species string, phase float64) ([]thing.Thing, error) {
+	return defaultSquidProfiles.NewSquid(species, phase)
 }
