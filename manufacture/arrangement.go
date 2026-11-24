@@ -6,6 +6,7 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -200,69 +201,22 @@ func (up whorls) at(stem size, row, index int,
 		girth:  measure.Metres(thick)}}, nil
 }
 
-// ring is parts set round a middle, on the ground: the stones of a
-// fire, the logs leaned over it, the fronds of a fern.
-//
-// made only by newRing.
-type ring struct {
-	count                int
-	radius               measure.Length
-	lean                 measure.Angle
-	stray, uneven, twist float64
+// ring is the shared radial arrangement used by plant and scenery makers.
+type ring struct{ branching.Ring }
+
+var errRing = branching.ErrRing
+
+// newRing checks a ring while keeping the manufactory units at its boundary.
+func newRing(count int, radius measure.Length, lean measure.Angle, stray, uneven, twist float64) (ring, error) {
+	pattern, err := branching.NewRing(count, inScene(radius), lean.InRadians(), stray, uneven, twist)
+	return ring{pattern}, err
 }
 
-var errRing = errors.New("manufacture: a ring needs one part or more, " +
-	"a radius of nought or above with an end, a lean that is a number, " +
-	"a stray and an unevenness from nought to under one, and a twist " +
-	"from nought to one")
-
-// newRing is so many parts round a middle at a radius, each leaning in toward
-// it by an angle (out, less than zero), straying round by a share of the gap
-// between them, uneven in size by a share, and twisted about its own length by
-// up to a share of a full turn, or why there can be none.
-func newRing(count int, radius measure.Length, lean measure.Angle,
-	stray, uneven, twist float64) (ring, error) {
-	out := inScene(radius)
-	sound := count >= 1 && out >= 0 && finite(out) &&
-		finite(lean.InRadians()) && stray >= 0 && stray < 1 &&
-		uneven >= 0 && uneven < 1 && share(twist)
-	if !sound {
-		return ring{}, errRing
-	}
-	return ring{count: count, radius: radius, lean: lean, stray: stray,
-		uneven: uneven, twist: twist}, nil
-}
-
-// rows is one: a ring is a single row.
-func (round ring) rows() int { return 1 }
-
-// across is how many parts the ring has.
-func (round ring) across(int) int { return round.count }
-
-// at is where one part of the ring goes, whatever carries it: out from the
-// middle on the ground, leaning in, twisted about its own length and scaled,
-// each by the seed.
-//
-// before its twist a part's x runs round the ring, so every part faces the
-// middle the same way: a fern's fronds all lie face up. it sizes nothing; the
-// part comes at its carrier's size and the space scales it.
+func (round ring) rows() int      { return 1 }
+func (round ring) across(int) int { return round.Count }
 func (round ring) at(_ size, row, index int, from seed) (place, error) {
 	return round.place(row, index, from), nil
 }
-
-// place is the infallible ring placement behind the arrangement interface.
 func (round ring) place(row, index int, from seed) place {
-	gap := fullTurn / float64(round.count)
-	angle := gap * (float64(index) + round.stray*from.swing(row, index, 0))
-	out := maths.V(math.Cos(angle), 0, -math.Sin(angle))
-	tangent := maths.V(-math.Sin(angle), 0, -math.Cos(angle))
-	lean := round.lean.InRadians()
-	way := maths.Up.Scale(math.Cos(lean)).Sub(out.Scale(math.Sin(lean)))
-	facing := maths.Orientation{X: tangent, Y: way, Z: tangent.Cross(way)}
-	twist := fullTurn * round.twist * from.draw(row, index, 1)
-	return place{space: maths.Subspace{
-		Origin:      out.Scale(inScene(round.radius)),
-		Orientation: facing.Then(maths.About(maths.YAxis, twist)),
-		Scale:       1 + round.uneven*from.swing(row, index, 2),
-	}}
+	return place{space: round.Ring.Place(row, index, from)}
 }

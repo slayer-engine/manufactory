@@ -64,3 +64,7 @@ func (from seed) onPiece(piece int) seed {
 // drawSteps is how many different shares a draw can be: unit keeps 53
 // bits, as many as a float64 holds exactly.
 const drawSteps = 1 << 53
+
+// Draw and Swing let shared arrangement engines use this same seeded stream.
+func (from seed) Draw(part, index, which int) float64  { return from.draw(part, index, which) }
+func (from seed) Swing(part, index, which int) float64 { return from.swing(part, index, which) }
