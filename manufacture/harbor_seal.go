@@ -7,11 +7,6 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// HarborSealPose describes the bend used to build the detailed rig's trunk.
-type HarborSealPose struct {
-	Stroke float64
-}
-
 // sealEase is a share clamped to nought to one and eased, so that it has
 // no slope at either end.
 func sealEase(value float64) float64 {
@@ -50,21 +45,8 @@ func sealPiece(rings [][]maths.Vec, material *thing.Material, at maths.Subspace)
 	return thing.Thing{Shape: solid, Material: material, Motion: thing.Still(at)}, err
 }
 
-// bend moves a point of the body as the pose's Stroke bends it: sideways
-// and turned, more the further aft of the shoulders, which stay settled.
-func (pose HarborSealPose) bend(point maths.Vec) maths.Vec {
-	// The shoulders stay settled. Lateral excursion builds down the
-	// lumbar spine, and each cross section stays square to the spine.
-	aft := math.Max(0, (0.27-point.X)/1.11)
-	lateral := pose.Stroke * 0.19 * aft * aft
-	yaw := math.Atan(pose.Stroke * 0.38 * aft / 1.11)
-	return maths.V(point.X+point.Z*math.Sin(yaw), point.Y,
-		lateral+point.Z*math.Cos(yaw))
-}
-
-// body is the rings of the body: the profile subdivided, then bent by the
-// pose.
-func (pose HarborSealPose) body() [][]maths.Vec {
+// sealRestRings subdivides the authored trunk profile into its rest rings.
+func sealRestRings() [][]maths.Vec {
 	const subdivisions = 4
 	profile := harborSealProfile
 	rings := make([][]maths.Vec, 0, (len(profile)-1)*subdivisions+1)
@@ -80,16 +62,16 @@ func (pose HarborSealPose) body() [][]maths.Vec {
 				width:  alfaHermite(before.width, low.width, high.width, after.width, share),
 				height: alfaHermite(before.height, low.height, high.height, after.height, share),
 			}
-			rings = append(rings, pose.bodyRing(section))
+			rings = append(rings, sealBodyRing(section))
 		}
 	}
-	return append(rings, pose.bodyRing(profile[len(profile)-1]))
+	return append(rings, sealBodyRing(profile[len(profile)-1]))
 }
 
-// bodyRing is the ring round the body at one section, bent by the pose.
-func (pose HarborSealPose) bodyRing(section sealSection) []maths.Vec {
+// sealBodyRing is the ring around one rest section.
+func sealBodyRing(section sealSection) []maths.Vec {
 	return sealRing(maths.V(section.x, section.y, 0), maths.V(0, section.height, 0),
-		maths.V(0, 0, section.width), pose.bend)
+		maths.V(0, 0, section.width), func(point maths.Vec) maths.Vec { return point })
 }
 
 // sealRing is a ring of corners round an ellipse at a centre, with up and

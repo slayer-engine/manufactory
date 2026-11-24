@@ -48,7 +48,7 @@ func NewSealRigOnBones() (*SealRig, error) {
 		return nil, err
 	}
 	rig := buildSealRig(sealShoulder,
-		body.shape((HarborSealPose{}).body()), false)
+		body.shape(sealRestRings()), false)
 	return rig, rig.bindTo(made)
 }
 

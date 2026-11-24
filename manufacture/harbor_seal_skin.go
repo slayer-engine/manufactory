@@ -41,13 +41,13 @@ func NewSealRigWithFlex(start float64) (*SealRig, error) {
 // newSealRig is the rig of the unposed body; start is the station along
 // the body where its flexing begins.
 func newSealRig(start float64) *SealRig {
-	return buildSealRig(start, (HarborSealPose{}).body(), true)
+	return buildSealRig(start, sealRestRings(), true)
 }
 
 // NewHarborSealRig builds the rest skin with five-digit flippers, a
 // grown tail and the folds a pose bunches up, on the drawn profile.
 func NewHarborSealRig() *SealRig {
-	return buildSealRig(sealShoulder, (HarborSealPose{}).body(), false)
+	return buildSealRig(sealShoulder, sealRestRings(), false)
 }
 
 // buildSealRig builds the rest skin on the trunk's rings, from the tail
