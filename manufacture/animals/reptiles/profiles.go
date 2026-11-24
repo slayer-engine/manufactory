@@ -22,11 +22,15 @@ var embedded []byte
 type Profile struct {
 	Kind, Scaffold                     string
 	Phase, Yaw, Posture, Fold, Seconds float64
+	Scale                              float64
+	Axial                              [8][6]float64
 }
 
 type authored struct {
 	Kind, Scaffold, Status, By, Date, Source string
 	Phase, Yaw, Posture, Fold, Seconds       *float64
+	Scale                                    *float64
+	Axial                                    *[8][6]float64
 }
 
 // Book owns validated study profiles.
@@ -68,16 +72,27 @@ func Read(file string, raw []byte) (*Book, error) {
 		p := Profile{Kind: row.Kind, Scaffold: row.Scaffold, Phase: *row.Phase}
 		switch row.Scaffold {
 		case "pliosaur":
-			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil {
+			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || row.Scale != nil || row.Axial != nil {
 				return nil, fmt.Errorf("%s: invalid pliosaur controls", file)
 			}
 		case "crocodylian":
-			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil {
+			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil {
 				return nil, fmt.Errorf("%s: invalid crocodylian controls", file)
 			}
 			p.Yaw, p.Posture = *row.Yaw, *row.Posture
+			p.Scale, p.Axial = *row.Scale, *row.Axial
+			for i, s := range p.Axial {
+				for _, number := range s {
+					if math.IsNaN(number) || math.IsInf(number, 0) || math.Abs(number) > 1.8 {
+						return nil, fmt.Errorf("%s: invalid crocodylian station %d", file, i)
+					}
+				}
+				if s[1] <= s[0] || (i > 0 && s[0] != p.Axial[i-1][1]) || s[2] < .001 || s[3] < .001 || s[4] < .001 || s[5] < .001 {
+					return nil, fmt.Errorf("%s: invalid crocodylian station %d", file, i)
+				}
+			}
 		case "pterosaur":
-			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil {
+			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil {
 				return nil, fmt.Errorf("%s: invalid pterosaur controls", file)
 			}
 			p.Fold, p.Seconds = *row.Fold, *row.Seconds

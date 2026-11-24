@@ -47,6 +47,9 @@ func TestBookRejectsInvalidAndAmbiguousProfiles(t *testing.T) {
 		{"phase: 0", "phase: .nan"}, {"phase: 0", "phase: null"},
 		{"fold: 0.5", "fold: 2"}, {"yaw: 0.15", "yaw: .inf"},
 		{"posture: 0.2", "posture: 2"}, {"status: picked", "status: read"},
+		{"scale: 2.8", "scale: 0"}, {"scale: 2.8", "scale: .nan"},
+		{"[-1.70, -1.28, 0.018, 0.095, 0.012, 0.055]", "[-1.70, -1.28, 0, 0.095, 0.012, 0.055]"},
+		{"[-1.28, -0.80, 0.095, 0.17, 0.055, 0.12]", "[-1.20, -0.80, 0.095, 0.17, 0.055, 0.12]"},
 		{"by: Pliosaur study", "by: ''"}, {"phase: 0", "unexpected: 1"},
 	} {
 		bad := bytes.Replace(raw, []byte(mutation[0]), []byte(mutation[1]), 1)

@@ -119,3 +119,40 @@ func TestReptileProfilePlacesNativeParts(t *testing.T) {
 		}
 	}
 }
+
+func TestCrocodylianAnatomyAndScaleComeFromProfile(t *testing.T) {
+	file, raw := EmbeddedReptileBook()
+	changed := bytes.Replace(raw, []byte("0.215, 0.24, 0.18, 0.34"), []byte("0.215, 0.28, 0.18, 0.34"), 1)
+	changed = bytes.Replace(changed, []byte("scale: 2.8"), []byte("scale: 3.1"), 1)
+	if bytes.Equal(raw, changed) {
+		t.Fatal("missing anatomy fixture")
+	}
+	first, err := ReadReptileProfiles(file, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := ReadReptileProfiles(file, changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeBody := func(book *ReptileProfiles) (maths.Box, []maths.Vec) {
+		row, err := book.NewPurussaurus()
+		if err != nil {
+			t.Fatal(err)
+		}
+		made, err := Make(row, Sow(1))
+		if err != nil {
+			t.Fatal(err)
+		}
+		parts, err := made.Things(maths.Local())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return made.Bounds(), parts[0].Shape.(*shape.Mesh).Vertices
+	}
+	beforeBox, before := makeBody(first)
+	afterBox, after := makeBody(second)
+	if beforeBox == afterBox || reflect.DeepEqual(before, after) {
+		t.Fatal("profile anatomy or scale was ignored")
+	}
+}

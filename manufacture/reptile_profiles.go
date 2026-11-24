@@ -94,7 +94,7 @@ func (row reptileStudy) made(from seed) (good, error) {
 			parts, err = PliosaurStudy(p.Phase, maths.Local())
 		}
 	case "crocodylian":
-		parts, err = PurussaurusStudy(p.Phase, p.Yaw, p.Posture)
+		parts, err = purussaurusStudy(p, p.Phase, p.Yaw, p.Posture)
 	case "pterosaur":
 		switch row.study {
 		case "composite":
@@ -119,3 +119,12 @@ func (row reptileStudy) extent(from seed) (maths.Box, error) { return greedyExte
 func (row reptileStudy) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }
+
+var defaultReptileProfiles = func() *ReptileProfiles {
+	file, raw := EmbeddedReptileBook()
+	book, err := ReadReptileProfiles(file, raw)
+	if err != nil {
+		panic(err)
+	}
+	return book
+}()
