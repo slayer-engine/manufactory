@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
 )
 
@@ -154,5 +155,50 @@ func TestCrocodylianAnatomyAndScaleComeFromProfile(t *testing.T) {
 	afterBox, after := makeBody(second)
 	if beforeBox == afterBox || reflect.DeepEqual(before, after) {
 		t.Fatal("profile anatomy or scale was ignored")
+	}
+}
+
+func TestPliosaurAnatomyComesFromProfile(t *testing.T) {
+	file, raw := EmbeddedReptileBook()
+	for _, tc := range []struct{ study, old, replacement string }{
+		{"baseline", "[0.25, 0, 1.02, 0.77]", "[0.25, 0, 1.15, 0.77]"},
+		{"continuous", "[-0.24, 0, 0, 0.79, 0.26, 0.34]", "[-0.24, 0, 0, 0.79, 0.30, 0.34]"},
+	} {
+		t.Run(tc.study, func(t *testing.T) {
+			changed := bytes.Replace(raw, []byte(tc.old), []byte(tc.replacement), 1)
+			if bytes.Equal(raw, changed) {
+				t.Fatal("missing anatomy fixture")
+			}
+			first, err := ReadReptileProfiles(file, raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			second, err := ReadReptileProfiles(file, changed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			points := func(book *ReptileProfiles) []maths.Vec {
+				row, err := book.NewPliosaur(tc.study)
+				if err != nil {
+					t.Fatal(err)
+				}
+				made, err := Make(row, Sow(1))
+				if err != nil {
+					t.Fatal(err)
+				}
+				switch body := made.native[0].Shape.(type) {
+				case *mesh.Mesh:
+					return body.Points()
+				case *shape.Mesh:
+					return body.Vertices
+				default:
+					t.Fatalf("unexpected body %T", body)
+					return nil
+				}
+			}
+			if reflect.DeepEqual(points(first), points(second)) {
+				t.Fatal("profile anatomy was ignored")
+			}
+		})
 	}
 }

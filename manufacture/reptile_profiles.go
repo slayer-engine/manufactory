@@ -89,9 +89,9 @@ func (row reptileStudy) made(from seed) (good, error) {
 	switch p.Scaffold {
 	case "pliosaur":
 		if row.study == "continuous" {
-			parts, err = PliosaurContinuousSkin(p.Phase)
+			parts, err = pliosaurContinuousSkin(p, p.Phase)
 		} else {
-			parts, err = PliosaurStudy(p.Phase, maths.Local())
+			parts, err = pliosaurStudy(p, p.Phase, maths.Local())
 		}
 	case "crocodylian":
 		parts, err = purussaurusStudy(p, p.Phase, p.Yaw, p.Posture)

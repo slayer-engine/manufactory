@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/manufacture/animals/reptiles"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
@@ -10,6 +11,11 @@ import (
 // PliosaurContinuousSkin builds a fresh axial/head field and four asymmetric wing
 // fields. Fore and hind influences are continuous and independently phased.
 func PliosaurContinuousSkin(phase float64) ([]thing.Thing, error) {
+	profile, _ := defaultReptileProfiles.book.Get("pliosaur")
+	return pliosaurContinuousSkin(profile, phase)
+}
+
+func pliosaurContinuousSkin(profile reptiles.Profile, phase float64) ([]thing.Thing, error) {
 	clamp := func(v, a, b float64) float64 { return math.Max(a, math.Min(b, v)) }
 	blend := func(a, b, k float64) float64 {
 		h := math.Max(k-math.Abs(a-b), 0) / k
@@ -22,9 +28,10 @@ func PliosaurContinuousSkin(phase float64) ([]thing.Thing, error) {
 		return (math.Sqrt(x*x+y*y+z*z) - 1) * math.Min(r.X, math.Min(r.Y, r.Z))
 	}
 	field := func(p maths.Vec) float64 {
-		d := mass(p, maths.V(-.24, 0, 0), maths.V(.79, .26, .34))
-		d = blend(d, mass(p, maths.V(-1.08, 0, 0), maths.V(.43, .09, .10)), .06)
-		d = blend(d, mass(p, maths.V(.49, 0, 0), maths.V(.25, .17, .18)), .07)
+		m := profile.Masses
+		d := mass(p, maths.V(m[0][0], m[0][1], m[0][2]), maths.V(m[0][3], m[0][4], m[0][5]))
+		d = blend(d, mass(p, maths.V(m[1][0], m[1][1], m[1][2]), maths.V(m[1][3], m[1][4], m[1][5])), .06)
+		d = blend(d, mass(p, maths.V(m[2][0], m[2][1], m[2][2]), maths.V(m[2][3], m[2][4], m[2][5])), .07)
 		t := clamp((p.X-.66)/.67, 0, 1)
 		w := .035 + .085*math.Pow(1-t, 2) + .025*math.Exp(-math.Pow((t-.90)/.10, 2))
 		h := .105*(1-t) + .036*t
@@ -65,7 +72,7 @@ func PliosaurContinuousSkin(phase float64) ([]thing.Thing, error) {
 	if e != nil {
 		return nil, e
 	}
-	place := maths.NewSubspace(maths.Vec{}, maths.Identity, 3)
+	place := maths.NewSubspace(maths.Vec{}, maths.Identity, profile.Scale)
 	coat := &thing.Material{Name: "pliosaur clay", Texture: pliosaurContinuousTexture{}, Gloss: .14, Satin: .5}
 	dark := &thing.Material{Name: "eye", Colour: maths.RGB(.025, .027, .023), Gloss: .28}
 	ivory := &thing.Material{Name: "inferred teeth", Colour: maths.RGB(.7, .67, .56), Gloss: .1}

@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/manufacture/animals/reptiles"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
@@ -11,12 +12,15 @@ import (
 // Its postcranial dimensions, tissue and swimming phase are hypotheses.
 // This baseline has detached fins and is not a single connected whole-animal skin.
 func PliosaurStudy(phase float64, at maths.Subspace) ([]thing.Thing, error) {
+	profile, _ := defaultReptileProfiles.book.Get("pliosaur")
+	return pliosaurStudy(profile, phase, at)
+}
+
+func pliosaurStudy(profile reptiles.Profile, phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	clay := &thing.Material{Name: "pliosaur neutral study clay", Colour: maths.RGB(.31, .35, .32), Gloss: .16, Satin: .52}
-	sections := []struct{ x, y, w, h float64 }{
-		{-5.00, 0, .015, .015}, {-4.5, 0, .09, .08}, {-4.0, 0, .19, .17}, {-3.3, 0, .32, .28},
-		{-2.6, 0, .52, .43}, {-1.8, 0, .78, .64}, {-.8, 0, 1.00, .76}, {.25, 0, 1.02, .77},
-		{1.10, .02, .84, .66}, {1.75, .04, .61, .50}, {2.05, .05, .51, .45}, {2.45, .06, .43, .37},
-		{3.00, .06, .37, .30}, {3.50, .04, .29, .24}, {3.95, .02, .19, .16}, {4.00, .02, .015, .02},
+	sections := make([]struct{ x, y, w, h float64 }, 0, len(profile.Sections))
+	for _, s := range profile.Sections {
+		sections = append(sections, struct{ x, y, w, h float64 }{s[0], s[1], s[2], s[3]})
 	}
 	var rings [][]maths.Vec
 	identity := func(p maths.Vec) maths.Vec { return p }

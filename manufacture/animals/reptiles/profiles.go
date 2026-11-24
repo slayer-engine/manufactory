@@ -24,6 +24,8 @@ type Profile struct {
 	Phase, Yaw, Posture, Fold, Seconds float64
 	Scale                              float64
 	Axial                              [8][6]float64
+	Sections                           [16][4]float64
+	Masses                             [3][6]float64
 }
 
 type authored struct {
@@ -31,6 +33,8 @@ type authored struct {
 	Phase, Yaw, Posture, Fold, Seconds       *float64
 	Scale                                    *float64
 	Axial                                    *[8][6]float64
+	Sections                                 *[16][4]float64
+	Masses                                   *[3][6]float64
 }
 
 // Book owns validated study profiles.
@@ -72,11 +76,29 @@ func Read(file string, raw []byte) (*Book, error) {
 		p := Profile{Kind: row.Kind, Scaffold: row.Scaffold, Phase: *row.Phase}
 		switch row.Scaffold {
 		case "pliosaur":
-			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || row.Scale != nil || row.Axial != nil {
+			if row.Yaw != nil || row.Posture != nil || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial != nil || row.Sections == nil || row.Masses == nil {
 				return nil, fmt.Errorf("%s: invalid pliosaur controls", file)
 			}
+			p.Scale, p.Sections, p.Masses = *row.Scale, *row.Sections, *row.Masses
+			for i, section := range p.Sections {
+				for _, n := range section {
+					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 10 {
+						return nil, fmt.Errorf("%s: invalid pliosaur section %d", file, i)
+					}
+				}
+				if section[2] < .001 || section[3] < .001 || (i > 0 && section[0] <= p.Sections[i-1][0]) {
+					return nil, fmt.Errorf("%s: invalid pliosaur section %d", file, i)
+				}
+			}
+			for i, mass := range p.Masses {
+				for j, n := range mass {
+					if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > 1.8 || (j >= 3 && n < .001) {
+						return nil, fmt.Errorf("%s: invalid pliosaur mass %d", file, i)
+					}
+				}
+			}
 		case "crocodylian":
-			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil {
+			if !valid(row.Yaw, 1) || !valid(row.Posture, 1) || row.Fold != nil || row.Seconds != nil || !valid(row.Scale, 10) || *row.Scale < .01 || row.Axial == nil || row.Sections != nil || row.Masses != nil {
 				return nil, fmt.Errorf("%s: invalid crocodylian controls", file)
 			}
 			p.Yaw, p.Posture = *row.Yaw, *row.Posture
@@ -92,7 +114,7 @@ func Read(file string, raw []byte) (*Book, error) {
 				}
 			}
 		case "pterosaur":
-			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil {
+			if !valid(row.Fold, 1) || *row.Fold < 0 || !valid(row.Seconds, 100000) || row.Yaw != nil || row.Posture != nil || row.Scale != nil || row.Axial != nil || row.Sections != nil || row.Masses != nil {
 				return nil, fmt.Errorf("%s: invalid pterosaur controls", file)
 			}
 			p.Fold, p.Seconds = *row.Fold, *row.Seconds
