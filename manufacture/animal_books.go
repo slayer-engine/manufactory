@@ -9,6 +9,7 @@ type AnimalOptions struct {
 	Pose           *string
 	Count          *int
 	Seconds        *float64
+	Phase          *float64
 	Representation *string
 	Study          *string
 }
@@ -20,6 +21,7 @@ type AnimalBook struct {
 	bird     *BirdProfiles
 	pinniped *PinnipedProfiles
 	theropod *TheropodProfiles
+	squid    *SquidProfiles
 }
 
 // ReadAnimalBook checks and snapshots a family-specific authored book.
@@ -35,6 +37,8 @@ func ReadAnimalBook(family, file string, raw []byte) (*AnimalBook, error) {
 		book.pinniped, err = ReadPinnipedProfiles(file, raw)
 	case "theropod":
 		book.theropod, err = ReadTheropodProfiles(file, raw)
+	case "squid":
+		book.squid, err = ReadSquidProfiles(file, raw)
 	default:
 		return nil, fmt.Errorf("manufacture: unknown animal family %q", family)
 	}
@@ -48,6 +52,9 @@ func ReadAnimalBook(family, file string, raw []byte) (*AnimalBook, error) {
 func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 	if book == nil {
 		return Kind{}, fmt.Errorf("manufacture: no animal book")
+	}
+	if book.family != "squid" && options.Phase != nil {
+		return Kind{}, fmt.Errorf("phase is only supported for squid")
 	}
 	if book.family != "pinniped" && (options.Representation != nil || options.Study != nil) {
 		return Kind{}, fmt.Errorf("representation and study are only supported for pinnipeds")
@@ -95,6 +102,15 @@ func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 			}
 		}
 		return book.pinniped.NewPinnipedRepresentation(options.Species, pose, representation)
+	case "squid":
+		if options.Pose != nil || options.Count != nil || options.Seconds != nil {
+			return Kind{}, fmt.Errorf("squid takes phase, not pose, count or time")
+		}
+		phase := 0.0
+		if options.Phase != nil {
+			phase = *options.Phase
+		}
+		return book.squid.NewSquidKind(options.Species, phase)
 	case "theropod":
 		if options.Pose != nil || options.Count != nil {
 			return Kind{}, fmt.Errorf("theropod takes time, not pose or count")
@@ -121,6 +137,8 @@ func EmbeddedAnimalBook(family string) (name string, raw []byte, err error) {
 		return "pinniped_profiles.yaml", append([]byte(nil), pinnipedProfilesRaw...), nil
 	case "theropod":
 		return "allosaurus-profiles.yaml", append([]byte(nil), allosaurusProfilesRaw...), nil
+	case "squid":
+		return "squid-profiles.yaml", append([]byte(nil), squidProfilesRaw...), nil
 	default:
 		return "", nil, fmt.Errorf("manufacture: unknown animal family %q", family)
 	}

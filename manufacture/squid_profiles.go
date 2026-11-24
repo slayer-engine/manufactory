@@ -9,6 +9,7 @@ import (
 
 	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -81,6 +82,43 @@ func (book *SquidProfiles) NewSquid(species string, phase float64) ([]thing.Thin
 		return nil, fmt.Errorf("squid: no species %q", species)
 	}
 	return squidFromProfile(profile, phase)
+}
+
+// NewSquidKind makes a reusable scene recipe at an authored phase in radians.
+// Phase is bounded as a numerical input; it is not a time or a gait.
+func (book *SquidProfiles) NewSquidKind(species string, phase float64) (Kind, error) {
+	if book == nil {
+		return Kind{}, fmt.Errorf("squid: no profile book")
+	}
+	profile, found := book.profiles[species]
+	if !found {
+		return Kind{}, fmt.Errorf("squid: no species %q", species)
+	}
+	if math.IsNaN(phase) || math.IsInf(phase, 0) || math.Abs(phase) > 100000 {
+		return Kind{}, fmt.Errorf("squid: invalid phase")
+	}
+	return Kind{name: species, how: squidKind{profile: profile, phase: phase}}, nil
+}
+
+type squidKind struct {
+	profile squidProfile
+	phase   float64
+}
+
+func (row squidKind) made(from seed) (good, error) {
+	if !from.made() {
+		return good{}, errGood
+	}
+	parts, err := squidFromProfile(row.profile, row.phase)
+	if err != nil {
+		return good{}, err
+	}
+	return good{native: parts}, nil
+}
+
+func (row squidKind) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
+func (row squidKind) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
+	return seenFrom(row, from, at, by)
 }
 
 // NewHumboldtSquid selects the Humboldt profile from this book.
