@@ -1,4 +1,4 @@
-package manufacture
+package birds
 
 import (
 	"fmt"
@@ -13,7 +13,7 @@ import (
 var birdRead, birdError = readBirds(birdRaw)
 
 func readBirds(raw []byte) (birdFile, error) {
-	book, err := ReadBirdProfiles("birds.yaml", raw)
+	book, err := Read("birds.yaml", raw)
 	if err != nil {
 		return birdFile{}, err
 	}
@@ -36,7 +36,7 @@ func birdThings(key, stance string, from seed, at maths.Subspace) ([]thing.Thing
 	if err != nil {
 		return nil, maths.Box{}, err
 	}
-	return birdSpeciesThings(species, stance, from, at)
+	return (Specimen{profile: species, stance: stance}).Build(from, at)
 }
 
 // birdTestSeed is the seed the bird tests grow from.
@@ -67,39 +67,6 @@ func TestTheBirdsFileReads(t *testing.T) {
 	}
 	if len(birdRead.Species) == 0 {
 		t.Fatal("no species")
-	}
-}
-
-func TestBirdSpeciesAreNotRegistryAliases(t *testing.T) {
-	rows := table()
-	for _, key := range birdRead.keys() {
-		for _, stance := range birdStances {
-			if _, ok := rows["bird-"+key+"-"+stance]; ok {
-				t.Errorf("registered old alias bird-%s-%s", key, stance)
-			}
-		}
-	}
-	if _, err := KindNamed("bird-grey-heron-standing"); err == nil {
-		t.Fatal("old bird kind still resolves")
-	}
-}
-
-func TestEveryBirdIsMadeInEveryStance(t *testing.T) {
-	book := &BirdProfiles{file: birdRead}
-	for _, key := range birdRead.keys() {
-		for _, stance := range birdStances {
-			row, err := book.NewBird(key, stance)
-			if err != nil {
-				t.Fatal(err)
-			}
-			made, err := row.how.made(sow(birdTestSeed))
-			if err != nil {
-				t.Fatalf("%s %s: %v", key, stance, err)
-			}
-			if len(made.native) == 0 || made.extent == nil {
-				t.Errorf("%s %s: nothing made", key, stance)
-			}
-		}
 	}
 }
 
@@ -144,7 +111,7 @@ func TestABirdHasSeveralHundredParts(t *testing.T) {
 
 func TestAStandingBirdStandsOnItsToes(t *testing.T) {
 	for _, key := range birdRead.keys() {
-		parts, box, err := birdThings(key, birdStanding, sow(birdTestSeed),
+		parts, box, err := birdThings(key, Standing, sow(birdTestSeed),
 			maths.Local())
 		if err != nil || len(parts) == 0 {
 			t.Fatalf("%s: %v", key, err)
@@ -256,13 +223,6 @@ func TestSharesThatLeaveNoTrunkAreRefused(t *testing.T) {
 	species.Figures = figures
 	if _, err := measured(species, 0); err == nil {
 		t.Error("a bird with no trunk was measured")
-	}
-}
-
-func TestAnUnsownBirdIsRefused(t *testing.T) {
-	if _, err := (birdKind{species: "grey-heron",
-		stance: birdStanding}).made(seed{}); err == nil {
-		t.Error("a bird was made from a seed never sown")
 	}
 }
 

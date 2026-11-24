@@ -1,10 +1,11 @@
-package manufacture
+package birds
 
 import (
 	"errors"
 	"fmt"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -125,13 +126,13 @@ type birdBody struct {
 	bones    *skeleton.Skeleton
 	forms    map[string]skeleton.BoneForm
 	feathers []birdFeather
-	from     seed
+	from     branching.Draws
 }
 
 // newBirdBody lays out the bird of species and measures, its feathers'
 // small differences drawn from from.
 func newBirdBody(species birdSpecies, measures birdMeasures,
-	from seed) (*birdBody, error) {
+	from branching.Draws) (*birdBody, error) {
 	body := &birdBody{species: species, measures: measures,
 		bones: skeleton.New(), forms: map[string]skeleton.BoneForm{},
 		from: from}

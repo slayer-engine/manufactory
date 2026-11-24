@@ -1,4 +1,4 @@
-package manufacture
+package birds
 
 import (
 	"fmt"
@@ -16,15 +16,15 @@ import (
 
 // The stances a bird kind may be made in.
 const (
-	birdStanding = "standing" // defined: on the ground, wings folded
-	birdGliding  = "gliding"  // defined: in the air, wings spread
-	birdBones    = "bones"    // defined: the skeleton alone, at rest
-	birdOutlined = "outline"  // defined: standing, no feather on
+	Standing = "standing" // defined: on the ground, wings folded
+	Gliding  = "gliding"  // defined: in the air, wings spread
+	Bones    = "bones"    // defined: the skeleton alone, at rest
+	Outlined = "outline"  // defined: standing, no feather on
 )
 
 // birdStances are the stances, each a kind for every species.
-var birdStances = []string{birdStanding, birdGliding, birdBones,
-	birdOutlined}
+var birdStances = []string{Standing, Gliding, Bones,
+	Outlined}
 
 // The fold of a wing at rest on the flank, in radians: the shoulder
 // swings the humerus back, the elbow brings the forearm forward, the
@@ -62,9 +62,9 @@ var (
 // pose is the bird's pose in stance.
 func (body *birdBody) pose(stance string) skeleton.Pose {
 	switch stance {
-	case birdStanding, birdOutlined:
+	case Standing, Outlined:
 		return body.standing()
-	case birdGliding:
+	case Gliding:
 		return body.gliding()
 	}
 	return body.grounded(skeleton.Pose{}, 0)
@@ -260,7 +260,7 @@ func (body *birdBody) legsDrawn(pose skeleton.Pose,
 // by an angle its seed draws, so no two birds lie alike.
 func (body *birdBody) jittered(pose skeleton.Pose) skeleton.Pose {
 	for i, feather := range body.feathers {
-		angle := birdJitter * body.from.swing(growing, i, 0)
+		angle := birdJitter * body.from.Swing(1, i, 0)
 		pose = pose.Compose(feather.name, skeleton.NewTurn(birdUp, angle))
 	}
 	return pose

@@ -1,4 +1,4 @@
-package manufacture
+package birds
 
 import (
 	"fmt"
@@ -235,7 +235,7 @@ func TestABirdsScapularsAreColouredAsTheBackAndCovertsAsTheWing(t *testing.T) {
 // TestNoBirdCovertOrScapularIsASpeck: each has some size along every axis.
 func TestNoBirdCovertOrScapularIsASpeck(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
-		frames := body.bones.Frames(body.pose(birdBones))
+		frames := body.bones.Frames(body.pose(Bones))
 		for _, feather := range body.feathers {
 			if feather.group != birdLesser && feather.group != birdScapular {
 				continue

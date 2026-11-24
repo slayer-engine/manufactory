@@ -10,7 +10,7 @@ func TestBirdProfilesExternalConstructorsMatchBaseline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, species := range book.file.keys() {
+	for _, species := range book.book.Species() {
 		for _, stance := range birdStances {
 			row, err := book.NewBird(species, stance)
 			if err != nil {

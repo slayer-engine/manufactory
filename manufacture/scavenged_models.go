@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	avian "github.com/janearc/slayer/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
 	"sync"
 )
 
@@ -54,7 +55,7 @@ var scavengedModels = sync.OnceValues(func() (map[string]func() (Kind, error), e
 		return nil, err
 	}
 	for _, species := range []string{"black-faced-spoonbill", "little-egret", "grey-heron", "pacific-reef-heron", "yellow-legged-gull", "white-tern", "great-frigatebird", "white-tailed-tropicbird"} {
-		for _, stance := range []string{birdStanding, birdGliding, birdBones, birdOutlined} {
+		for _, stance := range []string{avian.Standing, avian.Gliding, avian.Bones, avian.Outlined} {
 			add("bird-"+species+"-"+stance, func() (Kind, error) { return birds.NewBird(species, stance) })
 		}
 	}

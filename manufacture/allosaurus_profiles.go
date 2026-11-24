@@ -8,6 +8,7 @@ import (
 	"math"
 	"reflect"
 
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/manufacture/profilecheck"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
@@ -190,7 +191,7 @@ func (row theropodKind) made(from seed) (good, error) {
 		for _, x := range []float64{bounds.Min.X, bounds.Max.X} {
 			for _, y := range []float64{bounds.Min.Y, bounds.Max.Y} {
 				for _, z := range []float64{bounds.Min.Z, bounds.Max.Z} {
-					box = birdGrown(box, []maths.Vec{at.Out(maths.V(x, y, z))})
+					box = geometry.GrowBox(box, []maths.Vec{at.Out(maths.V(x, y, z))})
 				}
 			}
 		}

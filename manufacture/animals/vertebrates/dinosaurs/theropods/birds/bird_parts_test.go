@@ -1,4 +1,4 @@
-package manufacture
+package birds
 
 import (
 	"math"
@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -93,7 +94,7 @@ func birdLowestOf(body *birdBody, pieces []birdPiece,
 // birdSolid is whether corners reach further than birdTiniest along each
 // axis, so that the part they make is not a line or a speck.
 func birdSolid(corners []maths.Vec) bool {
-	box := birdGrown(maths.Box{Min: maths.V(math.Inf(1), math.Inf(1),
+	box := geometry.GrowBox(maths.Box{Min: maths.V(math.Inf(1), math.Inf(1),
 		math.Inf(1)), Max: maths.V(math.Inf(-1), math.Inf(-1),
 		math.Inf(-1))}, corners)
 	size := box.Max.Sub(box.Min)

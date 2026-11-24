@@ -75,19 +75,6 @@ func walrusPartIndex(sideIndex, part int) int {
 	return walrusHidePart + 1 + sideIndex*walrusHeadPartCount + part
 }
 
-// birdVertebraOf is the region of a vertebra's name, T, Ca or C, and
-// whether it is one.
-func birdVertebraOf(name string) (string, bool) {
-	for _, region := range []string{"Ca", "C", "T"} {
-		rest := name[min(len(region), len(name)):]
-		if len(name) > len(region) && name[:len(region)] == region &&
-			rest[0] >= '0' && rest[0] <= '9' {
-			return region, true
-		}
-	}
-	return "", false
-}
-
 // allosaurusBody lofts the trunk through the authored stations from tail
 // to snout, posed for the time in seconds.
 func allosaurusBody(seconds float64) (*mesh.Mesh, error) {

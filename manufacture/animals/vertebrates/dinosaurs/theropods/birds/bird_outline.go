@@ -1,4 +1,4 @@
-package manufacture
+package birds
 
 import (
 	"fmt"
