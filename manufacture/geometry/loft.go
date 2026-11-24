@@ -145,3 +145,10 @@ func JointLoft(centres []maths.Vec, radii [][2]float64, material *thing.Material
 	}
 	return LoftPiece(rings, material, at)
 }
+
+// HasArea rejects a repeated or nearly collinear triangle.
+func HasArea[F Triangle](one F) bool {
+	first, second := one[1].Sub(one[0]), one[2].Sub(one[0])
+	across := first.Cross(second)
+	return across.Dot(across) > 1e-12*1e-12*first.Dot(first)*second.Dot(second)
+}

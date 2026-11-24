@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"fmt"
@@ -14,7 +14,7 @@ import (
 // sealMold gathers the small closed pieces of one material, such as
 // corneas, lips and claws, into one mesh with smooth shading.
 type sealMold struct {
-	faces   surface
+	faces   [][3]maths.Vec
 	normals [][3]maths.Vec
 }
 
@@ -23,7 +23,7 @@ func (mold *sealMold) mesh() (*mesh.Mesh, error) {
 	if len(mold.faces) == 0 {
 		return nil, nil
 	}
-	return mold.faces.shaded(mold.normals)
+	return geometry.FaceMesh(mold.faces, mold.normals)
 }
 
 // sealFrame is a right-handed frame whose Z axis is normal, and whose X
@@ -51,8 +51,8 @@ const sealFrameLeast = 1e-6
 func (mold *sealMold) ellipsoid(centre maths.Vec, turn maths.Orientation,
 	radii maths.Vec, fine int,
 ) {
-	for _, one := range ball(cut{around: fine}) {
-		var placed face
+	for _, one := range geometry.Ball[[3]maths.Vec](fine) {
+		var placed [3]maths.Vec
 		var shading [3]maths.Vec
 		for corner, point := range one {
 			placed[corner] = centre.Add(turn.Out(maths.V(
@@ -101,8 +101,8 @@ func (mold *sealMold) lip(centre maths.Vec, turn maths.Orientation,
 // quad adds a quadrilateral as two triangles, with its corner normals.
 func (mold *sealMold) quad(corners, shading [4]maths.Vec) {
 	for _, three := range [2][3]int{{0, 1, 2}, {0, 2, 3}} {
-		one := face{corners[three[0]], corners[three[1]], corners[three[2]]}
-		if !one.hasArea() {
+		one := [3]maths.Vec{corners[three[0]], corners[three[1]], corners[three[2]]}
+		if !geometry.HasArea(one) {
 			continue
 		}
 		mold.faces = append(mold.faces, one)
@@ -132,9 +132,9 @@ func (mold *sealMold) tube(path []maths.Vec, radius []float64, sides int) {
 		}
 		rings[index] = ring
 	}
-	skin := alfaLoft{rings: rings}.skin(cut{})
+	skin := geometry.Loft[[3]maths.Vec](rings)
 	mold.faces = append(mold.faces, skin...)
-	mold.normals = append(mold.normals, creased(skin)...)
+	mold.normals = append(mold.normals, geometry.Creased(skin)...)
 }
 
 // SealLook is how a seal is dressed over its skin. Wet runs from dry to

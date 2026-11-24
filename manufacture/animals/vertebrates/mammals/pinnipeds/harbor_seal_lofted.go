@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"errors"
@@ -287,12 +287,12 @@ var harborSealForm = sealForm{profile: defaultPinniped("harbor-seal"), outline: 
 	source: sealWeddellSource, axillary: harborSealAxillary, scale: 1,
 	pelt: harborSealPelt}
 
-// sealLoftedKind is a seal whose head, neck and trunk are one surface
+// Loft is a seal whose head, neck and trunk are one surface
 // lofted through its form's outline, over the seal's skeleton, with a
 // cushion of flesh over each flipper's digits, the skin held by the
 // bones and posed by turning their joints. It is a still specimen in a
 // pose.
-type sealLoftedKind struct {
+type Loft struct {
 	// form is the species.
 	form sealForm
 	// pose is the joints' turns, in the rig's words.
@@ -310,14 +310,14 @@ var (
 	// sealBanana is a harbor seal hauled out with head and hind
 	// flippers held up off the ground, the fore flippers out on the
 	// ground beside the chest. Angles picked.
-	sealBanana = sealLoftedKind{form: harborSealForm, rests: true,
+	sealBanana = Loft{form: harborSealForm, rests: true,
 		wet: .45, lean: .15,
 		pose: SealRigPose{Yaw: .06, Pitch: -.62, HeadPitch: .55,
 			Fore: [2]float64{.35, .35}, Hind: [2]float64{.6, .6}}}
 	// sealStroke is a harbor seal swimming: the hind body swept to one
 	// side, the hind flippers turned the same way, the fore flippers a
 	// little off the flanks. Angles picked.
-	sealStroke = sealLoftedKind{form: harborSealForm, wet: 1,
+	sealStroke = Loft{form: harborSealForm, wet: 1,
 		pose: SealRigPose{Yaw: .38, Pitch: .04, HeadPitch: -.06,
 			Fore: [2]float64{.2, .2}, Hind: [2]float64{.4, -.4}}}
 )
@@ -328,7 +328,7 @@ const sealWhiskerReach = .1
 
 // stance is the kind's pose over the skeleton: every bone's motion and
 // the whole animal's lean about the first thoracic vertebra's head.
-func (kind sealLoftedKind) stance(made *sealBones) (sealStance, error) {
+func (kind Loft) stance(made *sealBones) (sealStance, error) {
 	frames, err := (&sealBound{made: made}).frames(kind.pose,
 		sealFirstThoracic)
 	if err != nil {
@@ -342,33 +342,30 @@ func (kind sealLoftedKind) stance(made *sealBones) (sealStance, error) {
 
 // made is the seal as one lofted body over its bones. It refuses a seed
 // that was not made.
-func (kind sealLoftedKind) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
+func (kind Loft) Build(number uint64) (Result, error) {
 	made, err := newSealBones(kind.form.profile)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	flippers, err := sealHeldFlippers(made)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	held := append([]sealHeld{sealHeldTrunk(made, kind.form.outline)},
 		flippers...)
 	stance, err := kind.stance(made)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	stance = stance.onGround(held)
-	return kind.dressed(made, held, stance, from.number)
+	return kind.dressed(made, held, stance, number)
 }
 
 // dressed is the held surfaces in the stance as the kind's parts: each
 // a mesh in the coat, then the eyes and whiskers on the skull.
-func (kind sealLoftedKind) dressed(made *sealBones, held []sealHeld,
+func (kind Loft) dressed(made *sealBones, held []sealHeld,
 	stance sealStance, number uint64,
-) (good, error) {
+) (Result, error) {
 	form := kind.form
 	hide := sealHide{pelt: form.pelt, outline: form.outline, seed: number,
 		wet: kind.wet}
@@ -377,7 +374,7 @@ func (kind sealLoftedKind) dressed(made *sealBones, held []sealHeld,
 	for index, part := range held {
 		skin, err := part.posed(stance)
 		if err != nil {
-			return good{}, err
+			return Result{}, err
 		}
 		bounds := skin.Bounds()
 		hide.limb = index > 0
@@ -396,7 +393,7 @@ func (kind sealLoftedKind) dressed(made *sealBones, held []sealHeld,
 	}, form.scale)...)
 	reach := maths.V(1, 1, 1).Scale(sealWhiskerReach * form.scale)
 	box = maths.Box{Min: box.Min.Sub(reach), Max: box.Max.Add(reach)}
-	return good{native: parts, extent: &box}, nil
+	return Result{Parts: parts, Bounds: box}, nil
 }
 
 // posed is the surface in a stance as a mesh that keeps its rest points
@@ -875,7 +872,92 @@ var monkSealForm = sealForm{profile: defaultPinniped("hawaiian-monk-seal"), outl
 
 // sealBasking is a monk seal asleep on a beach: nearly flat, the head
 // a little raised, the fore flippers out on the sand. Angles picked.
-var sealBasking = sealLoftedKind{form: monkSealForm, rests: true,
+var sealBasking = Loft{form: monkSealForm, rests: true,
 	wet: .2, lean: .05,
 	pose: SealRigPose{Yaw: -.08, Pitch: -.22, HeadPitch: .22,
 		Fore: [2]float64{.35, .35}, Hind: [2]float64{.6, .6}}}
+
+// checkLoft limits a profile to small changes around the scaffold it uses.
+// The fixed skeleton and flippers are not a general rig for arbitrary seals.
+// It also verifies that the posed trunk remains closed and carried.
+func (row Loft) checkLoft(reference sealOutline) error {
+	outline := row.form.outline
+	if len(outline) != len(reference) {
+		return fmt.Errorf("manufacture: seal loft must retain the scaffold stations")
+	}
+	for i, station := range outline {
+		base := reference[i]
+		if station.x != base.x || math.Abs(station.high-base.high) > .1*base.high ||
+			math.Abs(station.wide-base.wide) > .1*base.wide || math.Abs(station.centre-base.centre) > .1*base.high {
+			return fmt.Errorf("manufacture: seal loft station %d exceeds the shared rig's range", i)
+		}
+	}
+	bones, err := newSealBones(row.form.profile)
+	if err != nil {
+		return err
+	}
+	trunk := sealHeldTrunk(bones, outline)
+	if trunk.surface.open() != 0 {
+		return fmt.Errorf("manufacture: seal loft is not closed")
+	}
+	for _, influences := range trunk.holds {
+		weight := 0.0
+		for _, influence := range influences {
+			weight += influence.Weight()
+		}
+		if !(weight > 0) || !finite(weight) {
+			return fmt.Errorf("manufacture: seal loft has an unbound point")
+		}
+	}
+	flippers, err := sealHeldFlippers(bones)
+	if err != nil {
+		return err
+	}
+	stance, err := row.stance(bones)
+	if err != nil {
+		return err
+	}
+	stance = stance.onGround(append([]sealHeld{trunk}, flippers...))
+	if _, err = trunk.posed(stance); err != nil {
+		return fmt.Errorf("manufacture: invalid posed seal loft: %w", err)
+	}
+	return nil
+}
+
+// NewLoft selects and validates the profile's shared posed scaffold.
+func NewLoft(profile Profile, pose string) (Loft, error) {
+	var row Loft
+	var reference sealOutline
+	if profile.Form == "harbor-loft" {
+		if profile.AnkleForward != 0 {
+			return Loft{}, fmt.Errorf("manufacture: harbor-loft form has no forward ankle turn")
+		}
+		switch pose {
+		case "", "hauled":
+			row = sealBanana
+		case "swimming":
+			row = sealStroke
+		default:
+			return Loft{}, fmt.Errorf("manufacture: unsupported %s pose %q", profile.Kind, pose)
+		}
+		reference = harborSealOutline
+	} else if profile.Form == "monk-loft" {
+		if profile.AnkleForward != 0 {
+			return Loft{}, fmt.Errorf("manufacture: monk-loft form has no forward ankle turn")
+		}
+		if pose != "" && pose != "hauled" {
+			return Loft{}, fmt.Errorf("manufacture: unsupported %s pose %q", profile.Kind, pose)
+		}
+		row = sealBasking
+		reference = monkSealOutline
+	} else {
+		return Loft{}, fmt.Errorf("manufacture: unsupported pinniped form %q", profile.Form)
+	}
+	row.form.profile = profile
+	row.form.outline = profile.sealOutline()
+	row.form.scale = *profile.Length / sealLength
+	if err := row.checkLoft(reference); err != nil {
+		return Loft{}, err
+	}
+	return row, nil
+}

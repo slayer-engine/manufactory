@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"fmt"
@@ -147,7 +147,7 @@ func (rig *SealRig) HeadPoint(pose SealRigPose, rest maths.Vec) maths.Vec {
 // The globe behind that surface is enclosed by the posed head.
 func SealCornea() (*mesh.Mesh, error) {
 	const wide, tall, depth = .022, .017, .010
-	skin := ball(cut{around: 20})
+	skin := geometry.Ball[[3]maths.Vec](20)
 	normals := make([][3]maths.Vec, len(skin))
 	for i, face := range skin {
 		for j, point := range face {
@@ -155,7 +155,7 @@ func SealCornea() (*mesh.Mesh, error) {
 			normals[i][j] = maths.V(point.X/wide, point.Y/tall, point.Z/depth).Unit()
 		}
 	}
-	return skin.shaded(normals)
+	return geometry.FaceMesh(skin, normals)
 }
 
 // frame follows a length-preserving spine. Integrating a unit tangent
@@ -395,7 +395,7 @@ func (bound *sealBound) spine(turns skeleton.Pose, pose SealRigPose,
 	start float64,
 ) (skeleton.Pose, error) {
 	names := bound.aft(start)
-	return pinnipedSpinePose(turns, names, -pose.Pitch, pose.Yaw, bound.ranges,
+	return SpinePose(turns, names, -pose.Pitch, pose.Yaw, bound.ranges,
 		func(turns skeleton.Pose, name string, flex, bend float64) (skeleton.Pose, error) {
 			return bound.turn(turns, name, flex, bend, 0)
 		})
@@ -569,24 +569,21 @@ var harborSealRelaxed = SealRigPose{
 
 // made is the harbor seal in the kind's look, seeded from the seed. It
 // refuses a seed that was not made.
-func (kind harborSealKind) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
+func (kind harborSealKind) made(number uint64) (Result, error) {
 	look := kind.look
-	look.Seed = from.number
+	look.Seed = number
 	rig := NewHarborSealRig()
 	skin, err := rig.Skin(kind.pose)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	fur, err := rig.Fur(kind.pose, look)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	anatomy, err := rig.Parts(kind.pose, look)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	skinLook, hairLook := rig.Materials(look)
 	parts := []thing.Thing{
@@ -596,7 +593,7 @@ func (kind harborSealKind) made(from seed) (good, error) {
 	parts = append(parts, anatomy...)
 	// Conservative static extent includes the whiskers and the flippers.
 	box := sealStudyExtent
-	return good{native: parts, extent: &box}, nil
+	return Result{Parts: parts, Bounds: box}, nil
 }
 
 // harborSealBonesKind is the harbor seal's skeleton alone, at rest, in
@@ -608,26 +605,23 @@ var sealBone = maths.RGB(.62, .57, .48)
 
 // made is the harbor seal's skeleton alone, bones without skin. It refuses
 // a seed that was not made.
-func (kind harborSealBonesKind) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
+func (kind harborSealBonesKind) made() (Result, error) {
 	made, err := newSealBones(kind.profile)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	points, faces := made.bones.Draw(made.bones.Frames(skeleton.Pose{}),
 		made.forms)
 	solid, err := mesh.NewWithRestPoints(points, points, faces, nil, false)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	look := &thing.Material{Name: "harbor seal bone", Colour: sealBone,
 		Gloss: .08, Satin: .5}
 	parts := []thing.Thing{{Shape: solid, Material: look,
 		Motion: thing.Still(maths.Local())}}
 	box := solid.Bounds()
-	return good{native: parts, extent: &box}, nil
+	return Result{Parts: parts, Bounds: box}, nil
 }
 
 // baySealKind preserves the original bay scene's phase-zero bottling pose,
@@ -636,19 +630,16 @@ type baySealKind struct{}
 
 // made is the bay scene's seal as one posed specimen: skin, eyes and
 // whiskers. It refuses a seed that was not made.
-func (baySealKind) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
+func (baySealKind) made() (Result, error) {
 	rig := NewSealRig()
 	pose := SealRigPose{Yaw: .18, Pitch: -.20, HeadPitch: -.86, Fore: [2]float64{-.26, -.20}}
 	skin, err := rig.Skin(pose)
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	cornea, err := SealCornea()
 	if err != nil {
-		return good{}, err
+		return Result{}, err
 	}
 	coat := &thing.Material{Name: "wet dark harbor seal", Colour: maths.RGB(.068, .063, .055), Texture: baySealWetPaint{spots: HarborSealCoat(407)}, Gloss: .42, Satin: .33, Index: 1.43}
 	eyeLook := &thing.Material{Name: "harbor seal eye", Colour: maths.RGB(.010, .008, .007), Gloss: .41, Satin: .28}
@@ -679,7 +670,7 @@ func (baySealKind) made(from seed) (good, error) {
 	}
 	// Conservative static extent includes the whiskers and rotated corneas.
 	box := sealStudyExtent
-	return good{native: parts, extent: &box}, nil
+	return Result{Parts: parts, Bounds: box}, nil
 }
 
 type baySealWetPaint struct{ spots texture.Texture }
@@ -700,3 +691,15 @@ func (coat baySealWetPaint) Within(point maths.Vec, footprint float64) maths.Lig
 	noseColour := maths.RGB(.014, .012, .011).Scale(1 - .67*nostril)
 	return wet.Scale(1 - nose).Add(noseColour.Scale(nose))
 }
+
+// Result is a made seal's immutable parts and conservative extent.
+type Result struct {
+	Parts  []thing.Thing
+	Bounds maths.Box
+}
+
+func Detailed(look SealLook, number uint64) (Result, error) {
+	return (harborSealKind{look: look, pose: harborSealRelaxed}).made(number)
+}
+func Bones(profile Profile) (Result, error) { return (harborSealBonesKind{profile: profile}).made() }
+func Bay() (Result, error)                  { return (baySealKind{}).made() }

@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"math"
@@ -124,10 +124,7 @@ func TestSealShoulderAvoidsCrossingsDuringReach(t *testing.T) {
 
 func TestSealShoulderKeepsTheAuthoredBankingReachClear(t *testing.T) {
 	for _, start := range []float64{-.16, .30, .52} {
-		rig, err := NewSealRigWithFlex(start)
-		if err != nil {
-			t.Fatal(err)
-		}
+		rig := newSealRig(start)
 		for step := range 13 {
 			reach := float64(step) / 12
 			skin, err := rig.Skin(SealRigPose{

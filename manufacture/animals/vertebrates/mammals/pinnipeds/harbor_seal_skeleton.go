@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"fmt"
@@ -358,7 +358,7 @@ func sealSideName(side float64) string {
 // curved round an ellipse inside the skin's section, the first ten
 // reaching the breastbone and the rest floating shorter.
 func sealRibs(made *sealBones) error {
-	return pinnipedRibs(made.profile.Thoracic, func(rib int, side float64) error {
+	return Ribs(made.profile.Thoracic, func(rib int, side float64) error {
 		head, tail, _ := made.ends(fmt.Sprintf("thoracic%d", rib))
 		middle := head.Add(tail).Scale(.5)
 		return sealRib(made, rib, side, middle)

@@ -3,6 +3,7 @@ package manufacture
 import (
 	"errors"
 	"fmt"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
@@ -295,7 +296,7 @@ func walrusBendingJoints(profile pinnipedProfile) []string {
 // phase of their stroke: the hind flippers sweep side to side at the
 // ankle, the fore flippers at the shoulder.
 func (rig *walrusRig) stroke(pose skeleton.Pose, yaw, phase float64) skeleton.Pose {
-	pose, _ = pinnipedSpinePose(pose, walrusBendingJoints(rig.body.profile), 0, yaw,
+	pose, _ = pinnipeds.SpinePose(pose, walrusBendingJoints(rig.body.profile), 0, yaw,
 		func(string) (float64, float64) { return 0, 1 },
 		func(p skeleton.Pose, joint string, _, bend float64) (skeleton.Pose, error) {
 			return p.Compose(joint, skeleton.NewTurn(walrusUpAxis, bend)), nil

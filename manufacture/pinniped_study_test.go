@@ -18,8 +18,8 @@ func TestPinnipedStudiesSelectProfiledDrawnRigs(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		study, ok := row.how.(harborSealKind)
-		if !ok || study.look.Wet != tc.wet || study.look.Nostrils != tc.nostrils {
+		study, ok := row.how.(sealKind)
+		if !ok || study.form != sealDetail || study.look.Wet != tc.wet || study.look.Nostrils != tc.nostrils {
 			t.Fatalf("%s: %#v", tc.name, row.how)
 		}
 	}
@@ -27,7 +27,7 @@ func TestPinnipedStudiesSelectProfiledDrawnRigs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := row.how.(baySealKind); !ok {
+	if study, ok := row.how.(sealKind); !ok || study.form != sealBay {
 		t.Fatal("bay did not select its original rig")
 	}
 	for _, tc := range [][2]string{{"harbor-seal", "unknown"}, {"walrus", "bay"}, {"missing", "bay"}} {
@@ -50,11 +50,11 @@ func TestPinnipedStudiesSelectProfiledDrawnRigs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if custom.how.(harborSealKind).look.Wet != .4 {
+	if custom.how.(sealKind).look.Wet != .4 {
 		t.Fatal("profile look ignored")
 	}
 	original, err := base.NewPinnipedStudy("harbor-seal", "detailed-wet")
-	if err != nil || original.how.(harborSealKind).look.Wet != .85 {
+	if err != nil || original.how.(sealKind).look.Wet != .85 {
 		t.Fatal("another book changed the original")
 	}
 }

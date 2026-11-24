@@ -3,6 +3,7 @@ package manufacture
 import (
 	"errors"
 	"fmt"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
 	"math"
 	"sync"
 
@@ -341,7 +342,7 @@ func walrusTailTaper(run walrusRegion, i int) float64 {
 // breastbone under the first ribs.
 func walrusRibcage(body *walrusBones) {
 	const ribThickness = .015
-	_ = pinnipedRibs(body.profile.Thoracic, func(number int, side float64) error {
+	_ = pinnipeds.Ribs(body.profile.Thoracic, func(number int, side float64) error {
 		owner := fmt.Sprintf("thoracic %d", number)
 		vertebra, _ := body.bone(owner)
 		at := vertebra.Head().Add(vertebra.Tail()).Scale(.5)

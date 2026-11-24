@@ -41,7 +41,7 @@ type walrusStation struct{ behind, wide, top, bottom, square float64 }
 // walrusStations is the outline from the nose to the tail. Picked, as
 // said above. The underside from the shoulders back lies a little under
 // the ground, so that the ground flattens it.
-var walrusStations = defaultPinniped("walrus").walrusStations()
+var walrusStations = walrusStationsOf(defaultPinniped("walrus"))
 
 const (
 	// walrusPadFlesh is how far the face of the muzzle pads lies in front
@@ -98,7 +98,7 @@ func (rig *walrusRig) outline() (*walrusOutline, error) {
 	}
 	rig.outlineOnce.Do(func() {
 		rig.cachedOutline, rig.outlineFault = walrusOutlineOf(
-			walrusSections(rig.body.profile.walrusStations(), walrusNoseAt(rig.frame)))
+			walrusSections(walrusStationsOf(rig.body.profile), walrusNoseAt(rig.frame)))
 	})
 	return rig.cachedOutline, rig.outlineFault
 }
@@ -331,7 +331,7 @@ func (section walrusSection) area(floor float64) float64 {
 }
 
 // walrusStations copies the authored outline into the scaffold's units.
-func (profile pinnipedProfile) walrusStations() []walrusStation {
+func walrusStationsOf(profile pinnipedProfile) []walrusStation {
 	stations := make([]walrusStation, len(profile.WalrusOutline))
 	for i, row := range profile.WalrusOutline {
 		stations[i] = walrusStation{behind: row[0], wide: row[1], top: row[2], bottom: row[3], square: row[4]}
@@ -339,27 +339,10 @@ func (profile pinnipedProfile) walrusStations() []walrusStation {
 	return stations
 }
 
-func validWalrusStations(rows [][5]float64) bool {
-	if len(rows) < 2 || len(rows) > 64 {
-		return false
-	}
-	for i, row := range rows {
-		for _, value := range row {
-			if !finite(value) {
-				return false
-			}
-		}
-		if row[0] < 0 || row[0] > 4 || row[1] <= 0 || row[1] > 1 || row[2] <= row[3] || row[2] > 2 || row[3] < -1 || row[4] < 1 || row[4] > 5 || (i > 0 && row[0] <= rows[i-1][0]) {
-			return false
-		}
-	}
-	return true
-}
-
 // checkWalrusOutline permits a small change to trunk dimensions on the
 // existing rig; its head and flipper attachments still use fixed anatomy.
 func (rig *walrusRig) checkWalrusOutline() error {
-	stations := rig.body.profile.walrusStations()
+	stations := walrusStationsOf(rig.body.profile)
 	if len(stations) != len(walrusStations) {
 		return fmt.Errorf("walrus: outline must retain scaffold stations")
 	}

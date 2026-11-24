@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"math"
@@ -108,10 +108,7 @@ func TestSealRigMovesFlexStartWithoutChangingTheRestSkin(t *testing.T) {
 	basePoints := base.Points()
 	var tails []maths.Vec
 	for _, start := range []float64{-.16, .30, .52} {
-		rig, err := NewSealRigWithFlex(start)
-		if err != nil {
-			t.Fatal(err)
-		}
+		rig := newSealRig(start)
 		rest, err := rig.Skin(SealRigPose{})
 		if err != nil {
 			t.Fatal(err)

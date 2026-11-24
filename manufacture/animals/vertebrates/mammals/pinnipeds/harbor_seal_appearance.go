@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"math"

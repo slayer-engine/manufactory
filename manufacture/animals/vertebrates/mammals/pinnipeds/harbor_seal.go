@@ -1,4 +1,4 @@
-package manufacture
+package pinnipeds
 
 import (
 	"github.com/janearc/slayer/manufacture/geometry"
@@ -49,9 +49,9 @@ func sealRestRings() [][]maths.Vec {
 			share := float64(step) / subdivisions
 			section := sealSection{
 				x:      low.x + (high.x-low.x)*share,
-				y:      alfaHermite(before.y, low.y, high.y, after.y, share),
-				width:  alfaHermite(before.width, low.width, high.width, after.width, share),
-				height: alfaHermite(before.height, low.height, high.height, after.height, share),
+				y:      geometry.CatmullRom(before.y, low.y, high.y, after.y, share),
+				width:  geometry.CatmullRom(before.width, low.width, high.width, after.width, share),
+				height: geometry.CatmullRom(before.height, low.height, high.height, after.height, share),
 			}
 			rings = append(rings, sealBodyRing(section))
 		}

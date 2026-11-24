@@ -1,8 +1,7 @@
-package manufacture
+package pinnipeds
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"strings"
 
@@ -30,15 +29,6 @@ var sealOpenings = [...]sealOpening{
 // flippers grow out of the same indexed shell as the trunk and head.
 func NewSealRig() *SealRig {
 	return newSealRig(sealShoulder)
-}
-
-// NewSealRigWithFlex uses the same rest skin with a different spine
-// articulation. The start is an X coordinate in metres on the rest body.
-func NewSealRigWithFlex(start float64) (*SealRig, error) {
-	if math.IsNaN(start) || start < -.16 || start > .52 {
-		return nil, fmt.Errorf("seal rig: flex start outside [-0.16, 0.52] m")
-	}
-	return newSealRig(start), nil
 }
 
 // newSealRig is the rig of the unposed body; start is the station along
