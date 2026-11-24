@@ -3,6 +3,9 @@ package manufacture
 import (
 	"strings"
 	"testing"
+
+	"github.com/janearc/slayer/manufacture/plants/cacti"
+	"gopkg.in/yaml.v3"
 )
 
 func TestCactusProfilesConstructSaguaro(t *testing.T) {
@@ -76,7 +79,13 @@ func TestCactusProfileBooksKeepTheirOwnSpineMeshes(t *testing.T) {
 
 func TestCactusProfileRequiresEveryNumericValue(t *testing.T) {
 	base := string(cactusProfilesRaw)
-	for _, field := range cactusSpeciesFields {
+	var document struct {
+		Profiles []struct{ Values map[string]float64 }
+	}
+	if err := yaml.Unmarshal(cactusProfilesRaw, &document); err != nil {
+		t.Fatal(err)
+	}
+	for field := range document.Profiles[0].Values {
 		t.Run(field, func(t *testing.T) {
 			lines := strings.Split(base, "\n")
 			prefix := "      " + field + ":"
@@ -160,5 +169,29 @@ func TestCactusProfileRejectsUnmeshableSpines(t *testing.T) {
 		if _, err := row.how.(columnarCactus).spine(detail); err != nil {
 			t.Fatalf("%s spine: %v", detail, err)
 		}
+	}
+}
+
+func TestCactusFamilySnapshotsConstructionPolicy(t *testing.T) {
+	policy := cactusPolicy()
+	book, err := cacti.Read("cactus.yaml", cactusProfilesRaw, policy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	row, err := book.New("saguaro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := row.Value("curve-quick")
+	policy.Lookup = nil
+	policy.Details[0] = "changed"
+	if row.Value("curve-quick") != before {
+		t.Fatal("book retained mutable policy callback")
+	}
+	if err := row.Validate(); err != nil {
+		t.Fatalf("book retained mutable policy details: %v", err)
+	}
+	if _, err := cacti.Read("bad.yaml", cactusProfilesRaw, policy); err == nil {
+		t.Fatal("accepted missing policy lookup")
 	}
 }

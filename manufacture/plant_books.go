@@ -61,8 +61,8 @@ func (book *PlantBook) HasSpecies(name string) bool {
 		_, ok := book.fern.profiles.Get(name)
 		return ok
 	case "cactus":
-		_, ok := book.cactus.profiles[name]
-		return ok
+		_, err := book.cactus.book.New(name)
+		return err == nil
 	}
 	return false
 }
@@ -80,7 +80,7 @@ func (book *PlantBook) Species() []string {
 	case "fern":
 		return book.fern.profiles.Species()
 	case "cactus":
-		return slices.Sorted(maps.Keys(book.cactus.profiles))
+		return book.cactus.book.Species()
 	}
 	return nil
 }
