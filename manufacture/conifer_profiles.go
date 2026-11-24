@@ -12,7 +12,7 @@ import (
 	"github.com/janearc/slayer/research"
 )
 
-//go:embed conifer-profiles.yaml
+//go:embed plants/conifers/conifer-profiles.yaml
 var defaultConiferProfilesRaw []byte
 
 var defaultConiferProfiles = mustConiferProfiles(defaultConiferProfilesRaw)

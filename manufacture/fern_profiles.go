@@ -7,7 +7,7 @@ import (
 	"github.com/janearc/slayer/manufacture/plants/ferns"
 )
 
-//go:embed fern-profiles.yaml
+//go:embed plants/ferns/fern-profiles.yaml
 var fernProfilesRaw []byte
 
 // FernProfiles is a checked, immutable book of authored fern profiles.

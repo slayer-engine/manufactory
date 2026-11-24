@@ -11,7 +11,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-//go:embed plant-profiles.yaml
+//go:embed plants/plant-profiles.yaml
 var plantProfilesRaw []byte
 
 //go:embed plant-choices.yaml

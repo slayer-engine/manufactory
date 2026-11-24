@@ -8,7 +8,7 @@ import (
 	"github.com/janearc/slayer/manufacture/profilecheck"
 )
 
-//go:embed cactus-profiles.yaml
+//go:embed plants/cacti/cactus-profiles.yaml
 var cactusProfilesRaw []byte
 
 // cactusSpeciesFields are authored dimensions and looks. Detail and resource
