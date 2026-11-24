@@ -18,8 +18,8 @@ import (
 // hung by its bladders: its stipes lean downstream with a current, and a
 // swell's orbit takes the water's motion down the stipe, less with depth.
 //
-// The swell and the current come from a named condition in the file, by
-// the kind's name; the swell moves with time (MakeAtTime), travelling
+// The swell and the current come from the profile's named water condition;
+// the swell moves with time (MakeAtTime), travelling
 // toward plus x, and the current runs toward plus x. A set turns the
 // thing by its heading to point them where it wants.
 //
@@ -27,13 +27,8 @@ import (
 // bladder and stipe is a placement of a shared mesh, so what a forest
 // stores in faces does not grow with its plants.
 
-// The kinds' names. A name followed by a hyphen and a condition's name
-// is the kind in that water; the bare name is KelpWater.
-const (
-	KelpKind       = "giant-kelp"
-	KelpForestKind = "kelp-forest"
-	KelpWater      = "moderate"
-)
+// defaultKelpWater is the water used when a profile omits a condition.
+const defaultKelpWater = "moderate"
 
 // kelpFloat is the matter a gas bladder is of, after body and leaf.
 const kelpFloat slot = 2 // defined: the third matter a plant has
@@ -56,21 +51,6 @@ type kelpRow struct {
 	water   string
 	forest  bool
 	profile *KelpProfiles
-}
-
-// kelpRows are the kinds, a plant and a forest in each water the file
-// names. A file that cannot be read stops the build.
-func kelpRows() map[string]maker {
-	if kelpError != nil {
-		panic(kelpError)
-	}
-	rows := map[string]maker{KelpKind: kelpRow{water: KelpWater},
-		KelpForestKind: kelpRow{water: KelpWater, forest: true}}
-	for name := range kelpRead.Conditions {
-		rows[KelpKind+"-"+name] = kelpRow{water: name}
-		rows[KelpForestKind+"-"+name] = kelpRow{water: name, forest: true}
-	}
-	return rows
 }
 
 // made is the kelp at time nought.

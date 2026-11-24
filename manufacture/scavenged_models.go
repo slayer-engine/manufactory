@@ -16,6 +16,19 @@ var scavengedModels = sync.OnceValues(func() (map[string]func() (Kind, error), e
 			collision = addScavengedModel(models, name, makeModel)
 		}
 	}
+	if kelpError != nil {
+		return nil, kelpError
+	}
+	for _, forest := range []bool{false, true} {
+		prefix := "giant-kelp"
+		if forest {
+			prefix = "kelp-forest"
+		}
+		add(prefix, func() (Kind, error) { return defaultKelpProfiles.NewGiantKelp(defaultKelpWater, forest) })
+		for _, water := range []string{"slack", "moderate", "surge"} {
+			add(prefix+"-"+water, func() (Kind, error) { return defaultKelpProfiles.NewGiantKelp(water, forest) })
+		}
+	}
 	plants := &PlantProfiles{profiles: plantProfiles}
 	for _, name := range []string{"valley-oak", "alder", "poplar", "manzanita", "chaparral-brush", "joshua-tree", "kandelia-obovata", "aegiceras-corniculatum", "avicennia-marina", "bruguiera-gymnorhiza", "sonneratia-apetala", "pandanus-tectorius", "scaevola-taccada", "metrosideros-polymorpha", "barringtonia-asiatica", "quercus-ilex", "erica-arborea", "salix-alba"} {
 		add(name, func() (Kind, error) { return plants.NewPlant(name) })

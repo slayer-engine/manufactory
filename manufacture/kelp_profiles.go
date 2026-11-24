@@ -18,6 +18,14 @@ type KelpProfiles struct {
 	kit  func() (*kelpKit, error)
 }
 
+// EmbeddedAlgaBook returns an independent copy of the default species book.
+func EmbeddedAlgaBook(family string) (string, []byte, error) {
+	if family != "kelp" {
+		return "", nil, fmt.Errorf("manufacture: unknown alga family %q", family)
+	}
+	return "kelp.yaml", append([]byte(nil), kelpRaw...), nil
+}
+
 // ReadKelpProfiles checks and freezes a book before any recipe uses it.
 func ReadKelpProfiles(file string, raw []byte) (*KelpProfiles, error) {
 	book, err := readKelp(raw)
@@ -43,7 +51,7 @@ func (profiles *KelpProfiles) NewKelp(options KelpOptions) (Kind, error) {
 	}
 	condition := options.Condition
 	if condition == "" {
-		condition = KelpWater
+		condition = defaultKelpWater
 	}
 	if _, ok := profiles.book.Conditions[condition]; !ok {
 		return Kind{}, fmt.Errorf("manufacture: unknown kelp water %q", condition)

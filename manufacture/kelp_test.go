@@ -6,6 +6,15 @@ import (
 	"time"
 )
 
+func testKelp(t *testing.T, forest bool) Kind {
+	t.Helper()
+	row, err := defaultKelpProfiles.NewGiantKelp(defaultKelpWater, forest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return row
+}
+
 // TestKelpFiguresAreSound checks that the file reads and that every
 // figure has a basis the file allows.
 func TestKelpFiguresAreSound(test *testing.T) {
@@ -39,10 +48,7 @@ func TestKelpRefusesAFigureWithNoBasis(test *testing.T) {
 // TestKelpHonoursItsSeed checks that a seed makes the same plant each time
 // and that another seed makes another.
 func TestKelpHonoursItsSeed(test *testing.T) {
-	row, err := kindNamed(KelpKind)
-	if err != nil {
-		test.Fatal(err)
-	}
+	row := testKelp(test, false)
 	first, err := makeOf(row, sow(1))
 	again, err2 := makeOf(row, sow(1))
 	other, err3 := makeOf(row, sow(2))
@@ -61,7 +67,7 @@ func TestKelpHonoursItsSeed(test *testing.T) {
 
 // TestKelpRefusesAnUnsownSeed is the anti-test for the seed's guard.
 func TestKelpRefusesAnUnsownSeed(test *testing.T) {
-	row, _ := kindNamed(KelpKind)
+	row := testKelp(test, false)
 	if _, err := makeOf(row, seed{}); err == nil {
 		test.Fatal("a seed nobody sowed made a plant")
 	}
@@ -70,8 +76,8 @@ func TestKelpRefusesAnUnsownSeed(test *testing.T) {
 // TestKelpForestStoresNoMoreFacesThanAPlant checks that a forest shares
 // its meshes: the faces stored do not grow with the plants.
 func TestKelpForestStoresNoMoreFacesThanAPlant(test *testing.T) {
-	plant, _ := kindNamed(KelpKind)
-	forest, _ := kindNamed(KelpForestKind)
+	plant := testKelp(test, false)
+	forest := testKelp(test, true)
 	one, err := makeOf(plant, sow(3))
 	many, err2 := makeOf(forest, sow(3))
 	if err != nil || err2 != nil {
@@ -111,7 +117,7 @@ func TestKelpLeansWithACurrent(test *testing.T) {
 
 // TestKelpMovesWithTime checks that a deforming kind is one.
 func TestKelpMovesWithTime(test *testing.T) {
-	row, _ := kindNamed(KelpKind)
+	row := testKelp(test, false)
 	if !Deforms(row) {
 		test.Fatal("kelp is not a deforming kind")
 	}

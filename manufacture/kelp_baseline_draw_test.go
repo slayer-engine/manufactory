@@ -3,6 +3,7 @@
 package manufacture
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -20,7 +21,12 @@ func TestKelpKeepsPreProfileGeometry(t *testing.T) {
 		{"giant-kelp-surge", [4]string{"b2eab22d6cc60131f9362ce570d0587d6e1839ac7f6684e5da94dc03889e4371", "11b82dcf7eaa95f98f64f72f8fd1b10399b14d20148580a5d21cc207c4b2db02", "ff34ab8890d52d3d2a48c8402d54851d00e6bc939d0a78f946b4ecd2d7000c87", "9985a0cc1379cbb88372dd63e11d1fa48c0782bc3a3ff2b3ca6f723eed6ccd31"}},
 		{"kelp-forest-moderate", [4]string{"d547b987b839198c48761ad11af4e5811ab379de580ecb3bc2a7da153b2dee70", "2c3500768334d9d3461f607b5c8977e4aab66df780b8d4dc909e06bfb0cbcb15", "1990312e64db8186feea604957f8f06f0ae5f140ea9522459cf088f854696fba", "1b7cff05c3ab92efc5e8862210ee63c24cc23b4e7a92079b7081026ce5177e49"}},
 	} {
-		row, err := KindNamed(sample.name)
+		forest := strings.HasPrefix(sample.name, "kelp-forest")
+		condition := strings.TrimPrefix(sample.name, "giant-kelp-")
+		if forest {
+			condition = strings.TrimPrefix(sample.name, "kelp-forest-")
+		}
+		row, err := defaultKelpProfiles.NewGiantKelp(condition, forest)
 		if err != nil {
 			t.Fatal(err)
 		}

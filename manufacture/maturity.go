@@ -231,9 +231,10 @@ func familyOf(how maker) string {
 		return "summit instrument"
 	case personalTelescope:
 		return "personal telescope"
-	case physicalSpruce, conifer, seasonalPlant, saguaro, shootKind, fern,
-		kelpRow:
+	case physicalSpruce, conifer, seasonalPlant, saguaro, shootKind, fern:
 		return "plant"
+	case kelpRow:
+		return "alga"
 	case yardEquipment, owlShelter, guideLauncher, scaffolding, j58Stand:
 		return "site equipment"
 	case truck:

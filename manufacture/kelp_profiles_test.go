@@ -51,6 +51,20 @@ func TestKelpProfilesSelectCheckedVariants(t *testing.T) {
 	}
 }
 
+func TestKelpRetiresPublicVariantsButPreservesClusterPopulation(t *testing.T) {
+	for _, prefix := range []string{"giant-kelp", "kelp-forest"} {
+		for _, suffix := range []string{"", "-slack", "-moderate", "-surge"} {
+			name := prefix + suffix
+			if _, err := KindNamed(name); err == nil {
+				t.Errorf("retired public kind %q remains", name)
+			}
+			if _, err := scavengedModel(name); err != nil {
+				t.Errorf("historical cluster variant %q: %v", name, err)
+			}
+		}
+	}
+}
+
 // A book owns its checked values, including the shared mesh kit, even if the
 // caller changes its source bytes or reads a different book later.
 func TestKelpProfilesFreezeTheirSource(t *testing.T) {
