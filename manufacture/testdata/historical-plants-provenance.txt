@@ -24,17 +24,21 @@ SHA-256:
 Producer consolidation, 2026-11-24
 
 The original plant producer's exact source is retained as the patch
-history/historical-plant-producer.patch against the unchanged selected public
-producer (SHA-256 3551acf3fca97e5c118f0c3b76db5342bd4d2a56386471ada6185d2287328094).
+history/historical-plant-producer.patch against the reconstructed original selected
+public producer (SHA-256 3551acf3fca97e5c118f0c3b76db5342bd4d2a56386471ada6185d2287328094).
 To reconstruct the original source without repository history:
 
     cp manufacture/testdata/geometry_sample_selected.go /tmp/historical_plant_sample.go
+    patch -s /tmp/historical_plant_sample.go < manufacture/testdata/history/historical-selected-producer.patch
     patch -s /tmp/historical_plant_sample.go < manufacture/testdata/history/historical-plant-producer.patch
 
 The zero-context patch has SHA-256
 a2e69ccde5b64295425afb2c3c5865cb49647ddab246938303f6929953895e99.
 The reconstructed source has the original SHA-256 recorded above. The
-unchanged selected public producer was also compiled against f11cfac2 and
+original selected public producer was also compiled against f11cfac2 and
 run once per directly registered plant name; all 96 rows matched this
 capture byte for byte. Its additive Sphere and Tube tags do not change the
 plant meshes' fingerprint bytes.
+
+The original selected producer is reconstructed as documented in
+historical-selected-producer-provenance.txt.

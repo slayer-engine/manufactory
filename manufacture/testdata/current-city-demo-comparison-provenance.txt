@@ -22,3 +22,6 @@ SHA-256:
   current binary     d3785b7b0db41e7c1643f4dffb64682dbd7bfcf96226895c17c759d77f499b77
   14 current rows    b392596f9e043102495965764936ec7f33b28a3fcd31d8bf25aff5cce4413abf
   JSONL log          39010e18555184e4f032c462928f671c7c1bc4bf62dd1738fa9962c38dde3f2e
+
+The original selected producer is reconstructed as documented in
+historical-selected-producer-provenance.txt.

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"hash"
 	"os"
-	"strconv"
 	"sort"
+	"strconv"
 
 	"github.com/janearc/slayer/manufacture"
 	"github.com/janearc/slayer/maths"

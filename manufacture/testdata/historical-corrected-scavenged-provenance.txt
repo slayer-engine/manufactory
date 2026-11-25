@@ -36,3 +36,6 @@ values below identify the inputs and exact corrected source:
   f8 good.go       483e7984252e12831cf285e027426afc14174930efcf89568c93d38dc46bb4bd
   correction patch 1d5b3101ed51a07893dc77fadaa71f9097e2aa618c0bd32bcb82795c36d00ded
   corrected good.go fdabbab096eca5b70bb5d36687082e5a415b61d5983dca5515d95b885f882245
+
+The original selected producer is reconstructed as documented in
+historical-selected-producer-provenance.txt.

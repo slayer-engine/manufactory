@@ -37,3 +37,6 @@ SHA-256:
   selected sample producer   3551acf3fca97e5c118f0c3b76db5342bd4d2a56386471ada6185d2287328094
   bounded capture driver     4cbf5a388407325fa453b82e75c25d6a6dbf7aa2b13fb0d9ed353dba37dff22f
   both demo records          8214df26692aad6f8f1aad354a70adb4ca6f8cd41bfdfc10eaa8e7c3a246a91f
+
+The original selected producer is reconstructed as documented in
+historical-selected-producer-provenance.txt.

@@ -72,3 +72,6 @@ Both source patches use zero context; apply each from the appropriate
 historical checkout with git apply --unidiff-zero. Applying the production
 patch to f8 and the probe patch to each of the three named control bases
 reconstructed every corresponding source file byte-for-byte.
+
+The original selected producer is reconstructed as documented in
+historical-selected-producer-provenance.txt.

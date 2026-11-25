@@ -45,3 +45,6 @@ SHA-256:
   selected names            cd6d0ef8821776e2c33f02dbfe5ba47eb800d4fb3b1ee2580149c00e8483a486
   475 unmodified rows       1755cd9044a22d18090e79e0207f696d1e185937d5075d967e1d390921a88a83
   latest capture driver     22fb737579a3bdf6e9a0fccab6f483169020b3540864275b02bb08435221e781
+
+The original selected producer is reconstructed as documented in
+historical-selected-producer-provenance.txt.
