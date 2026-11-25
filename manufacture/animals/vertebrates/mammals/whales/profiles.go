@@ -95,13 +95,17 @@ func (book *Book) Get(name string) (Profile, bool) {
 	return p, found
 }
 
-// Swim, SpyHop and Bones construct the selected profile's own model.
+// Swim constructs the selected profile's swimming model.
 func (p Profile) Swim(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	return p.model.swimming(phase, at, p.Palette, p.Satin)
 }
+
+// SpyHop constructs the selected profile in its spy-hop pose.
 func (p Profile) SpyHop(at maths.Subspace) ([]thing.Thing, error) {
 	return p.model.spyHop(at, p.Palette, p.Satin)
 }
+
+// Bones constructs the selected profile's skeleton.
 func (p Profile) Bones(at maths.Subspace) ([]thing.Thing, error) { return p.model.orcaBones(at) }
 
 var canonicalOrca *orcaModel

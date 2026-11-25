@@ -6,11 +6,10 @@ import (
 	"github.com/janearc/slayer/maths/strategies"
 )
 
-// the size and the sight of a kind, asked before anything is made: a plan
-// of a set asks each kind how big it is and whether a camera sees it, and
-// builds only what it needs. A kind answers extent from its recipe's
-// numbers; one that cannot yet is declared for greedyExtent, which makes
-// the thing once to say how big it is.
+// A set's plan asks how big each kind is and whether a camera sees it,
+// then builds only what it needs. A kind answers from its recipe's numbers;
+// one that cannot yet is declared for greedyExtent, which makes the thing
+// once to say how big it is.
 
 // extentOf is the box of a kind from a seed, or why there is none. It is
 // the one door, as makeOf is: a kind with no maker and a seed not sown are
@@ -111,11 +110,9 @@ func seenObject(row interface{ Extent() (maths.Box, error) }, at maths.Subspace,
 	return by.Cover(transformed(box, at)), nil
 }
 
-// greedyExtent is the box of a maker that cannot yet say how big it is
-// from its recipe: it makes the thing once, at the level its made gives,
-// and takes the bounds of that. It is the step the plan of a set is meant
-// to be rid of, and every maker that calls it is a kind still to be taught
-// its own size. Find them by this name.
+// greedyExtent makes a thing once and takes its bounds. It is the step a
+// set's plan is meant to avoid; each declared maker still needs to be taught
+// its own size from its recipe.
 func greedyExtent(row maker, from seed) (maths.Box, error) {
 	made, err := row.made(from)
 	if err != nil {
