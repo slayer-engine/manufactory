@@ -37,38 +37,20 @@ const (
 // far behind the nose it lies in a straight line, and the radius of the
 // circle of its girth, both in centimetres as the source prints them.
 type sealSourceSite struct {
-	name          string
-	behind, round float64
+	Name          string
+	Behind, Round float64
 }
 
-// sealSource is one measured animal: its sites from the nose back, its
-// straight length nose to tail and the radius at its axillary site, in
-// centimetres.
 type sealSource struct {
-	sites            []sealSourceSite
-	length, axillary float64
+	Citation         string
+	Sites            []sealSourceSite
+	Length, Axillary float64
 }
-
-// sealWeddellSource is the one phocid measured site by site that was
-// reached: Weddell seal WS12-22, tables 2 and 3 of Shero, Pearson,
-// Costa and Burns 2014, PLoS ONE 9(3) e91233, read through Europe PMC
-// (PMC3948782). Straight lengths summed from the nose; outer radii.
-var sealWeddellSource = sealSource{length: 262.3, axillary: 32.2,
-	sites: []sealSourceSite{
-		{"ears", 16.1, 11.9},
-		{"neck", 41.2, 21.8},
-		{"axillary", 76.7, 32.2},
-		{"sternum", 107.7, 33.7},
-		{"middle", 145.7, 32.8},
-		{"umbilicus", 182.5, 28.8},
-		{"pelvis", 223.6, 20.2},
-		{"ankles", 245.1, 12.1},
-	}}
 
 // place is where a site lies on the rest space's X axis: the same share
 // of the length behind the nose.
 func (source sealSource) place(site sealSourceSite) float64 {
-	return sealNoseX - sealLength*site.behind/source.length
+	return sealNoseX - sealLength*site.Behind/source.Length
 }
 
 // radius is the mean radius a site gives a seal whose own axillary
@@ -77,15 +59,8 @@ func (source sealSource) place(site sealSourceSite) float64 {
 func (source sealSource) radius(site sealSourceSite,
 	axillary float64,
 ) float64 {
-	return axillary * site.round / source.axillary
+	return axillary * site.Round / source.Axillary
 }
-
-// harborSealAxillary is the harbor seal's mean radius behind the fore
-// flippers, in metres: a girth of 126.7 cm for a 175 cm seal, by girth =
-// 10.858 + 0.662 x length in cm. The regression is from a search
-// summary of the thesis "Morphology of the Pacific harbor seal"
-// (California State University); the thesis itself was not opened.
-const harborSealAxillary = .2017
 
 // harborSealOutline is the harbor seal's outline: one spindle, with no
 // waist between head and body. The eight named sites are the source's,
@@ -283,9 +258,13 @@ type sealForm struct {
 
 // harborSealForm is the harbor seal, Phoca vitulina, at the rest
 // space's own size.
-var harborSealForm = sealForm{profile: defaultPinniped("harbor-seal"), outline: harborSealOutline,
-	source: sealWeddellSource, axillary: harborSealAxillary, scale: 1,
-	pelt: harborSealPelt}
+var harborSealForm = formFromProfile(defaultPinniped("harbor-seal"))
+
+func formFromProfile(profile Profile) sealForm {
+	return sealForm{profile: profile, outline: profile.sealOutline(), source: profile.Loft.Reference,
+		axillary: profile.Loft.Axillary, scale: *profile.Length / sealLength,
+		pelt: peltFromProfile(profile.Loft.Pelt)}
+}
 
 // Loft is a seal whose head, neck and trunk are one surface
 // lofted through its form's outline, over the seal's skeleton, with a
@@ -833,19 +812,6 @@ func sealPaddleFaces() [][3]int {
 // coat. It is drawn over the harbor seal's skeleton, which its outline
 // holds.
 
-// monkSealScale is the monk seal's length over the rest space's: 2.13
-// m, seven feet, the top of "6 to 7 feet" (NOAA Fisheries, Hawaiian
-// monk seal species page), over 1.75 m.
-const monkSealScale = 2.13 / sealLength
-
-// monkSealAxillary is the monk seal's mean radius behind the fore
-// flippers in the rest space, in metres. No girth of a monk seal was
-// found on a page that opens, so it is worked from weight: with this
-// radius the outline, scaled to 2.13 m, holds about 0.22 cubic metres,
-// 226 kg of seawater, the middle of "400 to 600 pounds" (the same
-// page). The volume was worked by hand as cones between the sites.
-const monkSealAxillary = .189
-
 // monkSealOutline is the monk seal's outline in the rest space. The
 // eight named sites are the Weddell seal's, a seal of the monk seal's
 // own subfamily, each with its mean radius, the neck and the ears a
@@ -854,21 +820,9 @@ const monkSealAxillary = .189
 // are picked.
 var monkSealOutline = defaultPinniped("hawaiian-monk-seal").sealOutline()
 
-// monkSealPelt is the monk seal's coat, with no marks: "dark gray to
-// brown fur on their back, and light gray to yellowish brown fur on
-// their belly" (NOAA Fisheries, Hawaiian monk seal species page). The
-// colours themselves are picked.
-var monkSealPelt = sealPelt{
-	back:    maths.RGB(.080, .074, .066),
-	belly:   maths.RGB(.380, .340, .260),
-	flipper: maths.RGB(.070, .064, .058),
-	pad:     maths.RGB(.022, .020, .019),
-}
-
-// monkSealForm is the Hawaiian monk seal.
-var monkSealForm = sealForm{profile: defaultPinniped("hawaiian-monk-seal"), outline: monkSealOutline,
-	source: sealWeddellSource, axillary: monkSealAxillary,
-	scale: monkSealScale, pelt: monkSealPelt}
+// monkSealPelt and form come from the checked monk-seal profile.
+var monkSealPelt = peltFromProfile(defaultPinniped("hawaiian-monk-seal").Loft.Pelt)
+var monkSealForm = formFromProfile(defaultPinniped("hawaiian-monk-seal"))
 
 // sealBasking is a monk seal asleep on a beach: nearly flat, the head
 // a little raised, the fore flippers out on the sand. Angles picked.
@@ -953,9 +907,10 @@ func NewLoft(profile Profile, pose string) (Loft, error) {
 	} else {
 		return Loft{}, fmt.Errorf("manufacture: unsupported pinniped form %q", profile.Form)
 	}
-	row.form.profile = profile
-	row.form.outline = profile.sealOutline()
-	row.form.scale = *profile.Length / sealLength
+	if err := validateLoftProfile(profile.Loft); err != nil {
+		return Loft{}, fmt.Errorf("manufacture: invalid %s loft profile: %w", profile.Kind, err)
+	}
+	row.form = formFromProfile(profile.snapshot())
 	if err := row.checkLoft(reference); err != nil {
 		return Loft{}, err
 	}

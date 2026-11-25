@@ -17,6 +17,38 @@ profiles:
   ankle-forward: 0
   # Rest-space stations: x, half-height, half-width and centre height.
   length: 1.75
+  # Pelt is picked from the cited description; the axillary radius is
+  # derived from the harbor-seal girth regression (thesis not opened).
+  loft:
+    axillary: 0.2017
+    axillary-basis: derived
+    axillary-source: "California State University, Morphology of the Pacific harbor seal, search summary"
+    pelt-basis: picked
+    pelt-source: "National Museum of Nature and Science, Tokyo, Marine Mammals Information Database, harbor seal"
+    pelt:
+      back: [0.115, 0.108, 0.098]
+      belly: [0.420, 0.400, 0.360]
+      mark: [0.030, 0.028, 0.025]
+      flipper: [0.085, 0.080, 0.074]
+      pad: [0.022, 0.020, 0.019]
+      back-level: 0.17
+      belly-level: 0.37
+      depth: 0.92
+      ring-light: 0.40
+    reference: &weddell-reference
+      citation: "Shero, Pearson, Costa and Burns 2014, PLoS ONE 9(3) e91233, WS12-22, tables 2 and 3, PMC3948782"
+      length: 262.3
+      axillary: 32.2
+      # Named sites, distance behind the nose and girth radius, in cm.
+      sites:
+        - {name: ears, behind: 16.1, round: 11.9}
+        - {name: neck, behind: 41.2, round: 21.8}
+        - {name: axillary, behind: 76.7, round: 32.2}
+        - {name: sternum, behind: 107.7, round: 33.7}
+        - {name: middle, behind: 145.7, round: 32.8}
+        - {name: umbilicus, behind: 182.5, round: 28.8}
+        - {name: pelvis, behind: 223.6, round: 20.2}
+        - {name: ankles, behind: 245.1, round: 12.1}
   outline:
     - [-.9200, .0060, .0080, -.015]
     - [-.8600, .0260, .0300, -.012]
@@ -64,6 +96,25 @@ profiles:
   ankle-forward: 0
   # Rest-space stations: x, half-height, half-width and centre height.
   length: 2.13
+  # Pelt is picked from the cited description; the radius is derived
+  # from a hand-estimated volume and the cited weight range.
+  loft:
+    axillary: 0.189
+    axillary-basis: derived
+    axillary-source: "NOAA Fisheries, Hawaiian monk seal species page; hand-estimated cones and seawater density"
+    pelt-basis: picked
+    pelt-source: "NOAA Fisheries, Hawaiian monk seal species page"
+    pelt:
+      back: [0.080, 0.074, 0.066]
+      belly: [0.380, 0.340, 0.260]
+      mark: [0, 0, 0]
+      flipper: [0.070, 0.064, 0.058]
+      pad: [0.022, 0.020, 0.019]
+      back-level: 0
+      belly-level: 0
+      depth: 0
+      ring-light: 0
+    reference: *weddell-reference
   outline:
     - [-.9200, .0060, .0080, -.015]
     - [-.8600, .0240, .0280, -.012]

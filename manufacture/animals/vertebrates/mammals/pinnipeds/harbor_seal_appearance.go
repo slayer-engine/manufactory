@@ -21,22 +21,14 @@ type sealPelt struct {
 	depth, ringLight                float64
 }
 
-// harborSealPelt is the harbor seal's coat: a dark back shading to a
-// pale belly, and over it dark marks cut from a wandering field, so no
-// two are one size or shape and near ones run together, "many fine to
-// medium sized spots, usually with smaller numbers of ring-like
-// markings and blotches" (National Museum of Nature and Science, Tokyo,
-// Marine Mammals Information Database, harbor seal).
-//
-// Colours and levels
-// picked.
-var harborSealPelt = sealPelt{
-	back:      maths.RGB(.115, .108, .098),
-	belly:     maths.RGB(.420, .400, .360),
-	mark:      maths.RGB(.030, .028, .025),
-	flipper:   maths.RGB(.085, .080, .074),
-	pad:       maths.RGB(.022, .020, .019),
-	backLevel: .17, bellyLevel: .37, depth: .92, ringLight: .40,
+// harborSealPelt is the checked harbor-seal profile's picked coat.
+var harborSealPelt = peltFromProfile(defaultPinniped("harbor-seal").Loft.Pelt)
+
+func peltFromProfile(p loftPelt) sealPelt {
+	light := func(c [3]float64) maths.Light { return maths.RGB(c[0], c[1], c[2]) }
+	return sealPelt{back: light(p.Back), belly: light(p.Belly), mark: light(p.Mark),
+		flipper: light(p.Flipper), pad: light(p.Pad), backLevel: p.BackLevel,
+		bellyLevel: p.BellyLevel, depth: p.Depth, ringLight: p.RingLight}
 }
 
 // How any pelt is laid over the rest skin. Every number is picked.
