@@ -41,14 +41,14 @@ The independently captured b74 comparison used the identical producer source.
 SHA-256:
   unmodified f8 orca_skin.go  56267c58934f1ccf8026d2b60a2ec268f9e7d0321f074d32b00858dabdd448b7
   stabilized orca_skin.go    25b6e754c6173a850a906c8144053f6f240415c0fc163347bb4f9525c3ab81c0
-  exact production patch     3ff052e3f89c21a1b9603b6b73f2ddf6071c89f5becf5b79b793887baf
+  exact production patch     8d9d424970050927664bfdebd8599db54875dee7ad60e194d6e979d8026d6d7a
   selected producer source   3551acf3fca97e5c118f0c3b76db5342bd4d2a56386471ada6185d2287328094
   stabilized producer binary 8eaca4b09bf710b11938eb3cfa231d1aff4fb9bb78fceded3f73bbcad33a6b8c
   stabilized 32 rows        1d5d241dd34be203d62e5433ec2337c774bc7aa8fec5d0885a5860b59a6e950f
 
 The identical test-only probe patch for both cases is preserved as
 historical-orca-probe.patch, with SHA-256
-6f0a233aeeeb7fcc7cfe47dacab87bbaa1217c5a84a2e676683d943f7ffe0218.
+2b332626d9390c4520cbfc0ebb52b60b988f0b39fab8e593ae3f59ba5eab72e5.
 The original Game output is in history/orca-arithmetic-evidence/. Both
 probe runs intentionally fail one of the two unchanged exact witnesses.
 
@@ -67,3 +67,8 @@ source commits were c5ea92dc01e2c772a87b56d1742d4ea0b0392791,
 96caf0ab700eaac6881aca02b53f29d0ea38cc3a, and
 3d7e091ad163d34561ec02c1473b73c04fe2d10e. The original Game outputs are
 preserved alongside this record.
+
+Both source patches use zero context; apply each from the appropriate
+historical checkout with git apply --unidiff-zero. Applying the production
+patch to f8 and the probe patch to each of the three named control bases
+reconstructed every corresponding source file byte-for-byte.

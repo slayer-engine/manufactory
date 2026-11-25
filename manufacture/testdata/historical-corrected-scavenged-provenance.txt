@@ -3,7 +3,8 @@ Corrected historical scavenged-cluster captures, 2026-11-24
 Unmodified f8ddbbbba211d5cb4ec6ca0a1775303ff6fce4b4 did not produce
 these three rows: its Things call refused the seed-11 hull, quick and demo
 assemblies because a combined mesh had an edge with four adjacent faces.
-The original failure logs are in history/historical-public-errors/.
+The original failure logs are in history/historical-public-errors/. Trailing
+spaces on their empty stdout lines were removed; the error text is unchanged.
 
 The rows in historical-corrected-scavenged-arm64.txt were captured instead
 from f8 plus the touching-part fallback, committed as 567e988f in the

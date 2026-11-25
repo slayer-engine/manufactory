@@ -2,10 +2,7 @@ diff --git a/manufacture/orca_skin.go b/manufacture/orca_skin.go
 index a3e07dbf..f9d18c90 100644
 --- a/manufacture/orca_skin.go
 +++ b/manufacture/orca_skin.go
-@@ -683,8 +683,15 @@ var (
- 	// orcaFlipperChordway lies across the paddle, forward.
- 	orcaFlipperChordway = maths.V(1, 0, 0).Sub(
- 		orcaFlipperSpan.Scale(orcaFlipperSpan.X)).Unit()
+@@ -686,2 +686,9 @@ var (
 -	// orcaFlipperNormal stands through the paddle's thickness.
 -	orcaFlipperNormal = orcaFlipperSpan.Cross(orcaFlipperChordway).Unit()
 +	// orcaFlipperNormal stands through the paddle's thickness. Its X
@@ -17,6 +14,3 @@ index a3e07dbf..f9d18c90 100644
 +			orcaFlipperSpan.Y*orcaFlipperChordway.Z)
 +		return normal.Unit()
 +	}()
- )
- 
- // orcaFlipper is the distance from p to the pair of flippers; the left

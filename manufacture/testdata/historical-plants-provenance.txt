@@ -31,6 +31,8 @@ To reconstruct the original source without repository history:
     cp manufacture/testdata/geometry_sample_selected.go /tmp/historical_plant_sample.go
     patch -s /tmp/historical_plant_sample.go < manufacture/testdata/history/historical-plant-producer.patch
 
+The zero-context patch has SHA-256
+a2e69ccde5b64295425afb2c3c5865cb49647ddab246938303f6929953895e99.
 The reconstructed source has the original SHA-256 recorded above. The
 unchanged selected public producer was also compiled against f11cfac2 and
 run once per directly registered plant name; all 96 rows matched this

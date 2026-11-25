@@ -2,19 +2,13 @@ diff --git a/manufacture/b_geometry_reference_contracts_test.go b/manufacture/b_
 index b820afe9..e69ebfd0 100644
 --- a/manufacture/b_geometry_reference_contracts_test.go
 +++ b/manufacture/b_geometry_reference_contracts_test.go
-@@ -77,6 +77,12 @@ func referenceGeometry(h hash.Hash, solid shape.Shape, seen map[shape.Shape]int)
- 		for _, normal := range made.Normals {
- 			referenceVector(h, normal)
- 		}
+@@ -79,0 +80,6 @@ func referenceGeometry(h hash.Hash, solid shape.Shape, seen map[shape.Shape]int)
 +	case shape.Sphere:
 +		referenceWrite(h, byte(4))
 +		referenceWrite(h, made.Radius)
 +	case shape.Tube:
 +		referenceWrite(h, byte(5))
 +		referenceWrite(h, [3]float64{made.Radius, made.Thick, made.Height})
- 	case *shape.MeshGroup:
- 		members := made.Members()
- 		referenceWrite(h, byte(3))
 diff --git a/manufacture/orca_arithmetic_probe_test.go b/manufacture/orca_arithmetic_probe_test.go
 new file mode 100644
 index 00000000..f38e20d8
