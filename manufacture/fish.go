@@ -8,19 +8,15 @@ import (
 var fishRaw = fishes.Embedded()
 
 type fishRow struct{ recipe *fishes.Recipe }
-type fishSchoolRow struct{ recipe *fishes.Recipe }
 
-func (row fishRow) made(from seed) (good, error)       { return makeFish(row.recipe, from) }
-func (row fishSchoolRow) made(from seed) (good, error) { return makeFish(row.recipe, from) }
-
-func makeFish(recipe *fishes.Recipe, from seed) (good, error) {
+func (row fishRow) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	if recipe == nil {
+	if row.recipe == nil {
 		return good{}, errKind
 	}
-	result, err := recipe.Build(from)
+	result, err := row.recipe.Build(from)
 	if err != nil {
 		return good{}, err
 	}

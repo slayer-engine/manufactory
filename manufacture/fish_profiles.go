@@ -28,9 +28,6 @@ func (book *FishProfiles) NewFish(name string, options FishOptions) (Kind, error
 	if err != nil {
 		return Kind{}, err
 	}
-	if options.School > 0 {
-		return Kind{name: name, how: fishSchoolRow{recipe}}, nil
-	}
 	return Kind{name: name, how: fishRow{recipe}}, nil
 }
 

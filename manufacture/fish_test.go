@@ -112,7 +112,4 @@ func TestFishRefusesAnUnsownSeed(t *testing.T) {
 	if _, err := (fishRow{}).made(seed{}); err == nil {
 		t.Fatal("a fish grew from an unsown seed")
 	}
-	if _, err := (fishSchoolRow{}).made(seed{}); err == nil {
-		t.Fatal("a school grew from an unsown seed")
-	}
 }

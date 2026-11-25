@@ -259,17 +259,6 @@ func (row scavengedRow) seen(from seed, at maths.Subspace,
 	return seenFrom(row, from, at, by)
 }
 
-// extent is the box of a school of fish, made once to say.
-func (row fishSchoolRow) extent(from seed) (maths.Box, error) {
-	return greedyExtent(row, from)
-}
-
-// seen is how an eye sees a school of fish, from its extent.
-func (row fishSchoolRow) seen(from seed, at maths.Subspace,
-	by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
 // extent is the box of a pyre, made once to say.
 func (row pyre) extent(from seed) (maths.Box, error) {
 	return greedyExtent(row, from)
