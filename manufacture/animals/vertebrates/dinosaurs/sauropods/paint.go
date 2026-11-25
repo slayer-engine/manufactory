@@ -31,7 +31,7 @@ func (c coat) Within(point maths.Vec, footprint float64) maths.Light {
 // coordinates. Both features follow the authored head span and radii.
 func (c coat) face(point maths.Vec, centerY, height, width, footprint float64, base maths.Light) maths.Light {
 	stations := c.profile.Stations
-	start := stations[c.profile.Head.EyeStation-1].X
+	start := stations[c.profile.Head.EyeStation].X
 	end := stations[len(stations)-1].X
 	if point.X < start || point.X > end || height <= 0 || width <= 0 {
 		return base

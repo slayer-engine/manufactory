@@ -222,14 +222,22 @@ func Build(p Profile) (Result, error) {
 			ux[j], uz[j] = x/d, z/d
 		}
 		prev := loop
-		for k := 1; k <= steps; k++ {
-			t := float64(k) / steps
+		// A narrowed ankle meets a broader, planted foot. FootLength and
+		// FootWidth remain the full authored ground footprint; no toes or
+		// claws are inferred from the incomplete fossil evidence.
+		heights := [...]float64{.78, .50, .28, .15, .07, 0}
+		radii := [...]float64{.65, .65, .65, .68, .95, 1}
+		for k, height := range heights {
+			t := 1 - height
 			next := make([]int, len(loop))
 			cx, cz := center.X+(o.limb.FootX-center.X)*t, center.Z+(o.side*o.limb.FootZ-center.Z)*t
-			xrad, zrad := rx+(o.limb.FootLength/2-rx)*t, rz+(o.limb.FootWidth/2-rz)*t
+			xrad, zrad := radii[k]*o.limb.FootLength/2, radii[k]*o.limb.FootWidth/2
+			if k == 0 {
+				xrad, zrad = (rx+xrad)/2, (rz+zrad)/2
+			}
 			for j := range next {
 				next[j] = len(points)
-				points = append(points, maths.V(cx+ux[j]*xrad, minY*(1-t), cz+uz[j]*zrad))
+				points = append(points, maths.V(cx+ux[j]*xrad, minY*height, cz+uz[j]*zrad))
 			}
 			for j, a := range prev {
 				n := (j + 1) % len(prev)

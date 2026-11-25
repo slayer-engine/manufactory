@@ -2,6 +2,7 @@ package sauropods
 
 import (
 	"math"
+	"sort"
 	"strings"
 	"testing"
 
@@ -228,11 +229,73 @@ func TestSauropodAuthoredSpeciesBuild(t *testing.T) {
 	}
 }
 
+// Each planted foot broadens below a narrower ankle; this catches a straight
+// column while leaving the ground sole and shared-index skin unchanged.
+func TestSauropodFeetBroadenBelowAnkles(t *testing.T) {
+	book := checkedBook(t)
+	for _, name := range book.Species() {
+		p, err := book.Profile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		made, err := Build(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		points := made.Parts[0].Shape.(*mesh.Mesh).Points()
+		for _, leg := range []Limb{p.Fore, p.Hind} {
+			for _, side := range []float64{-1, 1} {
+				type span struct{ low, high float64 }
+				levels := map[int64]span{}
+				for _, point := range points {
+					if point.Y <= 0 || math.Abs(point.X-leg.FootX) > leg.FootLength*.6 || math.Abs(point.Z-side*leg.FootZ) > leg.FootWidth*.6 {
+						continue
+					}
+					key := int64(math.Round(point.Y * 1e7))
+					if current, ok := levels[key]; ok {
+						levels[key] = span{math.Min(current.low, point.X), math.Max(current.high, point.X)}
+					} else {
+						levels[key] = span{point.X, point.X}
+					}
+				}
+				keys := make([]int64, 0, len(levels))
+				for key, v := range levels {
+					if v.high > v.low {
+						keys = append(keys, key)
+					}
+				}
+				sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
+				if len(keys) < 2 {
+					t.Fatalf("%s: missing foot/ankle rings", name)
+				}
+				foot, ankle := levels[keys[0]], levels[keys[1]]
+				if foot.high-foot.low <= 1.2*(ankle.high-ankle.low) {
+					t.Fatalf("%s: foot does not broaden below ankle", name)
+				}
+			}
+		}
+	}
+}
+
+// The head marking cannot extend backward from the eye into the neck.
+func TestSauropodMouthDoesNotReachTheNeck(t *testing.T) {
+	p := testProfile()
+	c := coat{profile: p}
+	ss := sections(p.Stations)
+	eye := p.Head.EyeStation * steps
+	s := ss[eye-2]
+	point := s.center.Add(s.up.Scale(-.28 * s.height)).Add(maths.V(0, 0, .95*s.width))
+	base := maths.RGB(.6, .4, .2)
+	if got := c.face(point, s.center.Y, s.height, s.width, 0, base); got != base {
+		t.Fatalf("neck acquired a jaw line: %v", got)
+	}
+}
+
 func TestSauropodFacePaintHasPairedFeatures(t *testing.T) {
 	p := testProfile()
 	c := coat{profile: p}
 	stations := p.Stations
-	start := stations[p.Head.EyeStation-1].X
+	start := stations[p.Head.EyeStation].X
 	end := stations[len(stations)-1].X
 	sample := func(at, level, side float64) maths.Light {
 		x := start + (end-start)*at

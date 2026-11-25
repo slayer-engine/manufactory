@@ -91,7 +91,7 @@ func TestSauropodBookRejectsMalformedProfiles(t *testing.T) {
 		{"missing limb index", "station: 6, ", ""},
 		{"overlapping legs", "footx: 1.50", "footx: -2.50"},
 		{"invalid head index", "eyestation: 11", "eyestation: 99"},
-		{"oversized eye", "eyeradius: 0.045", "eyeradius: 1.0"},
+		{"oversized eye", "eyeradius: 0.040", "eyeradius: 1.0"},
 		{"invalid colour", "r: 0.290", "r: 1.1"},
 		{"duplicate species", "kind: diplodocus-carnegii", "kind: alamosaurus-sanjuanensis"},
 	}

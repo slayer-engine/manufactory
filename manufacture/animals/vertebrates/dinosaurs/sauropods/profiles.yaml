@@ -18,13 +18,14 @@ profiles:
       - {x: 4.000, y: 5.000, width: 0.700, height: 0.700}
       - {x: 6.500, y: 5.900, width: 0.500, height: 0.550}
       - {x: 9.000, y: 6.800, width: 0.370, height: 0.430}
-      - {x: 10.500, y: 7.100, width: 0.250, height: 0.350}
-      - {x: 11.200, y: 7.150, width: 0.320, height: 0.260}
-      - {x: 12.000, y: 7.050, width: 0.250, height: 0.200}
+      - {x: 10.500, y: 7.100, width: 0.240, height: 0.300}
+      - {x: 11.200, y: 7.150, width: 0.410, height: 0.360}
+      - {x: 12.000, y: 7.050, width: 0.330, height: 0.280}
+      - {x: 12.250, y: 7.030, width: 0.260, height: 0.220}
       - {x: 12.400, y: 7.000, width: 0.040, height: 0.040}
     fore: {station: 6, footx: 1.50, footz: 1.00, footlength: 1.50, footwidth: 1.05}
     hind: {station: 4, footx: -2.50, footz: 1.00, footlength: 1.50, footwidth: 1.05}
-    head: {eyestation: 11, eyeheight: 0.35, eyeradius: 0.045}
+    head: {eyestation: 11, eyeheight: 0.35, eyeradius: 0.040}
     skin: {r: 0.290, g: 0.310, b: 0.230}
     underside: {r: 0.490, g: 0.470, b: 0.370}
   - kind: diplodocus-carnegii
@@ -43,13 +44,14 @@ profiles:
       - {x: 3.400, y: 4.450, width: 0.520, height: 0.540}
       - {x: 5.500, y: 5.000, width: 0.360, height: 0.430}
       - {x: 7.800, y: 5.600, width: 0.280, height: 0.320}
-      - {x: 9.800, y: 5.900, width: 0.210, height: 0.250}
-      - {x: 10.600, y: 5.900, width: 0.270, height: 0.220}
-      - {x: 11.300, y: 5.800, width: 0.210, height: 0.170}
+      - {x: 9.800, y: 5.900, width: 0.180, height: 0.200}
+      - {x: 10.600, y: 5.900, width: 0.300, height: 0.290}
+      - {x: 11.300, y: 5.800, width: 0.240, height: 0.190}
+      - {x: 11.430, y: 5.800, width: 0.190, height: 0.150}
       - {x: 11.500, y: 5.800, width: 0.035, height: 0.035}
     fore: {station: 6, footx: 1.20, footz: 0.80, footlength: 1.20, footwidth: 0.85}
     hind: {station: 4, footx: -2.80, footz: 0.85, footlength: 1.30, footwidth: 0.90}
-    head: {eyestation: 11, eyeheight: 0.35, eyeradius: 0.035}
+    head: {eyestation: 11, eyeheight: 0.35, eyeradius: 0.030}
     skin: {r: 0.390, g: 0.320, b: 0.240}
     underside: {r: 0.620, g: 0.530, b: 0.400}
   - kind: apatosaurus-louisae
@@ -68,13 +70,14 @@ profiles:
       - {x: 3.500, y: 4.650, width: 0.920, height: 1.000}
       - {x: 5.500, y: 5.200, width: 0.780, height: 0.860}
       - {x: 7.400, y: 5.700, width: 0.620, height: 0.700}
-      - {x: 8.800, y: 5.900, width: 0.390, height: 0.460}
-      - {x: 9.500, y: 5.900, width: 0.310, height: 0.280}
-      - {x: 10.200, y: 5.800, width: 0.240, height: 0.200}
+      - {x: 8.800, y: 5.900, width: 0.300, height: 0.350}
+      - {x: 9.500, y: 5.900, width: 0.390, height: 0.350}
+      - {x: 10.200, y: 5.800, width: 0.290, height: 0.230}
+      - {x: 10.320, y: 5.800, width: 0.240, height: 0.190}
       - {x: 10.400, y: 5.800, width: 0.040, height: 0.040}
     fore: {station: 6, footx: 1.60, footz: 0.95, footlength: 1.45, footwidth: 1.00}
     hind: {station: 4, footx: -2.40, footz: 1.00, footlength: 1.55, footwidth: 1.10}
-    head: {eyestation: 11, eyeheight: 0.35, eyeradius: 0.045}
+    head: {eyestation: 11, eyeheight: 0.35, eyeradius: 0.040}
     skin: {r: 0.360, g: 0.290, b: 0.250}
     underside: {r: 0.570, g: 0.480, b: 0.410}
   - kind: brachiosaurus-altithorax
@@ -94,11 +97,12 @@ profiles:
       - {x: 5.000, y: 7.600, width: 0.550, height: 0.620}
       - {x: 6.400, y: 9.000, width: 0.420, height: 0.490}
       - {x: 7.800, y: 10.200, width: 0.320, height: 0.370}
-      - {x: 8.700, y: 10.750, width: 0.340, height: 0.290}
-      - {x: 9.500, y: 10.800, width: 0.270, height: 0.230}
+      - {x: 8.700, y: 10.750, width: 0.450, height: 0.410}
+      - {x: 9.500, y: 10.800, width: 0.360, height: 0.290}
+      - {x: 9.700, y: 10.800, width: 0.290, height: 0.230}
       - {x: 9.800, y: 10.800, width: 0.040, height: 0.040}
     fore: {station: 6, footx: 1.50, footz: 0.95, footlength: 1.40, footwidth: 1.00}
     hind: {station: 4, footx: -2.20, footz: 0.90, footlength: 1.35, footwidth: 0.95}
-    head: {eyestation: 11, eyeheight: 0.35, eyeradius: 0.045}
+    head: {eyestation: 11, eyeheight: 0.35, eyeradius: 0.040}
     skin: {r: 0.340, g: 0.310, b: 0.250}
     underside: {r: 0.550, g: 0.500, b: 0.410}
