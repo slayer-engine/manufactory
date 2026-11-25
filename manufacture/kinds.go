@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"sort"
 	"strings"
@@ -162,74 +163,32 @@ func table() map[string]maker {
 	for name, row := range plateRows() {
 		rows[name] = row
 	}
-	for name, row := range spacecraftRows() {
-		rows[name] = row
-	}
-	for name, row := range voyagerRows() {
-		rows[name] = row
-	}
-	for name, row := range personalRows() {
-		rows[name] = row
-	}
-	for name, row := range yardRows() {
-		rows[name] = row
-	}
-	for name, row := range owlRows() {
-		rows[name] = row
-	}
-	for name, row := range summitRows() {
-		rows[name] = row
-	}
-	for name, row := range stageRows() {
-		rows[name] = row
-	}
-	for name, row := range truckRows() {
-		rows[name] = row
-	}
-	for name, row := range saucerRows() {
-		rows[name] = row
-	}
-	for name, row := range stackRows() {
-		rows[name] = row
-	}
-	for name, row := range lunarRows() {
-		rows[name] = row
-	}
-	for name, row := range veneraRows() {
-		rows[name] = row
-	}
-	for name, row := range j58Rows() {
-		rows[name] = row
-	}
-	for name, row := range alfaRows() {
-		rows[name] = row
-	}
-	for name, row := range boatRows() {
-		rows[name] = row
-	}
-	for name, row := range bubblesRows() {
-		rows[name] = row
-	}
-	for name, row := range macroRows() {
-		rows[name] = row
-	}
-	for name, row := range cityRows() {
-		rows[name] = row
-	}
-	for name, row := range gargoyleRows() {
-		rows[name] = row
-	}
-	for name, row := range retailRows() {
-		rows[name] = row
-	}
+	maps.Copy(rows, spacecraftRows())
+	maps.Copy(rows, voyagerRows())
+	maps.Copy(rows, personalRows())
+	maps.Copy(rows, yardRows())
+	maps.Copy(rows, owlRows())
+	maps.Copy(rows, summitRows())
+	maps.Copy(rows, stageRows())
+	maps.Copy(rows, truckRows())
+	maps.Copy(rows, saucerRows())
+	maps.Copy(rows, stackRows())
+	maps.Copy(rows, lunarRows())
+	maps.Copy(rows, veneraRows())
+	maps.Copy(rows, j58Rows())
+	maps.Copy(rows, alfaRows())
+	maps.Copy(rows, boatRows())
+	maps.Copy(rows, bubblesRows())
+	maps.Copy(rows, macroRows())
+	maps.Copy(rows, cityRows())
+	maps.Copy(rows, gargoyleRows())
+	maps.Copy(rows, retailRows())
 	rows["city-clustered-10000"] = clusteredCityMaker{DefaultClusteredCity()}
 	rows["city-clustered-green-10000"] = clusteredCityMaker{greenClusteredCity(false)}
 	rows["city-clustered-night-10000"] = clusteredCityMaker{greenClusteredCity(true)}
 	rows["griffith"] = civicObservatory{}
 	rows["space-observatory"] = rows["spitzer"]
-	for name, row := range groundRows() {
-		rows[name] = row
-	}
+	maps.Copy(rows, groundRows())
 	return rows
 }
 
