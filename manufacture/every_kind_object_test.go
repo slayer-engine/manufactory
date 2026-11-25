@@ -38,12 +38,11 @@ func askedBoth(row kind) error {
 	return nil
 }
 
-// TestEveryKindIsAnObjectAndTheHonestOnesSayTheirSize walks every kind the
-// manufactory lists and checks each is held as a maker, which is the base
-// kind object, with an explicit extent or declared greedy fallback. It asks
-// the extent and the sight only
-// of the shore kinds, which say their size from their recipe: asking each
-// of the rest makes it whole. A new undeclared recipe fails this check.
+// TestEveryKindIsAnObjectAndTheHonestOnesSayTheirSize checks every listed
+// kind has a maker with an explicit extent or declared greedy fallback. It
+// asks for extent and sight only from shore kinds, which size themselves
+// from their recipes; asking the rest makes each one whole. A new undeclared
+// recipe fails this check.
 func TestEveryKindIsAnObjectAndTheHonestOnesSayTheirSize(t *testing.T) {
 	for _, name := range kindNames() {
 		row, err := kindNamed(name)
