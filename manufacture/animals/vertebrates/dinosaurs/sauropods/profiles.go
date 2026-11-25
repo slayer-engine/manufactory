@@ -135,6 +135,17 @@ func (p Profile) Validate() error {
 			return bad(fmt.Sprintf("stations[%d].height", i))
 		}
 	}
+	// The actual sampled axial outline is checked before a book is accepted.
+	// This refuses folded contours; it is not a complete 3D intersection test.
+	ss := sections(p.Stations)
+	for _, s := range ss {
+		if s.center.Y <= s.height {
+			return bad("body section reaches the ground")
+		}
+	}
+	if crossingSections(ss) {
+		return bad("crossing axial silhouette")
+	}
 	if p.Stations[len(p.Stations)-1].X-p.Stations[0].X > 100 {
 		return bad("length")
 	}
