@@ -249,7 +249,7 @@ func (body *fishBody) bonesGood() (Result, error) {
 func fishGood(native []thing.Thing) Result {
 	box := native[0].Shape.Bounds()
 	for _, one := range native[1:] {
-		box = enclosing(box, one.Shape.Bounds())
+		box = geometry.Enclosing(box, one.Shape.Bounds())
 	}
 	return Result{Things: native, Bounds: box, HasBounds: true}
 }

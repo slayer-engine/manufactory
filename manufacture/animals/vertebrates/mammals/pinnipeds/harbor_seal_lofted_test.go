@@ -50,12 +50,12 @@ const sealDipAllowed = 1e-5
 
 func TestSealOutlineMeetsItsSourceAtEverySite(t *testing.T) {
 	for name, form := range sealFormsForTest {
-		for _, site := range form.source.sites {
+		for _, site := range form.source.Sites {
 			got := form.outline.meanRadius(form.source.place(site))
 			want := form.source.radius(site, form.axillary)
 			if !sealNearTenth(got, want) {
 				t.Errorf("%s, %s: mean radius %.4f m, the source gives "+
-					"%.4f m", name, site.name, got, want)
+					"%.4f m", name, site.Name, got, want)
 			}
 		}
 	}
@@ -63,11 +63,11 @@ func TestSealOutlineMeetsItsSourceAtEverySite(t *testing.T) {
 
 func TestSealOutlineCheckRefusesAnOutlineAFifthOff(t *testing.T) {
 	form := harborSealForm
-	for _, site := range form.source.sites {
+	for _, site := range form.source.Sites {
 		want := form.source.radius(site, form.axillary)
 		if sealNearTenth(1.2*want, want) || sealNearTenth(.8*want, want) {
 			t.Fatalf("%s: a radius a fifth off passed for the source's",
-				site.name)
+				site.Name)
 		}
 	}
 }

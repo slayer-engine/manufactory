@@ -7,7 +7,6 @@ import (
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/hatzegopteryx"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pliosaurs"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -115,11 +114,6 @@ func (row reptileStudy) made(from seed) (good, error) {
 		return good{}, err
 	}
 	return good{native: parts}, nil
-}
-
-func (row reptileStudy) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
-func (row reptileStudy) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
 }
 
 var defaultReptileProfiles = func() *ReptileProfiles {

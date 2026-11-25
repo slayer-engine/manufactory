@@ -9,6 +9,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 )
 
 //go:embed profiles.yaml
@@ -16,7 +17,7 @@ var profileRaw []byte
 
 // Profile describes the shared skeleton's variable anatomy and,
 // for lofted seals, the rest-space outline and length. The bones' rest
-// positions, paddles, pelts, and walrus tusks remain in the scaffold.
+// positions, paddles, and walrus tusks remain in the scaffold.
 type Profile struct {
 	Kind, Form, Status, By, Date, Source       string
 	Cervical, Thoracic, Lumbar, Sacral, Caudal int
@@ -25,9 +26,31 @@ type Profile struct {
 	AnkleForward                               float64 `yaml:"ankle-forward"`
 	Length                                     *float64
 	Outline                                    [][4]float64
+	Loft                                       *loftProfile
 	WalrusOutline                              [][5]float64 `yaml:"walrus-outline"`
 	Evidence                                   map[string]pinnipedEvidence
 	Studies                                    map[string]pinnipedStudy
+}
+
+// loftProfile records the picked coat and its measured outline reference.
+// The source measurements are shared by the two lofted forms, while the
+// selected radius and colours belong to each profile.
+type loftProfile struct {
+	Axillary       float64
+	AxillaryBasis  string `yaml:"axillary-basis"`
+	AxillarySource string `yaml:"axillary-source"`
+	PeltBasis      string `yaml:"pelt-basis"`
+	PeltSource     string `yaml:"pelt-source"`
+	Pelt           loftPelt
+	Reference      sealSource
+}
+
+type loftPelt struct {
+	Back, Belly, Mark, Flipper, Pad [3]float64
+	BackLevel                       float64 `yaml:"back-level"`
+	BellyLevel                      float64 `yaml:"belly-level"`
+	Depth                           float64
+	RingLight                       float64 `yaml:"ring-light"`
 }
 
 // The detailed and bay studies use their own drawn-profile rigs. Their
@@ -82,11 +105,13 @@ func Read(file string, raw []byte) (*Book, error) {
 			return nil, fmt.Errorf("%s: unsupported pinniped form %q", file, p.Form)
 		}
 		if p.Form == "walrus" {
-			if p.Length != nil || p.Outline != nil || !validWalrusStations(p.WalrusOutline) {
+			if p.Length != nil || p.Outline != nil || p.Loft != nil || !validWalrusStations(p.WalrusOutline) {
 				return nil, fmt.Errorf("%s: invalid walrus outline for %q", file, p.Kind)
 			}
 		} else if p.WalrusOutline != nil || p.Length == nil || !finite(*p.Length) || *p.Length < 1 || *p.Length > 4 || !validSealOutline(p.Outline) {
 			return nil, fmt.Errorf("%s: invalid loft outline or length for pinniped %q", file, p.Kind)
+		} else if err := validateLoftProfile(p.Loft); err != nil {
+			return nil, fmt.Errorf("%s: pinniped %q: %w", file, p.Kind, err)
 		}
 		if len(p.Studies) > 32 {
 			return nil, fmt.Errorf("%s: too many pinniped studies for %q", file, p.Kind)
@@ -132,6 +157,11 @@ func (p Profile) snapshot() Profile {
 	p.Outline = slices.Clone(p.Outline)
 	p.WalrusOutline = slices.Clone(p.WalrusOutline)
 	p.Length = copyNumber(p.Length)
+	if p.Loft != nil {
+		loft := *p.Loft
+		loft.Reference.Sites = slices.Clone(loft.Reference.Sites)
+		p.Loft = &loft
+	}
 	p.Evidence = maps.Clone(p.Evidence)
 	for name, evidence := range p.Evidence {
 		evidence.Value = copyNumber(evidence.Value)
@@ -144,6 +174,68 @@ func (p Profile) snapshot() Profile {
 	}
 	return p
 }
+
+// validateLoftProfile limits authored colours and the measured reference to
+// finite values without treating the fixed scaffold as a general rig.
+func validateLoftProfile(loft *loftProfile) error {
+	if loft == nil {
+		return fmt.Errorf("missing loft data")
+	}
+	switch {
+	case !finite(loft.Axillary) || loft.Axillary <= 0 || loft.Axillary > 1:
+		return fmt.Errorf("invalid loft axillary")
+	case !slices.Contains([]string{"picked", "read", "derived"}, loft.AxillaryBasis):
+		return fmt.Errorf("invalid loft axillary-basis")
+	case strings.TrimSpace(loft.AxillarySource) == "":
+		return fmt.Errorf("missing loft axillary-source")
+	case !slices.Contains([]string{"picked", "read", "derived"}, loft.PeltBasis):
+		return fmt.Errorf("invalid loft pelt-basis")
+	case strings.TrimSpace(loft.PeltSource) == "":
+		return fmt.Errorf("missing loft pelt-source")
+	}
+	for _, field := range []struct {
+		name   string
+		values []float64
+	}{
+		{"back", loft.Pelt.Back[:]}, {"belly", loft.Pelt.Belly[:]}, {"mark", loft.Pelt.Mark[:]},
+		{"flipper", loft.Pelt.Flipper[:]}, {"pad", loft.Pelt.Pad[:]},
+		{"back-level", []float64{loft.Pelt.BackLevel}}, {"belly-level", []float64{loft.Pelt.BellyLevel}},
+		{"depth", []float64{loft.Pelt.Depth}}, {"ring-light", []float64{loft.Pelt.RingLight}},
+	} {
+		for _, share := range field.values {
+			if !finite(share) || share < 0 || share > 1 {
+				return fmt.Errorf("invalid loft pelt %s", field.name)
+			}
+		}
+	}
+	source := loft.Reference
+	switch {
+	case strings.TrimSpace(source.Citation) == "":
+		return fmt.Errorf("missing loft reference citation")
+	case !finite(source.Length) || source.Length <= 0 || source.Length > 1000:
+		return fmt.Errorf("invalid loft reference length")
+	case !finite(source.Axillary) || source.Axillary <= 0 || source.Axillary > source.Length:
+		return fmt.Errorf("invalid loft reference axillary")
+	case len(source.Sites) < 2 || len(source.Sites) > 64:
+		return fmt.Errorf("invalid loft reference sites count")
+	}
+	seen := make(map[string]bool, len(source.Sites))
+	last := -1.0
+	for i, site := range source.Sites {
+		if strings.TrimSpace(site.Name) == "" || seen[site.Name] {
+			return fmt.Errorf("invalid loft reference site %d name", i)
+		}
+		if !finite(site.Behind) || site.Behind < 0 || site.Behind > source.Length || site.Behind <= last {
+			return fmt.Errorf("invalid loft reference site %s behind", site.Name)
+		}
+		if !finite(site.Round) || site.Round <= 0 || site.Round > source.Length {
+			return fmt.Errorf("invalid loft reference site %s round", site.Name)
+		}
+		seen[site.Name], last = true, site.Behind
+	}
+	return nil
+}
+
 func copyNumber(p *float64) *float64 {
 	if p == nil {
 		return nil

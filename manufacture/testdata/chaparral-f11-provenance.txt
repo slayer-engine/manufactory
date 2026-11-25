@@ -16,7 +16,8 @@ instead of the older recorded values. The verifier accepts exactly either
 recorded digest for each of those six cases and no alternative elsewhere.
 
 Captured on Darwin arm64 with go1.27.3, GOWORK=off and GOMAXPROCS=2 using
-historical_plant_sample.go and the historical direct plant kind. Source and
+the historical direct plant kind and original producer (reconstructed as
+described in historical-plants-provenance.txt). Source and
 producer hashes are recorded in historical-plants-provenance.txt.
 
 SHA-256:

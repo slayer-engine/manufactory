@@ -10,6 +10,7 @@ var pinnipedProfilesRaw = pinnipeds.Embedded()
 type pinnipedProfile = pinnipeds.Profile
 type PinnipedProfiles struct{ book *pinnipeds.Book }
 
+// ReadPinnipedProfiles reads and checks a pinniped species book.
 func ReadPinnipedProfiles(file string, raw []byte) (*PinnipedProfiles, error) {
 	b, err := pinnipeds.Read(file, raw)
 	if err != nil {

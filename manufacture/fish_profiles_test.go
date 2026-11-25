@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"bytes"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -36,6 +37,15 @@ func TestExternalFishProfilesUseTheirOwnSpeciesAndOptions(t *testing.T) {
 		row, err := book.NewPacificSardine(tc.options)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if _, err := row.how.made(seed{}); !errors.Is(err, errGood) {
+			t.Errorf("%s accepted an unsown seed: %v", tc.name, err)
+		}
+		if rungs := RungsOf(row); Deforms(row) || len(rungs) != 1 || rungs[0] != "quick" {
+			t.Errorf("%s acquired an unsupported capability", tc.name)
+		}
+		if _, err := MakeWithComplexity(row, Sow(5), "hull"); err == nil {
+			t.Errorf("%s accepted hull detail", tc.name)
 		}
 		made, err := Make(row, Sow(5))
 		if err != nil {

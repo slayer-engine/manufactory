@@ -12,20 +12,20 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-func (model *orcaModel) swimming(phase float64, at maths.Subspace) ([]thing.Thing, error) {
+func (model *orcaModel) swimming(phase float64, at maths.Subspace, palette Palette, satin float64) ([]thing.Thing, error) {
 	bones, err := model.orcaSkeleton()
 	if err != nil {
 		return nil, err
 	}
-	return model.orcaPosed(bones, orcaSwimPose(bones, phase), at)
+	return model.orcaPosed(bones, orcaSwimPose(bones, phase), at, palette, satin)
 }
 
-func (model *orcaModel) spyHop(at maths.Subspace) ([]thing.Thing, error) {
+func (model *orcaModel) spyHop(at maths.Subspace, palette Palette, satin float64) ([]thing.Thing, error) {
 	bones, err := model.orcaSkeleton()
 	if err != nil {
 		return nil, err
 	}
-	return model.orcaPosed(bones, orcaSpyHopPose(bones), at)
+	return model.orcaPosed(bones, orcaSpyHopPose(bones), at, palette, satin)
 }
 
 // errOrcaPose is a pose that turns a joint the skeleton does not have.
@@ -35,7 +35,7 @@ var errOrcaPose = errors.New("orca: the pose turns joints it has not")
 // by the bones it is bound to. A pose that turns a joint bones lacks is
 // refused, naming it.
 func (model *orcaModel) orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose,
-	at maths.Subspace) ([]thing.Thing, error) {
+	at maths.Subspace, palette Palette, satin float64) ([]thing.Thing, error) {
 	if unknown := bones.Unknown(pose); len(unknown) > 0 {
 		return nil, fmt.Errorf("%w: %v", errOrcaPose, unknown)
 	}
@@ -56,7 +56,7 @@ func (model *orcaModel) orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose,
 	if err != nil {
 		return nil, err
 	}
-	return []thing.Thing{{Shape: skin, Material: model.orcaSkinMaterial(),
+	return []thing.Thing{{Shape: skin, Material: model.orcaSkinMaterial(palette, satin),
 		Motion: thing.Still(at)}}, nil
 }
 
@@ -64,17 +64,16 @@ func (model *orcaModel) orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose,
 // the marking by place on the body, the sheen from a clear film of water
 // over it. The film's index, the full Fresnel response it gives and the
 // width of the highlight are chosen.
-func (model *orcaModel) orcaSkinMaterial() *thing.Material {
+func (model *orcaModel) orcaSkinMaterial(palette Palette, satin float64) *thing.Material {
 	const (
 		water = 1.34 // refractive index of the film over the skin
-		sheen = .12  // roughness of the film; its square is the highlight's width
 	)
 	return &thing.Material{
 		Name:    "orca skin",
-		Texture: orca05Paint{model: model},
-		Colour:  orcaBlack,
+		Texture: orca05Paint{model: model, palette: palette},
+		Colour:  palette.Black,
 		Gloss:   1,
 		Index:   water,
-		Satin:   sheen,
+		Satin:   satin,
 	}
 }

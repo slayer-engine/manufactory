@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/dinosaurs/theropods"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
 )
 
 var allosaurusProfilesRaw = theropods.Embedded()
@@ -12,6 +11,7 @@ var allosaurusProfilesRaw = theropods.Embedded()
 // TheropodProfiles wraps a checked family book for manufacture recipes.
 type TheropodProfiles struct{ book *theropods.TheropodProfiles }
 
+// ReadTheropodProfiles reads and checks a theropod species book.
 func ReadTheropodProfiles(file string, raw []byte) (*TheropodProfiles, error) {
 	book, err := theropods.ReadTheropodProfiles(file, raw)
 	if err != nil {
@@ -49,8 +49,4 @@ func (row theropodKind) made(from seed) (good, error) {
 		return good{}, err
 	}
 	return good{native: parts, extent: &box}, nil
-}
-func (row theropodKind) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
-func (row theropodKind) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
 }

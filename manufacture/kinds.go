@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"sort"
 	"strings"
@@ -95,10 +96,9 @@ type object interface {
 	seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error)
 }
 
-// maker is what a row knows: how to make one of its kind from a seed, and,
-// as every object does, how big that is and whether a sensor sees it.
+// maker is the concrete recipe. A kind supplies object behaviour around it;
+// recipes declare a bound or an explicitly greedy planning strategy.
 type maker interface {
-	object
 	made(from seed) (good, error)
 }
 
@@ -111,6 +111,13 @@ var _ object = Laser{}
 type kind struct {
 	name string
 	how  maker
+}
+
+var _ object = kind{}
+
+func (row kind) extent(from seed) (maths.Box, error) { return extentOf(row, from) }
+func (row kind) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
+	return seenOf(row, from, at, by)
 }
 
 var errKind = errors.New("manufacture: no such kind")
@@ -162,74 +169,32 @@ func table() map[string]maker {
 	for name, row := range plateRows() {
 		rows[name] = row
 	}
-	for name, row := range spacecraftRows() {
-		rows[name] = row
-	}
-	for name, row := range voyagerRows() {
-		rows[name] = row
-	}
-	for name, row := range personalRows() {
-		rows[name] = row
-	}
-	for name, row := range yardRows() {
-		rows[name] = row
-	}
-	for name, row := range owlRows() {
-		rows[name] = row
-	}
-	for name, row := range summitRows() {
-		rows[name] = row
-	}
-	for name, row := range stageRows() {
-		rows[name] = row
-	}
-	for name, row := range truckRows() {
-		rows[name] = row
-	}
-	for name, row := range saucerRows() {
-		rows[name] = row
-	}
-	for name, row := range stackRows() {
-		rows[name] = row
-	}
-	for name, row := range lunarRows() {
-		rows[name] = row
-	}
-	for name, row := range veneraRows() {
-		rows[name] = row
-	}
-	for name, row := range j58Rows() {
-		rows[name] = row
-	}
-	for name, row := range alfaRows() {
-		rows[name] = row
-	}
-	for name, row := range boatRows() {
-		rows[name] = row
-	}
-	for name, row := range bubblesRows() {
-		rows[name] = row
-	}
-	for name, row := range macroRows() {
-		rows[name] = row
-	}
-	for name, row := range cityRows() {
-		rows[name] = row
-	}
-	for name, row := range gargoyleRows() {
-		rows[name] = row
-	}
-	for name, row := range retailRows() {
-		rows[name] = row
-	}
+	maps.Copy(rows, spacecraftRows())
+	maps.Copy(rows, voyagerRows())
+	maps.Copy(rows, personalRows())
+	maps.Copy(rows, yardRows())
+	maps.Copy(rows, owlRows())
+	maps.Copy(rows, summitRows())
+	maps.Copy(rows, stageRows())
+	maps.Copy(rows, truckRows())
+	maps.Copy(rows, saucerRows())
+	maps.Copy(rows, stackRows())
+	maps.Copy(rows, lunarRows())
+	maps.Copy(rows, veneraRows())
+	maps.Copy(rows, j58Rows())
+	maps.Copy(rows, alfaRows())
+	maps.Copy(rows, boatRows())
+	maps.Copy(rows, bubblesRows())
+	maps.Copy(rows, macroRows())
+	maps.Copy(rows, cityRows())
+	maps.Copy(rows, gargoyleRows())
+	maps.Copy(rows, retailRows())
 	rows["city-clustered-10000"] = clusteredCityMaker{DefaultClusteredCity()}
 	rows["city-clustered-green-10000"] = clusteredCityMaker{greenClusteredCity(false)}
 	rows["city-clustered-night-10000"] = clusteredCityMaker{greenClusteredCity(true)}
 	rows["griffith"] = civicObservatory{}
 	rows["space-observatory"] = rows["spitzer"]
-	for name, row := range groundRows() {
-		rows[name] = row
-	}
+	maps.Copy(rows, groundRows())
 	return rows
 }
 

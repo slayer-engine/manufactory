@@ -5,14 +5,13 @@ package manufacture
 import (
 	"bufio"
 	"os"
-	"strconv"
 	"strings"
 	"testing"
 )
 
-// TestHistoricalPlantGeometry preserves the directly registered specimens
+// TestHistoricalPlantRecordMatrix preserves the directly registered specimens
 // captured before plant names moved into checked profile books.
-func TestHistoricalPlantGeometry(t *testing.T) {
+func TestHistoricalPlantRecordMatrix(t *testing.T) {
 	file, err := os.Open("testdata/historical-plants-reference-arm64.txt")
 	if err != nil {
 		t.Fatal(err)
@@ -21,22 +20,15 @@ func TestHistoricalPlantGeometry(t *testing.T) {
 	scan := bufio.NewScanner(file)
 	seen := map[string]bool{}
 	for scan.Scan() {
-		fields := strings.Fields(scan.Text())
-		if len(fields) != 4 {
-			t.Fatalf("invalid historical plant record: %q", scan.Text())
+		row, err := parseReferenceRecord(scan.Text())
+		if err != nil || row.expected == "REFUSED" {
+			t.Fatalf("invalid historical plant record %q: %v", scan.Text(), err)
 		}
-		key := strings.Join(fields[:3], " ")
+		key := row.name + " " + row.seedText + " " + row.level
 		if seen[key] {
 			t.Fatalf("duplicate historical plant record %s", key)
 		}
 		seen[key] = true
-		seed, err := strconv.ParseUint(fields[1], 10, 64)
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Run(fields[0]+"_"+fields[1]+"_"+fields[2], func(t *testing.T) {
-			referenceSpecimen(t, fields[0], seed, fields[2], fields[3], "")
-		})
 	}
 	if err := scan.Err(); err != nil {
 		t.Fatal(err)

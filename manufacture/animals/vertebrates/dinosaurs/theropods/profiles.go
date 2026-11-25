@@ -161,15 +161,7 @@ func (row *Recipe) Build(at maths.Subspace) ([]thing.Thing, maths.Box, error) {
 	}
 	box := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)), Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
 	for _, part := range parts {
-		bounds := part.Shape.Bounds()
-		space := part.Motion.At(0)
-		for _, x := range []float64{bounds.Min.X, bounds.Max.X} {
-			for _, y := range []float64{bounds.Min.Y, bounds.Max.Y} {
-				for _, z := range []float64{bounds.Min.Z, bounds.Max.Z} {
-					box = geometry.GrowBox(box, []maths.Vec{space.Out(maths.V(x, y, z))})
-				}
-			}
-		}
+		box = geometry.Enclosing(box, geometry.Transformed(part.Shape.Bounds(), part.Motion.At(0)))
 	}
 	return parts, box, nil
 }

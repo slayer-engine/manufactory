@@ -64,9 +64,6 @@ func (of fishRange) count(share float64) int {
 func positive(n float64) bool { return n > 0 && !math.IsInf(n, 0) }
 func share(n float64) bool    { return n >= 0 && n <= 1 }
 func shares(v []float64) bool { return len(v) == 3 && share(v[0]) && share(v[1]) && share(v[2]) }
-func enclosing(a, b maths.Box) maths.Box {
-	return maths.Box{Min: maths.V(math.Min(a.Min.X, b.Min.X), math.Min(a.Min.Y, b.Min.Y), math.Min(a.Min.Z, b.Min.Z)), Max: maths.V(math.Max(a.Max.X, b.Max.X), math.Max(a.Max.Y, b.Max.Y), math.Max(a.Max.Z, b.Max.Z))}
-}
 
 // Embedded returns an independent copy of the default species book.
 func Embedded() []byte { return append([]byte(nil), fishRaw...) }

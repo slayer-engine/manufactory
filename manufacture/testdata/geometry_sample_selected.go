@@ -7,8 +7,7 @@ import (
 	"hash"
 	"os"
 	"sort"
-	"strings"
-	"time"
+	"strconv"
 
 	"github.com/janearc/slayer/manufacture"
 	"github.com/janearc/slayer/maths"
@@ -67,6 +66,12 @@ func geometry(h hash.Hash, solid shape.Shape, seen map[shape.Shape]int) {
 		for _, normal := range made.Normals {
 			vector(h, normal)
 		}
+	case shape.Tube:
+		write(h, byte(5))
+		write(h, [3]float64{made.Radius, made.Thick, made.Height})
+	case shape.Sphere:
+		write(h, byte(4))
+		write(h, made.Radius)
 	case *shape.MeshGroup:
 		members := made.Members()
 		write(h, byte(3))
@@ -80,23 +85,24 @@ func geometry(h hash.Hash, solid shape.Shape, seen map[shape.Shape]int) {
 	}
 }
 func main() {
-	if len(os.Args) != 2 {
-		panic("usage: geometry sample names-file")
-	}
-	raw, err := os.ReadFile(os.Args[1])
-	if err != nil {
-		panic(err)
-	}
-	names := strings.Fields(string(raw))
+	names := manufacture.KindNames()
 	sort.Strings(names)
 	for _, name := range names {
-		started := time.Now()
+		if os.Getenv("REFERENCE_NAME") != "" && name != os.Getenv("REFERENCE_NAME") {
+			continue
+		}
 		row, err := manufacture.KindNamed(name)
 		if err != nil {
 			panic(err)
 		}
 		for _, seed := range []uint64{5, 11} {
+			if v := os.Getenv("REFERENCE_SEED"); v != "" && v != strconv.FormatUint(seed, 10) {
+				continue
+			}
 			for _, level := range manufacture.Complexities() {
+				if v := os.Getenv("REFERENCE_LEVEL"); v != "" && v != level {
+					continue
+				}
 				made, err := manufacture.MakeWithComplexity(row, manufacture.Sow(seed), level)
 				if err != nil {
 					fmt.Printf("%s %d %s REFUSED %s\n", name, seed, level, err)
@@ -132,6 +138,5 @@ func main() {
 				fmt.Printf("%s %d %s %x\n", name, seed, level, h.Sum(nil))
 			}
 		}
-		fmt.Fprintf(os.Stderr, "capture %s %s\n", name, time.Since(started))
 	}
 }

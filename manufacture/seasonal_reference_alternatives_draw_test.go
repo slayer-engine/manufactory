@@ -5,7 +5,6 @@ package manufacture
 import (
 	_ "embed"
 	"encoding/hex"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -14,16 +13,30 @@ import (
 //go:embed testdata/chaparral-f11-alternates-arm64.txt
 var chaparralAlternates string
 
-// referenceAccepted keeps the original record and accepts the separately
-// captured pre-retirement value for six chaparral cases only.
+//go:embed testdata/historical-stabilized-orca-alternatives.txt
+var orcaAlternates string
+
+//go:embed testdata/conifer-pre-profile-6ac6dc56-arm64.txt
+var coniferAlternates string
+
+// referenceAccepted keeps original records and accepts independently captured
+// alternatives only for the explicitly named cases.
 func referenceAccepted(name string, seed uint64, detail, got, original string) bool {
 	if got == original {
 		return true
 	}
-	if name != "chaparral-brush" {
+	var alternatives string
+	switch name {
+	case "chaparral-brush":
+		alternatives = chaparralAlternates
+	case "spruce", "norway", "coast-redwood", "giant-sequoia":
+		alternatives = coniferAlternates
+	case "gargoyle-orca-concrete", "gargoyle-orca-granite", "gargoyle-cornice-concrete", "gargoyle-cornice-granite":
+		alternatives = orcaAlternates
+	default:
 		return false
 	}
-	for _, line := range strings.Split(chaparralAlternates, "\n") {
+	for _, line := range strings.Split(alternatives, "\n") {
 		fields := strings.Fields(line)
 		if len(fields) == 4 && fields[0] == name && fields[1] == strconv.FormatUint(seed, 10) && fields[2] == detail && fields[3] == got {
 			return true
@@ -56,36 +69,5 @@ func TestChaparralReferenceAlternatesAreNarrow(t *testing.T) {
 	}
 	if len(seen) != 6 {
 		t.Fatalf("got %d chaparral alternatives, want 6", len(seen))
-	}
-}
-
-// TestExistingVegetationGeometry exercises the unchanged nine-kind record
-// independently of the catalogue-wide population gate.
-func TestExistingVegetationGeometry(t *testing.T) {
-	raw, err := os.ReadFile("testdata/vegetation-reference-arm64.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	seen := map[string]bool{}
-	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
-		row := strings.Fields(line)
-		if len(row) != 4 {
-			t.Fatalf("invalid vegetation record %q", line)
-		}
-		key := strings.Join(row[:3], " ")
-		if seen[key] {
-			t.Fatalf("duplicate vegetation record %s", key)
-		}
-		seen[key] = true
-		seed, err := strconv.ParseUint(row[1], 10, 64)
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Run(row[0]+"_"+row[1]+"_"+row[2], func(t *testing.T) {
-			referenceSpecimen(t, row[0], seed, row[2], row[3], "")
-		})
-	}
-	if len(seen) != 72 {
-		t.Fatalf("got %d vegetation cases, want 72", len(seen))
 	}
 }

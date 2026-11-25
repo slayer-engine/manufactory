@@ -224,7 +224,7 @@ func mountedExtent(box maths.Box, mounts []cities.Mount,
 		if err != nil {
 			return maths.Box{}, err
 		}
-		one, err := row.how.extent(from)
+		one, err := makerExtent(row.how, from)
 		if err != nil {
 			return maths.Box{}, err
 		}

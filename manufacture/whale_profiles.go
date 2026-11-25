@@ -7,7 +7,6 @@ import (
 
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/whales"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -15,6 +14,7 @@ var whaleProfilesRaw = whales.Embedded()
 
 type WhaleProfiles struct{ book *whales.Book }
 
+// ReadWhaleProfiles reads and checks a whale species book.
 func ReadWhaleProfiles(file string, raw []byte) (*WhaleProfiles, error) {
 	book, err := whales.Read(file, raw)
 	if err != nil {
@@ -61,7 +61,7 @@ func (row whaleSwim) made(from seed) (good, error) {
 		return good{}, errGood
 	}
 	parts, err := row.profile.Swim(0, maths.Local())
-	return whaleSkin(row.profile.Satin, parts, err)
+	return orcaMade(parts, err)
 }
 
 func (row whaleSwim) madeAtTime(from seed, detail string, at time.Duration) (good, error) {
@@ -72,12 +72,7 @@ func (row whaleSwim) madeAtTime(from seed, detail string, at time.Duration) (goo
 		return good{}, fmt.Errorf("whale: unsupported complexity %q", detail)
 	}
 	parts, err := row.profile.Swim(2*math.Pi*at.Seconds()/row.profile.Cycle, maths.Local())
-	return whaleSkin(row.profile.Satin, parts, err)
-}
-
-func (row whaleSwim) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
-func (row whaleSwim) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
+	return orcaMade(parts, err)
 }
 
 type whaleStill struct {
@@ -93,20 +88,7 @@ func (row whaleStill) made(from seed) (good, error) {
 		return orcaMade(row.profile.Bones(maths.Local()))
 	}
 	parts, err := row.profile.SpyHop(maths.Local())
-	return whaleSkin(row.profile.Satin, parts, err)
-}
-
-func (row whaleStill) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
-func (row whaleStill) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
-func whaleSkin(satin float64, parts []thing.Thing, err error) (good, error) {
-	if err != nil {
-		return good{}, err
-	}
-	parts[0].Material.Satin = satin
-	return orcaMade(parts, nil)
+	return orcaMade(parts, err)
 }
 
 var defaultWhaleProfiles = &WhaleProfiles{book: whales.Default()}
