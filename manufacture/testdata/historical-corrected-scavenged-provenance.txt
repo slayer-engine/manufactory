@@ -1,0 +1,18 @@
+Corrected historical scavenged-cluster captures, 2026-11-24
+
+Unmodified f8ddbbbba211d5cb4ec6ca0a1775303ff6fce4b4 did not produce
+these three rows: its Things call refused the seed-11 hull, quick and demo
+assemblies because a combined mesh had an edge with four adjacent faces.
+The original failure logs are in history/historical-public-errors/.
+
+The rows in historical-corrected-scavenged-arm64.txt were captured instead
+from f8 plus the touching-part fallback, committed as 567e988f in the
+isolated historical reference checkout. That commit changes only
+manufacture/good.go. They are corrected-reference captures; they are not
+successful output of unmodified f8.
+
+The same three rows were independently captured and matched on the b74
+prototype with the same fix, commit 41c4b3ac. The production version of the
+fix was committed as 26f69179. The capture ran on Darwin arm64, Go 1.27.3,
+GOWORK=off and GOMAXPROCS=2. The selected public producer SHA-256 was
+3551acf3fca97e5c118f0c3b76db5342bd4d2a56386471ada6185d2287328094.
