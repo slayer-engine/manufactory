@@ -1,6 +1,10 @@
 package manufacture
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/snakes"
+)
 
 // AnimalOptions identifies one animal within a checked family book. Pointer
 // fields distinguish an omitted option from an explicitly supplied zero.
@@ -24,6 +28,7 @@ type AnimalBook struct {
 	squid    *SquidProfiles
 	whale    *WhaleProfiles
 	reptile  *ReptileProfiles
+	snake    *SnakeProfiles
 }
 
 // ReadAnimalBook checks and snapshots a family-specific authored book.
@@ -45,6 +50,8 @@ func ReadAnimalBook(family, file string, raw []byte) (*AnimalBook, error) {
 		book.whale, err = ReadWhaleProfiles(file, raw)
 	case "reptile":
 		book.reptile, err = ReadReptileProfiles(file, raw)
+	case "snake":
+		book.snake, err = ReadSnakeProfiles(file, raw)
 	default:
 		return nil, fmt.Errorf("manufacture: unknown animal family %q", family)
 	}
@@ -144,6 +151,11 @@ func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 			}
 		}
 		return book.reptile.NewReptile(options.Species, study)
+	case "snake":
+		if options.Pose != nil || options.Count != nil || options.Seconds != nil {
+			return Kind{}, fmt.Errorf("snake has no pose, count or time options")
+		}
+		return book.snake.NewSnake(options.Species)
 	case "theropod":
 		if options.Pose != nil || options.Count != nil {
 			return Kind{}, fmt.Errorf("theropod takes time, not pose or count")
@@ -176,6 +188,9 @@ func EmbeddedAnimalBook(family string) (name string, raw []byte, err error) {
 		return "whale-profiles.yaml", append([]byte(nil), whaleProfilesRaw...), nil
 	case "reptile":
 		name, bytes := EmbeddedReptileBook()
+		return name, bytes, nil
+	case "snake":
+		name, bytes := snakes.Embedded()
 		return name, bytes, nil
 	default:
 		return "", nil, fmt.Errorf("manufacture: unknown animal family %q", family)

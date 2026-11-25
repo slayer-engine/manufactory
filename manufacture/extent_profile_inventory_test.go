@@ -74,7 +74,7 @@ func TestCheckedProfileKindsDeclarePlanningStrategy(t *testing.T) {
 			}
 		}
 	}
-	for _, family := range []string{"fish", "bird", "pinniped", "theropod", "squid", "whale", "reptile"} {
+	for _, family := range []string{"fish", "bird", "pinniped", "theropod", "squid", "whale", "reptile", "snake"} {
 		file, raw, err := EmbeddedAnimalBook(family)
 		if err != nil {
 			t.Fatal(err)
