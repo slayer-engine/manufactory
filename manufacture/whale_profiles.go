@@ -15,6 +15,7 @@ var whaleProfilesRaw = whales.Embedded()
 
 type WhaleProfiles struct{ book *whales.Book }
 
+// ReadWhaleProfiles reads and checks a whale species book.
 func ReadWhaleProfiles(file string, raw []byte) (*WhaleProfiles, error) {
 	book, err := whales.Read(file, raw)
 	if err != nil {

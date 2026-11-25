@@ -23,6 +23,7 @@ type plantProfile = seasonal.Profile
 
 type PlantProfiles struct{ book *seasonal.Book }
 
+// ReadPlantProfiles reads and checks a seasonal plant species book.
 func ReadPlantProfiles(file string, raw []byte) (*PlantProfiles, error) {
 	policy := &seasonal.Policy{Value: plantValue, Sow: func(n uint64) branching.Seed { return sow(n) }}
 	book, err := seasonal.Read(file, raw, policy)

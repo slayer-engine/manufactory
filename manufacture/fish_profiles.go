@@ -11,6 +11,7 @@ type FishOptions = fishes.FishOptions
 // FishProfiles wraps a checked family book for manufacture recipes.
 type FishProfiles struct{ book *fishes.FishProfiles }
 
+// ReadFishProfiles reads and checks a fish species book.
 func ReadFishProfiles(file string, raw []byte) (*FishProfiles, error) {
 	book, err := fishes.ReadFishProfiles(file, raw)
 	if err != nil {

@@ -12,6 +12,7 @@ var allosaurusProfilesRaw = theropods.Embedded()
 // TheropodProfiles wraps a checked family book for manufacture recipes.
 type TheropodProfiles struct{ book *theropods.TheropodProfiles }
 
+// ReadTheropodProfiles reads and checks a theropod species book.
 func ReadTheropodProfiles(file string, raw []byte) (*TheropodProfiles, error) {
 	book, err := theropods.ReadTheropodProfiles(file, raw)
 	if err != nil {
