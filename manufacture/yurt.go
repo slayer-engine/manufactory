@@ -35,9 +35,16 @@ func (yurtRow) madeAt(from seed, detail string) (good, error) {
 	return goodOfRendered(drawn)
 }
 
-// sharedMeshes are the meshes made so far from what package cities drew,
-// each with the triangles it was made from.
-type sharedMeshes []sharedMesh
+// sharedMeshes index candidate prototypes by their endpoint triangles. The
+// index is local to goodOfRendered, which only reads the rendered triangles;
+// assembled meshes own their geometry. Equal meshes must share a key, and
+// the full comparison decides each collision.
+type sharedMeshes map[meshKey][]sharedMesh
+
+type meshKey struct {
+	count       int
+	first, last cities.Triangle
+}
 
 // sharedMesh is one mesh made, and the triangles of what it was made of.
 type sharedMesh struct {
@@ -49,7 +56,12 @@ type sharedMesh struct {
 // get the same mesh, however they came by them, so a window placed a
 // thousand times is one mesh placed a thousand times.
 func (meshes *sharedMeshes) of(drawn *cities.Mesh) (*mesh.Mesh, error) {
-	for _, known := range *meshes {
+	key := meshKey{count: len(drawn.Triangles)}
+	if key.count > 0 {
+		key.first = drawn.Triangles[0]
+		key.last = drawn.Triangles[key.count-1]
+	}
+	for _, known := range (*meshes)[key] {
 		if slices.Equal(known.drawn, drawn.Triangles) {
 			return known.made, nil
 		}
@@ -62,7 +74,10 @@ func (meshes *sharedMeshes) of(drawn *cities.Mesh) (*mesh.Mesh, error) {
 	if err != nil {
 		return nil, err
 	}
-	*meshes = append(*meshes, sharedMesh{drawn.Triangles, made})
+	if *meshes == nil {
+		*meshes = make(sharedMeshes)
+	}
+	(*meshes)[key] = append((*meshes)[key], sharedMesh{drawn.Triangles, made})
 	return made, nil
 }
 
