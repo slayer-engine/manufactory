@@ -7,7 +7,6 @@ import (
 
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/whales"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -76,11 +75,6 @@ func (row whaleSwim) madeAtTime(from seed, detail string, at time.Duration) (goo
 	return orcaMade(parts, err)
 }
 
-func (row whaleSwim) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
-func (row whaleSwim) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
-}
-
 type whaleStill struct {
 	profile whales.Profile
 	bones   bool
@@ -95,11 +89,6 @@ func (row whaleStill) made(from seed) (good, error) {
 	}
 	parts, err := row.profile.SpyHop(maths.Local())
 	return orcaMade(parts, err)
-}
-
-func (row whaleStill) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
-func (row whaleStill) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
 }
 
 var defaultWhaleProfiles = &WhaleProfiles{book: whales.Default()}

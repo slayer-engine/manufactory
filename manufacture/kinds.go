@@ -96,10 +96,9 @@ type object interface {
 	seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error)
 }
 
-// maker is what a row knows: how to make one of its kind from a seed, and,
-// as every object does, how big that is and whether a sensor sees it.
+// maker is the concrete recipe. A kind supplies object behaviour around it;
+// recipes declare a bound or an explicitly greedy planning strategy.
 type maker interface {
-	object
 	made(from seed) (good, error)
 }
 
@@ -112,6 +111,13 @@ var _ object = Laser{}
 type kind struct {
 	name string
 	how  maker
+}
+
+var _ object = kind{}
+
+func (row kind) extent(from seed) (maths.Box, error) { return extentOf(row, from) }
+func (row kind) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
+	return seenOf(row, from, at, by)
 }
 
 var errKind = errors.New("manufacture: no such kind")

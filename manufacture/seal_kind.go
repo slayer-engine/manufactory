@@ -2,8 +2,6 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -58,8 +56,4 @@ func (row sealKind) made(from seed) (good, error) {
 		return good{}, err
 	}
 	return good{native: result.Parts, extent: &result.Bounds}, nil
-}
-func (row sealKind) extent(from seed) (maths.Box, error) { return greedyExtent(row, from) }
-func (row sealKind) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
-	return seenFrom(row, from, at, by)
 }

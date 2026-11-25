@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"fmt"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
 )
@@ -8,8 +9,8 @@ import (
 // the size and the sight of a kind, asked before anything is made: a plan
 // of a set asks each kind how big it is and whether a camera sees it, and
 // builds only what it needs. A kind answers extent from its recipe's
-// numbers; one that cannot yet answers by greedyExtent, so the kinds that
-// still make themselves to say how big they are are found by name.
+// numbers; one that cannot yet is declared for greedyExtent, which makes
+// the thing once to say how big it is.
 
 // extentOf is the box of a kind from a seed, or why there is none. It is
 // the one door, as makeOf is: a kind with no maker and a seed not sown are
@@ -21,7 +22,7 @@ func extentOf(row kind, from seed) (maths.Box, error) {
 	if !from.made() {
 		return maths.Box{}, errGood
 	}
-	return row.how.extent(from)
+	return makerExtent(row.how, from)
 }
 
 // seenOf is how an eye sees a kind from a seed standing at a place, or why
@@ -34,7 +35,12 @@ func seenOf(row kind, from seed, at maths.Subspace,
 	if !from.made() {
 		return strategies.Seen{}, errGood
 	}
-	return row.how.seen(from, at, by)
+	if observer, ok := row.how.(interface {
+		seen(seed, maths.Subspace, strategies.Eye) (strategies.Seen, error)
+	}); ok {
+		return observer.seen(from, at, by)
+	}
+	return seenFrom(row.how, from, at, by)
 }
 
 // seenFrom is the answer to seen for every maker that has none of its own:
@@ -45,11 +51,51 @@ func seenFrom(row maker, from seed, at maths.Subspace,
 	if err := by.Check(); err != nil {
 		return strategies.Seen{}, err
 	}
-	box, err := row.extent(from)
+	box, err := makerExtent(row, from)
 	if err != nil {
 		return strategies.Seen{}, err
 	}
 	return by.Cover(transformed(box, at)), nil
+}
+
+// makerExtent retains an authored recipe bound when available and otherwise
+// obtains the same greedy bound as the old per-maker method.
+func makerExtent(row maker, from seed) (maths.Box, error) {
+	if sized, ok := row.(interface{ extent(seed) (maths.Box, error) }); ok {
+		return sized.extent(from)
+	}
+	if !declaredGreedy(row) {
+		return maths.Box{}, fmt.Errorf("manufacture: maker %T has no declared extent", row)
+	}
+	return greedyExtent(row, from)
+}
+
+// declaredGreedy records every recipe for which asking extent deliberately
+// makes the specimen. New recipes must provide a bound or be named here.
+func declaredGreedy(row maker) bool {
+	switch row.(type) {
+	case
+		voyagerMaker, *voyagerMaker, home, *home, civicObservatory, *civicObservatory, gargoyleRow, *gargoyleRow,
+		signRow, *signRow, jimo, *jimo, summitInstrument, *summitInstrument, bubblesRow, *bubblesRow,
+		groundObservatory, *groundObservatory, bivouacRow, *bivouacRow, gargoyleCorniceRow, *gargoyleCorniceRow, lunarModule, *lunarModule,
+		j58Engine, *j58Engine, j58Stand, *j58Stand, cityMaker, *cityMaker, saucer, *saucer,
+		yurtRow, *yurtRow, newHorizonsVTAD, *newHorizonsVTAD, truck, *truck, hatzGargoyleKind, *hatzGargoyleKind,
+		coralMaker, *coralMaker, scavengedRow, *scavengedRow, pyre, *pyre, soho, *soho,
+		yardEquipment, *yardEquipment, guideLauncher, *guideLauncher, stone, *stone, fern, *fern,
+		can, *can, log, *log, cassiniHuygens, *cassiniHuygens, veneraLander, *veneraLander,
+		buildingMaker, *buildingMaker, spacecraftSpecMaker, *spacecraftSpecMaker, shootKind, *shootKind, winnebagoRow, *winnebagoRow,
+		personalTelescope, *personalTelescope, scaffolding, *scaffolding, physicalSpruce, *physicalSpruce, retailBlockRow, *retailBlockRow,
+		cityFamily, *cityFamily, fire, *fire, stick, *stick, spot, *spot,
+		maser, *maser, newHorizons, *newHorizons, birdKind, *birdKind, landformMaker, *landformMaker,
+		kelpRow, *kelpRow, owlShelter, *owlShelter, alfaBoat, *alfaBoat, owlObservatory, *owlObservatory,
+		beamhead, *beamhead, optical, *optical, mariner10, *mariner10, frontageRow, *frontageRow,
+		columnarCactus, *columnarCactus, fishRow, *fishRow, clusteredCityMaker, *clusteredCityMaker, terraceRow, *terraceRow,
+		conifer, *conifer, macrostructureMaker, *macrostructureMaker, whaleSwim, *whaleSwim, whaleStill, *whaleStill,
+		theropodKind, *theropodKind, sealKind, *sealKind, squidKind, *squidKind, reptileStudy, *reptileStudy:
+		return true
+	default:
+		return false
+	}
 }
 
 // seenObject projects an object's checked physical extent through the eye.
