@@ -14,7 +14,9 @@ import (
 )
 
 // Station is a cross-section, tail to snout. Width and Height are
-// half-radii as shares of the specimen's total length.
+// half-radii as shares of the specimen's total length. The final positive
+// radii control the rounding within the last interval; the snout itself
+// closes at a zero-radius pole at At=1. All earlier stations are on the skin.
 type Station struct {
 	At, Width, Height float64
 }
@@ -113,6 +115,9 @@ func within(value, low, high float64) bool {
 	return !math.IsNaN(value) && !math.IsInf(value, 0) && value >= low && value <= high
 }
 
+// Subdivided loft rings need distinct positions even at the largest scale.
+const stationGap = 1e-6
+
 // Validate protects construction from malformed books and caller-mutated values.
 // These numerical limits bound this implementation; they are not claims about
 // species biology. The authored morphology and colours are reconstructions.
@@ -140,7 +145,7 @@ func (p Profile) Validate() error {
 		return bad("stations count")
 	}
 	for i, station := range p.Stations {
-		if !within(station.At, 0, 1) || (i > 0 && station.At <= p.Stations[i-1].At) {
+		if !within(station.At, 0, 1) || (i > 0 && station.At-p.Stations[i-1].At < stationGap) {
 			return bad(fmt.Sprintf("stations[%d].at", i))
 		}
 		if !within(station.Width, .00001, .25) {
@@ -161,6 +166,20 @@ func (p Profile) Validate() error {
 	}
 	if !within(p.Head.EyeSize, .00001, .03) {
 		return bad("head.eyesize")
+	}
+	// Use the smaller adjoining radii, so this stays conservative when a
+	// loft rounds between stations. The eye may move inward by up to .75 of
+	// its radius when seated on a sloping surface, and must stay behind the
+	// terminal nose taper and small relative to the local cross-section.
+	for i := 1; i < len(p.Stations); i++ {
+		a, b := p.Stations[i-1], p.Stations[i]
+		if p.Head.EyeAt <= b.At {
+			localRadius := math.Min(math.Min(a.Width, b.Width), math.Min(a.Height, b.Height))
+			if p.Head.EyeSize > .3*localRadius || 1.75*p.Head.EyeSize > p.Stations[len(p.Stations)-2].At-p.Head.EyeAt {
+				return bad("head.eyesize")
+			}
+			break
+		}
 	}
 	switch p.Pattern.Kind {
 	case "plain", "saddles", "spots", "reticulated", "triangles", "bands":

@@ -29,6 +29,10 @@ func (paint snakePaint) Within(at maths.Vec, footprint float64) maths.Light {
 	p := paint.profile
 	along := math.Max(0, math.Min(1, at.X/p.Length+.5))
 	wide, high := section(p.Stations, along)
+	// At the nose pole no circumferential angle is defined.
+	if wide <= 0 || high <= 0 {
+		return p.Pattern.Base
+	}
 	angle := math.Atan2(at.Z/(wide*p.Length), at.Y/(high*p.Length))
 	turn := angle / math.Pi
 	phase := along * p.Pattern.Repeat
@@ -76,7 +80,7 @@ func (paint snakePaint) Within(at maths.Vec, footprint float64) maths.Light {
 			colour = blend(colour, maths.RGB(.02, .016, .012), 1-smooth(.7, 1, d))
 		}
 	}
-	return colour
+	return facePaint(p, along, angle, footprint, colour)
 }
 
 // facialTriangles places an anterior and a posterior triangular eye mark on
