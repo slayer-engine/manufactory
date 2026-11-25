@@ -66,8 +66,8 @@ func TestPinnipedStudiesRefuseInvalidScaffoldsAndLooks(t *testing.T) {
 		{"wet: 0.85", "wet: -0.1"},
 		{"wet: 0.85", "wet: 1.1"},
 		{"nostrils: 0.8", "other: 0.8"},
-		{"status: picked, by: Tinker, date: 2026-11-24, wet: 0.85", "status: read, by: Tinker, date: 2026-11-24, wet: 0.85"},
-		{"scaffold: bay-rig, status: picked, by: Tinker, date: 2026-11-24}", "scaffold: bay-rig, status: picked, by: Tinker, date: 2026-11-24, wet: 0.8}"},
+		{"status: picked, by: Pinniped study, date: 2026-11-24, wet: 0.85", "status: read, by: Pinniped study, date: 2026-11-24, wet: 0.85"},
+		{"scaffold: bay-rig, status: picked, by: Pinniped study, date: 2026-11-24}", "scaffold: bay-rig, status: picked, by: Pinniped study, date: 2026-11-24, wet: 0.8}"},
 	} {
 		if !bytes.Contains(pinnipedProfilesRaw, []byte(tc.from)) {
 			t.Fatalf("missing fixture %q", tc.from)
