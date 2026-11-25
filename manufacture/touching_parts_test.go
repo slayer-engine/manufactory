@@ -32,10 +32,14 @@ func TestTouchingPartsKeepGeometryNormalsTextureAndPlacement(t *testing.T) {
 		{shape: form, of: body, space: maths.Subspace{Origin: maths.V(1, 0, 1)}},
 	}, dressed: looks{body: material}}
 	skin, normals := made.skins()[body], made.shadings()[body]
-	if _, err := skin.shaded(normals); err == nil {
+	_, original := skin.shaded(normals)
+	if original == nil {
 		t.Fatal("fixture must share a four-face edge")
 	}
 	at := maths.NewSubspace(maths.V(13, -7, 22), maths.Rotation(maths.YAxis, 0.7), 2)
+	if _, strict := made.thingsStrict(at); strict == nil || strict.Error() != original.Error() {
+		t.Fatalf("strict placement lost original error: %v, want %v", strict, original)
+	}
 	things, err := made.things(at)
 	if err != nil {
 		t.Fatal(err)

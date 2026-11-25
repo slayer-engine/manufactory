@@ -296,6 +296,15 @@ func (made good) faces() int {
 // nobody gave a look, and whatever slayer's mesh refuses. a matter with a
 // rounded part in it is shaded smooth by shadings, its other faces flat.
 func (made good) things(at maths.Subspace) ([]thing.Thing, error) {
+	return made.thingsWithTouching(at, true)
+}
+
+// thingsStrict keeps the original one-mesh-per-material validation policy.
+func (made good) thingsStrict(at maths.Subspace) ([]thing.Thing, error) {
+	return made.thingsWithTouching(at, false)
+}
+
+func (made good) thingsWithTouching(at maths.Subspace, separate bool) ([]thing.Thing, error) {
 	if !shape.ValidPlacement(at) {
 		return nil, errors.New("manufacture: invalid placement")
 	}
@@ -320,6 +329,9 @@ func (made good) things(at maths.Subspace) ([]thing.Thing, error) {
 		skin := skins[of]
 		solid, err := skin.shaded(shadings[of])
 		if err != nil {
+			if !separate {
+				return nil, err
+			}
 			separate, ok := made.separateParts(of, shadings[of], look, at)
 			if !ok {
 				return nil, err
