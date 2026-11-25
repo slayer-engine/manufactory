@@ -194,10 +194,8 @@ func fishOutward(points []maths.Vec, faces [][3]int) [][3]int {
 	if geometry.SignedVolume6(points, faces) >= 0 {
 		return faces
 	}
-	turned := make([][3]int, len(faces))
-	copy(turned, faces)
-	geometry.ReverseFaces(turned)
-	return turned
+	geometry.ReverseFaces(faces)
+	return faces
 }
 
 // A fish's skin is painted by its species' rule, on the body at rest, so
