@@ -143,3 +143,27 @@ func TestTerminalRadiiControlSnoutTaper(t *testing.T) {
 		t.Fatalf("nose is not a pole: %g,%g", w, h)
 	}
 }
+
+// A built skin, not only the face helper, must actually show both features.
+func TestBuiltSnakeSkinShowsNostrilsAndMouth(t *testing.T) {
+	p := testProfile(t, "bitis-gabonica")
+	p.Pattern.Kind = "plain"
+	row, err := Build(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	paint := row.Parts[0].Material.Texture
+	point := func(along, angle float64) maths.Vec {
+		width, height := section(p.Stations, along)
+		return maths.V((along-.5)*p.Length, height*p.Length*math.Cos(angle), width*p.Length*math.Sin(angle))
+	}
+	nostrilAt := p.Head.EyeAt + (1-p.Head.EyeAt)*.65
+	nostrilAngle := math.Acos(p.Head.EyeHeight) + .15
+	if paint.At(point(nostrilAt, nostrilAngle)) == paint.At(point(nostrilAt, nostrilAngle-.20)) {
+		t.Fatal("built skin omits the nostril")
+	}
+	mouthAngle := math.Pi/2 + .16
+	if paint.At(point(p.Head.EyeAt, mouthAngle)) == paint.At(point(p.Head.EyeAt, mouthAngle-.20)) {
+		t.Fatal("built skin omits the closed mouth")
+	}
+}

@@ -38,27 +38,10 @@ func (paint snakePaint) Within(at maths.Vec, footprint float64) maths.Light {
 	phase := along * p.Pattern.Repeat
 	// Width is in pattern-cell units; the cap keeps a distant view bounded.
 	feather := math.Min(.35, math.Max(.015, math.Max(0, footprint)*p.Pattern.Repeat/p.Length))
-	distance := math.Inf(1)
-	switch p.Pattern.Kind {
-	case "saddles":
-		distance = math.Max(math.Abs(periodic(phase))/.36, math.Abs(turn)/.58)
-	case "spots":
-		column := math.Floor(phase)
-		shift := .5 * math.Mod(column, 2)
-		distance = math.Hypot(periodic(phase)/.32, periodic((turn+1)*3+shift)/.34)
-	case "reticulated":
-		a := math.Abs(math.Sin(2*math.Pi*phase + 3*angle))
-		b := math.Abs(math.Sin(2*math.Pi*phase - 3*angle))
-		distance = math.Min(a, b) / .26
-	case "triangles":
-		distance = math.Abs(periodic(phase))/.40 + math.Abs(math.Abs(turn)-.40)/.40
-	case "bands":
-		distance = math.Abs(periodic(phase)) / .30
-	}
-	outer := (1 - smooth(1-feather, 1+feather, distance)) * p.Pattern.Contrast
-	inner := (1 - smooth(.72-feather, .72+feather, distance)) * p.Pattern.Contrast
-	colour := blend(p.Pattern.Base, p.Pattern.Edge, outer)
-	colour = blend(colour, p.Pattern.Mark, inner)
+	marks := bodyMarks(p.Pattern.Kind, phase, turn, feather)
+	colour := blend(p.Pattern.Base, p.Pattern.Edge, marks.border*p.Pattern.Contrast)
+	colour = blend(colour, p.Pattern.Mark, marks.dark*p.Pattern.Contrast)
+	colour = blend(colour, p.Pattern.Belly, marks.pale*p.Pattern.Contrast)
 	// A pale underside remains legible even where a dorsal mark crosses it.
 	belly := 1 - smooth(-.62, -.38, at.Y/(high*p.Length))
 	colour = blend(colour, p.Pattern.Belly, belly)
