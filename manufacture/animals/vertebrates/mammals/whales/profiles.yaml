@@ -8,6 +8,17 @@ profiles:
     date: '2026-11-24'
     cycle-seconds: 3
     satin: 0.12
+    # Picked linear reflectances for the orca study's markings and details.
+    palette:
+      basis: picked
+      black: {r: 0.016, g: 0.020, b: 0.024}
+      white: {r: 0.72, g: 0.74, b: 0.70}
+      saddle: {r: 0.20, g: 0.21, b: 0.22}
+      pale: {r: 0.34, g: 0.34, b: 0.35}
+      iris: {r: 0.040, g: 0.025, b: 0.015}
+      pupil: {r: 0.004, g: 0.004, b: 0.005}
+      gum: {r: 0.050, g: 0.020, b: 0.020}
+      ivory: {r: 0.78, g: 0.75, b: 0.66}
     # Axial position, half height, half width, and centre height in metres.
     stations:
       - [-2.60, 0.060, 0.030, 0.000]

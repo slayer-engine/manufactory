@@ -21,7 +21,8 @@ func orcaBind(bones *skeleton.Skeleton, spans []mammals.Span, p maths.Vec) []ske
 	return defaultOrcaModel().orcaBind(bones, spans, p)
 }
 func orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose, at maths.Subspace) ([]thing.Thing, error) {
-	return defaultOrcaModel().orcaPosed(bones, pose, at)
+	profile, _ := Default().Get("orca")
+	return defaultOrcaModel().orcaPosed(bones, pose, at, profile.Palette, profile.Satin)
 }
 func orcaBones(at maths.Subspace) ([]thing.Thing, error) {
 	return defaultOrcaModel().orcaBones(at)
@@ -31,5 +32,6 @@ func orcaForms(bones *skeleton.Skeleton) map[string]skeleton.BoneForm {
 }
 
 func orcaSwimming(phase float64, at maths.Subspace) ([]thing.Thing, error) {
-	return defaultOrcaModel().swimming(phase, at)
+	profile, _ := Default().Get("orca")
+	return defaultOrcaModel().swimming(phase, at, profile.Palette, profile.Satin)
 }

@@ -460,19 +460,6 @@ func orcaCompact(points []maths.Vec, faces [][3]int) ([]maths.Vec, [][3]int) {
 	return used, faces
 }
 
-// The reflectances of the animal's colours, linear, each chosen: black
-// skin reflects a few parts in a hundred, white skin about seven in ten.
-var (
-	orcaBlack  = maths.RGB(.016, .020, .024)
-	orcaWhite  = maths.RGB(.72, .74, .70)
-	orcaSaddle = maths.RGB(.20, .21, .22)
-	orcaPale   = maths.RGB(.34, .34, .35)
-	orcaIris   = maths.RGB(.040, .025, .015)
-	orcaPupil  = maths.RGB(.004, .004, .005)
-	orcaGum    = maths.RGB(.050, .020, .020)
-	orcaIvory  = maths.RGB(.78, .75, .66)
-)
-
 // The markings, chosen, in metres in rest space and in the trunk's own
 // coordinates. The belly's edge is hard, as the animal's is; the saddle
 // patch's is soft.
@@ -500,25 +487,28 @@ func orcaMix(a, b maths.Light, t float64) maths.Light {
 
 // orca05Paint is the animal's colour at a point of its rest shape: the
 // markings follow the body by where they lie on it, not by where it is.
-type orca05Paint struct{ model *orcaModel }
+type orca05Paint struct {
+	model   *orcaModel
+	palette Palette
+}
 
 // At is the colour at rest point p.
 func (paint orca05Paint) At(p maths.Vec) maths.Light {
-	model := paint.model
-	colour := orcaBlack
+	model, palette := paint.model, paint.palette
+	colour := palette.Black
 	if model.orcaTrunk(p) < .03 {
-		colour = orcaMix(colour, orcaWhite, model.orcaBelly(p))
-		colour = orcaMix(colour, orcaSaddle, model.orcaSaddlePatch(p))
-		colour = orcaMix(colour, orcaWhite, model.orcaEyePatch(p))
+		colour = orcaMix(colour, palette.White, model.orcaBelly(p))
+		colour = orcaMix(colour, palette.Saddle, model.orcaSaddlePatch(p))
+		colour = orcaMix(colour, palette.White, model.orcaEyePatch(p))
 	} else {
-		colour = orcaMix(colour, orcaWhite, orcaFlukeUnderside(p))
+		colour = orcaMix(colour, palette.White, orcaFlukeUnderside(p))
 	}
 	marks := math.Max(model.orcaRakeMark(p), model.orcaScarMark(p))
-	colour = orcaMix(colour, orcaPale, orcaMarkPigment*marks)
-	colour = orcaMix(colour, orcaGum, orcaStep(.01, .02, model.orcaMouth(p)))
-	colour = orcaMix(colour, orcaPupil, orcaStep(.01, .025, model.orcaBlowhole(p)))
-	colour = orcaMix(colour, orcaIvory, 1-orcaStep(.002, .006, model.orcaTeeth(p)))
-	return model.orcaEyeColour(p, colour)
+	colour = orcaMix(colour, palette.Pale, orcaMarkPigment*marks)
+	colour = orcaMix(colour, palette.Gum, orcaStep(.01, .02, model.orcaMouth(p)))
+	colour = orcaMix(colour, palette.Pupil, orcaStep(.01, .025, model.orcaBlowhole(p)))
+	colour = orcaMix(colour, palette.Ivory, 1-orcaStep(.002, .006, model.orcaTeeth(p)))
+	return model.orcaEyeColour(p, colour, palette)
 }
 
 // orcaBelly is how far p lies in the white belly: one on the throat, the
@@ -572,10 +562,10 @@ func orcaFlukeUnderside(p maths.Vec) float64 {
 
 // orcaEyeColour is colour, except inside the eye, where it is the iris
 // and the pupil.
-func (model *orcaModel) orcaEyeColour(p maths.Vec, colour maths.Light) maths.Light {
+func (model *orcaModel) orcaEyeColour(p maths.Vec, colour maths.Light, palette Palette) maths.Light {
 	gap := maths.V(p.X, p.Y, math.Abs(p.Z)).Sub(model.orcaEyeCentre()).Len()
-	colour = orcaMix(colour, orcaIris, 1-orcaStep(.024, .028, gap))
-	return orcaMix(colour, orcaPupil, 1-orcaStep(.012, .016, gap))
+	colour = orcaMix(colour, palette.Iris, 1-orcaStep(.024, .028, gap))
+	return orcaMix(colour, palette.Pupil, 1-orcaStep(.012, .016, gap))
 }
 
 // orcaFar is the distance a part reports for a point beyond its reach.

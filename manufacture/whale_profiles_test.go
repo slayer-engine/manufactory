@@ -159,7 +159,7 @@ func TestWhaleMakersRefuseInvalidSeedAndDetail(t *testing.T) {
 		t.Fatal("swim accepted hull detail")
 	}
 	want := errors.New("skin construction")
-	if _, err := whaleSkin(profile.Satin, nil, want); !errors.Is(err, want) {
+	if _, err := orcaMade(nil, want); !errors.Is(err, want) {
 		t.Fatalf("skin failure: %v", err)
 	}
 }
