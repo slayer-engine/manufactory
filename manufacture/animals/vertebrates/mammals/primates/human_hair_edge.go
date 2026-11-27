@@ -29,19 +29,20 @@ func (line Hairline) edge(point maths.Vec, seed uint64) scalpEdge {
 		line.Peak*peak + line.Asymmetry*sine + .006*temple
 	mounds := noise.Gradient(seed+13, 11*sine, 11*forward, .43)
 	fine := noise.Gradient(seed+17, 35*sine, 35*forward, .73)
-	depth := point.Y - boundary + .0055*mounds + .0028*fine
+	nape := noise.Gradient(seed+19, 19*sine, 19*forward, .51)
+	depth := point.Y - boundary + .0058*mounds + .0028*fine + .007*back*nape
 	pinna := math.Hypot((fromFront-1.65)/.23, (point.Y-1.552)/.036)
-	return scalpEdge{depth: depth, stagger: .65*mounds + .35*fine,
+	return scalpEdge{depth: depth, stagger: .58*mounds + .28*fine + .14*back*nape,
 		ear: maths.Smooth(.80, 1.20, pinna)}
 }
 
 func (edge scalpEdge) coverage(population scalpPopulation) float64 {
 	d := edge.depth
-	delay := .0048 + .0031*edge.stagger
+	delay := .0048 + .0044*edge.stagger
 	switch population {
 	case scalpFringe:
 		return edge.ear * maths.Smooth(-.005, .0015, d) *
-			(1 - maths.Smooth(.003, .011, d))
+			(1 - maths.Smooth(.003, .011, d)) * (.81 + .19*edge.stagger)
 	case scalpMargin:
 		return edge.ear * maths.Smooth(-.0015, .0052, d) *
 			(1 - maths.Smooth(delay+.003, delay+.014, d))
@@ -56,14 +57,14 @@ func (spec ScalpHair) strand(site hair.Site, population scalpPopulation, clumps 
 	edge := spec.Line.edge(point, spec.Seed)
 	inner := maths.Smooth(.0005, .024, edge.depth)
 	high := maths.Smooth(1.600, 1.674, point.Y)
-	lateral := maths.Smooth(.45, .88, math.Abs(site.ChartNormal.X))
+	crown := math.Pow(min(1, max(0, site.ChartNormal.Y)), .72) * maths.Smooth(1.563, 1.669, point.Y)
 	part := spec.partDistance(point)
 	partWeight := maths.Smooth(-.027, .016, point.Z) * maths.Smooth(1.598, 1.649, point.Y)
 	closeToPart := 1 - maths.Smooth(.0005, .0016, math.Abs(part))
 	coverage := edge.coverage(population)
 	coverage *= (1 - .09*partWeight*closeToPart) * (.84 + .16*high) * (.95 + .05*grain)
 	if population == scalpLoose {
-		coverage *= maths.Smooth(.22, .66, high) * inner * (1 - .82*lateral)
+		coverage *= maths.Smooth(.22, .66, high) * inner * (.22 + .78*crown)
 	}
 	if coverage <= 0 {
 		return hair.Strand{}
@@ -73,14 +74,16 @@ func (spec ScalpHair) strand(site hair.Site, population scalpPopulation, clumps 
 	turn := (.045+.13*(1-inner))*grain + .16*inner*sweep
 	authored := spec.flow(site, high, part, partWeight, turn)
 	flow := site.ChartFlow(authored).Unit()
-	anchor := clumps.BlendTarget(point, .0045)
+	anchor := clumps.BlendTarget(point, .0063)
 	lock := noise.Gradient(spec.Seed+39, 39*anchor.X, 39*anchor.Y, 39*anchor.Z)
-	length := spec.Length * (.45 + .55*high) * (1 - .49*lateral) *
-		(.58 + .42*inner) * (.87 + .055*grain + .075*lock)
+	nape := maths.Smooth(.030, .078, -point.Z) * (1 - maths.Smooth(1.565, 1.648, point.Y))
+	length := mix(mix(spec.SideLength, spec.NapeLength, nape), spec.Length, crown) *
+		(.46 + .54*inner) * (.86 + .07*grain + .07*lock)
 	radius := spec.Radius * (.61 + .31*inner + .08*grain)
-	volume := (.41 + .59*high) * (1 - .69*lateral) * (.28 + .72*inner)
+	crest := .78 + .22*bell((point.X-spec.Part*.8)/.042)
+	volume := (.22 + .78*crown) * crest * (.22 + .78*inner)
 	transverse := site.ChartNormal.Cross(authored).Unit()
-	pull := max(-.15, min(.15, .72*anchor.Sub(point).Dot(transverse)/length))
+	pull := max(-.11, min(.11, (.29+.31*crown)*anchor.Sub(point).Dot(transverse)/length))
 	pull *= .36 + .64*inner
 	guide := spec.shaftGuide(volume, grain, lock, pull, population)
 	switch population {
@@ -93,9 +96,12 @@ func (spec ScalpHair) strand(site hair.Site, population scalpPopulation, clumps 
 	case scalpLoose:
 		radius *= .65
 	}
+	if population == scalpMain || population == scalpLoose {
+		guide.Wave = spec.guideWave(length, volume, grain, lock)
+	}
 	return hair.Strand{
 		Coverage: min(1, coverage), Flow: flow, Length: length, Radius: radius, Guide: guide,
-		SkinFollow: min(.98, .37+.56*lateral+.16*(1-inner)),
+		SkinFollow: min(.98, .41+.55*(1-crown)+.10*(1-inner)),
 	}
 }
 
@@ -127,5 +133,14 @@ func (spec ScalpHair) shaftGuide(volume, grain, lock, pull float64, population s
 			Bend: maths.V(.61, -.067+.39*volume+.070*lock*volume, .70*pull+wave),
 			Tip:  maths.V(.92, -.17+.18*volume+.047*lock, pull+.056*grain),
 		}
+	}
+}
+
+func (spec ScalpHair) guideWave(length, volume, grain, lock float64) hair.GuideWave {
+	width := .11 * spec.Curl * (.25 + .75*volume)
+	return hair.GuideWave{
+		Width: width, Height: .38 * width,
+		Turns: min(2.4, length/spec.Wavelength),
+		Phase: .61 + 1.6*lock + .45*grain,
 	}
 }

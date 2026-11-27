@@ -76,3 +76,10 @@ it runs along a curved surface. The minimum radius and any layer gap
 still apply at ring centres. `Clumps.BlendTarget` feathers contributions
 from neighbouring guide centres in the chart. Both controls affect
 the free strand while leaving its barycentric root in place.
+
+`GuideWave` bends a cubic guide laterally and out of plane along its
+free length. Width, height, cycles and phase are authored per strand.
+Give neighbouring shafts related phases for a coherent wave. The
+root remains at its original attachment. The layer chooses enough
+segments to capture its wavelength. Surface following and clearance
+still operate on the sampled ring centres.
