@@ -21,6 +21,7 @@ type adultHumanStudy struct {
 	fibreScalp, bodyHair      bool
 	mediumScalp, skinMarks    bool
 	thinSkin                  bool
+	crownLift                 float64
 }
 
 type posedHumanStudy struct {

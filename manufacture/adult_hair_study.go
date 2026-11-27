@@ -27,6 +27,7 @@ func (row adultHumanStudy) hairStyle(from seed) (primates.HumanHair, error) {
 			style.Scalp.Length = 0
 			style.Scalp.Curl = .39
 			style.Scalp.MediumSweep = .94
+			style.Scalp.CrownLift = row.crownLift
 		}
 	}
 	if row.bodyHair {
