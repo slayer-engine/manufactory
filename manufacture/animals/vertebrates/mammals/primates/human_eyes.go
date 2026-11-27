@@ -36,9 +36,13 @@ func (side humanSide) orbit() eyeOrbit {
 	return eyeOrbit{side: side, centre: side.at(eyeHalfSpacing, eyeHeight, eyeDepth)}
 }
 
-func faceEyeSockets() [2]socket {
-	row := func(y float64) int {
-		return int(math.Round(headRows * (y - headBase) / (humanHeight - headBase)))
+func faceEyeSockets(stations []float64) [2]socket {
+	row := func(height float64) int {
+		i, _ := slices.BinarySearch(stations, height)
+		if stations[i]-height > height-stations[i-1] {
+			return i - 1
+		}
+		return i
 	}
 	bottom, top := row(1.542), row(1.582)
 	return [2]socket{
@@ -65,51 +69,46 @@ func (orbit eyeOrbit) lidPosition(angle float64) maths.Vec {
 	if sine < 0 {
 		y = contour.lower
 	}
-	point := maths.V(orbit.centre.X+lidHalfWidth*cosine, y, 0)
-	point.Z = orbit.lidDepth(point)
-	return point
+	return eyelidSkin(orbit.centre.X+lidHalfWidth*cosine, y)
 }
 
-// Follow the globe envelope, allowing for the moving corneal dome. Beyond
-// the globe the margin recedes into the canthi with a finite slope.
-func (orbit eyeOrbit) lidDepth(point maths.Vec) float64 {
-	delta := point.Sub(orbit.centre)
-	radius := math.Hypot(delta.X, delta.Y/globeHeight)
-	envelopeRadius := globeRadius + cornealBulge
-	sphere := math.Sqrt(math.Max(.0034*.0034, envelopeRadius*envelopeRadius-radius*radius))
-	across := (delta.X * orbit.side.sign) / lidHalfWidth
-	corner := .0044 - .0011*math.Max(-1, math.Min(1, across))
-	return orbit.centre.Z + mix(sphere, corner, maths.Smooth(.0118, .0136, radius)) + .00027
+func eyelidSkin(x, y float64) maths.Vec {
+	ring := headSection(y)
+	position := x / ring.w
+	cosine := math.Sqrt(math.Max(0, 1-position*position))
+	return maths.V(x, y, faceDepth(ring, math.Abs(x), cosine))
 }
 
-func (orbit eyeOrbit) lidBand(root, edge maths.Vec, share float64) maths.Vec {
-	point := mixPoint(root, edge, share)
-	ring := headSection(point.Y)
-	x := math.Abs(point.X)
-	cosine := math.Sqrt(math.Max(0, 1-(x/ring.w)*(x/ring.w)))
-	wall := faceDepth(ring, x, cosine)
-	wrap := maths.Smooth(0, 1, share)
-	shell := orbit.lidDepth(point)
-	point.Z = mix(wall, shell, wrap)
-	// The upper crease is inside the outer wall. The small tarsal roll
-	// tapers to the corner and to both boundaries of the eyelid band.
-	level, across := point.Y-eyeHeight, point.X-orbit.centre.X
-	crease := .0014 * bell((level-.0098)/.0025)
-	roll := .0011*bell((level-.0060)/.004) + .0007*bell((level+.0050)/.0035)
-	point.Z += math.Sin(math.Pi*wrap) * bell(across/.015) * (roll - crease)
-	// Keep the flesh in front of the globe wherever the two projections
-	// overlap. The contribution vanishes before reaching the socket rim.
-	radius := math.Hypot(across, level/globeHeight)
-	cover := 1 - maths.Smooth(.0118, .015, radius)
-	point.Z += cover * math.Max(0, shell-point.Z)
-	return point
+// Orbital depth belongs to the face chart, including beyond the eyelid
+// patch. The lid and cheek share the same slope regardless of tessellation.
+func orbitalDepth(wall, x, y float64) float64 {
+	across, height := x-eyeHalfSpacing, y-eyeHeight
+	radius := math.Hypot(across, height/globeHeight)
+	if radius >= .029 {
+		return wall
+	}
+	// Parabolic support stays in front of the turning cornea and has a
+	// shallower outer slope than the sphere near the canthi.
+	reach := radius / .0146
+	cover := eyeDepth + globeRadius + cornealBulge + .00065 - .0074*reach*reach
+	span := 1 - maths.Smooth(.008, .0128, math.Abs(across))
+	contour := lidContour(across / lidHalfWidth)
+	crease := .0009 * bell((y-contour.upper-.0048)/.00245)
+	roll := .00038 * bell((y-contour.lower+.0025)/.0025)
+	cover += span * (roll - crease)
+	// Round the join of the globe cover and the facial wall. The parabola
+	// fades outside the orbit so it does not alter the parietal silhouette.
+	const transition = .0032
+	join := math.Max(0, transition-math.Abs(wall-cover)) / transition
+	depth := math.Max(wall, cover) + .25*transition*join*join
+	return mix(wall, depth, 1-maths.Smooth(.016, .029, radius))
 }
 
 func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {
 	const rows = 15
 	edges := make([]maths.Vec, len(rim))
 	for i, index := range rim {
-		delta := model.vertices[index].point.Sub(orbit.centre)
+		delta := model.vertices[index].chart.Sub(orbit.centre)
 		angle := math.Atan2(delta.Y/.020, delta.X/.025)
 		edges[i] = orbit.lidPosition(angle)
 	}
@@ -118,11 +117,12 @@ func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {
 		share := float64(row) / rows
 		next := make([]int, len(rim))
 		for i, index := range rim {
-			point := edges[i]
+			chart := edges[i]
 			if row < rows {
-				point = orbit.lidBand(model.vertices[index].point, point, share)
+				point := mixPoint(model.vertices[index].chart, chart, share)
+				chart = eyelidSkin(point.X, point.Y)
 			}
-			next[i] = model.point(point, fixedWeight("head"))
+			next[i] = model.headVertex(chart, fixedWeight("head"))
 		}
 		model.connect(previous, next)
 		previous = next
@@ -144,12 +144,12 @@ func (orbit eyeOrbit) lining(model *humanMesh, rim []int, edges []maths.Vec) {
 				delta.X*layer.width, delta.Y*layer.height,
 				layer.depth+layer.advance*delta.Z,
 			))
-			next[i] = model.point(point, fixedWeight("head"))
+			next[i] = model.headVertex(point, fixedWeight("head"))
 		}
 		model.connect(previous, next)
 		previous = next
 	}
-	model.cap(previous, model.point(orbit.centre.Add(
+	model.cap(previous, model.headVertex(orbit.centre.Add(
 		maths.ZAxis.Scale(-.014)), fixedWeight("head")))
 }
 
@@ -212,7 +212,7 @@ func (orbit eyeOrbit) globe(globe eyeGlobe) (thing.Thing, error) {
 		cornea := cornealBulge * maths.Smooth(.82, 1, chart.Z)
 		point := orbit.centre.Add(maths.V(normal.X, globeHeight*normal.Y, normal.Z).
 			Scale(globeRadius + cornea))
-		return model.add(humanVertex{point: globe.head.Apply(globe.spec.point(point)), chart: chart})
+		return model.add(humanVertex{point: globe.head.Apply(globe.spec.point(headPosition(point))), chart: chart})
 	}
 	var previous []int
 	for row := 1; row < bands; row++ {

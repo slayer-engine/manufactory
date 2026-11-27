@@ -8,7 +8,7 @@ import (
 
 func orbitalRelief(x, y float64) float64 {
 	width := (x - eyeHalfSpacing) / .024
-	socket := -.008 * bell(width) * bell((y-eyeHeight)/.013)
+	socket := -.0022 * bell(width) * bell((y-eyeHeight)/.014)
 	browLine := 1.580 + .003*bell((x-.037)/.020)
 	brow := .0048 * bell((x-.027)/.028) * bell((y-browLine)/.012)
 	lower := .0018 * bell(width) * bell((y-1.549+.17*(x-eyeHalfSpacing))/.0075)
@@ -20,11 +20,11 @@ func noseRelief(x, y float64) float64 {
 	// Blend its lower end into the tip and columella instead of extending
 	// the ridge down through the philtrum.
 	dorsumWidth := mix(.016, .010, 1-maths.Smooth(1.537, 1.581, y))
-	dorsum := .0175 * bell(x/dorsumWidth) * bell((y-1.548)/.029)
+	dorsum := .0125 * bell(x/dorsumWidth) * bell((y-1.548)/.029)
 	dorsum *= maths.Smooth(1.522, 1.537, y)
-	tip := .0195 * bell(x/.0115) * bell((y-1.536)/.0095)
-	ala := .0090 * bell((x-.0125)/.0065) * bell((y-1.530+.10*(x-.0125))/.0057)
-	septum := .0054 * bell(x/.0049) * bell((y-1.528)/.0068)
+	tip := .0157 * bell(x/.0125) * bell((y-1.536)/.0095)
+	ala := .0076 * bell((x-.0125)/.0070) * bell((y-1.530+.10*(x-.0125))/.0064)
+	septum := .0043 * bell(x/.0051) * bell((y-1.528)/.0068)
 	philtrum := .0014 * bell((x-.0044)/.0028) * bell((y-1.522)/.0056)
 	return dorsum + tip + ala + septum + philtrum
 }
@@ -34,11 +34,11 @@ func noseRelief(x, y float64) float64 {
 func nasalRecess(point maths.Vec) maths.Vec {
 	x := math.Abs(point.X) - .0095
 	y := point.Y - 1.526 + .17*x
-	distance := math.Hypot(x/.0053, y/.0027)
+	distance := math.Hypot(x/.0053, y/.0033)
 	if distance < 1 {
-		recess := (1 - maths.Smooth(.16, 1, distance)) * maths.Smooth(.077, .087, point.Z)
-		point.Y += .0024 * recess
-		point.Z -= .0038 * recess
+		recess := (1 - maths.Smooth(.10, 1, distance)) * maths.Smooth(.077, .087, point.Z)
+		point.Y += .00115 * recess
+		point.Z -= .0026 * recess
 	}
 	return point
 }

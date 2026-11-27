@@ -12,11 +12,11 @@ const headBase = 1.455
 
 var humanHead = [...]section{
 	{headBase, .051, .044, .057},
-	{1.467, .049, .046, .060},
-	{1.477, .048, .054, .063},
-	{1.487, .052, .071, .069},
-	{1.497, .057, .082, .075},
-	{1.509, .061, .083, .081},
+	{1.467, .049, .048, .060},
+	{1.477, .048, .052, .063},
+	{1.487, .052, .063, .069},
+	{1.497, .057, .074, .075},
+	{1.509, .061, .082, .081},
 	{1.523, .066, .082, .087},
 	{1.541, .071, .079, .092},
 	{1.559, .073, .077, .094},
@@ -31,20 +31,47 @@ var humanHead = [...]section{
 	{humanHeight, 0, -.008, .008},
 }
 
-const headRows = 145
+func headStations() []float64 {
+	const rows = 145
+	step := (humanHeight - headBase) / rows
+	stations := make([]float64, 0, rows+48)
+	for row := range rows {
+		y := headBase + float64(row)*step
+		stations = append(stations, y)
+		// Resolve the lip join and nasal floor more finely than the scalp.
+		if y >= 1.502 && y < 1.542 {
+			stations = append(stations, y+step/3, y+2*step/3)
+		}
+	}
+	return stations
+}
+
+// The midface rises within the cranial envelope. The field is constant
+// across the ocular globes and leaves the crown and neck base fixed.
+func headPosition(chart maths.Vec) maths.Vec {
+	face := maths.Smooth(1.476, 1.535, chart.Y)
+	forehead := 1 - maths.Smooth(1.576, humanHeight, chart.Y)
+	chart.Y += .025 * face * forehead
+	return chart
+}
+
+func (model *humanMesh) headVertex(chart maths.Vec, weights jointWeights) int {
+	return model.add(humanVertex{point: headPosition(chart), chart: chart, weights: weights})
+}
 
 func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
-	sockets := faceEyeSockets()
-	grid := make([][]int, headRows)
+	stations := headStations()
+	sockets := faceEyeSockets(stations)
+	grid := make([][]int, len(stations))
 	grid[0] = neck
-	for row := 1; row < headRows; row++ {
-		y := mix(headBase, humanHeight, float64(row)/headRows)
+	for offset, y := range stations[1:] {
+		row := offset + 1
 		rim := make([]int, humanAround)
 		for i := range rim {
 			angle := 2 * math.Pi * float64(i) / humanAround
 			point := anatomy.headPoint(angle, y)
 			weights := jointWeights{"neck", "head", maths.Smooth(1.463, 1.515, y)}
-			rim[i] = model.point(point, weights)
+			rim[i] = model.headVertex(point, weights)
 		}
 		grid[row] = rim
 		lower := grid[row-1]
@@ -55,7 +82,7 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 			}
 		}
 	}
-	model.cap(grid[headRows-1], model.point(maths.V(0, humanHeight, -.008), fixedWeight("head")))
+	model.cap(grid[len(grid)-1], model.headVertex(maths.V(0, humanHeight, -.008), fixedWeight("head")))
 	for i, side := range humanSides {
 		rim := sockets[i].rim()
 		for j, index := range rim {
@@ -96,22 +123,21 @@ func (anatomy humanAnatomy) headPoint(angle, y float64) maths.Vec {
 	ring := headSection(y)
 	sine, cosine := math.Sincos(angle)
 	point := maths.V(ring.w*sine, y, faceDepth(ring, ring.w*math.Abs(sine), cosine))
-	if y < 1.492 {
+	if y < 1.497 {
 		neck, _ := anatomy.torso.wall(angle, y)
-		point = mixPoint(neck, point, maths.Smooth(headBase, 1.492, y))
+		point = mixPoint(neck, point, maths.Smooth(headBase, 1.497, y))
 	}
 	// The mandibular angle sits higher than the chin, so the change in
 	// contour rises laterally instead of crossing the neck at one height.
 	jaw := maths.Smooth(.12, .75, math.Abs(sine)) * maths.Smooth(-.80, -.22, cosine)
 	jaw *= maths.Smooth(headBase, 1.484, y) * (1 - maths.Smooth(1.492, 1.526, y))
-	point.Y += .010 * jaw
+	point.Y += .0065 * jaw
 	point = nasalRecess(point)
 	point.X += sine * pinnaRelief(math.Abs(math.Remainder(angle, 2*math.Pi)), y)
 	return point
 }
 
-// The lids sample this same facial wall around the orbit so its curvature
-// continues across the shared rim.
+// The lids sample this same facial wall as the surrounding head.
 func faceDepth(ring section, x, cosine float64) float64 {
 	depth := .5 * ((ring.front+ring.back)*cosine + ring.front - ring.back)
 	y := ring.y
@@ -123,7 +149,8 @@ func faceDepth(ring section, x, cosine float64) float64 {
 	malar := .008 * bell((x-.044)/.024) * bell((y-1.544+.18*(x-.044))/.021)
 	buccal := .0032 * bell((x-.032)/.025) * bell((y-1.523)/.023)
 	temple := -.0035 * bell((x-.057)/.016) * bell((y-1.578)/.020)
-	return depth + front*(malar+buccal+temple+orbitalRelief(x, y)+mouthRelief(x, y)+noseRelief(x, y))
+	depth += front * (malar + buccal + temple + orbitalRelief(x, y) + mouthRelief(x, y) + noseRelief(x, y))
+	return orbitalDepth(depth, x, y)
 }
 
 func pinnaRelief(angle, y float64) float64 {
