@@ -12,10 +12,14 @@ import (
 type fibres struct {
 	points, paint, normals []maths.Vec
 	faces                  [][3]int
+	optical                *mesh.FibreField
 }
 
 func (group growth) at(points, normals []maths.Vec, faces [][3]int) (thing.Thing, error) {
 	var cloth fibres
+	if group.material.Fibre != nil {
+		cloth.optical = new(mesh.FibreField)
+	}
 	for _, root := range group.roots {
 		face := faces[root.site.Face]
 		basis := edges(points, face)
@@ -26,12 +30,22 @@ func (group growth) at(points, normals []maths.Vec, faces [][3]int) (thing.Thing
 			direction = posed.Normal.Cross(basis.area().Cross(basis.first)).Unit()
 		}
 		cloth.add(root, posed, direction.Unit(), group.segments, group.sides)
+		if cloth.optical != nil {
+			cloth.optical.FaceEnds = append(cloth.optical.FaceEnds, len(cloth.faces))
+		}
 	}
-	made, err := mesh.NewWithRestPoints(cloth.points, cloth.paint, cloth.faces, cloth.normals, true)
+	made, err := cloth.mesh()
 	if err != nil {
 		return thing.Thing{}, fmt.Errorf("hair %q: %w", group.material.Name, err)
 	}
 	return thing.Thing{Shape: made, Material: &group.material, Motion: thing.Still(maths.Local())}, nil
+}
+
+func (cloth fibres) mesh() (*mesh.Mesh, error) {
+	if cloth.optical != nil {
+		return mesh.NewWithFibres(cloth.points, cloth.paint, cloth.faces, cloth.normals, *cloth.optical)
+	}
+	return mesh.NewWithRestPoints(cloth.points, cloth.paint, cloth.faces, cloth.normals, true)
 }
 
 // heading gives the unit tangent along an authored shaft in its posed
@@ -57,7 +71,7 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 	side := normal.Cross(along).Unit()
 	centre := posed.Point
 	lastTangent := strand.heading(0, along, side, normal)
-	cloth.vertex(centre, site, lastTangent.Neg())
+	cloth.vertex(centre, site, lastTangent.Neg(), centre, lastTangent)
 	radial := side
 	for step := 1; step <= steps; step++ {
 		t := float64(step) / float64(steps)
@@ -65,7 +79,7 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 		tangent := strand.heading(middle, along, side, normal)
 		centre = centre.Add(tangent.Scale(strand.Length / float64(steps)))
 		if step == steps {
-			tip := cloth.vertex(centre, site, tangent)
+			tip := cloth.vertex(centre, site, tangent, centre, tangent)
 			last := tip - sides
 			for k := range sides {
 				next := (k + 1) % sides
@@ -81,7 +95,7 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 		for k := range sides {
 			angle := 2 * math.Pi * float64(k) / float64(sides)
 			n := radial.Scale(math.Cos(angle)).Add(binormal.Scale(math.Sin(angle)))
-			cloth.vertex(centre.Add(n.Scale(radius)), site, n)
+			cloth.vertex(centre.Add(n.Scale(radius)), site, n, centre, tangent)
 			next := (k + 1) % sides
 			if step == 1 {
 				cloth.faces = append(cloth.faces, [3]int{start, row + next, row + k})
@@ -105,10 +119,14 @@ func transport(axis, previous, tangent maths.Vec) maths.Vec {
 	return rotation.Out(axis)
 }
 
-func (cloth *fibres) vertex(point, rest, normal maths.Vec) int {
+func (cloth *fibres) vertex(point, rest, normal, centre, tangent maths.Vec) int {
 	index := len(cloth.points)
 	cloth.points = append(cloth.points, point)
 	cloth.paint = append(cloth.paint, rest)
 	cloth.normals = append(cloth.normals, normal)
+	if cloth.optical != nil {
+		cloth.optical.Centres = append(cloth.optical.Centres, centre)
+		cloth.optical.Tangents = append(cloth.optical.Tangents, tangent)
+	}
 	return index
 }
