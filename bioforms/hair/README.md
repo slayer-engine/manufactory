@@ -98,6 +98,14 @@ pointed fibre. An authored crop can retain the main shaft diameter
 farther along a cut end. This changes the geometry rather than its
 material or coverage.
 
+Set `Strand.GuideEnd` to stop along a cubic guide while keeping its
+follicle and initial course. The zero value uses the entire guide.
+The fraction is in curve parameter space. Taper is applied over the
+shaft that remains, and guide pins and clearance are evaluated along
+that portion of the original curve. A layer can feather its lengths
+along a coat boundary while keeping neighbouring shafts on related
+paths.
+
 `NewSurfaceGuides` seeds sparse guide anchors at vertices. It selects
 nearby anchors by path length along eligible skin edges, retaining
 up to four per vertex. `Weights` blends those choices at a follicle

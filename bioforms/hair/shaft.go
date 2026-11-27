@@ -76,6 +76,10 @@ func (cloth *fibres) add(root follicle, origin maths.Vec, frame shaftFrame,
 	radial := frame.side
 	guided := strand.Guide.active()
 	tracksSkin := gap > 0 || strand.SkinFollow > 0
+	guideEnd := strand.GuideEnd
+	if guideEnd == 0 {
+		guideEnd = 1
+	}
 	if guided {
 		lead := frame.out(strand.Guide.Lead)
 		lastTangent = lead.Unit()
@@ -95,15 +99,16 @@ func (cloth *fibres) add(root follicle, origin maths.Vec, frame shaftFrame,
 		middle := (float64(step) - .5) / float64(steps)
 		tangent := strand.heading(middle, frame.along, frame.side, frame.up)
 		next := centre.Add(tangent.Scale(strand.Length / float64(steps)))
+		progress := t * guideEnd
 		if guided {
-			next = origin.Add(frame.out(strand.Guide.point(t)).Scale(strand.Length))
+			next = origin.Add(frame.out(strand.Guide.point(progress)).Scale(strand.Length))
 			if adjust != (guideOffsets{}) {
-				next = next.Add(adjust.at(t))
+				next = next.Add(adjust.at(progress))
 			}
 		}
 		if tracksSkin {
 			lift := next.Sub(origin).Dot(frame.up)
-			next = fitSkin(skin, next, max(gap, strand.Radius), lift, strand.SkinFollow*strand.Guide.retaining(t))
+			next = fitSkin(skin, next, max(gap, strand.Radius), lift, strand.SkinFollow*strand.Guide.retaining(progress))
 		}
 		if guided || tracksSkin {
 			if travel := next.Sub(centre).Unit(); travel != (maths.Vec{}) {

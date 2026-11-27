@@ -47,8 +47,11 @@ type Strand struct {
 	RootLift, TipLift float64
 	Sweep, Wave       float64
 	Guide             Guide
-	Pins              GuidePins
-	Taper             ShaftTaper
+	// GuideEnd stops a cubic at this fraction of its path parameter.
+	// Zero uses the whole path.
+	GuideEnd float64
+	Pins     GuidePins
+	Taper    ShaftTaper
 	// SkinFollow blends the shaft centre toward its authored lift above each nearby face.
 	SkinFollow float64
 }
@@ -245,6 +248,10 @@ func checkStrand(strand Strand, faces [][3]int) error {
 	}
 	if !strand.Guide.valid() {
 		return fmt.Errorf("invalid strand guide")
+	}
+	if strand.GuideEnd != 0 &&
+		(!strand.Guide.active() || !(strand.GuideEnd > 0 && strand.GuideEnd <= 1)) {
+		return fmt.Errorf("guide end requires a cubic and a fraction above zero")
 	}
 	if strand.Pins != (GuidePins{}) &&
 		(!strand.Guide.active() || !strand.Pins.Lead.valid(faces) || !strand.Pins.Bend.valid(faces)) {
