@@ -74,7 +74,7 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 		for i := range rim {
 			angle := 2 * math.Pi * float64(i) / humanAround
 			point := anatomy.headPoint(angle, y)
-			weights := jointWeights{"neck", "head", maths.Smooth(1.463, 1.515, y)}
+			weights := blendWeight("neck", "head", maths.Smooth(1.463, 1.515, y))
 			rim[i] = model.headVertex(point, weights)
 		}
 		grid[row] = rim
