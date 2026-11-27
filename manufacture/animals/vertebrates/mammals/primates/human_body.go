@@ -1,0 +1,158 @@
+package primates
+
+import (
+	"math"
+
+	"github.com/janearc/slayer/maths"
+)
+
+type humanAnatomy struct {
+	spec  HumanSpec
+	torso Torso
+}
+
+func newHumanAnatomy(spec HumanSpec) humanAnatomy {
+	torso := spec.Torso
+	torso.Width, torso.Depth = 1, 1
+	return humanAnatomy{spec: spec, torso: torso}
+}
+
+func (anatomy humanAnatomy) build() humanMesh {
+	var model humanMesh
+	trunk, shoulders := anatomy.trunk(&model)
+	anatomy.head(&model, trunk[len(trunk)-1])
+	for i, side := range humanSides {
+		rim := shoulders[i].rim()
+		for j, key := range rim {
+			rim[j] = trunk[key/humanAround][key%humanAround]
+		}
+		anatomy.arm(&model, side, rim)
+	}
+	anatomy.legs(&model, trunk[0])
+	model.compact()
+	return model
+}
+
+func (model *humanMesh) compact() {
+	used := make([]bool, len(model.vertices))
+	for _, face := range model.faces {
+		for _, index := range face {
+			used[index] = true
+		}
+	}
+	reindex := make([]int, len(used))
+	kept := model.vertices[:0]
+	for i, vertex := range model.vertices {
+		if used[i] {
+			reindex[i] = len(kept)
+			kept = append(kept, vertex)
+		}
+	}
+	model.vertices = kept
+	for i, face := range model.faces {
+		for j, index := range face {
+			model.faces[i][j] = reindex[index]
+		}
+	}
+}
+
+func trunkStations() ([]float64, [2]socket) {
+	stations := []float64{pelvisY}
+	appendSpan := func(end float64, count int) {
+		start := stations[len(stations)-1]
+		for i := 1; i <= count; i++ {
+			stations = append(stations, mix(start, end, float64(i)/float64(count)))
+		}
+	}
+	appendSpan(1.071, 62)
+	appendSpan(1.253, 128)
+	bottom := len(stations) - 1
+	appendSpan(1.369, 48)
+	top := len(stations) - 1
+	appendSpan(1.455, 24)
+	const half = 23
+	sockets := [2]socket{
+		{humanAround/4 - half, humanAround/4 + half, bottom, top, humanAround, 1},
+		{3*humanAround/4 - half, 3*humanAround/4 + half, bottom, top, humanAround, -1},
+	}
+	return stations, sockets
+}
+
+func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
+	stations, shoulders := trunkStations()
+	trunk := make([][]int, len(stations))
+	for row, y := range stations {
+		rim := make([]int, humanAround)
+		for column := range rim {
+			angle := 2 * math.Pi * float64(column) / humanAround
+			point, chart, tissue := anatomy.chest(angle, y)
+			point = lowerTorso(point, angle)
+			weights := trunkWeights(y, point)
+			weights = shoulderWeights(weights, point, column, row, shoulders)
+			rim[column] = model.add(humanVertex{point: point, chart: chart,
+				weights: weights, tissue: tissue})
+		}
+		trunk[row] = rim
+		if row == 0 {
+			continue
+		}
+		lower := trunk[row-1]
+		for i, first := range lower {
+			if !shoulders[0].covers(i, row-1) && !shoulders[1].covers(i, row-1) {
+				next := (i + 1) % len(lower)
+				model.quad(first, lower[next], rim[next], rim[i])
+			}
+		}
+	}
+	return trunk, shoulders
+}
+
+func lowerTorso(point maths.Vec, angle float64) maths.Vec {
+	y, x := point.Y, math.Abs(point.X)
+	front := maths.Smooth(.15, .88, math.Cos(angle))
+	back := maths.Smooth(.18, .95, -math.Cos(angle))
+	// Paired gluteal volumes curve up and lateral from the intergluteal cleft.
+	point.Z -= back * .027 * bell((x-.088)/.061) * bell((y-.846)/.078)
+	point.Z += back * .019 * bell(x/.019) * bell((y-.814)/.076)
+	// The pubic mound and the outer relief continue onto the shared bridge.
+	point.Z += front * .016 * bell(x/.036) * bell((y-.813)/.063)
+	return point
+}
+
+func (anatomy humanAnatomy) legs(model *humanMesh, trunk []int) {
+	front := model.vertices[trunk[0]].point
+	back := model.vertices[trunk[humanAround/2]].point
+	bridge := make([]int, 31)
+	for i := range bridge {
+		share := float64(i+1) / float64(len(bridge)+1)
+		point := mixPoint(front, back, share)
+		point.Y -= .057 * math.Pow(math.Sin(math.Pi*share), .85)
+		point = perinealPoint(point)
+		bridge[i] = model.point(point, fixedWeight("pelvis"))
+	}
+	left := make([]int, 0, humanAround/2+1+len(bridge))
+	right := make([]int, 0, cap(left))
+	for i := 0; i <= humanAround/2; i++ {
+		left = append(left, trunk[humanAround/2-i])
+		right = append(right, trunk[(humanAround-i)%humanAround])
+	}
+	left = append(left, bridge...)
+	for i := len(bridge) - 1; i >= 0; i-- {
+		right = append(right, bridge[i])
+	}
+	// The two root boundaries each have a sample on the shared bridge.
+	// Their common edges are traversed in opposite directions.
+	anatomy.leg(model, humanSides[0], left)
+	anatomy.leg(model, humanSides[1], right)
+}
+
+func perinealPoint(point maths.Vec) maths.Vec {
+	x, z := math.Abs(point.X), point.Z
+	window := maths.Smooth(.718, .753, point.Y) * (1 - maths.Smooth(.790, .817, point.Y))
+	outer := .0078 * bell((x-.015)/.011) * bell((z-.035)/.038)
+	inner := .0032 * bell((x-.005)/.0037) * bell((z-.031)/.025)
+	hood := .0031 * bell(x/.007) * bell((z-.068)/.010)
+	cleft := .0022 * bell(x/.0035) * bell((z-.030)/.021)
+	point.Y += window * (cleft - outer - inner - hood)
+	return point
+}
