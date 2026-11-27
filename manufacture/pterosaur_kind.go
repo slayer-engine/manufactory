@@ -29,6 +29,8 @@ type pterosaurKind struct {
 	gape float64
 	// plain selects an untextured membrane where rest-space paint is unavailable.
 	plain bool
+	// silver is an invented cool, pale reflected appearance, not emission.
+	silver bool
 }
 
 // pterosaurPeriod is the wingbeat's period in seconds, as in the earlier
@@ -74,6 +76,9 @@ func (kind pterosaurKind) build(phase float64) (good, error) {
 		pose = pterosaurStanding(kind.gape)
 	}
 	looks := newPterosaurLooks()
+	if kind.silver {
+		looks = silverPterosaurLooks()
+	}
 	if kind.plain {
 		looks.membrane.Texture = nil
 	}

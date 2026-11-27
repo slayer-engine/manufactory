@@ -56,10 +56,10 @@ func (book *ReptileProfiles) NewReptile(species, study string) (Kind, error) {
 		if study == "" {
 			study = "composite"
 		}
-		if study != "composite" && study != "cage" && study != "density" && study != "soaring" && study != "detailed" && study != "detailed-plain" {
+		if study != "composite" && study != "cage" && study != "density" && study != "soaring" && study != "detailed" && study != "detailed-plain" && study != "detailed-silver" {
 			return Kind{}, fmt.Errorf("reptile: unsupported pterosaur study %q", study)
 		}
-		if p.Bank != 0 && study != "detailed" && study != "detailed-plain" {
+		if p.Bank != 0 && study != "detailed" && study != "detailed-plain" && study != "detailed-silver" {
 			return Kind{}, fmt.Errorf("reptile: bank is supported only by detailed pterosaur studies")
 		}
 	default:
@@ -110,9 +110,11 @@ func (row reptileStudy) made(from seed) (good, error) {
 		case "soaring":
 			parts, err = hatzegopteryx.NewSoaring(p, maths.Local())
 		case "detailed":
-			return bankedPterosaur(p, false)
+			return bankedPterosaur(p, false, false)
 		case "detailed-plain":
-			return bankedPterosaur(p, true)
+			return bankedPterosaur(p, true, false)
+		case "detailed-silver":
+			return bankedPterosaur(p, true, true)
 		default:
 			return good{}, fmt.Errorf("reptile: unsupported pterosaur study %q", row.study)
 		}
@@ -127,8 +129,8 @@ func (row reptileStudy) made(from seed) (good, error) {
 
 // bankedPterosaur applies the authored bank about the animal's forward axis
 // before the scene places or turns it. It is a fixed pose, not flight physics.
-func bankedPterosaur(profile reptiles.Profile, plain bool) (good, error) {
-	made, err := (pterosaurKind{plain: plain}).build(profile.Phase)
+func bankedPterosaur(profile reptiles.Profile, plain, silver bool) (good, error) {
+	made, err := (pterosaurKind{plain: plain, silver: silver}).build(profile.Phase)
 	if err != nil || profile.Bank == 0 {
 		return made, err
 	}
