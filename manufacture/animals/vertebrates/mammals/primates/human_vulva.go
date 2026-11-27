@@ -114,8 +114,9 @@ type vulvarRelief struct{ outer, inner float64 }
 // relief gives the outer pads and the underside structures along the
 // common pelvic arc. The vestibular recesses retain a continuous floor.
 func (form VulvarForm) relief(x, course, anal float64) vulvarRelief {
-	window := (1 - maths.Smooth(.040, .067, math.Abs(x))) *
-		maths.Smooth(-.019, .004, course) * (1 - maths.Smooth(anal+.021, anal+.045, course))
+	width := 1 - maths.Smooth(.049, .072, math.Abs(x))
+	innerWindow := width * maths.Smooth(-.019, .004, course) *
+		(1 - maths.Smooth(anal+.021, anal+.045, course))
 	folds := form.labialFolds(x, course)
 	hoodSpan := bell((course - .029) / .013)
 	hood := .0022 * hoodSpan * bell((math.Abs(x)-.0044)/.0050)
@@ -126,50 +127,58 @@ func (form VulvarForm) relief(x, course, anal float64) vulvarRelief {
 	perineum := .0015 * bell(x/.0095) * bell((course-.109)/.022)
 	analRelief := -.0024 * bell(x/.0064) * bell((course-anal)/.0090)
 	return vulvarRelief{
-		outer: window * folds.outer,
-		inner: window * (folds.inner + hood + glans + perineum + analRelief - urethra - introitus),
+		outer: width * folds.outer,
+		inner: innerWindow * (folds.inner + hood + glans + perineum + analRelief - urethra - introitus),
 	}
 }
 
 func (form VulvarForm) labialFolds(x, course float64) vulvarRelief {
-	outerLength := maths.Smooth(.001, .031, course) * (1 - maths.Smooth(.075, .119, course))
 	innerLength := maths.Smooth(.027, .046, course) * (1 - maths.Smooth(.078, .097, course))
-	narrow := maths.Smooth(.012, .083, course)
-	outerAxis := mix(.025, .0108, narrow)
-	outerWidth := mix(.028, .0158, narrow)
 	innerAxis := .0039 + .0015*bell((course-.058)/.023)
 	var outer, inner [2]float64
-	var attachment float64
 	for i, side := range humanSides {
 		asymmetry, across := form.Asymmetry*side.sign, x*side.sign
-		outer[i] = .0131 * form.OuterFullness * (1 + .70*asymmetry) *
-			bell((across-outerAxis)/outerWidth)
+		outer[i] = form.outerPad(across, course, asymmetry)
 		inner[i] = .0038 * form.InnerFullness * (1 + asymmetry) *
 			bell((across-innerAxis)/.0037)
-		attachment += form.inguinalAttachment(across, course, asymmetry)
 	}
 	// Neighboring outer folds nearly meet along a rounded skin seam.
 	// Inner relief is more visible where the outer pads are less full.
 	margin := 1 - maths.Smooth(.009, .019, math.Abs(x))
-	envelope := outerLength * roundedContact(outer[0], outer[1], mix(.0042, .0020, narrow))
+	contact := mix(.0042, .0020, maths.Smooth(.008, .083, course)) *
+		maths.Smooth(0, .006, outer[0]+outer[1])
+	envelope := roundedContact(outer[0], outer[1], contact)
 	innerRelief := roundedContact(inner[0], inner[1], .0004) * innerLength * margin
+	covered := maths.Smooth(.003, .0131, envelope) * maths.Smooth(.75, 1.15, form.OuterFullness)
 	return vulvarRelief{
-		outer: envelope + attachment,
-		inner: innerRelief * (1 - .58*outerLength*maths.Smooth(.75, 1.15, form.OuterFullness)),
+		outer: envelope,
+		inner: innerRelief * (1 - .58*covered),
 	}
 }
 
-// inguinalAttachment spreads the upper outer pad along the descending
-// groin rather than terminating it against a thigh-shaped recess.
-func (form VulvarForm) inguinalAttachment(across, course, asymmetry float64) float64 {
-	root := .087 - .95*across
-	span := maths.Smooth(.009, .025, across) * (1 - maths.Smooth(.043, .066, across))
-	return .0047 * form.OuterFullness * (1 + .45*asymmetry) * span * bell((course-root)/.024)
+// outerPad gives one oblique footprint from the mons to the groin. The
+// lateral tissue sits higher in the chart. The same rounded field defines
+// the raised region and its attachment, with zero slope at its perimeter.
+func (form VulvarForm) outerPad(across, course, asymmetry float64) float64 {
+	lower := maths.Smooth(-.006, .081, course)
+	axis := mix(.024, .0108, lower)
+	width := mix(.051, .038, lower)
+	across -= axis
+	long := course - .048 + .53*across
+	span := mix(.102, .079, maths.Smooth(-.017, .018, long))
+	radiusSquared := across*across/(width*width) + long*long/(span*span)
+	root := math.Max(0, 1-radiusSquared)
+	return .0131 * form.OuterFullness * (1 + .70*asymmetry) * root * root * root
 }
 
 func roundedContact(left, right, radius float64) float64 {
-	overlap := math.Max(0, 1-math.Abs(left-right)/radius)
-	return math.Max(left, right) + .25*radius*overlap*overlap
+	gap := math.Abs(left - right)
+	crest := math.Max(left, right)
+	if gap >= radius {
+		return crest
+	}
+	overlap := 1 - gap/radius
+	return crest + .25*radius*overlap*overlap
 }
 
 func femaleAdductor(point maths.Vec, side float64) maths.Vec {

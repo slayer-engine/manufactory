@@ -96,7 +96,7 @@ func (chart pelvicChart) coordinates(point maths.Vec) (course, away float64) {
 }
 
 func (chart pelvicChart) displacement(point maths.Vec, form VulvarForm) maths.Vec {
-	if math.Abs(point.X) >= .067 {
+	if math.Abs(point.X) >= .072 {
 		return maths.Vec{}
 	}
 	course, away := chart.coordinates(point)
@@ -104,14 +104,12 @@ func (chart pelvicChart) displacement(point maths.Vec, form VulvarForm) maths.Ve
 	relief := form.relief(point.X, course, chart.anal)
 	// The outer pads are supported by the mons and the anterior groin.
 	// Only the inner folds and recesses take the full underbody turn.
-	outerTurn := .68 * maths.Smooth(chart.turn-.023, chart.turn+.064, course)
-	outerDown, outerForward := math.Sincos(outerTurn)
-	lateral := .22 * maths.Smooth(.014, .055, math.Abs(point.X)) *
-		(1 - maths.Smooth(.072, .116, course))
-	outer := maths.V(math.Copysign(lateral, point.X), -outerDown, outerForward).Unit()
 	innerTurn := (math.Pi / 2) * maths.Smooth(chart.turn-.037, chart.turn+.050, course)
 	innerDown, innerForward := math.Sincos(innerTurn)
 	inner := maths.V(0, -innerDown, innerForward)
+	// Outer tissue keeps support from the anterior body as it follows
+	// the turn. The breadth comes from the pad shape in the skin chart.
+	outer := inner.Add(maths.ZAxis.Scale(.79)).Unit()
 	return outer.Scale(relief.outer).Add(inner.Scale(relief.inner)).Scale(support)
 }
 
