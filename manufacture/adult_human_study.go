@@ -7,14 +7,15 @@ import (
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/materials/fibre"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// adultHumanStudy stands the same adult at rest or with one arm and
-// the upper body turned. Its seed selects follicles on the rest skin.
-type adultHumanStudy struct{ reaching bool }
+// adultHumanStudy stands a reference adult at rest or in a slight reach.
+// Its seed selects follicles on the rest skin.
+type adultHumanStudy struct{ male, reaching bool }
 
 type posedHumanStudy struct {
 	body *primates.Human
@@ -22,7 +23,15 @@ type posedHumanStudy struct {
 }
 
 func (row adultHumanStudy) posed() (posedHumanStudy, error) {
-	body, err := primates.NewHuman(primates.AdultHuman())
+	spec := primates.AdultHuman()
+	if row.male {
+		spec = primates.AdultMaleHuman().WithSkinTone(primates.SkinTone{
+			Melanin:   .57,
+			Vascular:  .49,
+			Undertone: primates.Chroma{Gold: .16, Olive: .10},
+		})
+	}
+	body, err := primates.NewHuman(spec)
 	if err != nil {
 		return posedHumanStudy{}, err
 	}
@@ -65,7 +74,11 @@ func (row adultHumanStudy) made(from seed) (good, error) {
 	material.Subsurface = response
 	skin.Material = &material
 
-	groom, err := study.scalp(from)
+	hairMaterial, err := row.scalpMaterial()
+	if err != nil {
+		return good{}, err
+	}
+	groom, err := study.scalp(from, hairMaterial)
 	if err != nil {
 		return good{}, err
 	}
@@ -90,7 +103,24 @@ func (row adultHumanStudy) extent(seed) (maths.Box, error) {
 	return maths.Box{Min: bounds.Min.Sub(margin), Max: bounds.Max.Add(margin)}, nil
 }
 
-func (study posedHumanStudy) scalp(from seed) (*hair.Groom, error) {
+func (row adultHumanStudy) scalpMaterial() (*thing.Material, error) {
+	if !row.male {
+		return &thing.Material{
+			Name: "short scalp hair", Colour: maths.RGB(.044, .025, .018),
+			Gloss: .11, Index: 1.54, Satin: .57,
+		}, nil
+	}
+	model, err := fibre.New(fibre.Optics{
+		Index: 1.55, Absorption: maths.RGB(.72, 1.19, 1.77),
+		Longitudinal: .30, Azimuthal: .35, Cuticle: .04,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &thing.Material{Name: "short scalp fibres", Fibre: model}, nil
+}
+
+func (study posedHumanStudy) scalp(from seed, material *thing.Material) (*hair.Groom, error) {
 	surface := hair.Surface{Points: study.body.RestPoints()}
 	for _, face := range study.body.Faces() {
 		if max(surface.Points[face[0]].Y, surface.Points[face[1]].Y, surface.Points[face[2]].Y) > 1.58 {
@@ -99,11 +129,7 @@ func (study posedHumanStudy) scalp(from seed) (*hair.Groom, error) {
 	}
 	return hair.New(surface, []hair.Layer{{
 		Seed: from.number, Density: 215_000, Segments: 4, Sides: 3,
-		Material: &thing.Material{
-			Name: "short scalp hair", Colour: maths.RGB(.044, .025, .018),
-			Gloss: .11, Index: 1.54, Satin: .57,
-		},
-		Profile: studyHairline,
+		Material: material, Profile: studyHairline,
 	}})
 }
 
