@@ -8,12 +8,16 @@ import (
 	"github.com/janearc/slayer/maths/noise"
 )
 
-type mediumTargets struct{ release, tip, heading maths.Vec }
+type mediumTargets struct {
+	release, tip, heading maths.Vec
+	bend                  maths.Vec // Offset at the free length's bend.
+	lift                  float64   // Change to the proximal sweep in metres.
+}
 
 type mediumGuides struct {
 	field        *hair.SurfaceGuides
 	pins         *hair.PinSurface
-	main, margin []mediumTargets
+	main, margin []mediumLock
 }
 
 func (spec ScalpHair) mediumGuideField(surface hair.Surface) (mediumGuides, error) {
@@ -42,14 +46,14 @@ func (spec ScalpHair) mediumGuideField(surface hair.Surface) (mediumGuides, erro
 		return mediumGuides{}, err
 	}
 	guides := mediumGuides{field: field, pins: pins}
-	for _, anchor := range field.Anchors() {
+	for index, anchor := range field.Anchors() {
 		point := anchor.Point
 		edge := spec.Line.edge(point, spec.Seed)
 		inside := maths.Smooth(.002, .025, edge.depth)
 		shape := spec.mediumShape(point, anchor.Normal, inside, 0)
-		guides.main = append(guides.main, spec.mediumTargets(point, anchor.Normal, shape))
-		shape.trim = .16
-		guides.margin = append(guides.margin, spec.mediumTargets(point, anchor.Normal, shape))
+		guides.main = append(guides.main, spec.mediumLock(anchor, shape, index))
+		shape.trim = mediumMarginTrim(inside)
+		guides.margin = append(guides.margin, spec.mediumLock(anchor, shape, index))
 	}
 	return guides, nil
 }
@@ -118,13 +122,14 @@ func (guides mediumGuides) blend(site hair.Site, shape mediumReach, local medium
 	if population == scalpMargin {
 		targets = guides.margin
 	}
+	weights := guides.field.Weights(site, mediumSide(shape.side))
 	var release, tip, heading maths.Vec
 	total := 0.
-	for _, choice := range guides.field.Weights(site, mediumSide(shape.side)) {
+	for _, choice := range weights {
 		if choice.Share == 0 {
 			continue
 		}
-		target := targets[choice.Anchor]
+		target := targets[choice.Anchor].targets
 		release = release.Add(target.release.Scale(choice.Share))
 		tip = tip.Add(target.tip.Scale(choice.Share))
 		heading = heading.Add(target.heading.Scale(choice.Share))
@@ -134,11 +139,14 @@ func (guides mediumGuides) blend(site hair.Site, shape mediumReach, local medium
 		return local
 	}
 	share := .76 - .38*shape.behind
-	return mediumTargets{
-		mixPoint(local.release, release, share),
-		mixPoint(local.tip, tip, share),
-		mixPoint(local.heading, heading, share).Unit(),
-	}
+	local.release = mixPoint(local.release, release, share)
+	local.tip = mixPoint(local.tip, tip, share)
+	local.heading = mixPoint(local.heading, heading, share).Unit()
+
+	first, second := weights.Leaders()
+	focus := maths.Smooth(.03, .28, first.Share-second.Share)
+	focus *= (.42 + .58*shape.inside) * (1 - .82*shape.nearLine)
+	return targets[first.Anchor].shape(site.Chart, local, focus)
 }
 
 // mediumHeading gives each guide an initial tangent in the chart. Close
