@@ -17,15 +17,20 @@ import (
 // space. Its topology and vertex order are fixed for the life of a groom.
 type Surface struct {
 	Points []maths.Vec
-	Faces  [][3]int
+	// Chart optionally gives authoring coordinates for each rest point.
+	Chart []maths.Vec
+	Faces [][3]int
 }
 
 // Site locates one candidate follicle on the rest skin. Point and Normal
 // are in local coordinates. Weights are ordered by the source face's corners.
 type Site struct {
 	Point, Normal maths.Vec
-	Face          int
-	Weights       [3]float64
+	// Chart is the mapped authoring point. It defaults to Point.
+	Chart   maths.Vec
+	Face    int
+	Weights [3]float64
+	chart   chartFrame
 }
 
 // Strand describes the shaft at a site. Length and Radius are in metres.
@@ -48,6 +53,8 @@ type Layer struct {
 	Segments, Sides int
 	Material        *thing.Material
 	Profile         func(Site) Strand
+	// FaceFilter may reject a complete candidate triangle using its chart corners.
+	FaceFilter func([3]maths.Vec) bool
 }
 
 // Groom retains the follicles and topology of a supplied rest skin.
@@ -64,9 +71,11 @@ type growth struct {
 }
 
 type follicle struct {
-	site   Site
-	strand Strand
-	flow   [2]float64
+	paint   maths.Vec
+	face    int
+	weights [3]float64
+	strand  Strand
+	flow    [2]float64
 }
 
 const (
@@ -82,6 +91,9 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 	if err := checkSurface(surface.Points, faces); err != nil {
 		return nil, err
 	}
+	if err := surface.checkChart(); err != nil {
+		return nil, err
+	}
 	normals := geometry.UnitNormals(surface.Points, faces)
 	made := &Groom{pointCount: len(surface.Points), faces: faces}
 	candidates, vertices := 0, 0
@@ -91,6 +103,9 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 		}
 		group := growth{segments: layer.Segments, sides: layer.Sides, material: *layer.Material}
 		for index, face := range faces {
+			if layer.FaceFilter != nil && !layer.FaceFilter(surface.chartCorners(face)) {
+				continue
+			}
 			basis := edges(surface.Points, face)
 			expected := basis.area().Len() * layer.Density / 2
 			if expected > float64(maxCandidates-candidates) {
@@ -103,6 +118,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 			candidates += count
 			for sample := range count {
 				site := locate(surface.Points, normals, index, face, weights(layer.Seed, index, sample), basis)
+				site = surface.chartSite(site, face, basis)
 				strand := layer.Profile(site)
 				if !fraction(strand.Coverage) {
 					return nil, fmt.Errorf("hair: invalid coverage on face %d", index)
@@ -117,7 +133,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 				if vertices > maxVertices {
 					return nil, fmt.Errorf("hair: more than %d fibre vertices", maxVertices)
 				}
-				group.roots = append(group.roots, follicle{site, strand, basis.coordinates(strand.Flow)})
+				group.roots = append(group.roots, follicle{site.Chart, site.Face, site.Weights, strand, basis.coordinates(strand.Flow)})
 			}
 		}
 		if len(group.roots) != 0 {
@@ -131,7 +147,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 // order. It reads each root at the original barycentric weights and carries
 // the rest heading along the posed edges of the same triangle. The shaft
 // follows this local frame as a whole. Its length is kept in metres, and
-// texture coordinates retain the rest root at every shaft vertex.
+// texture coordinates retain the root’s chart point at every shaft vertex.
 func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
 	if len(points) != made.pointCount {
 		return nil, fmt.Errorf("hair: got %d posed points, need %d", len(points), made.pointCount)
@@ -226,7 +242,7 @@ func locate(points, normals []maths.Vec, index int, face [3]int,
 	if normal.Dot(outward) <= 0 {
 		normal = outward
 	}
-	return Site{Point: point, Normal: normal, Face: index, Weights: w}
+	return Site{Point: point, Normal: normal, Chart: point, Face: index, Weights: w}
 }
 
 type triangle struct{ first, second maths.Vec }
