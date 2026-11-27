@@ -20,6 +20,7 @@ func (group growth) at(points, normals []maths.Vec, faces [][3]int, skin *mesh.M
 	if group.material.Fibre != nil {
 		cloth.optical = new(mesh.FibreField)
 	}
+	var samples [64]maths.Vec
 	for _, root := range group.roots {
 		face := faces[root.face]
 		basis := edges(points, face)
@@ -32,7 +33,14 @@ func (group growth) at(points, normals []maths.Vec, faces [][3]int, skin *mesh.M
 		along := direction.Unit()
 		frame := shaftFrame{along, posed.Normal, posed.Normal.Cross(along).Unit()}
 		adjust := root.strand.pinOffsets(posed.Point, frame, points, normals)
-		cloth.add(root, posed.Point, frame, group.segments, group.sides, skin, group.skinGap, adjust)
+		var path []maths.Vec
+		if rings := root.strand.Course.rings; len(rings) > 0 {
+			path = samples[:len(rings)]
+			for i, ring := range rings {
+				path[i] = ring.posed(points, normals)
+			}
+		}
+		cloth.add(root, posed.Point, frame, group.segments, group.sides, skin, group.skinGap, adjust, path)
 		if cloth.optical != nil {
 			cloth.optical.FaceEnds = append(cloth.optical.FaceEnds, len(cloth.faces))
 		}
@@ -66,7 +74,7 @@ func (strand Strand) heading(t float64, along, side, normal maths.Vec) maths.Vec
 // cross sections follow a transported frame, avoiding a flip when the shaft
 // approaches the skin normal.
 func (cloth *fibres) add(root follicle, origin maths.Vec, frame shaftFrame,
-	steps, sides int, skin *mesh.Mesh, gap float64, adjust guideOffsets,
+	steps, sides int, skin *mesh.Mesh, gap float64, adjust guideOffsets, path []maths.Vec,
 ) {
 	start := len(cloth.points)
 	site := root.paint
@@ -75,6 +83,7 @@ func (cloth *fibres) add(root follicle, origin maths.Vec, frame shaftFrame,
 	lastTangent := strand.heading(0, frame.along, frame.side, frame.up)
 	radial := frame.side
 	guided := strand.Guide.active()
+	followsCourse := len(path) != 0
 	tracksSkin := gap > 0 || strand.SkinFollow > 0
 	guideEnd := strand.GuideEnd
 	if guideEnd == 0 {
@@ -93,6 +102,15 @@ func (cloth *fibres) add(root follicle, origin maths.Vec, frame shaftFrame,
 			}
 		}
 	}
+	if followsCourse {
+		direction := path[0].Sub(origin).Unit()
+		if direction != (maths.Vec{}) {
+			lastTangent = direction
+			if axis := frame.up.Cross(direction).Unit(); axis != (maths.Vec{}) {
+				radial = axis
+			}
+		}
+	}
 	cloth.vertex(centre, site, lastTangent.Neg(), centre, lastTangent)
 	for step := 1; step <= steps; step++ {
 		t := float64(step) / float64(steps)
@@ -100,7 +118,9 @@ func (cloth *fibres) add(root follicle, origin maths.Vec, frame shaftFrame,
 		tangent := strand.heading(middle, frame.along, frame.side, frame.up)
 		next := centre.Add(tangent.Scale(strand.Length / float64(steps)))
 		progress := t * guideEnd
-		if guided {
+		if followsCourse {
+			next = path[step-1]
+		} else if guided {
 			next = origin.Add(frame.out(strand.Guide.point(progress)).Scale(strand.Length))
 			if adjust != (guideOffsets{}) {
 				next = next.Add(adjust.at(progress))
@@ -110,7 +130,7 @@ func (cloth *fibres) add(root follicle, origin maths.Vec, frame shaftFrame,
 			lift := next.Sub(origin).Dot(frame.up)
 			next = fitSkin(skin, next, max(gap, strand.Radius), lift, strand.SkinFollow*strand.Guide.retaining(progress))
 		}
-		if guided || tracksSkin {
+		if guided || followsCourse || tracksSkin {
 			if travel := next.Sub(centre).Unit(); travel != (maths.Vec{}) {
 				tangent = travel
 			}
