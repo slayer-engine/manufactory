@@ -118,7 +118,7 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 	return good{native: append(parts, fibres...)}, nil
 }
 
-const longestStudyStrand = .042
+const longestStudyStrand = .058
 
 func (row adultHumanStudy) extent(seed) (maths.Box, error) {
 	study, err := row.posed()
@@ -127,8 +127,8 @@ func (row adultHumanStudy) extent(seed) (maths.Box, error) {
 	}
 	points := study.pose.Points()
 	bounds := geometry.GrowBox(maths.Box{Min: points[0], Max: points[0]}, points[1:])
-	// Also enclose the radius beyond the ends of the curved strands.
-	margin := maths.V(longestStudyStrand+.00015, longestStudyStrand+.00015, longestStudyStrand+.00015)
+	// Allow for shaft radius and the sampled scalp clearance.
+	margin := maths.V(longestStudyStrand+.0005, longestStudyStrand+.0005, longestStudyStrand+.0005)
 	return maths.Box{Min: bounds.Min.Sub(margin), Max: bounds.Max.Add(margin)}, nil
 }
 

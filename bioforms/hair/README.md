@@ -55,3 +55,12 @@ heading to the physical rest skin. Use `Layer.FaceFilter` to skip faces
 that are entirely outside a habitat without changing their indices.
 The native [human hair profile](../../doc/model/bioform/human/hair.md)
 uses this path to keep regional placement across body proportions.
+
+A strand can use a local cubic `Guide` to lift, turn, and settle its
+shaft. Its control offsets are fractions of the configured length, so
+the actual arc need not equal that length. A layer can use seeded
+`Clumps` in its chart to cluster the free ends while the roots stay in
+place. Set `Layer.SkinGap` to check the nearest oriented face at each
+sampled shaft centre after posing. These are shape controls. Between
+samples and at concave joins, the geometry can still intersect the
+skin. Strand and garment collisions need separate treatment.
