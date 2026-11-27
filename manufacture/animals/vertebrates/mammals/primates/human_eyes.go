@@ -55,11 +55,13 @@ func faceEyeSockets(stations []float64) [2]socket {
 type lidAperture struct{ upper, lower float64 }
 
 func lidContour(across float64) lidAperture {
-	span := math.Sqrt(math.Max(0, 1-across*across))
+	span := math.Max(0, 1-across*across)
 	line := eyeHeight + lidSlant*across
+	// The upper arch peaks slightly medial to the pupil. The lower
+	// margin reaches its lowest point slightly toward the temple.
 	return lidAperture{
-		upper: line + .0045*span*(1-.28*across),
-		lower: line - .00305*span*(1+.17*across),
+		upper: line + .00465*math.Sqrt(span)*(1-.45*across),
+		lower: line - .00485*math.Pow(span, .72)*(1+.31*across),
 	}
 }
 
@@ -88,8 +90,8 @@ func orbitalDepth(wall, x, y float64) float64 {
 	if radius >= .029 {
 		return wall
 	}
-	// Parabolic support stays in front of the turning cornea and has a
-	// shallower outer slope than the sphere near the canthi.
+	// The broad support carries tissue beyond the lid margins into the
+	// cheek and brow. The margins themselves sit closer to the globe.
 	reach := radius / .0146
 	cover := eyeDepth + globeRadius + cornealBulge + .00065 - .0074*reach*reach
 	span := 1 - maths.Smooth(.008, .0128, math.Abs(across))
@@ -97,12 +99,30 @@ func orbitalDepth(wall, x, y float64) float64 {
 	crease := .0009 * bell((y-contour.upper-.0048)/.00245)
 	roll := .00038 * bell((y-contour.lower+.0025)/.0025)
 	cover += span * (roll - crease)
-	// Round the join of the globe cover and the facial wall. The parabola
-	// fades outside the orbit so it does not alter the parietal silhouette.
+	// Round the join to the facial wall and taper the orbital work away.
 	const transition = .0032
 	join := math.Max(0, transition-math.Abs(wall-cover)) / transition
 	depth := math.Max(wall, cover) + .25*transition*join*join
+	marginDistance := math.Min(math.Abs(y-contour.upper), math.Abs(y-contour.lower))
+	fit := (1 - maths.Smooth(.00045, .0061, marginDistance)) * (1 - maths.Smooth(.014, .0205, radius))
+	depth = mix(depth, lidMarginDepth(radius, across), fit)
 	return mix(wall, depth, 1-maths.Smooth(.016, .029, radius))
+}
+
+func lidMarginDepth(radius, across float64) float64 {
+	// Bound the entire turning globe by its largest radius. The margin
+	// rests just anterior to that envelope. A tangent carries the lid
+	// toward the canthi without the steep slope at the sphere's rim.
+	const outerGlobe = globeRadius + cornealBulge
+	const tangentRadius = .0115
+	projected := math.Min(radius, tangentRadius)
+	front := math.Sqrt(outerGlobe*outerGlobe - projected*projected)
+	tangent := front - (radius-projected)*projected/front
+	depth := eyeDepth + .00065 + tangent
+	canthus := eyeDepth + mix(.0066, .0038, maths.Smooth(-lidHalfWidth, lidHalfWidth, across))
+	const joinWidth = .0012
+	join := math.Max(0, joinWidth-math.Abs(depth-canthus)) / joinWidth
+	return math.Max(depth, canthus) + .25*joinWidth*join*join
 }
 
 func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {

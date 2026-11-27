@@ -51,10 +51,10 @@ func humanPigment(colour Colour) (stroma, inner maths.Light) {
 	case Green:
 		return maths.RGB(.144, .213, .147), maths.RGB(.236, .212, .106)
 	case Blue:
-		return maths.RGB(.128, .189, .254), maths.RGB(.174, .189, .191)
+		return maths.RGB(.128, .194, .265), maths.RGB(.224, .214, .171)
 	case Gray:
 		return maths.RGB(.162, .184, .192), maths.RGB(.186, .182, .161)
 	default:
-		return maths.RGB(.19, .096, .047), maths.RGB(.22, .112, .047)
+		return maths.RGB(.19, .096, .047), maths.RGB(.283, .142, .065)
 	}
 }
