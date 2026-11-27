@@ -14,6 +14,8 @@ type humanSide struct {
 
 var humanSides = [...]humanSide{{"left", 1}, {"right", -1}}
 
+const shoulderSupport = "shoulder-support"
+
 func (side humanSide) at(x, y, z float64) maths.Vec { return maths.V(side.sign*x, y, z) }
 func (side humanSide) name(bone string) string      { return side.prefix + "-" + bone }
 
@@ -112,11 +114,11 @@ func shoulderWeights(weights jointWeights, angle, y float64, regions [2]shoulder
 			side := humanSides[i]
 			anterior := maths.Smooth(.10, .92, -side.sign*across*direction)
 			arm := (.34 + .10*superior + .18*axillary) * (1 - .13*anterior) * fade
-			// The shoulder cap follows clavicle lift as well as humeral
-			// rotation. The lower fold follows more of the upper arm.
+			// The cap follows clavicle lift through its support bone.
+			// A turn on the support affects only the skin in this blend.
 			girdle := (.23 + .32*superior + .05*anterior) * fade
 			return blendWeight("thorax", side.name("upper-arm"), arm).
-				withMiddle(side.name("clavicle"), girdle)
+				withMiddle(side.name(shoulderSupport), girdle)
 		}
 	}
 	return weights
@@ -140,6 +142,12 @@ func (anatomy humanAnatomy) skeleton() (*skeleton.Skeleton, error) {
 	}
 	for _, side := range humanSides {
 		root = append(root, side.bones()...)
+	}
+	// Append the skin controls so all existing bone indices keep their
+	// order. A support inherits the clavicle without carrying the arm.
+	for _, side := range humanSides {
+		root = append(root, humanBone{side.name(shoulderSupport), side.name("clavicle"),
+			side.at(.070, 1.293, -.053), side.shoulder(), .008, proportionSite{}})
 	}
 	for _, bone := range root {
 		half := bone.half * anatomy.spec.Stature / humanHeight
