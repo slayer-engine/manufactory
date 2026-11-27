@@ -19,7 +19,7 @@ func newHumanAnatomy(spec HumanSpec) humanAnatomy {
 
 func (anatomy humanAnatomy) build() humanMesh {
 	var model humanMesh
-	stations, shoulders := trunkStations()
+	stations, shoulders := trunkStations(anatomy.spec.Anatomy)
 	regions := [2]shoulderRegion{
 		shoulderRegionAt(stations, shoulders[0]), shoulderRegionAt(stations, shoulders[1]),
 	}
@@ -60,7 +60,7 @@ func (model *humanMesh) compact() {
 	}
 }
 
-func trunkStations() ([]float64, [2]socket) {
+func trunkStations(form AdultAnatomy) ([]float64, [2]socket) {
 	stations := []float64{pelvisY}
 	appendSpan := func(end float64, count int) {
 		start := stations[len(stations)-1]
@@ -68,7 +68,13 @@ func trunkStations() ([]float64, [2]socket) {
 			stations = append(stations, mix(start, end, float64(i)/float64(count)))
 		}
 	}
-	appendSpan(1.071, 62)
+	if form == FemaleAnatomy {
+		// Resolve the folds and lower return of the pubic surface.
+		appendSpan(.865, 30)
+		appendSpan(1.071, 48)
+	} else {
+		appendSpan(1.071, 62)
+	}
 	appendSpan(1.253, 128)
 	bottom := len(stations) - 1
 	appendSpan(1.369, 48)
@@ -93,10 +99,14 @@ func (anatomy humanAnatomy) trunk(model *humanMesh, stations []float64, shoulder
 			angle, y := shoulderChart(angle, station, regions)
 			if anatomy.spec.Anatomy == MaleAnatomy {
 				angle, y = pubicChart(angle, y, stations[pubisTopRow])
+			} else {
+				angle = femalePubicAngle(angle, y)
 			}
 			point, chart, tissue := anatomy.chest(angle, y)
 			point = lowerTorso(point, angle)
-			if anatomy.spec.Anatomy == MaleAnatomy && y < .912 {
+			if anatomy.spec.Anatomy == FemaleAnatomy {
+				point, chart = femalePubicPad(point, chart, angle)
+			} else if y < .912 {
 				pubic := maths.Smooth(.76, .97, math.Cos(angle)) *
 					(1 - maths.Smooth(.86, .912, y))
 				chart = mixPoint(chart, point, pubic)
@@ -153,6 +163,6 @@ func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
 		anatomy.leg(model, side, model.thighBoundary(trunk, bridge, side))
 	}
 	if anatomy.spec.Anatomy == FemaleAnatomy {
-		model.shapeFemaleSaddle(first, anatomy.spec.Vulvar)
+		model.shapeFemaleSaddle(trunk, first, anatomy.spec.Vulvar)
 	}
 }

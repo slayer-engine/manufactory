@@ -194,7 +194,7 @@ func (anatomy humanAnatomy) leg(model *humanMesh, side humanSide, boundary skinB
 		}
 		end = model.sweep(loft)
 	} else {
-		end = model.connectedSweep(loft, boundary, .041).rim
+		end = model.connectedSweep(loft, boundary, .027).rim
 	}
 	model.fan(turnRim(end, len(end)/4), side.footDigits())
 }
