@@ -88,7 +88,7 @@ func nailMask(point maths.Vec) float64 {
 	}
 	var group digitGroup
 	switch {
-	case point.Y > .640 && point.Y < .735 && math.Abs(point.X) > .22:
+	case point.Y > .640 && point.Y < .749 && math.Abs(point.X) > .202:
 		group = side.handDigits()
 	case point.Y < .038 && point.Z > .130:
 		group = side.footDigits()
