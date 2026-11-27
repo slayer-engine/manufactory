@@ -113,6 +113,9 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 	var pins hair.GuidePins
 	if root.population != scalpLoose {
 		pins = spec.mediumPartPins(root.guides.pins, site, againstPart)
+		if pins.Lead == (hair.GuidePin{}) {
+			pins.Lead = spec.mediumHairlinePin(root.guides.pins, site, edge, againstPart)
+		}
 	}
 	return hair.Strand{
 		Coverage: covered, Flow: flow, Radius: radius, Length: length,
@@ -175,16 +178,17 @@ func (spec ScalpHair) drapeMedium(point maths.Vec, shape mediumReach, targets *m
 	lean := -side * math.Tanh(spec.Part/.017)
 	span := mix(spec.SideLength/.171, spec.Length/.234, shape.crown)
 	targets.release = targets.release.Add(maths.V(
-		side*width*(.003+.012*lean), width*(.003+.008*lean), width*(.010+.031*lean),
+		side*width*(.001+.005*lean), width*(.003+.008*lean), width*(.010+.031*lean),
 	))
 	targets.tip = targets.tip.Add(maths.V(
-		side*width*(.004+.010*lean), -width*span*(.006+.027*lean), width*(.007+.029*lean),
+		side*width*(.002+.004*lean), -width*span*(.006+.027*lean), width*(.007+.029*lean),
 	))
 	targets.tip.Y = min(targets.tip.Y, targets.release.Y-.017)
 	targets.bend = maths.V(
-		side*width*(.018+.016*lean), 0, width*(.006+.011*lean),
+		side*width*(.005+.003*lean), 0, width*(.006+.011*lean),
 	)
-	targets.lift = width * (.0025 + .0035*lean) * high
+	targets.lift = width * (.001 + .0016*lean) * high
+	targets.fall = width
 }
 
 // mediumArc maps the authored offsets into a physical follicle frame.
@@ -214,6 +218,20 @@ func (spec ScalpHair) mediumArc(site hair.Site, targets mediumTargets, shape med
 	bend := maths.V(.73*join.X, .55*join.Y+.010+.010*shape.crown+.006*shape.lock, .78*join.Z)
 	tail := last.Scale(.73).Add(join.Scale(.27)).Add(local(targets.bend))
 	tail.Y += .005 + .003*shape.lock
+	if targets.fall > 0 {
+		// End the sweep in a descent and put the terminal handle above
+		// the tip. The lock can keep its forward offset without bowing
+		// sideways near the ear or turning back up at its end.
+		down := local(maths.V(0, -1, 0)).Unit()
+		fall := last.Sub(join)
+		exit := fall.Unit().Add(down).Unit()
+		approach := join.Sub(exit.Scale(min(.027, .50*fall.Len())))
+		approach.X = max(.32*join.X, min(.94*join.X, approach.X))
+		bend = mixPoint(bend, approach, .64*targets.fall)
+		drop := max(.017, targets.release.Y-targets.tip.Y)
+		terminal := last.Add(local(maths.V(0, .35*drop, 0)))
+		tail = mixPoint(tail, terminal, targets.fall)
+	}
 	const split = .55
 	start := join.Add(join.Sub(bend).Scale((1 - split) / split))
 	length := max(lead.Len(), bend.Len(), join.Len(), start.Len(), tail.Len(), last.Len()) + .0002

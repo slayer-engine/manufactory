@@ -12,6 +12,7 @@ type mediumTargets struct {
 	release, tip, heading maths.Vec
 	bend                  maths.Vec // Offset at the free length's bend.
 	lift                  float64   // Change to the proximal sweep in metres.
+	fall                  float64   // Share of the chart-vertical drape.
 }
 
 type mediumGuides struct {
@@ -85,6 +86,27 @@ func (spec ScalpHair) mediumPartPins(pins *hair.PinSurface, site hair.Site, part
 		Lead: pin(.016, .0004, .0018, .92),
 		Bend: pin(.033, .0065, .0031, .68),
 	}
+}
+
+// mediumHairlinePin pulls the first handle close to the scalp just past
+// the frontal hairline. The margin follows the growth course there
+// before its free length leaves the scalp toward the ear.
+func (spec ScalpHair) mediumHairlinePin(pins *hair.PinSurface, site hair.Site, edge scalpEdge, part float64) hair.GuidePin {
+	point := site.Chart
+	front := maths.Smooth(-.012, .046, point.Z) * maths.Smooth(1.595, 1.623, point.Y)
+	weight := front * (1 - maths.Smooth(.003, .019, edge.depth))
+	weight *= maths.Smooth(.014, .028, math.Abs(part))
+	if weight < .01 {
+		return hair.GuidePin{}
+	}
+	course := spec.flow(site, maths.Smooth(1.580, 1.685, point.Y), part, mediumPartExtent(point), .1*edge.stagger)
+	target := point.Add(course.Scale(.014 + .003*edge.stagger)).Add(site.ChartNormal.Scale(.003))
+	near, chart, ok := pins.Project(target, .0015, .74*weight)
+	if !ok || chart.Sub(target).Len() > .012 || part*spec.mediumPart(chart) < 0 ||
+		spec.Line.edge(chart, spec.Seed).depth < edge.depth-.002 {
+		return hair.GuidePin{}
+	}
+	return near
 }
 
 func (spec ScalpHair) mediumShape(point, normal maths.Vec, inside, grain float64) mediumReach {
