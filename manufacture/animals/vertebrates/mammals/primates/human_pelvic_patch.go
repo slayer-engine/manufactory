@@ -23,15 +23,15 @@ func (model *humanMesh) finishFemalePelvis(trunk [][]int, firstCuff int,
 	bridge []int, back int, form VulvarForm,
 ) {
 	model.shapeFemaleAdductors(bridge[0])
-	nodes := model.pelvicPatch(trunk, firstCuff)
+	nodes, lookup := model.pelvicPatch(trunk, firstCuff)
 	model.fairPelvicPatch(nodes)
 	chart := model.pelvicChart(trunk, firstCuff, bridge, back)
-	model.fitPelvicRelief(nodes, chart, form)
+	model.fitPelvicRelief(nodes, lookup, chart, form)
 }
 
 // pelvicPatch uses existing mesh edges. In particular, the first thigh rows
 // and the lower trunk are adjacent to the same patch, not independently fit.
-func (model *humanMesh) pelvicPatch(trunk [][]int, firstCuff int) []pelvicNode {
+func (model *humanMesh) pelvicPatch(trunk [][]int, firstCuff int) ([]pelvicNode, []int) {
 	lookup := make([]int, len(model.vertices))
 	var nodes []pelvicNode
 	consider := func(index int) {
@@ -70,7 +70,7 @@ func (model *humanMesh) pelvicPatch(trunk [][]int, firstCuff int) []pelvicNode {
 			bind(next, first)
 		}
 	}
-	return nodes
+	return nodes, lookup
 }
 
 // fairPelvicPatch solves the edge-weighted membrane equations with a rest
