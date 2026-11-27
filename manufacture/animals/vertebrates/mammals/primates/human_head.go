@@ -26,22 +26,38 @@ var humanHead = [...]section{
 	{1.700, 0, -.008, .008},
 }
 
+const headRows = 145
+
 func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
-	const rows = 145
-	rim := neck
-	for row := 1; row < rows; row++ {
-		y := mix(humanHead[0].y, humanHeight, float64(row)/rows)
-		next := make([]int, humanAround)
-		for i := range next {
+	sockets := faceEyeSockets()
+	grid := make([][]int, headRows)
+	grid[0] = neck
+	for row := 1; row < headRows; row++ {
+		y := mix(humanHead[0].y, humanHeight, float64(row)/headRows)
+		rim := make([]int, humanAround)
+		for i := range rim {
 			angle := 2 * math.Pi * float64(i) / humanAround
 			point := anatomy.headPoint(angle, y)
 			weights := jointWeights{"neck", "head", maths.Smooth(1.463, 1.515, y)}
-			next[i] = model.point(point, weights)
+			rim[i] = model.point(point, weights)
 		}
-		model.connect(rim, next)
-		rim = next
+		grid[row] = rim
+		lower := grid[row-1]
+		for i, first := range lower {
+			if !sockets[0].covers(i, row-1) && !sockets[1].covers(i, row-1) {
+				next := (i + 1) % len(lower)
+				model.quad(first, lower[next], rim[next], rim[i])
+			}
+		}
 	}
-	model.cap(rim, model.point(maths.V(0, humanHeight, -.008), fixedWeight("head")))
+	model.cap(grid[headRows-1], model.point(maths.V(0, humanHeight, -.008), fixedWeight("head")))
+	for i, side := range humanSides {
+		rim := sockets[i].rim()
+		for j, index := range rim {
+			rim[j] = grid[index/humanAround][index%humanAround]
+		}
+		side.orbit().lids(model, rim)
+	}
 }
 
 func headSection(y float64) section {
@@ -83,18 +99,10 @@ func (anatomy humanAnatomy) headPoint(angle, y float64) maths.Vec {
 
 func orbitalRelief(x, y float64) float64 {
 	width := (x - .032) / .025
-	socket := -.0083 * bell(width) * bell((y-1.561)/.013)
-	brow := .0053 * bell(width/.96) * bell((y-1.577-.002*x/.05)/.008)
-	line := lidLine(x)
-	lid := .0068 * bell(width/.69) * bell((y-line-.003)/.0054)
-	seam := -.0012 * bell(width/.74) * bell((y-line)/.0011)
-	lower := .0015 * bell(width/.76) * bell((y-line+.004)/.0035)
-	return socket + brow + lid + seam + lower
-}
-
-func lidLine(x float64) float64 {
-	width := (x - .032) / .025
-	return 1.559 + .095*(x-.031) - .0026*width*width
+	orbital := -.0075 * bell(width) * bell((y-1.562)/.019)
+	brow := .0055 * bell(width/1.05) * bell((y-1.582-.002*x/.05)/.010)
+	lower := .0022 * bell(width/.84) * bell((y-1.548)/.0051)
+	return orbital + brow + lower
 }
 
 func noseRelief(x, y float64) float64 {
@@ -102,8 +110,10 @@ func noseRelief(x, y float64) float64 {
 	tip := .023 * bell(x/.0105) * bell((y-1.534)/.0078)
 	wing := .0095 * bell((x-.012)/.0062) * bell((y-1.530)/.0045)
 	nostril := -.0058 * bell((x-.010)/.0037) * bell((y-1.526)/.0020)
+	alarCrease := -.0020 * bell((x-.019)/.0028) * bell((y-1.531)/.0055)
+	columella := .0038 * bell(x/.0049) * bell((y-1.525)/.0041)
 	philtrum := -.0015 * bell(x/.0038) * bell((y-1.520)/.0046)
-	return bridge + tip + wing + nostril + philtrum
+	return bridge + tip + wing + nostril + alarCrease + columella + philtrum
 }
 
 func mouthRelief(x, y float64) float64 {
@@ -113,7 +123,8 @@ func mouthRelief(x, y float64) float64 {
 	lower := .0064 * bell((y-line+.0045)/.0048)
 	closed := .0023 * bell((y-line)/.0011)
 	labiomental := .0030 * bell((y-1.500)/.0034)
-	return span*(upper+lower-closed) - labiomental*bell(x/.020)
+	corner := .0016 * bell((x-.024)/.0042) * bell((y-line)/.0038)
+	return span*(upper+lower-closed) - labiomental*bell(x/.020) - corner
 }
 
 func lipLine(x float64) float64 {
@@ -125,8 +136,12 @@ func pinnaRelief(angle, y float64) float64 {
 	arc := (angle - tilt) / .177
 	height := (y - 1.551) / .033
 	distance := math.Hypot(arc, height)
-	helix := .0089 * bell((distance-.75)/.24)
-	concha := -.0052 * bell((arc+.18)/.53) * bell((height+.12)/.55)
-	lobe := .0072 * bell((arc-.12)/.57) * bell((height+.77)/.26)
-	return .011*bell(distance/.93) + helix + concha + lobe
+	helix := .0078 * bell((distance-.82)/.18) * maths.Smooth(-.80, -.49, height)
+	concha := -.0054 * bell((arc+.14)/.39) * bell((height+.14)/.39)
+	antihelix := .0038 * bell((arc-(.36-.39*height*height))/.16) * bell((height-.08)/.62)
+	crura := .0026 * bell((arc+.02+.39*height)/.14) * bell((height-.30)/.28)
+	tragus := .0035 * bell((arc+.52)/.17) * bell((height+.16)/.21)
+	antitragus := .0025 * bell((arc-.04)/.19) * bell((height+.46)/.16)
+	lobe := .0072 * bell((arc-.12)/.53) * bell((height+.78)/.25)
+	return .011*bell(distance/.93) + helix + concha + antihelix + crura + tragus + antitragus + lobe
 }

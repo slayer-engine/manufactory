@@ -17,13 +17,14 @@ type digitGroup struct {
 	parent  string
 	across  maths.Vec
 	outward maths.Vec
+	dorsal  float64
 	cuts    [6]float64
 	digits  [5]humanDigit
 }
 
 func (side humanSide) handDigits() digitGroup {
 	return digitGroup{
-		parent: side.name("hand"), across: maths.ZAxis, outward: maths.YAxis.Neg(),
+		parent: side.name("hand"), across: maths.ZAxis, outward: maths.YAxis.Neg(), dorsal: -side.sign,
 		cuts: [6]float64{1, .66, .18, -.25, -.64, -1},
 		digits: [5]humanDigit{
 			{side.name("thumb"), side.at(.249, .769, .035), side.at(.239, .708, .063), .0092, .0080, 2},
@@ -54,7 +55,7 @@ func (side humanSide) footDigits() digitGroup {
 			cuts[i] = -original[len(cuts)-1-i]
 		}
 	}
-	return digitGroup{side.name("foot"), maths.XAxis.Neg(), maths.ZAxis, cuts, toes}
+	return digitGroup{side.name("foot"), maths.XAxis.Neg(), maths.ZAxis, -1, cuts, toes}
 }
 
 func (digit humanDigit) boneName(index int) string {
@@ -108,17 +109,27 @@ func (model *humanMesh) fan(rim []int, group digitGroup) {
 	}
 }
 
-func (model *humanMesh) growDigit(rim []int, group digitGroup, digit humanDigit) {
-	direction := digit.end.Sub(digit.root).Unit()
+type digitAxes struct {
+	direction, across, up maths.Vec
+	length, dorsal        float64
+}
+
+func (digit humanDigit) axes(group digitGroup) digitAxes {
+	line := digit.end.Sub(digit.root)
+	direction := line.Unit()
 	across := group.across.Sub(direction.Scale(group.across.Dot(direction))).Unit()
-	up := direction.Cross(across)
+	return digitAxes{direction, across, direction.Cross(across), line.Len(), group.dorsal}
+}
+
+func (model *humanMesh) growDigit(rim []int, group digitGroup, digit humanDigit) {
+	axes := digit.axes(group)
 	centre := model.centre(rim)
-	angles := model.angles(rim, centre, up, across, digit.pad, digit.width)
+	angles := model.angles(rim, centre, axes.up, axes.across, digit.pad, digit.width)
 	offsets := make([]maths.Vec, len(rim))
 	for i, index := range rim {
-		offsets[i] = model.vertices[index].point.Sub(digit.point(0, angles.near[i], up, across))
+		offsets[i] = model.vertices[index].point.Sub(digit.point(0, angles.near[i], axes))
 	}
-	const rows = 18
+	const rows = 30
 	previous := rim
 	for row := 1; row < rows; row++ {
 		at := float64(row) / rows
@@ -126,7 +137,7 @@ func (model *humanMesh) growDigit(rim []int, group digitGroup, digit humanDigit)
 		for i := range ring {
 			round := maths.Smooth(0, .68, at)
 			hold := 1 - maths.Smooth(0, .48, at)
-			point := digit.point(at, angles.angle(i, round), up, across).Add(offsets[i].Scale(hold))
+			point := digit.point(at, angles.angle(i, round), axes).Add(offsets[i].Scale(hold))
 			ring[i] = model.point(point, digit.weight(group.parent, at))
 		}
 		model.connect(previous, ring)
@@ -135,7 +146,7 @@ func (model *humanMesh) growDigit(rim []int, group digitGroup, digit humanDigit)
 	model.cap(previous, model.point(digit.end, fixedWeight(digit.boneName(digit.segments-1))))
 }
 
-func (digit humanDigit) point(at, angle float64, up, across maths.Vec) maths.Vec {
+func (digit humanDigit) point(at, angle float64, axes digitAxes) maths.Vec {
 	sine, cosine := math.Sincos(angle)
 	// The pads remain full between joint creases. The tips round off
 	// into their common poles rather than leaving flat distal cuts.
@@ -143,9 +154,34 @@ func (digit humanDigit) point(at, angle float64, up, across maths.Vec) maths.Vec
 	end := maths.Smooth(.81, 1, at)
 	width := (1 - .25*at + .09*knuckles) * (1 - .91*end)
 	pad := (1 - .21*at + .09*sine*sine) * (1 - .91*end)
+	plate := .00046 * nailProfile(at, sine*axes.dorsal)
 	return mixPoint(digit.root, digit.end, at).
-		Add(up.Scale(digit.pad * sine * pad)).
-		Add(across.Scale(digit.width * cosine * width))
+		Add(axes.up.Scale(digit.pad*sine*pad + plate*axes.dorsal)).
+		Add(axes.across.Scale(digit.width * cosine * width))
+}
+
+// nailProfile places a shallow plate beneath a rounded cuticle and
+// tapers it into the existing dorsal surface at the tip.
+func nailProfile(at, dorsal float64) float64 {
+	cuticle := .665 + .12*(1-dorsal)
+	return maths.Smooth(cuticle, cuticle+.043, at) *
+		(1 - maths.Smooth(.915, .954, at)) * maths.Smooth(.59, .78, dorsal)
+}
+
+func (digit humanDigit) nailAt(point maths.Vec, group digitGroup) float64 {
+	axes := digit.axes(group)
+	delta := point.Sub(digit.root)
+	at := delta.Dot(axes.direction) / axes.length
+	if at < .64 || at > .955 {
+		return 0
+	}
+	up := delta.Dot(axes.up) / digit.pad
+	across := delta.Dot(axes.across) / digit.width
+	radius := math.Hypot(up, across)
+	if radius < .25 || radius > 1.30 {
+		return 0
+	}
+	return nailProfile(at, up*axes.dorsal/radius)
 }
 
 func (digit humanDigit) weight(parent string, at float64) jointWeights {
