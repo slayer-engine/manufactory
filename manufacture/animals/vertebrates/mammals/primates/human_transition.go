@@ -78,19 +78,6 @@ func (join skinJoin) at(share float64) maths.Vec {
 	)
 }
 
-func (join skinJoin) descendingThigh(side float64) skinJoin {
-	drop := max(0, join.root.Y-join.target.Y)
-	endSpeed := min(3*drop, max(0, -join.endTangent.Y))
-	startSpeed := min(3*drop-endSpeed, max(0, -join.startTangent.Y))
-	join.startTangent.Y = -startSpeed
-	join.endTangent.Y = -endSpeed
-	// Keep the Bézier controls ordered down and on their own side.
-	// The midline edges belong to the already shared pelvic surface.
-	join.startTangent.X = side * max(side*join.startTangent.X, -3*side*join.root.X)
-	join.endTangent.X = side * min(side*join.endTangent.X, 3*side*join.target.X)
-	return join
-}
-
 // connectedSweep joins an existing skin to a distal profile using matching
 // cross-boundary tangents. The distal sweep takes over after the join.
 func (model *humanMesh) connectedSweep(limb limbSweep, boundary skinBoundary, rootTravel float64) skinBoundary {
@@ -111,9 +98,6 @@ func (model *humanMesh) connectedSweep(limb limbSweep, boundary skinBoundary, ro
 		root := model.vertices[index].point
 		travel := math.Min(rootTravel, .91*target.Sub(root).Len())
 		joins[i] = skinJoin{root, boundary.inward[i].Unit().Scale(travel), target, tangent}
-		if limb.site.part == legPart {
-			joins[i] = joins[i].descendingThigh(limb.site.side)
-		}
 	}
 	previous := boundary.rim
 	var upstream []int
