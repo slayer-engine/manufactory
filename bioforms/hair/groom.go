@@ -1,0 +1,258 @@
+// Package hair grows geometry from an indexed rest surface. The same
+// follicle stays on its triangle when that surface is posed.
+package hair
+
+import (
+	"fmt"
+	"math"
+	"slices"
+
+	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/scene/thing"
+)
+
+// Surface is an outward-oriented triangular skin in the bioform's local
+// space. Its topology and vertex order are fixed for the life of a groom.
+type Surface struct {
+	Points []maths.Vec
+	Faces  [][3]int
+}
+
+// Site locates one candidate follicle on the rest skin. Point and Normal
+// are in local coordinates. Weights are ordered by the source face's corners.
+type Site struct {
+	Point, Normal maths.Vec
+	Face          int
+	Weights       [3]float64
+}
+
+// Strand describes the shaft at a site. Length and Radius are in metres.
+// RootLift and TipLift are elevations in radians relative to the local
+// tangent plane. Sweep is the signed change in heading along the shaft,
+// and Wave adds one period of alternating heading, both in radians.
+type Strand struct {
+	Coverage          float64 // Fraction of candidate roots to keep, from zero to one.
+	Flow              maths.Vec
+	Length, Radius    float64
+	RootLift, TipLift float64
+	Sweep, Wave       float64
+}
+
+// Layer gives one population of fibres a material and a rest-space map.
+// Density is the nominal root count per square metre before Coverage.
+type Layer struct {
+	Seed            uint64
+	Density         float64
+	Segments, Sides int
+	Material        *thing.Material
+	Profile         func(Site) Strand
+}
+
+// Groom retains the follicles and topology of a supplied rest skin.
+type Groom struct {
+	pointCount int
+	faces      [][3]int
+	layers     []growth
+}
+
+type growth struct {
+	segments, sides int
+	material        thing.Material
+	roots           []follicle
+}
+
+type follicle struct {
+	site   Site
+	strand Strand
+	flow   [2]float64
+}
+
+const (
+	maxCandidates = 2_000_000
+	maxVertices   = 4_000_000
+	leastVector   = 1e-12
+)
+
+// New seeds follicles by rest-surface area. A region may blend into bare
+// skin by reducing its coverage. Profile is evaluated only at construction.
+func New(surface Surface, layers []Layer) (*Groom, error) {
+	faces := slices.Clone(surface.Faces)
+	if err := checkSurface(surface.Points, faces); err != nil {
+		return nil, err
+	}
+	normals := geometry.UnitNormals(surface.Points, faces)
+	made := &Groom{pointCount: len(surface.Points), faces: faces}
+	candidates, vertices := 0, 0
+	for number, layer := range layers {
+		if err := checkLayer(layer); err != nil {
+			return nil, fmt.Errorf("hair layer %d: %w", number, err)
+		}
+		group := growth{segments: layer.Segments, sides: layer.Sides, material: *layer.Material}
+		for index, face := range faces {
+			basis := edges(surface.Points, face)
+			expected := basis.area().Len() * layer.Density / 2
+			if expected > float64(maxCandidates-candidates) {
+				return nil, fmt.Errorf("hair: more than %d candidate roots", maxCandidates)
+			}
+			count := int(expected)
+			if noise.Hash3(layer.Seed, int64(index), -1, 0) < expected-float64(count) {
+				count++
+			}
+			candidates += count
+			for sample := range count {
+				site := locate(surface.Points, normals, index, face, weights(layer.Seed, index, sample), basis)
+				strand := layer.Profile(site)
+				if !fraction(strand.Coverage) {
+					return nil, fmt.Errorf("hair: invalid coverage on face %d", index)
+				}
+				if noise.Hash3(layer.Seed, int64(index), int64(sample), 3) >= strand.Coverage {
+					continue
+				}
+				if err := checkStrand(strand); err != nil {
+					return nil, fmt.Errorf("hair face %d: %w", index, err)
+				}
+				vertices += 2 + (layer.Segments-1)*layer.Sides
+				if vertices > maxVertices {
+					return nil, fmt.Errorf("hair: more than %d fibre vertices", maxVertices)
+				}
+				group.roots = append(group.roots, follicle{site, strand, basis.coordinates(strand.Flow)})
+			}
+		}
+		if len(group.roots) != 0 {
+			made.layers = append(made.layers, group)
+		}
+	}
+	return made, nil
+}
+
+// At builds native shaft meshes from skin points in the original vertex
+// order. It reads each root at the original barycentric weights and carries
+// the rest heading along the posed edges of the same triangle. The shaft
+// follows this local frame as a whole. Its length is kept in metres, and
+// texture coordinates retain the rest root at every shaft vertex.
+func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
+	if len(points) != made.pointCount {
+		return nil, fmt.Errorf("hair: got %d posed points, need %d", len(points), made.pointCount)
+	}
+	if err := checkSurface(points, made.faces); err != nil {
+		return nil, err
+	}
+	normals := geometry.UnitNormals(points, made.faces)
+	parts := make([]thing.Thing, 0, len(made.layers))
+	for _, group := range made.layers {
+		part, err := group.at(points, normals, made.faces)
+		if err != nil {
+			return nil, err
+		}
+		parts = append(parts, part)
+	}
+	return parts, nil
+}
+
+func checkSurface(points []maths.Vec, faces [][3]int) error {
+	if len(faces) == 0 {
+		return fmt.Errorf("hair: skin has no faces")
+	}
+	for index, point := range points {
+		if !finite(point.Len()) {
+			return fmt.Errorf("hair: skin point %d is not finite", index)
+		}
+	}
+	for index, face := range faces {
+		for _, corner := range face {
+			if corner < 0 || corner >= len(points) {
+				return fmt.Errorf("hair: face %d names missing point %d", index, corner)
+			}
+		}
+		area := edges(points, face).area().Len()
+		if !(area > 0 && finite(area)) {
+			return fmt.Errorf("hair: face %d has no finite area", index)
+		}
+	}
+	return nil
+}
+
+func checkLayer(layer Layer) error {
+	if layer.Profile == nil || layer.Material == nil {
+		return fmt.Errorf("profile and material are required")
+	}
+	if !finite(layer.Density) || layer.Density < 0 {
+		return fmt.Errorf("invalid density")
+	}
+	if layer.Segments < 2 || layer.Segments > 64 || layer.Sides < 3 || layer.Sides > 12 {
+		return fmt.Errorf("need 2 to 64 segments and 3 to 12 sides")
+	}
+	return nil
+}
+
+func checkStrand(strand Strand) error {
+	if !finite(strand.Length) || !finite(strand.Radius) ||
+		!(strand.Length > 0 && strand.Radius > 0 && strand.Radius < strand.Length/2) {
+		return fmt.Errorf("invalid strand length or radius")
+	}
+	if !finite(strand.Flow.Len()) ||
+		!(strand.RootLift >= 0 && strand.RootLift <= math.Pi/2) ||
+		!(strand.TipLift >= -math.Pi/2 && strand.TipLift <= math.Pi/2) ||
+		!(math.Abs(strand.Sweep) <= 16*math.Pi) || !(math.Abs(strand.Wave) <= 16*math.Pi) {
+		return fmt.Errorf("invalid strand direction")
+	}
+	return nil
+}
+
+func finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
+
+func fraction(value float64) bool { return value >= 0 && value <= 1 }
+
+// weights reflects a square sample back into the unit triangle. This is
+// the same area sampling used by the harbor seal's groom.
+func weights(seed uint64, face, sample int) [3]float64 {
+	u := noise.Hash3(seed, int64(face), int64(sample), 1)
+	v := noise.Hash3(seed, int64(face), int64(sample), 2)
+	if u+v > 1 {
+		u, v = 1-u, 1-v
+	}
+	return [3]float64{1 - u - v, u, v}
+}
+
+func locate(points, normals []maths.Vec, index int, face [3]int,
+	w [3]float64, basis triangle,
+) Site {
+	point := points[face[0]].Add(basis.first.Scale(w[1])).Add(basis.second.Scale(w[2]))
+	normal := normals[face[0]].Scale(w[0]).Add(normals[face[1]].Scale(w[1])).
+		Add(normals[face[2]].Scale(w[2])).Unit()
+	outward := basis.area().Unit()
+	if normal.Dot(outward) <= 0 {
+		normal = outward
+	}
+	return Site{Point: point, Normal: normal, Face: index, Weights: w}
+}
+
+type triangle struct{ first, second maths.Vec }
+
+func edges(points []maths.Vec, face [3]int) triangle {
+	base := points[face[0]]
+	return triangle{points[face[1]].Sub(base), points[face[2]].Sub(base)}
+}
+
+func (basis triangle) area() maths.Vec { return basis.first.Cross(basis.second) }
+
+// coordinates writes the in-plane part of a flow vector in the triangle's
+// reciprocal basis, so it can be read along the posed edges.
+func (basis triangle) coordinates(flow maths.Vec) [2]float64 {
+	area := basis.area()
+	normal := area.Unit()
+	magnitude := area.Len()
+	result := [2]float64{flow.Cross(basis.second).Dot(normal) / magnitude,
+		basis.first.Cross(flow).Dot(normal) / magnitude}
+	if !finite(result[0]) || !finite(result[1]) ||
+		basis.flow(result).Len() < leastVector {
+		return [2]float64{1, 0}
+	}
+	return result
+}
+
+func (basis triangle) flow(coords [2]float64) maths.Vec {
+	return basis.first.Scale(coords[0]).Add(basis.second.Scale(coords[1]))
+}
