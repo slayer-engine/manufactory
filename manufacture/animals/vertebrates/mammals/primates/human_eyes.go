@@ -14,18 +14,17 @@ import (
 
 const (
 	// Globe radius follows the adult CT study cited in the model notes.
-	globeRadius = .0121
+	globeRadius  = .0121
+	cornealBulge = .00105
+	globeHeight  = .979
 
 	eyeHeight      = 1.561
 	eyeDepth       = .0625
 	eyeHalfSpacing = .0315
 
-	// The lid aperture is wider than the globe's exposed diameter because
-	// the medial and lateral corners continue beyond the scleral edge.
-	lidHalfWidth   = .0145
-	upperLidHeight = .0053
-	lowerLidHeight = .0036
-	lidSlant       = .00135
+	// The medial and lateral canthi continue beyond the scleral edge.
+	lidHalfWidth = .0136
+	lidSlant     = .00105
 )
 
 type eyeOrbit struct {
@@ -39,7 +38,7 @@ func (side humanSide) orbit() eyeOrbit {
 
 func faceEyeSockets() [2]socket {
 	row := func(y float64) int {
-		return int(math.Round(headRows * (y - humanHead[0].y) / (humanHeight - humanHead[0].y)))
+		return int(math.Round(headRows * (y - headBase) / (humanHeight - headBase)))
 	}
 	bottom, top := row(1.542), row(1.582)
 	return [2]socket{
@@ -48,30 +47,61 @@ func faceEyeSockets() [2]socket {
 	}
 }
 
+type lidAperture struct{ upper, lower float64 }
+
+func lidContour(across float64) lidAperture {
+	span := math.Sqrt(math.Max(0, 1-across*across))
+	line := eyeHeight + lidSlant*across
+	return lidAperture{
+		upper: line + .0045*span*(1-.28*across),
+		lower: line - .00305*span*(1+.17*across),
+	}
+}
+
 func (orbit eyeOrbit) lidPosition(angle float64) maths.Vec {
 	sine, cosine := math.Sincos(angle)
-	width := lidHalfWidth * cosine
-	height := lidSlant * orbit.side.sign * cosine
-	height += upperLidHeight*math.Max(0, sine) + lowerLidHeight*math.Min(0, sine)
-	// Use a wider effective radius here so each canthus has a rounded
-	// flare behind the globe rather than terminating in a tangent spike.
-	depth := math.Sqrt(math.Max(0, globeRadius*globeRadius-.64*width*width-height*height))
-	return orbit.centre.Add(maths.V(width, height, depth+.00048))
+	contour := lidContour(orbit.side.sign * cosine)
+	y := contour.upper
+	if sine < 0 {
+		y = contour.lower
+	}
+	point := maths.V(orbit.centre.X+lidHalfWidth*cosine, y, 0)
+	point.Z = orbit.lidDepth(point)
+	return point
+}
+
+// Follow the globe envelope, allowing for the moving corneal dome. Beyond
+// the globe the margin recedes into the canthi with a finite slope.
+func (orbit eyeOrbit) lidDepth(point maths.Vec) float64 {
+	delta := point.Sub(orbit.centre)
+	radius := math.Hypot(delta.X, delta.Y/globeHeight)
+	envelopeRadius := globeRadius + cornealBulge
+	sphere := math.Sqrt(math.Max(.0034*.0034, envelopeRadius*envelopeRadius-radius*radius))
+	across := (delta.X * orbit.side.sign) / lidHalfWidth
+	corner := .0044 - .0011*math.Max(-1, math.Min(1, across))
+	return orbit.centre.Z + mix(sphere, corner, maths.Smooth(.0118, .0136, radius)) + .00027
 }
 
 func (orbit eyeOrbit) lidBand(root, edge maths.Vec, share float64) maths.Vec {
 	point := mixPoint(root, edge, share)
-	upper := maths.Smooth(eyeHeight, eyeHeight+.008, root.Y)
-	crease := bell((share - .58) / .15)
-	point.Z -= .0018 * upper * crease
-	point.Z += .0010 * math.Sin(math.Pi*share) * (1 - .45*upper)
-	delta := point.Sub(orbit.centre)
-	squared := globeRadius*globeRadius - delta.X*delta.X - delta.Y*delta.Y
-	if squared > 0 {
-		// The flesh above and below the margin stays outside the globe.
-		cover := orbit.centre.Z + math.Sqrt(squared) + .0012
-		point.Z += math.Max(0, cover-point.Z) * maths.Smooth(0, .48, share)
-	}
+	ring := headSection(point.Y)
+	x := math.Abs(point.X)
+	cosine := math.Sqrt(math.Max(0, 1-(x/ring.w)*(x/ring.w)))
+	wall := faceDepth(ring, x, cosine)
+	wrap := maths.Smooth(0, 1, share)
+	shell := orbit.lidDepth(point)
+	point.Z = mix(wall, shell, wrap)
+	// The upper crease is inside the outer wall. The small tarsal roll
+	// tapers to the corner and to both boundaries of the eyelid band.
+	level, across := point.Y-eyeHeight, point.X-orbit.centre.X
+	crease := .0014 * bell((level-.0098)/.0025)
+	roll := .0011*bell((level-.0060)/.004) + .0007*bell((level+.0050)/.0035)
+	point.Z += math.Sin(math.Pi*wrap) * bell(across/.015) * (roll - crease)
+	// Keep the flesh in front of the globe wherever the two projections
+	// overlap. The contribution vanishes before reaching the socket rim.
+	radius := math.Hypot(across, level/globeHeight)
+	cover := 1 - maths.Smooth(.0118, .015, radius)
+	point.Z += cover * math.Max(0, shell-point.Z)
 	return point
 }
 
@@ -88,7 +118,10 @@ func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {
 		share := float64(row) / rows
 		next := make([]int, len(rim))
 		for i, index := range rim {
-			point := orbit.lidBand(model.vertices[index].point, edges[i], share)
+			point := edges[i]
+			if row < rows {
+				point = orbit.lidBand(model.vertices[index].point, point, share)
+			}
 			next[i] = model.point(point, fixedWeight("head"))
 		}
 		model.connect(previous, next)
@@ -99,17 +132,17 @@ func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {
 
 func (orbit eyeOrbit) lining(model *humanMesh, rim []int, edges []maths.Vec) {
 	previous := rim
-	for _, layer := range [...]struct{ width, height, z float64 }{
-		{1.011, 1.10, .0020},
-		{1.074, 1.58, -.0008},
-		{1.097, 1.63, -.0050},
+	for _, layer := range [...]struct{ width, height, advance, depth float64 }{
+		{1.013, 1.045, 1, -.00085},
+		{1.066, 1.37, .63, -.0016},
+		{1.096, 1.60, .31, -.0050},
 	} {
 		next := make([]int, len(rim))
 		for i, edge := range edges {
 			delta := edge.Sub(orbit.centre)
 			point := orbit.centre.Add(maths.V(
 				delta.X*layer.width, delta.Y*layer.height,
-				layer.z+.40*delta.Z,
+				layer.depth+layer.advance*delta.Z,
 			))
 			next[i] = model.point(point, fixedWeight("head"))
 		}
@@ -176,8 +209,8 @@ func (orbit eyeOrbit) globe(globe eyeGlobe) (thing.Thing, error) {
 		chart := pitch.In(yaw.In(normal))
 		// Sculpt the corneal dome and a slight flattening of the globe's
 		// vertical axis. Keep the canonical chart on the moving eye.
-		cornea := .00105 * maths.Smooth(.82, 1, chart.Z)
-		point := orbit.centre.Add(maths.V(normal.X, .979*normal.Y, normal.Z).
+		cornea := cornealBulge * maths.Smooth(.82, 1, chart.Z)
+		point := orbit.centre.Add(maths.V(normal.X, globeHeight*normal.Y, normal.Z).
 			Scale(globeRadius + cornea))
 		return model.add(humanVertex{point: globe.head.Apply(globe.spec.point(point)), chart: chart})
 	}
