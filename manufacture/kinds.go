@@ -139,6 +139,13 @@ func table() map[string]maker {
 	rows["adult-human-neutral"] = adultHumanStudy{}
 	rows["adult-human-reaching"] = adultHumanStudy{reaching: true}
 	rows["adult-human-male-study"] = adultHumanStudy{male: true}
+	rows["adult-human-details"] = adultHumanStudy{bareScalp: true}
+	rows["adult-human-groom-fibre"] = adultHumanStudy{fibreScalp: true}
+	rows["adult-human-groom-medium"] = adultHumanStudy{fibreScalp: true, mediumScalp: true}
+	rows["adult-human-body-hair"] = adultHumanStudy{bareScalp: true, bodyHair: true}
+	rows["adult-human-wider-stance"] = adultHumanStudy{bareScalp: true, widerStance: true}
+	maps.Copy(rows, adultIrisRows())
+	maps.Copy(rows, chestMaterialRows())
 	rows["yurt"] = yurtRow{}
 	rows["winnebago"] = winnebagoRow{}
 	rows["bivouac"] = bivouacRow{}
