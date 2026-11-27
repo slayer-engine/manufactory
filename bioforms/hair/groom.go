@@ -28,10 +28,12 @@ type Surface struct {
 type Site struct {
 	Point, Normal maths.Vec
 	// Chart is the mapped authoring point. It defaults to Point.
-	Chart   maths.Vec
-	Face    int
-	Weights [3]float64
-	chart   chartFrame
+	Chart maths.Vec
+	// ChartNormal is the outward normal in the chart, or Normal without a chart.
+	ChartNormal maths.Vec
+	Face        int
+	Weights     [3]float64
+	chart       chartFrame
 }
 
 // Strand describes the shaft at a site. Length and Radius are in metres.
@@ -100,6 +102,10 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 		return nil, err
 	}
 	normals := geometry.UnitNormals(surface.Points, faces)
+	var chartNormals []maths.Vec
+	if surface.Chart != nil {
+		chartNormals = geometry.UnitNormals(surface.Chart, faces)
+	}
 	made := &Groom{pointCount: len(surface.Points), faces: faces}
 	candidates, vertices := 0, 0
 	for number, layer := range layers {
@@ -123,7 +129,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 			candidates += count
 			for sample := range count {
 				site := locate(surface.Points, normals, index, face, weights(layer.Seed, index, sample), basis)
-				site = surface.chartSite(site, face, basis)
+				site = surface.chartSite(site, face, basis, chartNormals)
 				strand := layer.Profile(site)
 				if !fraction(strand.Coverage) {
 					return nil, fmt.Errorf("hair: invalid coverage on face %d", index)
@@ -255,13 +261,18 @@ func locate(points, normals []maths.Vec, index int, face [3]int,
 	w [3]float64, basis triangle,
 ) Site {
 	point := points[face[0]].Add(basis.first.Scale(w[1])).Add(basis.second.Scale(w[2]))
+	normal := basis.normal(normals, face, w)
+	return Site{Point: point, Normal: normal, Chart: point, ChartNormal: normal, Face: index, Weights: w}
+}
+
+func (basis triangle) normal(normals []maths.Vec, face [3]int, w [3]float64) maths.Vec {
 	normal := normals[face[0]].Scale(w[0]).Add(normals[face[1]].Scale(w[1])).
 		Add(normals[face[2]].Scale(w[2])).Unit()
 	outward := basis.area().Unit()
 	if normal.Dot(outward) <= 0 {
 		normal = outward
 	}
-	return Site{Point: point, Normal: normal, Chart: point, Face: index, Weights: w}
+	return normal
 }
 
 type triangle struct{ first, second maths.Vec }
