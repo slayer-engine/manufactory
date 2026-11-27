@@ -51,6 +51,7 @@ type Strand struct {
 	// Zero uses the whole path.
 	GuideEnd float64
 	Pins     GuidePins
+	Course   SurfaceCourse
 	Taper    ShaftTaper
 	// SkinFollow blends the shaft centre toward its authored lift above each nearby face.
 	SkinFollow float64
@@ -151,6 +152,9 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 				}
 				if err := checkStrand(strand, faces); err != nil {
 					return nil, fmt.Errorf("hair face %d: %w", index, err)
+				}
+				if !strand.Course.valid(faces, layer.Segments) {
+					return nil, fmt.Errorf("hair face %d: course needs one attachment per shaft segment", index)
 				}
 				vertices += 2 + (layer.Segments-1)*layer.Sides
 				if vertices > maxVertices {

@@ -52,7 +52,9 @@ type ScalpHair struct {
 	MediumSweep float64
 	// CrownLift adds a second, lofted course to some of the medium crown
 	// strands. Zero keeps the base cut. Full strength is one.
-	CrownLift        float64
+	CrownLift float64
+	// ScalpField grows the medium cut along connected chart directions.
+	ScalpField       bool
 	CounterClockwise bool
 	Material         *thing.Material
 }

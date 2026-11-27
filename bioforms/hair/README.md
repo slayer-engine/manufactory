@@ -140,3 +140,19 @@ need not pass through that point. Projection uses local Euclidean
 distance. Limit the indexed region and reject distant projections on
 folded or layered chart surfaces. Clearance still applies at sampled
 ring centres.
+
+`NewTangentField` smooths directional constraints on the indexed
+chart. The domain map excludes edges between domains, and the
+solver transports neighbouring directions between tangent planes
+before averaging. `WeakVertices` exposes near-zero directions for
+inspection. Each `SurfaceCourse` follows the field with small
+projected midpoint steps. The course stores a skin attachment for
+each contact ring and carries its free rings in the last attached
+face's frame. A weak heading, boundary, or requested contact
+length releases the path into a smoothly authored fall.
+
+Use the course's segment count for the layer. Each shaft keeps
+its own root. The field is piecewise interpolated and its paths
+approximate transport on the chart. Clearance checks ring centres
+on the posed skin. The static controls leave collisions and image
+coverage to separate evaluation.

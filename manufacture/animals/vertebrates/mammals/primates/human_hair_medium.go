@@ -36,7 +36,14 @@ func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 		!between(spec.CrownLift, 0, 1) || !spec.Line.valid() {
 		return nil, fmt.Errorf("adult human: medium hair requires a material and supported cut controls")
 	}
-	guides, err := spec.mediumGuideField(surface)
+	var guides mediumGuides
+	var field *hair.TangentField
+	var err error
+	if spec.ScalpField {
+		field, err = spec.mediumTangentField(surface)
+	} else {
+		guides, err = spec.mediumGuideField(surface)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +52,7 @@ func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 			Seed: seed, Density: count * spec.Density, Segments: steps, Sides: sides,
 			Material: spec.Material, FaceFilter: scalpFace, SkinGap: .00025,
 			Profile: func(site hair.Site) hair.Strand {
-				return spec.mediumStrand(mediumRoot{site: site, population: population, guides: guides})
+				return spec.mediumStrand(mediumRoot{site: site, population: population, guides: guides, field: field, steps: steps})
 			},
 		}
 	}
@@ -61,6 +68,8 @@ type mediumRoot struct {
 	site       hair.Site
 	population scalpPopulation
 	guides     mediumGuides
+	field      *hair.TangentField
+	steps      int
 }
 
 func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
@@ -82,6 +91,9 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 
 	grain := noise.Gradient(spec.Seed+71, 311*point.X, 311*point.Y, 311*point.Z)
 	radius := spec.Radius * (.66 + .26*inside + .08*grain)
+	if root.field != nil {
+		return spec.fieldMediumStrand(root, covered, inside, grain, radius)
+	}
 	if root.population == scalpFringe {
 		direction := spec.flow(site, high, againstPart, partExtent, .18*grain)
 		return hair.Strand{
