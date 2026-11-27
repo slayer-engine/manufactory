@@ -8,6 +8,7 @@ import (
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/materials/fibre"
+	"github.com/janearc/slayer/materials/tissue"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -19,6 +20,7 @@ type adultHumanStudy struct {
 	widerStance               bool
 	fibreScalp, bodyHair      bool
 	mediumScalp, skinMarks    bool
+	thinSkin                  bool
 }
 
 type posedHumanStudy struct {
@@ -41,6 +43,19 @@ func (row adultHumanStudy) body(from seed) (*primates.Human, error) {
 			return nil, err
 		}
 		spec = spec.WithPaint(marks)
+	}
+	if row.thinSkin {
+		// Effective layers for the backlit hand study, in metres. The
+		// coefficients were picked to show transfer across the digit pads.
+		outer := tissue.Layer{Thickness: .001, Absorption: maths.RGB(85, 145, 220),
+			Backscatter: maths.RGB(230, 300, 390)}
+		inner := tissue.Layer{Thickness: .020, Absorption: maths.RGB(30, 65, 110),
+			Backscatter: maths.RGB(130, 205, 290)}
+		profile, err := thing.NewThinTissue([]tissue.Layer{outer, inner, outer}, .20)
+		if err != nil {
+			return nil, err
+		}
+		spec = spec.WithSkinTransmission(profile)
 	}
 	return primates.NewHuman(spec.WithSkinMottleSeed(from.number).
 		WithSkinDiffusion(primates.AdultSkinDiffusion()))
