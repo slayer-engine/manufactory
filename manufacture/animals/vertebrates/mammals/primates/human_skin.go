@@ -3,14 +3,52 @@ package primates
 import (
 	"math"
 
+	"github.com/janearc/slayer/bioforms/pigment"
 	"github.com/janearc/slayer/maths"
 )
 
-// humanSkin keeps the default regional pigment bound to the canonical
-// material chart, including when the head and limbs are turned.
-type humanSkin struct{ base skin }
+// SkinTone controls illustrative linear RGB skin reflectance. Melanin and
+// Vascular are fractions. Each Undertone axis runs from -1 to 1.
+type SkinTone struct {
+	Melanin, Vascular float64
+	Undertone         Chroma
+}
+
+// WithSkinTone sets the adult's overall pigment and undertone. NewHuman
+// validates the fractions and chroma using the same bounds as the torso.
+func (spec HumanSpec) WithSkinTone(tone SkinTone) HumanSpec {
+	spec.Torso.Melanin = tone.Melanin
+	spec.Torso.Vascular = tone.Vascular
+	spec.Torso.Undertone = tone.Undertone
+	return spec
+}
+
+// WithPaint places a validated pigment stack in the native human chart.
+// It replaces the previously supplied stack. An empty stack clears it.
+func (spec HumanSpec) WithPaint(paint pigment.Paint) HumanSpec {
+	spec.Torso = spec.Torso.WithPaint(paint)
+	return spec
+}
+
+type humanSkin struct {
+	base  skin
+	marks *pigment.Paint
+}
+
+func newHumanSkin(torso Torso) humanSkin {
+	marks := torso.paint
+	torso.Width, torso.Depth = 1, 1
+	torso.paint = nil
+	return humanSkin{base: skin{spec: torso}, marks: marks}
+}
 
 func (paint humanSkin) At(rest maths.Vec) maths.Light {
+	return paint.Within(rest, 0)
+}
+
+// Within applies custom marks over the regional colour and forwards the
+// footprint used by patch and stroke edges.
+func (paint humanSkin) Within(rest maths.Vec, footprint float64) maths.Light {
 	base := paint.base.At(rest)
 	chroma := maths.RGB(1, 1, 1)
 	x, y, z := math.Abs(rest.X), rest.Y, rest.Z
@@ -24,7 +62,11 @@ func (paint humanSkin) At(rest maths.Vec) maths.Light {
 	}
 	plate := nailMask(rest)
 	keratin := maths.RGB(.61, .41, .35)
-	return base.Times(chroma).Scale(1 - .13*plate).Add(keratin.Scale(.13 * plate))
+	colour := base.Times(chroma).Scale(1 - .13*plate).Add(keratin.Scale(.13 * plate))
+	if paint.marks != nil {
+		colour = paint.marks.At(colour, rest, footprint)
+	}
+	return colour
 }
 
 func lidMargin(x, y float64) float64 {
