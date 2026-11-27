@@ -56,7 +56,7 @@ func (book *ReptileProfiles) NewReptile(species, study string) (Kind, error) {
 		if study == "" {
 			study = "composite"
 		}
-		if study != "composite" && study != "cage" && study != "density" && study != "soaring" && study != "detailed" {
+		if study != "composite" && study != "cage" && study != "density" && study != "soaring" && study != "detailed" && study != "detailed-plain" {
 			return Kind{}, fmt.Errorf("reptile: unsupported pterosaur study %q", study)
 		}
 	default:
@@ -108,6 +108,8 @@ func (row reptileStudy) made(from seed) (good, error) {
 			parts, err = hatzegopteryx.NewSoaring(p, maths.Local())
 		case "detailed":
 			return (pterosaurKind{}).build(p.Phase)
+		case "detailed-plain":
+			return (pterosaurKind{plain: true}).build(p.Phase)
 		default:
 			return good{}, fmt.Errorf("reptile: unsupported pterosaur study %q", row.study)
 		}
