@@ -5,7 +5,8 @@ Any maker can use it once it provides a rest hierarchy and named joints.
 The rig supplies each bone's head and parent. The clip carries descendants
 with their parents and turns each bone around its head.
 
-Use the same rest skeleton for the clip and its skin binding. Each key is
+Use the same rest skeleton for the clip and its skin binding.
+`Skin.RestSkeleton()` gives a copy suitable for authoring. Each key is
 a complete pose. A joint absent from a key relaxes to its rest rotation
 relative to its parent at that time. To hold a joint through several keys,
 carry its turn into each one. Build keys with `Pose.With` in the rig's rest
@@ -46,8 +47,11 @@ the hierarchy. This keeps a bone at the same distance from any point it
 carries rigidly. Rotations, including the whole-body rotation set with
 `Pose.Carried`, follow the shortest arc. Add intermediate keys to control
 the direction of large turns and to author a spin. Root translation is
-linear in the skeleton's placement space. Repeatable sampling lets a
-caller evaluate the same clip at frame times or at multiple shutter times.
+along a straight line in the skeleton's placement space. The default
+samples each span at a constant fraction of elapsed time. Call
+`clip.WithSmoothTiming()` to ease each span with zero linear and angular
+velocity at its endpoints. Use it for gestures that settle at each key.
+Repeatable sampling lets a caller evaluate the same clip at frame times or at multiple shutter times.
 
 `Sample(elapsed)` supplies named frames directly when the maker has no
 bound skin. `Frame.Apply` carries a point in the skeleton's rest space.

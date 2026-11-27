@@ -162,9 +162,13 @@ func (human *Human) Pose(pose skeleton.Pose) (*HumanPose, error) {
 	if err != nil {
 		return nil, err
 	}
+	return human.poseFromSkin(placed), nil
+}
+
+func (human *Human) poseFromSkin(placed *skeleton.SkinPose) *HumanPose {
 	points := placed.Points()
 	human.moveTissue(placed, points)
-	return &HumanPose{human: human, points: points, bones: placed}, nil
+	return &HumanPose{human: human, points: points, bones: placed}
 }
 
 // Points returns a copy of the posed positions for surface attachments.
