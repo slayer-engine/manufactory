@@ -145,6 +145,8 @@ The RGB Gaussian approach follows the irradiance filtering principle in
 
 The [finite-layer optics](../doc/model/bioform/tissue-layers.md) package
 computes diffuse reflectance and transmission through a material stack.
-A separate mesh query finds the interior chord between surface crossings
-on a closed posed mesh. They are available to Go callers. The renderer
-currently exposes only lateral surface diffusion.
+`thing.Material.ThinTissue` opts a closed mesh into visible RGB CPU
+transmission along a normal chord. This response reserves a share of
+the existing local and lateral diffuse reflection and uses illumination
+at the paired point across the mesh. See the same page for its geometry,
+lighting and material limits and the backlit slab study.
