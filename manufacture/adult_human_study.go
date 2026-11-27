@@ -13,9 +13,12 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// adultHumanStudy stands a reference adult at rest or in a slight reach.
+// adultHumanStudy places a reference adult in an authored studio pose.
 // Its seed selects follicles on the rest skin.
-type adultHumanStudy struct{ male, reaching, bareScalp bool }
+type adultHumanStudy struct {
+	male, reaching, bareScalp bool
+	widerStance               bool
+}
 
 type posedHumanStudy struct {
 	body *primates.Human
@@ -42,6 +45,11 @@ func (row adultHumanStudy) posed() (posedHumanStudy, error) {
 			With("left-clavicle", skeleton.NewTurn(maths.ZAxis, .10)).
 			With("left-upper-arm", skeleton.NewTurn(maths.ZAxis, .40)).
 			With("left-forearm", skeleton.NewTurn(maths.XAxis, -.25))
+	}
+	if row.widerStance {
+		const abduction = math.Pi / 36
+		pose = pose.With("left-thigh", skeleton.NewTurn(maths.ZAxis, abduction)).
+			With("right-thigh", skeleton.NewTurn(maths.ZAxis, -abduction))
 	}
 	posed, err := body.Pose(pose)
 	return posedHumanStudy{body: body, pose: posed}, err
