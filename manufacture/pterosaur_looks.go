@@ -129,6 +129,19 @@ func newPterosaurLooks() pterosaurLooks {
 	}
 }
 
+// silverPterosaurLooks is an artistic cool, pale material choice. It keeps
+// ordinary reflection and a mottled hide; none of the materials emit light.
+func silverPterosaurLooks() pterosaurLooks {
+	looks := newPterosaurLooks()
+	looks.hide.Colour = maths.RGB(.65, .73, .79)
+	looks.hide.Texture = pterosaurHide{light: maths.RGB(.78, .84, .89), dark: maths.RGB(.38, .47, .56)}
+	looks.membrane.Colour = maths.RGB(.74, .81, .87)
+	looks.fibre.Colour = maths.RGB(.72, .80, .87)
+	looks.ridge.Colour = maths.RGB(.47, .57, .67)
+	looks.beak.Colour = maths.RGB(.70, .72, .73)
+	return looks
+}
+
 // paintOf is a plain material of the pterosaur, named for the part.
 func paintOf(part string, colour maths.Light, satin,
 	gloss float64) *thing.Material {
