@@ -56,8 +56,10 @@ func (anatomy humanAnatomy) breastWall(wall, chart maths.Vec, angle float64) (ma
 	right := anatomy.breastField(anatomy.torso.Right, -chart.X, chart.Y)
 	// The two footprints can overlap on the supporting wall. Apply their
 	// combined thickness along its curved transverse section.
-	normal := maths.V(.24*sine, 0, .94*cosine+.06).Unit()
+	normal := maths.V(.37*sine, 0, .92*cosine+.08).Unit()
 	wall = wall.Add(normal.Scale(window * (left.projection + right.projection)))
+	sternalBed := .0042 * bell(chart.X/.040) * bell((chart.Y-1.184)/.066)
+	wall.Z -= window * sternalBed
 	motion := tissueMotion{gravity: window * (left.gravity + right.gravity)}
 	// Each axillary tail follows the arm on its side, with zero influence
 	// at the sternum. The gravity response above is shared across the chest.
@@ -72,27 +74,59 @@ func (anatomy humanAnatomy) breastWall(wall, chart maths.Vec, angle float64) (ma
 
 type breastField struct{ projection, gravity, shoulder float64 }
 
+// The attached meridian starts below the inferior turn, rounds through the
+// loaded pole and tapers above it into the thoracic fascia. Each station is
+// 18 mm apart before the specimen's local scale is applied.
+var breastMeridian = [...]float64{
+	0, 0, .018, .107, .357, .665, .895, .995,
+	.980, .852, .662, .473, .304, .161, .065, .013, 0, 0,
+}
+
+func breastDepth(height float64) float64 {
+	row := (height + .126) / .018
+	index := int(math.Floor(row))
+	share := row - float64(index)
+	square := share * share
+	cube := share * square
+	other := 1 - share
+	weights := [4]float64{
+		other * other * other / 6,
+		(4 - 6*square + 3*cube) / 6,
+		(1 + 3*share + 3*square - 3*cube) / 6,
+		cube / 6,
+	}
+	depth := 0.0
+	for i, weight := range weights {
+		station := max(0, min(len(breastMeridian)-1, index+i-1))
+		depth += weight * breastMeridian[station]
+	}
+	return depth
+}
+
 func (anatomy humanAnatomy) breastField(side Side, x, y float64) breastField {
 	cx, cy := anatomy.torso.landmarks(side)
 	load := side.Projection * (.104 + .227*anatomy.torso.Compliance) *
 		anatomy.torso.Gravity * (1 + .20*(anatomy.torso.AgeYears-38)/42)
 	load = math.Min(load, .026)
-	// Move the thickness peak down under load in the wall chart. Its
-	// inferior support remains wider than the mobile pole, so vertical
-	// point order cannot reverse at the lower attachment.
-	dy := y - (cy + .017 - .61*load)
-	dx := x - cx - .015*maths.Smooth(-.020, .078, dy)
-	width := side.Width * mix(1.38, 1.59, maths.Smooth(-.035, .042, dx))
-	height := mix(.125, .178, maths.Smooth(-.042, .047, dy))
-	radius := dx*dx/(width*width) + dy*dy/(height*height)
-	root := math.Max(0, 1-radius)
-	pole := root * root * root
-	// A wider shallow layer reaches the medial fascia and axillary tail.
-	fascia := bell((x-cx-.009)/(1.62*side.Width)) * bell((y-cy-.020)/.110)
-	tail := bell((x-cx-.057)/(.73*side.Width)) * bell((y-cy-.064)/.051)
+	// Move the loaded peak within the wall chart, retaining the same Y
+	// coordinates. Toward each side the return curves upward around the root.
+	dy := y - (cy + .006 - .66*load)
+	dx := x - cx - .013*maths.Smooth(-.018, .081, dy)
+	width := side.Width * mix(1.055, 1.31, maths.Smooth(-.031, .044, dx))
+	width *= mix(1, 1.16, maths.Smooth(-.028, .074, dy))
+	across := dx / width
+	arch := .016 * (1 - bell(across/.65)) * (1 - maths.Smooth(.008, .062, dy))
+	vertical := .82 + 2.1*side.Projection + 1.15*side.Width
+	cross := math.Pow(math.Max(0, 1-across*across), 2.35)
+	pole := breastDepth((dy-arch)/vertical) * cross
+	// A thinner superior bed supports the medial wall and carries the
+	// lateral axillary tail. It contributes little below the return.
+	fascia := bell((x-cx-.014)/(1.28*side.Width)) * bell((y-cy-.037)/.086) *
+		maths.Smooth(-.048, .023, dy)
+	tail := bell((x-cx-.057)/(.76*side.Width)) * bell((y-cy-.067)/.055)
 	return breastField{
-		projection: side.Projection * (.77*pole + .15*fascia + .075*tail),
-		gravity:    .68 * load * pole * (1 - .60*maths.Smooth(-.022, .067, dy)),
+		projection: side.Projection * (1.00*pole + .125*fascia + .061*tail),
+		gravity:    .73 * load * pole * (1 - .58*maths.Smooth(-.022, .067, dy)),
 		shoulder:   .0105 * tail * maths.Smooth(.060, .144, x),
 	}
 }
