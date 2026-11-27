@@ -113,7 +113,7 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 	flow, guide, length := spec.mediumArc(site, targets, reach)
 	var pins hair.GuidePins
 	if root.population != scalpLoose {
-		pins = spec.mediumPartPins(root.guides.pins, site, againstPart)
+		pins = spec.mediumPartPins(root.guides.pins, site, reach)
 		if pins.Lead == (hair.GuidePin{}) {
 			pins.Lead = spec.mediumHairlinePin(root.guides.pins, site, edge, againstPart)
 		}
@@ -130,7 +130,7 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 type mediumReach struct {
 	side, crown, behind, inside float64
 	grain, lock, trim, nearLine float64
-	rearCourse                  float64
+	part, rearCourse            float64
 }
 
 func mediumMarginTrim(inside float64) float64 {
@@ -170,10 +170,12 @@ func (spec ScalpHair) mediumTargets(point, normal maths.Vec, shape mediumReach) 
 	// paths favour the same posterior direction and bend gently
 	// with the whorl. The follicles remain independently sampled.
 	whorl := hand * (.004 + .008*bell((point.Z+.038)/.026))
-	alongBack := .84*point.X + whorl
+	// Retain spacing across the rear course so its edges ease into
+	// the wider side sweeps without drawing a narrow bundle.
+	alongBack := point.X + .27*shape.part + whorl
 	release.X = mix(release.X, alongBack, shape.rearCourse)
 	release.Z = mix(release.Z, -.103+.004*shape.lock, shape.rearCourse)
-	end.X = mix(end.X, .92*alongBack, shape.rearCourse)
+	end.X = mix(end.X, .90*alongBack, shape.rearCourse)
 	end.Z = mix(end.Z, backDepth+.004*shape.grain, shape.rearCourse)
 	targets := mediumTargets{release: release, tip: end}
 	spec.drapeMedium(point, shape, &targets)

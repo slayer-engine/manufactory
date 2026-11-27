@@ -59,25 +59,36 @@ func (spec ScalpHair) mediumGuideField(surface hair.Surface) (mediumGuides, erro
 	return guides, nil
 }
 
-// mediumPartPins follows the curved line close to the scalp before the
-// free guides branch toward the temples. Each handle has its own skin
-// attachment. The follicle keeps its original point.
-func (spec ScalpHair) mediumPartPins(pins *hair.PinSurface, site hair.Site, part float64) hair.GuidePins {
+// mediumPartPins follows the curved line close to the scalp. Beyond
+// the visible part, the handles turn into the rear course at varying
+// distances. The follicle keeps its original attachment.
+func (spec ScalpHair) mediumPartPins(pins *hair.PinSurface, site hair.Site, shape mediumReach) hair.GuidePins {
 	point := site.Chart
 	front := maths.Smooth(-.028, 0, point.Z) * maths.Smooth(1.598, 1.627, point.Y)
-	offset := math.Abs(part)
-	weight := front * (1 - maths.Smooth(.002, .023, offset))
+	offset := math.Abs(shape.part)
+	extension := .63 * shape.rearCourse * (1 - maths.Smooth(.041, .070, -point.Z))
+	weight := mix(front, 1, extension) * (1 - maths.Smooth(.002, .023, offset))
 	if weight < .01 {
 		return hair.GuidePins{}
 	}
-	side := math.Copysign(1, part)
 	rearward := scalpCourse(site.ChartNormal)
+	hand := 1.
+	if spec.CounterClockwise {
+		hand = -1
+	}
 	pin := func(step, diverge, lift, share float64) hair.GuidePin {
-		target := point.Add(rearward.Scale(step))
-		target.X += side*(offset+diverge) - spec.mediumPart(target)
+		reach := step * (1 + shape.rearCourse*(.19*shape.grain+.15*shape.lock))
+		target := point.Add(rearward.Scale(reach))
+		alongPart := target.X + shape.side*(offset+diverge) - spec.mediumPart(target)
+		posterior := target.X + hand*(.004+.002*shape.grain)
+		turn := shape.rearCourse * (1 - .80*mediumPartExtent(target))
+		target.X = mix(alongPart, posterior, turn)
 		target = target.Add(site.ChartNormal.Scale(.004))
-		attachment, chart, ok := pins.Project(target, lift, share*weight)
-		if !ok || side*spec.mediumPart(chart) < -.00035 || chart.Sub(target).Len() > .016 {
+		attachment, chart, ok := pins.Project(target, lift*(1-.24*turn), share*weight)
+		if !ok || chart.Sub(target).Len() > .016 {
+			return hair.GuidePin{}
+		}
+		if shape.side*spec.mediumPart(chart) < -.00035 && (turn == 0 || mediumPartExtent(chart) > .24) {
 			return hair.GuidePin{}
 		}
 		return attachment
@@ -113,15 +124,17 @@ func (spec ScalpHair) mediumShape(point, normal maths.Vec, inside, grain float64
 	part := spec.mediumPart(point)
 	extent := mediumPartExtent(point)
 	high := maths.Smooth(1.580, 1.685, point.Y)
+	stagger := noise.Gradient(spec.Seed+63, 27*point.X, 17*point.Y, 22*point.Z)
+	travel := -point.Z + .007*stagger + .003*grain
 	return mediumReach{
-		side: math.Copysign(1, part), inside: inside, grain: grain,
+		side: math.Copysign(1, part), part: part, inside: inside, grain: grain,
 		crown:    min(1, max(0, normal.Y)) * high,
 		behind:   maths.Smooth(.002, .071, -point.Z) * (1 - .48*extent),
 		lock:     noise.Gradient(spec.Seed+34, 32*point.X, 32*point.Y, 32*point.Z),
 		nearLine: extent * (1 - maths.Smooth(.0012, .017, math.Abs(part))),
-		rearCourse: maths.Smooth(.003, .040, -point.Z) *
+		rearCourse: maths.Smooth(.003, .040, travel) *
 			maths.Smooth(1.589, 1.653, point.Y) *
-			(1 - maths.Smooth(.017, .052, math.Abs(part))),
+			(1 - maths.Smooth(.017, .060, math.Abs(part))),
 	}
 }
 
