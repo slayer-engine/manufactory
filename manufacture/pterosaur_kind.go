@@ -27,6 +27,10 @@ type pterosaurKind struct {
 	standing bool
 	// gape is how far the lower jaw is open, in radians.
 	gape float64
+	// plain selects an untextured membrane where rest-space paint is unavailable.
+	plain bool
+	// silver is an invented cool, pale reflected appearance, not emission.
+	silver bool
 }
 
 // pterosaurPeriod is the wingbeat's period in seconds, as in the earlier
@@ -71,7 +75,14 @@ func (kind pterosaurKind) build(phase float64) (good, error) {
 	if kind.standing {
 		pose = pterosaurStanding(kind.gape)
 	}
-	pieces := pose.pieces(newPterosaurLooks())
+	looks := newPterosaurLooks()
+	if kind.silver {
+		looks = silverPterosaurLooks()
+	}
+	if kind.plain {
+		looks.membrane.Texture = nil
+	}
+	pieces := pose.pieces(looks)
 	if kind.standing {
 		pieces = append(pieces, groundPiece())
 	}
