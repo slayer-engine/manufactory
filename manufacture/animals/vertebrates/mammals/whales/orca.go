@@ -47,6 +47,12 @@ func (model *orcaModel) orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose,
 	if err != nil {
 		return nil, err
 	}
+	return model.orcaCarried(placed, at, palette, satin)
+}
+
+func (model *orcaModel) orcaCarried(placed *skeleton.SkinPose, at maths.Subspace,
+	palette Palette, satin float64,
+) ([]thing.Thing, error) {
 	rest := model.orcaRest()
 	posed := placed.Points()
 	faces := slices.Clone(rest.faces)
