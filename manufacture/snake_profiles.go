@@ -86,6 +86,7 @@ func (row snakeKind) made(from seed) (good, error) {
 	profile := row.profile
 	if from.number != 0 {
 		profile.Pattern.Mottle.Seed = noise.Mix(profile.Pattern.Mottle.Seed ^ from.number)
+		profile.Pattern.Warp.Seed = noise.Mix(profile.Pattern.Warp.Seed ^ from.number)
 	}
 	result, err := snakes.Build(profile)
 	if err != nil {
