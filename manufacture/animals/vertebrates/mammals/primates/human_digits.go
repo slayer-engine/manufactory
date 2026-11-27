@@ -18,6 +18,7 @@ type digitGroup struct {
 	across  maths.Vec
 	outward maths.Vec
 	dorsal  float64
+	taper   float64
 	site    proportionSite
 	cuts    [6]float64
 	webs    [4]float64
@@ -28,25 +29,25 @@ func (side humanSide) handDigits() digitGroup {
 	at := side.at
 	return digitGroup{
 		parent: side.name("hand"), across: maths.ZAxis, outward: maths.YAxis.Neg(), dorsal: -side.sign,
-		site: proportionSite{part: armPart, attachment: 1, side: side.sign},
+		taper: .15, site: proportionSite{part: armPart, attachment: 1, side: side.sign},
 		cuts: [6]float64{1, .64, .18, -.24, -.64, -1},
-		webs: [4]float64{.002, .006, .006, .005},
+		webs: [4]float64{.003, .004, .004, .004},
 		digits: [5]humanDigit{
 			{side.name("thumb"), [4]maths.Vec{
-				at(.249, .772, .033), at(.239, .745, .052), at(.227, .722, .055),
-			}, .0100, .0090, side.sign * .53, 2},
+				at(.251, .768, .034), at(.246, .742, .048), at(.240, .721, .054),
+			}, .0088, .0080, side.sign * .37, 2},
 			{side.name("index"), [4]maths.Vec{
-				at(.259, .744, .015), at(.255, .709, .017), at(.247, .687, .017), at(.236, .670, .017),
-			}, .0079, .0083, 0, 3},
+				at(.259, .743, .015), at(.257, .713, .018), at(.252, .696, .019), at(.245, .679, .019),
+			}, .0082, .0084, 0, 3},
 			{side.name("middle"), [4]maths.Vec{
-				at(.259, .740, -.004), at(.252, .702, -.003), at(.242, .677, -.003), at(.227, .661, -.003),
-			}, .0081, .0084, 0, 3},
+				at(.259, .739, -.004), at(.256, .705, -.003), at(.247, .685, -.003), at(.237, .669, -.002),
+			}, .0084, .0086, 0, 3},
 			{side.name("ring"), [4]maths.Vec{
-				at(.256, .744, -.020), at(.248, .711, -.022), at(.237, .690, -.021), at(.221, .676, -.019),
-			}, .0073, .0078, side.sign * -.06, 3},
+				at(.256, .743, -.021), at(.252, .710, -.023), at(.244, .690, -.023), at(.234, .674, -.022),
+			}, .0076, .0080, side.sign * -.06, 3},
 			{side.name("little"), [4]maths.Vec{
-				at(.252, .754, -.035), at(.242, .729, -.039), at(.229, .715, -.038), at(.214, .708, -.034),
-			}, .0061, .0068, side.sign * -.12, 3},
+				at(.252, .751, -.037), at(.247, .726, -.041), at(.239, .708, -.042), at(.230, .695, -.042),
+			}, .0065, .0070, side.sign * -.12, 3},
 		},
 	}
 }
@@ -55,23 +56,23 @@ func (side humanSide) footDigits() digitGroup {
 	at := side.at
 	toes := [5]humanDigit{
 		{side.name("great-toe"), [4]maths.Vec{
-			at(.064, .018, .133), at(.063, .016, .166), at(.062, .013, .192),
+			at(.064, .018, .139), at(.063, .016, .165), at(.062, .013, .187),
 		}, .0120, .0118, 0, 2},
 		{side.name("second-toe"), [4]maths.Vec{
-			at(.086, .019, .136), at(.086, .018, .160), at(.085, .014, .174), at(.084, .011, .185),
+			at(.086, .018, .143), at(.086, .017, .160), at(.085, .014, .171), at(.084, .011, .181),
 		}, .0087, .0090, 0, 3},
 		{side.name("third-toe"), [4]maths.Vec{
-			at(.104, .018, .135), at(.104, .017, .154), at(.103, .013, .165), at(.102, .010, .174),
+			at(.105, .017, .141), at(.105, .016, .154), at(.104, .013, .163), at(.103, .010, .171),
 		}, .0081, .0088, 0, 3},
 		{side.name("fourth-toe"), [4]maths.Vec{
-			at(.121, .017, .129), at(.122, .016, .144), at(.121, .012, .153), at(.120, .010, .160),
+			at(.122, .016, .135), at(.122, .015, .145), at(.121, .012, .153), at(.120, .010, .159),
 		}, .0074, .0081, side.sign * -.08, 3},
 		{side.name("little-toe"), [4]maths.Vec{
-			at(.138, .016, .121), at(.140, .015, .133), at(.140, .011, .140), at(.138, .009, .146),
+			at(.139, .015, .129), at(.140, .014, .137), at(.140, .011, .142), at(.139, .009, .147),
 		}, .0066, .0077, side.sign * -.16, 3},
 	}
 	cuts := [6]float64{1, .49, .10, -.28, -.66, -1}
-	webs := [4]float64{.003, .005, .005, .004}
+	webs := [4]float64{.0018, .0027, .0024, .0012}
 	if side.sign < 0 {
 		for i := 0; i < len(toes)/2; i++ {
 			last := len(toes) - 1 - i
@@ -85,7 +86,7 @@ func (side humanSide) footDigits() digitGroup {
 	}
 	return digitGroup{
 		parent: side.name("foot"), across: maths.XAxis.Neg(), outward: maths.ZAxis, dorsal: -1,
-		site: proportionSite{part: legPart, attachment: 1, side: side.sign},
+		taper: .21, site: proportionSite{part: legPart, attachment: 1, side: side.sign},
 		cuts: cuts, webs: webs, digits: toes,
 	}
 }
@@ -114,36 +115,65 @@ func (digit humanDigit) bones(group digitGroup) []humanBone {
 
 func (model *humanMesh) fan(rim []int, group digitGroup) {
 	var columns [6]int
-	var webs [6]int
+	var webs [6][5]int
 	count := len(rim)
 	for i, cut := range group.cuts {
 		columns[i] = int(math.Round(math.Acos(cut) * float64(count) / (2 * math.Pi)))
 		if i > 0 && i < len(group.cuts)-1 {
-			first, opposite := rim[columns[i]], rim[count-columns[i]]
-			middle := mixPoint(model.vertices[first].point, model.vertices[opposite].point, .5)
-			point := middle.Add(group.outward.Scale(group.webs[i-1]))
-			webs[i] = model.limbPoint(point, fixedWeight(group.parent), group.site)
+			first := model.vertices[rim[columns[i]]].point
+			opposite := model.vertices[rim[count-columns[i]]].point
+			for j := range webs[i] {
+				share := float64(j+1) / float64(len(webs[i])+1)
+				point := mixPoint(first, opposite, share).
+					Add(group.outward.Scale(group.webs[i-1] * webArch(share)))
+				webs[i][j] = model.limbPoint(point, fixedWeight(group.parent), group.site)
+			}
 		}
 	}
 	for i, digit := range group.digits {
 		first, last := columns[i], columns[i+1]
-		part := append([]int(nil), rim[first:last+1]...)
+		var boundary skinBoundary
+		add := func(index int, inward maths.Vec) {
+			boundary.rim = append(boundary.rim, index)
+			boundary.inward = append(boundary.inward, inward)
+		}
+		for _, index := range rim[first : last+1] {
+			add(index, group.outward)
+		}
 		if last < count/2 {
-			part = append(part, webs[i+1], rim[count-last])
+			for j, index := range webs[i+1] {
+				add(index, group.webInward(j, len(webs[i+1]), 1))
+			}
+			add(rim[count-last], group.outward)
 		}
 		for column := count - last + 1; column < count-first; column++ {
-			part = append(part, rim[column])
+			add(rim[column], group.outward)
 		}
 		if first > 0 {
-			part = append(part, rim[count-first], webs[i])
+			add(rim[count-first], group.outward)
+			for j := len(webs[i]) - 1; j >= 0; j-- {
+				add(webs[i][j], group.webInward(j, len(webs[i]), -1))
+			}
 		}
-		model.growDigit(part, group, digit)
+		model.growDigit(boundary, group, digit)
 	}
+}
+
+func webArch(share float64) float64 {
+	sine := math.Sin(math.Pi * share)
+	return sine * sine
+}
+
+func (group digitGroup) webInward(sample, count int, side float64) maths.Vec {
+	share := float64(sample+1) / float64(count+1)
+	// The two branches leave the middle of a shared web in opposite
+	// directions, then turn gradually down their respective digit axes.
+	return mixPoint(group.outward, group.across.Scale(side), webArch(share)).Unit()
 }
 
 type digitAxes struct {
 	centre, across, up maths.Vec
-	dorsal             float64
+	dorsal, taper      float64
 }
 
 func (digit humanDigit) axes(at float64, group digitGroup) digitAxes {
@@ -169,28 +199,32 @@ func (digit humanDigit) axes(at float64, group digitGroup) digitAxes {
 	up := direction.Cross(across)
 	sine, cosine := math.Sincos(digit.roll)
 	return digitAxes{mixPoint(left, right, share), across.Scale(cosine).Add(up.Scale(sine)),
-		up.Scale(cosine).Sub(across.Scale(sine)), group.dorsal}
+		up.Scale(cosine).Sub(across.Scale(sine)), group.dorsal, group.taper}
 }
 
-func (model *humanMesh) growDigit(rim []int, group digitGroup, digit humanDigit) {
+const digitJoinAt = .34
+
+func (model *humanMesh) growDigit(boundary skinBoundary, group digitGroup, digit humanDigit) {
+	rim := boundary.rim
 	axes := digit.axes(0, group)
 	centre := model.centre(rim)
 	angles := model.angles(rim, centre, axes.up, axes.across, digit.pad, digit.width)
-	offsets := make([]maths.Vec, len(rim))
-	for i, index := range rim {
-		offsets[i] = model.vertices[index].point.Sub(digit.point(0, angles.near[i], axes))
-	}
+	joins := model.digitJoins(boundary, group, digit, angles)
 	const rows = 30
 	previous := rim
 	for row := 1; row < rows; row++ {
 		at := float64(row) / rows
 		axes := digit.axes(at, group)
-		round := maths.Smooth(0, .68, at)
-		hold := 1 - maths.Smooth(0, .48, at)
+		round := maths.Smooth(digitJoinAt, .77, at)
 		weights := digit.weight(group.parent, at)
 		ring := make([]int, len(rim))
 		for i := range ring {
-			point := digit.point(at, angles.angle(i, round), axes).Add(offsets[i].Scale(hold))
+			var point maths.Vec
+			if at < digitJoinAt {
+				point = joins[i].at(at / digitJoinAt)
+			} else {
+				point = digit.point(at, angles.angle(i, round), axes)
+			}
 			ring[i] = model.limbPoint(point, weights, group.site)
 		}
 		model.connect(previous, ring)
@@ -198,6 +232,25 @@ func (model *humanMesh) growDigit(rim []int, group digitGroup, digit humanDigit)
 	}
 	tip := model.limbPoint(digit.joints[digit.segments], fixedWeight(digit.boneName(digit.segments-1)), group.site)
 	model.cap(previous, tip)
+}
+
+func (model *humanMesh) digitJoins(boundary skinBoundary, group digitGroup, digit humanDigit, angles rimAngles) []skinJoin {
+	const step = .0005
+	before := digit.axes(digitJoinAt-step, group)
+	after := digit.axes(digitJoinAt+step, group)
+	targetAxes := digit.axes(digitJoinAt, group)
+	joins := make([]skinJoin, len(boundary.rim))
+	for i, index := range boundary.rim {
+		angle := angles.near[i]
+		root := model.vertices[index].point
+		target := digit.point(digitJoinAt, angle, targetAxes)
+		travel := target.Sub(root).Len()
+		start := boundary.inward[i].Scale(.74 * travel)
+		end := digit.point(digitJoinAt+step, angle, after).Sub(digit.point(digitJoinAt-step, angle, before)).
+			Scale(digitJoinAt / (2 * step))
+		joins[i] = skinJoin{root, start, target, end}
+	}
+	return joins
 }
 
 func (digit humanDigit) point(at, angle float64, axes digitAxes) maths.Vec {
@@ -215,8 +268,8 @@ func (digit humanDigit) point(at, angle float64, axes digitAxes) maths.Vec {
 	volar := maths.Smooth(.12, .96, -dorsal)
 	end := math.Max(0, (at-.77)/.23)
 	round := math.Sqrt(math.Max(0, 1-end*end))
-	width := (1 - .25*at + .08*knuckles) * round
-	pad := (1 - .21*at + .15*volar + .14*knuckles*math.Max(0, dorsal) - .11*crease*volar) * round
+	width := (1 - (axes.taper+.025)*at + .08*knuckles) * round
+	pad := (1 - axes.taper*at + .15*volar + .14*knuckles*math.Max(0, dorsal) - .11*crease*volar) * round
 	plate := .00046 * nailProfile(at, dorsal)
 	return axes.centre.
 		Add(axes.up.Scale(digit.pad*sine*pad + plate*axes.dorsal)).
