@@ -24,13 +24,75 @@ native torso material, including its public manufacture path. An empty
 stack preserves the unmarked texture. Strokes and patches soften under
 a wider footprint. The seeded spot field is sampled at a point.
 
-`diffusion.SurfaceDelta` accepts a posed indexed mesh and unit-albedo
-diffuse lighting at each vertex. It computes the change from a truncated
-RGB Gaussian on mesh edges, weighted by triangle area. The caller blends
-that change back using local reflectance and the dermal share. The torso
-study supplies its lighting and poses to this interface. Disconnected
-mesh sheets cannot exchange light. Edge distance approximates surface
-distance, so widths below local vertex spacing are under-resolved.
-The profile is an approximation to lateral subsurface transport. It
-does not include through-thickness transport, layered spectral transport
-or a general lamp and sky integration in the main renderer.
+## Diffuse transport in the CPU renderer
+
+Supply a `thing.NewSubsurface` profile to a material on a smooth Slayer
+mesh. Each radius is the Gaussian standard deviation for one linear RGB
+channel, in the mesh's own units. The share is the fraction of diffuse
+reflectance that can be supplied by neighbouring illumination. Choose
+both for the material and scale of the specimen. The zero value keeps the
+existing local material response.
+
+```go
+profile, err := thing.NewSubsurface(thing.SubsurfaceProfile{
+    Radius: [3]float64{0.0024, 0.00108, 0.00052},
+    Share:  0.24,
+})
+if err != nil {
+    return err
+}
+material := &thing.Material{
+    Name:       "illustrative skin",
+    Colour:     maths.RGB(0.49, 0.32, 0.26),
+    Gloss:      0.025,
+    Index:      1.40,
+    Satin:      0.72,
+    Subsurface: profile,
+}
+```
+
+The RGB widths above are illustrative millimetre-scale values for a mesh
+built in metres. At a new render time and placement, CPU staging samples
+unit-albedo diffuse illumination at each posed vertex. The ordinary lamp
+and sky routines account for scene shadows, self-shadowing, and volume
+attenuation. The hit retains its exact local lighting apart from the
+fraction admitted to the mesh diffusion profile. The renderer multiplies
+the mixed illumination by the hit's diffuse texture, so fine paint
+details keep their rest-space registration. Emission and the specular
+response are handled separately.
+
+`diffusion.SurfaceProbes` computes each channel's weighted contribution
+from other vertices and returns the remaining weight for the local hit.
+`SurfaceDelta` expresses that operation as a change from the input vertex
+lighting for callers such as the torso study. The shortest path follows
+connected posed mesh edges. Distances beyond three Gaussian widths carry
+no weight. Triangle area weights the samples. The available area at an
+open mesh boundary is renormalized. Diffusion does not cross to an
+unconnected sheet or another object. Other objects influence it through
+the normal lamp and sky shadow paths. Vertex samples interpolate across
+triangles, so narrow shadows and radii around or below the local vertex
+spacing can be under-resolved. With no contributing neighbour, that
+channel retains its local lighting.
+
+Staging reads the ordinary lamp set and, with sky lighting present,
+traces the existing sixteen sky directions per sampled vertex. Lamp
+sampling and shadow-ray cost depend on the scene. The filter uses space
+linear in the indexed mesh, plus the largest search queue, and runs a
+local graph search from each vertex. A vertex can be revisited when a
+shorter path is found. A broad profile can reach most of a connected
+component per search and cost at least quadratic work in its vertex
+count. No vertex count or performance envelope has been measured.
+
+The CPU path applies the profile to the front side of an opaque,
+nonconducting, smooth Slayer mesh with positive placement scale. It
+refuses the mean-plane ocean light path and unsupported shapes. Narrow
+spectral renders use the existing band material response. Metal refuses
+the profile explicitly. This is a lateral approximation with one
+Gaussian per channel. It omits single-scattered transmission through
+thin features, multiple optical layers, wavelength-calibrated
+coefficients and light bounced between objects.
+
+The distinction between incident and outgoing surface locations follows
+[Jensen et al., A Practical Model for Subsurface Light Transport](https://graphics.stanford.edu/~srm/publications/SG01-subsurf-abstract.html).
+The RGB Gaussian approach follows the irradiance filtering principle in
+[d'Eon and Luebke, Advanced Techniques for Realistic Real-Time Skin Rendering](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-14-advanced-techniques-realistic-real-time-skin).
