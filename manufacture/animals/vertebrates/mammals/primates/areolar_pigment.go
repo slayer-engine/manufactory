@@ -60,17 +60,19 @@ type areolarMasks struct {
 // skin. The default regional melanin contrast grows with background
 // melanin. Less vascular tint comes through as that absorption increases.
 func (s Torso) areolarAbsorption(tone AreolarSideTone, mask areolarMasks,
-	sign, fine, micro float64) (melanin, blood float64) {
+	sign, fine, grain float64) (melanin, blood float64) {
 	pigment := s.Melanin
-	base := (.115 + .24*pigment + .045*pigment*pigment) * (1 + .035*sign)
-	mottle := max(0, 1+.34*fine+.13*micro-.08*mask.tubercles)
+	base := (.135 + .175*pigment + .025*pigment*pigment) * (1 + .035*sign)
+	mottle := max(0, 1+.20*fine+.24*grain-.065*mask.tubercles)
 	areola := base * (1 + tone.Areola.Melanin) * mottle
-	centre := .035 + .065*pigment + (.10+.055*pigment)*tone.Papilla.Melanin
+	// The areola already carries the darker epidermal load. A separate
+	// papillary addition contributes less absorption on darker skin.
+	centre := .021 + .045*(1-pigment) + (.10+.055*pigment)*tone.Papilla.Melanin
 	melanin = mask.areola*areola + mask.papilla*centre
 
 	vascular := s.Vascular - .50
 	areolaVascular := (.26 + .048*vascular) * (1 - .38*pigment)
-	centreVascular := (.149+.045*vascular)*(1-.44*pigment) + .19*tone.Papilla.Vascular
+	centreVascular := .143 - .033*pigment + .045*vascular + .19*tone.Papilla.Vascular
 	blood = mask.areola*areolaVascular*(1+tone.Areola.Vascular) + mask.papilla*centreVascular
 	return melanin, blood
 }
@@ -80,8 +82,8 @@ func (tone AreolarSideTone) chroma(mask areolarMasks) Chroma {
 	papilla := .56 * mask.papilla
 	a, p := tone.Areola.Chroma, tone.Papilla.Chroma
 	return Chroma{
-		Red:   areola*a.Red + papilla*p.Red,
-		Gold:  areola*a.Gold + papilla*p.Gold,
+		Red:   areola*a.Red + papilla*(.14+p.Red),
+		Gold:  areola*a.Gold + papilla*(-.075+p.Gold),
 		Olive: areola*a.Olive + papilla*p.Olive,
 	}
 }

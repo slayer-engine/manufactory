@@ -75,12 +75,16 @@ func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse 
 		papilla, tubercle = areolarRelief(u, v, sign)
 	}
 	anterior := maths.Smooth(.008, .072, p.Z)
-	inner := .66 - .15*tone.EdgeFeather
-	outer := 1.20 + .10*tone.EdgeFeather + .070*micro
+	// Keep a continuous plateau before the soft outer transition.
+	// Fine fluctuations in the edge fade at a coarse pixel footprint.
+	edgeGrain := micro * (1 - maths.Smooth(.32, 1, 760*footprint))
+	inner := .76 - .11*tone.EdgeFeather
+	outer := 1.15 + .09*tone.EdgeFeather + .045*edgeGrain
 	areola := (1 - maths.Smooth(inner, outer, d)) * anterior
+	centre := .62*papilla + .38*maths.Smooth(.14, .70, papilla)
 	papilla *= areola
 	tubercle *= areola
-	patch := areolarMasks{areola: areola, papilla: papilla, tubercles: tubercle}
+	patch := areolarMasks{areola: areola, papilla: centre * areola, tubercles: tubercle}
 	// Pigment follows tissue coordinates on both sides of the trunk. These
 	// fields contain no light, camera direction, visibility or surface normal.
 	ax := math.Abs(p.X)
@@ -92,7 +96,12 @@ func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse 
 		.033*coarse + .016*fine + .047*axilla + .018*shoulder
 	blood := .16 + .42*s.Vascular + .044*coarse + .056*shoulder + .064*clavicle + .032*chest
 	if areola > 0 {
-		localMelanin, localBlood := s.areolarAbsorption(tone, patch, sign, fine, micro)
+		// A separate millimetre-scale pigment field sits inside the taper.
+		// It stays on the rest chart and carries no shading or relief.
+		const grainRate = 230
+		grain := noise.Gradient(seed+17, p.X*grainRate, p.Y*grainRate, p.Z*grainRate)
+		grain *= 1 - maths.Smooth(.32, 1, grainRate*footprint)
+		localMelanin, localBlood := s.areolarAbsorption(tone, patch, sign, fine, grain)
 		melanin = max(0, melanin+localMelanin)
 		blood = max(0, blood+localBlood)
 	}
