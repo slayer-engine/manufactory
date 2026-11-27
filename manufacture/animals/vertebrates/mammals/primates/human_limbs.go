@@ -88,11 +88,11 @@ func limbSectionAt(stations []limbSection, at float64) limbSection {
 			value(before.centre.Z, start.centre.Z, end.centre.Z, after.centre.Z))}
 }
 
-func (anatomy humanAnatomy) arm(model *humanMesh, side humanSide, rim []int) {
+func (anatomy humanAnatomy) arm(model *humanMesh, side humanSide, boundary skinBoundary) {
 	stations := []limbSection{
-		{0, .057, .055, 0, model.centre(rim)},
-		{.10, .048, .048, .87, side.at(.218, 1.300, -.010)},
-		{.22, .043, .044, 1.46, side.at(.223, 1.228, -.014)},
+		{0, .057, .055, 0, model.centre(boundary.rim)},
+		{.11, .048, .048, .83, side.at(.220, 1.305, -.011)},
+		{.24, .044, .044, 1.40, side.at(.226, 1.222, -.015)},
 		{.37, .035, .036, 1.45, side.at(.226, 1.129, -.021)},
 		{.48, .029, .029, 1.40, side.elbow()},
 		{.56, .033, .035, 1.44, side.at(.239, 1.012, -.018)},
@@ -101,15 +101,15 @@ func (anatomy humanAnatomy) arm(model *humanMesh, side humanSide, rim []int) {
 		{.93, .018, .036, 1.55, side.at(.255, .783, -.002)},
 		{1, .014, .040, math.Pi / 2, side.at(.260, .742, 0)},
 	}
-	end := model.sweep(limbSweep{
-		rim: rim, stations: stations, rows: 106, blendEnd: .24,
+	end := model.connectedSweep(limbSweep{
+		stations: stations, rows: 106, blendEnd: .235,
 		site: proportionSite{part: armPart, side: side.sign},
 		across: func(bend float64) maths.Vec {
 			return maths.V(-math.Sin(bend), -side.sign*math.Cos(bend), 0)
 		},
 		forward: func(float64) maths.Vec { return maths.ZAxis },
 		detail:  side.armDetail, weight: side.armWeight,
-	})
+	}, boundary, .078)
 	model.fan(end, side.handDigits())
 }
 

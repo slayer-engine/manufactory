@@ -22,10 +22,7 @@ func (anatomy humanAnatomy) build() humanMesh {
 	trunk, shoulders := anatomy.trunk(&model)
 	anatomy.head(&model, trunk[len(trunk)-1])
 	for i, side := range humanSides {
-		rim := shoulders[i].rim()
-		for j, key := range rim {
-			rim[j] = trunk[key/humanAround][key%humanAround]
-		}
+		rim := model.shoulderBoundary(trunk, shoulders[i])
 		anatomy.arm(&model, side, rim)
 	}
 	anatomy.legs(&model, trunk[0])
@@ -84,10 +81,14 @@ func trunkStations() ([]float64, [2]socket) {
 func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
 	stations, shoulders := trunkStations()
 	trunk := make([][]int, len(stations))
-	for row, y := range stations {
+	for row, station := range stations {
 		rim := make([]int, humanAround)
 		for column := range rim {
 			angle := 2 * math.Pi * float64(column) / humanAround
+			angle, y := shoulderChart(angle, station, stations, shoulders)
+			if anatomy.spec.Anatomy == MaleAnatomy {
+				angle, y = pubicChart(angle, y, stations[pubisTopRow])
+			}
 			point, chart, tissue := anatomy.chest(angle, y)
 			point = lowerTorso(point, angle)
 			if anatomy.spec.Anatomy == MaleAnatomy && y < .912 {

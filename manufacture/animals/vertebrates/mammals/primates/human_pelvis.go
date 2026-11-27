@@ -20,14 +20,42 @@ func malePubicOpening(column, lowerRow int) bool {
 		(column < pubisHalfColumns || column >= humanAround-pubisHalfColumns)
 }
 
+func pubicChart(angle, y, top float64) (float64, float64) {
+	fromFront := math.Remainder(angle, 2*math.Pi)
+	half := 2 * math.Pi * pubisHalfColumns / humanAround
+	across := math.Abs(fromFront) / half
+	height := (y - pelvisY) / (top - pelvisY)
+	radius := math.Max(across, height)
+	if height <= 0 || radius >= 1.76 {
+		return angle, y
+	}
+	weight := (1 - maths.Smooth(1, 1.76, radius)) *
+		maths.Smooth(0, 1, height) * maths.Smooth(.20, 1.14, across)
+	return angle - .16*fromFront*weight, y - .012*weight
+}
+
 func wrappedPubisColumn(column int) int {
 	return (column + humanAround) % humanAround
 }
 
-func pubicRim(trunk [][]int, bottom, top int) []int {
-	rim := make([]int, 0, 4*pubisHalfColumns+2*(top-bottom))
+func (model *humanMesh) pubicBoundary(trunk [][]int, bottom, top int) skinBoundary {
+	count := 4*pubisHalfColumns + 2*(top-bottom)
+	boundary := skinBoundary{rim: make([]int, 0, count), inward: make([]maths.Vec, 0, count)}
 	add := func(column, row int) {
-		rim = append(rim, trunk[row][wrappedPubisColumn(column)])
+		index := trunk[row][wrappedPubisColumn(column)]
+		root := model.vertices[index].point
+		var inward maths.Vec
+		switch column {
+		case -pubisHalfColumns:
+			next := trunk[row][wrappedPubisColumn(column-1)]
+			inward = root.Sub(model.vertices[next].point).Unit()
+		case pubisHalfColumns:
+			next := trunk[row][wrappedPubisColumn(column+1)]
+			inward = root.Sub(model.vertices[next].point).Unit()
+		}
+		inward = inward.Add(model.pubicHeightTangent(trunk, column, row, bottom, top))
+		boundary.rim = append(boundary.rim, index)
+		boundary.inward = append(boundary.inward, inward)
 	}
 	for column := -pubisHalfColumns; column < pubisHalfColumns; column++ {
 		add(column, bottom)
@@ -41,7 +69,25 @@ func pubicRim(trunk [][]int, bottom, top int) []int {
 	for row := top; row > bottom; row-- {
 		add(-pubisHalfColumns, row)
 	}
-	return rim
+	return boundary
+}
+
+func (model *humanMesh) pubicHeightTangent(trunk [][]int, column, row, bottom, top int) maths.Vec {
+	switch {
+	case row == bottom:
+		// The pubic and thigh-root skin approach the lower rim from below.
+		// At the inter-branch rim the two skin tangents oppose one another.
+		return maths.YAxis
+	case row == top && top == pubisSharedRow:
+		return maths.YAxis.Neg()
+	case row == top:
+		column = wrappedPubisColumn(column)
+		root := model.vertices[trunk[row][column]].point
+		outside := model.vertices[trunk[row+1][column]].point
+		return root.Sub(outside).Unit()
+	default:
+		return maths.Vec{}
+	}
 }
 
 func (model *humanMesh) maleGroin(trunk [][]int) {
@@ -52,19 +98,19 @@ func (model *humanMesh) maleGroin(trunk [][]int) {
 		transition := math.Pow(1-share*share, 2)
 		index := trunk[pubisSharedRow][wrappedPubisColumn(column)]
 		vertex := &model.vertices[index]
-		vertex.point.Z += .010 * transition
-		vertex.point.Y -= .002 * transition
+		vertex.point.Z += .006 * transition
+		vertex.point.Y -= .0014 * transition
 		vertex.chart = vertex.point
 	}
-	model.shaft(pubicRim(trunk, pubisSharedRow, pubisTopRow))
-	model.scrotum(pubicRim(trunk, 0, pubisSharedRow))
+	model.shaft(model.pubicBoundary(trunk, pubisSharedRow, pubisTopRow))
+	model.scrotum(model.pubicBoundary(trunk, 0, pubisSharedRow))
 }
 
-func (model *humanMesh) pubicBranch(rim []int, stations []limbSection,
+func (model *humanMesh) pubicBranch(boundary skinBoundary, stations []limbSection,
 	detail func(maths.Vec, float64, float64, float64) maths.Vec,
 ) []int {
-	return model.sweep(limbSweep{
-		rim: rim, stations: stations, rows: 54, blendEnd: .31,
+	return model.connectedSweep(limbSweep{
+		stations: stations, rows: 54, blendEnd: .31,
 		across: func(float64) maths.Vec { return maths.XAxis },
 		forward: func(bend float64) maths.Vec {
 			sine, cosine := math.Sincos(bend)
@@ -74,16 +120,16 @@ func (model *humanMesh) pubicBranch(rim []int, stations []limbSection,
 		weight: func(at float64, _ maths.Vec, root jointWeights) jointWeights {
 			return jointWeights{"pelvis", root.joint, root.share * (1 - maths.Smooth(0, .32, at))}
 		},
-	})
+	}, boundary, .031)
 }
 
-func (model *humanMesh) shaft(rim []int) {
+func (model *humanMesh) shaft(boundary skinBoundary) {
 	// Neutral longitudinal sections continue from the pubic insertion
 	// through the shaft, coronal sulcus, glans and recessed meatal rim.
 	stations := []limbSection{
-		{0, .0290, .0180, .05, model.centre(rim)},
-		{.14, .0180, .0160, .40, maths.V(.000, .835, .134)},
-		{.33, .0143, .0137, 1.04, maths.V(.002, .817, .153)},
+		{0, .0290, .0180, .05, model.centre(boundary.rim)},
+		{.14, .0180, .0160, .40, maths.V(.000, .835, .127)},
+		{.33, .0143, .0137, 1.04, maths.V(.002, .817, .148)},
 		{.52, .0130, .0124, 1.36, maths.V(.003, .801, .160)},
 		{.67, .0123, .0118, 1.46, maths.V(.004, .788, .162)},
 		{.73, .0119, .0114, 1.51, maths.V(.004, .781, .163)},
@@ -93,7 +139,7 @@ func (model *humanMesh) shaft(rim []int) {
 		{.98, .0051, .0064, 1.55, maths.V(.006, .761, .162)},
 		{1, .0009, .0030, 1.55, maths.V(.006, .760, .162)},
 	}
-	end := model.pubicBranch(rim, stations, shaftRelief)
+	end := model.pubicBranch(boundary, stations, shaftRelief)
 	// The cavity ends just behind its lip, with no open internal canal.
 	model.cap(end, model.point(maths.V(.006, .762, .162), fixedWeight("pelvis")))
 }
@@ -108,9 +154,9 @@ func shaftRelief(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	return point
 }
 
-func (model *humanMesh) scrotum(rim []int) {
+func (model *humanMesh) scrotum(boundary skinBoundary) {
 	stations := []limbSection{
-		{0, .033, .016, .13, model.centre(rim)},
+		{0, .033, .016, .13, model.centre(boundary.rim)},
 		{.22, .034, .021, .81, maths.V(.000, .800, .124)},
 		{.42, .033, .023, 1.39, maths.V(-.002, .778, .120)},
 		{.64, .030, .022, 1.60, maths.V(-.002, .753, .110)},
@@ -118,7 +164,7 @@ func (model *humanMesh) scrotum(rim []int) {
 		{.93, .018, .013, 1.64, maths.V(-.002, .731, .101)},
 		{1, .007, .006, 1.65, maths.V(-.003, .728, .100)},
 	}
-	end := model.pubicBranch(rim, stations, scrotalRelief)
+	end := model.pubicBranch(boundary, stations, scrotalRelief)
 	model.cap(end, model.point(maths.V(-.003, .726, .100), fixedWeight("pelvis")))
 }
 
