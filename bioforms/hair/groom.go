@@ -10,6 +10,7 @@ import (
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -17,15 +18,22 @@ import (
 // space. Its topology and vertex order are fixed for the life of a groom.
 type Surface struct {
 	Points []maths.Vec
-	Faces  [][3]int
+	// Chart optionally gives authoring coordinates for each rest point.
+	Chart []maths.Vec
+	Faces [][3]int
 }
 
 // Site locates one candidate follicle on the rest skin. Point and Normal
 // are in local coordinates. Weights are ordered by the source face's corners.
 type Site struct {
 	Point, Normal maths.Vec
-	Face          int
-	Weights       [3]float64
+	// Chart is the mapped authoring point. It defaults to Point.
+	Chart maths.Vec
+	// ChartNormal is the outward normal in the chart, or Normal without a chart.
+	ChartNormal maths.Vec
+	Face        int
+	Weights     [3]float64
+	chart       chartFrame
 }
 
 // Strand describes the shaft at a site. Length and Radius are in metres.
@@ -38,6 +46,9 @@ type Strand struct {
 	Length, Radius    float64
 	RootLift, TipLift float64
 	Sweep, Wave       float64
+	Guide             Guide
+	// SkinFollow blends the shaft centre toward its authored lift above each nearby face.
+	SkinFollow float64
 }
 
 // Layer gives one population of fibres a material and a rest-space map.
@@ -48,6 +59,10 @@ type Layer struct {
 	Segments, Sides int
 	Material        *thing.Material
 	Profile         func(Site) Strand
+	// FaceFilter may reject a complete candidate triangle using its chart corners.
+	FaceFilter func([3]maths.Vec) bool
+	// SkinGap optionally keeps curved shaft samples this far above the posed skin.
+	SkinGap float64
 }
 
 // Groom retains the follicles and topology of a supplied rest skin.
@@ -59,14 +74,18 @@ type Groom struct {
 
 type growth struct {
 	segments, sides int
+	skinGap         float64
+	needsSkin       bool
 	material        thing.Material
 	roots           []follicle
 }
 
 type follicle struct {
-	site   Site
-	strand Strand
-	flow   [2]float64
+	paint   maths.Vec
+	face    int
+	weights [3]float64
+	strand  Strand
+	flow    [2]float64
 }
 
 const (
@@ -82,15 +101,25 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 	if err := checkSurface(surface.Points, faces); err != nil {
 		return nil, err
 	}
+	if err := surface.checkChart(); err != nil {
+		return nil, err
+	}
 	normals := geometry.UnitNormals(surface.Points, faces)
+	var chartNormals []maths.Vec
+	if surface.Chart != nil {
+		chartNormals = geometry.UnitNormals(surface.Chart, faces)
+	}
 	made := &Groom{pointCount: len(surface.Points), faces: faces}
 	candidates, vertices := 0, 0
 	for number, layer := range layers {
 		if err := checkLayer(layer); err != nil {
 			return nil, fmt.Errorf("hair layer %d: %w", number, err)
 		}
-		group := growth{segments: layer.Segments, sides: layer.Sides, material: *layer.Material}
+		group := growth{segments: layer.Segments, sides: layer.Sides, skinGap: layer.SkinGap, needsSkin: layer.SkinGap > 0, material: *layer.Material}
 		for index, face := range faces {
+			if layer.FaceFilter != nil && !layer.FaceFilter(surface.chartCorners(face)) {
+				continue
+			}
 			basis := edges(surface.Points, face)
 			expected := basis.area().Len() * layer.Density / 2
 			if expected > float64(maxCandidates-candidates) {
@@ -103,6 +132,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 			candidates += count
 			for sample := range count {
 				site := locate(surface.Points, normals, index, face, weights(layer.Seed, index, sample), basis)
+				site = surface.chartSite(site, face, basis, chartNormals)
 				strand := layer.Profile(site)
 				if !fraction(strand.Coverage) {
 					return nil, fmt.Errorf("hair: invalid coverage on face %d", index)
@@ -117,7 +147,8 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 				if vertices > maxVertices {
 					return nil, fmt.Errorf("hair: more than %d fibre vertices", maxVertices)
 				}
-				group.roots = append(group.roots, follicle{site, strand, basis.coordinates(strand.Flow)})
+				group.roots = append(group.roots, follicle{site.Chart, site.Face, site.Weights, strand, basis.coordinates(strand.Flow)})
+				group.needsSkin = group.needsSkin || strand.SkinFollow > 0
 			}
 		}
 		if len(group.roots) != 0 {
@@ -131,7 +162,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 // order. It reads each root at the original barycentric weights and carries
 // the rest heading along the posed edges of the same triangle. The shaft
 // follows this local frame as a whole. Its length is kept in metres, and
-// texture coordinates retain the rest root at every shaft vertex.
+// texture coordinates retain the root’s chart point at every shaft vertex.
 func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
 	if len(points) != made.pointCount {
 		return nil, fmt.Errorf("hair: got %d posed points, need %d", len(points), made.pointCount)
@@ -141,8 +172,16 @@ func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
 	}
 	normals := geometry.UnitNormals(points, made.faces)
 	parts := make([]thing.Thing, 0, len(made.layers))
+	var skin *mesh.Mesh
 	for _, group := range made.layers {
-		part, err := group.at(points, normals, made.faces)
+		if group.needsSkin && skin == nil {
+			var err error
+			skin, err = mesh.New(points, made.faces, nil, false)
+			if err != nil {
+				return nil, fmt.Errorf("hair: posed clearance skin: %w", err)
+			}
+		}
+		part, err := group.at(points, normals, made.faces, skin)
 		if err != nil {
 			return nil, err
 		}
@@ -181,6 +220,9 @@ func checkLayer(layer Layer) error {
 	if !finite(layer.Density) || layer.Density < 0 {
 		return fmt.Errorf("invalid density")
 	}
+	if !finite(layer.SkinGap) || layer.SkinGap < 0 {
+		return fmt.Errorf("invalid clearance")
+	}
 	if layer.Segments < 2 || layer.Segments > 64 || layer.Sides < 3 || layer.Sides > 12 {
 		return fmt.Errorf("need 2 to 64 segments and 3 to 12 sides")
 	}
@@ -197,6 +239,12 @@ func checkStrand(strand Strand) error {
 		!(strand.TipLift >= -math.Pi/2 && strand.TipLift <= math.Pi/2) ||
 		!(math.Abs(strand.Sweep) <= 16*math.Pi) || !(math.Abs(strand.Wave) <= 16*math.Pi) {
 		return fmt.Errorf("invalid strand direction")
+	}
+	if !strand.Guide.valid() {
+		return fmt.Errorf("invalid strand guide")
+	}
+	if !fraction(strand.SkinFollow) {
+		return fmt.Errorf("invalid skin following share")
 	}
 	return nil
 }
@@ -220,13 +268,18 @@ func locate(points, normals []maths.Vec, index int, face [3]int,
 	w [3]float64, basis triangle,
 ) Site {
 	point := points[face[0]].Add(basis.first.Scale(w[1])).Add(basis.second.Scale(w[2]))
+	normal := basis.normal(normals, face, w)
+	return Site{Point: point, Normal: normal, Chart: point, ChartNormal: normal, Face: index, Weights: w}
+}
+
+func (basis triangle) normal(normals []maths.Vec, face [3]int, w [3]float64) maths.Vec {
 	normal := normals[face[0]].Scale(w[0]).Add(normals[face[1]].Scale(w[1])).
 		Add(normals[face[2]].Scale(w[2])).Unit()
 	outward := basis.area().Unit()
 	if normal.Dot(outward) <= 0 {
 		normal = outward
 	}
-	return Site{Point: point, Normal: normal, Face: index, Weights: w}
+	return normal
 }
 
 type triangle struct{ first, second maths.Vec }

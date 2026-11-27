@@ -48,3 +48,46 @@ For visible CPU fibre shading, put a [single-fibre model](../../materials/fibre)
 in the layer material’s `Fibre` field. The groom retains the shaft frame for
 scattering and strand-aware shadows. Use ordinary surface materials when
 drawing a groom on Metal.
+
+`Surface.Chart` can supply canonical coordinates on any indexed skin.
+`Site.Chart` gives the authored point, and `Site.ChartFlow` carries the
+heading to the physical rest skin. Use `Layer.FaceFilter` to skip faces
+that are entirely outside a habitat without changing their indices.
+The native [human hair profile](../../doc/model/bioform/human/hair.md)
+uses this path to keep regional placement across body proportions.
+
+A strand can use a local cubic `Guide` to lift, turn, and settle its
+shaft. Its control offsets are fractions of the configured length, so
+the actual arc need not equal that length. A layer can use seeded
+`Clumps` in its chart to cluster the free ends while the roots stay in
+place. Set `Layer.SkinGap` to check the nearest oriented face at each
+sampled shaft centre after posing. These are shape controls. Between
+samples and at concave joins, the geometry can still intersect the
+skin. Strand and garment collisions need separate treatment.
+
+Use `Site.ChartNormal` to build a flow in the authored tangent plane
+before carrying it to the measured rest surface with `ChartFlow`.
+The chart uses its own face winding and interpolated vertex normals.
+An absent or collapsed chart face uses the rest normal.
+
+A `Strand.SkinFollow` share can blend the lifted guide toward the same
+height above the nearest posed face. This lets a shaft stay close as
+it runs along a curved surface. The minimum radius and any layer gap
+still apply at ring centres. `Clumps.BlendTarget` feathers contributions
+from neighbouring guide centres in the chart. Both controls affect
+the free strand while leaving its barycentric root in place.
+
+`GuideWave` bends a cubic guide laterally and out of plane along its
+free length. Width, height, cycles and phase are authored per strand.
+Give neighbouring shafts related phases for a coherent wave. The
+root remains at its original attachment. The layer chooses enough
+segments to capture its wavelength. Surface following and clearance
+still operate on the sampled ring centres.
+
+`GuideTail` adds a cubic after the first guide segment. It joins with
+the same tangent and lets the free length change direction. Surface
+following eases after the join and the clearance floor remains.
+`Site.ChartVector` transfers a guide displacement from the authoring
+chart into the measured root frame. The whole path still deforms
+with the follicle frame. These controls can also shape a hanging
+coat or other rooted appendage.

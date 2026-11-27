@@ -59,21 +59,29 @@ func trunkWeights(y float64, point maths.Vec) jointWeights {
 		}
 		return jointWeights{"pelvis", "lumbar", maths.Smooth(.89, .97, y)}
 	case y < 1.16:
-		return jointWeights{"lumbar", "thorax", maths.Smooth(1.00, 1.16, y)}
+		column := maths.Smooth(1.00, 1.16, y)
+		// The anterior costal wall carries the breast through thorax
+		// rotation. The more mobile abdomen takes up the blend below it.
+		costal := maths.Smooth(1.024, 1.137, y) * maths.Smooth(.047, .091, point.Z)
+		return jointWeights{"lumbar", "thorax", mix(column, 1, costal)}
 	default:
-		return jointWeights{"thorax", "neck", maths.Smooth(1.35, 1.445, y)}
+		return jointWeights{"thorax", "neck", maths.Smooth(1.405, 1.455, y)}
 	}
 }
 
-func shoulderWeights(weights jointWeights, point maths.Vec, column, row int, sockets [2]socket) jointWeights {
-	for i, opening := range sockets {
-		rowEdge := max(0, opening.bottom-row, row-opening.top)
-		columnEdge := max(0, opening.lo-column, column-opening.hi)
-		fade := 1 - maths.Smooth(0, 20, math.Hypot(float64(rowEdge), float64(columnEdge)))
+func shoulderWeights(weights jointWeights, angle, y float64, regions [2]shoulderRegion) jointWeights {
+	for i, region := range regions {
+		across, height := (angle-region.angle)/region.angleHalf, (y-region.y)/region.yHalf
+		radius := math.Hypot(across, height)
+		fade := (1 - maths.Smooth(1, 1.61, radius)) * (1 - maths.Smooth(1.371, 1.405, y))
 		if fade > 0 {
-			across := maths.Smooth(.112, .186, math.Abs(point.X))
-			level := bell((point.Y - 1.315) / .056)
-			return jointWeights{"thorax", humanSides[i].name("upper-arm"), .48 * across * level * fade}
+			// The sector determines the rim share. Its radial derivative
+			// is zero at the rim, matching the first arm's weight ramp.
+			scale := 1 / math.Max(radius, 1e-9)
+			superior := maths.Smooth(-.55, .91, height*scale)
+			anterior := maths.Smooth(.10, .92, -humanSides[i].sign*across*scale)
+			share := (.32 + .155*superior) * (1 - .19*anterior) * fade
+			return jointWeights{"thorax", humanSides[i].name("upper-arm"), share}
 		}
 	}
 	return weights

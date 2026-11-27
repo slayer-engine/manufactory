@@ -30,11 +30,13 @@ type HumanSpec struct {
 	Stature     float64
 	LegLength   float64
 	Proportions AdultProportions
+	Vulvar      VulvarForm
 }
 
 // AdultHuman is the 1.70 m female reference in a neutral standing pose.
 func AdultHuman() HumanSpec {
-	return HumanSpec{Torso: Adult(), Stature: humanHeight, LegLength: 1}
+	return HumanSpec{Torso: Adult(), Stature: humanHeight, LegLength: 1,
+		Vulvar: VulvarForm{Asymmetry: .064}}
 }
 
 // AdultMaleHuman uses the same frame and face with a male chest and pelvis.
@@ -92,6 +94,11 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	spec.Proportions = proportions
+	vulvar, err := spec.Vulvar.resolved()
+	if err != nil {
+		return nil, err
+	}
+	spec.Vulvar = vulvar
 	anatomy := newHumanAnatomy(spec)
 	bones, err := anatomy.skeleton()
 	if err != nil {

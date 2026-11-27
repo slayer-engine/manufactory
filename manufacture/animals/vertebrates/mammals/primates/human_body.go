@@ -19,16 +19,17 @@ func newHumanAnatomy(spec HumanSpec) humanAnatomy {
 
 func (anatomy humanAnatomy) build() humanMesh {
 	var model humanMesh
-	trunk, shoulders := anatomy.trunk(&model)
+	stations, shoulders := trunkStations(anatomy.spec.Anatomy)
+	regions := [2]shoulderRegion{
+		shoulderRegionAt(stations, shoulders[0]), shoulderRegionAt(stations, shoulders[1]),
+	}
+	trunk := anatomy.trunk(&model, stations, shoulders, regions)
 	anatomy.head(&model, trunk[len(trunk)-1])
 	for i, side := range humanSides {
-		rim := shoulders[i].rim()
-		for j, key := range rim {
-			rim[j] = trunk[key/humanAround][key%humanAround]
-		}
+		rim := anatomy.shoulderBoundary(&model, trunk, stations, shoulders[i], regions)
 		anatomy.arm(&model, side, rim)
 	}
-	anatomy.legs(&model, trunk[0])
+	anatomy.legs(&model, trunk)
 	if anatomy.spec.Anatomy == MaleAnatomy {
 		model.maleGroin(trunk)
 	}
@@ -59,7 +60,7 @@ func (model *humanMesh) compact() {
 	}
 }
 
-func trunkStations() ([]float64, [2]socket) {
+func trunkStations(form AdultAnatomy) ([]float64, [2]socket) {
 	stations := []float64{pelvisY}
 	appendSpan := func(end float64, count int) {
 		start := stations[len(stations)-1]
@@ -67,7 +68,13 @@ func trunkStations() ([]float64, [2]socket) {
 			stations = append(stations, mix(start, end, float64(i)/float64(count)))
 		}
 	}
-	appendSpan(1.071, 62)
+	if form == FemaleAnatomy {
+		// Resolve the folds and lower return of the pubic surface.
+		appendSpan(.865, 30)
+		appendSpan(1.071, 48)
+	} else {
+		appendSpan(1.071, 62)
+	}
 	appendSpan(1.253, 128)
 	bottom := len(stations) - 1
 	appendSpan(1.369, 48)
@@ -81,13 +88,20 @@ func trunkStations() ([]float64, [2]socket) {
 	return stations, sockets
 }
 
-func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
-	stations, shoulders := trunkStations()
+func (anatomy humanAnatomy) trunk(model *humanMesh, stations []float64, shoulders [2]socket,
+	regions [2]shoulderRegion,
+) [][]int {
 	trunk := make([][]int, len(stations))
-	for row, y := range stations {
+	for row, station := range stations {
 		rim := make([]int, humanAround)
 		for column := range rim {
 			angle := 2 * math.Pi * float64(column) / humanAround
+			angle, y := shoulderChart(angle, station, regions)
+			if anatomy.spec.Anatomy == MaleAnatomy {
+				angle, y = pubicChart(angle, y, stations[pubisTopRow])
+			} else {
+				angle = femalePubicAngle(angle, y)
+			}
 			point, chart, tissue := anatomy.chest(angle, y)
 			point = lowerTorso(point, angle)
 			if anatomy.spec.Anatomy == MaleAnatomy && y < .912 {
@@ -96,7 +110,7 @@ func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
 				chart = mixPoint(chart, point, pubic)
 			}
 			weights := trunkWeights(y, point)
-			weights = shoulderWeights(weights, point, column, row, shoulders)
+			weights = shoulderWeights(weights, angle, y, regions)
 			rim[column] = model.add(humanVertex{point: point, chart: chart,
 				weights: weights, tissue: tissue})
 		}
@@ -113,7 +127,7 @@ func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
 			}
 		}
 	}
-	return trunk, shoulders
+	return trunk
 }
 
 func lowerTorso(point maths.Vec, angle float64) maths.Vec {
@@ -128,40 +142,29 @@ func lowerTorso(point maths.Vec, angle float64) maths.Vec {
 	return point
 }
 
-func (anatomy humanAnatomy) legs(model *humanMesh, trunk []int) {
-	front := model.vertices[trunk[0]].point
-	back := model.vertices[trunk[humanAround/2]].point
+func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
+	root := [2][]int{trunk[0], trunk[1]}
+	first := len(model.vertices)
+	if anatomy.spec.Anatomy == FemaleAnatomy {
+		root = model.femalePelvicCuff(root)
+	}
+	front := model.vertices[root[0][0]].point
+	back := model.vertices[root[0][humanAround/2]].point
 	bridge := make([]int, 31)
 	for i := range bridge {
 		share := float64(i+1) / float64(len(bridge)+1)
-		point := mixPoint(front, back, share)
-		point.Y -= .057 * math.Pow(math.Sin(math.Pi*share), .85)
-		point = anatomy.perineum(point)
+		point := femaleSaddle(front, back, share)
+		if anatomy.spec.Anatomy == MaleAnatomy {
+			point = mixPoint(front, back, share)
+			point.Y -= .057 * math.Pow(math.Sin(math.Pi*share), .85)
+			point = malePerineum(point)
+		}
 		bridge[i] = model.point(point, fixedWeight("pelvis"))
 	}
-	left := make([]int, 0, humanAround/2+1+len(bridge))
-	right := make([]int, 0, cap(left))
-	for i := 0; i <= humanAround/2; i++ {
-		left = append(left, trunk[humanAround/2-i])
-		right = append(right, trunk[(humanAround-i)%humanAround])
+	for _, side := range humanSides {
+		anatomy.leg(model, side, model.thighBoundary(root, bridge, side))
 	}
-	left = append(left, bridge...)
-	for i := len(bridge) - 1; i >= 0; i-- {
-		right = append(right, bridge[i])
+	if anatomy.spec.Anatomy == FemaleAnatomy {
+		model.finishFemalePelvis(trunk, first, bridge, root[0][humanAround/2], anatomy.spec.Vulvar)
 	}
-	// The two root boundaries each have a sample on the shared bridge.
-	// Their common edges are traversed in opposite directions.
-	anatomy.leg(model, humanSides[0], left)
-	anatomy.leg(model, humanSides[1], right)
-}
-
-func perinealPoint(point maths.Vec) maths.Vec {
-	x, z := math.Abs(point.X), point.Z
-	window := maths.Smooth(.718, .753, point.Y) * (1 - maths.Smooth(.790, .817, point.Y))
-	outer := .0078 * bell((x-.015)/.011) * bell((z-.035)/.038)
-	inner := .0032 * bell((x-.005)/.0037) * bell((z-.031)/.025)
-	hood := .0031 * bell(x/.007) * bell((z-.068)/.010)
-	cleft := .0022 * bell(x/.0035) * bell((z-.030)/.021)
-	point.Y += window * (cleft - outer - inner - hood)
-	return point
 }
