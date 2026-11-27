@@ -16,6 +16,7 @@ import (
 type adultHumanStudy struct {
 	male, reaching, bareScalp bool
 	widerStance               bool
+	fibreScalp, bodyHair      bool
 }
 
 type posedHumanStudy struct {
@@ -84,19 +85,14 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 	material.Subsurface = response
 	skin.Material = &material
 	parts := []thing.Thing{skin, eyes[0], eyes[1]}
-	if row.bareScalp {
-		return good{native: parts}, nil
-	}
-
-	hairMaterial, err := row.scalpMaterial()
+	style, err := row.hairStyle(from)
 	if err != nil {
 		return good{}, err
 	}
-	groom, err := study.body.Groom(primates.HumanHair{Scalp: &primates.ScalpHair{
-		Seed: from.number, Length: longestStudyStrand, Material: hairMaterial,
-		Line: primates.Hairline{TempleRecession: .010, Peak: .004, Asymmetry: .002},
-		Part: -.018, Curl: .22,
-	}})
+	if style.Scalp == nil && style.Body == nil {
+		return good{native: parts}, nil
+	}
+	groom, err := study.body.Groom(style)
 	if err != nil {
 		return good{}, err
 	}
@@ -122,7 +118,7 @@ func (row adultHumanStudy) extent(seed) (maths.Box, error) {
 }
 
 func (row adultHumanStudy) scalpMaterial() (*thing.Material, error) {
-	if !row.male {
+	if !row.male && !row.fibreScalp {
 		return &thing.Material{
 			Name: "short scalp hair", Colour: maths.RGB(.044, .025, .018),
 			Gloss: .11, Index: 1.54, Satin: .57,
