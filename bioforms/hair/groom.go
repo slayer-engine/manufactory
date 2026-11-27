@@ -47,6 +47,7 @@ type Strand struct {
 	RootLift, TipLift float64
 	Sweep, Wave       float64
 	Guide             Guide
+	Taper             ShaftTaper
 	// SkinFollow blends the shaft centre toward its authored lift above each nearby face.
 	SkinFollow float64
 }
@@ -242,6 +243,9 @@ func checkStrand(strand Strand) error {
 	}
 	if !strand.Guide.valid() {
 		return fmt.Errorf("invalid strand guide")
+	}
+	if !strand.Taper.valid() {
+		return fmt.Errorf("invalid shaft taper")
 	}
 	if !fraction(strand.SkinFollow) {
 		return fmt.Errorf("invalid skin following share")
