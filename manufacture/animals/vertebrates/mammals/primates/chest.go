@@ -43,11 +43,15 @@ func (s Torso) wall(a, y float64) (maths.Vec, maths.Vec) {
 	p.Z += front * pec
 	p.Z += front * .006 * bell((y-(1.342+.014*math.Sin(math.Pi*ax/(.172*s.Width))))/.012) * maths.Smooth(.004, .027, ax)
 	p.Z -= front * .005 * bell((y-1.345)/.014) * bell(x/.017)
-	ribY := 1.125 - .044*math.Pow(ax/(.151*s.Width), 1.48)
-	p.Z += front * .0038 * bell((y-ribY)/.018) * maths.Smooth(.010, .050, ax)
+	p.Z += s.costalMargin(ax, y, front)
 	p.Z -= front * .0055 * bell(x/.010) * bell((y-.975)/.011)
 	p.Z += .010 * bell((ax-.071*s.Width)/.047) * bell((y-1.272)/.079) * maths.Smooth(.13, .85, -ca)
 	return p, rest
+}
+
+func (s Torso) costalMargin(x, y, front float64) float64 {
+	ribY := 1.125 - .044*math.Pow(x/(.151*s.Width), 1.48)
+	return front * .0038 * bell((y-ribY)/.018) * maths.Smooth(.010, .050, x)
 }
 
 // Paired sagittal values specify anterior projection and mobility independently.

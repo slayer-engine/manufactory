@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/janearc/slayer/bioforms/pigment"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
@@ -25,18 +26,23 @@ const (
 // Torso supplies global breadth, depth, and chest shape. Proportions
 // adjusts regional dimensions. Joint motion belongs to Pose.
 type HumanSpec struct {
-	Anatomy     AdultAnatomy
-	Torso       Torso
-	Stature     float64
-	LegLength   float64
-	Proportions AdultProportions
-	Vulvar      VulvarForm
+	Anatomy          AdultAnatomy
+	Torso            Torso
+	Stature          float64
+	LegLength        float64
+	Proportions      AdultProportions
+	Breasts          BreastForm
+	Vulvar           VulvarForm
+	skinMottle       pigment.Mottle
+	skinDiffusion    thing.SubsurfaceProfile
+	skinTransmission thing.ThinTissue
 }
 
 // AdultHuman is the 1.70 m female reference in a neutral standing pose.
 func AdultHuman() HumanSpec {
 	return HumanSpec{Torso: Adult(), Stature: humanHeight, LegLength: 1,
-		Vulvar: VulvarForm{Asymmetry: .064}}
+		Vulvar:     VulvarForm{Asymmetry: .064},
+		skinMottle: pigment.Mottle{Scale: .062, Strength: .13}}
 }
 
 // AdultMaleHuman uses the same frame and face with a male chest and pelvis.
@@ -66,27 +72,44 @@ func (spec HumanSpec) check() error {
 	if !between(spec.Stature, 1.45, 2.05) || !between(spec.LegLength, .90, 1.10) {
 		return fmt.Errorf("adult human: stature or leg proportion outside range")
 	}
+	if !spec.skinMottle.Valid() {
+		return fmt.Errorf("adult human: invalid skin mottle scale or strength")
+	}
 	torso := spec.Torso
 	if torso.LegacyContour || torso.ProximalArms || torso.LateralAttachment ||
 		torso.LeftArm != 0 || torso.RightArm != 0 || torso.Pitch != 0 || torso.Twist != 0 {
 		return fmt.Errorf("adult human: use native geometry and named joint poses")
 	}
-	return torso.Check()
+	if spec.Anatomy == MaleAnatomy {
+		if spec.Breasts != (BreastForm{}) {
+			return fmt.Errorf("adult human: breast form requires female anatomy")
+		}
+		return torso.Check()
+	}
+	if !spec.Breasts.valid() {
+		return fmt.Errorf("adult human: breast form outside sculpting bounds")
+	}
+	return torso.check(0)
 }
 
 // Human holds an indexed exterior and its persistent rest binding.
 type Human struct {
-	spec    HumanSpec
-	points  []maths.Vec
-	chart   []maths.Vec
-	faces   [][3]int
-	tissue  []tissueMotion
-	binding *skeleton.Skin
+	spec      HumanSpec
+	points    []maths.Vec
+	chart     []maths.Vec
+	faces     [][3]int
+	tissue    []tissueMotion
+	binding   *skeleton.Skin
+	diffusion thing.Subsurface
 }
 
 // NewHuman constructs and binds one native adult skin.
 func NewHuman(spec HumanSpec) (*Human, error) {
 	if err := spec.check(); err != nil {
+		return nil, err
+	}
+	diffusion, err := thing.NewSubsurface(spec.skinDiffusion)
+	if err != nil {
 		return nil, err
 	}
 	proportions, err := spec.Proportions.resolved()
@@ -122,7 +145,7 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	return &Human{spec: spec, points: points, chart: chart, faces: model.faces,
-		tissue: tissue, binding: binding}, nil
+		tissue: tissue, binding: binding, diffusion: diffusion}, nil
 }
 
 // RestPoints returns the measured neutral geometry in stable vertex order.
@@ -150,9 +173,13 @@ func (human *Human) Pose(pose skeleton.Pose) (*HumanPose, error) {
 	if err != nil {
 		return nil, err
 	}
+	return human.poseFromSkin(placed), nil
+}
+
+func (human *Human) poseFromSkin(placed *skeleton.SkinPose) *HumanPose {
 	points := placed.Points()
 	human.moveTissue(placed, points)
-	return &HumanPose{human: human, points: points, bones: placed}, nil
+	return &HumanPose{human: human, points: points, bones: placed}
 }
 
 // Points returns a copy of the posed positions for surface attachments.
@@ -164,7 +191,7 @@ func (pose *HumanPose) Frame(name string) (skeleton.Frame, bool) {
 }
 
 // Surface builds a smooth mesh with stable native paint coordinates. A nil
-// material uses the human's tone, regional pigment and authored marks.
+// material uses the human's authored pigment and scattering responses.
 func (pose *HumanPose) Surface(material *thing.Material) (thing.Thing, error) {
 	faces := pose.human.faces
 	shape, err := mesh.NewWithRestPoints(pose.points, pose.human.chart, faces,
@@ -174,7 +201,8 @@ func (pose *HumanPose) Surface(material *thing.Material) (thing.Thing, error) {
 	}
 	if material == nil {
 		material = &thing.Material{Name: "adult human skin", Gloss: .025, Index: 1.40,
-			Satin: .72, Texture: newHumanSkin(pose.human.spec.Torso)}
+			Satin: .72, Texture: newHumanSkin(pose.human.spec), Subsurface: pose.human.diffusion,
+			ThinTissue: pose.human.spec.skinTransmission}
 	}
 	return thing.Thing{Shape: shape, Material: material}, nil
 }

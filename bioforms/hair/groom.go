@@ -47,6 +47,11 @@ type Strand struct {
 	RootLift, TipLift float64
 	Sweep, Wave       float64
 	Guide             Guide
+	// GuideEnd stops a cubic at this fraction of its path parameter.
+	// Zero uses the whole path.
+	GuideEnd float64
+	Pins     GuidePins
+	Taper    ShaftTaper
 	// SkinFollow blends the shaft centre toward its authored lift above each nearby face.
 	SkinFollow float64
 }
@@ -59,6 +64,7 @@ type Layer struct {
 	Segments, Sides int
 	Material        *thing.Material
 	Profile         func(Site) Strand
+	Units           FollicleUnits
 	// FaceFilter may reject a complete candidate triangle using its chart corners.
 	FaceFilter func([3]maths.Vec) bool
 	// SkinGap optionally keeps curved shaft samples this far above the posed skin.
@@ -116,22 +122,25 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 			return nil, fmt.Errorf("hair layer %d: %w", number, err)
 		}
 		group := growth{segments: layer.Segments, sides: layer.Sides, skinGap: layer.SkinGap, needsSkin: layer.SkinGap > 0, material: *layer.Material}
+		members := max(1, layer.Units.Size)
 		for index, face := range faces {
 			if layer.FaceFilter != nil && !layer.FaceFilter(surface.chartCorners(face)) {
 				continue
 			}
 			basis := edges(surface.Points, face)
-			expected := basis.area().Len() * layer.Density / 2
-			if expected > float64(maxCandidates-candidates) {
+			expected := basis.area().Len() * layer.Density / (2 * float64(members))
+			if expected > float64((maxCandidates-candidates)/members) {
 				return nil, fmt.Errorf("hair: more than %d candidate roots", maxCandidates)
 			}
 			count := int(expected)
 			if noise.Hash3(layer.Seed, int64(index), -1, 0) < expected-float64(count) {
 				count++
 			}
-			candidates += count
-			for sample := range count {
-				site := locate(surface.Points, normals, index, face, weights(layer.Seed, index, sample), basis)
+			candidates += count * members
+			for sample := range count * members {
+				center := weights(layer.Seed, index, sample/members)
+				root := layer.Units.member(center, basis, layer.Seed, index, sample, sample%members)
+				site := locate(surface.Points, normals, index, face, root, basis)
 				site = surface.chartSite(site, face, basis, chartNormals)
 				strand := layer.Profile(site)
 				if !fraction(strand.Coverage) {
@@ -140,7 +149,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 				if noise.Hash3(layer.Seed, int64(index), int64(sample), 3) >= strand.Coverage {
 					continue
 				}
-				if err := checkStrand(strand); err != nil {
+				if err := checkStrand(strand, faces); err != nil {
 					return nil, fmt.Errorf("hair face %d: %w", index, err)
 				}
 				vertices += 2 + (layer.Segments-1)*layer.Sides
@@ -161,8 +170,9 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 // At builds native shaft meshes from skin points in the original vertex
 // order. It reads each root at the original barycentric weights and carries
 // the rest heading along the posed edges of the same triangle. The shaft
-// follows this local frame as a whole. Its length is kept in metres, and
-// texture coordinates retain the root’s chart point at every shaft vertex.
+// follows this local frame. Pins also read their own posed faces when
+// present. Distances are in metres, and texture coordinates retain the
+// root's chart point at every shaft vertex.
 func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
 	if len(points) != made.pointCount {
 		return nil, fmt.Errorf("hair: got %d posed points, need %d", len(points), made.pointCount)
@@ -220,6 +230,9 @@ func checkLayer(layer Layer) error {
 	if !finite(layer.Density) || layer.Density < 0 {
 		return fmt.Errorf("invalid density")
 	}
+	if !layer.Units.valid() {
+		return fmt.Errorf("follicle units require 2 to 4 members and a positive spread")
+	}
 	if !finite(layer.SkinGap) || layer.SkinGap < 0 {
 		return fmt.Errorf("invalid clearance")
 	}
@@ -229,7 +242,7 @@ func checkLayer(layer Layer) error {
 	return nil
 }
 
-func checkStrand(strand Strand) error {
+func checkStrand(strand Strand, faces [][3]int) error {
 	if !finite(strand.Length) || !finite(strand.Radius) ||
 		!(strand.Length > 0 && strand.Radius > 0 && strand.Radius < strand.Length/2) {
 		return fmt.Errorf("invalid strand length or radius")
@@ -242,6 +255,17 @@ func checkStrand(strand Strand) error {
 	}
 	if !strand.Guide.valid() {
 		return fmt.Errorf("invalid strand guide")
+	}
+	if strand.GuideEnd != 0 &&
+		(!strand.Guide.active() || !(strand.GuideEnd > 0 && strand.GuideEnd <= 1)) {
+		return fmt.Errorf("guide end requires a cubic and a fraction above zero")
+	}
+	if strand.Pins != (GuidePins{}) &&
+		(!strand.Guide.active() || !strand.Pins.Lead.valid(faces) || !strand.Pins.Bend.valid(faces)) {
+		return fmt.Errorf("guide pins require a cubic and matching skin faces")
+	}
+	if !strand.Taper.valid() {
+		return fmt.Errorf("invalid shaft taper")
 	}
 	if !fraction(strand.SkinFollow) {
 		return fmt.Errorf("invalid skin following share")

@@ -3,21 +3,25 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/bioforms/hair"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/materials/fibre"
+	"github.com/janearc/slayer/materials/tissue"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/thing"
 )
 
 // adultHumanStudy places a reference adult in an authored studio pose.
-// Its seed selects follicles on the rest skin.
+// Its seed selects hair and pigment on the rest skin.
 type adultHumanStudy struct {
 	male, reaching, bareScalp bool
 	widerStance               bool
 	fibreScalp, bodyHair      bool
-	mediumScalp               bool
+	mediumScalp, skinMarks    bool
+	thinSkin                  bool
+	crownLift                 float64
 }
 
 type posedHumanStudy struct {
@@ -25,7 +29,7 @@ type posedHumanStudy struct {
 	pose *primates.HumanPose
 }
 
-func (row adultHumanStudy) posed() (posedHumanStudy, error) {
+func (row adultHumanStudy) body(from seed) (*primates.Human, error) {
 	spec := primates.AdultHuman()
 	if row.male {
 		spec = primates.AdultMaleHuman().WithSkinTone(primates.SkinTone{
@@ -34,17 +38,46 @@ func (row adultHumanStudy) posed() (posedHumanStudy, error) {
 			Undertone: primates.Chroma{Gold: .16, Olive: .10},
 		})
 	}
-	body, err := primates.NewHuman(spec)
+	if row.skinMarks {
+		marks, err := adultSkinMarks(from)
+		if err != nil {
+			return nil, err
+		}
+		spec = spec.WithPaint(marks)
+	}
+	if row.thinSkin {
+		// Effective layers for the backlit hand study, in metres. The
+		// coefficients were picked to show transfer across the digit pads.
+		outer := tissue.Layer{Thickness: .001, Absorption: maths.RGB(85, 145, 220),
+			Backscatter: maths.RGB(230, 300, 390)}
+		inner := tissue.Layer{Thickness: .020, Absorption: maths.RGB(30, 65, 110),
+			Backscatter: maths.RGB(130, 205, 290)}
+		profile, err := thing.NewThinTissue([]tissue.Layer{outer, inner, outer}, .20)
+		if err != nil {
+			return nil, err
+		}
+		spec = spec.WithSkinTransmission(profile)
+	}
+	return primates.NewHuman(spec.WithSkinMottleSeed(from.number).
+		WithSkinDiffusion(primates.AdultSkinDiffusion()))
+}
+
+func adultReachPose() skeleton.Pose {
+	return skeleton.Pose{}.With("thorax", skeleton.NewTurn(maths.YAxis, .14)).
+		With("head", skeleton.NewTurn(maths.YAxis, -.10)).
+		With("left-clavicle", skeleton.NewTurn(maths.ZAxis, .10)).
+		With("left-upper-arm", skeleton.NewTurn(maths.ZAxis, .40)).
+		With("left-forearm", skeleton.NewTurn(maths.XAxis, -.25))
+}
+
+func (row adultHumanStudy) posed(from seed) (posedHumanStudy, error) {
+	body, err := row.body(from)
 	if err != nil {
 		return posedHumanStudy{}, err
 	}
 	var pose skeleton.Pose
 	if row.reaching {
-		pose = pose.With("thorax", skeleton.NewTurn(maths.YAxis, .14)).
-			With("head", skeleton.NewTurn(maths.YAxis, -.10)).
-			With("left-clavicle", skeleton.NewTurn(maths.ZAxis, .10)).
-			With("left-upper-arm", skeleton.NewTurn(maths.ZAxis, .40)).
-			With("left-forearm", skeleton.NewTurn(maths.XAxis, -.25))
+		pose = adultReachPose()
 	}
 	if row.widerStance {
 		const abduction = math.Pi / 36
@@ -63,28 +96,34 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 	if !from.made() {
 		return good{}, errGood
 	}
-	study, err := row.posed()
+	study, err := row.posed(from)
 	if err != nil {
 		return good{}, err
 	}
-	skin, err := study.pose.Surface(nil)
+	groom, err := row.groom(study.body, from)
 	if err != nil {
 		return good{}, err
 	}
-	eyes, err := study.pose.Eyes(gaze)
+	return adultHumanFrame(study.pose, gaze, groom)
+}
+
+func (row adultHumanStudy) groom(body *primates.Human, from seed) (*hair.Groom, error) {
+	style, err := row.hairStyle(from)
+	if err != nil || (style.Scalp == nil && style.Body == nil) {
+		return nil, err
+	}
+	return body.Groom(style)
+}
+
+func adultHumanFrame(pose *primates.HumanPose, gaze primates.Gaze, groom *hair.Groom) (good, error) {
+	skin, err := pose.Surface(nil)
 	if err != nil {
 		return good{}, err
 	}
-	response, err := thing.NewSubsurface(thing.SubsurfaceProfile{
-		Radius: [3]float64{.0024, .00108, .00052},
-		Share:  .24,
-	})
+	eyes, err := pose.Eyes(gaze)
 	if err != nil {
 		return good{}, err
 	}
-	material := *skin.Material
-	material.Subsurface = response
-	skin.Material = &material
 	// The opaque eye exterior carries a narrower diffuse response than
 	// skin. Surface reflections and the iris reflectance retain their
 	// ordinary per-hit evaluation.
@@ -101,18 +140,10 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 		eyes[i].Material = &material
 	}
 	parts := []thing.Thing{skin, eyes[0], eyes[1]}
-	style, err := row.hairStyle(from)
-	if err != nil {
-		return good{}, err
-	}
-	if style.Scalp == nil && style.Body == nil {
+	if groom == nil {
 		return good{native: parts}, nil
 	}
-	groom, err := study.body.Groom(style)
-	if err != nil {
-		return good{}, err
-	}
-	fibres, err := groom.At(study.pose.Points())
+	fibres, err := groom.At(pose.Points())
 	if err != nil {
 		return good{}, err
 	}
@@ -121,8 +152,8 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 
 const longestStudyStrand = .058
 
-func (row adultHumanStudy) extent(seed) (maths.Box, error) {
-	study, err := row.posed()
+func (row adultHumanStudy) extent(from seed) (maths.Box, error) {
+	study, err := row.posed(from)
 	if err != nil {
 		return maths.Box{}, err
 	}

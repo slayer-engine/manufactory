@@ -22,6 +22,14 @@ posed points in the same order. Apply the same world transform to those
 parts and the skin. Draw the returned parts with their normal surface
 materials.
 
+`Layer.Units` can place two to four candidate follicles near each
+sampled centre. The centre count is divided by the group size, so
+`Density` continues to measure individual candidate shafts per square
+metre. `Spread` bounds their rest-space offsets. Offsets shorten at
+triangle boundaries. The profile keeps or rejects each candidate
+separately, and each member retains individual barycentric weights.
+Use the zero value for independent roots.
+
 A scalp layer can vary coverage, shaft length, and flow at the front,
 temples, nape, and part. Choose a flow field that points away from the
 part and adjust with the crown and curl. For shorter body fibres, mask the
@@ -91,3 +99,44 @@ following eases after the join and the clearance floor remains.
 chart into the measured root frame. The whole path still deforms
 with the follicle frame. These controls can also shape a hanging
 coat or other rooted appendage.
+
+`ShaftTaper` controls where a shaft starts narrowing and the radius it
+approaches just before the last cap. The zero value keeps the original
+pointed fibre. An authored crop can retain the main shaft diameter
+farther along a cut end. This changes the geometry rather than its
+material or coverage.
+
+Set `Strand.GuideEnd` to stop along a cubic guide while keeping its
+follicle and initial course. The zero value uses the entire guide.
+The fraction is in curve parameter space. Taper is applied over the
+shaft that remains, and guide pins and clearance are evaluated along
+that portion of the original curve. A layer can feather its lengths
+along a coat boundary while keeping neighbouring shafts on related
+paths.
+
+`NewSurfaceGuides` seeds sparse guide anchors at vertices. It selects
+nearby anchors by path length along eligible skin edges, retaining
+up to four per vertex. `Weights` blends those choices at a follicle
+using the triangle weights. Assign separate regions along a part or
+a species-specific skin boundary to prevent guide blending through it.
+The resulting weights can drive guide headings, lofts or control points.
+The edge graph approximates surface distance. Rendering still uses
+independently rooted strands.
+
+`GuideWeights.Leaders` combines an anchor's contributions from all
+three corners before comparing anchors. A profile can blend toward
+one lock where its guide clearly leads and ease back to the shared
+field as the two strongest weights approach one another. This gives
+the authored lock a continuous blend at a boundary between guides.
+
+`NewPinSurface` indexes a selected chart region. Use `Project` to get
+the nearest attachment and check the returned chart point against
+your habitat before assigning it to a strand's `GuidePins`. A pin
+blends a cubic handle toward its own face, carried through poses by
+barycentric weights and lifted in metres along the posed normal. The
+correction fades before the first cubic ends, conserving the join
+tangent and the free tail. A pin targets a control handle. The shaft
+need not pass through that point. Projection uses local Euclidean
+distance. Limit the indexed region and reject distant projections on
+folded or layered chart surfaces. Clearance still applies at sampled
+ring centres.

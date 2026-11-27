@@ -9,7 +9,7 @@ import (
 	"github.com/janearc/slayer/maths/noise"
 )
 
-func (spec ScalpHair) mediumLayers() ([]hair.Layer, error) {
+func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 	if spec.Density == 0 {
 		spec.Density = 370_000
 	}
@@ -32,16 +32,20 @@ func (spec ScalpHair) mediumLayers() ([]hair.Layer, error) {
 		!between(spec.Length, .12, .34) || !between(spec.SideLength, .09, .28) ||
 		!between(spec.NapeLength, .05, .22) || !between(spec.Radius, .000015, .00015) ||
 		!between(spec.Part, -.038, .038) || !between(spec.Wavelength, .07, .30) ||
-		!between(spec.Curl, 0, 1) || !spec.Line.valid() {
+		!between(spec.Curl, 0, 1) || !between(spec.MediumSweep, 0, 1) ||
+		!between(spec.CrownLift, 0, 1) || !spec.Line.valid() {
 		return nil, fmt.Errorf("adult human: medium hair requires a material and supported cut controls")
 	}
-	locks := hair.Clumps{Seed: noise.Mix(spec.Seed ^ 0x6d69646c6f636b), Spacing: .023}
+	guides, err := spec.mediumGuideField(surface)
+	if err != nil {
+		return nil, err
+	}
 	layer := func(population scalpPopulation, seed uint64, count float64, steps, sides int) hair.Layer {
 		return hair.Layer{
 			Seed: seed, Density: count * spec.Density, Segments: steps, Sides: sides,
 			Material: spec.Material, FaceFilter: scalpFace, SkinGap: .00025,
 			Profile: func(site hair.Site) hair.Strand {
-				return spec.mediumStrand(mediumRoot{site: site, population: population, locks: locks})
+				return spec.mediumStrand(mediumRoot{site: site, population: population, guides: guides})
 			},
 		}
 	}
@@ -56,7 +60,7 @@ func (spec ScalpHair) mediumLayers() ([]hair.Layer, error) {
 type mediumRoot struct {
 	site       hair.Site
 	population scalpPopulation
-	locks      hair.Clumps
+	guides     mediumGuides
 }
 
 func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
@@ -65,10 +69,10 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 	edge := spec.Line.edge(point, spec.Seed)
 	inside := maths.Smooth(.002, .025, edge.depth)
 	high := maths.Smooth(1.580, 1.685, point.Y)
-	againstPart := spec.partDistance(point)
-	partExtent := maths.Smooth(-.041, -.019, point.Z) * maths.Smooth(1.598, 1.651, point.Y)
-	nearPart := 1 - maths.Smooth(.00065, .0029, math.Abs(againstPart))
-	covered := edge.coverage(root.population) * (1 - .74*partExtent*nearPart)
+	againstPart := spec.mediumPart(point)
+	partExtent := mediumPartExtent(point)
+	nearPart := 1 - maths.Smooth(.00030, .00155, math.Abs(againstPart))
+	covered := edge.coverage(root.population) * (1 - .32*partExtent*nearPart)
 	if root.population == scalpLoose {
 		covered *= inside * high
 	}
@@ -87,91 +91,167 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 		}
 	}
 
-	anchor := root.locks.BlendTarget(point, .0053)
-	lock := noise.Gradient(spec.Seed+34, 32*anchor.X, 32*anchor.Y, 32*anchor.Z)
-	side := math.Copysign(1, againstPart)
-	crown := max(0, site.ChartNormal.Y) * high
-	behind := maths.Smooth(.002, .071, -point.Z) * (1 - .48*partExtent)
-	reach := mediumReach{side: side, crown: crown, behind: behind, inside: inside, grain: grain, lock: lock}
+	reach := spec.mediumShape(point, site.ChartNormal, inside, grain)
+	lock := reach.lock
+	taper := hair.ShaftTaper{Start: .84 + .017*lock, TipShare: .48}
+	guideEnd := 1.
 	if root.population == scalpMargin {
 		radius *= .78
-		reach.trim = .23
+		reach.trim = mediumMarginTrim(inside)
+		taper = hair.ShaftTaper{Start: .73, TipShare: .34}
+		// The fine edge follows the same track as the nearby locks.
+		// As roots approach the hairline, their guided lengths step
+		// down into the independent short fringe.
+		guideEnd = mix(.32, 1, maths.Smooth(.000, .017, edge.depth+.003*edge.stagger))
 	} else if root.population == scalpLoose {
 		radius *= .72
-		reach.trim = -.09
+		reach.trim = -.07
+		taper = hair.ShaftTaper{}
 	}
 
-	release, end := spec.mediumTargets(point, anchor, reach)
-	flow, guide, length := spec.mediumArc(site, release, end, reach)
+	targets := root.guides.blend(site, reach, spec.mediumTargets(point, site.ChartNormal, reach), root.population)
+	flow, guide, length := spec.mediumArc(site, targets, reach)
+	var pins hair.GuidePins
+	if root.population != scalpLoose {
+		pins = spec.mediumPartPins(root.guides.pins, site, againstPart)
+		if pins.Lead == (hair.GuidePin{}) {
+			pins.Lead = spec.mediumHairlinePin(root.guides.pins, site, edge, againstPart)
+		}
+	}
+	if spec.CrownLift > 0 && root.population == scalpMain && pins == (hair.GuidePins{}) {
+		pins.Bend = spec.mediumCrownPin(root.guides, site, targets.heading, edge, againstPart)
+	}
 	return hair.Strand{
 		Coverage: covered, Flow: flow, Radius: radius, Length: length,
-		Guide: guide, SkinFollow: .43 + .24*(1-crown),
+		Guide: guide, GuideEnd: guideEnd, Pins: pins, Taper: taper, SkinFollow: .55 + .21*reach.behind,
 	}
 }
 
 type mediumReach struct {
 	side, crown, behind, inside float64
-	grain, lock, trim           float64
+	grain, lock, trim, nearLine float64
+	rearCourse                  float64
+}
+
+func mediumMarginTrim(inside float64) float64 {
+	return mix(.35, .16, inside)
 }
 
 // mediumTargets lays out the end of the scalp sweep and the end of the
-// hanging lock. In front, hair moves outward then behind the temples.
-// At the occiput it continues down the back alongside adjacent locks.
-func (spec ScalpHair) mediumTargets(point, anchor maths.Vec, shape mediumReach) (maths.Vec, maths.Vec) {
-	group := anchor.Sub(point)
+// hanging lock. In front, the part separates the sweeps toward the
+// temples. Beyond the part, both sides can flow down the occiput.
+func (spec ScalpHair) mediumTargets(point, normal maths.Vec, shape mediumReach) mediumTargets {
 	nape := shape.behind * (1 - shape.crown)
 	length := mix(mix(spec.SideLength, spec.NapeLength, nape), spec.Length, shape.crown)
 	length *= (.82 + .18*shape.inside) * (1 - shape.trim)
-	sideX := shape.side * (.094 + .010*shape.crown + .0035*shape.lock)
-	turn := math.Copysign(.008*shape.crown, point.X+.008)
+	sideX := shape.side * (.086 + .012*shape.crown + .005*shape.lock)
+	hand := 1.
 	if spec.CounterClockwise {
-		turn = -turn
+		hand = -1
 	}
-	backX := point.X*.88 + .007*shape.side + .25*group.X + turn
+	turn := hand * math.Copysign(.008*shape.crown, point.X+.008)
+	backX := point.X*.90 + .005*shape.side + turn
 	release := maths.V(
 		mix(sideX, backX, shape.behind),
-		point.Y-.014-.29*length+.003*shape.grain,
-		mix(.38*point.Z-.021, min(-.088, point.Z-.019), shape.behind)+.39*group.Z,
+		point.Y-.011-.27*length+.004*shape.lock+.002*shape.grain,
+		mix(.37*point.Z-.023, min(-.074, point.Z-.010), shape.behind),
 	)
-	tuck := .011 + .005*shape.lock
+	cut := 1.529 - .31*length - .012*nape
+	drop := mix(release.Y-.40*length, cut, .64) + .012*shape.lock + .004*shape.grain
+	drop = min(release.Y-.020, drop)
+	tuck := .005 + .006*shape.lock
+	backDepth := -.072 - .20*(drop-1.481)
 	end := maths.V(
-		mix(sideX-shape.side*tuck, backX*1.09, shape.behind)+.40*group.X,
-		release.Y-.42*length+.008*shape.lock+.007*shape.grain,
-		release.Z-.014+.36*group.Z+.005*shape.grain,
+		mix(sideX-shape.side*tuck, backX*.93, shape.behind),
+		drop,
+		mix(release.Z-.010, backDepth, shape.behind)+.003*shape.grain,
 	)
-	return release, end
+	// The part ends on the crown. In its rear continuation the
+	// paths favour the same posterior direction and bend gently
+	// with the whorl. The follicles remain independently sampled.
+	whorl := hand * (.004 + .008*bell((point.Z+.038)/.026))
+	alongBack := .84*point.X + whorl
+	release.X = mix(release.X, alongBack, shape.rearCourse)
+	release.Z = mix(release.Z, -.103+.004*shape.lock, shape.rearCourse)
+	end.X = mix(end.X, .92*alongBack, shape.rearCourse)
+	end.Z = mix(end.Z, backDepth+.004*shape.grain, shape.rearCourse)
+	targets := mediumTargets{release: release, tip: end}
+	spec.drapeMedium(point, shape, &targets)
+	targets.heading = mediumHeading(point, normal, targets.release, shape)
+	return targets
+}
+
+// drapeMedium lets the broader side of an offset part arc forward
+// over the cheek-side locks. The opposite side sweeps behind the ear.
+// The front and crown roots carry the sweep into the free lengths
+// while the low side and rear lengths stay closer to the base cut.
+func (spec ScalpHair) drapeMedium(point maths.Vec, shape mediumReach, targets *mediumTargets) {
+	front := maths.Smooth(-.042, .054, point.Z)
+	high := maths.Smooth(1.545, 1.671, point.Y)
+	width := spec.MediumSweep * front * (.31 + .69*high) * (1 - shape.rearCourse)
+	side := shape.side
+	lean := -side * math.Tanh(spec.Part/.017)
+	span := mix(spec.SideLength/.171, spec.Length/.234, shape.crown)
+	targets.release = targets.release.Add(maths.V(
+		side*width*(.001+.005*lean), width*(.003+.008*lean), width*(.010+.031*lean),
+	))
+	targets.tip = targets.tip.Add(maths.V(
+		side*width*(.002+.004*lean), -width*span*(.006+.027*lean), width*(.007+.029*lean),
+	))
+	targets.tip.Y = min(targets.tip.Y, targets.release.Y-.017)
+	targets.bend = maths.V(
+		side*width*(.005+.003*lean), 0, width*(.006+.011*lean),
+	)
+	targets.lift = width * (.001 + .0016*lean) * high
+	targets.fall = width
 }
 
 // mediumArc maps the authored offsets into a physical follicle frame.
 // It makes the base cubic leave the surface smoothly, then gives the
 // second cubic the same join tangent and independently shaped ends.
-func (spec ScalpHair) mediumArc(site hair.Site, release, end maths.Vec, shape mediumReach) (maths.Vec, hair.Guide, float64) {
+func (spec ScalpHair) mediumArc(site hair.Site, targets mediumTargets, shape mediumReach) (maths.Vec, hair.Guide, float64) {
 	point, normal := site.Chart, site.Normal
-	first := release.Sub(point)
-	direction := first.Add(maths.V(.032*shape.side*(1-shape.behind), .031*shape.crown, -.012))
-	flow := site.ChartFlow(direction)
+	flow := site.ChartFlow(targets.heading)
 	flow = flow.Sub(normal.Scale(flow.Dot(normal))).Unit()
 	if flow == (maths.Vec{}) {
 		away := site.ChartFlow(scalpCourse(site.ChartNormal))
 		flow = away.Sub(normal.Scale(away.Dot(normal))).Unit()
 	}
 	transverse := normal.Cross(flow).Unit()
-	local := func(target maths.Vec) maths.Vec {
-		offset := site.ChartVector(target.Sub(point))
+	local := func(displacement maths.Vec) maths.Vec {
+		offset := site.ChartVector(displacement)
 		return maths.V(offset.Dot(flow), offset.Dot(normal), offset.Dot(transverse))
 	}
-	join := local(release)
+	join := local(targets.release.Sub(point))
 	join.X = max(.012, join.X)
-	last := local(end)
-	lead := maths.V(.24*join.X, .008+.013*shape.crown-.012*shape.trim, .12*join.Z)
-	bend := maths.V(.73*join.X, .53*join.Y+.013+.013*shape.crown, .80*join.Z)
-	tail := last.Scale(.73).Add(join.Scale(.27))
-	tail.Y += .008 + .002*shape.grain
+	last := local(targets.tip.Sub(point))
+	rear := site.ChartVector(maths.V(0, 0, -1)).Dot(transverse)
+	lift := .006 + .007*shape.crown + .003*shape.lock - .008*shape.trim + targets.lift
+	lift = max(.0008, lift)
+	lead := maths.V((.24-.079*shape.nearLine)*join.X, lift,
+		.12*join.Z+.018*shape.nearLine*rear)
+	bend := maths.V(.73*join.X, .55*join.Y+.010+.010*shape.crown+.006*shape.lock, .78*join.Z)
+	tail := last.Scale(.73).Add(join.Scale(.27)).Add(local(targets.bend))
+	tail.Y += .005 + .003*shape.lock
+	if targets.fall > 0 {
+		// End the sweep in a descent and put the terminal handle above
+		// the tip. The lock can keep its forward offset without bowing
+		// sideways near the ear or turning back up at its end.
+		down := local(maths.V(0, -1, 0)).Unit()
+		fall := last.Sub(join)
+		exit := fall.Unit().Add(down).Unit()
+		approach := join.Sub(exit.Scale(min(.027, .50*fall.Len())))
+		approach.X = max(.32*join.X, min(.94*join.X, approach.X))
+		bend = mixPoint(bend, approach, .64*targets.fall)
+		drop := max(.017, targets.release.Y-targets.tip.Y)
+		terminal := last.Add(local(maths.V(0, .35*drop, 0)))
+		tail = mixPoint(tail, terminal, targets.fall)
+	}
 	const split = .55
 	start := join.Add(join.Sub(bend).Scale((1 - split) / split))
 	length := max(lead.Len(), bend.Len(), join.Len(), start.Len(), tail.Len(), last.Len()) + .0002
 	unit := 1 / length
-	width := .068 * spec.Curl * (.45 + .55*shape.inside)
+	width := .053 * spec.Curl * (.45 + .55*shape.inside)
 	guide := hair.Guide{
 		Lead: lead.Scale(unit), Bend: bend.Scale(unit), Tip: join.Scale(unit),
 		Tail: hair.GuideTail{At: split, Bend: tail.Scale(unit), Tip: last.Scale(unit)},
@@ -181,4 +261,12 @@ func (spec ScalpHair) mediumArc(site hair.Site, release, end maths.Vec, shape me
 		},
 	}
 	return flow, guide, length
+}
+
+// mediumPart turns laterally from the forehead before losing the line
+// in the crown. Its offsets are small on the scale of the style.
+func (spec ScalpHair) mediumPart(point maths.Vec) float64 {
+	stagger := noise.Gradient(spec.Seed+27, 92*point.Z, .61, 0)
+	bend := .006 * math.Sin(54*(point.Z+.012))
+	return spec.partDistance(point) - bend - .0027*stagger
 }

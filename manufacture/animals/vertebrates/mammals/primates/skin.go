@@ -54,19 +54,28 @@ func (s Torso) Optics(p maths.Vec, seed uint64) SkinResponse {
 	return s.optics(p, seed, 0)
 }
 
+var skinDiffusionRadius = [3]float64{.0024, .00108, .00052}
+
 func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse {
+	return s.opticsWithAbsorption(p, seed, footprint, skinAbsorption{}, BreastForm{})
+}
+
+func (s Torso) opticsWithAbsorption(p maths.Vec, seed uint64, footprint float64,
+	absorption skinAbsorption, breasts BreastForm,
+) SkinResponse {
 	side, _, sign := s.side(p.X)
 	tone := s.areolarTone.Right
 	if sign > 0 {
 		tone = s.areolarTone.Left
 	}
+	form := breasts.side(sign)
 	x, y := s.landmarks(side)
-	u := (math.Abs(p.X) - x) / side.AreolaRadius
-	v := (p.Y - y + .008) / (.93 * side.AreolaRadius)
+	x += form.RootOutward
+	u, v := form.areolarChart(side, p, x, y)
 	angle := math.Atan2(v, u)
-	micro := noise.Gradient(seed+1, p.X*760, p.Y*760, p.Z*760)
-	coarse := noise.Gradient(seed+4, p.X*19, p.Y*19, p.Z*19)
-	fine := noise.Gradient(seed+8, p.X*78, p.Y*78, p.Z*78)
+	micro := skinGrain(p, seed+1, 760, footprint)
+	coarse := skinGrain(p, seed+4, 19, footprint)
+	fine := skinGrain(p, seed+8, 78, footprint)
 	margin := 1 + .050*math.Sin(3*angle+.9+.31*sign) +
 		.039*math.Sin(5*angle-1.2-.24*sign) + .060*fine
 	d := math.Hypot(u+.055*v, v) / margin
@@ -75,11 +84,13 @@ func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse 
 		papilla, tubercle = areolarRelief(u, v, sign)
 	}
 	anterior := maths.Smooth(.008, .072, p.Z)
+	if form.WithoutAreola {
+		anterior = 0
+	}
 	// Keep a continuous plateau before the soft outer transition.
 	// Fine fluctuations in the edge fade at a coarse pixel footprint.
-	edgeGrain := micro * (1 - maths.Smooth(.32, 1, 760*footprint))
 	inner := .76 - .11*tone.EdgeFeather
-	outer := 1.15 + .09*tone.EdgeFeather + .045*edgeGrain
+	outer := 1.15 + .09*tone.EdgeFeather + .045*micro
 	areola := (1 - maths.Smooth(inner, outer, d)) * anterior
 	centre := .62*papilla + .38*maths.Smooth(.14, .70, papilla)
 	papilla *= areola
@@ -95,12 +106,14 @@ func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse 
 	melanin := .033 + .83*s.Melanin + .74*s.Melanin*s.Melanin +
 		.033*coarse + .016*fine + .047*axilla + .018*shoulder
 	blood := .16 + .42*s.Vascular + .044*coarse + .056*shoulder + .064*clavicle + .032*chest
+	if absorption != (skinAbsorption{}) {
+		melanin = max(0, melanin+absorption.melanin)
+		blood = max(0, blood+absorption.blood)
+	}
 	if areola > 0 {
 		// A separate millimetre-scale pigment field sits inside the taper.
 		// It stays on the rest chart and carries no shading or relief.
-		const grainRate = 230
-		grain := noise.Gradient(seed+17, p.X*grainRate, p.Y*grainRate, p.Z*grainRate)
-		grain *= 1 - maths.Smooth(.32, 1, grainRate*footprint)
+		grain := skinGrain(p, seed+17, 230, footprint)
 		localMelanin, localBlood := s.areolarAbsorption(tone, patch, sign, fine, grain)
 		melanin = max(0, melanin+localMelanin)
 		blood = max(0, blood+localBlood)
@@ -117,5 +130,13 @@ func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse 
 		c = s.paint.At(c, p, footprint)
 	}
 	rough := .70 + .07*fine - .068*areola - .040*papilla + .021*tubercle + .012*shoulder + .019*axilla
-	return SkinResponse{Colour: c, Roughness: rough, DermalShare: .28 - .12*s.Melanin + .025*coarse, Radius: [3]float64{.0024, .00108, .00052}}
+	return SkinResponse{Colour: c, Roughness: rough, DermalShare: .28 - .12*s.Melanin + .025*coarse, Radius: skinDiffusionRadius}
+}
+
+func skinGrain(point maths.Vec, seed uint64, rate, footprint float64) float64 {
+	share := 1 - maths.Smooth(.32, 1, rate*footprint)
+	if share == 0 {
+		return 0
+	}
+	return share * noise.Gradient(seed, point.X*rate, point.Y*rate, point.Z*rate)
 }

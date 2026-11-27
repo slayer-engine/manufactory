@@ -49,7 +49,8 @@ travels linearly and holds its last position.
 
 Between pose keys, rotations take the shortest quaternion arc, using a
 normalized linear blend for nearby orientations. The translation in
-`Pose.Carried` is linear in figure space. The scene root encloses that
+`Pose.Carried` follows a straight path in figure space. Use
+`WithSmoothTiming` on the clip for eased motion that settles at each key. The scene root encloses that
 figure-space movement and can apply its own rotation or uniform scale.
 
 Skin vertices deform in figure space. `Surface` puts the sampled root
@@ -67,3 +68,11 @@ The rest-space paint path currently needs the CPU renderer.
 Placement and poses describe authored motion. There is no foot contact
 or locomotion solver to keep a stance planted during travel, and no
 collision, muscle, or volume conservation model in this composition.
+
+For a maker that adds tissue or builds several parts, keep that maker's
+native assembly. `primates.Human.WithClip` pairs the clip with the native
+skin. At each time the maker uses one sample for the skin, the head frame
+that carries the eyes, and the triangles that carry the groom. The
+[studio reach](../../doc/native-human-study.md#timed-reach) demonstrates
+this path in a Slayer set. Timed makers can use
+`manufacture.PrepareDeformation` to retain rest data between frames.

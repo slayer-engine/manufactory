@@ -3,9 +3,10 @@ package skeleton
 import (
 	"cmp"
 	"fmt"
-	"maps"
 	"slices"
 	"time"
+
+	"github.com/janearc/slayer/maths"
 )
 
 // PoseKey is a complete pose at an elapsed time. A joint omitted from a
@@ -18,8 +19,9 @@ type PoseKey struct {
 // PoseClip holds authored keys and a snapshot of their skeleton. Sampling
 // needs no playhead and can be done in any order or concurrently.
 type PoseClip struct {
-	bones Skeleton
-	keys  []PoseKey
+	bones  Skeleton
+	keys   []PoseKey
+	smooth bool
 }
 
 // NewPoseClip checks the skeleton and keys, then keeps its own copies.
@@ -47,7 +49,7 @@ func (skeleton *Skeleton) NewPoseClip(keys []PoseKey) (*PoseClip, error) {
 			return nil, fmt.Errorf("skeleton: key %d at %v: %w", i+1, key.At, err)
 		}
 	}
-	bones := Skeleton{bones: slices.Clone(skeleton.bones), byName: maps.Clone(skeleton.byName)}
+	bones := skeleton.snapshot()
 	return &PoseClip{bones: bones, keys: slices.Clone(keys)}, nil
 }
 
@@ -76,9 +78,17 @@ func (clip *PoseClip) Duration() time.Duration {
 	return clip.keys[len(clip.keys)-1].At
 }
 
+// WithSmoothTiming returns a clip that eases in and out of each key. It
+// shares the original clip's immutable skeleton and keys. Use it for a
+// sequence whose root and joints should come to rest at every key.
+func (clip PoseClip) WithSmoothTiming() *PoseClip {
+	clip.smooth = true
+	return &clip
+}
+
 // At gives the pose at elapsed time. Before the first key and after the
-// last it holds that endpoint. Between keys the root shifts linearly and
-// each rotation takes its shortest arc. A zero clip gives the rest pose.
+// last it holds that endpoint. Each rotation takes its shortest arc and
+// root translation follows a straight path. A zero clip gives the rest pose.
 func (clip *PoseClip) At(elapsed time.Duration) Pose {
 	if clip == nil || len(clip.keys) == 0 {
 		return Pose{}
@@ -95,6 +105,9 @@ func (clip *PoseClip) At(elapsed time.Duration) Pose {
 	}
 	from, to := clip.keys[i-1], clip.keys[i]
 	share := float64(elapsed-from.At) / float64(to.At-from.At)
+	if clip.smooth {
+		share = maths.Smooth(0, 1, share)
+	}
 	return betweenPoses(from.Pose, to.Pose, share)
 }
 

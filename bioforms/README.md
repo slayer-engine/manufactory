@@ -8,8 +8,9 @@ paint created separately from the mesh. Metal currently refuses painted
 meshes carrying rest points.
 
 `pigment.NewPaint` takes an ordered list of layers in that chart.
-`pigment.Spots` gives seeded freckles. `NewPatch` gives a shallow
-ellipsoid for a blemish. `NewStroke` makes lines for scars and tattoo
+`pigment.Spots` gives a seeded point-sampled field. `NewScatter` gives a
+footprint-filtered field for freckles, blemishes or speckles. `NewPatch`
+gives a shallow ellipsoid for a blemish. `NewStroke` makes lines for scars and tattoo
 outlines. Combine strokes for a design or supply a custom `Mask` for a
 filled shape or an anatomy-specific region. Keep custom masks read-only
 during rendering. Layer colours are linear RGB. Freckles and tattoos
@@ -24,7 +25,48 @@ native torso material. `primates.AdultHuman().WithPaint(paint)` applies the
 same layers to the [native human exterior](../doc/model/bioform/human/README.md#skin-tone-and-marks)
 through the constructor's default posed material. An empty stack
 preserves the unmarked texture. Strokes and patches soften under a wider
-footprint. The seeded spot field is sampled at a point.
+footprint.
+
+## Scattered marks
+
+Give `pigment.NewScatter` a seed, a cell spacing, a maximum radius, a
+density and a feather share. It generates mark centres and individual
+sizes. An optional `Region` mask restricts coverage in the same chart.
+Set each field's pigment through a `Paint` layer. The adult detail study
+uses separate scatter fields for freckles and blemishes. Layers with
+different seeds and sizes can also describe speckled skin on an animal.
+
+Scatter approximates pixel coverage by widening and attenuating small
+marks, then fading unresolved fields away. Choose the base palette for
+the wider view. Footprint filtering uses a scalar width in the chart's
+units.
+
+## Mottling
+
+`pigment.Mottle` gives a signed local pigment shift. Its seed selects the
+field, its scale sets the coarsest lattice spacing, and its strength sets
+the maximum magnitude. Supply an unwrapped rest point in the same units
+as the scale. Multiply the shift by a smooth anatomical mask to place it
+on the face, the sides of a trunk, or the back of a flipper. The finer
+octaves fade as the footprint approaches their spacing, an approximation
+to averaging. At a wide enough footprint the shift is zero. A posed
+mesh uses the posed footprint as an estimate of chart width.
+
+The native adult uses separate seeded shifts for melanin and vascular
+absorption. The python profiles use the same field to vary their authored
+saddle or net palettes before adding the pale underside and facial marks.
+Snake books can set `pattern.mottle` with `seed`, `scale` in metres and
+`strength` from zero to one. `pattern.warp` accepts the same controls for
+irregular dorsal contours. Its field shifts the longitudinal and angular
+coordinates independently and tapers before the flank islands. Each
+block is optional. The placed kind mixes its specimen seed with each
+field's seed.
+
+A marine reptile texture can use the same field in its own body chart,
+layered under a dorsal or ventral colour mask. Mosasaur fossils preserve
+evidence of eumelanin. The choice and placement of mottling for a
+mosasaur reconstruction are illustrative.
+[Fossil skin pigmentation](https://www.nature.com/articles/nature12899).
 
 ## Diffuse transport in the CPU renderer
 
@@ -103,6 +145,8 @@ The RGB Gaussian approach follows the irradiance filtering principle in
 
 The [finite-layer optics](../doc/model/bioform/tissue-layers.md) package
 computes diffuse reflectance and transmission through a material stack.
-A separate mesh query finds the interior chord between surface crossings
-on a closed posed mesh. They are available to Go callers. The renderer
-currently exposes only lateral surface diffusion.
+`thing.Material.ThinTissue` opts a closed mesh into visible RGB CPU
+transmission along a normal chord. This response reserves a share of
+the existing local and lateral diffuse reflection and uses illumination
+at the paired point across the mesh. See the same page for its geometry,
+lighting and material limits and the backlit slab study.

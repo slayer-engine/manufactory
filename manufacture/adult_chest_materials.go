@@ -1,10 +1,8 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 type chestMaterialStudy struct {
@@ -68,29 +66,6 @@ func (row chestMaterialStudy) extent(from seed) (maths.Box, error) {
 }
 
 func (row chestMaterialStudy) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
 	spec := primates.AdultHuman().WithSkinTone(row.skin).WithAreolarTone(row.region)
-	human, err := primates.NewHuman(spec)
-	if err != nil {
-		return good{}, err
-	}
-	pose, err := human.Pose(skeleton.Pose{})
-	if err != nil {
-		return good{}, err
-	}
-	skin, err := pose.Surface(nil)
-	if err != nil {
-		return good{}, err
-	}
-	response, err := thing.NewSubsurface(thing.SubsurfaceProfile{
-		Radius: [3]float64{.0024, .00108, .00052},
-		Share:  .24,
-	})
-	if err != nil {
-		return good{}, err
-	}
-	skin.Material.Subsurface = response
-	return good{native: []thing.Thing{skin}}, nil
+	return (nativeChestStudy{spec}).made(from)
 }

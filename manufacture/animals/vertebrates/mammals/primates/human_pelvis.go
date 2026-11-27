@@ -145,7 +145,7 @@ func pubicLoft(stations []limbSection, rows int, join float64,
 		},
 		detail: detail,
 		weight: func(at float64, _ maths.Vec, root jointWeights) jointWeights {
-			return jointWeights{"pelvis", root.joint, root.share * (1 - maths.Smooth(0, .32, at))}
+			return blendWeight("pelvis", root.joint, root.share*(1-maths.Smooth(0, .32, at)))
 		},
 	}
 }
