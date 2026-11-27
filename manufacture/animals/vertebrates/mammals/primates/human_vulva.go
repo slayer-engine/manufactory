@@ -39,29 +39,57 @@ func femalePubicAngle(angle, y float64) float64 {
 	return angle - .40*fromFront*support
 }
 
-// femalePubicPad carries the lower pubic skin below the pelvic frame.
-// The pad tapers into the inguinal skin before it meets the thigh roots.
-func femalePubicPad(point, chart maths.Vec, angle float64) (maths.Vec, maths.Vec) {
-	if chart.Y >= .932 {
-		return point, chart
+// femalePelvicCuff carries the complete lower pubic skin below the trunk
+// before the two thigh surfaces branch. The anterior part remains ordered
+// by height so its relief cannot turn into an overlapping flap.
+func (model *humanMesh) femalePelvicCuff(root [2][]int, form VulvarForm) [2][]int {
+	const rows = 28
+	var joins [humanAround]skinJoin
+	for i, index := range root[0] {
+		point := model.vertices[index].point
+		above := model.vertices[root[1][i]].point
+		angle := 2 * math.Pi * float64(i) / humanAround
+		front := maths.Smooth(.51, .99, math.Cos(angle))
+		mons := front * bell(point.X/.071)
+		lobes := bell((math.Abs(point.X)-.012)/.010) * form.OuterFullness
+		cleft := bell(point.X / .0063)
+		drop := .020 + .027*mons + front*(.0030*lobes-.0024*cleft)
+		lower := maths.V(point.X*(1-.026*(1-mons)), point.Y-drop, point.Z-.020*mons)
+		incoming := point.Sub(above)
+		tangent := incoming.Scale(-drop / incoming.Y)
+		leaving := maths.V(1.3*(lower.X-point.X), -drop, -.032*mons)
+		joins[i] = skinJoin{point, tangent, lower, leaving}
 	}
-	front := maths.Smooth(.73, .972, math.Cos(angle))
-	across := chart.X / .067
-	fill := front * bell(across) * (1 - maths.Smooth(.804, .931, chart.Y))
-	point.Y -= .037 * fill
-	point.Z += .0056 * fill
-	return point, mixPoint(chart, point, fill)
+	previous, rim := root[1], root[0]
+	for row := 1; row <= rows; row++ {
+		share := float64(row) / rows
+		next := make([]int, len(rim))
+		for i, join := range joins {
+			point := join.at(share)
+			angle := 2 * math.Pi * float64(i) / humanAround
+			front := maths.Smooth(.70, .985, math.Cos(angle))
+			padding := .0062 * front * bell(point.X/.049) * math.Sin(math.Pi*share)
+			point.Z += padding + front*maths.Smooth(0, .29, share)*form.relief(point)
+			source := model.vertices[root[0][i]]
+			chart := source.chart.Add(point.Sub(source.point))
+			next[i] = model.add(humanVertex{point: point, chart: mixPoint(chart, point, share),
+				weights: source.weights})
+		}
+		model.connect(next, rim)
+		previous, rim = rim, next
+	}
+	return [2][]int{rim, previous}
 }
 
 // femaleSaddle follows the underside of the pubis before curving back
 // into the perineum. Its anterior tangent follows the trunk skin.
 func femaleSaddle(front, back maths.Vec, share float64) maths.Vec {
 	point := mixPoint(front, back, maths.Smooth(0, 1, share))
-	point.Y -= .027 * math.Sin(math.Pi*share)
+	point.Y -= .013 * math.Sin(math.Pi*share)
 	return point
 }
 
-func (model *humanMesh) thighBoundary(trunk [][]int, bridge []int, side humanSide) skinBoundary {
+func (model *humanMesh) thighBoundary(trunk [2][]int, bridge []int, side humanSide) skinBoundary {
 	const half = humanAround / 2
 	var boundary skinBoundary
 	lateral := side.at(1, 0, 0)
@@ -87,16 +115,16 @@ func (model *humanMesh) thighBoundary(trunk [][]int, bridge []int, side humanSid
 	return boundary
 }
 
-// surface shapes both labial pairs across the front and underside of the
-// pubic skin. It preserves a continuous floor at the vestibular recesses.
-func (form VulvarForm) surface(point maths.Vec) maths.Vec {
+// relief shapes both labial pairs and retains a continuous floor at the
+// vestibular recesses. The calling chart determines the direction.
+func (form VulvarForm) relief(point maths.Vec) float64 {
 	x, y, z := point.X, point.Y, point.Z
 	if y <= .713 || y >= .844 || math.Abs(x) >= .064 || z <= -.081 {
-		return point
+		return 0
 	}
 	// Arc distance follows the shape down from the mons and back across
 	// its underside. Both trunk and thigh charts use the same distance.
-	course := .823 - y + .67*(.113-z)
+	course := .810 - y + .61*(.109-z)
 	window := maths.Smooth(.713, .741, y) * (1 - maths.Smooth(.812, .844, y)) *
 		(1 - maths.Smooth(.037, .064, math.Abs(x))) * maths.Smooth(-.081, -.073, z)
 	folds := form.labialFolds(x, course)
@@ -108,12 +136,12 @@ func (form VulvarForm) surface(point maths.Vec) maths.Vec {
 	introitus := .0014 * bell(x/.0046) * bell((course-.074)/.010)
 	perineum := .0015 * bell(x/.0095) * bell((course-.109)/.022)
 	analRelief := -.0024 * bell(x/.0064) * bell((z+.056)/.0090)
-	depth := window * (folds + hood + glans + perineum + analRelief - urethra - introitus)
-	// Anterior folds face forward. Posterior relief follows the underside
-	// of the saddle into the perineum.
-	forward := .921 * maths.Smooth(.018, .110, z)
-	point.Y -= math.Sqrt(1-forward*forward) * depth
-	point.Z += forward * depth
+	return window * (folds + hood + glans + perineum + analRelief - urethra - introitus)
+}
+
+func (form VulvarForm) underside(point maths.Vec, share float64) maths.Vec {
+	point.Y -= form.relief(point) * maths.Smooth(.04, .26, share) *
+		(1 - maths.Smooth(.72, .96, share))
 	return point
 }
 
@@ -158,23 +186,12 @@ func femaleAdductor(point maths.Vec, side float64) maths.Vec {
 	return point
 }
 
-func (model *humanMesh) shapeFemaleSaddle(trunk [][]int, first int, form VulvarForm) {
-	apply := func(index int) {
-		vertex := &model.vertices[index]
-		point := vertex.point
-		if vertex.site.part == legPart {
-			point = femaleAdductor(point, vertex.site.side)
-		}
-		point = form.surface(point)
-		vertex.chart = vertex.chart.Add(point.Sub(vertex.point))
-		vertex.point = point
-	}
-	for _, row := range trunk {
-		for _, index := range row {
-			apply(index)
-		}
-	}
+func (model *humanMesh) shapeFemaleAdductors(first int) {
 	for i := first; i < len(model.vertices); i++ {
-		apply(i)
+		vertex := &model.vertices[i]
+		if vertex.site.part == legPart {
+			vertex.point = femaleAdductor(vertex.point, vertex.site.side)
+			vertex.chart = vertex.point
+		}
 	}
 }
