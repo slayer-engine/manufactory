@@ -63,12 +63,15 @@ func (model *humanMesh) femalePelvicCuff(root [2][]int, form VulvarForm) [2][]in
 	previous, rim := root[1], root[0]
 	for row := 1; row <= rows; row++ {
 		share := float64(row) / rows
+		// The pad reaches the unaltered trunk and femoral rows with
+		// zero slope. A plain sine would put a ridge on the upper seam.
+		round := math.Sin(math.Pi * share)
 		next := make([]int, len(rim))
 		for i, join := range joins {
 			point := join.at(share)
 			angle := 2 * math.Pi * float64(i) / humanAround
 			front := maths.Smooth(.70, .985, math.Cos(angle))
-			padding := .0062 * front * bell(point.X/.049) * math.Sin(math.Pi*share)
+			padding := .0062 * front * bell(point.X/.049) * round * round
 			point.Z += padding + front*maths.Smooth(0, .29, share)*form.relief(point)
 			source := model.vertices[root[0][i]]
 			chart := source.chart.Add(point.Sub(source.point))
