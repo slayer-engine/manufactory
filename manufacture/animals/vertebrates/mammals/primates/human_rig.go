@@ -83,24 +83,25 @@ type humanBone struct {
 	name, parent string
 	head, tail   maths.Vec
 	half         float64
+	site         proportionSite
 }
 
 func (anatomy humanAnatomy) skeleton() (*skeleton.Skeleton, error) {
 	bones := skeleton.New()
 	root := []humanBone{
-		{"pelvis", "", maths.V(0, .804, -.018), maths.V(0, .896, -.031), .083},
-		{"lumbar", "pelvis", maths.V(0, .896, -.031), maths.V(0, 1.08, -.039), .064},
-		{"thorax", "lumbar", maths.V(0, 1.08, -.039), maths.V(0, 1.36, -.018), .080},
-		{"neck", "thorax", maths.V(0, 1.36, -.018), maths.V(0, 1.465, -.011), .034},
-		{"head", "neck", maths.V(0, 1.465, -.011), maths.V(0, 1.675, -.011), .052},
+		{"pelvis", "", maths.V(0, .804, -.018), maths.V(0, .896, -.031), .083, proportionSite{}},
+		{"lumbar", "pelvis", maths.V(0, .896, -.031), maths.V(0, 1.08, -.039), .064, proportionSite{}},
+		{"thorax", "lumbar", maths.V(0, 1.08, -.039), maths.V(0, 1.36, -.018), .080, proportionSite{}},
+		{"neck", "thorax", maths.V(0, 1.36, -.018), maths.V(0, 1.465, -.011), .034, proportionSite{}},
+		{"head", "neck", maths.V(0, 1.465, -.011), maths.V(0, 1.675, -.011), .052, proportionSite{}},
 	}
 	for _, side := range humanSides {
 		root = append(root, side.bones()...)
 	}
 	for _, bone := range root {
 		half := bone.half * anatomy.spec.Stature / humanHeight
-		err := bones.Add(bone.name, bone.parent, anatomy.spec.point(bone.head),
-			anatomy.spec.point(bone.tail), half, half)
+		err := bones.Add(bone.name, bone.parent, anatomy.spec.measure(bone.head, bone.site),
+			anatomy.spec.measure(bone.tail, bone.site), half, half)
 		if err != nil {
 			return nil, err
 		}
@@ -111,17 +112,17 @@ func (anatomy humanAnatomy) skeleton() (*skeleton.Skeleton, error) {
 func (side humanSide) bones() []humanBone {
 	hand, foot := side.handDigits(), side.footDigits()
 	bones := []humanBone{
-		{side.name("clavicle"), "thorax", side.at(.017, 1.331, .046), side.shoulder(), .010},
-		{side.name("upper-arm"), side.name("clavicle"), side.shoulder(), side.elbow(), .025},
-		{side.name("forearm"), side.name("upper-arm"), side.elbow(), side.wrist(), .018},
-		{side.name("hand"), side.name("forearm"), side.wrist(), side.at(.260, .745, -.001), .024},
-		{side.name("thigh"), "pelvis", side.hip(), side.knee(), .043},
-		{side.name("shin"), side.name("thigh"), side.knee(), side.ankle(), .027},
-		{side.name("foot"), side.name("shin"), side.ankle(), side.at(.100, .020, .120), .027},
+		{side.name("clavicle"), "thorax", side.at(.017, 1.331, .046), side.shoulder(), .010, proportionSite{}},
+		{side.name("upper-arm"), side.name("clavicle"), side.shoulder(), side.elbow(), .025, hand.site},
+		{side.name("forearm"), side.name("upper-arm"), side.elbow(), side.wrist(), .018, hand.site},
+		{side.name("hand"), side.name("forearm"), side.wrist(), side.at(.260, .745, -.001), .024, hand.site},
+		{side.name("thigh"), "pelvis", side.hip(), side.knee(), .043, foot.site},
+		{side.name("shin"), side.name("thigh"), side.knee(), side.ankle(), .027, foot.site},
+		{side.name("foot"), side.name("shin"), side.ankle(), side.at(.100, .020, .120), .027, foot.site},
 	}
 	for _, group := range []digitGroup{hand, foot} {
 		for _, digit := range group.digits {
-			bones = append(bones, digit.bones(group.parent)...)
+			bones = append(bones, digit.bones(group)...)
 		}
 	}
 	return bones

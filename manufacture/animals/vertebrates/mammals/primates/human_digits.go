@@ -18,6 +18,7 @@ type digitGroup struct {
 	across  maths.Vec
 	outward maths.Vec
 	dorsal  float64
+	site    proportionSite
 	cuts    [6]float64
 	digits  [5]humanDigit
 }
@@ -25,6 +26,7 @@ type digitGroup struct {
 func (side humanSide) handDigits() digitGroup {
 	return digitGroup{
 		parent: side.name("hand"), across: maths.ZAxis, outward: maths.YAxis.Neg(), dorsal: -side.sign,
+		site: proportionSite{part: armPart, attachment: 1, side: side.sign},
 		cuts: [6]float64{1, .66, .18, -.25, -.64, -1},
 		digits: [5]humanDigit{
 			{side.name("thumb"), side.at(.249, .769, .035), side.at(.239, .708, .063), .0092, .0080, 2},
@@ -55,7 +57,11 @@ func (side humanSide) footDigits() digitGroup {
 			cuts[i] = -original[len(cuts)-1-i]
 		}
 	}
-	return digitGroup{side.name("foot"), maths.XAxis.Neg(), maths.ZAxis, -1, cuts, toes}
+	return digitGroup{
+		parent: side.name("foot"), across: maths.XAxis.Neg(), outward: maths.ZAxis, dorsal: -1,
+		site: proportionSite{part: legPart, attachment: 1, side: side.sign},
+		cuts: cuts, digits: toes,
+	}
 }
 
 func (digit humanDigit) boneName(index int) string {
@@ -69,13 +75,14 @@ func (digit humanDigit) segmentAt(index int) float64 {
 	return [...]float64{0, .46, .75, 1}[index]
 }
 
-func (digit humanDigit) bones(parent string) []humanBone {
+func (digit humanDigit) bones(group digitGroup) []humanBone {
 	bones := make([]humanBone, digit.segments)
+	parent := group.parent
 	for i := range bones {
 		name := digit.boneName(i)
 		head := mixPoint(digit.root, digit.end, digit.segmentAt(i))
 		tail := mixPoint(digit.root, digit.end, digit.segmentAt(i+1))
-		bones[i] = humanBone{name, parent, head, tail, .55 * digit.width}
+		bones[i] = humanBone{name, parent, head, tail, .55 * digit.width, group.site}
 		parent = name
 	}
 	return bones
@@ -90,7 +97,8 @@ func (model *humanMesh) fan(rim []int, group digitGroup) {
 		if i > 0 && i < len(group.cuts)-1 {
 			first, opposite := rim[columns[i]], rim[count-columns[i]]
 			middle := mixPoint(model.vertices[first].point, model.vertices[opposite].point, .5)
-			webs[i] = model.point(middle.Add(group.outward.Scale(.006)), fixedWeight(group.parent))
+			point := middle.Add(group.outward.Scale(.006))
+			webs[i] = model.limbPoint(point, fixedWeight(group.parent), group.site)
 		}
 	}
 	for i, digit := range group.digits {
@@ -138,12 +146,13 @@ func (model *humanMesh) growDigit(rim []int, group digitGroup, digit humanDigit)
 			round := maths.Smooth(0, .68, at)
 			hold := 1 - maths.Smooth(0, .48, at)
 			point := digit.point(at, angles.angle(i, round), axes).Add(offsets[i].Scale(hold))
-			ring[i] = model.point(point, digit.weight(group.parent, at))
+			ring[i] = model.limbPoint(point, digit.weight(group.parent, at), group.site)
 		}
 		model.connect(previous, ring)
 		previous = ring
 	}
-	model.cap(previous, model.point(digit.end, fixedWeight(digit.boneName(digit.segments-1))))
+	tip := model.limbPoint(digit.end, fixedWeight(digit.boneName(digit.segments-1)), group.site)
+	model.cap(previous, tip)
 }
 
 func (digit humanDigit) point(at, angle float64, axes digitAxes) maths.Vec {

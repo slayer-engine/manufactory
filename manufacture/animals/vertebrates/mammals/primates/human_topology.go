@@ -12,6 +12,7 @@ type humanVertex struct {
 	point, chart maths.Vec
 	weights      jointWeights
 	tissue       tissueMotion
+	site         proportionSite
 }
 
 type humanMesh struct {
@@ -27,6 +28,10 @@ func (model *humanMesh) add(vertex humanVertex) int {
 
 func (model *humanMesh) point(point maths.Vec, weights jointWeights) int {
 	return model.add(humanVertex{point: point, chart: point, weights: weights})
+}
+
+func (model *humanMesh) limbPoint(point maths.Vec, weights jointWeights, site proportionSite) int {
+	return model.add(humanVertex{point: point, chart: point, weights: weights, site: site})
 }
 
 func (model *humanMesh) connect(lower, upper []int) {

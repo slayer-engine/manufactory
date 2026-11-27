@@ -74,7 +74,10 @@ func (human *Human) moveTissue(pose *skeleton.SkinPose, points []maths.Vec) {
 	var pull [2]maths.Vec
 	for i, side := range humanSides {
 		frame, _ := pose.Frame(side.name("upper-arm"))
-		line := human.spec.point(side.elbow()).Sub(human.spec.point(side.shoulder())).Unit()
+		site := proportionSite{part: armPart, attachment: 1, side: side.sign}
+		shoulder := human.spec.measure(side.shoulder(), site)
+		elbow := human.spec.measure(side.elbow(), site)
+		line := elbow.Sub(shoulder).Unit()
 		from := thorax.Direction(line)
 		to := frame.Direction(line)
 		// Cap travel independently of rotation magnitude and follow the ribs.

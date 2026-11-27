@@ -13,11 +13,13 @@ import (
 
 // HumanSpec describes an adult female reference. Stature is in metres.
 // LegLength scales the ground-to-pelvis distance before stature scaling.
-// Torso supplies the build and soft tissues. Joint motion belongs to Pose.
+// Torso supplies global breadth, depth, and chest shape. Proportions
+// adjusts regional dimensions. Joint motion belongs to Pose.
 type HumanSpec struct {
-	Torso     Torso
-	Stature   float64
-	LegLength float64
+	Torso       Torso
+	Stature     float64
+	LegLength   float64
+	Proportions AdultProportions
 }
 
 // AdultHuman is a 1.70 m neutral standing specimen.
@@ -42,18 +44,6 @@ func (spec HumanSpec) check() error {
 	return torso.Check()
 }
 
-// point maps the authored anatomy into the specimen's proportions while
-// preserving the ground, pelvis landmark and stature.
-func (spec HumanSpec) point(point maths.Vec) maths.Vec {
-	pelvis := pelvisY * spec.LegLength
-	height := point.Y * spec.LegLength
-	if point.Y > pelvisY {
-		height = pelvis + (point.Y-pelvisY)*(humanHeight-pelvis)/(humanHeight-pelvisY)
-	}
-	return maths.V(point.X*spec.Torso.Width, height, point.Z*spec.Torso.Depth).
-		Scale(spec.Stature / humanHeight)
-}
-
 // Human holds an indexed exterior and its persistent rest binding.
 type Human struct {
 	spec    HumanSpec
@@ -69,6 +59,11 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 	if err := spec.check(); err != nil {
 		return nil, err
 	}
+	proportions, err := spec.Proportions.resolved()
+	if err != nil {
+		return nil, err
+	}
+	spec.Proportions = proportions
 	anatomy := newHumanAnatomy(spec)
 	bones, err := anatomy.skeleton()
 	if err != nil {
@@ -79,7 +74,7 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 	chart := make([]maths.Vec, len(model.vertices))
 	tissue := make([]tissueMotion, len(model.vertices))
 	for i, vertex := range model.vertices {
-		points[i] = spec.point(vertex.point)
+		points[i] = spec.measure(vertex.point, vertex.site)
 		chart[i], tissue[i] = vertex.chart, vertex.tissue
 	}
 	binding, err := bones.BindSkin(skeleton.SkinInput{

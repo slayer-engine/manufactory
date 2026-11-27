@@ -14,6 +14,7 @@ type limbSection struct {
 type limbSweep struct {
 	rim      []int
 	stations []limbSection
+	site     proportionSite
 	across   func(bend float64) maths.Vec
 	forward  func(bend float64) maths.Vec
 	detail   func(point maths.Vec, at, sine, cosine float64) maths.Vec
@@ -36,11 +37,13 @@ func (model *humanMesh) sweep(limb limbSweep) []int {
 		ring := limbSectionAt(limb.stations, at)
 		round := maths.Smooth(0, .52, at)
 		carry := 1 - maths.Smooth(0, limb.blendEnd, at)
+		site := limb.site
+		site.attachment = 1 - carry
 		next := make([]int, len(previous))
 		for i, index := range limb.rim {
 			point := limb.point(ring, angles.angle(i, round)).Add(offsets[i].Scale(carry))
 			root := model.vertices[index].weights
-			next[i] = model.point(point, limb.weight(at, point, root))
+			next[i] = model.limbPoint(point, limb.weight(at, point, root), site)
 		}
 		model.connect(previous, next)
 		previous = next
@@ -100,6 +103,7 @@ func (anatomy humanAnatomy) arm(model *humanMesh, side humanSide, rim []int) {
 	}
 	end := model.sweep(limbSweep{
 		rim: rim, stations: stations, rows: 106, blendEnd: .24,
+		site: proportionSite{part: armPart, side: side.sign},
 		across: func(bend float64) maths.Vec {
 			return maths.V(-math.Sin(bend), -side.sign*math.Cos(bend), 0)
 		},
@@ -152,6 +156,7 @@ func (anatomy humanAnatomy) leg(model *humanMesh, side humanSide, rim []int) {
 	}
 	end := model.sweep(limbSweep{
 		rim: rim, stations: stations, rows: 126, blendEnd: .16,
+		site:   proportionSite{part: legPart, side: side.sign},
 		across: func(float64) maths.Vec { return maths.XAxis.Neg() },
 		forward: func(bend float64) maths.Vec {
 			return maths.V(0, math.Sin(bend), math.Cos(bend))
