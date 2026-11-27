@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/janearc/slayer/bioforms/pigment"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
@@ -30,6 +31,15 @@ type Torso struct {
 	// Arm elevations, forward pitch and axial twist are radians. Gravity is
 	// the downward share of load in a supported upright reference posture.
 	LeftArm, RightArm, Pitch, Twist, Gravity float64
+
+	paint *pigment.Paint
+}
+
+// WithPaint supplies an authored mark stack in the unposed torso's metres.
+// The same stack follows every pose made from the returned torso.
+func (s Torso) WithPaint(paint pigment.Paint) Torso {
+	s.paint = &paint
+	return s
 }
 
 func Adult() Torso {
