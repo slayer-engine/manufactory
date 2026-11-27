@@ -133,14 +133,15 @@ func (side humanSide) handDetail(point maths.Vec, at, sine, cosine float64) math
 	hypothenar := .005 * bell((at-.931)/.047) * bell((cosine+.72)/.37)
 	hollow := .0027 * bell((at-.946)/.041) * bell((cosine+.07)/.36)
 	point.X -= side.sign * (volar*(thenar+hypothenar-hollow) + base*(.007*radial+.005*ulnar))
-	point.Z += .007*rim*radial - .0025*bell((at-.866)/.022)*ulnar
-	point.Y += rim * (.033*radial + .010*ulnar - .004*bell((cosine+.03)/.31))
+	thumb := maths.Smooth(.877, 1, at) * radial
+	point.Z += .005*thumb - .0025*bell((at-.866)/.022)*ulnar
+	point.Y += .026*thumb + rim*(.009*ulnar-.004*bell((cosine+.03)/.31))
 	// Metacarpal heads grade into the proximal phalanges. The extensor
 	// relief stays low between the wrist and these dorsal prominences.
 	heads := bell((cosine-.48)/.14) + bell((cosine-.02)/.15) +
 		.81*bell((cosine+.45)/.13) + .62*bell((cosine+.82)/.10)
 	point.X += side.sign * dorsal * heads *
-		(.0028*bell((at-.989)/.029) + .0007*bell((at-.939)/.041))
+		(.0022*bell((at-.990)/.036) + .0007*bell((at-.939)/.041))
 	return point
 }
 
@@ -168,13 +169,13 @@ func (anatomy humanAnatomy) leg(model *humanMesh, side humanSide, rim []int) {
 		{.57, .044, .052, 0, side.at(.090, .375, -.024)},
 		{.65, .048, .052, 0, side.at(.093, .303, -.025)},
 		{.76, .034, .039, 0, side.at(.099, .193, -.013)},
-		{.84, .026, .027, .03, side.at(.097, .107, -.009)},
-		{.867, .027, .031, .18, side.at(.097, .080, -.010)},
-		{.893, .033, .044, .57, side.at(.098, .049, -.007)},
-		{.923, .034, .041, 1.02, side.at(.098, .044, .026)},
-		{.951, .039, .031, 1.33, side.at(.100, .032, .067)},
-		{.979, .045, .023, 1.52, side.at(.101, .024, .106)},
-		{1, .046, .017, math.Pi / 2, side.at(.101, .021, .131)},
+		{.84, .026, .026, .06, side.at(.097, .110, -.009)},
+		{.867, .027, .033, .28, side.at(.097, .082, -.011)},
+		{.891, .032, .042, .65, side.at(.098, .054, -.010)},
+		{.920, .035, .039, 1.03, side.at(.098, .039, .023)},
+		{.949, .039, .031, 1.33, side.at(.100, .031, .065)},
+		{.977, .045, .022, 1.52, side.at(.101, .024, .108)},
+		{1, .046, .016, math.Pi / 2, side.at(.101, .020, .138)},
 	}
 	end := model.sweep(limbSweep{
 		rim: rim, stations: stations, rows: 126, blendEnd: .16,
@@ -215,10 +216,10 @@ func (side humanSide) footDetail(point maths.Vec, at, sine, cosine float64) math
 	arch := foot * bell((point.Z-.049)/.039)
 	point.X += side.sign * .010 * arch * medial * (1 - dorsal)
 	point.Y += arch * (.012*medial*(1-dorsal) + .005*plantar)
-	point.Y += .006 * foot * dorsal * (.45 + medial) * bell((point.Z-.038)/.038)
+	point.Y += .0028 * foot * dorsal * (.45 + medial) * bell((point.Z-.038)/.038)
 	heel := maths.Smooth(.889, .922, at) * bell((point.Z+.016)/.035)
-	ball := bell((point.Z - .113) / .026)
-	point.Y -= plantar * (.014*heel + .004*ball)
+	ball := bell((point.Z - .119) / .027)
+	point.Y -= plantar * (.009*heel + .004*ball)
 	point.Y += .0038 * ball * plantar * (1 - maths.Smooth(.26, .86, math.Abs(sine)))
 	// The metatarsal heads finish on an oblique line behind the toes.
 	point.Z += maths.Smooth(.945, 1, at) * (.005*bell((medialSide-.32)/.58) - .013*lateral)
