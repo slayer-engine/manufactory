@@ -1,9 +1,10 @@
 package primates
 
 import (
+	"math"
+
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
-	"math"
 )
 
 // Chroma shifts red, golden and olive reflectance while preserving local
@@ -21,7 +22,11 @@ type skin struct {
 	seed uint64
 }
 
-func (k skin) At(rest maths.Vec) maths.Light { return k.spec.Optics(rest, k.seed).Colour }
+func (k skin) At(rest maths.Vec) maths.Light { return k.Within(rest, 0) }
+
+func (k skin) Within(rest maths.Vec, footprint float64) maths.Light {
+	return k.spec.optics(rest, k.seed, footprint).Colour
+}
 
 // SkinResponse separates a superficial, absorbing epidermis from the diffuse
 // dermal return. Coefficients are illustrative RGB bands, not spectroscopy.
@@ -42,6 +47,10 @@ func areolarRelief(u, v, side float64) (float64, float64) {
 	return papilla, tubercle
 }
 func (s Torso) Optics(p maths.Vec, seed uint64) SkinResponse {
+	return s.optics(p, seed, 0)
+}
+
+func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse {
 	side, _, sign := s.side(p.X)
 	x, y := s.landmarks(side)
 	u := (math.Abs(p.X) - x) / side.AreolaRadius
@@ -74,6 +83,9 @@ func (s Torso) Optics(p maths.Vec, seed uint64) SkinResponse {
 	epidermis := maths.RGB(math.Exp(-.57*melanin), math.Exp(-.78*melanin), math.Exp(-.99*melanin))
 	c := dermis.Times(epidermis).Times(epidermis).Scale(.99 + .014*micro)
 	c = s.Undertone.apply(c)
+	if s.paint != nil {
+		c = s.paint.At(c, p, footprint)
+	}
 	rough := .70 + .07*fine - .068*areola - .040*papilla + .021*tubercle + .012*shoulder + .019*axilla
 	return SkinResponse{Colour: c, Roughness: rough, DermalShare: .28 - .12*s.Melanin + .025*coarse, Radius: [3]float64{.0024, .00108, .00052}}
 }
