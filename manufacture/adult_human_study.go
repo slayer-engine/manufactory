@@ -3,6 +3,7 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/bioforms/hair"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/janearc/slayer/manufacture/geometry"
@@ -25,7 +26,7 @@ type posedHumanStudy struct {
 	pose *primates.HumanPose
 }
 
-func (row adultHumanStudy) posed() (posedHumanStudy, error) {
+func (row adultHumanStudy) body() (*primates.Human, error) {
 	spec := primates.AdultHuman()
 	if row.male {
 		spec = primates.AdultMaleHuman().WithSkinTone(primates.SkinTone{
@@ -34,17 +35,25 @@ func (row adultHumanStudy) posed() (posedHumanStudy, error) {
 			Undertone: primates.Chroma{Gold: .16, Olive: .10},
 		})
 	}
-	body, err := primates.NewHuman(spec)
+	return primates.NewHuman(spec)
+}
+
+func adultReachPose() skeleton.Pose {
+	return skeleton.Pose{}.With("thorax", skeleton.NewTurn(maths.YAxis, .14)).
+		With("head", skeleton.NewTurn(maths.YAxis, -.10)).
+		With("left-clavicle", skeleton.NewTurn(maths.ZAxis, .10)).
+		With("left-upper-arm", skeleton.NewTurn(maths.ZAxis, .40)).
+		With("left-forearm", skeleton.NewTurn(maths.XAxis, -.25))
+}
+
+func (row adultHumanStudy) posed() (posedHumanStudy, error) {
+	body, err := row.body()
 	if err != nil {
 		return posedHumanStudy{}, err
 	}
 	var pose skeleton.Pose
 	if row.reaching {
-		pose = pose.With("thorax", skeleton.NewTurn(maths.YAxis, .14)).
-			With("head", skeleton.NewTurn(maths.YAxis, -.10)).
-			With("left-clavicle", skeleton.NewTurn(maths.ZAxis, .10)).
-			With("left-upper-arm", skeleton.NewTurn(maths.ZAxis, .40)).
-			With("left-forearm", skeleton.NewTurn(maths.XAxis, -.25))
+		pose = adultReachPose()
 	}
 	if row.widerStance {
 		const abduction = math.Pi / 36
@@ -67,11 +76,27 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 	if err != nil {
 		return good{}, err
 	}
-	skin, err := study.pose.Surface(nil)
+	groom, err := row.groom(study.body, from)
 	if err != nil {
 		return good{}, err
 	}
-	eyes, err := study.pose.Eyes(gaze)
+	return adultHumanFrame(study.pose, gaze, groom)
+}
+
+func (row adultHumanStudy) groom(body *primates.Human, from seed) (*hair.Groom, error) {
+	style, err := row.hairStyle(from)
+	if err != nil || (style.Scalp == nil && style.Body == nil) {
+		return nil, err
+	}
+	return body.Groom(style)
+}
+
+func adultHumanFrame(pose *primates.HumanPose, gaze primates.Gaze, groom *hair.Groom) (good, error) {
+	skin, err := pose.Surface(nil)
+	if err != nil {
+		return good{}, err
+	}
+	eyes, err := pose.Eyes(gaze)
 	if err != nil {
 		return good{}, err
 	}
@@ -101,18 +126,10 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 		eyes[i].Material = &material
 	}
 	parts := []thing.Thing{skin, eyes[0], eyes[1]}
-	style, err := row.hairStyle(from)
-	if err != nil {
-		return good{}, err
-	}
-	if style.Scalp == nil && style.Body == nil {
+	if groom == nil {
 		return good{native: parts}, nil
 	}
-	groom, err := study.body.Groom(style)
-	if err != nil {
-		return good{}, err
-	}
-	fibres, err := groom.At(study.pose.Points())
+	fibres, err := groom.At(pose.Points())
 	if err != nil {
 		return good{}, err
 	}

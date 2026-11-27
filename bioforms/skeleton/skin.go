@@ -2,7 +2,6 @@ package skeleton
 
 import (
 	"fmt"
-	"maps"
 	"math"
 	"slices"
 
@@ -50,7 +49,7 @@ func (skeleton *Skeleton) BindSkin(input SkinInput) (*Skin, error) {
 	if input.Blend != LinearSkin && input.Blend != RigidSkin {
 		return nil, fmt.Errorf("skeleton: unknown skin blend %d", input.Blend)
 	}
-	bones := Skeleton{bones: slices.Clone(skeleton.bones), byName: maps.Clone(skeleton.byName)}
+	bones := skeleton.snapshot()
 	points := make([]skinPoint, len(input.Points))
 	for i, rest := range input.Points {
 		if !skinPointFinite(rest) {
@@ -88,6 +87,13 @@ func skinNumber(value float64) bool {
 
 func skinPointFinite(point maths.Vec) bool {
 	return skinNumber(point.X) && skinNumber(point.Y) && skinNumber(point.Z)
+}
+
+// RestSkeleton returns an independent copy of the skeleton used to bind
+// the skin. Use it to inspect bone names and rest frames or author a clip.
+func (skin *Skin) RestSkeleton() *Skeleton {
+	bones := skin.bones.snapshot()
+	return &bones
 }
 
 // Influences returns a copy of the weights for one vertex in rest order.

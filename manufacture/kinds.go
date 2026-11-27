@@ -138,6 +138,7 @@ func table() map[string]maker {
 	rows["human-scale-2m"] = scaleHuman{}
 	rows["adult-human-neutral"] = adultHumanStudy{}
 	rows["adult-human-reaching"] = adultHumanStudy{reaching: true}
+	rows["adult-human-reach-clip"] = adultHumanReachClip{}
 	rows["adult-human-male-study"] = adultHumanStudy{male: true}
 	rows["adult-human-details"] = adultHumanStudy{bareScalp: true}
 	rows["adult-human-groom-fibre"] = adultHumanStudy{fibreScalp: true}
