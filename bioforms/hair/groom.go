@@ -64,6 +64,7 @@ type Layer struct {
 	Segments, Sides int
 	Material        *thing.Material
 	Profile         func(Site) Strand
+	Units           FollicleUnits
 	// FaceFilter may reject a complete candidate triangle using its chart corners.
 	FaceFilter func([3]maths.Vec) bool
 	// SkinGap optionally keeps curved shaft samples this far above the posed skin.
@@ -121,22 +122,25 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 			return nil, fmt.Errorf("hair layer %d: %w", number, err)
 		}
 		group := growth{segments: layer.Segments, sides: layer.Sides, skinGap: layer.SkinGap, needsSkin: layer.SkinGap > 0, material: *layer.Material}
+		members := max(1, layer.Units.Size)
 		for index, face := range faces {
 			if layer.FaceFilter != nil && !layer.FaceFilter(surface.chartCorners(face)) {
 				continue
 			}
 			basis := edges(surface.Points, face)
-			expected := basis.area().Len() * layer.Density / 2
-			if expected > float64(maxCandidates-candidates) {
+			expected := basis.area().Len() * layer.Density / (2 * float64(members))
+			if expected > float64((maxCandidates-candidates)/members) {
 				return nil, fmt.Errorf("hair: more than %d candidate roots", maxCandidates)
 			}
 			count := int(expected)
 			if noise.Hash3(layer.Seed, int64(index), -1, 0) < expected-float64(count) {
 				count++
 			}
-			candidates += count
-			for sample := range count {
-				site := locate(surface.Points, normals, index, face, weights(layer.Seed, index, sample), basis)
+			candidates += count * members
+			for sample := range count * members {
+				center := weights(layer.Seed, index, sample/members)
+				root := layer.Units.member(center, basis, layer.Seed, index, sample, sample%members)
+				site := locate(surface.Points, normals, index, face, root, basis)
 				site = surface.chartSite(site, face, basis, chartNormals)
 				strand := layer.Profile(site)
 				if !fraction(strand.Coverage) {
@@ -225,6 +229,9 @@ func checkLayer(layer Layer) error {
 	}
 	if !finite(layer.Density) || layer.Density < 0 {
 		return fmt.Errorf("invalid density")
+	}
+	if !layer.Units.valid() {
+		return fmt.Errorf("follicle units require 2 to 4 members and a positive spread")
 	}
 	if !finite(layer.SkinGap) || layer.SkinGap < 0 {
 		return fmt.Errorf("invalid clearance")
