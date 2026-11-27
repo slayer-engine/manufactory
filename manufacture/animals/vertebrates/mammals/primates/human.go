@@ -26,15 +26,16 @@ const (
 // Torso supplies global breadth, depth, and chest shape. Proportions
 // adjusts regional dimensions. Joint motion belongs to Pose.
 type HumanSpec struct {
-	Anatomy       AdultAnatomy
-	Torso         Torso
-	Stature       float64
-	LegLength     float64
-	Proportions   AdultProportions
-	Breasts       BreastForm
-	Vulvar        VulvarForm
-	skinMottle    pigment.Mottle
-	skinDiffusion thing.SubsurfaceProfile
+	Anatomy          AdultAnatomy
+	Torso            Torso
+	Stature          float64
+	LegLength        float64
+	Proportions      AdultProportions
+	Breasts          BreastForm
+	Vulvar           VulvarForm
+	skinMottle       pigment.Mottle
+	skinDiffusion    thing.SubsurfaceProfile
+	skinTransmission thing.ThinTissue
 }
 
 // AdultHuman is the 1.70 m female reference in a neutral standing pose.
@@ -190,7 +191,7 @@ func (pose *HumanPose) Frame(name string) (skeleton.Frame, bool) {
 }
 
 // Surface builds a smooth mesh with stable native paint coordinates. A nil
-// material uses the human's tone, regional pigment and authored marks.
+// material uses the human's authored pigment and scattering responses.
 func (pose *HumanPose) Surface(material *thing.Material) (thing.Thing, error) {
 	faces := pose.human.faces
 	shape, err := mesh.NewWithRestPoints(pose.points, pose.human.chart, faces,
@@ -200,7 +201,8 @@ func (pose *HumanPose) Surface(material *thing.Material) (thing.Thing, error) {
 	}
 	if material == nil {
 		material = &thing.Material{Name: "adult human skin", Gloss: .025, Index: 1.40,
-			Satin: .72, Texture: newHumanSkin(pose.human.spec), Subsurface: pose.human.diffusion}
+			Satin: .72, Texture: newHumanSkin(pose.human.spec), Subsurface: pose.human.diffusion,
+			ThinTissue: pose.human.spec.skinTransmission}
 	}
 	return thing.Thing{Shape: shape, Material: material}, nil
 }

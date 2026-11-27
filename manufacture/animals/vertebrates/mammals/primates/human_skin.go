@@ -52,6 +52,14 @@ func (spec HumanSpec) WithSkinDiffusion(profile thing.SubsurfaceProfile) HumanSp
 	return spec
 }
 
+// WithSkinTransmission gives the default posed material a validated CPU
+// thin-tissue profile independently of tone, paint and lateral diffusion.
+// An empty profile disables transmission.
+func (spec HumanSpec) WithSkinTransmission(profile thing.ThinTissue) HumanSpec {
+	spec.skinTransmission = profile
+	return spec
+}
+
 // AdultSkinDiffusion is the illustrative profile used in the studio studies.
 // The widths are in mesh metres and the share is independent of skin tone.
 func AdultSkinDiffusion() thing.SubsurfaceProfile {
