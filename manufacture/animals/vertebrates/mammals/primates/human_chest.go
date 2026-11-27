@@ -17,6 +17,9 @@ func (anatomy humanAnatomy) chest(angle, y float64) (maths.Vec, maths.Vec, tissu
 	if y < 1.055 || y > 1.36 {
 		return wall, chart, tissueMotion{}
 	}
+	if anatomy.spec.Anatomy == MaleAnatomy {
+		return anatomy.pectoral(wall, chart, angle)
+	}
 	angle = math.Remainder(angle, 2*math.Pi)
 	side, _, sign := anatomy.torso.side(chart.X)
 	cx, cy := anatomy.torso.landmarks(side)
@@ -53,6 +56,31 @@ func (anatomy humanAnatomy) chest(angle, y float64) (maths.Vec, maths.Vec, tissu
 		shoulder: .025 * share * (fan + .23*pole) * maths.Smooth(.065, .145, ax),
 		side:     index,
 	}
+}
+
+// pectoral carries the clavicular and sternocostal heads over the rib cage,
+// then narrows the lateral mass toward its upper-arm attachment.
+func (anatomy humanAnatomy) pectoral(wall, chart maths.Vec, angle float64) (maths.Vec, maths.Vec, tissueMotion) {
+	side, _, sign := anatomy.torso.side(chart.X)
+	x, y := math.Abs(chart.X), chart.Y
+	cx, cy := anatomy.torso.landmarks(side)
+	sine, cosine := math.Sincos(angle)
+	front := maths.Smooth(-.10, .76, cosine)
+	root := front * maths.Smooth(.009, .043, x) * (1 - maths.Smooth(1.328, 1.359, y))
+	abdominalEdge := cy - .037 + .21*(x-cx)
+	sternoCostal := maths.Smooth(abdominalEdge, abdominalEdge+.034, y) *
+		(1 - maths.Smooth(1.248, 1.319, y)) * bell((x-cx)/(.77*side.Width))
+	clavicular := bell((x-cx-.013)/(.89*side.Width)) * bell((y-(1.312-.26*x))/.041)
+	axillaryFold := bell((x-.141)/.028) * bell((y-1.249-.23*(x-.141))/.046)
+	projection := side.Projection * (.40*sternoCostal + .17*clavicular + .24*axillaryFold) * root
+	normal := maths.V(.51*sine, 0, .92*cosine+.08).Unit()
+	relief := anatomy.areolarHeight(side, chart, cx, cy, sign, front)
+	wall = wall.Add(normal.Scale(projection + relief))
+	index := 0
+	if sign < 0 {
+		index = 1
+	}
+	return wall, chart, tissueMotion{shoulder: .013 * root * axillaryFold, side: index}
 }
 
 func (anatomy humanAnatomy) areolarHeight(side Side, chart maths.Vec, cx, cy, sign, front float64) float64 {

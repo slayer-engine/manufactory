@@ -161,7 +161,10 @@ func (anatomy humanAnatomy) leg(model *humanMesh, side humanSide, rim []int) {
 		forward: func(bend float64) maths.Vec {
 			return maths.V(0, math.Sin(bend), math.Cos(bend))
 		},
-		detail: side.legDetail, weight: side.legWeight,
+		detail: func(point maths.Vec, at, sine, cosine float64) maths.Vec {
+			return anatomy.perineum(side.legDetail(point, at, sine, cosine))
+		},
+		weight: side.legWeight,
 	})
 	model.fan(turnRim(end, len(end)/4), side.footDigits())
 }
@@ -173,7 +176,7 @@ func (side humanSide) legDetail(point maths.Vec, at, sine, cosine float64) maths
 	point.Y += .010 * bell((at-.946)/.030) * maths.Smooth(.20, .88, sine*side.sign) *
 		maths.Smooth(.22, .90, -cosine)
 	point.Y = math.Max(0, point.Y)
-	return perinealPoint(point)
+	return point
 }
 
 func (side humanSide) legWeight(at float64, point maths.Vec, root jointWeights) jointWeights {

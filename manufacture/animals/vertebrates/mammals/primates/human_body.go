@@ -29,6 +29,9 @@ func (anatomy humanAnatomy) build() humanMesh {
 		anatomy.arm(&model, side, rim)
 	}
 	anatomy.legs(&model, trunk[0])
+	if anatomy.spec.Anatomy == MaleAnatomy {
+		model.maleGroin(trunk)
+	}
 	model.compact()
 	return model
 }
@@ -87,6 +90,11 @@ func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
 			angle := 2 * math.Pi * float64(column) / humanAround
 			point, chart, tissue := anatomy.chest(angle, y)
 			point = lowerTorso(point, angle)
+			if anatomy.spec.Anatomy == MaleAnatomy && y < .912 {
+				pubic := maths.Smooth(.76, .97, math.Cos(angle)) *
+					(1 - maths.Smooth(.86, .912, y))
+				chart = mixPoint(chart, point, pubic)
+			}
 			weights := trunkWeights(y, point)
 			weights = shoulderWeights(weights, point, column, row, shoulders)
 			rim[column] = model.add(humanVertex{point: point, chart: chart,
@@ -98,7 +106,8 @@ func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
 		}
 		lower := trunk[row-1]
 		for i, first := range lower {
-			if !shoulders[0].covers(i, row-1) && !shoulders[1].covers(i, row-1) {
+			groin := anatomy.spec.Anatomy == MaleAnatomy && malePubicOpening(i, row-1)
+			if !groin && !shoulders[0].covers(i, row-1) && !shoulders[1].covers(i, row-1) {
 				next := (i + 1) % len(lower)
 				model.quad(first, lower[next], rim[next], rim[i])
 			}
@@ -127,7 +136,7 @@ func (anatomy humanAnatomy) legs(model *humanMesh, trunk []int) {
 		share := float64(i+1) / float64(len(bridge)+1)
 		point := mixPoint(front, back, share)
 		point.Y -= .057 * math.Pow(math.Sin(math.Pi*share), .85)
-		point = perinealPoint(point)
+		point = anatomy.perineum(point)
 		bridge[i] = model.point(point, fixedWeight("pelvis"))
 	}
 	left := make([]int, 0, humanAround/2+1+len(bridge))
