@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/janearc/slayer/bioforms/pigment"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
@@ -25,18 +26,21 @@ const (
 // Torso supplies global breadth, depth, and chest shape. Proportions
 // adjusts regional dimensions. Joint motion belongs to Pose.
 type HumanSpec struct {
-	Anatomy     AdultAnatomy
-	Torso       Torso
-	Stature     float64
-	LegLength   float64
-	Proportions AdultProportions
-	Vulvar      VulvarForm
+	Anatomy       AdultAnatomy
+	Torso         Torso
+	Stature       float64
+	LegLength     float64
+	Proportions   AdultProportions
+	Vulvar        VulvarForm
+	skinMottle    pigment.Mottle
+	skinDiffusion thing.SubsurfaceProfile
 }
 
 // AdultHuman is the 1.70 m female reference in a neutral standing pose.
 func AdultHuman() HumanSpec {
 	return HumanSpec{Torso: Adult(), Stature: humanHeight, LegLength: 1,
-		Vulvar: VulvarForm{Asymmetry: .064}}
+		Vulvar:     VulvarForm{Asymmetry: .064},
+		skinMottle: pigment.Mottle{Scale: .062, Strength: .13}}
 }
 
 // AdultMaleHuman uses the same frame and face with a male chest and pelvis.
@@ -66,6 +70,9 @@ func (spec HumanSpec) check() error {
 	if !between(spec.Stature, 1.45, 2.05) || !between(spec.LegLength, .90, 1.10) {
 		return fmt.Errorf("adult human: stature or leg proportion outside range")
 	}
+	if !spec.skinMottle.Valid() {
+		return fmt.Errorf("adult human: invalid skin mottle scale or strength")
+	}
 	torso := spec.Torso
 	if torso.LegacyContour || torso.ProximalArms || torso.LateralAttachment ||
 		torso.LeftArm != 0 || torso.RightArm != 0 || torso.Pitch != 0 || torso.Twist != 0 {
@@ -76,17 +83,22 @@ func (spec HumanSpec) check() error {
 
 // Human holds an indexed exterior and its persistent rest binding.
 type Human struct {
-	spec    HumanSpec
-	points  []maths.Vec
-	chart   []maths.Vec
-	faces   [][3]int
-	tissue  []tissueMotion
-	binding *skeleton.Skin
+	spec      HumanSpec
+	points    []maths.Vec
+	chart     []maths.Vec
+	faces     [][3]int
+	tissue    []tissueMotion
+	binding   *skeleton.Skin
+	diffusion thing.Subsurface
 }
 
 // NewHuman constructs and binds one native adult skin.
 func NewHuman(spec HumanSpec) (*Human, error) {
 	if err := spec.check(); err != nil {
+		return nil, err
+	}
+	diffusion, err := thing.NewSubsurface(spec.skinDiffusion)
+	if err != nil {
 		return nil, err
 	}
 	proportions, err := spec.Proportions.resolved()
@@ -122,7 +134,7 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	return &Human{spec: spec, points: points, chart: chart, faces: model.faces,
-		tissue: tissue, binding: binding}, nil
+		tissue: tissue, binding: binding, diffusion: diffusion}, nil
 }
 
 // RestPoints returns the measured neutral geometry in stable vertex order.
@@ -174,7 +186,7 @@ func (pose *HumanPose) Surface(material *thing.Material) (thing.Thing, error) {
 	}
 	if material == nil {
 		material = &thing.Material{Name: "adult human skin", Gloss: .025, Index: 1.40,
-			Satin: .72, Texture: newHumanSkin(pose.human.spec.Torso)}
+			Satin: .72, Texture: newHumanSkin(pose.human.spec), Subsurface: pose.human.diffusion}
 	}
 	return thing.Thing{Shape: shape, Material: material}, nil
 }

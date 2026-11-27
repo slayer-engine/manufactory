@@ -72,7 +72,8 @@ func (row chestMaterialStudy) made(from seed) (good, error) {
 		return good{}, errGood
 	}
 	spec := primates.AdultHuman().WithSkinTone(row.skin).WithAreolarTone(row.region)
-	human, err := primates.NewHuman(spec)
+	human, err := primates.NewHuman(spec.WithSkinMottleSeed(from.number).
+		WithSkinDiffusion(primates.AdultSkinDiffusion()))
 	if err != nil {
 		return good{}, err
 	}
@@ -84,13 +85,5 @@ func (row chestMaterialStudy) made(from seed) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	response, err := thing.NewSubsurface(thing.SubsurfaceProfile{
-		Radius: [3]float64{.0024, .00108, .00052},
-		Share:  .24,
-	})
-	if err != nil {
-		return good{}, err
-	}
-	skin.Material.Subsurface = response
 	return good{native: []thing.Thing{skin}}, nil
 }

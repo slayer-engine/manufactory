@@ -5,6 +5,8 @@ import (
 
 	"github.com/janearc/slayer/bioforms/pigment"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/scene/thing"
 )
 
 // SkinTone controls illustrative linear RGB skin reflectance. Melanin and
@@ -30,16 +32,47 @@ func (spec HumanSpec) WithPaint(paint pigment.Paint) HumanSpec {
 	return spec
 }
 
-type humanSkin struct {
-	base  skin
-	marks *pigment.Paint
+// WithSkinMottle replaces the seeded mottling in the adult skin.
+// A zero mottle keeps the broad anatomical tones and disables the mottling.
+func (spec HumanSpec) WithSkinMottle(mottle pigment.Mottle) HumanSpec {
+	spec.skinMottle = mottle
+	return spec
 }
 
-func newHumanSkin(torso Torso) humanSkin {
+// WithSkinMottleSeed sets the mottle's seed while keeping its scale and strength.
+func (spec HumanSpec) WithSkinMottleSeed(seed uint64) HumanSpec {
+	spec.skinMottle.Seed = seed
+	return spec
+}
+
+// WithSkinDiffusion gives the default posed material a CPU diffusion profile.
+// NewHuman validates it. A zero share keeps the usual local shading.
+func (spec HumanSpec) WithSkinDiffusion(profile thing.SubsurfaceProfile) HumanSpec {
+	spec.skinDiffusion = profile
+	return spec
+}
+
+// AdultSkinDiffusion is the illustrative profile used in the studio studies.
+// The widths are in mesh metres and the share is independent of skin tone.
+func AdultSkinDiffusion() thing.SubsurfaceProfile {
+	return thing.SubsurfaceProfile{Radius: skinDiffusionRadius, Share: .24}
+}
+
+type humanSkin struct {
+	base             Torso
+	marks            *pigment.Paint
+	mottle, vascular pigment.Mottle
+}
+
+func newHumanSkin(spec HumanSpec) humanSkin {
+	torso := spec.Torso
 	marks := torso.paint
 	torso.Width, torso.Depth = 1, 1
 	torso.paint = nil
-	return humanSkin{base: skin{spec: torso}, marks: marks}
+	melanin, vascular := spec.skinMottle, spec.skinMottle
+	vascular.Seed = noise.Mix(vascular.Seed ^ 0x76617363756c6172)
+	vascular.Strength *= .48
+	return humanSkin{base: torso, marks: marks, mottle: melanin, vascular: vascular}
 }
 
 func (paint humanSkin) At(rest maths.Vec) maths.Light {
@@ -48,19 +81,24 @@ func (paint humanSkin) At(rest maths.Vec) maths.Light {
 
 // Within forwards the footprint to regional pigment and custom marks.
 func (paint humanSkin) Within(rest maths.Vec, footprint float64) maths.Light {
-	base := paint.base.Within(rest, footprint)
 	chroma := maths.RGB(1, 1, 1)
+	var lips, lids float64
 	x, y, z := math.Abs(rest.X), rest.Y, rest.Z
 	if y > 1.48 && z > .035 {
 		forward := maths.Smooth(.035, .069, z)
 		lip := lipsAt(x)
-		lips := forward * lip.pigment(y)
-		lids := forward * lidMargin(x, y)
+		lips = forward * lip.pigment(y)
+		lids = forward * lidMargin(x, y)
 		seam := .09 * lips * bell((y-lip.line)/.0012)
 		chroma = maths.RGB(1-.10*lips-.045*lids-seam,
 			1-.25*lips-.081*lids-seam, 1-.21*lips-.065*lids-seam)
 	}
 	plate := nailMask(rest)
+	absorption, glabrous := adultSkinRegions(rest, paint.base.Melanin)
+	coverage := (1 - .80*glabrous) * (1 - max(lips, lids, plate))
+	absorption.melanin += coverage * paint.mottle.At(rest, footprint)
+	absorption.blood += coverage * paint.vascular.At(rest, footprint)
+	base := paint.base.opticsWithAbsorption(rest, 0, footprint, absorption).Colour
 	keratin := maths.RGB(.61, .41, .35)
 	colour := base.Times(chroma).Scale(1 - .13*plate).Add(keratin.Scale(.13 * plate))
 	if paint.marks != nil {
