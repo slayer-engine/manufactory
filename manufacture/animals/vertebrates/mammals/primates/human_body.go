@@ -150,7 +150,6 @@ func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
 	}
 	front := model.vertices[root[0][0]].point
 	back := model.vertices[root[0][humanAround/2]].point
-	firstBridge := len(model.vertices)
 	bridge := make([]int, 31)
 	for i := range bridge {
 		share := float64(i+1) / float64(len(bridge)+1)
@@ -166,6 +165,6 @@ func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
 		anatomy.leg(model, side, model.thighBoundary(root, bridge, side))
 	}
 	if anatomy.spec.Anatomy == FemaleAnatomy {
-		model.finishFemalePelvis(trunk, first, firstBridge, anatomy.spec.Vulvar)
+		model.finishFemalePelvis(trunk, first, bridge, root[0][humanAround/2], anatomy.spec.Vulvar)
 	}
 }

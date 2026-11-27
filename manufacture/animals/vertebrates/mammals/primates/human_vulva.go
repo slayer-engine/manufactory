@@ -109,18 +109,11 @@ func (model *humanMesh) thighBoundary(trunk [2][]int, bridge []int, side humanSi
 	return boundary
 }
 
-// relief shapes both labial pairs and retains a continuous floor at the
-// vestibular recesses. The calling chart determines the direction.
-func (form VulvarForm) relief(point maths.Vec) float64 {
-	x, y, z := point.X, point.Y, point.Z
-	if y <= .713 || y >= .844 || math.Abs(x) >= .064 || z <= -.081 {
-		return 0
-	}
-	// Arc distance follows the shape down from the mons and back across
-	// its underside. Both trunk and thigh charts use the same distance.
-	course := .810 - y + .61*(.109-z)
-	window := maths.Smooth(.713, .741, y) * (1 - maths.Smooth(.812, .844, y)) *
-		(1 - maths.Smooth(.037, .064, math.Abs(x))) * maths.Smooth(-.081, -.073, z)
+// relief gives the outer and inner contour along the common pelvic arc,
+// including a continuous floor at the vestibular recesses.
+func (form VulvarForm) relief(x, course, anal float64) float64 {
+	window := (1 - maths.Smooth(.040, .067, math.Abs(x))) *
+		maths.Smooth(-.019, .004, course) * (1 - maths.Smooth(anal+.021, anal+.045, course))
 	folds := form.labialFolds(x, course)
 	hoodSpan := bell((course - .029) / .013)
 	hood := .0022 * hoodSpan * bell((math.Abs(x)-.0044)/.0050)
@@ -129,7 +122,7 @@ func (form VulvarForm) relief(point maths.Vec) float64 {
 	urethra := .0007 * bell(x/.0028) * bell((course-.052)/.0049)
 	introitus := .0014 * bell(x/.0046) * bell((course-.074)/.010)
 	perineum := .0015 * bell(x/.0095) * bell((course-.109)/.022)
-	analRelief := -.0024 * bell(x/.0064) * bell((z+.056)/.0090)
+	analRelief := -.0024 * bell(x/.0064) * bell((course-anal)/.0090)
 	return window * (folds + hood + glans + perineum + analRelief - urethra - introitus)
 }
 
