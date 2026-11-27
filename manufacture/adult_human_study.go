@@ -17,6 +17,7 @@ type adultHumanStudy struct {
 	male, reaching, bareScalp bool
 	widerStance               bool
 	fibreScalp, bodyHair      bool
+	mediumScalp               bool
 }
 
 type posedHumanStudy struct {
@@ -128,7 +129,11 @@ func (row adultHumanStudy) extent(seed) (maths.Box, error) {
 	points := study.pose.Points()
 	bounds := geometry.GrowBox(maths.Box{Min: points[0], Max: points[0]}, points[1:])
 	// Allow for shaft radius and the sampled scalp clearance.
-	margin := maths.V(longestStudyStrand+.0005, longestStudyStrand+.0005, longestStudyStrand+.0005)
+	reach := longestStudyStrand + .0005
+	if row.mediumScalp {
+		reach = .32
+	}
+	margin := maths.V(reach, reach, reach)
 	return maths.Box{Min: bounds.Min.Sub(margin), Max: bounds.Max.Add(margin)}, nil
 }
 

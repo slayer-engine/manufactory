@@ -83,3 +83,11 @@ Give neighbouring shafts related phases for a coherent wave. The
 root remains at its original attachment. The layer chooses enough
 segments to capture its wavelength. Surface following and clearance
 still operate on the sampled ring centres.
+
+`GuideTail` adds a cubic after the first guide segment. It joins with
+the same tangent and lets the free length change direction. Surface
+following eases after the join and the clearance floor remains.
+`Site.ChartVector` transfers a guide displacement from the authoring
+chart into the measured root frame. The whole path still deforms
+with the follicle frame. These controls can also shape a hanging
+coat or other rooted appendage.

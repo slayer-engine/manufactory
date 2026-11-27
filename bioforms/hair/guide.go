@@ -13,6 +13,7 @@ import (
 type Guide struct {
 	Lead, Bend, Tip maths.Vec
 	Wave            GuideWave
+	Tail            GuideTail
 }
 
 func (guide Guide) active() bool { return guide != (Guide{}) }
@@ -21,14 +22,30 @@ func (guide Guide) valid() bool {
 	return !guide.active() ||
 		(guide.Lead.X > 0 && guide.Bend.X > guide.Lead.X && guide.Tip.X > guide.Bend.X &&
 			guide.Lead.Y >= 0 && guide.Lead.Len() <= 1 && guide.Bend.Len() <= 1 && guide.Tip.Len() <= 1 &&
-			guide.Wave.valid())
+			guide.Wave.valid() && guide.validTail())
 }
 
 func (guide Guide) point(t float64) maths.Vec {
+	var centre maths.Vec
+	switch {
+	case !guide.Tail.active():
+		left := 1 - t
+		return guide.Lead.Scale(3 * t * left * left).
+			Add(guide.Bend.Scale(3 * t * t * left)).
+			Add(guide.Tip.Scale(t * t * t)).Add(guide.Wave.offset(t))
+	case t <= guide.Tail.At:
+		centre = cubic(maths.Vec{}, guide.Lead, guide.Bend, guide.Tip, t/guide.Tail.At)
+	default:
+		centre = cubic(guide.Tip, guide.tailStart(), guide.Tail.Bend, guide.Tail.Tip,
+			(t-guide.Tail.At)/(1-guide.Tail.At))
+	}
+	return centre.Add(guide.Wave.offset(t))
+}
+
+func cubic(root, lead, bend, tip maths.Vec, t float64) maths.Vec {
 	left := 1 - t
-	return guide.Lead.Scale(3 * t * left * left).
-		Add(guide.Bend.Scale(3 * t * t * left)).
-		Add(guide.Tip.Scale(t * t * t)).Add(guide.Wave.offset(t))
+	return root.Scale(left * left * left).Add(lead.Scale(3 * t * left * left)).
+		Add(bend.Scale(3 * t * t * left)).Add(tip.Scale(t * t * t))
 }
 
 type shaftFrame struct{ along, up, side maths.Vec }
