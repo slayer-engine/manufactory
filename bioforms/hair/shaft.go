@@ -15,7 +15,7 @@ type fibres struct {
 	optical                *mesh.FibreField
 }
 
-func (group growth) at(points, normals []maths.Vec, faces [][3]int) (thing.Thing, error) {
+func (group growth) at(points, normals []maths.Vec, faces [][3]int, skin *mesh.Mesh) (thing.Thing, error) {
 	var cloth fibres
 	if group.material.Fibre != nil {
 		cloth.optical = new(mesh.FibreField)
@@ -29,7 +29,7 @@ func (group growth) at(points, normals []maths.Vec, faces [][3]int) (thing.Thing
 		if direction.Len() < leastVector || !finite(direction.Len()) {
 			direction = posed.Normal.Cross(basis.area().Cross(basis.first)).Unit()
 		}
-		cloth.add(root, posed, direction.Unit(), group.segments, group.sides)
+		cloth.add(root, posed, direction.Unit(), group.segments, group.sides, skin, group.skinGap)
 		if cloth.optical != nil {
 			cloth.optical.FaceEnds = append(cloth.optical.FaceEnds, len(cloth.faces))
 		}
@@ -62,7 +62,7 @@ func (strand Strand) heading(t float64, along, side, normal maths.Vec) maths.Vec
 // add grows a capped, tapered shaft from a vertex on the skin. Intermediate
 // cross sections follow a transported frame, avoiding a flip when the shaft
 // approaches the skin normal.
-func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides int) {
+func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides int, skin *mesh.Mesh, gap float64) {
 	start := len(cloth.points)
 	site := root.paint
 	normal := posed.Normal
@@ -71,13 +71,30 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 	side := normal.Cross(along).Unit()
 	centre := posed.Point
 	lastTangent := strand.heading(0, along, side, normal)
+	frame := shaftFrame{along, normal, side}
+	guided := strand.Guide.active()
+	if guided {
+		lastTangent = frame.out(strand.Guide.Lead).Unit()
+	}
 	cloth.vertex(centre, site, lastTangent.Neg(), centre, lastTangent)
 	radial := side
 	for step := 1; step <= steps; step++ {
 		t := float64(step) / float64(steps)
 		middle := (float64(step) - .5) / float64(steps)
 		tangent := strand.heading(middle, along, side, normal)
-		centre = centre.Add(tangent.Scale(strand.Length / float64(steps)))
+		next := centre.Add(tangent.Scale(strand.Length / float64(steps)))
+		if guided {
+			next = posed.Point.Add(frame.out(strand.Guide.point(t)).Scale(strand.Length))
+		}
+		if gap > 0 {
+			next = aboveSkin(skin, next, max(gap, strand.Radius))
+		}
+		if guided || gap > 0 {
+			if travel := next.Sub(centre).Unit(); travel != (maths.Vec{}) {
+				tangent = travel
+			}
+		}
+		centre = next
 		if step == steps {
 			tip := cloth.vertex(centre, site, tangent, centre, tangent)
 			last := tip - sides
@@ -106,6 +123,17 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 				[3]int{last + next, row + next, row + k})
 		}
 	}
+}
+
+// aboveSkin uses the normal on the nearest oriented face. It corrects
+// a ring centre, leaving the actual follicle on the surface.
+func aboveSkin(skin *mesh.Mesh, point maths.Vec, gap float64) maths.Vec {
+	meet, ok := skin.SurfaceNear(point)
+	if !ok {
+		return point
+	}
+	above := point.Sub(meet.Point).Dot(meet.Normal)
+	return point.Add(meet.Normal.Scale(max(0, gap-above)))
 }
 
 // transport uses the shortest turn from one shaft tangent to the next.

@@ -19,7 +19,7 @@ func (row adultHumanStudy) hairStyle(from seed) (primates.HumanHair, error) {
 		}
 		style.Scalp = &primates.ScalpHair{
 			Seed: from.number, Length: longestStudyStrand, Material: material,
-			Line: primates.Hairline{TempleRecession: .010, Peak: .004, Asymmetry: .002},
+			Line: primates.Hairline{FrontRise: .003, TempleRecession: .005, Peak: .0015, Asymmetry: .002},
 			Part: -.018, Curl: .22,
 		}
 	}

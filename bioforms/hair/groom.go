@@ -10,6 +10,7 @@ import (
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -43,6 +44,7 @@ type Strand struct {
 	Length, Radius    float64
 	RootLift, TipLift float64
 	Sweep, Wave       float64
+	Guide             Guide
 }
 
 // Layer gives one population of fibres a material and a rest-space map.
@@ -55,6 +57,8 @@ type Layer struct {
 	Profile         func(Site) Strand
 	// FaceFilter may reject a complete candidate triangle using its chart corners.
 	FaceFilter func([3]maths.Vec) bool
+	// SkinGap optionally keeps curved shaft samples this far above the posed skin.
+	SkinGap float64
 }
 
 // Groom retains the follicles and topology of a supplied rest skin.
@@ -66,6 +70,7 @@ type Groom struct {
 
 type growth struct {
 	segments, sides int
+	skinGap         float64
 	material        thing.Material
 	roots           []follicle
 }
@@ -101,7 +106,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 		if err := checkLayer(layer); err != nil {
 			return nil, fmt.Errorf("hair layer %d: %w", number, err)
 		}
-		group := growth{segments: layer.Segments, sides: layer.Sides, material: *layer.Material}
+		group := growth{segments: layer.Segments, sides: layer.Sides, skinGap: layer.SkinGap, material: *layer.Material}
 		for index, face := range faces {
 			if layer.FaceFilter != nil && !layer.FaceFilter(surface.chartCorners(face)) {
 				continue
@@ -157,8 +162,16 @@ func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
 	}
 	normals := geometry.UnitNormals(points, made.faces)
 	parts := make([]thing.Thing, 0, len(made.layers))
+	var skin *mesh.Mesh
 	for _, group := range made.layers {
-		part, err := group.at(points, normals, made.faces)
+		if group.skinGap > 0 && skin == nil {
+			var err error
+			skin, err = mesh.New(points, made.faces, nil, false)
+			if err != nil {
+				return nil, fmt.Errorf("hair: posed clearance skin: %w", err)
+			}
+		}
+		part, err := group.at(points, normals, made.faces, skin)
 		if err != nil {
 			return nil, err
 		}
@@ -197,6 +210,9 @@ func checkLayer(layer Layer) error {
 	if !finite(layer.Density) || layer.Density < 0 {
 		return fmt.Errorf("invalid density")
 	}
+	if !finite(layer.SkinGap) || layer.SkinGap < 0 {
+		return fmt.Errorf("invalid clearance")
+	}
 	if layer.Segments < 2 || layer.Segments > 64 || layer.Sides < 3 || layer.Sides > 12 {
 		return fmt.Errorf("need 2 to 64 segments and 3 to 12 sides")
 	}
@@ -213,6 +229,9 @@ func checkStrand(strand Strand) error {
 		!(strand.TipLift >= -math.Pi/2 && strand.TipLift <= math.Pi/2) ||
 		!(math.Abs(strand.Sweep) <= 16*math.Pi) || !(math.Abs(strand.Wave) <= 16*math.Pi) {
 		return fmt.Errorf("invalid strand direction")
+	}
+	if !strand.Guide.valid() {
+		return fmt.Errorf("invalid strand guide")
 	}
 	return nil
 }
