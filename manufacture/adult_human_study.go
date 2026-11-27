@@ -13,12 +13,12 @@ import (
 )
 
 // adultHumanStudy places a reference adult in an authored studio pose.
-// Its seed selects follicles on the rest skin.
+// Its seed selects hair and pigment on the rest skin.
 type adultHumanStudy struct {
 	male, reaching, bareScalp bool
 	widerStance               bool
 	fibreScalp, bodyHair      bool
-	mediumScalp               bool
+	mediumScalp, skinMarks    bool
 }
 
 type posedHumanStudy struct {
@@ -34,6 +34,13 @@ func (row adultHumanStudy) body(from seed) (*primates.Human, error) {
 			Vascular:  .49,
 			Undertone: primates.Chroma{Gold: .16, Olive: .10},
 		})
+	}
+	if row.skinMarks {
+		marks, err := adultSkinMarks(from)
+		if err != nil {
+			return nil, err
+		}
+		spec = spec.WithPaint(marks)
 	}
 	return primates.NewHuman(spec.WithSkinMottleSeed(from.number).
 		WithSkinDiffusion(primates.AdultSkinDiffusion()))

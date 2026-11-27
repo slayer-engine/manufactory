@@ -140,7 +140,7 @@ func table() map[string]maker {
 	rows["adult-human-reaching"] = adultHumanStudy{reaching: true}
 	rows["adult-human-reach-clip"] = adultHumanReachClip{}
 	rows["adult-human-male-study"] = adultHumanStudy{male: true}
-	rows["adult-human-details"] = adultHumanStudy{bareScalp: true}
+	rows["adult-human-details"] = adultHumanStudy{bareScalp: true, skinMarks: true}
 	rows["adult-human-groom-fibre"] = adultHumanStudy{fibreScalp: true}
 	rows["adult-human-groom-medium"] = adultHumanStudy{fibreScalp: true, mediumScalp: true}
 	rows["adult-human-body-hair"] = adultHumanStudy{bareScalp: true, bodyHair: true}
