@@ -28,15 +28,18 @@ type Hairline struct {
 
 // ScalpHair describes a short swept scalp groom. Length is the scale of
 // its longest guide, and Radius its widest shaft radius, both in metres.
+// SideLength and NapeLength set the taper relative to the crown Length.
 // Density is candidate shafts per square metre. Zero uses the reference
-// budget. Part shifts the part sideways. Curl varies the shaft wave.
+// values. Part shifts the part sideways. Curl sets the strength of the
+// authored Wavelength in metres.
 type ScalpHair struct {
-	Seed                    uint64
-	Density, Length, Radius float64
-	Line                    Hairline
-	Part, Curl              float64
-	CounterClockwise        bool
-	Material                *thing.Material
+	Seed                               uint64
+	Density, Length, Radius            float64
+	SideLength, NapeLength, Wavelength float64
+	Line                               Hairline
+	Part, Curl                         float64
+	CounterClockwise                   bool
+	Material                           *thing.Material
 }
 
 // Groom grows selected populations on the measured rest geometry using
@@ -71,9 +74,20 @@ func (spec ScalpHair) layers() ([]hair.Layer, error) {
 	if spec.Radius == 0 {
 		spec.Radius = .000069
 	}
+	if spec.SideLength == 0 {
+		spec.SideLength = .52 * spec.Length
+	}
+	if spec.NapeLength == 0 {
+		spec.NapeLength = .42 * spec.Length
+	}
+	if spec.Wavelength == 0 {
+		spec.Wavelength = .055
+	}
 	line := spec.Line
 	if spec.Material == nil || !between(spec.Density, 20_000, 1_300_000) ||
-		!between(spec.Length, .005, .075) || !between(spec.Radius, .000015, .00015) ||
+		!between(spec.Length, .005, .090) || !between(spec.Radius, .000015, .00015) ||
+		!between(spec.SideLength, .002, .090) || !between(spec.NapeLength, .002, .090) ||
+		!between(spec.Wavelength, .018, .14) ||
 		!between(spec.Part, -.044, .044) || !between(spec.Curl, 0, 1) ||
 		!between(line.FrontRise, -.018, .027) || !between(line.NapeRise, -.015, .025) ||
 		!between(line.TempleRecession, 0, .032) || !between(line.Peak, 0, .018) ||
@@ -81,6 +95,11 @@ func (spec ScalpHair) layers() ([]hair.Layer, error) {
 		return nil, fmt.Errorf("adult human: scalp hair requires a material and controls in the supported range")
 	}
 	clumps := hair.Clumps{Seed: noise.Mix(spec.Seed), Spacing: .017}
+	finest := 7
+	if spec.Curl > 0 {
+		turns := min(2.4, max(spec.Length, spec.SideLength, spec.NapeLength)/spec.Wavelength)
+		finest = max(finest, int(math.Ceil(6*turns)))
+	}
 	layer := func(kind scalpPopulation, seed uint64, density float64, segments, sides int) hair.Layer {
 		return hair.Layer{
 			Seed: seed, Density: density * spec.Density, Segments: segments, Sides: sides,
@@ -89,9 +108,9 @@ func (spec ScalpHair) layers() ([]hair.Layer, error) {
 		}
 	}
 	return []hair.Layer{
-		layer(scalpMain, spec.Seed, 1, 7, 4),
+		layer(scalpMain, spec.Seed, 1, finest, 4),
 		layer(scalpFringe, noise.Mix(spec.Seed^0x7363616c702d6564), .30, 4, 3),
-		layer(scalpLoose, noise.Mix(spec.Seed^0x686169722d746970), .012, 7, 3),
+		layer(scalpLoose, noise.Mix(spec.Seed^0x686169722d746970), .012, finest, 3),
 	}, nil
 }
 

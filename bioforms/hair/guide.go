@@ -12,6 +12,7 @@ import (
 // transverse axes of the root frame. A zero guide uses the angular shaft.
 type Guide struct {
 	Lead, Bend, Tip maths.Vec
+	Wave            GuideWave
 }
 
 func (guide Guide) active() bool { return guide != (Guide{}) }
@@ -19,14 +20,15 @@ func (guide Guide) active() bool { return guide != (Guide{}) }
 func (guide Guide) valid() bool {
 	return !guide.active() ||
 		(guide.Lead.X > 0 && guide.Bend.X > guide.Lead.X && guide.Tip.X > guide.Bend.X &&
-			guide.Lead.Y >= 0 && guide.Lead.Len() <= 1 && guide.Bend.Len() <= 1 && guide.Tip.Len() <= 1)
+			guide.Lead.Y >= 0 && guide.Lead.Len() <= 1 && guide.Bend.Len() <= 1 && guide.Tip.Len() <= 1 &&
+			guide.Wave.valid())
 }
 
 func (guide Guide) point(t float64) maths.Vec {
 	left := 1 - t
 	return guide.Lead.Scale(3 * t * left * left).
 		Add(guide.Bend.Scale(3 * t * t * left)).
-		Add(guide.Tip.Scale(t * t * t))
+		Add(guide.Tip.Scale(t * t * t)).Add(guide.Wave.offset(t))
 }
 
 type shaftFrame struct{ along, up, side maths.Vec }
