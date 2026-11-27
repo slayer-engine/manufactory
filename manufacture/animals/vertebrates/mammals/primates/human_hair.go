@@ -55,9 +55,10 @@ type ScalpHair struct {
 // the canonical anatomical chart. Use the same HumanPose's point order
 // when posing the returned groom.
 func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
+	surface := hair.Surface{Points: human.points, Chart: human.chart, Faces: human.faces}
 	layers := make([]hair.Layer, 0, 5)
 	if style.Scalp != nil {
-		scalp, err := style.Scalp.layers()
+		scalp, err := style.Scalp.layers(surface)
 		if err != nil {
 			return nil, err
 		}
@@ -70,15 +71,15 @@ func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 		}
 		layers = append(layers, body)
 	}
-	return hair.New(hair.Surface{Points: human.points, Chart: human.chart, Faces: human.faces}, layers)
+	return hair.New(surface, layers)
 }
 
-func (spec ScalpHair) layers() ([]hair.Layer, error) {
+func (spec ScalpHair) layers(surface hair.Surface) ([]hair.Layer, error) {
 	switch spec.Style {
 	case SweptCrop:
 		return spec.cropLayers()
 	case PartedMedium:
-		return spec.mediumLayers()
+		return spec.mediumLayers(surface)
 	default:
 		return nil, fmt.Errorf("adult human: unknown scalp style %d", spec.Style)
 	}

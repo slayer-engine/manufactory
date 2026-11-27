@@ -97,3 +97,12 @@ approaches just before the last cap. The zero value keeps the original
 pointed fibre. An authored crop can retain the main shaft diameter
 farther along a cut end. This changes the geometry rather than its
 material or coverage.
+
+`NewSurfaceGuides` seeds sparse guide anchors at vertices. It selects
+nearby anchors by path length along eligible skin edges, retaining
+up to four per vertex. `Weights` blends those choices at a follicle
+using the triangle weights. Assign separate regions along a part or
+a species-specific skin boundary to prevent guide blending through it.
+The resulting weights can drive guide headings, lofts or control points.
+The edge graph approximates surface distance. Rendering still uses
+independently rooted strands.
