@@ -98,3 +98,11 @@ The distinction between incident and outgoing surface locations follows
 [Jensen et al., A Practical Model for Subsurface Light Transport](https://graphics.stanford.edu/~srm/publications/SG01-subsurf-abstract.html).
 The RGB Gaussian approach follows the irradiance filtering principle in
 [d'Eon and Luebke, Advanced Techniques for Realistic Real-Time Skin Rendering](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-14-advanced-techniques-realistic-real-time-skin).
+
+## Finite layers and thin regions
+
+The [finite-layer optics](../doc/model/bioform/tissue-layers.md) package
+computes diffuse reflectance and transmission through a material stack.
+A separate mesh query finds the interior chord between surface crossings
+on a closed posed mesh. They are available to Go callers. The renderer
+currently exposes only lateral surface diffusion.

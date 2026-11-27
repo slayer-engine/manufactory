@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/janearc/slayer/bioforms/ocular"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
@@ -14,18 +15,20 @@ import (
 
 const (
 	// Globe radius follows the adult CT study cited in the model notes.
-	globeRadius = .0121
+	globeRadius   = .0121
+	cornealBulge  = .00105
+	globeHeight   = .979
+	domeStart     = .77
+	eyeYawLimit   = .40
+	eyePitchLimit = .28
 
 	eyeHeight      = 1.561
 	eyeDepth       = .0625
 	eyeHalfSpacing = .0315
 
-	// The lid aperture is wider than the globe's exposed diameter because
-	// the medial and lateral corners continue beyond the scleral edge.
-	lidHalfWidth   = .0145
-	upperLidHeight = .0053
-	lowerLidHeight = .0036
-	lidSlant       = .00135
+	lidHalfWidth   = .013
+	lidMedialShift = .0004
+	lidSlant       = .00105
 )
 
 type eyeOrbit struct {
@@ -37,9 +40,13 @@ func (side humanSide) orbit() eyeOrbit {
 	return eyeOrbit{side: side, centre: side.at(eyeHalfSpacing, eyeHeight, eyeDepth)}
 }
 
-func faceEyeSockets() [2]socket {
-	row := func(y float64) int {
-		return int(math.Round(headRows * (y - humanHead[0].y) / (humanHeight - humanHead[0].y)))
+func faceEyeSockets(stations []float64) [2]socket {
+	row := func(height float64) int {
+		i, _ := slices.BinarySearch(stations, height)
+		if stations[i]-height > height-stations[i-1] {
+			return i - 1
+		}
+		return i
 	}
 	bottom, top := row(1.542), row(1.582)
 	return [2]socket{
@@ -48,48 +55,105 @@ func faceEyeSockets() [2]socket {
 	}
 }
 
-func (orbit eyeOrbit) lidPosition(angle float64) maths.Vec {
-	sine, cosine := math.Sincos(angle)
-	width := lidHalfWidth * cosine
-	height := lidSlant * orbit.side.sign * cosine
-	height += upperLidHeight*math.Max(0, sine) + lowerLidHeight*math.Min(0, sine)
-	// Use a wider effective radius here so each canthus has a rounded
-	// flare behind the globe rather than terminating in a tangent spike.
-	depth := math.Sqrt(math.Max(0, globeRadius*globeRadius-.64*width*width-height*height))
-	return orbit.centre.Add(maths.V(width, height, depth+.00048))
+type lidAperture struct{ upper, lower float64 }
+
+func lidContour(across float64) lidAperture {
+	span := math.Max(0, 1-across*across)
+	line := eyeHeight + lidSlant*across
+	// The upper arch peaks slightly medial to the pupil. The lower
+	// margin reaches its lowest point slightly toward the temple.
+	return lidAperture{
+		upper: line + .00465*math.Sqrt(span)*(1-.45*across),
+		lower: line - .00485*math.Pow(span, .72)*(1+.31*across),
+	}
 }
 
-func (orbit eyeOrbit) lidBand(root, edge maths.Vec, share float64) maths.Vec {
-	point := mixPoint(root, edge, share)
-	upper := maths.Smooth(eyeHeight, eyeHeight+.008, root.Y)
-	crease := bell((share - .58) / .15)
-	point.Z -= .0018 * upper * crease
-	point.Z += .0010 * math.Sin(math.Pi*share) * (1 - .45*upper)
-	delta := point.Sub(orbit.centre)
-	squared := globeRadius*globeRadius - delta.X*delta.X - delta.Y*delta.Y
-	if squared > 0 {
-		// The flesh above and below the margin stays outside the globe.
-		cover := orbit.centre.Z + math.Sqrt(squared) + .0012
-		point.Z += math.Max(0, cover-point.Z) * maths.Smooth(0, .48, share)
+func (orbit eyeOrbit) lidPosition(angle float64) maths.Vec {
+	sine, cosine := math.Sincos(angle)
+	across := orbit.side.sign * cosine
+	contour := lidContour(across)
+	y := contour.upper
+	if sine < 0 {
+		y = contour.lower
 	}
-	return point
+	// The medial corner continues into the lacrimal recess. The temporal
+	// corner turns toward the globe a little sooner.
+	offset := lidHalfWidth*across - lidMedialShift*across*across
+	radius := math.Hypot(offset, (y-orbit.centre.Y)/globeHeight)
+	return maths.V(orbit.centre.X+orbit.side.sign*offset, y, lidMarginDepth(radius, offset))
+}
+
+func eyelidSkin(x, y float64) maths.Vec {
+	ring := headSection(y)
+	position := x / ring.w
+	cosine := math.Sqrt(math.Max(0, 1-position*position))
+	return maths.V(x, y, faceDepth(ring, math.Abs(x), cosine))
+}
+
+// Orbital depth belongs to the face chart, including beyond the eyelid
+// patch. The lid and cheek share the same slope regardless of tessellation.
+func orbitalDepth(wall, x, y float64) float64 {
+	across, height := x-eyeHalfSpacing, y-eyeHeight
+	radius := math.Hypot(across, height/globeHeight)
+	if radius >= .029 {
+		return wall
+	}
+	// The broad support carries tissue into the cheek and brow. The lid
+	// mesh seats on the globe inside this continuous facial wall.
+	reach := radius / .0146
+	cover := eyeDepth + globeRadius + cornealBulge + .00065 - .0074*reach*reach
+	span := 1 - maths.Smooth(.008, .0128, math.Abs(across))
+	lateral := across / lidHalfWidth
+	creaseAt := eyeHeight + .0089 + .0008*lateral - .0030*lateral*lateral
+	rollAt := eyeHeight - .0073 + .0010*lateral + .0018*lateral*lateral
+	crease := .0009 * bell((y-creaseAt)/.00245)
+	roll := .00038 * bell((y-rollAt)/.0025)
+	cover += span * (roll - crease)
+	// Round the join to the facial wall and taper the orbital work away.
+	const transition = .0032
+	join := math.Max(0, transition-math.Abs(wall-cover)) / transition
+	depth := math.Max(wall, cover) + .25*transition*join*join
+	return mix(wall, depth, 1-maths.Smooth(.016, .029, radius))
+}
+
+func lidMarginDepth(radius, across float64) float64 {
+	// The cornea can turn into the margin near the pupil. Toward the
+	// corners the swept cap falls away, leaving the ordinary scleral arc.
+	const tangentRadius = .01145
+	projected := math.Min(radius, tangentRadius)
+	front := globeFront(projected, sweptRadialGlobe)
+	tangent := front - (radius-projected)*projected/front
+	depth := eyeDepth + .00032 + tangent
+	canthus := eyeDepth + mix(.0049, .0032, maths.Smooth(-lidHalfWidth, lidHalfWidth, across))
+	const joinWidth = .00105
+	join := math.Max(0, joinWidth-math.Abs(depth-canthus)) / joinWidth
+	return math.Max(depth, canthus) + .25*joinWidth*join*join
 }
 
 func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {
-	const rows = 15
+	const rows = 20
 	edges := make([]maths.Vec, len(rim))
+	depths := make([]float64, len(rim))
 	for i, index := range rim {
-		delta := model.vertices[index].point.Sub(orbit.centre)
+		delta := model.vertices[index].chart.Sub(orbit.centre)
 		angle := math.Atan2(delta.Y/.020, delta.X/.025)
-		edges[i] = orbit.lidPosition(angle)
+		edge := orbit.lidPosition(angle)
+		edges[i] = edge
+		depths[i] = edge.Z - eyelidSkin(edge.X, edge.Y).Z
 	}
 	previous := rim
 	for row := 1; row <= rows; row++ {
 		share := float64(row) / rows
+		seat := maths.Smooth(.22, .96, share)
 		next := make([]int, len(rim))
 		for i, index := range rim {
-			point := orbit.lidBand(model.vertices[index].point, edges[i], share)
-			next[i] = model.point(point, fixedWeight("head"))
+			chart := edges[i]
+			if row < rows {
+				point := mixPoint(model.vertices[index].chart, chart, share)
+				chart = eyelidSkin(point.X, point.Y)
+				chart.Z += seat * depths[i]
+			}
+			next[i] = model.headVertex(chart, fixedWeight("head"))
 		}
 		model.connect(previous, next)
 		previous = next
@@ -98,42 +162,88 @@ func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {
 }
 
 func (orbit eyeOrbit) lining(model *humanMesh, rim []int, edges []maths.Vec) {
-	previous := rim
-	for _, layer := range [...]struct{ width, height, z float64 }{
-		{1.011, 1.10, .0020},
-		{1.074, 1.58, -.0008},
-		{1.097, 1.63, -.0050},
-	} {
-		next := make([]int, len(rim))
-		for i, edge := range edges {
-			delta := edge.Sub(orbit.centre)
-			point := orbit.centre.Add(maths.V(
-				delta.X*layer.width, delta.Y*layer.height,
-				layer.z+.40*delta.Z,
-			))
-			next[i] = model.point(point, fixedWeight("head"))
-		}
-		model.connect(previous, next)
-		previous = next
+	rolled := make([]int, len(rim))
+	contact := make([]int, len(rim))
+	for i, edge := range edges {
+		delta := edge.Sub(orbit.centre)
+		radius := math.Hypot(delta.X, delta.Y/globeHeight)
+		// The lid margin turns in to meet the opaque globe. At the canthi
+		// it spans the short distance from the corner to the sclera.
+		const contactLimit = .01155
+		const buried = .00045
+		const cornerBlend = .0013
+		wanted := .981 * radius
+		join := math.Max(0, cornerBlend-math.Abs(wanted-contactLimit)) / cornerBlend
+		seated := math.Min(wanted, contactLimit) - .25*cornerBlend*join*join
+		inset := seated / radius
+		under := orbit.centre.Add(maths.V(delta.X*inset, delta.Y*inset,
+			globeFront(seated, radialGlobe)-buried))
+		lip := mixPoint(edge, under, .30)
+		lip.Z += .00009
+		rolled[i] = model.headVertex(lip, fixedWeight("head"))
+		contact[i] = model.headVertex(under, fixedWeight("head"))
 	}
-	model.cap(previous, model.point(orbit.centre.Add(
+	model.connect(rim, rolled)
+	model.connect(rolled, contact)
+	model.cap(contact, model.headVertex(orbit.centre.Add(
 		maths.ZAxis.Scale(-.014)), fixedWeight("head")))
 }
 
+func radialGlobe(front float64) float64 {
+	approach := math.Max(0, (front-domeStart)/(1-domeStart))
+	return globeRadius + cornealBulge*approach*approach
+}
+
+// The farthest permitted boresight is reached at the combined yaw and
+// pitch limits. This cone bounds the turning cap around the neutral axis.
+var gazeConeCosine = math.Cos(eyeYawLimit) * math.Cos(eyePitchLimit)
+var gazeConeSine = math.Sqrt(1 - gazeConeCosine*gazeConeCosine)
+
+func sweptRadialGlobe(front float64) float64 {
+	if front >= gazeConeCosine {
+		return radialGlobe(1)
+	}
+	across := math.Sqrt(1 - front*front)
+	return radialGlobe(front*gazeConeCosine + across*gazeConeSine)
+}
+
+// globeFront inverts the front of the globe at a radius measured before
+// vertical flattening. Radial supplies its neutral or swept profile.
+func globeFront(radius float64, radial func(float64) float64) float64 {
+	lower, upper := 0.0, 1.0
+	for range 16 {
+		front := .5 * (lower + upper)
+		width := radial(front) * math.Sqrt(1-front*front)
+		if width > radius {
+			lower = front
+		} else {
+			upper = front
+		}
+	}
+	front := .5 * (lower + upper)
+	return radial(front) * front
+}
+
 // EyeAim gives a turn in radians relative to the head. Positive yaw looks
-// toward +X, positive pitch toward +Y. Iris is a linear RGB reflectance.
-// An all-zero Iris picks the native brown.
+// toward +X, positive pitch toward +Y. Appearance supplies a complete
+// ocular texture. Without it, a nonzero Iris gives the base linear RGB
+// reflectance, and the zero Iris picks the native brown.
 type EyeAim struct {
 	Yaw, Pitch float64
 	Iris       maths.Light
+	Appearance *ocular.Surface
 }
 
 // Gaze gives independent turns for the anatomical left and right eyes.
 type Gaze struct{ Left, Right EyeAim }
 
 func (aim EyeAim) check() error {
-	if !between(aim.Yaw, -.40, .40) || !between(aim.Pitch, -.28, .28) {
+	if !between(aim.Yaw, -eyeYawLimit, eyeYawLimit) ||
+		!between(aim.Pitch, -eyePitchLimit, eyePitchLimit) {
 		return fmt.Errorf("eye aim outside authored yaw or pitch range")
+	}
+	if aim.Appearance != nil {
+		return nil
 	}
 	iris := aim.Iris
 	if !between(iris.R, 0, 1) || !between(iris.G, 0, 1) || !between(iris.B, 0, 1) {
@@ -168,18 +278,20 @@ type eyeGlobe struct {
 }
 
 func (orbit eyeOrbit) globe(globe eyeGlobe) (thing.Thing, error) {
-	const around, bands = 64, 48
+	const around, bands = 96, 64
 	var model humanMesh
 	yaw := maths.Rotation(maths.YAxis, globe.aim.Yaw)
 	pitch := maths.Rotation(maths.XAxis, -globe.aim.Pitch)
 	add := func(normal maths.Vec) int {
 		chart := pitch.In(yaw.In(normal))
-		// Sculpt the corneal dome and a slight flattening of the globe's
-		// vertical axis. Keep the canonical chart on the moving eye.
-		cornea := .00105 * maths.Smooth(.82, 1, chart.Z)
-		point := orbit.centre.Add(maths.V(normal.X, .979*normal.Y, normal.Z).
-			Scale(globeRadius + cornea))
-		return model.add(humanVertex{point: globe.head.Apply(globe.spec.point(point)), chart: chart})
+		// The dome is steeper than the globe at its centre and joins it
+		// with a shared tangent. Both turn with the eye's rest chart.
+		point := orbit.centre.Add(maths.V(normal.X, globeHeight*normal.Y, normal.Z).
+			Scale(radialGlobe(chart.Z)))
+		return model.add(humanVertex{
+			point: globe.head.Apply(globe.spec.point(headPosition(point))),
+			chart: chart.Scale(globeRadius),
+		})
 	}
 	var previous []int
 	for row := 1; row < bands; row++ {
@@ -199,10 +311,26 @@ func (orbit eyeOrbit) globe(globe eyeGlobe) (thing.Thing, error) {
 		previous = rim
 	}
 	model.cap(previous, add(maths.YAxis))
-	return model.ocularSurface(globe.aim.Iris)
+	appearance := globe.aim.Appearance
+	if appearance == nil {
+		seed := uint64(1)
+		if orbit.side.sign < 0 {
+			seed = 2
+		}
+		spec := ocular.Human(ocular.HumanIris{Seed: seed})
+		if tint := globe.aim.Iris; tint != (maths.Light{}) {
+			spec.Palette.Stroma, spec.Palette.Inner = tint, tint
+		}
+		var err error
+		appearance, err = ocular.NewSurface(spec)
+		if err != nil {
+			return thing.Thing{}, err
+		}
+	}
+	return model.ocularSurface(appearance)
 }
 
-func (model *humanMesh) ocularSurface(iris maths.Light) (thing.Thing, error) {
+func (model *humanMesh) ocularSurface(appearance *ocular.Surface) (thing.Thing, error) {
 	points, chart := make([]maths.Vec, len(model.vertices)), make([]maths.Vec, len(model.vertices))
 	for i, vertex := range model.vertices {
 		points[i], chart[i] = vertex.point, vertex.chart
@@ -212,35 +340,8 @@ func (model *humanMesh) ocularSurface(iris maths.Light) (thing.Thing, error) {
 	if err != nil {
 		return thing.Thing{}, err
 	}
-	if iris == (maths.Light{}) {
-		iris = maths.RGB(.19, .096, .047)
-	}
 	return thing.Thing{Shape: shape, Material: &thing.Material{
-		Name: "adult human eye", Texture: eyePaint{iris: iris},
-		Gloss: .14, Index: 1.376, Satin: .12,
+		Name: "adult human eye", Texture: appearance,
+		Gloss: .86, Index: 1.337, Satin: .25,
 	}}, nil
-}
-
-type eyePaint struct{ iris maths.Light }
-
-func (paint eyePaint) At(chart maths.Vec) maths.Light {
-	radius := math.Hypot(chart.X, chart.Y)
-	angle := math.Atan2(chart.Y, chart.X)
-	sclera := maths.RGB(.75, .69, .62)
-	if chart.Z <= 0 {
-		return sclera
-	}
-	// Off-white sclera has sparse radial vascular colour around the iris.
-	line := angle + .081*math.Sin(19*radius+6*angle) + .039*math.Sin(44*radius-18*angle)
-	vessels := math.Pow(.5+.5*math.Cos(23*line), 19) * maths.Smooth(.5, .87, radius)
-	sclera = sclera.Times(maths.RGB(1, 1-.14*vessels, 1-.10*vessels))
-	fibres := .65 + .22*math.Sin(61*angle+8*radius) + .13*math.Sin(107*angle-20*radius)
-	collarette := 1 + .23*bell((radius-.26-.011*math.Sin(19*angle))/.033)
-	limbus := 1 - .50*maths.Smooth(.406, .476, radius)
-	iris := paint.iris.Scale((.65 + .52*fibres) * collarette * limbus)
-	pupil := maths.RGB(.006, .005, .006)
-	pupilEdge := maths.Smooth(.151, .169, radius)
-	iris = pupil.Scale(1 - pupilEdge).Add(iris.Scale(pupilEdge))
-	margin := maths.Smooth(.458, .485, radius)
-	return iris.Scale(1 - margin).Add(sclera.Scale(margin))
 }

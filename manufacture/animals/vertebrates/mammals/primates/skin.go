@@ -11,6 +11,10 @@ import (
 // photopic luminance. Melanin controls the principal lightness change.
 type Chroma struct{ Red, Gold, Olive float64 }
 
+func (c Chroma) valid() bool {
+	return between(c.Red, -1, 1) && between(c.Gold, -1, 1) && between(c.Olive, -1, 1)
+}
+
 func (c Chroma) apply(base maths.Light) maths.Light {
 	shift := maths.RGB(math.Exp(.20*c.Red+.068*c.Gold-.080*c.Olive), math.Exp(-.047*c.Red+.016*c.Gold+.085*c.Olive), math.Exp(.022*c.Red-.26*c.Gold-.12*c.Olive))
 	changed := base.Times(shift)
@@ -52,6 +56,10 @@ func (s Torso) Optics(p maths.Vec, seed uint64) SkinResponse {
 
 func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse {
 	side, _, sign := s.side(p.X)
+	tone := s.areolarTone.Right
+	if sign > 0 {
+		tone = s.areolarTone.Left
+	}
 	x, y := s.landmarks(side)
 	u := (math.Abs(p.X) - x) / side.AreolaRadius
 	v := (p.Y - y + .008) / (.93 * side.AreolaRadius)
@@ -59,16 +67,24 @@ func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse 
 	micro := noise.Gradient(seed+1, p.X*760, p.Y*760, p.Z*760)
 	coarse := noise.Gradient(seed+4, p.X*19, p.Y*19, p.Z*19)
 	fine := noise.Gradient(seed+8, p.X*78, p.Y*78, p.Z*78)
-	margin := 1 + .050*math.Sin(3*angle+.9) + .039*math.Sin(5*angle-1.2) + .060*fine
+	margin := 1 + .050*math.Sin(3*angle+.9+.31*sign) +
+		.039*math.Sin(5*angle-1.2-.24*sign) + .060*fine
 	d := math.Hypot(u+.055*v, v) / margin
 	papilla, tubercle := s.relief(side, u, v, sign)
 	if s.LegacyContour {
 		papilla, tubercle = areolarRelief(u, v, sign)
 	}
 	anterior := maths.Smooth(.008, .072, p.Z)
-	papilla *= anterior
-	tubercle *= anterior
-	areola := (1 - maths.Smooth(.60, 1.23+.085*micro, d)) * anterior
+	// Keep a continuous plateau before the soft outer transition.
+	// Fine fluctuations in the edge fade at a coarse pixel footprint.
+	edgeGrain := micro * (1 - maths.Smooth(.32, 1, 760*footprint))
+	inner := .76 - .11*tone.EdgeFeather
+	outer := 1.15 + .09*tone.EdgeFeather + .045*edgeGrain
+	areola := (1 - maths.Smooth(inner, outer, d)) * anterior
+	centre := .62*papilla + .38*maths.Smooth(.14, .70, papilla)
+	papilla *= areola
+	tubercle *= areola
+	patch := areolarMasks{areola: areola, papilla: centre * areola, tubercles: tubercle}
 	// Pigment follows tissue coordinates on both sides of the trunk. These
 	// fields contain no light, camera direction, visibility or surface normal.
 	ax := math.Abs(p.X)
@@ -76,13 +92,27 @@ func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse 
 	axilla := bell((ax-.148*s.Width)/.023) * bell((p.Y-1.285)/.041)
 	clavicle := bell((p.Y-1.344-.014*math.Sin(19*ax))/.022) * bell((ax-.083*s.Width)/.072)
 	chest := bell((ax-x)/.079) * bell((p.Y-y)/.075)
-	melanin := .033 + .83*s.Melanin + .74*s.Melanin*s.Melanin + (.205+.075*fine+.036*micro)*areola + .057*papilla + .033*coarse + .016*fine + .047*axilla + .018*shoulder
-	blood := .16 + .42*s.Vascular + .24*areola + .13*papilla + .044*coarse + .056*shoulder + .064*clavicle + .032*chest
+	melanin := .033 + .83*s.Melanin + .74*s.Melanin*s.Melanin +
+		.033*coarse + .016*fine + .047*axilla + .018*shoulder
+	blood := .16 + .42*s.Vascular + .044*coarse + .056*shoulder + .064*clavicle + .032*chest
+	if areola > 0 {
+		// A separate millimetre-scale pigment field sits inside the taper.
+		// It stays on the rest chart and carries no shading or relief.
+		const grainRate = 230
+		grain := noise.Gradient(seed+17, p.X*grainRate, p.Y*grainRate, p.Z*grainRate)
+		grain *= 1 - maths.Smooth(.32, 1, grainRate*footprint)
+		localMelanin, localBlood := s.areolarAbsorption(tone, patch, sign, fine, grain)
+		melanin = max(0, melanin+localMelanin)
+		blood = max(0, blood+localBlood)
+	}
 	// Diffuse light traverses the pigmented layer on entry and return.
 	dermis := maths.RGB(.81*math.Exp(-.11*blood), .65*math.Exp(-.55*blood), .54*math.Exp(-.38*blood))
 	epidermis := maths.RGB(math.Exp(-.57*melanin), math.Exp(-.78*melanin), math.Exp(-.99*melanin))
 	c := dermis.Times(epidermis).Times(epidermis).Scale(.99 + .014*micro)
 	c = s.Undertone.apply(c)
+	if regional := tone.chroma(patch); regional != (Chroma{}) {
+		c = applyRegionalChroma(c, regional)
+	}
 	if s.paint != nil {
 		c = s.paint.At(c, p, footprint)
 	}

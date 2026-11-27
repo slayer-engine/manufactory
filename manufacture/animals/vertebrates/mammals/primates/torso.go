@@ -32,7 +32,8 @@ type Torso struct {
 	// the downward share of load in a supported upright reference posture.
 	LeftArm, RightArm, Pitch, Twist, Gravity float64
 
-	paint *pigment.Paint
+	paint       *pigment.Paint
+	areolarTone AreolarTone
 }
 
 // WithPaint supplies an authored mark stack in the unposed torso's metres.
@@ -60,8 +61,11 @@ func (s Torso) Check() error {
 			return fmt.Errorf("adult torso: invalid fraction")
 		}
 	}
-	if !between(s.Undertone.Red, -1, 1) || !between(s.Undertone.Gold, -1, 1) || !between(s.Undertone.Olive, -1, 1) {
+	if !s.Undertone.valid() {
 		return fmt.Errorf("adult torso: chroma outside range")
+	}
+	if !s.areolarTone.valid() {
+		return fmt.Errorf("adult torso: areolar pigment control outside -1 to 1")
 	}
 	if !between(s.AgeYears, 20, 80) || !between(s.Width, .80, 1.22) || !between(s.Depth, .78, 1.30) || !between(s.Pitch, -.40, .60) || !between(s.Twist, -.55, .55) || !between(s.LeftArm, 0, 2.6) || !between(s.RightArm, 0, 2.6) {
 		return fmt.Errorf("adult torso: invalid frame or posture")
