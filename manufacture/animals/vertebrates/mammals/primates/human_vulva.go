@@ -143,10 +143,29 @@ func roundedContact(left, right, radius float64) float64 {
 	return math.Max(left, right) + .25*radius*overlap*overlap
 }
 
+func femaleAdductor(point maths.Vec, side float64) maths.Vec {
+	across := side * point.X
+	if across <= 0 || across >= .055 || point.Y <= .690 || point.Y >= .783 {
+		return point
+	}
+	medial := 1 - maths.Smooth(.018, .055, across)
+	level := maths.Smooth(.690, .738, point.Y) * (1 - maths.Smooth(.751, .783, point.Y))
+	span := .0064 * medial * level * bell((point.Z-.027)/.081)
+	// The medial thigh stays on its side of the saddle and retains a
+	// separate contour below it. The rounded labial contour lies forward.
+	limit := .59 * across
+	point.X -= side * limit * (-math.Expm1(-span / limit))
+	return point
+}
+
 func (model *humanMesh) shapeFemaleSaddle(trunk [][]int, first int, form VulvarForm) {
 	apply := func(index int) {
 		vertex := &model.vertices[index]
-		point := form.surface(vertex.point)
+		point := vertex.point
+		if vertex.site.part == legPart {
+			point = femaleAdductor(point, vertex.site.side)
+		}
+		point = form.surface(point)
 		vertex.chart = vertex.chart.Add(point.Sub(vertex.point))
 		vertex.point = point
 	}
