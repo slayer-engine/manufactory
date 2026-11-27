@@ -47,6 +47,8 @@ type Strand struct {
 	RootLift, TipLift float64
 	Sweep, Wave       float64
 	Guide             Guide
+	// SkinFollow blends the shaft centre toward its authored lift above each nearby face.
+	SkinFollow float64
 }
 
 // Layer gives one population of fibres a material and a rest-space map.
@@ -73,6 +75,7 @@ type Groom struct {
 type growth struct {
 	segments, sides int
 	skinGap         float64
+	needsSkin       bool
 	material        thing.Material
 	roots           []follicle
 }
@@ -112,7 +115,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 		if err := checkLayer(layer); err != nil {
 			return nil, fmt.Errorf("hair layer %d: %w", number, err)
 		}
-		group := growth{segments: layer.Segments, sides: layer.Sides, skinGap: layer.SkinGap, material: *layer.Material}
+		group := growth{segments: layer.Segments, sides: layer.Sides, skinGap: layer.SkinGap, needsSkin: layer.SkinGap > 0, material: *layer.Material}
 		for index, face := range faces {
 			if layer.FaceFilter != nil && !layer.FaceFilter(surface.chartCorners(face)) {
 				continue
@@ -145,6 +148,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 					return nil, fmt.Errorf("hair: more than %d fibre vertices", maxVertices)
 				}
 				group.roots = append(group.roots, follicle{site.Chart, site.Face, site.Weights, strand, basis.coordinates(strand.Flow)})
+				group.needsSkin = group.needsSkin || strand.SkinFollow > 0
 			}
 		}
 		if len(group.roots) != 0 {
@@ -170,7 +174,7 @@ func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
 	parts := make([]thing.Thing, 0, len(made.layers))
 	var skin *mesh.Mesh
 	for _, group := range made.layers {
-		if group.skinGap > 0 && skin == nil {
+		if group.needsSkin && skin == nil {
 			var err error
 			skin, err = mesh.New(points, made.faces, nil, false)
 			if err != nil {
@@ -238,6 +242,9 @@ func checkStrand(strand Strand) error {
 	}
 	if !strand.Guide.valid() {
 		return fmt.Errorf("invalid strand guide")
+	}
+	if !fraction(strand.SkinFollow) {
+		return fmt.Errorf("invalid skin following share")
 	}
 	return nil
 }

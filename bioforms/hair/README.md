@@ -69,3 +69,10 @@ Use `Site.ChartNormal` to build a flow in the authored tangent plane
 before carrying it to the measured rest surface with `ChartFlow`.
 The chart uses its own face winding and interpolated vertex normals.
 An absent or collapsed chart face uses the rest normal.
+
+A `Strand.SkinFollow` share can blend the lifted guide toward the same
+height above the nearest posed face. This lets a shaft stay close as
+it runs along a curved surface. The minimum radius and any layer gap
+still apply at ring centres. `Clumps.BlendTarget` feathers contributions
+from neighbouring guide centres in the chart. Both controls affect
+the free strand while leaving its barycentric root in place.
