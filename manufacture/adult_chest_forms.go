@@ -28,18 +28,19 @@ func chestFormRows() map[string]maker {
 	}
 
 	long := reference
-	long.Torso.Left.Width, long.Torso.Right.Width = .075, .080
-	long.Torso.Left.Projection, long.Torso.Right.Projection = .077, .073
-	long.Torso.Compliance, long.Torso.AgeYears = .70, 50
+	long.Torso.Left.Width, long.Torso.Right.Width = .082, .085
+	long.Torso.Left.Projection, long.Torso.Right.Projection = .070, .069
+	long.Torso.Left.PapillaProjection, long.Torso.Right.PapillaProjection = .0035, .0033
+	long.Torso.Compliance, long.Torso.AgeYears = .61, 50
 	long.Breasts.Left = primates.BreastSideForm{
-		RootOutward: .010, UpperFullness: -.53, LowerFullness: .53,
-		LowerPoleLength: .56, AreolaOutward: .008, AreolaUp: -.019,
-		PapillaOutwardTilt: .20, PapillaUpTilt: -.15,
+		RootOutward: .006, UpperFullness: -.45, LowerFullness: .37,
+		LowerPoleLength: .49, AreolaOutward: .003, AreolaUp: -.012,
+		PapillaOutwardTilt: .10, PapillaUpTilt: -.08,
 	}
 	long.Breasts.Right = primates.BreastSideForm{
-		RootOutward: .008, UpperFullness: -.45, LowerFullness: .41,
-		LowerPoleLength: .45, AreolaOutward: .005, AreolaUp: -.016,
-		PapillaOutwardTilt: .15, PapillaUpTilt: -.12,
+		RootOutward: .005, UpperFullness: -.38, LowerFullness: .31,
+		LowerPoleLength: .42, AreolaOutward: .002, AreolaUp: -.010,
+		PapillaOutwardTilt: .08, PapillaUpTilt: -.07,
 	}
 
 	asymmetric := reference
