@@ -91,7 +91,9 @@ func trunkWeights(y float64, point maths.Vec) jointWeights {
 	}
 }
 
-func shoulderWeights(weights jointWeights, angle, y float64, regions [2]shoulderRegion) jointWeights {
+func shoulderWeights(weights jointWeights, angle, y float64,
+	regions [2]shoulderRegion,
+) (jointWeights, float64) {
 	for i, region := range regions {
 		across, height := (angle-region.angle)/region.angleHalf, (y-region.y)/region.yHalf
 		radius := math.Hypot(across, height)
@@ -115,11 +117,15 @@ func shoulderWeights(weights jointWeights, angle, y float64, regions [2]shoulder
 			// The shoulder cap follows clavicle lift as well as humeral
 			// rotation. The lower fold follows more of the upper arm.
 			girdle := (.23 + .32*superior + .05*anterior) * fade
-			return blendWeight("thorax", side.name("upper-arm"), arm).
+			weights = blendWeight("thorax", side.name("upper-arm"), arm).
 				withMiddle(side.name("clavicle"), girdle)
+			// The sign keeps the patch with its own shoulder after the
+			// rest mesh is compacted. The fade approaches the rim flat.
+			patch := side.sign * axillary * (1 - maths.Smooth(1, 1.72, radius))
+			return weights, patch
 		}
 	}
-	return weights
+	return weights, 0
 }
 
 type humanBone struct {

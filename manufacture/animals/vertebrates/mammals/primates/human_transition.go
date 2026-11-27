@@ -106,6 +106,7 @@ func (model *humanMesh) connectedSweep(limb limbSweep, boundary skinBoundary, ro
 		ring := limbSectionAt(limb.stations, at)
 		round := maths.Smooth(0, .52, at)
 		share := maths.Smooth(0, joinAt, at)
+		fold := 1 - maths.Smooth(0, .65*joinAt, at)
 		next := make([]int, len(previous))
 		for i, index := range boundary.rim {
 			point := limb.point(ring, angles.angle(i, round))
@@ -118,7 +119,7 @@ func (model *humanMesh) connectedSweep(limb limbSweep, boundary skinBoundary, ro
 			tissue.shoulder *= 1 - share
 			tissue.gravity *= 1 - share
 			next[i] = model.add(humanVertex{point: point, chart: point, site: site,
-				weights: limb.weight(at, point, root.weights), tissue: tissue})
+				weights: limb.weight(at, point, root.weights), tissue: tissue, axilla: root.axilla * fold})
 		}
 		model.connect(previous, next)
 		upstream, previous = previous, next
