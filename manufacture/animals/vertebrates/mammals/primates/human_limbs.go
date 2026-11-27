@@ -91,9 +91,9 @@ func limbSectionAt(stations []limbSection, at float64) limbSection {
 func (anatomy humanAnatomy) arm(model *humanMesh, side humanSide, boundary skinBoundary) {
 	stations := []limbSection{
 		{0, .057, .055, 0, model.centre(boundary.rim)},
-		{.11, .048, .048, .83, side.at(.220, 1.305, -.011)},
-		{.24, .044, .044, 1.40, side.at(.226, 1.222, -.015)},
-		{.37, .035, .036, 1.45, side.at(.226, 1.129, -.021)},
+		{.13, .044, .045, .90, side.at(.211, 1.294, -.011)},
+		{.24, .039, .041, 1.41, side.at(.216, 1.222, -.015)},
+		{.37, .034, .036, 1.45, side.at(.223, 1.129, -.021)},
 		{.48, .029, .029, 1.40, side.elbow()},
 		{.56, .033, .035, 1.44, side.at(.239, 1.012, -.018)},
 		{.70, .027, .030, 1.49, side.at(.248, .932, -.009)},
@@ -110,8 +110,8 @@ func (anatomy humanAnatomy) arm(model *humanMesh, side humanSide, boundary skinB
 		},
 		forward: func(float64) maths.Vec { return maths.ZAxis },
 		detail:  side.armDetail, weight: side.armWeight,
-	}, boundary, .078)
-	model.fan(end, side.handDigits())
+	}, boundary, .055)
+	model.fan(end.rim, side.handDigits())
 }
 
 func (side humanSide) armDetail(point maths.Vec, at, sine, cosine float64) maths.Vec {

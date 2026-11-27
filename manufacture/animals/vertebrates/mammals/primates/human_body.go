@@ -19,10 +19,14 @@ func newHumanAnatomy(spec HumanSpec) humanAnatomy {
 
 func (anatomy humanAnatomy) build() humanMesh {
 	var model humanMesh
-	trunk, shoulders := anatomy.trunk(&model)
+	stations, shoulders := trunkStations()
+	regions := [2]shoulderRegion{
+		shoulderRegionAt(stations, shoulders[0]), shoulderRegionAt(stations, shoulders[1]),
+	}
+	trunk := anatomy.trunk(&model, stations, shoulders, regions)
 	anatomy.head(&model, trunk[len(trunk)-1])
 	for i, side := range humanSides {
-		rim := model.shoulderBoundary(trunk, shoulders[i])
+		rim := anatomy.shoulderBoundary(&model, trunk, stations, shoulders[i], regions)
 		anatomy.arm(&model, side, rim)
 	}
 	anatomy.legs(&model, trunk[0])
@@ -78,14 +82,15 @@ func trunkStations() ([]float64, [2]socket) {
 	return stations, sockets
 }
 
-func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
-	stations, shoulders := trunkStations()
+func (anatomy humanAnatomy) trunk(model *humanMesh, stations []float64, shoulders [2]socket,
+	regions [2]shoulderRegion,
+) [][]int {
 	trunk := make([][]int, len(stations))
 	for row, station := range stations {
 		rim := make([]int, humanAround)
 		for column := range rim {
 			angle := 2 * math.Pi * float64(column) / humanAround
-			angle, y := shoulderChart(angle, station, stations, shoulders)
+			angle, y := shoulderChart(angle, station, regions)
 			if anatomy.spec.Anatomy == MaleAnatomy {
 				angle, y = pubicChart(angle, y, stations[pubisTopRow])
 			}
@@ -97,7 +102,7 @@ func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
 				chart = mixPoint(chart, point, pubic)
 			}
 			weights := trunkWeights(y, point)
-			weights = shoulderWeights(weights, point, column, row, shoulders)
+			weights = shoulderWeights(weights, angle, y, regions)
 			rim[column] = model.add(humanVertex{point: point, chart: chart,
 				weights: weights, tissue: tissue})
 		}
@@ -114,7 +119,7 @@ func (anatomy humanAnatomy) trunk(model *humanMesh) ([][]int, [2]socket) {
 			}
 		}
 	}
-	return trunk, shoulders
+	return trunk
 }
 
 func lowerTorso(point maths.Vec, angle float64) maths.Vec {

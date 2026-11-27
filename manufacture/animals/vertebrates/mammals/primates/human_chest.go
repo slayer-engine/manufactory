@@ -14,10 +14,13 @@ type tissueMotion struct {
 
 func (anatomy humanAnatomy) chest(angle, y float64) (maths.Vec, maths.Vec, tissueMotion) {
 	wall, chart := anatomy.torso.wall(angle, y)
-	if y < 1.055 || y > 1.36 {
+	if y < 1.022 || y > 1.36 {
 		return wall, chart, tissueMotion{}
 	}
 	if anatomy.spec.Anatomy == MaleAnatomy {
+		if y < 1.055 {
+			return wall, chart, tissueMotion{}
+		}
 		return anatomy.pectoral(wall, chart, angle)
 	}
 	angle = math.Remainder(angle, 2*math.Pi)
@@ -45,43 +48,52 @@ func (anatomy humanAnatomy) breastAt(angle, y float64) maths.Vec {
 }
 
 func (anatomy humanAnatomy) breastWall(wall, chart maths.Vec, angle float64) (maths.Vec, tissueMotion) {
-	side, _, sign := anatomy.torso.side(chart.X)
-	cx, cy := anatomy.torso.landmarks(side)
 	sine, cosine := math.Sincos(angle)
-	ax, y := math.Abs(chart.X), chart.Y
-	front := maths.Smooth(-.15, .67, cosine)
-	share := maths.Smooth(.004, .063, ax) * front
-	high := maths.Smooth(-.035, .077, y-cy)
-	// The superficial upper fan drifts towards the axilla. Along the lower
-	// margin the root turns up away from the sagittal meridian. Its
-	// rising ramp preserves room for the projection and vertical travel.
-	across := (ax - cx - .020*high) / side.Width
-	returnY := cy - .086 - .15*(side.Projection-.060) +
-		.015*(1-bell(across/.72)) + .006*math.Tanh(across)
-	returnSpan := .079 + .21*(side.Projection-.060)
-	rise := maths.Smooth(returnY, returnY+returnSpan, y)
-	fall := 1 - maths.Smooth(cy-.025, cy+.111, y)
-	lateral := bell(across / mix(.78, 1.14, high))
-	pole := rise * fall * lateral
-	fan := .24 * bell((ax-cx-.018)/(1.13*side.Width)) *
-		bell((y-cy-.042)/.065) * maths.Smooth(returnY+.010, cy+.012, y) *
-		(1 - maths.Smooth(1.325, 1.360, y))
-	reach := side.Projection * (pole + fan) * share
-	normal := maths.V(.37*sine, -.025*(1-high), .91*cosine+.09).Unit()
-	wall = wall.Add(normal.Scale(reach))
-	mobile := pole * share * (1 - .67*high)
-	drop := side.Projection * (.112 + .235*anatomy.torso.Compliance) *
-		anatomy.torso.Gravity * (1 + .20*(anatomy.torso.AgeYears-38)/42)
-	drop = math.Min(drop, .31*returnSpan)
-	wall.Y -= drop * mobile
-	index := 0
-	if sign < 0 {
-		index = 1
+	front := maths.Smooth(-.04, .69, cosine)
+	window := front * maths.Smooth(1.022, 1.073, chart.Y) *
+		(1 - maths.Smooth(1.307, 1.36, chart.Y))
+	left := anatomy.breastField(anatomy.torso.Left, chart.X, chart.Y)
+	right := anatomy.breastField(anatomy.torso.Right, -chart.X, chart.Y)
+	// The two footprints can overlap on the supporting wall. Apply their
+	// combined thickness along its curved transverse section.
+	normal := maths.V(.24*sine, 0, .94*cosine+.06).Unit()
+	wall = wall.Add(normal.Scale(window * (left.projection + right.projection)))
+	motion := tissueMotion{gravity: window * (left.gravity + right.gravity)}
+	// Each axillary tail follows the arm on its side, with zero influence
+	// at the sternum. The gravity response above is shared across the chest.
+	if chart.X >= 0 {
+		motion.shoulder = window * left.shoulder
+	} else {
+		motion.side = 1
+		motion.shoulder = window * right.shoulder
 	}
-	return wall, tissueMotion{
-		gravity:  drop * mobile,
-		shoulder: .025 * share * (fan + .23*pole) * maths.Smooth(.065, .145, ax),
-		side:     index,
+	return wall, motion
+}
+
+type breastField struct{ projection, gravity, shoulder float64 }
+
+func (anatomy humanAnatomy) breastField(side Side, x, y float64) breastField {
+	cx, cy := anatomy.torso.landmarks(side)
+	load := side.Projection * (.104 + .227*anatomy.torso.Compliance) *
+		anatomy.torso.Gravity * (1 + .20*(anatomy.torso.AgeYears-38)/42)
+	load = math.Min(load, .026)
+	// Move the thickness peak down under load in the wall chart. Its
+	// inferior support remains wider than the mobile pole, so vertical
+	// point order cannot reverse at the lower attachment.
+	dy := y - (cy + .017 - .61*load)
+	dx := x - cx - .015*maths.Smooth(-.020, .078, dy)
+	width := side.Width * mix(1.38, 1.59, maths.Smooth(-.035, .042, dx))
+	height := mix(.125, .178, maths.Smooth(-.042, .047, dy))
+	radius := dx*dx/(width*width) + dy*dy/(height*height)
+	root := math.Max(0, 1-radius)
+	pole := root * root * root
+	// A wider shallow layer reaches the medial fascia and axillary tail.
+	fascia := bell((x-cx-.009)/(1.62*side.Width)) * bell((y-cy-.020)/.110)
+	tail := bell((x-cx-.057)/(.73*side.Width)) * bell((y-cy-.064)/.051)
+	return breastField{
+		projection: side.Projection * (.77*pole + .15*fascia + .075*tail),
+		gravity:    .68 * load * pole * (1 - .60*maths.Smooth(-.022, .067, dy)),
+		shoulder:   .0105 * tail * maths.Smooth(.060, .144, x),
 	}
 }
 
