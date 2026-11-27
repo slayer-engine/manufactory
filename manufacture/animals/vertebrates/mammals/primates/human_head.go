@@ -65,6 +65,7 @@ func (model *humanMesh) headVertex(chart maths.Vec, weights jointWeights) int {
 func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 	stations := headStations()
 	sockets := faceEyeSockets(stations)
+	nares := nasalSockets(stations)
 	grid := make([][]int, len(stations))
 	grid[0] = neck
 	for offset, y := range stations[1:] {
@@ -79,7 +80,9 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 		grid[row] = rim
 		lower := grid[row-1]
 		for i, first := range lower {
-			if !sockets[0].covers(i, row-1) && !sockets[1].covers(i, row-1) {
+			eye := sockets[0].covers(i, row-1) || sockets[1].covers(i, row-1)
+			naris := nares[0].covers(i, row-1) || nares[1].covers(i, row-1)
+			if !eye && !naris {
 				next := (i + 1) % len(lower)
 				model.quad(first, lower[next], rim[next], rim[i])
 			}
@@ -89,12 +92,17 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 	crown := model.headVertex(maths.V(0, vertex.y, vertex.front), fixedWeight("head"))
 	model.cap(grid[len(grid)-1], crown)
 	for i, side := range humanSides {
-		rim := sockets[i].rim()
-		for j, index := range rim {
-			rim[j] = grid[index/humanAround][index%humanAround]
-		}
-		side.orbit().lids(model, rim)
+		side.orbit().lids(model, sockets[i].headRim(grid))
+		side.naris(model, nares[i].headRim(grid))
 	}
+}
+
+func (opening socket) headRim(grid [][]int) []int {
+	rim := opening.rim()
+	for i, index := range rim {
+		rim[i] = grid[index/humanAround][index%humanAround]
+	}
+	return rim
 }
 
 func headSection(y float64) section {
@@ -136,12 +144,7 @@ func (anatomy humanAnatomy) headPoint(angle, y float64) maths.Vec {
 		neck, _ := anatomy.torso.wall(angle, y)
 		point = mixPoint(neck, point, maths.Smooth(headBase, 1.497, y))
 	}
-	// The mandibular angle sits higher than the chin, so the change in
-	// contour rises laterally instead of crossing the neck at one height.
-	jaw := maths.Smooth(.12, .75, math.Abs(sine)) * maths.Smooth(-.80, -.22, cosine)
-	jaw *= maths.Smooth(headBase, 1.484, y) * (1 - maths.Smooth(1.492, 1.526, y))
-	point.Y += .0065 * jaw
-	point = nasalRecess(point)
+	point = mandibularShape(point, sine, cosine)
 	point.X += sine * pinnaRelief(math.Abs(math.Remainder(angle, 2*math.Pi)), y)
 	return point
 }
