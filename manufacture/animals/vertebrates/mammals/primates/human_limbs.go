@@ -159,7 +159,7 @@ func (side humanSide) armWeight(at float64, point maths.Vec, root jointWeights) 
 	}
 }
 
-func (anatomy humanAnatomy) leg(model *humanMesh, side humanSide, rim []int) {
+func (anatomy humanAnatomy) leg(model *humanMesh, side humanSide, boundary skinBoundary) {
 	stations := []limbSection{
 		{0, .087, .090, 0, side.at(.089, .787, -.010)},
 		{.10, .081, .090, 0, side.at(.092, .720, -.015)},
@@ -177,18 +177,25 @@ func (anatomy humanAnatomy) leg(model *humanMesh, side humanSide, rim []int) {
 		{.977, .045, .022, 1.52, side.at(.101, .024, .108)},
 		{1, .046, .016, math.Pi / 2, side.at(.101, .020, .138)},
 	}
-	end := model.sweep(limbSweep{
-		rim: rim, stations: stations, rows: 126, blendEnd: .16,
+	loft := limbSweep{
+		rim: boundary.rim, stations: stations, rows: 126, blendEnd: .16,
 		site:   proportionSite{part: legPart, side: side.sign},
 		across: func(float64) maths.Vec { return maths.XAxis.Neg() },
 		forward: func(bend float64) maths.Vec {
 			return maths.V(0, math.Sin(bend), math.Cos(bend))
 		},
-		detail: func(point maths.Vec, at, sine, cosine float64) maths.Vec {
-			return anatomy.perineum(side.legDetail(point, at, sine, cosine))
-		},
+		detail: side.legDetail,
 		weight: side.legWeight,
-	})
+	}
+	var end []int
+	if anatomy.spec.Anatomy == MaleAnatomy {
+		loft.detail = func(point maths.Vec, at, sine, cosine float64) maths.Vec {
+			return malePerineum(side.legDetail(point, at, sine, cosine))
+		}
+		end = model.sweep(loft)
+	} else {
+		end = model.connectedSweep(loft, boundary, .041).rim
+	}
 	model.fan(turnRim(end, len(end)/4), side.footDigits())
 }
 

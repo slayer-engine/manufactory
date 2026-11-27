@@ -205,10 +205,7 @@ func scrotalRelief(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	return point
 }
 
-func (anatomy humanAnatomy) perineum(point maths.Vec) maths.Vec {
-	if anatomy.spec.Anatomy != MaleAnatomy {
-		return perinealPoint(point)
-	}
+func malePerineum(point maths.Vec) maths.Vec {
 	x, y, z := point.X, point.Y, point.Z
 	window := maths.Smooth(.721, .743, y) * (1 - maths.Smooth(.787, .817, y))
 	raphe := .00135 * bell(x/.0040) * bell((z-.009)/.046)

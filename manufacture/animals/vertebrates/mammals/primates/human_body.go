@@ -29,7 +29,7 @@ func (anatomy humanAnatomy) build() humanMesh {
 		rim := anatomy.shoulderBoundary(&model, trunk, stations, shoulders[i], regions)
 		anatomy.arm(&model, side, rim)
 	}
-	anatomy.legs(&model, trunk[0])
+	anatomy.legs(&model, trunk)
 	if anatomy.spec.Anatomy == MaleAnatomy {
 		model.maleGroin(trunk)
 	}
@@ -134,40 +134,25 @@ func lowerTorso(point maths.Vec, angle float64) maths.Vec {
 	return point
 }
 
-func (anatomy humanAnatomy) legs(model *humanMesh, trunk []int) {
-	front := model.vertices[trunk[0]].point
-	back := model.vertices[trunk[humanAround/2]].point
+func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
+	front := model.vertices[trunk[0][0]].point
+	back := model.vertices[trunk[0][humanAround/2]].point
+	first := len(model.vertices)
 	bridge := make([]int, 31)
 	for i := range bridge {
 		share := float64(i+1) / float64(len(bridge)+1)
-		point := mixPoint(front, back, share)
-		point.Y -= .057 * math.Pow(math.Sin(math.Pi*share), .85)
-		point = anatomy.perineum(point)
+		point := femaleSaddle(front, back, share)
+		if anatomy.spec.Anatomy == MaleAnatomy {
+			point = mixPoint(front, back, share)
+			point.Y -= .057 * math.Pow(math.Sin(math.Pi*share), .85)
+			point = malePerineum(point)
+		}
 		bridge[i] = model.point(point, fixedWeight("pelvis"))
 	}
-	left := make([]int, 0, humanAround/2+1+len(bridge))
-	right := make([]int, 0, cap(left))
-	for i := 0; i <= humanAround/2; i++ {
-		left = append(left, trunk[humanAround/2-i])
-		right = append(right, trunk[(humanAround-i)%humanAround])
+	for _, side := range humanSides {
+		anatomy.leg(model, side, model.thighBoundary(trunk, bridge, side))
 	}
-	left = append(left, bridge...)
-	for i := len(bridge) - 1; i >= 0; i-- {
-		right = append(right, bridge[i])
+	if anatomy.spec.Anatomy == FemaleAnatomy {
+		model.shapeFemaleSaddle(first, anatomy.spec.Vulvar)
 	}
-	// The two root boundaries each have a sample on the shared bridge.
-	// Their common edges are traversed in opposite directions.
-	anatomy.leg(model, humanSides[0], left)
-	anatomy.leg(model, humanSides[1], right)
-}
-
-func perinealPoint(point maths.Vec) maths.Vec {
-	x, z := math.Abs(point.X), point.Z
-	window := maths.Smooth(.718, .753, point.Y) * (1 - maths.Smooth(.790, .817, point.Y))
-	outer := .0078 * bell((x-.015)/.011) * bell((z-.035)/.038)
-	inner := .0032 * bell((x-.005)/.0037) * bell((z-.031)/.025)
-	hood := .0031 * bell(x/.007) * bell((z-.068)/.010)
-	cleft := .0022 * bell(x/.0035) * bell((z-.030)/.021)
-	point.Y += window * (cleft - outer - inner - hood)
-	return point
 }
