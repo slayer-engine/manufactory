@@ -148,14 +148,13 @@ func (side humanSide) handDetail(point maths.Vec, at, sine, cosine float64) math
 func (side humanSide) armWeight(at float64, point maths.Vec, root jointWeights) jointWeights {
 	switch {
 	case at < .24:
-		return jointWeights{"thorax", side.name("upper-arm"),
-			mix(root.share, 1, maths.Smooth(0, .24, at))}
+		return root.towardsJoint(maths.Smooth(0, .24, at))
 	case point.Y > .933:
-		return jointWeights{side.name("upper-arm"), side.name("forearm"),
-			1 - maths.Smooth(1.017, 1.104, point.Y)}
+		return blendWeight(side.name("upper-arm"), side.name("forearm"),
+			1-maths.Smooth(1.017, 1.104, point.Y))
 	default:
-		return jointWeights{side.name("forearm"), side.name("hand"),
-			1 - maths.Smooth(.795, .854, point.Y)}
+		return blendWeight(side.name("forearm"), side.name("hand"),
+			1-maths.Smooth(.795, .854, point.Y))
 	}
 }
 
@@ -237,12 +236,12 @@ func (side humanSide) footDetail(point maths.Vec, at, sine, cosine float64) math
 func (side humanSide) legWeight(at float64, point maths.Vec, root jointWeights) jointWeights {
 	switch {
 	case at < .20:
-		return jointWeights{"pelvis", side.name("thigh"),
-			mix(root.share, 1, maths.Smooth(0, .20, at))}
+		return blendWeight("pelvis", side.name("thigh"),
+			mix(root.share, 1, maths.Smooth(0, .20, at)))
 	case at < .72:
-		return jointWeights{side.name("thigh"), side.name("shin"),
-			1 - maths.Smooth(.398, .502, point.Y)}
+		return blendWeight(side.name("thigh"), side.name("shin"),
+			1-maths.Smooth(.398, .502, point.Y))
 	default:
-		return jointWeights{side.name("shin"), side.name("foot"), maths.Smooth(.82, .947, at)}
+		return blendWeight(side.name("shin"), side.name("foot"), maths.Smooth(.82, .947, at))
 	}
 }

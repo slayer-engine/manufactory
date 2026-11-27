@@ -25,22 +25,44 @@ func (side humanSide) knee() maths.Vec     { return side.at(.089, .447, .004) }
 func (side humanSide) ankle() maths.Vec    { return side.at(.097, .074, -.005) }
 
 type jointWeights struct {
-	base, joint string
-	share       float64
+	base, joint, middle string
+	share, middleShare  float64
 }
 
 func fixedWeight(name string) jointWeights { return jointWeights{base: name} }
 
+func blendWeight(base, joint string, share float64) jointWeights {
+	return jointWeights{base: base, joint: joint, share: share}
+}
+
+// withMiddle assigns part of the base share to an intermediate bone.
+func (weights jointWeights) withMiddle(name string, share float64) jointWeights {
+	weights.middle, weights.middleShare = name, (1-weights.share)*share
+	return weights
+}
+
+// towardsJoint transfers both of the proximal shares to the distal bone.
+func (weights jointWeights) towardsJoint(share float64) jointWeights {
+	weights.share = mix(weights.share, 1, share)
+	weights.middleShare *= 1 - share
+	return weights
+}
+
 func (weights jointWeights) influences(bones *skeleton.Skeleton) []skeleton.Influence {
 	base, _ := bones.Find(weights.base)
-	if weights.share == 0 {
+	if weights.share == 0 && weights.middleShare == 0 {
 		return []skeleton.Influence{skeleton.NewInfluence(base, 1)}
 	}
 	joint, _ := bones.Find(weights.joint)
-	return []skeleton.Influence{
-		skeleton.NewInfluence(base, 1-weights.share),
+	hold := []skeleton.Influence{
+		skeleton.NewInfluence(base, 1-weights.share-weights.middleShare),
 		skeleton.NewInfluence(joint, weights.share),
 	}
+	if weights.middleShare != 0 {
+		middle, _ := bones.Find(weights.middle)
+		hold = append(hold, skeleton.NewInfluence(middle, weights.middleShare))
+	}
+	return hold
 }
 
 func trunkWeights(y float64, point maths.Vec) jointWeights {
@@ -55,17 +77,17 @@ func trunkWeights(y float64, point maths.Vec) jointWeights {
 		thigh := .30 * (1 - maths.Smooth(.80, .91, y)) *
 			maths.Smooth(.018, .133, math.Abs(point.X))
 		if thigh > 0 {
-			return jointWeights{"pelvis", side.name("thigh"), thigh}
+			return blendWeight("pelvis", side.name("thigh"), thigh)
 		}
-		return jointWeights{"pelvis", "lumbar", maths.Smooth(.89, .97, y)}
+		return blendWeight("pelvis", "lumbar", maths.Smooth(.89, .97, y))
 	case y < 1.16:
 		column := maths.Smooth(1.00, 1.16, y)
 		// The anterior costal wall carries the breast through thorax
 		// rotation. The more mobile abdomen takes up the blend below it.
 		costal := maths.Smooth(1.024, 1.137, y) * maths.Smooth(.047, .091, point.Z)
-		return jointWeights{"lumbar", "thorax", mix(column, 1, costal)}
+		return blendWeight("lumbar", "thorax", mix(column, 1, costal))
 	default:
-		return jointWeights{"thorax", "neck", maths.Smooth(1.405, 1.455, y)}
+		return blendWeight("thorax", "neck", maths.Smooth(1.405, 1.455, y))
 	}
 }
 
@@ -73,15 +95,28 @@ func shoulderWeights(weights jointWeights, angle, y float64, regions [2]shoulder
 	for i, region := range regions {
 		across, height := (angle-region.angle)/region.angleHalf, (y-region.y)/region.yHalf
 		radius := math.Hypot(across, height)
-		fade := (1 - maths.Smooth(1, 1.61, radius)) * (1 - maths.Smooth(1.371, 1.405, y))
+		const widest = 1.92
+		if radius >= widest {
+			continue
+		}
+		direction := 1 / math.Max(radius, 1e-9)
+		vertical := height * direction
+		superior := maths.Smooth(-.20, .94, vertical)
+		axillary := 1 - maths.Smooth(-.98, -.22, vertical)
+		// The lower arc hands motion over to a broad patch of sidewall.
+		// Both sides of the shared rim begin with the same weights and an
+		// eased slope into the torso or the proximal arm, respectively.
+		width := mix(1.61, widest, axillary)
+		fade := (1 - maths.Smooth(1, width, radius)) * (1 - maths.Smooth(1.371, 1.405, y))
 		if fade > 0 {
-			// The sector determines the rim share. Its radial derivative
-			// is zero at the rim, matching the first arm's weight ramp.
-			scale := 1 / math.Max(radius, 1e-9)
-			superior := maths.Smooth(-.55, .91, height*scale)
-			anterior := maths.Smooth(.10, .92, -humanSides[i].sign*across*scale)
-			share := (.32 + .155*superior) * (1 - .19*anterior) * fade
-			return jointWeights{"thorax", humanSides[i].name("upper-arm"), share}
+			side := humanSides[i]
+			anterior := maths.Smooth(.10, .92, -side.sign*across*direction)
+			arm := (.34 + .10*superior + .18*axillary) * (1 - .13*anterior) * fade
+			// The shoulder cap follows clavicle lift as well as humeral
+			// rotation. The lower fold follows more of the upper arm.
+			girdle := (.23 + .32*superior + .05*anterior) * fade
+			return blendWeight("thorax", side.name("upper-arm"), arm).
+				withMiddle(side.name("clavicle"), girdle)
 		}
 	}
 	return weights

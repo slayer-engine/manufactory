@@ -308,7 +308,7 @@ func (digit humanDigit) weight(parent string, at float64) jointWeights {
 	for i := 0; i < digit.segments; i++ {
 		joint := digit.segmentAt(i)
 		if at < joint+.13 {
-			return jointWeights{parent, digit.boneName(i), maths.Smooth(joint-.13, joint+.13, at)}
+			return blendWeight(parent, digit.boneName(i), maths.Smooth(joint-.13, joint+.13, at))
 		}
 		parent = digit.boneName(i)
 	}
