@@ -21,37 +21,64 @@ func (anatomy humanAnatomy) chest(angle, y float64) (maths.Vec, maths.Vec, tissu
 		return anatomy.pectoral(wall, chart, angle)
 	}
 	angle = math.Remainder(angle, 2*math.Pi)
+	wall, motion := anatomy.breastWall(wall, chart, angle)
+	side, _, sign := anatomy.torso.side(chart.X)
+	cx, cy := anatomy.torso.landmarks(side)
+	front := maths.Smooth(-.15, .67, math.Cos(angle))
+	height := anatomy.areolarHeight(side, chart, cx, cy, sign, front)
+	if height > 0 {
+		// Place areolar relief relative to the local tissue, including the
+		// rounded pole, rather than to an analytical chest-wall normal.
+		const step = .0002
+		angleBefore, angleAfter := anatomy.breastAt(angle-step, y), anatomy.breastAt(angle+step, y)
+		lower, upper := anatomy.breastAt(angle, y-step), anatomy.breastAt(angle, y+step)
+		normal := angleAfter.Sub(angleBefore).Cross(upper.Sub(lower)).Unit()
+		wall = wall.Add(normal.Scale(height))
+	}
+	return wall, chart, motion
+}
+
+func (anatomy humanAnatomy) breastAt(angle, y float64) maths.Vec {
+	wall, chart := anatomy.torso.wall(angle, y)
+	point, _ := anatomy.breastWall(wall, chart, angle)
+	return point
+}
+
+func (anatomy humanAnatomy) breastWall(wall, chart maths.Vec, angle float64) (maths.Vec, tissueMotion) {
 	side, _, sign := anatomy.torso.side(chart.X)
 	cx, cy := anatomy.torso.landmarks(side)
 	sine, cosine := math.Sincos(angle)
+	ax, y := math.Abs(chart.X), chart.Y
 	front := maths.Smooth(-.15, .67, cosine)
-	share := maths.Smooth(.007, .053, math.Abs(chart.X)) * front
-	ax := math.Abs(chart.X)
+	share := maths.Smooth(.004, .063, ax) * front
 	high := maths.Smooth(-.035, .077, y-cy)
 	// The superficial upper fan drifts towards the axilla. Along the lower
-	// margin the root turns up away from the sagittal meridian.
+	// margin the root turns up away from the sagittal meridian. Its
+	// rising ramp preserves room for the projection and vertical travel.
 	across := (ax - cx - .020*high) / side.Width
-	returnY := cy - .069 - .18*(side.Projection-.060) +
-		.020*(1-bell(across/.68)) + .008*math.Tanh(across)
-	rise := maths.Smooth(returnY, returnY+.053, y)
-	fall := 1 - maths.Smooth(cy-.011, cy+.118, y)
-	lateral := bell(across / mix(.67, 1.13, high))
+	returnY := cy - .086 - .15*(side.Projection-.060) +
+		.015*(1-bell(across/.72)) + .006*math.Tanh(across)
+	returnSpan := .079 + .21*(side.Projection-.060)
+	rise := maths.Smooth(returnY, returnY+returnSpan, y)
+	fall := 1 - maths.Smooth(cy-.025, cy+.111, y)
+	lateral := bell(across / mix(.78, 1.14, high))
 	pole := rise * fall * lateral
-	fan := .28 * bell((ax-cx-.021)/(.95*side.Width)) *
-		bell((y-cy-.046)/.057) * maths.Smooth(returnY, cy+.014, y)
+	fan := .24 * bell((ax-cx-.018)/(1.13*side.Width)) *
+		bell((y-cy-.042)/.065) * maths.Smooth(returnY+.010, cy+.012, y) *
+		(1 - maths.Smooth(1.325, 1.360, y))
 	reach := side.Projection * (pole + fan) * share
-	normal := maths.V(.44*sine, -.07*(1-high), .86*cosine+.14).Unit()
+	normal := maths.V(.37*sine, -.025*(1-high), .91*cosine+.09).Unit()
 	wall = wall.Add(normal.Scale(reach))
 	mobile := pole * share * (1 - .67*high)
-	drop := side.Projection * (.14 + .29*anatomy.torso.Compliance) *
+	drop := side.Projection * (.112 + .235*anatomy.torso.Compliance) *
 		anatomy.torso.Gravity * (1 + .20*(anatomy.torso.AgeYears-38)/42)
+	drop = math.Min(drop, .31*returnSpan)
 	wall.Y -= drop * mobile
-	wall = wall.Add(normal.Scale(anatomy.areolarHeight(side, chart, cx, cy, sign, front)))
 	index := 0
 	if sign < 0 {
 		index = 1
 	}
-	return wall, chart, tissueMotion{
+	return wall, tissueMotion{
 		gravity:  drop * mobile,
 		shoulder: .025 * share * (fan + .23*pole) * maths.Smooth(.065, .145, ax),
 		side:     index,

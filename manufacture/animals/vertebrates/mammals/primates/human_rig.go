@@ -67,13 +67,17 @@ func trunkWeights(y float64, point maths.Vec) jointWeights {
 
 func shoulderWeights(weights jointWeights, point maths.Vec, column, row int, sockets [2]socket) jointWeights {
 	for i, opening := range sockets {
-		rowEdge := max(0, opening.bottom-row, row-opening.top)
-		columnEdge := max(0, opening.lo-column, column-opening.hi)
-		fade := 1 - maths.Smooth(0, 20, math.Hypot(float64(rowEdge), float64(columnEdge)))
+		height := float64(2*row-opening.bottom-opening.top) / float64(opening.top-opening.bottom)
+		across := float64(2*column-opening.lo-opening.hi) / float64(opening.hi-opening.lo)
+		radius := math.Max(math.Abs(height), math.Abs(across))
+		fade := 1 - maths.Smooth(.91, 1.74, radius)
 		if fade > 0 {
-			across := maths.Smooth(.112, .186, math.Abs(point.X))
-			level := bell((point.Y - 1.315) / .056)
-			return jointWeights{"thorax", humanSides[i].name("upper-arm"), .48 * across * level * fade}
+			lateral := maths.Smooth(.109, .181, math.Abs(point.X))
+			level := .68 + .32*bell((point.Y-1.315)/.055)
+			share := .54 * lateral * level * fade
+			if share > 0 {
+				return jointWeights{"thorax", humanSides[i].name("upper-arm"), share}
+			}
 		}
 	}
 	return weights
