@@ -57,7 +57,10 @@ Repeatable sampling lets a caller evaluate the same clip at frame times or at mu
 bound skin. `Frame.Apply` carries a point in the skeleton's rest space.
 `Frame.Direction` carries a direction, such as an aim vector.
 `Frame.Place` carries a rigid object placement and preserves its scale.
-For a landmark attached to a deformed skin surface, use the matching
+`Skeleton.NewSocket` attaches a placement to a named bone using an
+offset from its rest head. `Socket.Place` reads the resulting placement
+from a sample's named bone frames. For a landmark attached to a deformed
+skin surface, use the matching
 triangle in `Points` and the landmark's barycentric coordinates.
 
 Clip timing and joint turns are authored. Interpolation has no joint
@@ -65,3 +68,7 @@ limit enforcement between keys. Contact, collision, balance, gait,
 material deformation beyond skin weights, and loose attachments require
 their own models. The clip is a Go API. Each animal maker supplies the
 appropriate bones, keys and skin before a scene can play it.
+
+The Slayer set reader accepts [authored pose clips](../../doc/model/bioform/pose-clips.md)
+for the native human and orca. The Go clip and socket APIs work with any
+maker that supplies a rest skeleton and sampled frames.
