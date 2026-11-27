@@ -3,7 +3,6 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -20,23 +19,14 @@ type pelvicNode struct {
 
 // finishFemalePelvis shapes the lower trunk, pelvic rows and proximal thighs
 // as one joined surface before applying individual external structures.
-func (model *humanMesh) finishFemalePelvis(trunk [][]int, firstCuff, firstBridge int, form VulvarForm) {
-	model.shapeFemaleAdductors(firstBridge)
-
+func (model *humanMesh) finishFemalePelvis(trunk [][]int, firstCuff int,
+	bridge []int, back int, form VulvarForm,
+) {
+	model.shapeFemaleAdductors(bridge[0])
 	nodes := model.pelvicPatch(trunk, firstCuff)
 	model.fairPelvicPatch(nodes)
-
-	points := make([]maths.Vec, len(model.vertices))
-	for i, vertex := range model.vertices {
-		points[i] = vertex.point
-	}
-	normals := geometry.AreaNormals(points, model.faces)
-	for _, node := range nodes {
-		index := node.vertex
-		if index >= firstCuff {
-			model.sculptPelvicSite(index, firstCuff, firstBridge, normals[index].Unit(), form)
-		}
-	}
+	chart := model.pelvicChart(trunk, firstCuff, bridge, back)
+	model.fitPelvicRelief(nodes, chart, form)
 }
 
 // pelvicPatch uses existing mesh edges. In particular, the first thigh rows
@@ -120,28 +110,6 @@ func (model *humanMesh) fairPelvicPatch(nodes []pelvicNode) {
 	}
 	for i, node := range nodes {
 		model.movePelvicPoint(node.vertex, current[i])
-	}
-}
-
-func (model *humanMesh) sculptPelvicSite(index, firstCuff, firstBridge int,
-	normal maths.Vec, form VulvarForm,
-) {
-	point := model.vertices[index].point
-	var share float64
-	if index < firstBridge {
-		row, column := (index-firstCuff)/humanAround+1, (index-firstCuff)%humanAround
-		around := 2 * math.Pi * float64(column) / humanAround
-		forward := maths.Smooth(.66, .98, math.Cos(around)) * maths.Smooth(.16, .58, normal.Z)
-		travel := float64(row) / femaleCuffRows
-		share = forward * maths.Smooth(.04, .25, travel) * (1 - maths.Smooth(.80, 1, travel))
-	} else {
-		medial := 1 - maths.Smooth(.012, .032, math.Abs(point.X))
-		under := maths.Smooth(.16, .72, -normal.Y)
-		behind := 1 - maths.Smooth(.054, .078, point.Z)
-		share = medial * under * behind
-	}
-	if share > 0 {
-		model.movePelvicPoint(index, point.Add(normal.Scale(share*form.relief(point))))
 	}
 }
 
