@@ -64,3 +64,8 @@ place. Set `Layer.SkinGap` to check the nearest oriented face at each
 sampled shaft centre after posing. These are shape controls. Between
 samples and at concave joins, the geometry can still intersect the
 skin. Strand and garment collisions need separate treatment.
+
+Use `Site.ChartNormal` to build a flow in the authored tangent plane
+before carrying it to the measured rest surface with `ChartFlow`.
+The chart uses its own face winding and interpolated vertex normals.
+An absent or collapsed chart face uses the rest normal.

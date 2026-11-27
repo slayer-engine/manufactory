@@ -80,7 +80,7 @@ func (spec ScalpHair) layers() ([]hair.Layer, error) {
 		!between(line.Asymmetry, -.012, .012) {
 		return nil, fmt.Errorf("adult human: scalp hair requires a material and controls in the supported range")
 	}
-	clumps := hair.Clumps{Seed: noise.Mix(spec.Seed), Spacing: .014}
+	clumps := hair.Clumps{Seed: noise.Mix(spec.Seed), Spacing: .017}
 	layer := func(kind scalpPopulation, seed uint64, density float64, segments, sides int) hair.Layer {
 		return hair.Layer{
 			Seed: seed, Density: density * spec.Density, Segments: segments, Sides: sides,
@@ -108,7 +108,7 @@ func scalpFace(points [3]maths.Vec) bool {
 }
 
 // edge gives clearance inside the frontal, temporal and nape line. The
-// pre-auricular shelf and pinna notch break up the lateral outline.
+// wider pre-auricular transition rounds the hairline before each ear.
 func (line Hairline) edge(point maths.Vec, grain float64) (distance, ear float64) {
 	angle := math.Atan2(point.X, point.Z-.010)
 	fromFront := math.Abs(angle)
@@ -117,10 +117,10 @@ func (line Hairline) edge(point maths.Vec, grain float64) (distance, ear float64
 	back := maths.Smooth(.04, .94, -forward)
 	recess := bell((fromFront - .80) / .39)
 	peak := bell(angle / .18)
-	sideburn := bell((fromFront - 1.23) / .26)
+	temple := bell((fromFront - 1.18) / .33)
 	boundary := 1.589 + (.032+line.FrontRise)*forehead -
 		(.046-line.NapeRise)*back + line.TempleRecession*recess -
-		line.Peak*peak + line.Asymmetry*math.Sin(angle) - .008*sideburn
+		line.Peak*peak + line.Asymmetry*math.Sin(angle) + .006*temple
 	ear = maths.Smooth(.80, 1.20, math.Hypot((fromFront-1.65)/.23, (point.Y-1.552)/.036))
 	return point.Y - boundary + .0035*grain, ear
 }
@@ -132,10 +132,10 @@ func (spec ScalpHair) strand(site hair.Site, population scalpPopulation, clumps 
 	inner := maths.Smooth(0, .019, distance)
 	high := maths.Smooth(1.586, 1.668, p.Y)
 	part := spec.partDistance(p)
-	partWeight := maths.Smooth(-.034, .002, p.Z) * maths.Smooth(1.596, 1.647, p.Y)
-	closeToPart := 1 - maths.Smooth(.00065, .0025, math.Abs(part))
+	partWeight := maths.Smooth(-.027, .016, p.Z) * maths.Smooth(1.598, 1.649, p.Y)
+	closeToPart := 1 - maths.Smooth(.0005, .0016, math.Abs(part))
 	coverage := maths.Smooth(-.0014, .0042, distance) * ear *
-		(1 - .25*partWeight*closeToPart) * (.84 + .16*high) * (.95 + .05*grain)
+		(1 - .09*partWeight*closeToPart) * (.84 + .16*high) * (.95 + .05*grain)
 	if population == scalpFringe {
 		coverage = maths.Smooth(-.0045, .001, distance) *
 			(1 - maths.Smooth(.004, .012, distance)) * ear
@@ -146,16 +146,18 @@ func (spec ScalpHair) strand(site hair.Site, population scalpPopulation, clumps 
 		return hair.Strand{}
 	}
 
-	flow := site.ChartFlow(spec.flow(p, high, part, partWeight)).Unit()
-	length := spec.Length * (.54 + .46*high) * (.72 + .28*inner) * (.92 + .08*grain)
+	authored := spec.flow(site, high, part, partWeight)
+	flow := site.ChartFlow(authored).Unit()
+	anchor := clumps.Target(p)
+	lock := noise.Gradient(spec.Seed+39, 39*anchor.X, 39*anchor.Y, 39*anchor.Z)
+	length := spec.Length * (.54 + .46*high) * (.72 + .28*inner) * (.87 + .055*grain + .075*lock)
 	radius := spec.Radius * (.69 + .23*inner + .08*grain)
-	transverse := site.Normal.Cross(flow).Unit()
 	// Retain a little separation at each root. Only the free length
 	// turns toward the shared target, and the roots stay independent.
-	delta := clumps.Target(p).Sub(p)
-	pull := site.ChartFlow(delta).Dot(transverse) / length
-	pull = max(-.13, min(.13, .56*pull)) * (.62 + .38*inner)
-	guide := spec.shaftGuide(high, grain, pull, population)
+	transverse := site.ChartNormal.Cross(authored).Unit()
+	pull := anchor.Sub(p).Dot(transverse) / length
+	pull = max(-.16, min(.16, .76*pull)) * (.62 + .38*inner)
+	guide := spec.shaftGuide(high, grain, lock, pull, population)
 	switch population {
 	case scalpFringe:
 		length *= .37
@@ -173,27 +175,7 @@ func (spec ScalpHair) partDistance(point maths.Vec) float64 {
 	return point.X - line
 }
 
-func (spec ScalpHair) flow(point maths.Vec, high, part, partWeight float64) maths.Vec {
-	// The part affects the upper front of the scalp. Near its centre
-	// most shafts lead backward and gradually drift apart. At the sides
-	// and around the nape the shafts lie down and back.
-	split := math.Tanh(part / .017)
-	side := math.Tanh(point.X / .026)
-	low := maths.V(.28*side, -.91, -.55)
-	top := maths.V(.22+.66*split*partWeight+.19*side*(1-partWeight), -.06, -.97)
-	flow := mixPoint(low, top, high)
-
-	delta := maths.V(point.X-.016-spec.Part*.24, 0, point.Z+.033)
-	hand := 1.
-	if spec.CounterClockwise {
-		hand = -1
-	}
-	swirl := maths.V(-hand*delta.Z+.44*delta.X, -.024, hand*delta.X+.44*delta.Z)
-	weight := .74 * high * bell(delta.Len()/.039) * maths.Smooth(.002, .012, delta.Len())
-	return flow.Add(swirl.Unit().Scale(weight))
-}
-
-func (spec ScalpHair) shaftGuide(high, grain, pull float64, population scalpPopulation) hair.Guide {
+func (spec ScalpHair) shaftGuide(high, grain, lock, pull float64, population scalpPopulation) hair.Guide {
 	wave := (.035 + .10*spec.Curl) * grain
 	lift := .19 + .16*high + .045*grain
 	switch population {
@@ -212,8 +194,8 @@ func (spec ScalpHair) shaftGuide(high, grain, pull float64, population scalpPopu
 	default:
 		return hair.Guide{
 			Lead: maths.V(.19, lift, .016*grain+.10*pull),
-			Bend: maths.V(.61, .25+.17*high+.04*grain, .65*pull+wave),
-			Tip:  maths.V(.92, -.14+.17*high+.075*grain, pull+.053*grain),
+			Bend: maths.V(.61, .27+.16*high+.075*lock+.025*grain, .75*pull+wave),
+			Tip:  maths.V(.92, -.12+.17*high+.056*lock+.043*grain, pull+.040*grain),
 		}
 	}
 }

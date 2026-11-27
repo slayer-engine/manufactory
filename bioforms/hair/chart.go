@@ -43,7 +43,7 @@ func (surface Surface) chartCorners(face [3]int) [3]maths.Vec {
 	return [3]maths.Vec{points[face[0]], points[face[1]], points[face[2]]}
 }
 
-func (surface Surface) chartSite(site Site, face [3]int, rest triangle) Site {
+func (surface Surface) chartSite(site Site, face [3]int, rest triangle, normals []maths.Vec) Site {
 	if surface.Chart == nil {
 		return site
 	}
@@ -52,5 +52,8 @@ func (surface Surface) chartSite(site Site, face [3]int, rest triangle) Site {
 		Add(authored.first.Scale(site.Weights[1])).
 		Add(authored.second.Scale(site.Weights[2]))
 	site.chart = chartFrame{authored, rest}
+	if normal := authored.normal(normals, face, site.Weights); normal != (maths.Vec{}) {
+		site.ChartNormal = normal
+	}
 	return site
 }
