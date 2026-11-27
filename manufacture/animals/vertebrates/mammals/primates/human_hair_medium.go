@@ -130,6 +130,7 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 type mediumReach struct {
 	side, crown, behind, inside float64
 	grain, lock, trim, nearLine float64
+	rearCourse                  float64
 }
 
 func mediumMarginTrim(inside float64) float64 {
@@ -137,17 +138,18 @@ func mediumMarginTrim(inside float64) float64 {
 }
 
 // mediumTargets lays out the end of the scalp sweep and the end of the
-// hanging lock. In front, hair moves outward then behind the temples.
-// At the occiput it continues down the back alongside adjacent locks.
+// hanging lock. In front, the part separates the sweeps toward the
+// temples. Beyond the part, both sides can flow down the occiput.
 func (spec ScalpHair) mediumTargets(point, normal maths.Vec, shape mediumReach) mediumTargets {
 	nape := shape.behind * (1 - shape.crown)
 	length := mix(mix(spec.SideLength, spec.NapeLength, nape), spec.Length, shape.crown)
 	length *= (.82 + .18*shape.inside) * (1 - shape.trim)
 	sideX := shape.side * (.086 + .012*shape.crown + .005*shape.lock)
-	turn := math.Copysign(.008*shape.crown, point.X+.008)
+	hand := 1.
 	if spec.CounterClockwise {
-		turn = -turn
+		hand = -1
 	}
+	turn := hand * math.Copysign(.008*shape.crown, point.X+.008)
 	backX := point.X*.90 + .005*shape.side + turn
 	release := maths.V(
 		mix(sideX, backX, shape.behind),
@@ -164,6 +166,15 @@ func (spec ScalpHair) mediumTargets(point, normal maths.Vec, shape mediumReach) 
 		drop,
 		mix(release.Z-.010, backDepth, shape.behind)+.003*shape.grain,
 	)
+	// The part ends on the crown. In its rear continuation the
+	// paths favour the same posterior direction and bend gently
+	// with the whorl. The follicles remain independently sampled.
+	whorl := hand * (.004 + .008*bell((point.Z+.038)/.026))
+	alongBack := .84*point.X + whorl
+	release.X = mix(release.X, alongBack, shape.rearCourse)
+	release.Z = mix(release.Z, -.103+.004*shape.lock, shape.rearCourse)
+	end.X = mix(end.X, .92*alongBack, shape.rearCourse)
+	end.Z = mix(end.Z, backDepth+.004*shape.grain, shape.rearCourse)
 	targets := mediumTargets{release: release, tip: end}
 	spec.drapeMedium(point, shape, &targets)
 	targets.heading = mediumHeading(point, normal, targets.release, shape)
@@ -177,7 +188,7 @@ func (spec ScalpHair) mediumTargets(point, normal maths.Vec, shape mediumReach) 
 func (spec ScalpHair) drapeMedium(point maths.Vec, shape mediumReach, targets *mediumTargets) {
 	front := maths.Smooth(-.042, .054, point.Z)
 	high := maths.Smooth(1.545, 1.671, point.Y)
-	width := spec.MediumSweep * front * (.31 + .69*high)
+	width := spec.MediumSweep * front * (.31 + .69*high) * (1 - shape.rearCourse)
 	side := shape.side
 	lean := -side * math.Tanh(spec.Part/.017)
 	span := mix(spec.SideLength/.171, spec.Length/.234, shape.crown)
