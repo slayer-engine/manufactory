@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/janearc/slayer/bioforms/ocular"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
@@ -154,11 +155,13 @@ func (orbit eyeOrbit) lining(model *humanMesh, rim []int, edges []maths.Vec) {
 }
 
 // EyeAim gives a turn in radians relative to the head. Positive yaw looks
-// toward +X, positive pitch toward +Y. Iris is a linear RGB reflectance.
-// An all-zero Iris picks the native brown.
+// toward +X, positive pitch toward +Y. Appearance supplies a complete
+// ocular texture. Without it, a nonzero Iris gives the base linear RGB
+// reflectance, and the zero Iris picks the native brown.
 type EyeAim struct {
 	Yaw, Pitch float64
 	Iris       maths.Light
+	Appearance *ocular.Surface
 }
 
 // Gaze gives independent turns for the anatomical left and right eyes.
@@ -167,6 +170,9 @@ type Gaze struct{ Left, Right EyeAim }
 func (aim EyeAim) check() error {
 	if !between(aim.Yaw, -.40, .40) || !between(aim.Pitch, -.28, .28) {
 		return fmt.Errorf("eye aim outside authored yaw or pitch range")
+	}
+	if aim.Appearance != nil {
+		return nil
 	}
 	iris := aim.Iris
 	if !between(iris.R, 0, 1) || !between(iris.G, 0, 1) || !between(iris.B, 0, 1) {
@@ -207,12 +213,17 @@ func (orbit eyeOrbit) globe(globe eyeGlobe) (thing.Thing, error) {
 	pitch := maths.Rotation(maths.XAxis, -globe.aim.Pitch)
 	add := func(normal maths.Vec) int {
 		chart := pitch.In(yaw.In(normal))
-		// Sculpt the corneal dome and a slight flattening of the globe's
-		// vertical axis. Keep the canonical chart on the moving eye.
-		cornea := cornealBulge * maths.Smooth(.82, 1, chart.Z)
+		// The dome is steeper than the globe at its centre and joins it
+		// with a shared tangent. Both turn with the eye's rest chart.
+		const domeStart = .77
+		approach := math.Max(0, (chart.Z-domeStart)/(1-domeStart))
+		cornea := cornealBulge * approach * approach
 		point := orbit.centre.Add(maths.V(normal.X, globeHeight*normal.Y, normal.Z).
 			Scale(globeRadius + cornea))
-		return model.add(humanVertex{point: globe.head.Apply(globe.spec.point(headPosition(point))), chart: chart})
+		return model.add(humanVertex{
+			point: globe.head.Apply(globe.spec.point(headPosition(point))),
+			chart: chart.Scale(globeRadius),
+		})
 	}
 	var previous []int
 	for row := 1; row < bands; row++ {
@@ -232,10 +243,26 @@ func (orbit eyeOrbit) globe(globe eyeGlobe) (thing.Thing, error) {
 		previous = rim
 	}
 	model.cap(previous, add(maths.YAxis))
-	return model.ocularSurface(globe.aim.Iris)
+	appearance := globe.aim.Appearance
+	if appearance == nil {
+		seed := uint64(1)
+		if orbit.side.sign < 0 {
+			seed = 2
+		}
+		spec := ocular.Human(ocular.HumanIris{Seed: seed})
+		if tint := globe.aim.Iris; tint != (maths.Light{}) {
+			spec.Palette.Stroma, spec.Palette.Inner = tint, tint
+		}
+		var err error
+		appearance, err = ocular.NewSurface(spec)
+		if err != nil {
+			return thing.Thing{}, err
+		}
+	}
+	return model.ocularSurface(appearance)
 }
 
-func (model *humanMesh) ocularSurface(iris maths.Light) (thing.Thing, error) {
+func (model *humanMesh) ocularSurface(appearance *ocular.Surface) (thing.Thing, error) {
 	points, chart := make([]maths.Vec, len(model.vertices)), make([]maths.Vec, len(model.vertices))
 	for i, vertex := range model.vertices {
 		points[i], chart[i] = vertex.point, vertex.chart
@@ -245,35 +272,8 @@ func (model *humanMesh) ocularSurface(iris maths.Light) (thing.Thing, error) {
 	if err != nil {
 		return thing.Thing{}, err
 	}
-	if iris == (maths.Light{}) {
-		iris = maths.RGB(.19, .096, .047)
-	}
 	return thing.Thing{Shape: shape, Material: &thing.Material{
-		Name: "adult human eye", Texture: eyePaint{iris: iris},
-		Gloss: .14, Index: 1.376, Satin: .12,
+		Name: "adult human eye", Texture: appearance,
+		Gloss: .86, Index: 1.337, Satin: .25,
 	}}, nil
-}
-
-type eyePaint struct{ iris maths.Light }
-
-func (paint eyePaint) At(chart maths.Vec) maths.Light {
-	radius := math.Hypot(chart.X, chart.Y)
-	angle := math.Atan2(chart.Y, chart.X)
-	sclera := maths.RGB(.75, .69, .62)
-	if chart.Z <= 0 {
-		return sclera
-	}
-	// Off-white sclera has sparse radial vascular colour around the iris.
-	line := angle + .081*math.Sin(19*radius+6*angle) + .039*math.Sin(44*radius-18*angle)
-	vessels := math.Pow(.5+.5*math.Cos(23*line), 19) * maths.Smooth(.5, .87, radius)
-	sclera = sclera.Times(maths.RGB(1, 1-.14*vessels, 1-.10*vessels))
-	fibres := .65 + .22*math.Sin(61*angle+8*radius) + .13*math.Sin(107*angle-20*radius)
-	collarette := 1 + .23*bell((radius-.26-.011*math.Sin(19*angle))/.033)
-	limbus := 1 - .50*maths.Smooth(.406, .476, radius)
-	iris := paint.iris.Scale((.65 + .52*fibres) * collarette * limbus)
-	pupil := maths.RGB(.006, .005, .006)
-	pupilEdge := maths.Smooth(.151, .169, radius)
-	iris = pupil.Scale(1 - pupilEdge).Add(iris.Scale(pupilEdge))
-	margin := maths.Smooth(.458, .485, radius)
-	return iris.Scale(1 - margin).Add(sclera.Scale(margin))
 }
