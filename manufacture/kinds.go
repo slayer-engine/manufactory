@@ -147,6 +147,7 @@ func table() map[string]maker {
 	rows["adult-human-wider-stance"] = adultHumanStudy{bareScalp: true, widerStance: true}
 	maps.Copy(rows, adultIrisRows())
 	maps.Copy(rows, chestMaterialRows())
+	maps.Copy(rows, tissueStudyRows())
 	rows["yurt"] = yurtRow{}
 	rows["winnebago"] = winnebagoRow{}
 	rows["bivouac"] = bivouacRow{}
