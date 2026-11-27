@@ -57,18 +57,21 @@ func (s Torso) Optics(p maths.Vec, seed uint64) SkinResponse {
 var skinDiffusionRadius = [3]float64{.0024, .00108, .00052}
 
 func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse {
-	return s.opticsWithAbsorption(p, seed, footprint, skinAbsorption{})
+	return s.opticsWithAbsorption(p, seed, footprint, skinAbsorption{}, BreastForm{})
 }
 
-func (s Torso) opticsWithAbsorption(p maths.Vec, seed uint64, footprint float64, absorption skinAbsorption) SkinResponse {
+func (s Torso) opticsWithAbsorption(p maths.Vec, seed uint64, footprint float64,
+	absorption skinAbsorption, breasts BreastForm,
+) SkinResponse {
 	side, _, sign := s.side(p.X)
 	tone := s.areolarTone.Right
 	if sign > 0 {
 		tone = s.areolarTone.Left
 	}
+	form := breasts.side(sign)
 	x, y := s.landmarks(side)
-	u := (math.Abs(p.X) - x) / side.AreolaRadius
-	v := (p.Y - y + .008) / (.93 * side.AreolaRadius)
+	x += form.RootOutward
+	u, v := form.areolarChart(side, p, x, y)
 	angle := math.Atan2(v, u)
 	micro := skinGrain(p, seed+1, 760, footprint)
 	coarse := skinGrain(p, seed+4, 19, footprint)
@@ -81,6 +84,9 @@ func (s Torso) opticsWithAbsorption(p maths.Vec, seed uint64, footprint float64,
 		papilla, tubercle = areolarRelief(u, v, sign)
 	}
 	anterior := maths.Smooth(.008, .072, p.Z)
+	if form.WithoutAreola {
+		anterior = 0
+	}
 	// Keep a continuous plateau before the soft outer transition.
 	// Fine fluctuations in the edge fade at a coarse pixel footprint.
 	inner := .76 - .11*tone.EdgeFeather
