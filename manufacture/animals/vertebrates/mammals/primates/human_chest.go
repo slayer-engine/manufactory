@@ -55,7 +55,14 @@ func (anatomy humanAnatomy) breastWall(wall, chart maths.Vec, angle float64) (ma
 	window := maths.Smooth(-.10, .34, cosine) * maths.Smooth(1.022, 1.073, chart.Y) *
 		(1 - maths.Smooth(1.312, 1.36, chart.Y))
 	side, _, sign := anatomy.torso.side(chart.X)
-	field := anatomy.breastField(side, sign*angle, math.Abs(chart.X), chart.Y)
+	x, y := math.Abs(chart.X), chart.Y
+	field := anatomy.breastField(side, sign*angle, x, y)
+	cx, _ := anatomy.torso.landmarks(side)
+
+	// The anterior soft tissue obscures part of the costal margin.
+	// Preserve the rib contour where it emerges into the flank.
+	cover := .82 * bell((x-cx)/(.92*side.Width))
+	wall.Z -= window * cover * anatomy.torso.costalMargin(x, y, maths.Smooth(-.13, .62, cosine))
 
 	// Keep the sternal surface on the rib cage between the two medial roots.
 	// The shallow longitudinal ridge joins the clavicular and costal wall.
@@ -80,9 +87,9 @@ type breastField struct{ projection, drop, shoulder float64 }
 // apart before scaling. The lower tissue projects farther than the surface
 // above the centre. Mobility peaks there and falls to zero at the attachment.
 var breastMeridian = [...][2]float64{
-	{0, 0}, {0, 0}, {.009, 0}, {.13, .14}, {.50, .62}, {.86, .90},
-	{.99, 1}, {1, .92}, {.915, .68}, {.79, .36}, {.62, .14}, {.46, .045},
-	{.30, 0}, {.16, 0}, {.071, 0}, {.025, 0}, {0, 0}, {0, 0},
+	{0, 0}, {.003, 0}, {.034, .014}, {.171, .10}, {.456, .41}, {.782, .73},
+	{.96, 1}, {1, .92}, {.95, .70}, {.81, .41}, {.60, .15}, {.36, .036},
+	{.155, 0}, {.056, 0}, {.016, 0}, {.003, 0}, {0, 0}, {0, 0},
 }
 
 // A cubic B-spline gives smooth tangents through the lower turn. Moving Y
@@ -116,14 +123,16 @@ func (anatomy humanAnatomy) breastField(side Side, angle, x, y float64) breastFi
 	centre := math.Asin((cx + .013*upper) / ringWidth)
 	arc := (angle - centre) * ringWidth
 
-	// Measure round the thorax. The lower medial root is short, and the
-	// lateral root wraps up the rib cage. Both widen into the upper sheet.
-	width := side.Width * mix(.89, 1.22, maths.Smooth(-.042, .042, arc)) * (1 + .24*upper)
+	// Let the inner curve return to the sternum over its full available
+	// arc. The outer curve follows the rib cage toward the axilla.
+	medialWidth := min(side.Width*(1.07+.12*upper), (centre-.064)*ringWidth)
+	lateralWidth := side.Width * (1.20 + .18*upper)
+	width := mix(medialWidth, lateralWidth, maths.Smooth(-.040, .035, arc))
 	across := arc / width
-	medial := maths.Smooth(mix(.021, .009, upper), mix(.056, .043, upper), x)
+	medial := maths.Smooth(.005, .030, x)
 	front := 1 - maths.Smooth(1.03, 1.46, angle)
-	cross := math.Pow(max(0, 1-across*across), 2.45) * medial * front
-	arch := .023*(1-bell(across/.72)) + .008*math.Tanh(across)
+	cross := math.Pow(max(0, 1-across*across), 2.25) * front
+	arch := .015*(1-bell(across/.74)) + .004*math.Tanh(across)
 	span := .85 + 1.65*side.Width + .90*side.Projection
 	projection, mobility := breastProfile((height - (1-upper)*arch) / span)
 	pole := cross * projection
@@ -141,7 +150,7 @@ func (anatomy humanAnatomy) breastField(side Side, angle, x, y float64) breastFi
 	load *= 1 + .21*(anatomy.torso.AgeYears-38)/42
 	// Limit the lower-pole travel smoothly at the high-load end so the
 	// rows approaching the fixed inferior root stay ordered.
-	const travelLimit = .027
+	const travelLimit = .025
 	drop := travelLimit * math.Tanh(load/travelLimit) * cross * mobility
 	pull := .010*tail + .005*fold + .005*pole*upper*maths.Smooth(.069, .132, x)
 	return breastField{
