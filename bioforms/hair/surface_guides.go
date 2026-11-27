@@ -35,6 +35,32 @@ type GuideWeight struct {
 
 const guidesPerVertex = 4
 
+// GuideWeights holds the barycentric contributions from the three
+// corners of a follicle's triangle.
+type GuideWeights [3 * guidesPerVertex]GuideWeight
+
+// Leaders returns the two largest anchor weights after combining
+// contributions from multiple corners. Missing leaders have zero share.
+func (weights GuideWeights) Leaders() (first, second GuideWeight) {
+	for i, weight := range weights {
+		if weight.Share == 0 {
+			continue
+		}
+		for j := i + 1; j < len(weights); j++ {
+			if weights[j].Anchor == weight.Anchor {
+				weight.Share += weights[j].Share
+				weights[j].Share = 0
+			}
+		}
+		if weight.Share > first.Share {
+			first, second = weight, first
+		} else if weight.Share > second.Share {
+			second = weight
+		}
+	}
+	return first, second
+}
+
 // SurfaceGuides retains the anchors and nearby guide weights on the
 // connected surface. It can be shared by many seeded strand layers.
 type SurfaceGuides struct {
@@ -92,8 +118,8 @@ func (field *SurfaceGuides) Anchors() []GuideAnchor { return slices.Clone(field.
 // follicle's barycentric weights. The region filter keeps adjacent
 // strands on opposite sides of a part from borrowing one another's
 // guides. Positive weights sum to one and can repeat an anchor.
-func (field *SurfaceGuides) Weights(site Site, region int) [3 * guidesPerVertex]GuideWeight {
-	var weights [3 * guidesPerVertex]GuideWeight
+func (field *SurfaceGuides) Weights(site Site, region int) GuideWeights {
+	var weights GuideWeights
 	if site.Face < 0 || site.Face >= len(field.faces) || region < 0 {
 		return weights
 	}

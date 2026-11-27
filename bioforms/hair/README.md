@@ -107,6 +107,12 @@ The resulting weights can drive guide headings, lofts or control points.
 The edge graph approximates surface distance. Rendering still uses
 independently rooted strands.
 
+`GuideWeights.Leaders` combines an anchor's contributions from all
+three corners before comparing anchors. A profile can blend toward
+one lock where its guide clearly leads and ease back to the shared
+field as the two strongest weights approach one another. This gives
+the authored lock a continuous blend at a boundary between guides.
+
 `NewPinSurface` indexes a selected chart region. Use `Project` to get
 the nearest attachment and check the returned chart point against
 your habitat before assigning it to a strand's `GuidePins`. A pin

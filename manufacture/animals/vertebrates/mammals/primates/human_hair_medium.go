@@ -95,7 +95,7 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 	taper := hair.ShaftTaper{Start: .84 + .017*lock, TipShare: .48}
 	if root.population == scalpMargin {
 		radius *= .78
-		reach.trim = .16
+		reach.trim = mediumMarginTrim(inside)
 		taper = hair.ShaftTaper{Start: .73, TipShare: .34}
 	} else if root.population == scalpLoose {
 		radius *= .72
@@ -118,6 +118,10 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 type mediumReach struct {
 	side, crown, behind, inside float64
 	grain, lock, trim, nearLine float64
+}
+
+func mediumMarginTrim(inside float64) float64 {
+	return mix(.35, .16, inside)
 }
 
 // mediumTargets lays out the end of the scalp sweep and the end of the
@@ -148,7 +152,7 @@ func (spec ScalpHair) mediumTargets(point, normal maths.Vec, shape mediumReach) 
 		drop,
 		mix(release.Z-.010, backDepth, shape.behind)+.003*shape.grain,
 	)
-	return mediumTargets{release, end, mediumHeading(point, normal, release, shape)}
+	return mediumTargets{release: release, tip: end, heading: mediumHeading(point, normal, release, shape)}
 }
 
 // mediumArc maps the authored offsets into a physical follicle frame.
@@ -163,19 +167,20 @@ func (spec ScalpHair) mediumArc(site hair.Site, targets mediumTargets, shape med
 		flow = away.Sub(normal.Scale(away.Dot(normal))).Unit()
 	}
 	transverse := normal.Cross(flow).Unit()
-	local := func(target maths.Vec) maths.Vec {
-		offset := site.ChartVector(target.Sub(point))
+	local := func(displacement maths.Vec) maths.Vec {
+		offset := site.ChartVector(displacement)
 		return maths.V(offset.Dot(flow), offset.Dot(normal), offset.Dot(transverse))
 	}
-	join := local(targets.release)
+	join := local(targets.release.Sub(point))
 	join.X = max(.012, join.X)
-	last := local(targets.tip)
+	last := local(targets.tip.Sub(point))
 	rear := site.ChartVector(maths.V(0, 0, -1)).Dot(transverse)
-	lift := .006 + .007*shape.crown + .003*shape.lock - .008*shape.trim
+	lift := .006 + .007*shape.crown + .003*shape.lock - .008*shape.trim + targets.lift
+	lift = max(.0008, lift)
 	lead := maths.V((.24-.079*shape.nearLine)*join.X, lift,
 		.12*join.Z+.018*shape.nearLine*rear)
 	bend := maths.V(.73*join.X, .55*join.Y+.010+.010*shape.crown+.006*shape.lock, .78*join.Z)
-	tail := last.Scale(.73).Add(join.Scale(.27))
+	tail := last.Scale(.73).Add(join.Scale(.27)).Add(local(targets.bend))
 	tail.Y += .005 + .003*shape.lock
 	const split = .55
 	start := join.Add(join.Sub(bend).Scale((1 - split) / split))
