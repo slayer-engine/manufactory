@@ -49,9 +49,9 @@ func (side humanSide) footDigits() digitGroup {
 			last := len(toes) - 1 - i
 			toes[i], toes[last] = toes[last], toes[i]
 		}
-		for i, cut := range cuts {
-			cuts[i] = -[6]float64{1, .51, .10, -.28, -.66, -1}[len(cuts)-1-i]
-			_ = cut
+		original := cuts
+		for i := range cuts {
+			cuts[i] = -original[len(cuts)-1-i]
 		}
 	}
 	return digitGroup{side.name("foot"), maths.XAxis.Neg(), maths.ZAxis, cuts, toes}
@@ -98,7 +98,7 @@ func (model *humanMesh) fan(rim []int, group digitGroup) {
 		if last < count/2 {
 			part = append(part, webs[i+1], rim[count-last])
 		}
-		for column := last + 1; column < count-first; column++ {
+		for column := count - last + 1; column < count-first; column++ {
 			part = append(part, rim[column])
 		}
 		if first > 0 {

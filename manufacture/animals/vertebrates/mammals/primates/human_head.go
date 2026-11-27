@@ -68,9 +68,11 @@ func (anatomy humanAnatomy) headPoint(angle, y float64) maths.Vec {
 	ring := headSection(y)
 	sine, cosine := math.Sincos(angle)
 	point := maths.V(ring.w*sine, y, .5*((ring.front+ring.back)*cosine+ring.front-ring.back))
-	fromNeck := maths.Smooth(1.455, 1.483, y)
-	neck, _ := anatomy.torso.wall(angle, y)
-	point = mixPoint(neck, point, fromNeck)
+	if y < 1.483 {
+		fromNeck := maths.Smooth(1.455, 1.483, y)
+		neck, _ := anatomy.torso.wall(angle, y)
+		point = mixPoint(neck, point, fromNeck)
+	}
 	x := math.Abs(point.X)
 	front := maths.Smooth(.16, .86, cosine)
 	point.Z += front * (orbitalRelief(x, y) + mouthRelief(x, y) + noseRelief(x, y))
@@ -83,11 +85,16 @@ func orbitalRelief(x, y float64) float64 {
 	width := (x - .032) / .025
 	socket := -.0083 * bell(width) * bell((y-1.561)/.013)
 	brow := .0053 * bell(width/.96) * bell((y-1.577-.002*x/.05)/.008)
-	line := 1.559 + .095*(x-.031) - .0026*width*width
+	line := lidLine(x)
 	lid := .0068 * bell(width/.69) * bell((y-line-.003)/.0054)
 	seam := -.0012 * bell(width/.74) * bell((y-line)/.0011)
 	lower := .0015 * bell(width/.76) * bell((y-line+.004)/.0035)
 	return socket + brow + lid + seam + lower
+}
+
+func lidLine(x float64) float64 {
+	width := (x - .032) / .025
+	return 1.559 + .095*(x-.031) - .0026*width*width
 }
 
 func noseRelief(x, y float64) float64 {
@@ -101,12 +108,16 @@ func noseRelief(x, y float64) float64 {
 
 func mouthRelief(x, y float64) float64 {
 	span := (1 - maths.Smooth(.015, .028, x))
-	line := 1.513 + .0018*bell((x-.008)/.0038) - .0015*bell(x/.0048)
+	line := lipLine(x)
 	upper := .0049 * bell((y-line-.0036)/.0037)
 	lower := .0064 * bell((y-line+.0045)/.0048)
 	closed := .0023 * bell((y-line)/.0011)
 	labiomental := .0030 * bell((y-1.500)/.0034)
 	return span*(upper+lower-closed) - labiomental*bell(x/.020)
+}
+
+func lipLine(x float64) float64 {
+	return 1.513 + .0018*bell((x-.008)/.0038) - .0015*bell(x/.0048)
 }
 
 func pinnaRelief(angle, y float64) float64 {

@@ -138,8 +138,10 @@ func (pose *HumanPose) Surface(material *thing.Material) (thing.Thing, error) {
 		return thing.Thing{}, err
 	}
 	if material == nil {
+		paint := pose.human.spec.Torso
+		paint.Width, paint.Depth = 1, 1
 		material = &thing.Material{Name: "adult human skin", Gloss: .025, Index: 1.40,
-			Satin: .72, Texture: skin{spec: pose.human.spec.Torso}}
+			Satin: .72, Texture: humanSkin{base: skin{spec: paint}}}
 	}
 	return thing.Thing{Shape: shape, Material: material}, nil
 }
