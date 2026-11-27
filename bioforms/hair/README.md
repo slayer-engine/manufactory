@@ -43,3 +43,7 @@ shapes. Strand collisions, gravity, interpolation across guide locks, and
 fibre-specific light scattering are outside this implementation. Long
 hair can cross the skin or clothing under large changes in pose. Dense
 grooms add triangles and can be costly to draw.
+
+The [single-fibre optics evaluator](../../materials/fibre) describes how
+shaft geometry can support fibre shading. Both renderers currently use
+ordinary surface materials for the groom.
