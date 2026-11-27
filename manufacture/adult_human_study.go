@@ -50,6 +50,10 @@ func (row adultHumanStudy) made(from seed) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
+	eyes, err := study.pose.Eyes(primates.Gaze{})
+	if err != nil {
+		return good{}, err
+	}
 	response, err := thing.NewSubsurface(thing.SubsurfaceProfile{
 		Radius: [3]float64{.0024, .00108, .00052},
 		Share:  .24,
@@ -69,7 +73,7 @@ func (row adultHumanStudy) made(from seed) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	return good{native: append([]thing.Thing{skin}, fibres...)}, nil
+	return good{native: append([]thing.Thing{skin, eyes[0], eyes[1]}, fibres...)}, nil
 }
 
 const longestStudyStrand = .010
