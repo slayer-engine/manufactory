@@ -49,7 +49,10 @@ type ScalpHair struct {
 	Part, Curl                         float64
 	// MediumSweep, from zero to one, shapes the face-framing sweep and
 	// the opposing tuck. An offset Part chooses which side tucks.
-	MediumSweep      float64
+	MediumSweep float64
+	// CrownLift adds a second, lofted course to some of the medium crown
+	// strands. Zero keeps the base cut. Full strength is one.
+	CrownLift        float64
 	CounterClockwise bool
 	Material         *thing.Material
 }

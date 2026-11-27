@@ -32,7 +32,8 @@ func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 		!between(spec.Length, .12, .34) || !between(spec.SideLength, .09, .28) ||
 		!between(spec.NapeLength, .05, .22) || !between(spec.Radius, .000015, .00015) ||
 		!between(spec.Part, -.038, .038) || !between(spec.Wavelength, .07, .30) ||
-		!between(spec.Curl, 0, 1) || !between(spec.MediumSweep, 0, 1) || !spec.Line.valid() {
+		!between(spec.Curl, 0, 1) || !between(spec.MediumSweep, 0, 1) ||
+		!between(spec.CrownLift, 0, 1) || !spec.Line.valid() {
 		return nil, fmt.Errorf("adult human: medium hair requires a material and supported cut controls")
 	}
 	guides, err := spec.mediumGuideField(surface)
@@ -40,13 +41,9 @@ func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 		return nil, err
 	}
 	layer := func(population scalpPopulation, seed uint64, count float64, steps, sides int) hair.Layer {
-		var units hair.FollicleUnits
-		if population == scalpMain {
-			units = hair.FollicleUnits{Size: 2, Spread: .00075}
-		}
 		return hair.Layer{
 			Seed: seed, Density: count * spec.Density, Segments: steps, Sides: sides,
-			Material: spec.Material, FaceFilter: scalpFace, SkinGap: .00025, Units: units,
+			Material: spec.Material, FaceFilter: scalpFace, SkinGap: .00025,
 			Profile: func(site hair.Site) hair.Strand {
 				return spec.mediumStrand(mediumRoot{site: site, population: population, guides: guides})
 			},
@@ -121,8 +118,8 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 			pins.Lead = spec.mediumHairlinePin(root.guides.pins, site, edge, againstPart)
 		}
 	}
-	if root.population == scalpMain && pins == (hair.GuidePins{}) {
-		pins = spec.mediumCrownPins(root.guides, site, targets.heading, edge, againstPart)
+	if spec.CrownLift > 0 && root.population == scalpMain && pins == (hair.GuidePins{}) {
+		pins.Bend = spec.mediumCrownPin(root.guides, site, targets.heading, edge, againstPart)
 	}
 	return hair.Strand{
 		Coverage: covered, Flow: flow, Radius: radius, Length: length,
