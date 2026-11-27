@@ -73,6 +73,7 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 	lastTangent := strand.heading(0, along, side, normal)
 	frame := shaftFrame{along, normal, side}
 	guided := strand.Guide.active()
+	tracksSkin := gap > 0 || strand.SkinFollow > 0
 	if guided {
 		lastTangent = frame.out(strand.Guide.Lead).Unit()
 	}
@@ -86,10 +87,11 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 		if guided {
 			next = posed.Point.Add(frame.out(strand.Guide.point(t)).Scale(strand.Length))
 		}
-		if gap > 0 {
-			next = aboveSkin(skin, next, max(gap, strand.Radius))
+		if tracksSkin {
+			lift := next.Sub(posed.Point).Dot(normal)
+			next = fitSkin(skin, next, max(gap, strand.Radius), lift, strand.SkinFollow)
 		}
-		if guided || gap > 0 {
+		if guided || tracksSkin {
 			if travel := next.Sub(centre).Unit(); travel != (maths.Vec{}) {
 				tangent = travel
 			}
@@ -125,15 +127,16 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 	}
 }
 
-// aboveSkin uses the normal on the nearest oriented face. It corrects
-// a ring centre, leaving the actual follicle on the surface.
-func aboveSkin(skin *mesh.Mesh, point maths.Vec, gap float64) maths.Vec {
+// fitSkin blends the lift of a ring centre against the nearest oriented
+// face while leaving the follicle on its original skin triangle.
+func fitSkin(skin *mesh.Mesh, point maths.Vec, gap, lift, follow float64) maths.Vec {
 	meet, ok := skin.SurfaceNear(point)
 	if !ok {
 		return point
 	}
 	above := point.Sub(meet.Point).Dot(meet.Normal)
-	return point.Add(meet.Normal.Scale(max(0, gap-above)))
+	wanted := max(gap, above+follow*(lift-above))
+	return point.Add(meet.Normal.Scale(wanted - above))
 }
 
 // transport uses the shortest turn from one shaft tangent to the next.

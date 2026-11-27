@@ -10,11 +10,12 @@ import (
 // flow turns a rearward course in the scalp's tangent plane. On the
 // forehead, the course leaves the hairline towards the crown before
 // branching gently along the part. At the nape it runs downward.
-func (spec ScalpHair) flow(site hair.Site, high, part, partWeight float64) maths.Vec {
+func (spec ScalpHair) flow(site hair.Site, high, part, partWeight, jitter float64) maths.Vec {
 	point, normal := site.Chart, site.ChartNormal
 	along := scalpCourse(normal)
 	across := along.Cross(normal).Unit()
 	turn := .14 + partWeight*(.53*math.Tanh(part/.009)+.08)
+	turn += jitter
 	turn += spec.crownTurn(point, across, high)
 	sine, cosine := math.Sincos(turn)
 	return along.Scale(cosine).Add(across.Scale(sine))

@@ -46,6 +46,13 @@ type Clumps struct {
 // Target returns the nearest jittered guide centre. A nonpositive or
 // unrepresentable spacing leaves the point at its original place.
 func (clumps Clumps) Target(point maths.Vec) maths.Vec {
+	return clumps.BlendTarget(point, 0)
+}
+
+// BlendTarget feathers the join between neighbouring clump targets.
+// Feather is the distance from the closest target over which other
+// targets contribute. With zero feather each target has a hard boundary.
+func (clumps Clumps) BlendTarget(point maths.Vec, feather float64) maths.Vec {
 	if !(clumps.Spacing > 0 && finite(clumps.Spacing)) {
 		return point
 	}
@@ -53,24 +60,49 @@ func (clumps Clumps) Target(point maths.Vec) maths.Vec {
 	if !(at.Len() < 1<<48) {
 		return point
 	}
+	feather /= clumps.Spacing
 
 	column, row, depth := int64(math.Floor(at.X)), int64(math.Floor(at.Y)), int64(math.Floor(at.Z))
 	best, distance := at, math.Inf(1)
+	var nearby [27]clumpTarget
+	count := 0
 	for z := depth - 1; z <= depth+1; z++ {
 		for y := row - 1; y <= row+1; y++ {
 			for x := column - 1; x <= column+1; x++ {
-				target := maths.V(
-					float64(x)+.29+.42*noise.Hash3(clumps.Seed, x, y, z),
-					float64(y)+.29+.42*noise.Hash3(clumps.Seed+1, x, y, z),
-					float64(z)+.29+.42*noise.Hash3(clumps.Seed+2, x, y, z),
-				)
+				target := clumps.centre(x, y, z)
 				delta := target.Sub(at)
 				square := delta.Dot(delta)
 				if square < distance {
 					best, distance = target, square
 				}
+				nearby[count] = clumpTarget{target, square}
+				count++
 			}
 		}
 	}
-	return best.Scale(clumps.Spacing)
+	if !(feather > 0 && finite(feather)) {
+		return best.Scale(clumps.Spacing)
+	}
+	distance = math.Sqrt(distance)
+	var sum maths.Vec
+	total := 0.
+	for _, neighbour := range nearby {
+		weight := 1 - maths.Smooth(0, feather, math.Sqrt(neighbour.squared)-distance)
+		sum = sum.Add(neighbour.point.Scale(weight))
+		total += weight
+	}
+	return sum.Scale(clumps.Spacing / total)
+}
+
+type clumpTarget struct {
+	point   maths.Vec
+	squared float64
+}
+
+func (clumps Clumps) centre(x, y, z int64) maths.Vec {
+	return maths.V(
+		float64(x)+.29+.42*noise.Hash3(clumps.Seed, x, y, z),
+		float64(y)+.29+.42*noise.Hash3(clumps.Seed+1, x, y, z),
+		float64(z)+.29+.42*noise.Hash3(clumps.Seed+2, x, y, z),
+	)
 }
