@@ -11,20 +11,45 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// HumanSpec describes an adult female reference. Stature is in metres.
+// AdultAnatomy selects the reference chest and external pelvic form.
+// Head, skin, hair, body proportions and pose are configured independently.
+type AdultAnatomy uint8
+
+const (
+	FemaleAnatomy AdultAnatomy = iota
+	MaleAnatomy
+)
+
+// HumanSpec describes an adult reference. Stature is in metres.
 // LegLength scales the ground-to-pelvis distance before stature scaling.
 // Torso supplies global breadth, depth, and chest shape. Proportions
 // adjusts regional dimensions. Joint motion belongs to Pose.
 type HumanSpec struct {
+	Anatomy     AdultAnatomy
 	Torso       Torso
 	Stature     float64
 	LegLength   float64
 	Proportions AdultProportions
 }
 
-// AdultHuman is a 1.70 m neutral standing specimen.
+// AdultHuman is the 1.70 m female reference in a neutral standing pose.
 func AdultHuman() HumanSpec {
 	return HumanSpec{Torso: Adult(), Stature: humanHeight, LegLength: 1}
+}
+
+// AdultMaleHuman uses the same frame and face with a male chest and pelvis.
+func AdultMaleHuman() HumanSpec {
+	spec := AdultHuman()
+	spec.Anatomy = MaleAnatomy
+	spec.Torso.Left = Side{
+		Width: .080, Projection: .032, Height: .007,
+		AreolaRadius: .013, PapillaRadius: .0032, PapillaProjection: .0027,
+	}
+	spec.Torso.Right = Side{
+		Width: .078, Projection: .030, Height: .005,
+		AreolaRadius: .0126, PapillaRadius: .0030, PapillaProjection: .0025,
+	}
+	return spec
 }
 
 const (
@@ -33,6 +58,9 @@ const (
 )
 
 func (spec HumanSpec) check() error {
+	if spec.Anatomy > MaleAnatomy {
+		return fmt.Errorf("adult human: unknown anatomy %d", spec.Anatomy)
+	}
 	if !between(spec.Stature, 1.45, 2.05) || !between(spec.LegLength, .90, 1.10) {
 		return fmt.Errorf("adult human: stature or leg proportion outside range")
 	}
