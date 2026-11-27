@@ -39,11 +39,12 @@ every shaft vertex retains the rest root as a texture coordinate.
 The input winding determines the outside. Regenerate the groom after
 changing topology. Coverage and placement are deterministic for a fixed
 rest mesh, face order, seed and profile. Curves describe static authored
-shapes. Strand collisions, gravity, interpolation across guide locks, and
-fibre-specific light scattering are outside this implementation. Long
+shapes. Strand collisions, gravity and interpolation across guide locks are
+outside this geometry implementation. Long
 hair can cross the skin or clothing under large changes in pose. Dense
 grooms add triangles and can be costly to draw.
 
-The [single-fibre optics evaluator](../../materials/fibre) describes how
-shaft geometry can support fibre shading. Both renderers currently use
-ordinary surface materials for the groom.
+For visible CPU fibre shading, put a [single-fibre model](../../materials/fibre)
+in the layer material’s `Fibre` field. The groom retains the shaft frame for
+scattering and strand-aware shadows. Use ordinary surface materials when
+drawing a groom on Metal.
