@@ -27,8 +27,7 @@ type pterosaurKind struct {
 	standing bool
 	// gape is how far the lower jaw is open, in radians.
 	gape float64
-	// plain selects deliberately untextured materials for renderers that do
-	// not support the painted rest-space membrane and custom hide texture.
+	// plain selects an untextured membrane where rest-space paint is unavailable.
 	plain bool
 }
 
@@ -76,7 +75,6 @@ func (kind pterosaurKind) build(phase float64) (good, error) {
 	}
 	looks := newPterosaurLooks()
 	if kind.plain {
-		looks.hide.Texture = nil
 		looks.membrane.Texture = nil
 	}
 	pieces := pose.pieces(looks)
