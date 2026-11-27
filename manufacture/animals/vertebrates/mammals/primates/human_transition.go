@@ -13,13 +13,23 @@ type skinBoundary struct {
 	inward []maths.Vec
 }
 
-func shoulderChart(angle, y float64, stations []float64, sockets [2]socket) (float64, float64) {
-	for _, opening := range sockets {
-		angleMiddle := math.Pi * float64(opening.lo+opening.hi) / humanAround
-		angleHalf := math.Pi * float64(opening.hi-opening.lo) / humanAround
-		yMiddle := .5 * (stations[opening.bottom] + stations[opening.top])
-		yHalf := .5 * (stations[opening.top] - stations[opening.bottom])
-		across, height := (angle-angleMiddle)/angleHalf, (y-yMiddle)/yHalf
+type shoulderRegion struct {
+	angle, y, angleHalf, yHalf float64
+}
+
+func shoulderRegionAt(stations []float64, opening socket) shoulderRegion {
+	bottom, top := stations[opening.bottom], stations[opening.top]
+	return shoulderRegion{
+		angle:     math.Pi * float64(opening.lo+opening.hi) / humanAround,
+		angleHalf: math.Pi * float64(opening.hi-opening.lo) / humanAround,
+		y:         .5 * (bottom + top),
+		yHalf:     .5 * (top - bottom),
+	}
+}
+
+func shoulderChart(angle, y float64, regions [2]shoulderRegion) (float64, float64) {
+	for _, region := range regions {
+		across, height := (angle-region.angle)/region.angleHalf, (y-region.y)/region.yHalf
 		boxRadius := math.Max(math.Abs(across), math.Abs(height))
 		if boxRadius == 0 || boxRadius >= 1.77 {
 			continue
@@ -28,35 +38,30 @@ func shoulderChart(angle, y float64, stations []float64, sockets [2]socket) (flo
 		// point's direction from its centre. Fade into the outer wall.
 		round := boxRadius / math.Hypot(across, height)
 		scale := mix(round, 1, maths.Smooth(1, 1.77, boxRadius))
-		return angleMiddle + (angle-angleMiddle)*scale, yMiddle + (y-yMiddle)*scale
+		return region.angle + (angle-region.angle)*scale, region.y + (y-region.y)*scale
 	}
 	return angle, y
 }
 
-func (model *humanMesh) shoulderBoundary(trunk [][]int, opening socket) skinBoundary {
+func (anatomy humanAnatomy) shoulderBoundary(model *humanMesh, trunk [][]int,
+	stations []float64, opening socket, regions [2]shoulderRegion,
+) skinBoundary {
 	keys := opening.rim()
 	result := skinBoundary{rim: make([]int, len(keys)), inward: make([]maths.Vec, len(keys))}
+	region := shoulderRegionAt(stations, opening)
 	for i, key := range keys {
 		row, column := key/humanAround, key%humanAround
 		index := trunk[row][column]
 		result.rim[i] = index
 		root := model.vertices[index].point
-		add := func(row, column int) {
-			next := root.Sub(model.vertices[trunk[row][column]].point)
-			result.inward[i] = result.inward[i].Add(next.Unit())
-		}
-		if column == opening.lo {
-			add(row, column-1)
-		}
-		if column == opening.hi {
-			add(row, column+1)
-		}
-		if row == opening.bottom {
-			add(row-1, column)
-		}
-		if row == opening.top {
-			add(row+1, column)
-		}
+		angle := 2 * math.Pi * float64(column) / humanAround
+		angle, y := shoulderChart(angle, stations[row], regions)
+		// Sample radially across the smooth boundary in the authored wall.
+		// Rectangular index directions would change abruptly at its corners.
+		outsideAngle := region.angle + 1.014*(angle-region.angle)
+		outsideY := region.y + 1.014*(y-region.y)
+		outside, _, _ := anatomy.chest(outsideAngle, outsideY)
+		result.inward[i] = root.Sub(lowerTorso(outside, outsideAngle))
 	}
 	return result
 }
@@ -75,7 +80,7 @@ func (join skinJoin) at(share float64) maths.Vec {
 
 // connectedSweep joins an existing skin to a distal profile using matching
 // cross-boundary tangents. The distal sweep takes over after the join.
-func (model *humanMesh) connectedSweep(limb limbSweep, boundary skinBoundary, rootTravel float64) []int {
+func (model *humanMesh) connectedSweep(limb limbSweep, boundary skinBoundary, rootTravel float64) skinBoundary {
 	first := limb.stations[0]
 	angles := model.angles(boundary.rim, model.centre(boundary.rim), limb.across(first.bend),
 		limb.forward(first.bend), first.width, first.depth)
@@ -91,9 +96,11 @@ func (model *humanMesh) connectedSweep(limb limbSweep, boundary skinBoundary, ro
 		tangent := targetAt(joinAt+difference, i).Sub(targetAt(joinAt-difference, i)).
 			Scale(joinAt / (2 * difference))
 		root := model.vertices[index].point
-		joins[i] = skinJoin{root, boundary.inward[i].Unit().Scale(rootTravel), target, tangent}
+		travel := math.Min(rootTravel, .91*target.Sub(root).Len())
+		joins[i] = skinJoin{root, boundary.inward[i].Unit().Scale(travel), target, tangent}
 	}
 	previous := boundary.rim
+	var upstream []int
 	for row := 1; row <= limb.rows; row++ {
 		at := float64(row) / float64(limb.rows)
 		ring := limbSectionAt(limb.stations, at)
@@ -114,7 +121,13 @@ func (model *humanMesh) connectedSweep(limb limbSweep, boundary skinBoundary, ro
 				weights: limb.weight(at, point, root.weights), tissue: tissue})
 		}
 		model.connect(previous, next)
-		previous = next
+		upstream, previous = previous, next
 	}
-	return turnRim(previous, angles.front)
+	rim := turnRim(previous, angles.front)
+	result := skinBoundary{rim: rim, inward: make([]maths.Vec, len(rim))}
+	for i, index := range rim {
+		near := upstream[(i+angles.front)%len(rim)]
+		result.inward[i] = model.vertices[index].point.Sub(model.vertices[near].point)
+	}
+	return result
 }
