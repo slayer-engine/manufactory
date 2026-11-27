@@ -90,8 +90,13 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		tissue: tissue, binding: binding}, nil
 }
 
-// RestPoints and Faces return copies in stable vertex and face order.
+// RestPoints returns the measured neutral geometry in stable vertex order.
 func (human *Human) RestPoints() []maths.Vec { return slices.Clone(human.points) }
+
+// PaintPoints returns the canonical material chart in the same vertex order
+// as RestPoints. Place pigment masks against these coordinates. Every pose
+// interpolates the same points on its corresponding triangles.
+func (human *Human) PaintPoints() []maths.Vec { return slices.Clone(human.chart) }
 
 // Faces returns the triangles shared by all poses.
 func (human *Human) Faces() [][3]int { return slices.Clone(human.faces) }
@@ -124,7 +129,7 @@ func (pose *HumanPose) Frame(name string) (skeleton.Frame, bool) {
 }
 
 // Surface builds a smooth mesh with stable native paint coordinates. A nil
-// material uses the existing torso paint as a base for the full exterior.
+// material uses the human's tone, regional pigment and authored marks.
 func (pose *HumanPose) Surface(material *thing.Material) (thing.Thing, error) {
 	faces := pose.human.faces
 	shape, err := mesh.NewWithRestPoints(pose.points, pose.human.chart, faces,
@@ -133,10 +138,8 @@ func (pose *HumanPose) Surface(material *thing.Material) (thing.Thing, error) {
 		return thing.Thing{}, err
 	}
 	if material == nil {
-		paint := pose.human.spec.Torso
-		paint.Width, paint.Depth = 1, 1
 		material = &thing.Material{Name: "adult human skin", Gloss: .025, Index: 1.40,
-			Satin: .72, Texture: humanSkin{base: skin{spec: paint}}}
+			Satin: .72, Texture: newHumanSkin(pose.human.spec.Torso)}
 	}
 	return thing.Thing{Shape: shape, Material: material}, nil
 }

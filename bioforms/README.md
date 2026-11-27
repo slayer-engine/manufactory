@@ -20,9 +20,11 @@ still needs geometry.
 Apply the paint to an existing texture's colour using `Paint.At` and
 forward the footprint if the texture implements `texture.Footprinted`.
 `primates.Adult().WithPaint(paint)` connects the stack to the existing
-native torso material, including its public manufacture path. An empty
-stack preserves the unmarked texture. Strokes and patches soften under
-a wider footprint. The seeded spot field is sampled at a point.
+native torso material. `primates.AdultHuman().WithPaint(paint)` applies the
+same layers to the [native human exterior](../doc/model/bioform/human/README.md#skin-tone-and-marks)
+through the constructor's default posed material. An empty stack
+preserves the unmarked texture. Strokes and patches soften under a wider
+footprint. The seeded spot field is sampled at a point.
 
 ## Diffuse transport in the CPU renderer
 
