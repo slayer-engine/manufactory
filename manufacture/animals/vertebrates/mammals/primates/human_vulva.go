@@ -109,9 +109,11 @@ func (model *humanMesh) thighBoundary(trunk [2][]int, bridge []int, side humanSi
 	return boundary
 }
 
-// relief gives the outer and inner contour along the common pelvic arc,
-// including a continuous floor at the vestibular recesses.
-func (form VulvarForm) relief(x, course, anal float64) float64 {
+type vulvarRelief struct{ outer, inner float64 }
+
+// relief gives the outer pads and the underside structures along the
+// common pelvic arc. The vestibular recesses retain a continuous floor.
+func (form VulvarForm) relief(x, course, anal float64) vulvarRelief {
 	window := (1 - maths.Smooth(.040, .067, math.Abs(x))) *
 		maths.Smooth(-.019, .004, course) * (1 - maths.Smooth(anal+.021, anal+.045, course))
 	folds := form.labialFolds(x, course)
@@ -123,28 +125,46 @@ func (form VulvarForm) relief(x, course, anal float64) float64 {
 	introitus := .0014 * bell(x/.0046) * bell((course-.074)/.010)
 	perineum := .0015 * bell(x/.0095) * bell((course-.109)/.022)
 	analRelief := -.0024 * bell(x/.0064) * bell((course-anal)/.0090)
-	return window * (folds + hood + glans + perineum + analRelief - urethra - introitus)
+	return vulvarRelief{
+		outer: window * folds.outer,
+		inner: window * (folds.inner + hood + glans + perineum + analRelief - urethra - introitus),
+	}
 }
 
-func (form VulvarForm) labialFolds(x, course float64) float64 {
-	outerLength := maths.Smooth(.003, .032, course) * (1 - maths.Smooth(.077, .111, course))
+func (form VulvarForm) labialFolds(x, course float64) vulvarRelief {
+	outerLength := maths.Smooth(.001, .031, course) * (1 - maths.Smooth(.075, .119, course))
 	innerLength := maths.Smooth(.027, .046, course) * (1 - maths.Smooth(.078, .097, course))
-	outerAxis := .0105 + .0020*bell((course-.049)/.028)
+	narrow := maths.Smooth(.012, .083, course)
+	outerAxis := mix(.025, .0108, narrow)
+	outerWidth := mix(.028, .0158, narrow)
 	innerAxis := .0039 + .0015*bell((course-.058)/.023)
 	var outer, inner [2]float64
+	var attachment float64
 	for i, side := range humanSides {
 		asymmetry, across := form.Asymmetry*side.sign, x*side.sign
 		outer[i] = .0131 * form.OuterFullness * (1 + .70*asymmetry) *
-			bell((across-outerAxis)/.0151)
+			bell((across-outerAxis)/outerWidth)
 		inner[i] = .0038 * form.InnerFullness * (1 + asymmetry) *
 			bell((across-innerAxis)/.0037)
+		attachment += form.inguinalAttachment(across, course, asymmetry)
 	}
 	// Neighboring outer folds nearly meet along a rounded skin seam.
 	// Inner relief is more visible where the outer pads are less full.
 	margin := 1 - maths.Smooth(.009, .019, math.Abs(x))
-	envelope := outerLength * roundedContact(outer[0], outer[1], .0020)
+	envelope := outerLength * roundedContact(outer[0], outer[1], mix(.0042, .0020, narrow))
 	innerRelief := roundedContact(inner[0], inner[1], .0004) * innerLength * margin
-	return envelope + innerRelief*(1-.58*outerLength*maths.Smooth(.75, 1.15, form.OuterFullness))
+	return vulvarRelief{
+		outer: envelope + attachment,
+		inner: innerRelief * (1 - .58*outerLength*maths.Smooth(.75, 1.15, form.OuterFullness)),
+	}
+}
+
+// inguinalAttachment spreads the upper outer pad along the descending
+// groin rather than terminating it against a thigh-shaped recess.
+func (form VulvarForm) inguinalAttachment(across, course, asymmetry float64) float64 {
+	root := .087 - .95*across
+	span := maths.Smooth(.009, .025, across) * (1 - maths.Smooth(.043, .066, across))
+	return .0047 * form.OuterFullness * (1 + .45*asymmetry) * span * bell((course-root)/.024)
 }
 
 func roundedContact(left, right, radius float64) float64 {
