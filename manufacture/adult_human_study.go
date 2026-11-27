@@ -3,13 +3,11 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/bioforms/hair"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/materials/fibre"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -94,7 +92,11 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 	if err != nil {
 		return good{}, err
 	}
-	groom, err := study.scalp(from, hairMaterial)
+	groom, err := study.body.Groom(primates.HumanHair{Scalp: &primates.ScalpHair{
+		Seed: from.number, Length: longestStudyStrand, Material: hairMaterial,
+		Line: primates.Hairline{TempleRecession: .010, Peak: .004, Asymmetry: .002},
+		Part: -.018, Curl: .22,
+	}})
 	if err != nil {
 		return good{}, err
 	}
@@ -105,7 +107,7 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 	return good{native: append(parts, fibres...)}, nil
 }
 
-const longestStudyStrand = .010
+const longestStudyStrand = .042
 
 func (row adultHumanStudy) extent(seed) (maths.Box, error) {
 	study, err := row.posed()
@@ -115,7 +117,7 @@ func (row adultHumanStudy) extent(seed) (maths.Box, error) {
 	points := study.pose.Points()
 	bounds := geometry.GrowBox(maths.Box{Min: points[0], Max: points[0]}, points[1:])
 	// Also enclose the radius beyond the ends of the curved strands.
-	margin := maths.V(longestStudyStrand+.0001, longestStudyStrand+.0001, longestStudyStrand+.0001)
+	margin := maths.V(longestStudyStrand+.00015, longestStudyStrand+.00015, longestStudyStrand+.00015)
 	return maths.Box{Min: bounds.Min.Sub(margin), Max: bounds.Max.Add(margin)}, nil
 }
 
@@ -134,35 +136,4 @@ func (row adultHumanStudy) scalpMaterial() (*thing.Material, error) {
 		return nil, err
 	}
 	return &thing.Material{Name: "short scalp fibres", Fibre: model}, nil
-}
-
-func (study posedHumanStudy) scalp(from seed, material *thing.Material) (*hair.Groom, error) {
-	surface := hair.Surface{Points: study.body.RestPoints()}
-	for _, face := range study.body.Faces() {
-		if max(surface.Points[face[0]].Y, surface.Points[face[1]].Y, surface.Points[face[2]].Y) > 1.58 {
-			surface.Faces = append(surface.Faces, face)
-		}
-	}
-	return hair.New(surface, []hair.Layer{{
-		Seed: from.number, Density: 215_000, Segments: 4, Sides: 3,
-		Material: material, Profile: studyHairline,
-	}})
-}
-
-// studyHairline is authored for the default adult's unscaled scalp.
-func studyHairline(at hair.Site) hair.Strand {
-	p := at.Point
-	front := maths.Smooth(-.047, .058, p.Z)
-	temple := maths.Smooth(.030, .071, math.Abs(p.X)) * front
-	margin := 1.593 + .033*front + .014*temple
-	grain := noise.Gradient(29, 151*p.X, 151*p.Y, 151*p.Z)
-	coverage := maths.Smooth(margin-.004, margin+.004, p.Y+.004*grain)
-	part := maths.Smooth(-.027, -.007, p.X)
-	return hair.Strand{
-		Coverage: coverage,
-		Flow:     maths.V(-.64+1.28*part, -.27, -.73),
-		Length:   longestStudyStrand * (.72 + .23*front + .05*grain),
-		Radius:   .000045, RootLift: .63, TipLift: .18,
-		Sweep: .24*(.5-part) + .12*grain, Wave: .10,
-	}
 }

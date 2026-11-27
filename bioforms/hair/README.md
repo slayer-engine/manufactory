@@ -48,3 +48,10 @@ For visible CPU fibre shading, put a [single-fibre model](../../materials/fibre)
 in the layer material’s `Fibre` field. The groom retains the shaft frame for
 scattering and strand-aware shadows. Use ordinary surface materials when
 drawing a groom on Metal.
+
+`Surface.Chart` can supply canonical coordinates on any indexed skin.
+`Site.Chart` gives the authored point, and `Site.ChartFlow` carries the
+heading to the physical rest skin. Use `Layer.FaceFilter` to skip faces
+that are entirely outside a habitat without changing their indices.
+The native [human hair profile](../../doc/model/bioform/human/hair.md)
+uses this path to keep regional placement across body proportions.

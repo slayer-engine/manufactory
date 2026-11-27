@@ -21,9 +21,9 @@ func (group growth) at(points, normals []maths.Vec, faces [][3]int) (thing.Thing
 		cloth.optical = new(mesh.FibreField)
 	}
 	for _, root := range group.roots {
-		face := faces[root.site.Face]
+		face := faces[root.face]
 		basis := edges(points, face)
-		posed := locate(points, normals, root.site.Face, face, root.site.Weights, basis)
+		posed := locate(points, normals, root.face, face, root.weights, basis)
 		direction := basis.flow(root.flow)
 		direction = direction.Sub(posed.Normal.Scale(direction.Dot(posed.Normal)))
 		if direction.Len() < leastVector || !finite(direction.Len()) {
@@ -64,7 +64,7 @@ func (strand Strand) heading(t float64, along, side, normal maths.Vec) maths.Vec
 // approaches the skin normal.
 func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides int) {
 	start := len(cloth.points)
-	site := root.site.Point
+	site := root.paint
 	normal := posed.Normal
 	strand := root.strand
 	along := flow
