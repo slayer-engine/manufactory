@@ -46,10 +46,9 @@ func (paint humanSkin) At(rest maths.Vec) maths.Light {
 	return paint.Within(rest, 0)
 }
 
-// Within applies custom marks over the regional colour and forwards the
-// footprint used by patch and stroke edges.
+// Within forwards the footprint to regional pigment and custom marks.
 func (paint humanSkin) Within(rest maths.Vec, footprint float64) maths.Light {
-	base := paint.base.At(rest)
+	base := paint.base.Within(rest, footprint)
 	chroma := maths.RGB(1, 1, 1)
 	x, y, z := math.Abs(rest.X), rest.Y, rest.Z
 	if y > 1.48 && z > .035 {
