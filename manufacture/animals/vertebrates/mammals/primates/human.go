@@ -99,7 +99,6 @@ type Human struct {
 	chart     []maths.Vec
 	faces     [][3]int
 	tissue    []tissueMotion
-	axilla    axillaryPatch
 	binding   *skeleton.Skin
 	diffusion thing.Subsurface
 }
@@ -132,11 +131,9 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 	points := make([]maths.Vec, len(model.vertices))
 	chart := make([]maths.Vec, len(model.vertices))
 	tissue := make([]tissueMotion, len(model.vertices))
-	var axilla axillaryPatch
 	for i, vertex := range model.vertices {
 		points[i] = spec.measure(vertex.point, vertex.site)
 		chart[i], tissue[i] = vertex.chart, vertex.tissue
-		axilla.add(i, vertex.axilla)
 	}
 	binding, err := bones.BindSkin(skeleton.SkinInput{
 		Points: points, Blend: skeleton.RigidSkin,
@@ -148,7 +145,7 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	return &Human{spec: spec, points: points, chart: chart, faces: model.faces,
-		tissue: tissue, axilla: axilla, binding: binding, diffusion: diffusion}, nil
+		tissue: tissue, binding: binding, diffusion: diffusion}, nil
 }
 
 // RestPoints returns the measured neutral geometry in stable vertex order.
@@ -182,7 +179,6 @@ func (human *Human) Pose(pose skeleton.Pose) (*HumanPose, error) {
 func (human *Human) poseFromSkin(placed *skeleton.SkinPose) *HumanPose {
 	points := placed.Points()
 	human.moveTissue(placed, points)
-	human.roundAxilla(placed, points)
 	return &HumanPose{human: human, points: points, bones: placed}
 }
 

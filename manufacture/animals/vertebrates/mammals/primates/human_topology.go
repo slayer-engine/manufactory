@@ -11,7 +11,6 @@ const humanAround = 288
 type humanVertex struct {
 	point, chart maths.Vec
 	weights      jointWeights
-	axilla       float64
 	tissue       tissueMotion
 	site         proportionSite
 }

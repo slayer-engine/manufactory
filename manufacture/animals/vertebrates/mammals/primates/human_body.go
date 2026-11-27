@@ -109,9 +109,10 @@ func (anatomy humanAnatomy) trunk(model *humanMesh, stations []float64, shoulder
 					(1 - maths.Smooth(.86, .912, y))
 				chart = mixPoint(chart, point, pubic)
 			}
-			weights, axilla := shoulderWeights(trunkWeights(y, point), angle, y, regions)
+			weights := trunkWeights(y, point)
+			weights = shoulderWeights(weights, angle, y, regions)
 			rim[column] = model.add(humanVertex{point: point, chart: chart,
-				weights: weights, tissue: tissue, axilla: axilla})
+				weights: weights, tissue: tissue})
 		}
 		trunk[row] = rim
 		if row == 0 {
