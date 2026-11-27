@@ -47,8 +47,11 @@ type ScalpHair struct {
 	SideLength, NapeLength, Wavelength float64
 	Line                               Hairline
 	Part, Curl                         float64
-	CounterClockwise                   bool
-	Material                           *thing.Material
+	// MediumSweep, from zero to one, shapes the face-framing sweep and
+	// the opposing tuck. An offset Part chooses which side tucks.
+	MediumSweep      float64
+	CounterClockwise bool
+	Material         *thing.Material
 }
 
 // Groom grows selected populations on the measured rest geometry using

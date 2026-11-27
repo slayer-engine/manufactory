@@ -32,7 +32,7 @@ func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 		!between(spec.Length, .12, .34) || !between(spec.SideLength, .09, .28) ||
 		!between(spec.NapeLength, .05, .22) || !between(spec.Radius, .000015, .00015) ||
 		!between(spec.Part, -.038, .038) || !between(spec.Wavelength, .07, .30) ||
-		!between(spec.Curl, 0, 1) || !spec.Line.valid() {
+		!between(spec.Curl, 0, 1) || !between(spec.MediumSweep, 0, 1) || !spec.Line.valid() {
 		return nil, fmt.Errorf("adult human: medium hair requires a material and supported cut controls")
 	}
 	guides, err := spec.mediumGuideField(surface)
@@ -93,10 +93,15 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 	reach := spec.mediumShape(point, site.ChartNormal, inside, grain)
 	lock := reach.lock
 	taper := hair.ShaftTaper{Start: .84 + .017*lock, TipShare: .48}
+	guideEnd := 1.
 	if root.population == scalpMargin {
 		radius *= .78
 		reach.trim = mediumMarginTrim(inside)
 		taper = hair.ShaftTaper{Start: .73, TipShare: .34}
+		// The fine edge follows the same track as the nearby locks.
+		// As roots approach the hairline, their guided lengths step
+		// down into the independent short fringe.
+		guideEnd = mix(.32, 1, maths.Smooth(.000, .017, edge.depth+.003*edge.stagger))
 	} else if root.population == scalpLoose {
 		radius *= .72
 		reach.trim = -.07
@@ -111,7 +116,7 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 	}
 	return hair.Strand{
 		Coverage: covered, Flow: flow, Radius: radius, Length: length,
-		Guide: guide, Pins: pins, Taper: taper, SkinFollow: .55 + .21*reach.behind,
+		Guide: guide, GuideEnd: guideEnd, Pins: pins, Taper: taper, SkinFollow: .55 + .21*reach.behind,
 	}
 }
 
@@ -152,7 +157,34 @@ func (spec ScalpHair) mediumTargets(point, normal maths.Vec, shape mediumReach) 
 		drop,
 		mix(release.Z-.010, backDepth, shape.behind)+.003*shape.grain,
 	)
-	return mediumTargets{release: release, tip: end, heading: mediumHeading(point, normal, release, shape)}
+	targets := mediumTargets{release: release, tip: end}
+	spec.drapeMedium(point, shape, &targets)
+	targets.heading = mediumHeading(point, normal, targets.release, shape)
+	return targets
+}
+
+// drapeMedium lets the broader side of an offset part arc forward
+// over the cheek-side locks. The opposite side sweeps behind the ear.
+// The front and crown roots carry the sweep into the free lengths
+// while the low side and rear lengths stay closer to the base cut.
+func (spec ScalpHair) drapeMedium(point maths.Vec, shape mediumReach, targets *mediumTargets) {
+	front := maths.Smooth(-.042, .054, point.Z)
+	high := maths.Smooth(1.545, 1.671, point.Y)
+	width := spec.MediumSweep * front * (.31 + .69*high)
+	side := shape.side
+	lean := -side * math.Tanh(spec.Part/.017)
+	span := mix(spec.SideLength/.171, spec.Length/.234, shape.crown)
+	targets.release = targets.release.Add(maths.V(
+		side*width*(.003+.012*lean), width*(.003+.008*lean), width*(.010+.031*lean),
+	))
+	targets.tip = targets.tip.Add(maths.V(
+		side*width*(.004+.010*lean), -width*span*(.006+.027*lean), width*(.007+.029*lean),
+	))
+	targets.tip.Y = min(targets.tip.Y, targets.release.Y-.017)
+	targets.bend = maths.V(
+		side*width*(.018+.016*lean), 0, width*(.006+.011*lean),
+	)
+	targets.lift = width * (.0025 + .0035*lean) * high
 }
 
 // mediumArc maps the authored offsets into a physical follicle frame.

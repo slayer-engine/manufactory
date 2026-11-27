@@ -53,7 +53,7 @@ func (lock mediumLock) shape(root maths.Vec, guide mediumTargets, weight float64
 	guide.release = mixPoint(guide.release, release, .36*weight)
 	guide.tip = mixPoint(guide.tip, tip, .84*weight)
 	guide.tip.Y = min(guide.tip.Y, guide.release.Y-.014)
-	guide.bend = lock.bend.Scale(weight)
-	guide.lift = lock.lift * weight
+	guide.bend = guide.bend.Add(lock.bend.Scale(weight))
+	guide.lift += lock.lift * weight
 	return guide
 }
