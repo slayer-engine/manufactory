@@ -91,3 +91,9 @@ following eases after the join and the clearance floor remains.
 chart into the measured root frame. The whole path still deforms
 with the follicle frame. These controls can also shape a hanging
 coat or other rooted appendage.
+
+`ShaftTaper` controls where a shaft starts narrowing and the radius it
+approaches just before the last cap. The zero value keeps the original
+pointed fibre. An authored crop can retain the main shaft diameter
+farther along a cut end. This changes the geometry rather than its
+material or coverage.

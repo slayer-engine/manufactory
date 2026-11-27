@@ -109,7 +109,7 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 		radial = transport(radial, lastTangent, tangent)
 		lastTangent = tangent
 		binormal := tangent.Cross(radial).Unit()
-		radius := strand.Radius * (1 - .95*maths.Smooth(.4, 1, t))
+		radius := strand.Radius * strand.Taper.scale(t)
 		row := len(cloth.points)
 		for k := range sides {
 			angle := 2 * math.Pi * float64(k) / float64(sides)
