@@ -40,9 +40,13 @@ func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 		return nil, err
 	}
 	layer := func(population scalpPopulation, seed uint64, count float64, steps, sides int) hair.Layer {
+		var units hair.FollicleUnits
+		if population == scalpMain {
+			units = hair.FollicleUnits{Size: 2, Spread: .00075}
+		}
 		return hair.Layer{
 			Seed: seed, Density: count * spec.Density, Segments: steps, Sides: sides,
-			Material: spec.Material, FaceFilter: scalpFace, SkinGap: .00025,
+			Material: spec.Material, FaceFilter: scalpFace, SkinGap: .00025, Units: units,
 			Profile: func(site hair.Site) hair.Strand {
 				return spec.mediumStrand(mediumRoot{site: site, population: population, guides: guides})
 			},
@@ -116,6 +120,9 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 		if pins.Lead == (hair.GuidePin{}) {
 			pins.Lead = spec.mediumHairlinePin(root.guides.pins, site, edge, againstPart)
 		}
+	}
+	if root.population == scalpMain && pins == (hair.GuidePins{}) {
+		pins = spec.mediumCrownPins(root.guides, site, targets.heading, edge, againstPart)
 	}
 	return hair.Strand{
 		Coverage: covered, Flow: flow, Radius: radius, Length: length,

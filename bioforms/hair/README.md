@@ -22,6 +22,14 @@ posed points in the same order. Apply the same world transform to those
 parts and the skin. Draw the returned parts with their normal surface
 materials.
 
+`Layer.Units` can place two to four candidate follicles near each
+sampled centre. The centre count is divided by the group size, so
+`Density` continues to measure individual candidate shafts per square
+metre. `Spread` bounds their rest-space offsets. Offsets shorten at
+triangle boundaries. The profile keeps or rejects each candidate
+separately, and each member retains individual barycentric weights.
+Use the zero value for independent roots.
+
 A scalp layer can vary coverage, shaft length, and flow at the front,
 temples, nape, and part. Choose a flow field that points away from the
 part and adjust with the crown and curl. For shorter body fibres, mask the
