@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -209,7 +210,43 @@ func (chart pelvicChart) skinSites(nodes []pelvicNode, lookup []int) []pelvicSki
 	return sites
 }
 
-func (chart pelvicChart) displacement(x float64, site pelvicSkinSite, form VulvarForm) maths.Vec {
+// pelvicSurfaceNormals carries the rest surface's outward direction across
+// the shared attachment. Averaging over skin edges softens abrupt
+// direction changes where the cuff curves into the saddle.
+func (model *humanMesh) pelvicSurfaceNormals(nodes []pelvicNode) []maths.Vec {
+	points := make([]maths.Vec, len(model.vertices))
+	for i, vertex := range model.vertices {
+		points[i] = vertex.point
+	}
+	rest := geometry.UnitNormals(points, model.faces)
+	current := make([]maths.Vec, len(nodes))
+	next := make([]maths.Vec, len(nodes))
+	for i, node := range nodes {
+		current[i] = rest[node.vertex]
+	}
+	for sweep := 0; sweep < 5; sweep++ {
+		for i, node := range nodes {
+			var sum maths.Vec
+			total := 0.0
+			for _, edge := range node.edges {
+				normal := rest[edge.vertex]
+				if edge.node != 0 {
+					normal = current[edge.node-1]
+				}
+				sum = sum.Add(normal.Scale(edge.weight))
+				total += edge.weight
+			}
+			next[i] = rest[node.vertex]
+			if total > 0 {
+				next[i] = mixPoint(next[i], sum.Scale(1/total), .72).Unit()
+			}
+		}
+		current, next = next, current
+	}
+	return current
+}
+
+func (chart pelvicChart) displacement(x float64, site pelvicSkinSite, normal maths.Vec, form VulvarForm) maths.Vec {
 	// Keep outer support on the anterior skin and adjacent groin. The
 	// inner relief follows the narrow skin path around the underside.
 	outerSupport := (1 - maths.Smooth(.010, .044, site.anteriorDistance)) *
@@ -221,9 +258,18 @@ func (chart pelvicChart) displacement(x float64, site pelvicSkinSite, form Vulva
 
 	relief := form.relief(x, site.course, chart.anal)
 	innerTurn := (math.Pi / 2) * maths.Smooth(chart.turn-.037, chart.turn+.050, site.course)
-	innerDown, innerForward := math.Sincos(innerTurn)
-	inner := maths.V(0, -innerDown, innerForward)
-	outer := inner.Add(maths.ZAxis.Scale(.79)).Unit()
+	down, forward := math.Sincos(innerTurn)
+	sagittal := maths.V(0, -down, forward)
+	// The actual outward direction changes across the pad as well as
+	// along it. Keep a narrow sagittal margin at the meeting contours.
+	normal.X *= maths.Smooth(0, .011, math.Abs(x))
+	normal = normal.Unit()
+	if normal == (maths.Vec{}) {
+		normal = sagittal
+	}
+	inner := mixPoint(normal, sagittal, .22).Unit()
+	front := mixPoint(sagittal, maths.ZAxis, .44).Unit()
+	outer := normal.Add(front.Scale(.32)).Unit()
 	return outer.Scale(outerSupport * relief.outer).Add(inner.Scale(innerSupport * relief.inner))
 }
 
@@ -232,9 +278,11 @@ func (chart pelvicChart) displacement(x float64, site pelvicSkinSite, form Vulva
 // keeps this solve from rounding away the narrow central features.
 func (model *humanMesh) fitPelvicRelief(nodes []pelvicNode, lookup []int, chart pelvicChart, form VulvarForm) {
 	sites := chart.skinSites(nodes, lookup)
+	normals := model.pelvicSurfaceNormals(nodes)
 	authored := make([]maths.Vec, len(nodes))
 	for i, node := range nodes {
-		authored[i] = chart.displacement(model.vertices[node.vertex].point.X, sites[i], form)
+		x := model.vertices[node.vertex].point.X
+		authored[i] = chart.displacement(x, sites[i], normals[i], form)
 	}
 	current := slices.Clone(authored)
 	next := make([]maths.Vec, len(nodes))
@@ -259,6 +307,15 @@ func (model *humanMesh) fitPelvicRelief(nodes []pelvicNode, lookup []int, chart 
 	}
 	for i, node := range nodes {
 		point := model.vertices[node.vertex].point
-		model.movePelvicPoint(node.vertex, point.Add(current[i]))
+		offset := current[i]
+		// Preserve the shared midline and softly limit inward movement on
+		// either side. This is a rest-shape bound for the cleft.
+		if point.X == 0 {
+			offset.X = 0
+		} else if point.X*offset.X < 0 {
+			limit := .65 * math.Abs(point.X)
+			offset.X = math.Copysign(limit*(-math.Expm1(-math.Abs(offset.X)/limit)), offset.X)
+		}
+		model.movePelvicPoint(node.vertex, point.Add(offset))
 	}
 }
