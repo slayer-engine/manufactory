@@ -12,6 +12,8 @@ import (
 type AdultProportions struct {
 	ShoulderBreadth, HipBreadth, CranialBreadth float64
 	ArmDrop, ArmGirth, LegGirth                 float64
+	NasalBreadth, NasalProjection               float64
+	MandibularBreadth                           float64
 }
 
 func (proportions AdultProportions) resolved() (AdultProportions, error) {
@@ -26,6 +28,9 @@ func (proportions AdultProportions) resolved() (AdultProportions, error) {
 		{"arm drop", &proportions.ArmDrop, .88, 1.12},
 		{"arm girth", &proportions.ArmGirth, .88, 1.16},
 		{"leg girth", &proportions.LegGirth, .90, 1.13},
+		{"nasal breadth", &proportions.NasalBreadth, .88, 1.15},
+		{"nasal projection", &proportions.NasalProjection, .83, 1.16},
+		{"mandibular breadth", &proportions.MandibularBreadth, .90, 1.12},
 	} {
 		if *measure.ratio == 0 {
 			*measure.ratio = 1
@@ -73,6 +78,9 @@ func (spec HumanSpec) point(point maths.Vec) maths.Vec {
 }
 
 func (spec HumanSpec) measure(point maths.Vec, site proportionSite) maths.Vec {
+	if point.Y >= 1.470 && point.Y < 1.573 {
+		point = spec.Proportions.face(point)
+	}
 	shaped := maths.V(spec.coreX(point), spec.baseHeight(point.Y), point.Z)
 	if site.attachment > 0 {
 		side := humanSides[0]
@@ -88,6 +96,19 @@ func (spec HumanSpec) measure(point maths.Vec, site proportionSite) maths.Vec {
 	}
 	return maths.V(shaped.X*spec.Torso.Width, shaped.Y, shaped.Z*spec.Torso.Depth).
 		Scale(spec.Stature / humanHeight)
+}
+
+func (proportions AdultProportions) face(point maths.Vec) maths.Vec {
+	x, y, z := math.Abs(point.X), point.Y, point.Z
+	// Keep the nasal controls below the globes and give the nasal sidewalls
+	// and vestibules the same field, independent of their mesh topology.
+	nose := maths.Smooth(1.532, 1.547, y) * (1 - maths.Smooth(1.564, 1.573, y))
+	nose *= maths.Smooth(.065, .081, z) * (1 - maths.Smooth(.021, .041, x))
+	jaw := maths.Smooth(1.470, 1.511, y) * (1 - maths.Smooth(1.542, 1.561, y))
+	jaw *= maths.Smooth(-.046, -.008, z) * maths.Smooth(.022, .050, x)
+	point.X *= 1 + (proportions.NasalBreadth-1)*nose + (proportions.MandibularBreadth-1)*jaw
+	point.Z += (z - .080) * (proportions.NasalProjection - 1) * nose
+	return point
 }
 
 func (spec HumanSpec) coreX(point maths.Vec) float64 {
