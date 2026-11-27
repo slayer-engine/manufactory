@@ -83,11 +83,11 @@ func newSurface(spec Spec) *Surface {
 	for sector := range surface.crypts {
 		i := int64(sector)
 		surface.crypts[sector] = crypt{
-			centre:   .37 + .26*noise.Hash2(spec.Seed, i, 0),
-			width:    .10 + .18*noise.Hash2(spec.Seed, i, 1),
-			depth:    -.07 + .17*noise.Hash2(spec.Seed, i, 2),
-			length:   .06 + .15*noise.Hash2(spec.Seed, i, 3),
-			strength: maths.Smooth(.43, .82, noise.Hash2(spec.Seed, i, 4)),
+			centre:   .39 + .22*noise.Hash2(spec.Seed, i, 0),
+			width:    .11 + .19*noise.Hash2(spec.Seed, i, 1),
+			depth:    -.11 + .18*noise.Hash2(spec.Seed, i, 2),
+			length:   .045 + .090*noise.Hash2(spec.Seed, i, 3),
+			strength: maths.Smooth(.25, .88, noise.Hash2(spec.Seed, i, 4)),
 		}
 	}
 	return surface
@@ -115,7 +115,9 @@ func (surface *Surface) Within(point maths.Vec, footprint float64) maths.Light {
 	}
 	angle := math.Atan2(point.Y, point.X) / (2 * math.Pi)
 	sclera := surface.sclera(angle, radius, width)
-	irisShare := 1 - maths.Smooth(.978-soften, 1.017+soften, radius)
+	seed, limbus := surface.spec.Seed, surface.spec.Morphology.Limbus
+	edgeBreak := limbus * (.025*(field(seed, angle, 17, 11)-.5) + .016*(field(seed, angle, 57, 12)-.5))
+	irisShare := 1 - maths.Smooth(.968+edgeBreak-soften, 1.024+edgeBreak+soften, radius)
 	if irisShare == 0 {
 		return sclera
 	}
@@ -155,46 +157,77 @@ func (surface *Surface) sclera(angle, radius, width float64) maths.Light {
 
 func (surface *Surface) stroma(angle, progress, radius, width float64) maths.Light {
 	seed, palette, morph := surface.spec.Seed, surface.spec.Palette, surface.spec.Morphology
-	collarette := .32 + .24*(field(seed, angle, 9, 3)-.5)
-	fine := 1 - maths.Smooth(.013, .052, width)
-	middle := 1 - maths.Smooth(.031, .13, width)
-	coarse := 1 - maths.Smooth(.085, .30, width)
-	inner := (1 - maths.Smooth(collarette*.52, collarette*1.42, progress)) * morph.InnerPigment
+	coarse := 1 - maths.Smooth(.065, .26, width)
+	middle := 1 - maths.Smooth(.022, .090, width)
+	fine := 1 - maths.Smooth(.008, .035, width)
+
+	point := stromaPoint{seed: seed, angle: angle, progress: progress}
+	cloud := point.field(25, 5, 1) - .5
+	collarette := .30 + .20*(field(seed, angle, 13, 3)-.5) + .12*(field(seed, angle, 43, 4)-.5)
+	inside := 1 - maths.Smooth(collarette-.09, collarette+.17, progress+.15*coarse*cloud)
+	inner := inside * (.71 + .29*maths.Smooth(-.20, .35, cloud)) * morph.InnerPigment
 	colour := mix(palette.Stroma, palette.Inner, inner)
-	braid := angle + .024*(field(seed, angle+.035*progress, 11, 4)-.5)
-	bundle := field(seed, braid, 24, 5) - .5
-	strand := field(seed, braid+.018*progress*bundle, 53, 6) - .5
-	filament := field(seed, braid+.006*progress*strand, 119, 7) - .5
-	fibres := morph.Fibres * (.44*coarse*bundle + .56*middle*strand + .36*fine*filament)
-	collarRidge := (1 - maths.Smooth(.016, .065, math.Abs(progress-collarette))) *
-		morph.Fibres * middle * (.09 + .13*bundle)
-	cryptRelief := surface.cryptRelief(angle, progress-collarette) * morph.Crypts * middle
+
+	// Bundle direction, span and contrast vary through the annulus.
+	// Short fields share the bends of parent fields, then drift apart.
+	point.angle += .024 * (point.field(17, 4, 2) - .5)
+	bundle := point.field(51, 4, 3) - .5
+	point.angle += .016*bundle + .006*progress
+	strand := point.field(104, 6, 4) - .5
+	point.angle += .009 * strand
+	filament := point.field(197, 10, 5) - .5
+	wisp := maths.Smooth(.01, .38, strand+.40*filament)
+	grain := .22*coarse*cloud + .43*middle*bundle + .61*middle*strand + .46*fine*filament
+	fibres := morph.Fibres * (grain + .21*middle*wisp)
+	crest := (1 - maths.Smooth(.013, .071, math.Abs(progress-collarette))) *
+		morph.Fibres * middle * (.05 + .19*wisp)
+	crypts := surface.cryptRelief(angle, progress-collarette, strand) * morph.Crypts * middle
 	furrow := surface.furrows(angle, progress) * morph.Furrows * middle
-	rim := morph.Limbus * maths.Smooth(.79, .99, radius) * (.58 + .18*bundle)
-	reflectance := (1 + fibres + collarRidge + cryptRelief - .34*furrow) * (1 - rim)
+	rimStart := .85 + .14*(field(seed, angle, 19, 13)-.5)
+	rimShade := .39 + .28*field(seed, angle, 31, 14)
+	rim := morph.Limbus * maths.Smooth(rimStart, 1.01, radius) * rimShade
+	reflectance := (1 + fibres + crest + crypts - .19*furrow) * (1 - rim)
 	return capColour(colour.Scale(reflectance))
 }
 
-func (surface *Surface) cryptRelief(angle, progressFromCollarette float64) float64 {
+// stromaPoint samples irregular fibres with mostly radial spans. Each
+// radial row has its own periodic angular lattice.
+type stromaPoint struct {
+	seed            uint64
+	angle, progress float64
+}
+
+func (point stromaPoint) field(around, across, layer int64) float64 {
+	radius := point.progress*float64(across) + .37
+	row := int64(radius)
+	seed := noise.Mix(point.seed + uint64(layer)*noise.Golden)
+	first := field(seed, point.angle, around, row)
+	last := field(seed, point.angle, around, row+1)
+	return first + (last-first)*maths.Smooth(0, 1, radius-float64(row))
+}
+
+func (surface *Surface) cryptRelief(angle, progressFromCollarette, strand float64) float64 {
 	at := angle * cryptSectors
 	sector := int(math.Floor(at))
 	mark := surface.crypts[(sector+cryptSectors)%cryptSectors]
 	along := (progressFromCollarette - mark.depth) / mark.length
 	across := (at - float64(sector) - mark.centre) / mark.width
-	across += .22 * along
+	across += .14 * along
 	opening := along*along + across*across
-	shadow := 1 - maths.Smooth(.14, .75, opening)
-	rim := maths.Smooth(.48, .78, opening) * (1 - maths.Smooth(.83, 1.14, opening))
-	return mark.strength * (.21*rim - .63*shadow)
+	shadow := 1 - maths.Smooth(.09, .84, opening)
+	rim := maths.Smooth(.26, .65, opening) * (1 - maths.Smooth(.74, 1.10, opening))
+	return mark.strength * ((.10+.21*strand)*rim - (.33-.20*strand)*shadow)
 }
 
 func (surface *Surface) furrows(angle, progress float64) float64 {
 	var deepest float64
 	for fold := range int64(3) {
 		a := angle + .071*float64(fold)
-		contour := .69 + .10*float64(fold) + .081*(field(surface.spec.Seed, a, 8, 8)-.5)
-		length := maths.Smooth(.36, .69, field(surface.spec.Seed, a, 6, 9))
-		groove := 1 - maths.Smooth(.007, .026, math.Abs(progress-contour))
+		seed := surface.spec.Seed
+		contour := .69 + .109*float64(fold) + .12*(field(seed, a, 9, 8)-.5) + .049*(field(seed, a, 23, 10)-.5)
+		length := maths.Smooth(.49, .88, field(seed, a, 14, 9))
+		breadth := .015 + .019*field(seed, a, 19, 15)
+		groove := 1 - maths.Smooth(.004, breadth, math.Abs(progress-contour))
 		deepest = math.Max(deepest, length*groove)
 	}
 	return deepest
