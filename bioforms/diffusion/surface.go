@@ -22,11 +22,34 @@ type link struct {
 	length float64
 }
 
+// SurfaceProbe contains the portion of filtered illumination that came from
+// other vertices and the weight assigned to those vertices, per RGB channel.
+// The remaining weight is reserved for local lighting sampled at the hit.
+type SurfaceProbe struct {
+	Nearby, Share maths.Vec
+}
+
 // SurfaceDelta returns filtered minus local illumination per vertex. It
 // weights the Gaussian by triangle area and follows mesh edges, keeping
 // geometrically adjacent but disconnected regions independent. The caller
 // scales the correction by diffuse reflectance and the dermal share.
 func SurfaceDelta(input Surface) ([]maths.Vec, error) {
+	probes, err := SurfaceProbes(input)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]maths.Vec, len(probes))
+	for vertex, probe := range probes {
+		local := input.Incident[vertex]
+		result[vertex] = probe.Nearby.Sub(maths.V(probe.Share.X*local.R,
+			probe.Share.Y*local.G, probe.Share.Z*local.B))
+	}
+	return result, nil
+}
+
+// SurfaceProbes normalizes an area-weighted Gaussian in each connected
+// vertex neighbourhood. Its three-width cutoff is applied per channel.
+func SurfaceProbes(input Surface) ([]SurfaceProbe, error) {
 	for _, radius := range input.Radius {
 		if !(radius > 0 && radius <= math.MaxFloat64/3) {
 			return nil, fmt.Errorf("diffusion: surface radii must be positive and finite")
@@ -68,7 +91,7 @@ func SurfaceDelta(input Surface) ([]maths.Vec, error) {
 		}
 	}
 
-	result := make([]maths.Vec, len(input.Points))
+	result := make([]SurfaceProbe, len(input.Points))
 	distance := make([]float64, len(input.Points))
 	seen := make([]int, len(input.Points))
 	var queue []int
@@ -76,6 +99,9 @@ func SurfaceDelta(input Surface) ([]maths.Vec, error) {
 	for root, area := range areas {
 		if area == 0 {
 			continue
+		}
+		if !(area <= math.MaxFloat64) {
+			return nil, fmt.Errorf("diffusion: accumulated surface area is not finite")
 		}
 		stamp := root + 1
 		queue = append(queue[:0], root)
@@ -92,25 +118,36 @@ func SurfaceDelta(input Surface) ([]maths.Vec, error) {
 			}
 		}
 		var sum, weight [3]float64
-		local := input.Incident[root]
 		for _, point := range queue {
-			if seen[point] != stamp {
+			if point == root || seen[point] != stamp {
 				continue
 			}
 			seen[point] = -stamp
 			incident := input.Incident[point]
-			change := [3]float64{incident.R - local.R, incident.G - local.G, incident.B - local.B}
+			light := [3]float64{incident.R, incident.G, incident.B}
 			for channel, radius := range input.Radius {
 				widths := distance[point] / radius
 				if widths > 3 {
 					continue
 				}
 				w := areas[point] * math.Exp(-.5*widths*widths)
-				sum[channel] += w * change[channel]
+				sum[channel] += w * light[channel]
 				weight[channel] += w
 			}
 		}
-		result[root] = maths.V(sum[0]/weight[0], sum[1]/weight[1], sum[2]/weight[2])
+		var nearby, share [3]float64
+		for channel := range weight {
+			total := area + weight[channel]
+			if !(total <= math.MaxFloat64 && sum[channel] <= math.MaxFloat64) {
+				return nil, fmt.Errorf("diffusion: surface response is not representable")
+			}
+			nearby[channel] = sum[channel] / total
+			share[channel] = weight[channel] / total
+		}
+		result[root] = SurfaceProbe{
+			Nearby: maths.V(nearby[0], nearby[1], nearby[2]),
+			Share:  maths.V(share[0], share[1], share[2]),
+		}
 	}
 	return result, nil
 }
