@@ -56,6 +56,10 @@ func (row adultHumanStudy) posed() (posedHumanStudy, error) {
 }
 
 func (row adultHumanStudy) made(from seed) (good, error) {
+	return row.withGaze(from, primates.Gaze{})
+}
+
+func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
@@ -67,7 +71,7 @@ func (row adultHumanStudy) made(from seed) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	eyes, err := study.pose.Eyes(primates.Gaze{})
+	eyes, err := study.pose.Eyes(gaze)
 	if err != nil {
 		return good{}, err
 	}
