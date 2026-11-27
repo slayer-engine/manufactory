@@ -12,6 +12,7 @@ type mediumTargets struct{ release, tip, heading maths.Vec }
 
 type mediumGuides struct {
 	field        *hair.SurfaceGuides
+	pins         *hair.PinSurface
 	main, margin []mediumTargets
 }
 
@@ -34,7 +35,13 @@ func (spec ScalpHair) mediumGuideField(surface hair.Surface) (mediumGuides, erro
 	if err != nil {
 		return mediumGuides{}, err
 	}
-	guides := mediumGuides{field: field}
+	pins, err := hair.NewPinSurface(surface, func(points [3]maths.Vec) bool {
+		return min(points[0].Y, points[1].Y, points[2].Y) > 1.588
+	})
+	if err != nil {
+		return mediumGuides{}, err
+	}
+	guides := mediumGuides{field: field, pins: pins}
 	for _, anchor := range field.Anchors() {
 		point := anchor.Point
 		edge := spec.Line.edge(point, spec.Seed)
@@ -45,6 +52,35 @@ func (spec ScalpHair) mediumGuideField(surface hair.Surface) (mediumGuides, erro
 		guides.margin = append(guides.margin, spec.mediumTargets(point, anchor.Normal, shape))
 	}
 	return guides, nil
+}
+
+// mediumPartPins follows the curved line close to the scalp before the
+// free guides branch toward the temples. Each handle has its own skin
+// attachment. The follicle keeps its original point.
+func (spec ScalpHair) mediumPartPins(pins *hair.PinSurface, site hair.Site, part float64) hair.GuidePins {
+	point := site.Chart
+	front := maths.Smooth(-.028, 0, point.Z) * maths.Smooth(1.598, 1.627, point.Y)
+	offset := math.Abs(part)
+	weight := front * (1 - maths.Smooth(.002, .023, offset))
+	if weight < .01 {
+		return hair.GuidePins{}
+	}
+	side := math.Copysign(1, part)
+	rearward := scalpCourse(site.ChartNormal)
+	pin := func(step, diverge, lift, share float64) hair.GuidePin {
+		target := point.Add(rearward.Scale(step))
+		target.X += side*(offset+diverge) - spec.mediumPart(target)
+		target = target.Add(site.ChartNormal.Scale(.004))
+		attachment, chart, ok := pins.Project(target, lift, share*weight)
+		if !ok || side*spec.mediumPart(chart) < -.00035 || chart.Sub(target).Len() > .016 {
+			return hair.GuidePin{}
+		}
+		return attachment
+	}
+	return hair.GuidePins{
+		Lead: pin(.016, .0004, .0018, .92),
+		Bend: pin(.033, .0065, .0031, .68),
+	}
 }
 
 func (spec ScalpHair) mediumShape(point, normal maths.Vec, inside, grain float64) mediumReach {
