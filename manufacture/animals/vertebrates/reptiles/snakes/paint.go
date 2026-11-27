@@ -42,7 +42,10 @@ func (paint snakePaint) Within(at maths.Vec, footprint float64) maths.Light {
 	colour := blend(p.Pattern.Base, p.Pattern.Edge, marks.border*p.Pattern.Contrast)
 	colour = blend(colour, p.Pattern.Mark, marks.dark*p.Pattern.Contrast)
 	colour = blend(colour, p.Pattern.Belly, marks.pale*p.Pattern.Contrast)
-	// A pale underside remains legible even where a dorsal mark crosses it.
+	// Mottle the coat before applying the pale underside and the facial
+	// details. The field reads the unwrapped local point in metres.
+	mottle := p.Pattern.Mottle.At(at, footprint)
+	colour = blend(colour.Scale(1+min(0, mottle)), p.Pattern.Belly, max(0, mottle))
 	belly := 1 - smooth(-.62, -.38, at.Y/(high*p.Length))
 	colour = blend(colour, p.Pattern.Belly, belly)
 

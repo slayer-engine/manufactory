@@ -25,7 +25,7 @@ type posedHumanStudy struct {
 	pose *primates.HumanPose
 }
 
-func (row adultHumanStudy) posed() (posedHumanStudy, error) {
+func (row adultHumanStudy) posed(from seed) (posedHumanStudy, error) {
 	spec := primates.AdultHuman()
 	if row.male {
 		spec = primates.AdultMaleHuman().WithSkinTone(primates.SkinTone{
@@ -34,7 +34,8 @@ func (row adultHumanStudy) posed() (posedHumanStudy, error) {
 			Undertone: primates.Chroma{Gold: .16, Olive: .10},
 		})
 	}
-	body, err := primates.NewHuman(spec)
+	body, err := primates.NewHuman(spec.WithSkinMottleSeed(from.number).
+		WithSkinDiffusion(primates.AdultSkinDiffusion()))
 	if err != nil {
 		return posedHumanStudy{}, err
 	}
@@ -63,7 +64,7 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 	if !from.made() {
 		return good{}, errGood
 	}
-	study, err := row.posed()
+	study, err := row.posed(from)
 	if err != nil {
 		return good{}, err
 	}
@@ -75,16 +76,6 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 	if err != nil {
 		return good{}, err
 	}
-	response, err := thing.NewSubsurface(thing.SubsurfaceProfile{
-		Radius: [3]float64{.0024, .00108, .00052},
-		Share:  .24,
-	})
-	if err != nil {
-		return good{}, err
-	}
-	material := *skin.Material
-	material.Subsurface = response
-	skin.Material = &material
 	// The opaque eye exterior carries a narrower diffuse response than
 	// skin. Surface reflections and the iris reflectance retain their
 	// ordinary per-hit evaluation.
@@ -121,8 +112,8 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 
 const longestStudyStrand = .058
 
-func (row adultHumanStudy) extent(seed) (maths.Box, error) {
-	study, err := row.posed()
+func (row adultHumanStudy) extent(from seed) (maths.Box, error) {
+	study, err := row.posed(from)
 	if err != nil {
 		return maths.Box{}, err
 	}

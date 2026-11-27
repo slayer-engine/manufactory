@@ -26,6 +26,30 @@ through the constructor's default posed material. An empty stack
 preserves the unmarked texture. Strokes and patches soften under a wider
 footprint. The seeded spot field is sampled at a point.
 
+## Mottling
+
+`pigment.Mottle` gives a signed local pigment shift. Its seed selects the
+field, its scale sets the coarsest lattice spacing, and its strength sets
+the maximum magnitude. Supply an unwrapped rest point in the same units
+as the scale. Multiply the shift by a smooth anatomical mask to place it
+on the face, the sides of a trunk, or the back of a flipper. The finer
+octaves fade as the footprint approaches their spacing, an approximation
+to averaging. At a wide enough footprint the shift is zero. A posed
+mesh uses the posed footprint as an estimate of chart width.
+
+The native adult uses separate seeded shifts for melanin and vascular
+absorption. The python profiles use the same field to vary their authored
+saddle or net palettes before adding the pale underside and facial marks.
+Snake books can set `pattern.mottle` with `seed`, `scale` in metres and
+`strength` from zero to one. An omitted block gives the original palette.
+The placed kind combines its specimen seed with the profile seed.
+
+A marine reptile texture can use the same field in its own body chart,
+layered under a dorsal or ventral colour mask. Mosasaur fossils preserve
+evidence of eumelanin. The choice and placement of mottling for a
+mosasaur reconstruction are illustrative.
+[Fossil skin pigmentation](https://www.nature.com/articles/nature12899).
+
 ## Diffuse transport in the CPU renderer
 
 Supply a `thing.NewSubsurface` profile to a material on a smooth Slayer
