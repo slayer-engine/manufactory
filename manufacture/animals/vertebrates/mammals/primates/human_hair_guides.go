@@ -119,6 +119,9 @@ func (spec ScalpHair) mediumShape(point, normal maths.Vec, inside, grain float64
 		behind:   maths.Smooth(.002, .071, -point.Z) * (1 - .48*extent),
 		lock:     noise.Gradient(spec.Seed+34, 32*point.X, 32*point.Y, 32*point.Z),
 		nearLine: extent * (1 - maths.Smooth(.0012, .017, math.Abs(part))),
+		rearCourse: maths.Smooth(.003, .040, -point.Z) *
+			maths.Smooth(1.589, 1.653, point.Y) *
+			(1 - maths.Smooth(.017, .052, math.Abs(part))),
 	}
 }
 
@@ -160,7 +163,7 @@ func (guides mediumGuides) blend(site hair.Site, shape mediumReach, local medium
 	if total == 0 {
 		return local
 	}
-	share := .76 - .38*shape.behind
+	share := (.76 - .38*shape.behind) * (1 - shape.rearCourse)
 	local.release = mixPoint(local.release, release, share)
 	local.tip = mixPoint(local.tip, tip, share)
 	local.heading = mixPoint(local.heading, heading, share).Unit()
@@ -168,6 +171,7 @@ func (guides mediumGuides) blend(site hair.Site, shape mediumReach, local medium
 	first, second := weights.Leaders()
 	focus := maths.Smooth(.03, .28, first.Share-second.Share)
 	focus *= (.42 + .58*shape.inside) * (1 - .82*shape.nearLine)
+	focus *= 1 - shape.rearCourse
 	return targets[first.Anchor].shape(site.Chart, local, focus)
 }
 
@@ -176,7 +180,8 @@ func (guides mediumGuides) blend(site hair.Site, shape mediumReach, local medium
 // the guide bends out toward the temple.
 func mediumHeading(point, normal, release maths.Vec, shape mediumReach) maths.Vec {
 	toward := release.Sub(point)
-	direction := toward.Add(maths.V(.025*shape.side*(1-shape.behind), .028*shape.crown, -.012))
+	side := .025 * shape.side * (1 - shape.behind) * (1 - shape.rearCourse)
+	direction := toward.Add(maths.V(side, .028*shape.crown, -.012))
 	direction = direction.Sub(normal.Scale(direction.Dot(normal))).Unit()
 	return mixPoint(direction, scalpCourse(normal), .66*shape.nearLine).Unit()
 }
