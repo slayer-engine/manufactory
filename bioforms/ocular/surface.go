@@ -170,15 +170,16 @@ func (surface *Surface) stroma(angle, progress, radius, width float64) maths.Lig
 
 	// Bundle direction, span and contrast vary through the annulus.
 	// Short fields share the bends of parent fields, then drift apart.
-	point.angle += .024 * (point.field(17, 4, 2) - .5)
-	bundle := point.field(51, 4, 3) - .5
-	point.angle += .016*bundle + .006*progress
-	strand := point.field(104, 6, 4) - .5
-	point.angle += .009 * strand
-	filament := point.field(197, 10, 5) - .5
-	wisp := maths.Smooth(.01, .38, strand+.40*filament)
-	grain := .22*coarse*cloud + .43*middle*bundle + .61*middle*strand + .46*fine*filament
-	fibres := morph.Fibres * (grain + .21*middle*wisp)
+	point.angle += .012 * (point.field(17, 4, 2) - .5)
+	bundle := point.field(62, 4, 3) - .5
+	point.angle += .008*bundle + .004*progress
+	strand := point.field(117, 6, 4) - .5
+	point.angle += .004 * strand
+	filament := point.field(211, 8, 5) - .5
+	wisp := maths.Smooth(.10, .43, strand+.40*filament)
+	thread := maths.Smooth(.21, .46, filament) * (.60 + .40*wisp)
+	grain := .22*coarse*cloud + .33*middle*bundle + .48*middle*strand + .51*fine*filament
+	fibres := morph.Fibres * (grain + .16*middle*wisp + .28*fine*thread)
 	crest := (1 - maths.Smooth(.013, .071, math.Abs(progress-collarette))) *
 		morph.Fibres * middle * (.05 + .19*wisp)
 	crypts := surface.cryptRelief(angle, progress-collarette, strand) * morph.Crypts * middle

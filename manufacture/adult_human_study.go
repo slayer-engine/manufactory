@@ -84,6 +84,21 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 	material := *skin.Material
 	material.Subsurface = response
 	skin.Material = &material
+	// The opaque eye exterior carries a narrower diffuse response than
+	// skin. Surface reflections and the iris reflectance retain their
+	// ordinary per-hit evaluation.
+	eyeResponse, err := thing.NewSubsurface(thing.SubsurfaceProfile{
+		Radius: [3]float64{.00115, .00086, .00066},
+		Share:  .32,
+	})
+	if err != nil {
+		return good{}, err
+	}
+	for i := range eyes {
+		material := *eyes[i].Material
+		material.Subsurface = eyeResponse
+		eyes[i].Material = &material
+	}
 	parts := []thing.Thing{skin, eyes[0], eyes[1]}
 	style, err := row.hairStyle(from)
 	if err != nil {

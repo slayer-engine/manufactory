@@ -15,10 +15,12 @@ import (
 
 const (
 	// Globe radius follows the adult CT study cited in the model notes.
-	globeRadius  = .0121
-	cornealBulge = .00105
-	globeHeight  = .979
-	domeStart    = .77
+	globeRadius   = .0121
+	cornealBulge  = .00105
+	globeHeight   = .979
+	domeStart     = .77
+	eyeYawLimit   = .40
+	eyePitchLimit = .28
 
 	eyeHeight      = 1.561
 	eyeDepth       = .0625
@@ -115,17 +117,15 @@ func orbitalDepth(wall, x, y float64) float64 {
 }
 
 func lidMarginDepth(radius, across float64) float64 {
-	// Bound the entire turning globe by its largest radius. The margin
-	// rests just anterior to that envelope. A tangent carries the lid
-	// toward the canthi without the steep slope at the sphere's rim.
-	const outerGlobe = globeRadius + cornealBulge
-	const tangentRadius = .0115
+	// The cornea can turn into the margin near the pupil. Toward the
+	// corners the swept cap falls away, leaving the ordinary scleral arc.
+	const tangentRadius = .01145
 	projected := math.Min(radius, tangentRadius)
-	front := math.Sqrt(outerGlobe*outerGlobe - projected*projected)
+	front := globeFront(projected, sweptRadialGlobe)
 	tangent := front - (radius-projected)*projected/front
-	depth := eyeDepth + .00065 + tangent
-	canthus := eyeDepth + mix(.0066, .0038, maths.Smooth(-lidHalfWidth, lidHalfWidth, across))
-	const joinWidth = .0012
+	depth := eyeDepth + .00032 + tangent
+	canthus := eyeDepth + mix(.0049, .0032, maths.Smooth(-lidHalfWidth, lidHalfWidth, across))
+	const joinWidth = .00105
 	join := math.Max(0, joinWidth-math.Abs(depth-canthus)) / joinWidth
 	return math.Max(depth, canthus) + .25*joinWidth*join*join
 }
@@ -169,14 +169,17 @@ func (orbit eyeOrbit) lining(model *humanMesh, rim []int, edges []maths.Vec) {
 		radius := math.Hypot(delta.X, delta.Y/globeHeight)
 		// The lid margin turns in to meet the opaque globe. At the canthi
 		// it spans the short distance from the corner to the sclera.
-		const contactLimit = .0115
+		const contactLimit = .01155
 		const buried = .00045
-		seated := math.Min(.974*radius, contactLimit)
+		const cornerBlend = .0013
+		wanted := .981 * radius
+		join := math.Max(0, cornerBlend-math.Abs(wanted-contactLimit)) / cornerBlend
+		seated := math.Min(wanted, contactLimit) - .25*cornerBlend*join*join
 		inset := seated / radius
 		under := orbit.centre.Add(maths.V(delta.X*inset, delta.Y*inset,
-			neutralGlobeFront(seated)-buried))
+			globeFront(seated, radialGlobe)-buried))
 		lip := mixPoint(edge, under, .30)
-		lip.Z = mix(edge.Z, under.Z, .17) + .00016
+		lip.Z += .00009
 		rolled[i] = model.headVertex(lip, fixedWeight("head"))
 		contact[i] = model.headVertex(under, fixedWeight("head"))
 	}
@@ -191,17 +194,26 @@ func radialGlobe(front float64) float64 {
 	return globeRadius + cornealBulge*approach*approach
 }
 
-// neutralGlobeFront inverts the same aspheric cap used by the globe mesh.
-// Its input radius is measured across the globe before vertical flattening.
-func neutralGlobeFront(radius float64) float64 {
-	limbus := globeRadius * math.Sqrt(1-domeStart*domeStart)
-	if radius >= limbus {
-		return math.Sqrt(globeRadius*globeRadius - radius*radius)
+// The farthest permitted boresight is reached at the combined yaw and
+// pitch limits. This cone bounds the turning cap around the neutral axis.
+var gazeConeCosine = math.Cos(eyeYawLimit) * math.Cos(eyePitchLimit)
+var gazeConeSine = math.Sqrt(1 - gazeConeCosine*gazeConeCosine)
+
+func sweptRadialGlobe(front float64) float64 {
+	if front >= gazeConeCosine {
+		return radialGlobe(1)
 	}
-	lower, upper := domeStart, 1.0
-	for range 14 {
+	across := math.Sqrt(1 - front*front)
+	return radialGlobe(front*gazeConeCosine + across*gazeConeSine)
+}
+
+// globeFront inverts the front of the globe at a radius measured before
+// vertical flattening. Radial supplies its neutral or swept profile.
+func globeFront(radius float64, radial func(float64) float64) float64 {
+	lower, upper := 0.0, 1.0
+	for range 16 {
 		front := .5 * (lower + upper)
-		width := radialGlobe(front) * math.Sqrt(1-front*front)
+		width := radial(front) * math.Sqrt(1-front*front)
 		if width > radius {
 			lower = front
 		} else {
@@ -209,7 +221,7 @@ func neutralGlobeFront(radius float64) float64 {
 		}
 	}
 	front := .5 * (lower + upper)
-	return radialGlobe(front) * front
+	return radial(front) * front
 }
 
 // EyeAim gives a turn in radians relative to the head. Positive yaw looks
@@ -226,7 +238,8 @@ type EyeAim struct {
 type Gaze struct{ Left, Right EyeAim }
 
 func (aim EyeAim) check() error {
-	if !between(aim.Yaw, -.40, .40) || !between(aim.Pitch, -.28, .28) {
+	if !between(aim.Yaw, -eyeYawLimit, eyeYawLimit) ||
+		!between(aim.Pitch, -eyePitchLimit, eyePitchLimit) {
 		return fmt.Errorf("eye aim outside authored yaw or pitch range")
 	}
 	if aim.Appearance != nil {
