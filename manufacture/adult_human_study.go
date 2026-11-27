@@ -15,7 +15,7 @@ import (
 
 // adultHumanStudy stands a reference adult at rest or in a slight reach.
 // Its seed selects follicles on the rest skin.
-type adultHumanStudy struct{ male, reaching bool }
+type adultHumanStudy struct{ male, reaching, bareScalp bool }
 
 type posedHumanStudy struct {
 	body *primates.Human
@@ -73,6 +73,10 @@ func (row adultHumanStudy) made(from seed) (good, error) {
 	material := *skin.Material
 	material.Subsurface = response
 	skin.Material = &material
+	parts := []thing.Thing{skin, eyes[0], eyes[1]}
+	if row.bareScalp {
+		return good{native: parts}, nil
+	}
 
 	hairMaterial, err := row.scalpMaterial()
 	if err != nil {
@@ -86,7 +90,7 @@ func (row adultHumanStudy) made(from seed) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	return good{native: append([]thing.Thing{skin, eyes[0], eyes[1]}, fibres...)}, nil
+	return good{native: append(parts, fibres...)}, nil
 }
 
 const longestStudyStrand = .010
