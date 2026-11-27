@@ -57,3 +57,22 @@ func (surface Surface) chartSite(site Site, face [3]int, rest triangle, normals 
 	}
 	return site
 }
+
+// ChartVector maps a displacement within the chart triangle and carries
+// its perpendicular component along the rest skin's normal. This moves
+// a nearby guide offset around one root. It does not retarget a full
+// path across all the triangles it passes.
+func (site Site) ChartVector(direction maths.Vec) maths.Vec {
+	from, to := site.chart.authored, site.chart.rest
+	area := from.area()
+	magnitude := area.Len()
+	if !(magnitude > 0 && finite(magnitude)) {
+		return direction
+	}
+	normal := area.Scale(1 / magnitude)
+	coefficients := [2]float64{
+		direction.Cross(from.second).Dot(normal) / magnitude,
+		from.first.Cross(direction).Dot(normal) / magnitude,
+	}
+	return to.flow(coefficients).Add(site.Normal.Scale(direction.Dot(normal)))
+}

@@ -89,7 +89,7 @@ func (cloth *fibres) add(root follicle, posed Site, flow maths.Vec, steps, sides
 		}
 		if tracksSkin {
 			lift := next.Sub(posed.Point).Dot(normal)
-			next = fitSkin(skin, next, max(gap, strand.Radius), lift, strand.SkinFollow)
+			next = fitSkin(skin, next, max(gap, strand.Radius), lift, strand.SkinFollow*strand.Guide.retaining(t))
 		}
 		if guided || tracksSkin {
 			if travel := next.Sub(centre).Unit(); travel != (maths.Vec{}) {

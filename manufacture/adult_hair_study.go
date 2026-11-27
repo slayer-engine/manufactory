@@ -22,6 +22,11 @@ func (row adultHumanStudy) hairStyle(from seed) (primates.HumanHair, error) {
 			Line: primates.Hairline{FrontRise: .003, TempleRecession: .005, Peak: .0015, Asymmetry: .002},
 			Part: -.018, Curl: .22,
 		}
+		if row.mediumScalp {
+			style.Scalp.Style = primates.PartedMedium
+			style.Scalp.Length = 0
+			style.Scalp.Curl = .39
+		}
 	}
 	if row.bodyHair {
 		model, err := fibre.New(fibre.Optics{
