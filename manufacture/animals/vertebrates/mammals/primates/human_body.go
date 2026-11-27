@@ -144,12 +144,13 @@ func lowerTorso(point maths.Vec, angle float64) maths.Vec {
 
 func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
 	root := [2][]int{trunk[0], trunk[1]}
+	first := len(model.vertices)
 	if anatomy.spec.Anatomy == FemaleAnatomy {
-		root = model.femalePelvicCuff(root, anatomy.spec.Vulvar)
+		root = model.femalePelvicCuff(root)
 	}
 	front := model.vertices[root[0][0]].point
 	back := model.vertices[root[0][humanAround/2]].point
-	first := len(model.vertices)
+	firstBridge := len(model.vertices)
 	bridge := make([]int, 31)
 	for i := range bridge {
 		share := float64(i+1) / float64(len(bridge)+1)
@@ -158,8 +159,6 @@ func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
 			point = mixPoint(front, back, share)
 			point.Y -= .057 * math.Pow(math.Sin(math.Pi*share), .85)
 			point = malePerineum(point)
-		} else {
-			point = anatomy.spec.Vulvar.underside(point, share)
 		}
 		bridge[i] = model.point(point, fixedWeight("pelvis"))
 	}
@@ -167,6 +166,6 @@ func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
 		anatomy.leg(model, side, model.thighBoundary(root, bridge, side))
 	}
 	if anatomy.spec.Anatomy == FemaleAnatomy {
-		model.shapeFemaleAdductors(first)
+		model.finishFemalePelvis(trunk, first, firstBridge, anatomy.spec.Vulvar)
 	}
 }

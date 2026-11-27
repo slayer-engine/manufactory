@@ -39,11 +39,11 @@ func femalePubicAngle(angle, y float64) float64 {
 	return angle - .40*fromFront*support
 }
 
-// femalePelvicCuff carries the complete lower pubic skin below the trunk
-// before the two thigh surfaces branch. The anterior part remains ordered
-// by height so its relief cannot turn into an overlapping flap.
-func (model *humanMesh) femalePelvicCuff(root [2][]int, form VulvarForm) [2][]int {
-	const rows = 28
+const femaleCuffRows = 28
+
+// femalePelvicCuff supplies the common lower pelvic rows. The thigh roots,
+// cuff and lower trunk are later shaped together as one surface.
+func (model *humanMesh) femalePelvicCuff(root [2][]int) [2][]int {
 	var joins [humanAround]skinJoin
 	for i, index := range root[0] {
 		point := model.vertices[index].point
@@ -51,28 +51,19 @@ func (model *humanMesh) femalePelvicCuff(root [2][]int, form VulvarForm) [2][]in
 		angle := 2 * math.Pi * float64(i) / humanAround
 		front := maths.Smooth(.51, .99, math.Cos(angle))
 		mons := front * bell(point.X/.071)
-		lobes := bell((math.Abs(point.X)-.012)/.010) * form.OuterFullness
-		cleft := bell(point.X / .0063)
-		drop := .020 + .027*mons + front*(.0030*lobes-.0024*cleft)
-		lower := maths.V(point.X*(1-.026*(1-mons)), point.Y-drop, point.Z-.020*mons)
+		drop := .021 + .027*mons
+		lower := maths.V(point.X*(1-.024*(1-mons)), point.Y-drop, point.Z-.010*front)
 		incoming := point.Sub(above)
 		tangent := incoming.Scale(-drop / incoming.Y)
-		leaving := maths.V(1.3*(lower.X-point.X), -drop, -.032*mons)
+		leaving := maths.V(1.3*(lower.X-point.X), -drop, -.016*front)
 		joins[i] = skinJoin{point, tangent, lower, leaving}
 	}
 	previous, rim := root[1], root[0]
-	for row := 1; row <= rows; row++ {
-		share := float64(row) / rows
-		// The pad reaches the unaltered trunk and femoral rows with
-		// zero slope. A plain sine would put a ridge on the upper seam.
-		round := math.Sin(math.Pi * share)
+	for row := 1; row <= femaleCuffRows; row++ {
+		share := float64(row) / femaleCuffRows
 		next := make([]int, len(rim))
 		for i, join := range joins {
 			point := join.at(share)
-			angle := 2 * math.Pi * float64(i) / humanAround
-			front := maths.Smooth(.70, .985, math.Cos(angle))
-			padding := .0062 * front * bell(point.X/.049) * round * round
-			point.Z += padding + front*maths.Smooth(0, .29, share)*form.relief(point)
 			source := model.vertices[root[0][i]]
 			chart := source.chart.Add(point.Sub(source.point))
 			next[i] = model.add(humanVertex{point: point, chart: mixPoint(chart, point, share),
@@ -140,12 +131,6 @@ func (form VulvarForm) relief(point maths.Vec) float64 {
 	perineum := .0015 * bell(x/.0095) * bell((course-.109)/.022)
 	analRelief := -.0024 * bell(x/.0064) * bell((z+.056)/.0090)
 	return window * (folds + hood + glans + perineum + analRelief - urethra - introitus)
-}
-
-func (form VulvarForm) underside(point maths.Vec, share float64) maths.Vec {
-	point.Y -= form.relief(point) * maths.Smooth(.04, .26, share) *
-		(1 - maths.Smooth(.72, .96, share))
-	return point
 }
 
 func (form VulvarForm) labialFolds(x, course float64) float64 {
