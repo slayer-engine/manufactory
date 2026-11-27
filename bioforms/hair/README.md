@@ -1,0 +1,50 @@
+# Surface-grown hair
+
+Build one groom from the rest skin, using an outward-wound mesh in metres.
+Give scalp, body hair, or pelage their own layers. A layer describes a
+material, a candidate density, and a profile of the rest skin. The profile
+can select named face groups or use rest-space landmarks to feather a
+hairline and keep eyes, palms, or other bare regions clear.
+
+```go
+groom, err := hair.New(hair.Surface{
+    Points: restPoints,
+    Faces: skinFaces,
+}, []hair.Layer{scalp, bodyHair})
+if err != nil {
+    return err
+}
+parts, err := groom.At(posedPoints)
+```
+
+For a still, pass the rest points to `At`. For a bound skin, pass the
+posed points in the same order. Apply the same world transform to those
+parts and the skin. Draw the returned parts with their normal surface
+materials.
+
+A scalp layer can vary coverage, shaft length, and flow at the front,
+temples, nape, and part. Choose a flow field that points away from the
+part and adjust with the crown and curl. For shorter body fibres, mask the
+selected regions and use shorter, finer, flatter shafts. The same controls
+can follow a nonhuman animal's coat flow. Each profile describes a shaft
+at a sampled rest point and can vary settings by that point and face.
+
+The generator samples triangle area and saves each follicle as a face
+index and barycentric weights. At each pose, it reads the same weights on
+the posed triangle. Flow components projected into the two rest triangle
+edges are read along the posed edges, then laid in the posed surface's
+tangent plane. Shaft distances stay in metres under skin stretch, and
+every shaft vertex retains the rest root as a texture coordinate.
+
+The input winding determines the outside. Regenerate the groom after
+changing topology. Coverage and placement are deterministic for a fixed
+rest mesh, face order, seed and profile. Curves describe static authored
+shapes. Strand collisions, gravity and interpolation across guide locks are
+outside this geometry implementation. Long
+hair can cross the skin or clothing under large changes in pose. Dense
+grooms add triangles and can be costly to draw.
+
+For visible CPU fibre shading, put a [single-fibre model](../../materials/fibre)
+in the layer material’s `Fibre` field. The groom retains the shaft frame for
+scattering and strand-aware shadows. Use ordinary surface materials when
+drawing a groom on Metal.

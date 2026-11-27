@@ -1,5 +1,5 @@
-// Package diffusion approximates subsurface diffusion on the visible surface
-// using a depth-aware, separable RGB irradiance filter.
+// Package diffusion approximates subsurface light transport with RGB
+// irradiance filters in image space and on indexed meshes.
 package diffusion
 
 import (

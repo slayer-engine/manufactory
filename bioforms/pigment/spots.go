@@ -25,10 +25,15 @@ func fraction(n uint64) float64 { return float64(n>>11) / 9007199254740992 }
 
 // At gives pigment coverage at a rest point, with a soft edge.
 func (s Spots) At(p maths.Vec) float64 {
-	if s.Spacing <= 0 || s.Radius <= 0 {
+	if !positive(s.Spacing) || !positive(s.Radius) {
 		return 0
 	}
 	p = p.Scale(1 / s.Spacing)
+	// Leave room for consecutive integral cell coordinates and their offsets.
+	const gridLimit = 1 << 50
+	if !finite(p) || max(math.Abs(p.X), math.Abs(p.Y), math.Abs(p.Z)) > gridLimit {
+		return 0
+	}
 	limit := math.Min(.5, s.Radius/s.Spacing)
 	// Neighbouring cells own marks that reach across the cell edges.
 	// Sampling all potentially overlapping centres keeps planar fins marked.
@@ -46,3 +51,7 @@ func (s Spots) At(p maths.Vec) float64 {
 	}
 	return strength
 }
+
+// Coverage is the unfiltered spot field. A region mask can restrict it to
+// the anatomical locations where this species develops spots.
+func (s Spots) Coverage(point maths.Vec, _ float64) float64 { return s.At(point) }
