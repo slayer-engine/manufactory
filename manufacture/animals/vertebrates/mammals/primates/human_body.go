@@ -104,9 +104,7 @@ func (anatomy humanAnatomy) trunk(model *humanMesh, stations []float64, shoulder
 			}
 			point, chart, tissue := anatomy.chest(angle, y)
 			point = lowerTorso(point, angle)
-			if anatomy.spec.Anatomy == FemaleAnatomy {
-				point, chart = femalePubicPad(point, chart, angle)
-			} else if y < .912 {
+			if anatomy.spec.Anatomy == MaleAnatomy && y < .912 {
 				pubic := maths.Smooth(.76, .97, math.Cos(angle)) *
 					(1 - maths.Smooth(.86, .912, y))
 				chart = mixPoint(chart, point, pubic)
@@ -145,8 +143,12 @@ func lowerTorso(point maths.Vec, angle float64) maths.Vec {
 }
 
 func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
-	front := model.vertices[trunk[0][0]].point
-	back := model.vertices[trunk[0][humanAround/2]].point
+	root := [2][]int{trunk[0], trunk[1]}
+	if anatomy.spec.Anatomy == FemaleAnatomy {
+		root = model.femalePelvicCuff(root, anatomy.spec.Vulvar)
+	}
+	front := model.vertices[root[0][0]].point
+	back := model.vertices[root[0][humanAround/2]].point
 	first := len(model.vertices)
 	bridge := make([]int, 31)
 	for i := range bridge {
@@ -156,13 +158,15 @@ func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
 			point = mixPoint(front, back, share)
 			point.Y -= .057 * math.Pow(math.Sin(math.Pi*share), .85)
 			point = malePerineum(point)
+		} else {
+			point = anatomy.spec.Vulvar.underside(point, share)
 		}
 		bridge[i] = model.point(point, fixedWeight("pelvis"))
 	}
 	for _, side := range humanSides {
-		anatomy.leg(model, side, model.thighBoundary(trunk, bridge, side))
+		anatomy.leg(model, side, model.thighBoundary(root, bridge, side))
 	}
 	if anatomy.spec.Anatomy == FemaleAnatomy {
-		model.shapeFemaleSaddle(trunk, first, anatomy.spec.Vulvar)
+		model.shapeFemaleAdductors(first)
 	}
 }
