@@ -60,6 +60,7 @@ func AdultSkinDiffusion() thing.SubsurfaceProfile {
 
 type humanSkin struct {
 	base             Torso
+	breasts          BreastForm
 	marks            *pigment.Paint
 	mottle, vascular pigment.Mottle
 }
@@ -72,7 +73,7 @@ func newHumanSkin(spec HumanSpec) humanSkin {
 	melanin, vascular := spec.skinMottle, spec.skinMottle
 	vascular.Seed = noise.Mix(vascular.Seed ^ 0x76617363756c6172)
 	vascular.Strength *= .48
-	return humanSkin{base: torso, marks: marks, mottle: melanin, vascular: vascular}
+	return humanSkin{base: torso, breasts: spec.Breasts, marks: marks, mottle: melanin, vascular: vascular}
 }
 
 func (paint humanSkin) At(rest maths.Vec) maths.Light {
@@ -98,7 +99,7 @@ func (paint humanSkin) Within(rest maths.Vec, footprint float64) maths.Light {
 	coverage := (1 - .80*glabrous) * (1 - max(lips, lids, plate))
 	absorption.melanin += coverage * paint.mottle.At(rest, footprint)
 	absorption.blood += coverage * paint.vascular.At(rest, footprint)
-	base := paint.base.opticsWithAbsorption(rest, 0, footprint, absorption).Colour
+	base := paint.base.opticsWithAbsorption(rest, 0, footprint, absorption, paint.breasts).Colour
 	keratin := maths.RGB(.61, .41, .35)
 	colour := base.Times(chroma).Scale(1 - .13*plate).Add(keratin.Scale(.13 * plate))
 	if paint.marks != nil {

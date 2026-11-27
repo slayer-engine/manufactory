@@ -31,6 +31,7 @@ type HumanSpec struct {
 	Stature       float64
 	LegLength     float64
 	Proportions   AdultProportions
+	Breasts       BreastForm
 	Vulvar        VulvarForm
 	skinMottle    pigment.Mottle
 	skinDiffusion thing.SubsurfaceProfile
@@ -78,7 +79,16 @@ func (spec HumanSpec) check() error {
 		torso.LeftArm != 0 || torso.RightArm != 0 || torso.Pitch != 0 || torso.Twist != 0 {
 		return fmt.Errorf("adult human: use native geometry and named joint poses")
 	}
-	return torso.Check()
+	if spec.Anatomy == MaleAnatomy {
+		if spec.Breasts != (BreastForm{}) {
+			return fmt.Errorf("adult human: breast form requires female anatomy")
+		}
+		return torso.Check()
+	}
+	if !spec.Breasts.valid() {
+		return fmt.Errorf("adult human: breast form outside sculpting bounds")
+	}
+	return torso.check(0)
 }
 
 // Human holds an indexed exterior and its persistent rest binding.

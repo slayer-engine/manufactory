@@ -26,17 +26,23 @@ func (anatomy humanAnatomy) chest(angle, y float64) (maths.Vec, maths.Vec, tissu
 	angle = math.Remainder(angle, 2*math.Pi)
 	wall, motion := anatomy.breastWall(wall, chart, angle)
 	side, _, sign := anatomy.torso.side(chart.X)
+	form := anatomy.spec.Breasts.side(sign)
 	cx, cy := anatomy.torso.landmarks(side)
 	front := maths.Smooth(-.15, .67, math.Cos(angle))
-	height := anatomy.areolarHeight(side, chart, cx, cy, sign, front)
+	height, papilla := anatomy.areolarHeight(side, form, chart, cx+form.RootOutward, cy, sign, front)
 	if height > 0 {
 		// Place areolar relief relative to the local tissue, including the
 		// rounded pole, rather than to an analytical chest-wall normal.
 		const step = .0002
 		angleBefore, angleAfter := anatomy.breastAt(angle-step, y), anatomy.breastAt(angle+step, y)
 		lower, upper := anatomy.breastAt(angle, y-step), anatomy.breastAt(angle, y+step)
-		normal := angleAfter.Sub(angleBefore).Cross(upper.Sub(lower)).Unit()
-		wall = wall.Add(normal.Scale(height))
+		across := angleAfter.Sub(angleBefore)
+		normal := across.Cross(upper.Sub(lower)).Unit()
+		relief := normal.Scale(height)
+		if form.PapillaOutwardTilt != 0 || form.PapillaUpTilt != 0 {
+			relief = relief.Add(form.papillaLean(side, across, normal, sign, papilla))
+		}
+		wall = wall.Add(relief)
 	}
 	return wall, chart, motion
 }
@@ -56,13 +62,12 @@ func (anatomy humanAnatomy) breastWall(wall, chart maths.Vec, angle float64) (ma
 		(1 - maths.Smooth(1.312, 1.36, chart.Y))
 	side, _, sign := anatomy.torso.side(chart.X)
 	x, y := math.Abs(chart.X), chart.Y
-	field := anatomy.breastField(side, sign*angle, x, y)
-	cx, _ := anatomy.torso.landmarks(side)
+	form := anatomy.spec.Breasts.side(sign)
+	field := anatomy.breastField(side, form, sign*angle, x, y)
 
 	// The anterior soft tissue obscures part of the costal margin.
 	// Preserve the rib contour where it emerges into the flank.
-	cover := .82 * bell((x-cx)/(.92*side.Width))
-	wall.Z -= window * cover * anatomy.torso.costalMargin(x, y, maths.Smooth(-.13, .62, cosine))
+	wall.Z -= window * field.costalCover * anatomy.torso.costalMargin(x, y, maths.Smooth(-.13, .62, cosine))
 
 	// Keep the sternal surface on the rib cage between the two medial roots.
 	// The shallow longitudinal ridge joins the clavicular and costal wall.
@@ -81,7 +86,7 @@ func (anatomy humanAnatomy) breastWall(wall, chart maths.Vec, angle float64) (ma
 	return wall, tissueMotion{gravity: window * field.drop, shoulder: window * field.shoulder, side: index}
 }
 
-type breastField struct{ projection, drop, shoulder float64 }
+type breastField struct{ projection, drop, shoulder, costalCover float64 }
 
 // Projection and mobility are measured at the same sagittal stations, 16 mm
 // apart before scaling. The lower tissue projects farther than the surface
@@ -115,8 +120,9 @@ func breastProfile(height float64) (projection, mobility float64) {
 	return
 }
 
-func (anatomy humanAnatomy) breastField(side Side, angle, x, y float64) breastField {
+func (anatomy humanAnatomy) breastField(side Side, form BreastSideForm, angle, x, y float64) breastField {
 	cx, cy := anatomy.torso.landmarks(side)
+	cx += form.RootOutward
 	height := y - cy
 	upper := maths.Smooth(-.029, .085, height)
 	ringWidth := sectionAt(y).w * anatomy.torso.Width
@@ -133,9 +139,13 @@ func (anatomy humanAnatomy) breastField(side Side, angle, x, y float64) breastFi
 	front := 1 - maths.Smooth(1.03, 1.46, angle)
 	cross := math.Pow(max(0, 1-across*across), 2.25) * front
 	arch := .015*(1-bell(across/.74)) + .004*math.Tanh(across)
+	meridianHeight := height - (1-upper)*arch
 	span := .85 + 1.65*side.Width + .90*side.Projection
-	projection, mobility := breastProfile((height - (1-upper)*arch) / span)
-	pole := cross * projection
+	span *= 1 + .28*form.LowerPoleLength*(1-maths.Smooth(-.038, 0, meridianHeight))
+	projection, mobility := breastProfile(meridianHeight / span)
+	upperFullness := 1 + .52*form.UpperFullness*maths.Smooth(-.008, .068, meridianHeight)
+	lowerFullness := 1 + .46*form.LowerFullness*(1-maths.Smooth(-.058, .010, meridianHeight))
+	pole := cross * projection * upperFullness * lowerFullness
 
 	// The upper tissue runs diagonally into the pectoral fascia. Its
 	// lateral tail converges with the anterior axillary fold near the arm.
@@ -152,11 +162,13 @@ func (anatomy humanAnatomy) breastField(side Side, angle, x, y float64) breastFi
 	// rows approaching the fixed inferior root stay ordered.
 	const travelLimit = .025
 	drop := travelLimit * math.Tanh(load/travelLimit) * cross * mobility
-	pull := .010*tail + .005*fold + .005*pole*upper*maths.Smooth(.069, .132, x)
+	tissue := maths.Smooth(0, .040, side.Projection)
+	pull := .010*tail*tissue + .005*fold + .005*pole*upper*maths.Smooth(.069, .132, x)*tissue
 	return breastField{
-		projection: side.Projection*(.97*pole+.12*bed+.13*tail) + .0069*fold,
-		drop:       drop,
-		shoulder:   pull,
+		projection:  side.Projection*(.97*pole+.12*bed*upperFullness+.13*tail) + .0069*fold,
+		drop:        drop,
+		shoulder:    pull,
+		costalCover: .82 * bell((x-cx)/(.92*side.Width)) * tissue,
 	}
 }
 
@@ -176,7 +188,7 @@ func (anatomy humanAnatomy) pectoral(wall, chart maths.Vec, angle float64) (math
 	axillaryFold := bell((x-.141)/.028) * bell((y-1.249-.23*(x-.141))/.046)
 	projection := side.Projection * (.40*sternoCostal + .17*clavicular + .24*axillaryFold) * root
 	normal := maths.V(.51*sine, 0, .92*cosine+.08).Unit()
-	relief := anatomy.areolarHeight(side, chart, cx, cy, sign, front)
+	relief, _ := anatomy.areolarHeight(side, BreastSideForm{}, chart, cx, cy, sign, front)
 	wall = wall.Add(normal.Scale(projection + relief))
 	index := 0
 	if sign < 0 {
@@ -185,16 +197,19 @@ func (anatomy humanAnatomy) pectoral(wall, chart maths.Vec, angle float64) (math
 	return wall, chart, tissueMotion{shoulder: .013 * root * axillaryFold, side: index}
 }
 
-func (anatomy humanAnatomy) areolarHeight(side Side, chart maths.Vec, cx, cy, sign, front float64) float64 {
-	u := (math.Abs(chart.X) - cx) / side.AreolaRadius
-	v := (chart.Y - cy + .008) / (.93 * side.AreolaRadius)
+func (anatomy humanAnatomy) areolarHeight(side Side, form BreastSideForm, chart maths.Vec,
+	cx, cy, sign, front float64,
+) (height, papillaHeight float64) {
+	u, v := form.areolarChart(side, chart, cx, cy)
 	radius := math.Hypot(u, v)
-	if radius >= 1.75 || front == 0 {
-		return 0
+	if radius >= 1.75 || front == 0 || form.WithoutAreola {
+		return 0, 0
 	}
 	papilla, tubercle := anatomy.torso.relief(side, u, v, sign)
-	return front * (1 - maths.Smooth(1.43, 1.75, radius)) *
-		(.0016*bell(radius/.77) + side.PapillaProjection*papilla + .00063*tubercle)
+	taper := front * (1 - maths.Smooth(1.43, 1.75, radius))
+	taper *= maths.Smooth(0, .018, math.Abs(chart.X))
+	return taper * (.0016*bell(radius/.77) + side.PapillaProjection*papilla + .00063*tubercle),
+		taper * side.PapillaProjection * papilla
 }
 
 func (human *Human) moveTissue(pose *skeleton.SkinPose, points []maths.Vec) {

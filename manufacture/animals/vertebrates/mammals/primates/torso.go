@@ -47,12 +47,14 @@ func Adult() Torso {
 	return Torso{AgeYears: 38, Left: Side{.084, .061, .0015, .0185, .0040, .0045}, Right: Side{.082, .058, -.001, .018, .0044, .0041}, Width: 1, Depth: 1, Compliance: .47, Melanin: .36, Vascular: .50, Gravity: 1}
 }
 func between(v, a, b float64) bool { return v >= a && v <= b }
-func (s Torso) Check() error {
+func (s Torso) Check() error       { return s.check(.018) }
+
+func (s Torso) check(minProjection float64) error {
 	if s.ProximalArms && (s.LegacyContour || s.LeftArm != 0 || s.RightArm != 0 || s.Pitch != 0 || s.Twist != 0) {
 		return fmt.Errorf("proximal arms currently support the new neutral torso only")
 	}
 	for _, k := range []Side{s.Left, s.Right} {
-		if !between(k.Width, .055, .110) || !between(k.Projection, .018, .103) || !between(k.Height, -.020, .020) || !between(k.AreolaRadius, .010, .030) || !between(k.PapillaRadius, .002, .008) || !between(k.PapillaProjection, .001, .009) {
+		if !between(k.Width, .055, .110) || !between(k.Projection, minProjection, .103) || !between(k.Height, -.020, .020) || !between(k.AreolaRadius, .010, .030) || !between(k.PapillaRadius, .002, .008) || !between(k.PapillaProjection, .001, .009) {
 			return fmt.Errorf("adult torso: side dimensions outside study range")
 		}
 	}
