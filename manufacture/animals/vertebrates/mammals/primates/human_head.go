@@ -6,29 +6,30 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// Head stations give cross-sectional breadth and fore/aft depths. Their
-// landmarks run from the mid-neck through the jaw, brow and cranial vault.
 const headBase = 1.455
 
+// Head stations run from the neck through the jaw and brow into the vault.
+// The lower occipital surface turns into the nape, while the upper frontal
+// surface carries more of the curvature toward the vertex.
 var humanHead = [...]section{
-	{headBase, .051, .044, .057},
-	{1.467, .049, .048, .060},
-	{1.477, .048, .052, .063},
-	{1.487, .052, .063, .069},
-	{1.497, .057, .074, .075},
-	{1.509, .061, .082, .081},
-	{1.523, .066, .082, .087},
-	{1.541, .071, .079, .092},
-	{1.559, .073, .077, .094},
-	{1.578, .074, .077, .095},
-	{1.598, .075, .077, .095},
-	{1.620, .073, .074, .092},
-	{1.646, .066, .062, .081},
-	{1.669, .053, .049, .064},
-	{1.686, .040, .033, .047},
-	{1.694, .028, .020, .034},
-	{1.697, .020, .012, .027},
-	{humanHeight, 0, -.008, .008},
+	{headBase, .051, .044, .054},
+	{1.467, .049, .048, .055},
+	{1.477, .048, .052, .057},
+	{1.487, .052, .063, .060},
+	{1.497, .057, .074, .066},
+	{1.509, .061, .082, .073},
+	{1.523, .066, .082, .082},
+	{1.541, .071, .079, .091},
+	{1.559, .073, .077, .097},
+	{1.578, .074, .077, .100},
+	{1.598, .074, .079, .101},
+	{1.620, .073, .079, .095},
+	{1.646, .066, .072, .077},
+	{1.669, .055, .059, .052},
+	{1.686, .041, .040, .037},
+	{1.694, .030, .028, .025},
+	{1.697, .022, .020, .016},
+	{humanHeight, 0, .002, -.002},
 }
 
 func headStations() []float64 {
@@ -46,12 +47,14 @@ func headStations() []float64 {
 	return stations
 }
 
-// The midface rises within the cranial envelope. The field is constant
-// across the ocular globes and leaves the crown and neck base fixed.
+// The facial rise leaves the crown and neck base at their original heights.
+// It is constant across both globes and tapers behind the ear toward the
+// occiput to keep the back of the vault from climbing with the brow.
 func headPosition(chart maths.Vec) maths.Vec {
 	face := maths.Smooth(1.476, 1.535, chart.Y)
 	forehead := 1 - maths.Smooth(1.576, humanHeight, chart.Y)
-	chart.Y += .025 * face * forehead
+	sagittal := mix(.48, 1, maths.Smooth(-.065, -.022, chart.Z))
+	chart.Y += .025 * face * forehead * sagittal
 	return chart
 }
 
@@ -82,7 +85,9 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 			}
 		}
 	}
-	model.cap(grid[len(grid)-1], model.headVertex(maths.V(0, humanHeight, -.008), fixedWeight("head")))
+	vertex := humanHead[len(humanHead)-1]
+	crown := model.headVertex(maths.V(0, vertex.y, vertex.front), fixedWeight("head"))
+	model.cap(grid[len(grid)-1], crown)
 	for i, side := range humanSides {
 		rim := sockets[i].rim()
 		for j, index := range rim {
@@ -112,6 +117,10 @@ func headSection(y float64) section {
 	value := func(first, left, right, last float64) float64 {
 		from := length * (right - first) / (end.y - before.y)
 		to := length * (last - left) / (after.y - start.y)
+		if index == len(humanHead)-3 {
+			// Match the tangent of the square-root crown segment.
+			to = length * (last - right) / (2 * (after.y - end.y))
+		}
 		return hermite(left, right, from, to, share)
 	}
 	return section{y, value(before.w, start.w, end.w, after.w),
