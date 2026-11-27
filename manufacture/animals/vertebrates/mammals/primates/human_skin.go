@@ -54,9 +54,10 @@ func (paint humanSkin) Within(rest maths.Vec, footprint float64) maths.Light {
 	x, y, z := math.Abs(rest.X), rest.Y, rest.Z
 	if y > 1.48 && z > .035 {
 		forward := maths.Smooth(.035, .069, z)
-		lips := forward * (1 - maths.Smooth(.017, .028, x)) * bell((y-lipLine(x)+.0005)/.0062)
+		lip := lipsAt(x)
+		lips := forward * lip.pigment(y)
 		lids := forward * lidMargin(x, y)
-		seam := .09 * lips * bell((y-lipLine(x))/.0012)
+		seam := .09 * lips * bell((y-lip.line)/.0012)
 		chroma = maths.RGB(1-.10*lips-.045*lids-seam,
 			1-.25*lips-.081*lids-seam, 1-.21*lips-.065*lids-seam)
 	}
@@ -74,10 +75,9 @@ func lidMargin(x, y float64) float64 {
 	if math.Abs(across) > 1.10 {
 		return 0
 	}
-	center := eyeHeight + lidSlant*across
-	span := math.Sqrt(math.Max(0, 1-across*across))
-	upper := bell((y - center - upperLidHeight*span) / .00165)
-	lower := .63 * bell((y-center+lowerLidHeight*span)/.0012)
+	contour := lidContour(across)
+	upper := bell((y - contour.upper) / .00165)
+	lower := .63 * bell((y-contour.lower)/.0012)
 	return math.Max(upper, lower) * (1 - maths.Smooth(.92, 1.10, math.Abs(across)))
 }
 
