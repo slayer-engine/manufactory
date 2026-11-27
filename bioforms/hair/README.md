@@ -106,3 +106,15 @@ a species-specific skin boundary to prevent guide blending through it.
 The resulting weights can drive guide headings, lofts or control points.
 The edge graph approximates surface distance. Rendering still uses
 independently rooted strands.
+
+`NewPinSurface` indexes a selected chart region. Use `Project` to get
+the nearest attachment and check the returned chart point against
+your habitat before assigning it to a strand's `GuidePins`. A pin
+blends a cubic handle toward its own face, carried through poses by
+barycentric weights and lifted in metres along the posed normal. The
+correction fades before the first cubic ends, conserving the join
+tangent and the free tail. A pin targets a control handle. The shaft
+need not pass through that point. Projection uses local Euclidean
+distance. Limit the indexed region and reject distant projections on
+folded or layered chart surfaces. Clearance still applies at sampled
+ring centres.

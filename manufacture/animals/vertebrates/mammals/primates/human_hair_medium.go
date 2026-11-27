@@ -105,9 +105,13 @@ func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 
 	targets := root.guides.blend(site, reach, spec.mediumTargets(point, site.ChartNormal, reach), root.population)
 	flow, guide, length := spec.mediumArc(site, targets, reach)
+	var pins hair.GuidePins
+	if root.population != scalpLoose {
+		pins = spec.mediumPartPins(root.guides.pins, site, againstPart)
+	}
 	return hair.Strand{
 		Coverage: covered, Flow: flow, Radius: radius, Length: length,
-		Guide: guide, Taper: taper, SkinFollow: .55 + .21*reach.behind,
+		Guide: guide, Pins: pins, Taper: taper, SkinFollow: .55 + .21*reach.behind,
 	}
 }
 
