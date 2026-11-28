@@ -66,6 +66,14 @@ func (spec ScalpHair) mediumTangent(point, normal maths.Vec) (maths.Vec, float64
 	after.Z += .003
 	slope := (spec.mediumPart(before) - spec.mediumPart(after)) / .006
 	partTangent := tangent(maths.V(-slope, 0, -1))
+	blend := spec.FieldWisps != nil && spec.FieldWisps.BlendPart
+	if blend {
+		// Near the crown, the intersection of the scalp and part
+		// tangent planes follows the curve on either side of the part.
+		crown := 1 - maths.Smooth(.006, .046, point.Z)
+		alongLine := normal.Cross(maths.V(1, 0, -slope)).Unit()
+		partTangent = mixPoint(partTangent, alongLine, crown).Unit()
+	}
 	alongPart := mediumPartExtent(point) * (1 - maths.Smooth(.002, .016, math.Abs(part))) * (1 - joined)
 	direction = mixPoint(direction, partTangent, .88*alongPart).Unit()
 
@@ -74,7 +82,7 @@ func (spec ScalpHair) mediumTangent(point, normal maths.Vec) (maths.Vec, float64
 		whorl = maths.V(point.X-.028-.21*spec.Part, 0, point.Z+style.PartReach+.019)
 	}
 	radius := whorl.Len()
-	if radius < .0028 && point.Y > 1.645 {
+	if radius < .0028 && point.Y > 1.645 && !blend {
 		return maths.Vec{}, 1
 	}
 	around := tangent(maths.V(whorl.Z, 0, -whorl.X))
@@ -88,7 +96,34 @@ func (spec ScalpHair) mediumTangent(point, normal maths.Vec) (maths.Vec, float64
 	direction = mixPoint(direction, around, spin).Unit()
 	hairline := 1 - maths.Smooth(.001, .023, edge.depth)
 	weight := min(.96, .12+.71*alongPart+.54*hairline+.42*spin+.19*temple+.21*nape)
+	if blend {
+		direction, weight = spec.mediumPartBridge(point, normal, rear, part, direction, weight)
+	}
 	return direction, weight
+}
+
+// mediumPartBridge carries a narrow coherent strip over the former
+// seam. The separate frontal courses ease into it before they cross.
+func (spec ScalpHair) mediumPartBridge(point, normal, rear maths.Vec, part float64, heading maths.Vec, weight float64) (maths.Vec, float64) {
+	reach := spec.FieldWisps.PartReach
+	back := -point.Z
+	// Broaden the join while the two courses pass the whorl. The
+	// broader interval lets the lateral heading turn out gradually.
+	spread := maths.Smooth(reach+.006, reach+.022, back) *
+		(1 - maths.Smooth(reach+.036, reach+.056, back))
+	acrossPart := 1 - maths.Smooth(.010+.012*spread, .047+.032*spread, math.Abs(part))
+	bridge := maths.Smooth(reach-.027, reach+.009, back) *
+		(1 - maths.Smooth(reach+.042, reach+.074, back)) *
+		acrossPart *
+		maths.Smooth(1.608, 1.648, point.Y)
+	hand := 1.
+	if spec.CounterClockwise {
+		hand = -1
+	}
+	across := rear.Cross(normal).Unit()
+	drift := .29 * hand * maths.Smooth(reach+.002, reach+.026, back)
+	bridgeHeading := rear.Add(across.Scale(drift)).Unit()
+	return mixPoint(heading, bridgeHeading, .94*bridge).Unit(), max(weight, .93*bridge)
 }
 
 func (spec ScalpHair) fieldMediumStrand(root mediumRoot, covered, inside, grain, radius float64) hair.Strand {

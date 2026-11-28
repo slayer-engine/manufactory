@@ -29,7 +29,7 @@ func (row adultHumanStudy) hairStyle(from seed) (primates.HumanHair, error) {
 			style.Scalp.CrownLift = row.crownLift
 			style.Scalp.ScalpField = row.scalpField
 			if row.fieldWisps {
-				style.Scalp.FieldWisps = &primates.ScalpWispShape{}
+				style.Scalp.FieldWisps = &primates.ScalpWispShape{BlendPart: true}
 			}
 		}
 	}
