@@ -43,7 +43,7 @@ func (spec Eyebrows) layer() (hair.Layer, error) {
 		spec.Length = .0075
 	}
 	if spec.Radius == 0 {
-		spec.Radius = .000052
+		spec.Radius = .000048
 	}
 	left, leftOK := spec.Left.resolved()
 	right, rightOK := spec.Right.resolved()
@@ -64,29 +64,37 @@ func (spec Eyebrows) layer() (hair.Layer, error) {
 func (spec Eyebrows) strand(site hair.Site) hair.Strand {
 	point := site.Chart
 	x := math.Abs(point.X)
-	if x < .0135 || x > .061 || point.Z < .028 {
-		return hair.Strand{}
-	}
 	shape, side := spec.Left, humanSides[0]
 	if point.X < 0 {
 		shape, side = spec.Right, humanSides[1]
 	}
-	along := (x - .0135) / .0475
+	start := .0135 + .00055*side.sign
+	end := .0565 - .00075*side.sign
+	if x <= start || x >= end || point.Z < .028 {
+		return hair.Strand{}
+	}
+	along := (x - start) / (end - start)
 	arch := bell((along - .61) / .30)
 	grain := max(-1, min(1, noise.Gradient(spec.Seed, 203*point.X, 203*point.Y, 203*point.Z)))
 	line := 1.5795 + shape.Rise + (.0043+shape.Arch)*arch - .0030*along*along
 	line += .00038*grain - .00026*side.sign
-	width := shape.Fullness * mix(.0027, .00080, maths.Smooth(.45, 1, along))
+	head := maths.Smooth(0, .21, along)
+	tail := maths.Smooth(.51, 1, along)
+	width := shape.Fullness * mix(.0027, .00130, tail) * mix(.29, 1, head)
 	off := (point.Y - line) / width
-	band := hairBand(along, 0, 1, .13) * (1 - maths.Smooth(.46, 1, math.Abs(off)))
+	band := hairBand(along, 0, 1, .19) * (1 - maths.Smooth(.38, 1, math.Abs(off)))
+	if band == 0 {
+		return hair.Strand{}
+	}
 	// Inner hairs rise steeply. Both edges then lean toward the middle
 	// of the brow while the outer tail combs down toward the temple.
 	spread := facialHairDraw(spec.Seed+1, site)
-	angle := mix(1.32, -.37, maths.Smooth(0, 1, along)) - .30*off + .31*(spread-.5)
+	angle := mix(1.17, -.41, maths.Smooth(0, 1, along)) - .32*off + .39*(spread-.5)
+	reach := mix(.48, .76, head) * mix(1, .48, tail)
 	return hair.Strand{
 		Coverage: band * (.88 + .09*grain),
 		Flow:     site.ChartFlow(side.at(math.Cos(angle), math.Sin(angle), 0)),
-		Length:   spec.Length * mix(.77, .53, along) * mix(.72, 1.25, facialHairDraw(spec.Seed+2, site)),
+		Length:   spec.Length * reach * mix(.67, 1.26, facialHairDraw(spec.Seed+2, site)),
 		Radius:   spec.Radius * mix(.69, 1, facialHairDraw(spec.Seed+3, site)),
 		RootLift: .21 + .12*spread,
 		TipLift:  .06 + .15*spread,
@@ -128,9 +136,9 @@ func (spec Eyelashes) layers(margins [2]lidMargin) ([]hair.Layer, error) {
 }
 
 func (line LashLine) layer(material *thing.Material, seed uint64, upper bool, margins [2]lidMargin) (hair.Layer, error) {
-	standard := LashLine{Density: 3_000_000, Length: .0060, Radius: .000042}
+	standard := LashLine{Density: 1_650_000, Length: .0035, Radius: .000036}
 	if upper {
-		standard = LashLine{Density: 5_400_000, Length: .0084, Radius: .000053}
+		standard = LashLine{Density: 3_150_000, Length: .0062, Radius: .000048}
 	}
 	if line.Density == 0 {
 		line.Density = standard.Density
@@ -172,33 +180,36 @@ func (line LashLine) strand(site hair.Site, seed uint64, upper bool, margins [2]
 	if upper != onUpper {
 		return hair.Strand{}
 	}
-	span := hairBand(across, -.91, .985, .24)
+	span := hairBand(across, -.88, .91, .34)
 	if span == 0 {
 		return hair.Strand{}
 	}
 	vertical := -1.0
-	curl := .14 + .36*line.Curl
+	curl := .12 + .34*line.Curl
+	taper := .15
 	if upper {
 		vertical = 1
-		curl = .30 + .60*line.Curl
+		curl = .21 + .57*line.Curl
+		taper = .24
 	}
 	// The free length peaks just lateral to centre. Roots near the
 	// inner corner are finer and turn less strongly toward the temple.
-	reach := .58 + .42*bell((across-.20)/.72)
+	reach := .40 + .60*bell((across-.12)/.66)
 	direction := facialHairDraw(seed+1, site)
 	length := facialHairDraw(seed+2, site)
 	fineness := facialHairDraw(seed+3, site)
-	turn := mix(-.26, .65, maths.Smooth(-.79, .90, across)) + .25*(direction-.5)
-	root := mix(1.07, 1.34, direction)
+	bend := facialHairDraw(seed+4, site)
+	turn := mix(-.17, .33, maths.Smooth(-.81, .90, across)) + .36*(direction-.5)
+	root := mix(1.02, 1.42, direction)
 	return hair.Strand{
 		Coverage: span,
 		Flow:     site.ChartFlow(side.at(turn, vertical, 0)),
-		Length:   line.Length * reach * mix(.72, 1.09, length),
+		Length:   line.Length * reach * mix(.56, 1.13, length),
 		Radius:   line.Radius * reach * mix(.70, 1.08, fineness),
 		RootLift: root,
-		TipLift:  root - curl*mix(.74, 1.17, length),
-		Sweep:    -side.sign * vertical * (.14 + .27*direction) * maths.Smooth(-.60, .87, across),
-		Taper:    hair.ShaftTaper{Start: .30, TipShare: .025},
+		TipLift:  root - curl*mix(.58, 1.25, bend),
+		Sweep:    -side.sign * vertical * (.05 + .15*bend) * maths.Smooth(-.60, .87, across),
+		Taper:    hair.ShaftTaper{Start: taper, TipShare: .025},
 	}
 }
 

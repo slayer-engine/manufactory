@@ -60,8 +60,8 @@ func (row adultHumanStudy) hairStyle(from seed) (primates.HumanHair, error) {
 		}
 		style.Eyelashes = &primates.Eyelashes{
 			Seed:  noise.Mix(from.number ^ 0x6579656c61736865),
-			Upper: &primates.LashLine{Curl: .69},
-			Lower: &primates.LashLine{Curl: .34},
+			Upper: &primates.LashLine{Curl: .43},
+			Lower: &primates.LashLine{Curl: .25},
 			Material: &thing.Material{
 				Name: "dark eyelash hair", Colour: maths.RGB(.023, .013, .009),
 				Gloss: .16, Index: 1.54, Satin: .47,
