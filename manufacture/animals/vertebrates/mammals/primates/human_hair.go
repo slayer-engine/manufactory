@@ -15,6 +15,7 @@ import (
 type HumanHair struct {
 	Scalp     *ScalpHair
 	Body      *BodyHair
+	Vellus    *VellusHair
 	Eyebrows  *Eyebrows
 	Eyelashes *Eyelashes
 }
@@ -75,7 +76,7 @@ type ScalpWispShape struct {
 // when posing the returned groom.
 func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 	surface := hair.Surface{Points: human.points, Chart: human.chart, Faces: human.faces}
-	layers := make([]hair.Layer, 0, 8)
+	layers := make([]hair.Layer, 0, 9)
 	if style.Scalp != nil {
 		scalp, err := style.Scalp.layers(surface)
 		if err != nil {
@@ -89,6 +90,15 @@ func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 			return nil, err
 		}
 		layers = append(layers, body)
+	}
+	if style.Vellus != nil {
+		fine, err := style.Vellus.layer(human.digitHair)
+		if err != nil {
+			return nil, err
+		}
+		if fine != nil {
+			layers = append(layers, *fine)
+		}
 	}
 	if style.Eyebrows != nil {
 		brows, err := style.Eyebrows.layer()
@@ -105,6 +115,11 @@ func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 		layers = append(layers, lashes...)
 	}
 	return hair.New(surface, layers)
+}
+
+func hairRootDraw(seed uint64, site hair.Site) float64 {
+	return noise.Hash3(seed, int64(site.Face), int64(math.Float64bits(site.Weights[1])),
+		int64(math.Float64bits(site.Weights[2])))
 }
 
 func (spec ScalpHair) layers(surface hair.Surface) ([]hair.Layer, error) {

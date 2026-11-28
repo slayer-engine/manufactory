@@ -99,6 +99,7 @@ type Human struct {
 	chart       []maths.Vec
 	faces       [][3]int
 	lashMargins [2]lidMargin
+	digitHair   []digitHairPatch
 	tissue      []tissueMotion
 	binding     *skeleton.Skin
 	diffusion   thing.Subsurface
@@ -146,7 +147,8 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	return &Human{spec: spec, points: points, chart: chart, faces: model.faces,
-		lashMargins: model.lashMargins, tissue: tissue, binding: binding, diffusion: diffusion}, nil
+		lashMargins: model.lashMargins, digitHair: model.digitHair,
+		tissue: tissue, binding: binding, diffusion: diffusion}, nil
 }
 
 // RestPoints returns the measured neutral geometry in stable vertex order.
