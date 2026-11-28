@@ -19,6 +19,7 @@ type humanMesh struct {
 	vertices    []humanVertex
 	faces       [][3]int
 	lashMargins [2]lidMargin
+	digitHair   []digitHairPatch
 }
 
 func (model *humanMesh) add(vertex humanVertex) int {

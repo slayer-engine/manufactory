@@ -88,14 +88,14 @@ func (spec Eyebrows) strand(site hair.Site) hair.Strand {
 	}
 	// Inner hairs rise steeply. Both edges then lean toward the middle
 	// of the brow while the outer tail combs down toward the temple.
-	spread := facialHairDraw(spec.Seed+1, site)
+	spread := hairRootDraw(spec.Seed+1, site)
 	angle := mix(1.17, -.41, maths.Smooth(0, 1, along)) - .32*off + .39*(spread-.5)
 	reach := mix(.48, .76, head) * mix(1, .48, tail)
 	return hair.Strand{
 		Coverage: band * (.88 + .09*grain),
 		Flow:     site.ChartFlow(side.at(math.Cos(angle), math.Sin(angle), 0)),
-		Length:   spec.Length * reach * mix(.67, 1.26, facialHairDraw(spec.Seed+2, site)),
-		Radius:   spec.Radius * mix(.69, 1, facialHairDraw(spec.Seed+3, site)),
+		Length:   spec.Length * reach * mix(.67, 1.26, hairRootDraw(spec.Seed+2, site)),
+		Radius:   spec.Radius * mix(.69, 1, hairRootDraw(spec.Seed+3, site)),
 		RootLift: .21 + .12*spread,
 		TipLift:  .06 + .15*spread,
 		Sweep:    -side.sign * (.16 + .18*grain),
@@ -195,10 +195,10 @@ func (line LashLine) strand(site hair.Site, seed uint64, upper bool, margins [2]
 	// The free length peaks just lateral to centre. Roots near the
 	// inner corner are finer and turn less strongly toward the temple.
 	reach := .40 + .60*bell((across-.12)/.66)
-	direction := facialHairDraw(seed+1, site)
-	length := facialHairDraw(seed+2, site)
-	fineness := facialHairDraw(seed+3, site)
-	bend := facialHairDraw(seed+4, site)
+	direction := hairRootDraw(seed+1, site)
+	length := hairRootDraw(seed+2, site)
+	fineness := hairRootDraw(seed+3, site)
+	bend := hairRootDraw(seed+4, site)
 	turn := mix(-.17, .33, maths.Smooth(-.81, .90, across)) + .36*(direction-.5)
 	root := mix(1.02, 1.42, direction)
 	return hair.Strand{
@@ -217,9 +217,4 @@ func frontFaceBand(corners [3]maths.Vec, low, high, front float64) bool {
 	return max(corners[0].Y, corners[1].Y, corners[2].Y) >= low &&
 		min(corners[0].Y, corners[1].Y, corners[2].Y) <= high &&
 		max(corners[0].Z, corners[1].Z, corners[2].Z) >= front
-}
-
-func facialHairDraw(seed uint64, site hair.Site) float64 {
-	return noise.Hash3(seed, int64(site.Face), int64(math.Float64bits(site.Weights[1])),
-		int64(math.Float64bits(site.Weights[2])))
 }

@@ -19,7 +19,7 @@ type adultHumanStudy struct {
 	male, reaching, bareScalp bool
 	widerStance               bool
 	fibreScalp, bodyHair      bool
-	facialHair                bool
+	facialHair, vellusHair    bool
 	mediumScalp, skinMarks    bool
 	thinSkin                  bool
 	crownLift                 float64

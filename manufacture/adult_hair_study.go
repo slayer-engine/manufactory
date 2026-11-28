@@ -68,5 +68,16 @@ func (row adultHumanStudy) hairStyle(from seed) (primates.HumanHair, error) {
 			},
 		}
 	}
+	if row.vellusHair {
+		style.Vellus = &primates.VellusHair{
+			Seed:    noise.Mix(from.number ^ 0x76656c6c75736872),
+			Density: 150_000, Length: .0026, Radius: .000016,
+			Regions: primates.VellusRegions{Cheeks: .94, Fingers: .81, Toes: .74},
+			Material: &thing.Material{
+				Name: "light fine skin hair", Colour: maths.RGB(.32, .218, .147),
+				Gloss: .15, Index: 1.54, Satin: .47,
+			},
+		}
+	}
 	return style, nil
 }
