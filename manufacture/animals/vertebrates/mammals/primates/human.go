@@ -107,31 +107,45 @@ type Human struct {
 	diffusion   thing.Subsurface
 }
 
-// NewHuman constructs and binds one native adult skin.
-func NewHuman(spec HumanSpec) (*Human, error) {
+// Validate checks the native adult specification without constructing a mesh.
+func (spec HumanSpec) Validate() error {
+	_, err := spec.resolved()
+	return err
+}
+
+func (spec HumanSpec) resolved() (HumanSpec, error) {
 	if err := spec.check(); err != nil {
-		return nil, err
-	}
-	diffusion, err := thing.NewSubsurface(spec.skinDiffusion)
-	if err != nil {
-		return nil, err
+		return HumanSpec{}, err
 	}
 	proportions, err := spec.Proportions.resolved()
 	if err != nil {
-		return nil, err
+		return HumanSpec{}, err
 	}
 	spec.Proportions = proportions
 	vulvar, err := spec.Vulvar.resolved()
 	if err != nil {
-		return nil, err
+		return HumanSpec{}, err
 	}
 	spec.Vulvar = vulvar
 	if spec.auricles != nil {
 		auricles, err := spec.auricles.resolved()
 		if err != nil {
-			return nil, err
+			return HumanSpec{}, err
 		}
 		spec.auricles = &auricles
+	}
+	return spec, nil
+}
+
+// NewHuman constructs and binds one native adult skin.
+func NewHuman(spec HumanSpec) (*Human, error) {
+	spec, err := spec.resolved()
+	if err != nil {
+		return nil, err
+	}
+	diffusion, err := thing.NewSubsurface(spec.skinDiffusion)
+	if err != nil {
+		return nil, err
 	}
 	anatomy := newHumanAnatomy(spec)
 	bones, err := anatomy.skeleton()

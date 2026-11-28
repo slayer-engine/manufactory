@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"fmt"
 	"math"
 
 	"github.com/janearc/slayer/bioforms/hair"
@@ -26,6 +27,7 @@ type adultHumanStudy struct {
 	crownLift                 float64
 	scalpField                bool
 	fieldWisps                bool
+	spec                      *primates.HumanSpec
 }
 
 type posedHumanStudy struct {
@@ -33,7 +35,33 @@ type posedHumanStudy struct {
 	pose *primates.HumanPose
 }
 
-func (row adultHumanStudy) body(from seed) (*primates.Human, error) {
+// HumanReference returns the editable anatomy of a native adult study.
+func HumanReference(row Kind) (primates.HumanSpec, error) {
+	study, ok := row.how.(adultHumanStudy)
+	if !ok {
+		return primates.HumanSpec{}, fmt.Errorf("human controls require a native adult human kind")
+	}
+	return study.reference(), nil
+}
+
+// WithHumanSpec keeps the study's grooming and pose while replacing its anatomy.
+func WithHumanSpec(row Kind, spec primates.HumanSpec) (Kind, error) {
+	study, ok := row.how.(adultHumanStudy)
+	if !ok {
+		return Kind{}, fmt.Errorf("human controls require a native adult human kind")
+	}
+	if err := spec.Validate(); err != nil {
+		return Kind{}, err
+	}
+	study.spec = &spec
+	row.how = study
+	return row, nil
+}
+
+func (row adultHumanStudy) reference() primates.HumanSpec {
+	if row.spec != nil {
+		return *row.spec
+	}
 	spec := primates.AdultHuman()
 	if row.male {
 		spec = primates.AdultMaleHuman().WithSkinTone(primates.SkinTone{
@@ -42,15 +70,20 @@ func (row adultHumanStudy) body(from seed) (*primates.Human, error) {
 			Undertone: primates.Chroma{Gold: .16, Olive: .10},
 		})
 	}
+	if row.auricles {
+		spec = spec.WithAuricles(primates.AuricleForm{Asymmetry: .025})
+	}
+	return spec
+}
+
+func (row adultHumanStudy) body(from seed) (*primates.Human, error) {
+	spec := row.reference()
 	if row.skinMarks {
 		marks, err := adultSkinMarks(from, row.scarRake)
 		if err != nil {
 			return nil, err
 		}
 		spec = spec.WithPaint(marks)
-	}
-	if row.auricles {
-		spec = spec.WithAuricles(primates.AuricleForm{Asymmetry: .025})
 	}
 	if row.thinSkin {
 		// The study uses illustrative layers in metres. The shorter
