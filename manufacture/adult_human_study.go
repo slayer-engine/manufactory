@@ -21,6 +21,7 @@ type adultHumanStudy struct {
 	fibreScalp, bodyHair      bool
 	facialHair, vellusHair    bool
 	mediumScalp, skinMarks    bool
+	scarRake                  bool
 	thinSkin                  bool
 	crownLift                 float64
 	scalpField                bool
@@ -42,7 +43,7 @@ func (row adultHumanStudy) body(from seed) (*primates.Human, error) {
 		})
 	}
 	if row.skinMarks {
-		marks, err := adultSkinMarks(from)
+		marks, err := adultSkinMarks(from, row.scarRake)
 		if err != nil {
 			return nil, err
 		}
