@@ -107,9 +107,14 @@ func (spec ScalpHair) mediumTangent(point, normal maths.Vec) (maths.Vec, float64
 func (spec ScalpHair) mediumPartBridge(point, normal, rear maths.Vec, part float64, heading maths.Vec, weight float64) (maths.Vec, float64) {
 	reach := spec.FieldWisps.PartReach
 	back := -point.Z
+	// Broaden the join while the two courses pass the whorl. The
+	// broader interval lets the lateral heading turn out gradually.
+	spread := maths.Smooth(reach+.006, reach+.022, back) *
+		(1 - maths.Smooth(reach+.036, reach+.056, back))
+	acrossPart := 1 - maths.Smooth(.010+.012*spread, .047+.032*spread, math.Abs(part))
 	bridge := maths.Smooth(reach-.027, reach+.009, back) *
 		(1 - maths.Smooth(reach+.042, reach+.074, back)) *
-		(1 - maths.Smooth(.010, .047, math.Abs(part))) *
+		acrossPart *
 		maths.Smooth(1.608, 1.648, point.Y)
 	hand := 1.
 	if spec.CounterClockwise {
