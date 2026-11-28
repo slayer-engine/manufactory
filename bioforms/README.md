@@ -83,6 +83,25 @@ evidence of eumelanin. The choice and placement of mottling for a
 mosasaur reconstruction are illustrative.
 [Fossil skin pigmentation](https://www.nature.com/articles/nature12899).
 
+## Surface finish
+
+Use `relief.Pores` and `relief.Furrows` for shallow pits and grooves on a
+bioform. Their dimensions are in the paint chart's units. Both return
+height gradients and fade their fine slopes as the pixel footprint widens.
+Combine separately seeded fields or vary their depth with anatomy masks.
+
+The CPU renderer reads `thing.Material.Finish` in the paint chart, carries
+the slopes to the posed surface and uses the returned Satin for lamp
+highlights. This changes the shading normal and leaves the underlying
+mesh, silhouette and shadow intersections intact. Diffuse transport
+still uses the material's separate subsurface and thin-tissue settings.
+Metal refuses a procedural finish.
+
+The native adult puts stronger relief on the nose, forehead and cheeks.
+Its nose and forehead carry tighter highlights. Independent broad and
+fine melanin and vascular fields set skin colour. The palette and relief
+are illustrative and share the rest chart across poses.
+
 ## Diffuse transport in the CPU renderer
 
 Supply a `thing.NewSubsurface` profile to a material on a smooth Slayer
