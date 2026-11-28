@@ -88,20 +88,20 @@ func newHumanSkin(spec HumanSpec) humanSkin {
 	fineMelanin, fineVascular := melanin, vascular
 	fineMelanin.Seed = noise.Mix(melanin.Seed ^ 0x6d656c616e696e)
 	fineMelanin.Scale *= .25
-	fineMelanin.Strength *= .58
+	fineMelanin.Strength *= .81
 	fineVascular.Seed = noise.Mix(vascular.Seed ^ 0x636170696c6c6172)
 	fineVascular.Scale *= .18
-	fineVascular.Strength *= 1.35
+	fineVascular.Strength *= 1.68
 	return humanSkin{
 		base: torso, breasts: spec.Breasts, marks: marks,
 		melanin: melanin, fineMelanin: fineMelanin, vascular: vascular, fineVascular: fineVascular,
 		pores: relief.Pores{
 			Seed:    noise.Mix(melanin.Seed ^ 0x706f726573),
-			Spacing: .00105, Radius: .00036, Depth: .000030,
+			Spacing: .00105, Radius: .00036, Depth: .000037,
 		},
 		furrows: relief.Furrows{
 			Seed:    noise.Mix(melanin.Seed ^ 0x667572726f7773),
-			Spacing: .0035, Width: .00105, Depth: .000024,
+			Spacing: .0035, Width: .00105, Depth: .000035,
 		},
 	}
 }
