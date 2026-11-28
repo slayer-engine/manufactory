@@ -16,8 +16,11 @@ type humanVertex struct {
 }
 
 type humanMesh struct {
-	vertices []humanVertex
-	faces    [][3]int
+	vertices    []humanVertex
+	faces       [][3]int
+	lashMargins [2]lidMargin
+	digitHair   []digitHairPatch
+	earFaces    [2]int
 }
 
 func (model *humanMesh) add(vertex humanVertex) int {

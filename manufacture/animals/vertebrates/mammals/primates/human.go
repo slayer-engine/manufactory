@@ -36,6 +36,7 @@ type HumanSpec struct {
 	skinMottle       pigment.Mottle
 	skinDiffusion    thing.SubsurfaceProfile
 	skinTransmission thing.ThinTissue
+	auricles         *AuricleForm
 }
 
 // AdultHuman is the 1.70 m female reference in a neutral standing pose.
@@ -94,13 +95,16 @@ func (spec HumanSpec) check() error {
 
 // Human holds an indexed exterior and its persistent rest binding.
 type Human struct {
-	spec      HumanSpec
-	points    []maths.Vec
-	chart     []maths.Vec
-	faces     [][3]int
-	tissue    []tissueMotion
-	binding   *skeleton.Skin
-	diffusion thing.Subsurface
+	spec        HumanSpec
+	points      []maths.Vec
+	chart       []maths.Vec
+	faces       [][3]int
+	lashMargins [2]lidMargin
+	digitHair   []digitHairPatch
+	earFaces    [2]int
+	tissue      []tissueMotion
+	binding     *skeleton.Skin
+	diffusion   thing.Subsurface
 }
 
 // NewHuman constructs and binds one native adult skin.
@@ -122,6 +126,13 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	spec.Vulvar = vulvar
+	if spec.auricles != nil {
+		auricles, err := spec.auricles.resolved()
+		if err != nil {
+			return nil, err
+		}
+		spec.auricles = &auricles
+	}
 	anatomy := newHumanAnatomy(spec)
 	bones, err := anatomy.skeleton()
 	if err != nil {
@@ -145,6 +156,7 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	return &Human{spec: spec, points: points, chart: chart, faces: model.faces,
+		lashMargins: model.lashMargins, digitHair: model.digitHair, earFaces: model.earFaces,
 		tissue: tissue, binding: binding, diffusion: diffusion}, nil
 }
 
@@ -200,8 +212,9 @@ func (pose *HumanPose) Surface(material *thing.Material) (thing.Thing, error) {
 		return thing.Thing{}, err
 	}
 	if material == nil {
+		skin := newHumanSkin(pose.human.spec)
 		material = &thing.Material{Name: "adult human skin", Gloss: .025, Index: 1.40,
-			Satin: .72, Texture: newHumanSkin(pose.human.spec), Subsurface: pose.human.diffusion,
+			Satin: .72, Texture: skin, Finish: skin, Subsurface: pose.human.diffusion,
 			ThinTissue: pose.human.spec.skinTransmission}
 	}
 	return thing.Thing{Shape: shape, Material: material}, nil

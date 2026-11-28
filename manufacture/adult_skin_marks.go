@@ -8,11 +8,29 @@ import (
 	"github.com/janearc/slayer/maths/noise"
 )
 
-func adultSkinMarks(from seed) (pigment.Paint, error) {
+func adultSkinMarks(from seed, scarRake bool) (pigment.Paint, error) {
+	clusters := pigment.Mottle{
+		Seed: noise.Mix(from.number ^ 0x636c757374657273), Scale: .022, Strength: 1,
+	}
+	region := pigment.MaskFunc(func(rest maths.Vec, footprint float64) float64 {
+		coverage := freckledFace(rest, footprint)
+		if coverage == 0 {
+			return 0
+		}
+		return coverage * min(1, max(0, .60+.90*clusters.At(rest, footprint)))
+	})
 	freckles, err := pigment.NewScatter(pigment.Scatter{
 		Seed:    noise.Mix(from.number ^ 0x667265636b6c6573),
-		Spacing: .0034, Radius: .00156, Density: .76, Feather: .40,
-		Region: pigment.MaskFunc(freckledFace),
+		Spacing: .0025, Radius: .00100, Density: .67, Feather: .72,
+		Region: region,
+	})
+	if err != nil {
+		return pigment.Paint{}, err
+	}
+	darkerFreckles, err := pigment.NewScatter(pigment.Scatter{
+		Seed:    noise.Mix(from.number ^ 0x7374726f6e676572),
+		Spacing: .0052, Radius: .00150, Density: .48, Feather: .57,
+		Region: region,
 	})
 	if err != nil {
 		return pigment.Paint{}, err
@@ -25,10 +43,31 @@ func adultSkinMarks(from seed) (pigment.Paint, error) {
 	if err != nil {
 		return pigment.Paint{}, err
 	}
-	return pigment.NewPaint([]pigment.Layer{
-		{Style: pigment.Blemish, Mask: blemishes, Colour: maths.RGB(.43, .20, .17), Opacity: .43},
-		{Style: pigment.Freckle, Mask: freckles, Colour: maths.RGB(.57, .39, .27), Opacity: .75},
+	layers := []pigment.Layer{
+		{Style: pigment.Blemish, Mask: blemishes, Colour: maths.RGB(.43, .20, .17), Opacity: .31},
+		{Style: pigment.Freckle, Mask: freckles, Colour: maths.RGB(.64, .52, .43), Opacity: .49},
+		{Style: pigment.Freckle, Mask: darkerFreckles, Colour: maths.RGB(.54, .41, .32), Opacity: .73},
+	}
+	if scarRake {
+		mark, err := adultCheekScar(from)
+		if err != nil {
+			return pigment.Paint{}, err
+		}
+		layers = append(layers, mark)
+	}
+	return pigment.NewPaint(layers)
+}
+
+// Centre and axes register the scratches with the outward curve of the
+// left cheek in the canonical adult chart.
+func adultCheekScar(from seed) (pigment.Layer, error) {
+	mask, err := pigment.NewScarRake(pigment.ScarRake{
+		Centre: maths.V(.046, 1.529, .062),
+		Across: maths.V(.70, -.40, -.55), Along: maths.V(.32, .91, -.25),
+		Seed: noise.Mix(from.number ^ 0x636865656b736361), Count: 3,
+		Length: .035, Spacing: .0048, Radius: .0016, Depth: .015,
 	})
+	return pigment.Layer{Style: pigment.Scar, Mask: mask, Colour: maths.RGB(.56, .26, .22), Opacity: .78}, err
 }
 
 // Place the field across the cheeks, nose and outboard forearms in the

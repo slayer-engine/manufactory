@@ -204,6 +204,14 @@ func (digit humanDigit) axes(at float64, group digitGroup) digitAxes {
 
 const digitJoinAt = .34
 
+// digitHairPatch identifies the proximal branches and their anatomical
+// dorsum before skinning. Face indices survive the vertex compaction.
+type digitHairPatch struct {
+	first, end            int
+	origin, along, dorsal maths.Vec
+	hand                  bool
+}
+
 func (model *humanMesh) growDigit(boundary skinBoundary, group digitGroup, digit humanDigit) {
 	rim := boundary.rim
 	axes := digit.axes(0, group)
@@ -211,6 +219,12 @@ func (model *humanMesh) growDigit(boundary skinBoundary, group digitGroup, digit
 	angles := model.angles(rim, centre, axes.up, axes.across, digit.pad, digit.width)
 	joins := model.digitJoins(boundary, group, digit, angles)
 	const rows = 30
+	const hairLastRow = 19
+	dorsum := digit.axes(.36, group)
+	span := digit.axes(float64(hairLastRow)/rows, group).centre.Sub(axes.centre)
+	patch := digitHairPatch{first: len(model.faces), origin: axes.centre,
+		along: span.Scale(1 / span.Dot(span)), dorsal: dorsum.up.Scale(group.dorsal),
+		hand: group.site.part == armPart}
 	previous := rim
 	for row := 1; row < rows; row++ {
 		at := float64(row) / rows
@@ -228,8 +242,12 @@ func (model *humanMesh) growDigit(boundary skinBoundary, group digitGroup, digit
 			ring[i] = model.limbPoint(point, weights, group.site)
 		}
 		model.connect(previous, ring)
+		if row == hairLastRow {
+			patch.end = len(model.faces)
+		}
 		previous = ring
 	}
+	model.digitHair = append(model.digitHair, patch)
 	tip := model.limbPoint(digit.joints[digit.segments], fixedWeight(digit.boneName(digit.segments-1)), group.site)
 	model.cap(previous, tip)
 }

@@ -14,6 +14,13 @@ type SurfaceCourseSpec struct {
 	Segments              int
 	Length, Contact, Lift float64
 	Fall                  maths.Vec
+	Envelope              CourseEnvelope
+}
+
+// CourseEnvelope shapes the free segment in rest-model metres.
+// Shoulder offsets its middle and Tip offsets its end.
+type CourseEnvelope struct {
+	Shoulder, Tip maths.Vec
 }
 
 // SurfaceCourse preserves the posed skin attachment of each contact
@@ -37,6 +44,7 @@ const courseStep = .003
 func (field *TangentField) Course(root Site, spec SurfaceCourseSpec) (SurfaceCourse, error) {
 	if spec.Segments < 2 || spec.Segments > 64 || !(spec.Length > 0 && spec.Length <= 4) ||
 		!(spec.Contact >= 0 && spec.Contact <= spec.Length) || !(spec.Lift >= 0 && finite(spec.Lift)) ||
+		!finite(spec.Envelope.Shoulder.Len()) || !finite(spec.Envelope.Tip.Len()) ||
 		!(spec.Fall.Len() > leastVector && finite(spec.Fall.Len())) ||
 		root.Face < 0 || root.Face >= len(field.faces) {
 		return SurfaceCourse{}, fmt.Errorf("hair: invalid surface course")
@@ -73,7 +81,7 @@ func (field *TangentField) Course(root Site, spec SurfaceCourseSpec) (SurfaceCou
 		}
 		if fall == (fallingCourse{}) {
 			entry := tangentTo(lastDirection, at.ChartNormal).Unit()
-			fall = field.release(at, entry, spec.Fall, spec.Length-travelled)
+			fall = field.release(at, entry, spec, spec.Length-travelled)
 		}
 		released = true
 		course.rings[i] = courseRing{pin: pin, local: fall.at(target - travelled)}
@@ -87,7 +95,7 @@ func (field *TangentField) advance(from Site, heading maths.Vec, domain int, ste
 	}
 	direction := heading.Unit()
 	middle, ok := field.project(from.Chart.Add(direction.Scale(.5*step)), domain, step)
-	if !ok {
+	if !ok || field.blocked(from.Chart, middle.Chart) {
 		return Site{}, false
 	}
 	midHeading := field.direction(middle, domain)
@@ -95,22 +103,23 @@ func (field *TangentField) advance(from Site, heading maths.Vec, domain int, ste
 		return Site{}, false
 	}
 	next, ok := field.project(from.Chart.Add(midHeading.Unit().Scale(step)), domain, step)
-	return next, ok && next.ChartNormal.Dot(from.ChartNormal) > .55 &&
+	return next, ok && !field.blocked(middle.Chart, next.Chart) &&
+		!field.blocked(from.Chart, next.Chart) && next.ChartNormal.Dot(from.ChartNormal) > .55 &&
 		next.Chart.Sub(from.Chart).Dot(direction) > .20*step
 }
 
 type fallingCourse struct {
-	entry, down, shift maths.Vec
-	turned, travel     float64
+	entry, down, shift, shoulder, tip maths.Vec
+	turned, travel, length            float64
 }
 
-func (field *TangentField) release(site Site, heading, down maths.Vec, length float64) fallingCourse {
+func (field *TangentField) release(site Site, heading maths.Vec, spec SurfaceCourseSpec, length float64) fallingCourse {
 	face := field.faces[site.Face]
 	chart, real := edges(field.points, face), edges(field.rest, face)
 	frame := courseFrame(real)
 	entry := real.flow(chart.coordinates(heading)).Unit()
 	if heading.Len() < weakTangent {
-		entry = tangentTo(down, frame.up).Unit()
+		entry = tangentTo(spec.Fall, frame.up).Unit()
 	}
 	if entry == (maths.Vec{}) {
 		entry = frame.along
@@ -119,8 +128,9 @@ func (field *TangentField) release(site Site, heading, down maths.Vec, length fl
 		return maths.V(direction.Dot(frame.along), direction.Dot(frame.up), direction.Dot(frame.side))
 	}
 	return fallingCourse{
-		entry: local(entry), down: local(down.Unit().Add(frame.up.Scale(.12)).Unit()),
-		turned: max(courseStep, min(.055, .57*length)),
+		entry: local(entry), down: local(spec.Fall.Unit().Add(frame.up.Scale(.12)).Unit()),
+		shoulder: local(spec.Envelope.Shoulder), tip: local(spec.Envelope.Tip),
+		turned: max(courseStep, min(.055, .57*length)), length: length,
 	}
 }
 
@@ -133,7 +143,13 @@ func (fall *fallingCourse) at(distance float64) maths.Vec {
 		fall.shift = fall.shift.Add(tangent.Scale(step))
 		fall.travel += step
 	}
-	return fall.shift
+	if fall.shoulder == (maths.Vec{}) && fall.tip == (maths.Vec{}) {
+		return fall.shift
+	}
+	t := min(1, distance/fall.length)
+	bow := 4 * t * (1 - t)
+	return fall.shift.Add(fall.shoulder.Scale(bow * bow)).
+		Add(fall.tip.Scale(maths.Smooth(.24, 1, t)))
 }
 
 func courseFrame(basis triangle) shaftFrame {

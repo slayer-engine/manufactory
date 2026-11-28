@@ -66,6 +66,10 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 	stations := headStations()
 	sockets := faceEyeSockets(stations)
 	nares := nasalSockets(stations)
+	var ears [2]socket
+	if anatomy.spec.auricles != nil {
+		ears = auricleSockets(stations)
+	}
 	grid := make([][]int, len(stations))
 	grid[0] = neck
 	for offset, y := range stations[1:] {
@@ -82,7 +86,8 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 		for i, first := range lower {
 			eye := sockets[0].covers(i, row-1) || sockets[1].covers(i, row-1)
 			naris := nares[0].covers(i, row-1) || nares[1].covers(i, row-1)
-			if !eye && !naris {
+			ear := anatomy.spec.auricles != nil && (ears[0].covers(i, row-1) || ears[1].covers(i, row-1))
+			if !eye && !naris && !ear {
 				next := (i + 1) % len(lower)
 				model.quad(first, lower[next], rim[next], rim[i])
 			}
@@ -92,8 +97,15 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 	crown := model.headVertex(maths.V(0, vertex.y, vertex.front), fixedWeight("head"))
 	model.cap(grid[len(grid)-1], crown)
 	for i, side := range humanSides {
-		side.orbit().lids(model, sockets[i].headRim(grid))
+		model.lashMargins[i] = side.orbit().lids(model, sockets[i].headRim(grid))
 		side.naris(model, nares[i].headRim(grid))
+	}
+	if form := anatomy.spec.auricles; form != nil {
+		model.earFaces[0] = len(model.faces)
+		for i, side := range humanSides {
+			side.auricle(*form).grow(model, ears[i].headRim(grid))
+		}
+		model.earFaces[1] = len(model.faces)
 	}
 }
 
@@ -145,7 +157,9 @@ func (anatomy humanAnatomy) headPoint(angle, y float64) maths.Vec {
 		point = mixPoint(neck, point, maths.Smooth(headBase, 1.497, y))
 	}
 	point = mandibularShape(point, sine, cosine)
-	point.X += sine * pinnaRelief(math.Abs(math.Remainder(angle, 2*math.Pi)), y)
+	if anatomy.spec.auricles == nil {
+		point.X += sine * pinnaRelief(math.Abs(math.Remainder(angle, 2*math.Pi)), y)
+	}
 	return point
 }
 

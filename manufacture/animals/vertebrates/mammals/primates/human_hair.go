@@ -10,11 +10,14 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// HumanHair selects independently seeded scalp and body populations.
-// A nil population leaves that surface bare.
+// HumanHair selects independently seeded hair populations.
+// A nil population leaves its roots bare.
 type HumanHair struct {
-	Scalp *ScalpHair
-	Body  *BodyHair
+	Scalp     *ScalpHair
+	Body      *BodyHair
+	Vellus    *VellusHair
+	Eyebrows  *Eyebrows
+	Eyelashes *Eyelashes
 }
 
 // Hairline moves the reference cuts in the canonical human chart.
@@ -54,9 +57,20 @@ type ScalpHair struct {
 	// strands. Zero keeps the base cut. Full strength is one.
 	CrownLift float64
 	// ScalpField grows the medium cut along connected chart directions.
-	ScalpField       bool
+	ScalpField bool
+	// FieldWisps adds an authored envelope to the field cut.
+	FieldWisps       *ScalpWispShape
 	CounterClockwise bool
 	Material         *thing.Material
+}
+
+// ScalpWispShape controls guide spacing, tip spread and part reach in
+// metres. Volume scales lift and shoulder offsets. Zero values select
+// the wisp study defaults.
+type ScalpWispShape struct {
+	Spacing, TipSpread, PartReach, Volume float64
+	// BlendPart carries a common rearward flow through the end of the part.
+	BlendPart bool
 }
 
 // Groom grows selected populations on the measured rest geometry using
@@ -64,11 +78,22 @@ type ScalpHair struct {
 // when posing the returned groom.
 func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 	surface := hair.Surface{Points: human.points, Chart: human.chart, Faces: human.faces}
-	layers := make([]hair.Layer, 0, 5)
+	layers := make([]hair.Layer, 0, 9)
 	if style.Scalp != nil {
 		scalp, err := style.Scalp.layers(surface)
 		if err != nil {
 			return nil, err
+		}
+		if first, end := human.earFaces[0], human.earFaces[1]; first < end {
+			for i := range scalp {
+				profile := scalp[i].Profile
+				scalp[i].Profile = func(site hair.Site) hair.Strand {
+					if site.Face >= first && site.Face < end {
+						return hair.Strand{}
+					}
+					return profile(site)
+				}
+			}
 		}
 		layers = append(layers, scalp...)
 	}
@@ -79,7 +104,35 @@ func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 		}
 		layers = append(layers, body)
 	}
+	if style.Vellus != nil {
+		fine, err := style.Vellus.layer(human.digitHair)
+		if err != nil {
+			return nil, err
+		}
+		if fine != nil {
+			layers = append(layers, *fine)
+		}
+	}
+	if style.Eyebrows != nil {
+		brows, err := style.Eyebrows.layer()
+		if err != nil {
+			return nil, err
+		}
+		layers = append(layers, brows)
+	}
+	if style.Eyelashes != nil {
+		lashes, err := style.Eyelashes.layers(human.lashMargins)
+		if err != nil {
+			return nil, err
+		}
+		layers = append(layers, lashes...)
+	}
 	return hair.New(surface, layers)
+}
+
+func hairRootDraw(seed uint64, site hair.Site) float64 {
+	return noise.Hash3(seed, int64(site.Face), int64(math.Float64bits(site.Weights[1])),
+		int64(math.Float64bits(site.Weights[2])))
 }
 
 func (spec ScalpHair) layers(surface hair.Surface) ([]hair.Layer, error) {
