@@ -36,6 +36,7 @@ type HumanSpec struct {
 	skinMottle       pigment.Mottle
 	skinDiffusion    thing.SubsurfaceProfile
 	skinTransmission thing.ThinTissue
+	auricles         *AuricleForm
 }
 
 // AdultHuman is the 1.70 m female reference in a neutral standing pose.
@@ -100,6 +101,7 @@ type Human struct {
 	faces       [][3]int
 	lashMargins [2]lidMargin
 	digitHair   []digitHairPatch
+	earFaces    [2]int
 	tissue      []tissueMotion
 	binding     *skeleton.Skin
 	diffusion   thing.Subsurface
@@ -124,6 +126,13 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	spec.Vulvar = vulvar
+	if spec.auricles != nil {
+		auricles, err := spec.auricles.resolved()
+		if err != nil {
+			return nil, err
+		}
+		spec.auricles = &auricles
+	}
 	anatomy := newHumanAnatomy(spec)
 	bones, err := anatomy.skeleton()
 	if err != nil {
@@ -147,7 +156,7 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	return &Human{spec: spec, points: points, chart: chart, faces: model.faces,
-		lashMargins: model.lashMargins, digitHair: model.digitHair,
+		lashMargins: model.lashMargins, digitHair: model.digitHair, earFaces: model.earFaces,
 		tissue: tissue, binding: binding, diffusion: diffusion}, nil
 }
 

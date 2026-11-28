@@ -142,6 +142,10 @@ func table() map[string]maker {
 	rows["adult-human-male-study"] = adultHumanStudy{male: true}
 	rows["adult-human-details"] = adultHumanStudy{bareScalp: true, skinMarks: true}
 	rows["adult-human-thin-skin"] = adultHumanStudy{bareScalp: true, skinMarks: true, thinSkin: true}
+	rows["adult-human-auricle"] = adultHumanStudy{bareScalp: true, skinMarks: true, auricles: true}
+	rows["adult-human-auricle-thin-skin"] = adultHumanStudy{
+		bareScalp: true, skinMarks: true, thinSkin: true, auricles: true,
+	}
 	rows["adult-human-groom-fibre"] = adultHumanStudy{fibreScalp: true}
 	rows["adult-human-groom-medium"] = adultHumanStudy{fibreScalp: true, mediumScalp: true}
 	rows["adult-human-groom-medium-layered"] = adultHumanStudy{fibreScalp: true, mediumScalp: true, crownLift: .9}

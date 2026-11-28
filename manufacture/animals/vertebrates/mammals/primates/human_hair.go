@@ -82,6 +82,17 @@ func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 		if err != nil {
 			return nil, err
 		}
+		if first, end := human.earFaces[0], human.earFaces[1]; first < end {
+			for i := range scalp {
+				profile := scalp[i].Profile
+				scalp[i].Profile = func(site hair.Site) hair.Strand {
+					if site.Face >= first && site.Face < end {
+						return hair.Strand{}
+					}
+					return profile(site)
+				}
+			}
+		}
 		layers = append(layers, scalp...)
 	}
 	if style.Body != nil {
