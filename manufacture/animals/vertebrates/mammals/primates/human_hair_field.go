@@ -8,20 +8,33 @@ import (
 )
 
 func (spec ScalpHair) mediumTangentField(surface hair.Surface) (*hair.TangentField, error) {
+	var barrier func(maths.Vec, maths.Vec) bool
+	if spec.FieldWisps != nil {
+		barrier = spec.mediumWispPart
+	}
 	return hair.NewTangentField(hair.TangentFieldSpec{
 		Surface: surface,
 		Domain: func(point maths.Vec) int {
-			if point.Y < 1.512 {
-				return -1
+			region := spec.mediumScalpRegion(point)
+			if region < 0 || spec.FieldWisps == nil {
+				return region
 			}
-			edge := spec.Line.edge(point, spec.Seed)
-			if edge.depth < -.006 || edge.ear < .08 {
-				return -1
-			}
-			return mediumSide(spec.mediumPart(point))
+			return 0
 		},
+		Barrier:    barrier,
 		Constraint: spec.mediumTangent,
 	})
+}
+
+func (spec ScalpHair) mediumScalpRegion(point maths.Vec) int {
+	if point.Y < 1.512 {
+		return -1
+	}
+	edge := spec.Line.edge(point, spec.Seed)
+	if edge.depth < -.006 || edge.ear < .08 {
+		return -1
+	}
+	return mediumSide(spec.mediumPart(point))
 }
 
 // mediumTangent seeds the part, hairline, temple and nape directions.
@@ -40,6 +53,11 @@ func (spec ScalpHair) mediumTangent(point, normal maths.Vec) (maths.Vec, float64
 	temple := maths.Smooth(.033, .069, math.Abs(point.X)) * low
 	nape := maths.Smooth(.027, .084, -point.Z) * low
 	away := .62 * maths.Smooth(.003, .049, math.Abs(part)) * (1 - .68*nape)
+	joined := 0.
+	if style := spec.FieldWisps; style != nil {
+		joined = maths.Smooth(style.PartReach-.023, style.PartReach+.013, -point.Z)
+		away *= 1 - .79*joined*(1-maths.Smooth(.011, .053, math.Abs(part)))
+	}
 	direction := rear.Add(out.Scale(away)).Unit()
 	direction = mixPoint(direction, down, min(.89, .70*temple+.68*nape)).Unit()
 
@@ -48,10 +66,13 @@ func (spec ScalpHair) mediumTangent(point, normal maths.Vec) (maths.Vec, float64
 	after.Z += .003
 	slope := (spec.mediumPart(before) - spec.mediumPart(after)) / .006
 	partTangent := tangent(maths.V(-slope, 0, -1))
-	alongPart := mediumPartExtent(point) * (1 - maths.Smooth(.002, .016, math.Abs(part)))
+	alongPart := mediumPartExtent(point) * (1 - maths.Smooth(.002, .016, math.Abs(part))) * (1 - joined)
 	direction = mixPoint(direction, partTangent, .88*alongPart).Unit()
 
 	whorl := maths.V(point.X-.023-.23*spec.Part, 0, point.Z+.044)
+	if style := spec.FieldWisps; style != nil {
+		whorl = maths.V(point.X-.028-.21*spec.Part, 0, point.Z+style.PartReach+.019)
+	}
 	radius := whorl.Len()
 	if radius < .0028 && point.Y > 1.645 {
 		return maths.Vec{}, 1
@@ -61,6 +82,9 @@ func (spec ScalpHair) mediumTangent(point, normal maths.Vec) (maths.Vec, float64
 		around = around.Neg()
 	}
 	spin := .94 * bell(radius/.031) * maths.Smooth(1.605, 1.656, point.Y) * (1 - alongPart)
+	if spec.FieldWisps != nil {
+		spin *= .86 * joined
+	}
 	direction = mixPoint(direction, around, spin).Unit()
 	hairline := 1 - maths.Smooth(.001, .023, edge.depth)
 	weight := min(.96, .12+.71*alongPart+.54*hairline+.42*spin+.19*temple+.21*nape)
@@ -96,9 +120,16 @@ func (spec ScalpHair) fieldMediumStrand(root mediumRoot, covered, inside, grain,
 	lean := -shape.side * math.Tanh(spec.Part/.017)
 	fall := maths.V(.085*shape.side*(1-shape.behind), -1,
 		-.12+.20*spec.MediumSweep*lean*(1-shape.behind))
-	course, err := root.field.Course(site, hair.SurfaceCourseSpec{
+	path := hair.SurfaceCourseSpec{
 		Segments: root.steps, Contact: min(contact, length), Length: length, Lift: lift, Fall: fall,
-	})
+	}
+	if root.wisps != nil && root.population != scalpFringe {
+		envelope, rise := root.wisps.Shape(site, mediumSide(shape.part), root.field.Heading(site))
+		share := maths.Smooth(.003, .022, math.Abs(shape.part)) * (.30 + .70*inside)
+		path.Lift = max(.00055, path.Lift+share*rise)
+		path.Envelope = hair.CourseEnvelope{Shoulder: envelope.Shoulder.Scale(share), Tip: envelope.Tip.Scale(share)}
+	}
+	course, err := root.field.Course(site, path)
 	if err != nil {
 		return hair.Strand{Coverage: covered}
 	}

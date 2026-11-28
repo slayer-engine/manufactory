@@ -54,9 +54,18 @@ type ScalpHair struct {
 	// strands. Zero keeps the base cut. Full strength is one.
 	CrownLift float64
 	// ScalpField grows the medium cut along connected chart directions.
-	ScalpField       bool
+	ScalpField bool
+	// FieldWisps adds an authored envelope to the field cut.
+	FieldWisps       *ScalpWispShape
 	CounterClockwise bool
 	Material         *thing.Material
+}
+
+// ScalpWispShape controls guide spacing, tip spread and part reach in
+// metres. Volume scales lift and shoulder offsets. Zero values select
+// the wisp study defaults.
+type ScalpWispShape struct {
+	Spacing, TipSpread, PartReach, Volume float64
 }
 
 // Groom grows selected populations on the measured rest geometry using

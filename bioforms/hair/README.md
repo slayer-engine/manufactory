@@ -156,3 +156,16 @@ its own root. The field is piecewise interpolated and its paths
 approximate transport on the chart. Clearance checks ring centres
 on the posed skin. The static controls leave collisions and image
 coverage to separate evaluation.
+
+`NewWispField` adds shape controls at sparse surface guides. It
+reads nearby same-region contributors, transports their frames to
+each root and attenuates headings that disagree with the root flow.
+The blend supplies relative lift, shoulder and tip offsets. Each
+strand still follows its own course and keeps its own root.
+`SurfaceCourseSpec.Envelope` applies the free offsets in the
+release face's frame, easing in with zero slope at release.
+
+`TangentFieldSpec.Barrier` can make a finite boundary within a
+domain. It applies to graph edges, interpolated directions and
+projected steps. The field can continue across the chart beyond
+the endpoint.

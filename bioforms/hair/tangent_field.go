@@ -13,8 +13,11 @@ import (
 // returns a chart vector and an influence from zero to one. A full
 // constraint fixes the vector, including a deliberate zero.
 type TangentFieldSpec struct {
-	Surface    Surface
-	Domain     func(maths.Vec) int
+	Surface Surface
+	Domain  func(maths.Vec) int
+	// Barrier reports whether the segment between chart points crosses
+	// a part or another finite seam. It must be symmetric in its inputs.
+	Barrier    func(from, to maths.Vec) bool
 	Constraint func(point, normal maths.Vec) (direction maths.Vec, weight float64)
 }
 
@@ -27,6 +30,7 @@ type TangentField struct {
 	faces                     [][3]int
 	domains                   []int
 	domain                    func(maths.Vec) int
+	barrier                   func(from, to maths.Vec) bool
 }
 
 const weakTangent = .065
@@ -55,7 +59,7 @@ func NewTangentField(spec TangentFieldSpec) (*TangentField, error) {
 	field := &TangentField{
 		pins: pins, points: slices.Clone(points), rest: slices.Clone(surface.Points), faces: faces,
 		normals: geometry.UnitNormals(points, faces), headings: make([]maths.Vec, len(points)),
-		domains: make([]int, len(points)), domain: spec.Domain,
+		domains: make([]int, len(points)), domain: spec.Domain, barrier: spec.Barrier,
 	}
 	authored := make([]maths.Vec, len(points))
 	weights := make([]float64, len(points))
@@ -72,7 +76,15 @@ func NewTangentField(spec TangentFieldSpec) (*TangentField, error) {
 		weights[i] = weight
 		field.headings[i] = authored[i]
 	}
-	field.smooth(guideEdges(surface, field.domains), authored, weights)
+	graph := guideEdges(surface, field.domains)
+	if field.barrier != nil {
+		for i, neighbours := range graph {
+			graph[i] = slices.DeleteFunc(neighbours, func(edge guideEdge) bool {
+				return field.blocked(field.points[i], field.points[edge.to])
+			})
+		}
+	}
+	field.smooth(graph, authored, weights)
 	return field, nil
 }
 
@@ -103,6 +115,10 @@ func tangentTo(direction, normal maths.Vec) maths.Vec {
 	return direction.Sub(normal.Scale(direction.Dot(normal)))
 }
 
+func (field *TangentField) blocked(from, to maths.Vec) bool {
+	return field.barrier != nil && field.barrier(from, to)
+}
+
 // WeakVertices identifies retained chart vertices with little or no
 // resolved direction. This includes authored singularities and
 // cancellation between competing constraints.
@@ -116,12 +132,21 @@ func (field *TangentField) WeakVertices() []int {
 	return vertices
 }
 
+// Heading reads the chart tangent at a follicle. The vector's length
+// indicates how strongly the neighbouring constraints agree.
+func (field *TangentField) Heading(site Site) maths.Vec {
+	if site.Face < 0 || site.Face >= len(field.faces) {
+		return maths.Vec{}
+	}
+	return field.direction(site, field.domain(site.Chart))
+}
+
 func (field *TangentField) direction(site Site, domain int) maths.Vec {
 	var sum maths.Vec
 	total := 0.
 	up := site.ChartNormal
 	for i, vertex := range field.faces[site.Face] {
-		if field.domains[vertex] != domain {
+		if field.domains[vertex] != domain || field.blocked(site.Chart, field.points[vertex]) {
 			continue
 		}
 		direction := transport(field.headings[vertex], field.normals[vertex], up)

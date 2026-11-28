@@ -38,8 +38,20 @@ func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 	}
 	var guides mediumGuides
 	var field *hair.TangentField
+	var wisps *hair.WispField
 	var err error
 	if spec.ScalpField {
+		if spec.FieldWisps != nil {
+			style := spec.FieldWisps.defaults()
+			if !style.valid() {
+				return nil, fmt.Errorf("adult human: scalp wisp controls are outside their supported range")
+			}
+			spec.FieldWisps = &style
+			wisps, err = spec.mediumWisps(surface)
+			if err != nil {
+				return nil, err
+			}
+		}
 		field, err = spec.mediumTangentField(surface)
 	} else {
 		guides, err = spec.mediumGuideField(surface)
@@ -52,7 +64,7 @@ func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 			Seed: seed, Density: count * spec.Density, Segments: steps, Sides: sides,
 			Material: spec.Material, FaceFilter: scalpFace, SkinGap: .00025,
 			Profile: func(site hair.Site) hair.Strand {
-				return spec.mediumStrand(mediumRoot{site: site, population: population, guides: guides, field: field, steps: steps})
+				return spec.mediumStrand(mediumRoot{site: site, population: population, guides: guides, field: field, wisps: wisps, steps: steps})
 			},
 		}
 	}
@@ -69,6 +81,7 @@ type mediumRoot struct {
 	population scalpPopulation
 	guides     mediumGuides
 	field      *hair.TangentField
+	wisps      *hair.WispField
 	steps      int
 }
 

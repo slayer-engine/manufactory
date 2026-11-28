@@ -23,6 +23,7 @@ type adultHumanStudy struct {
 	thinSkin                  bool
 	crownLift                 float64
 	scalpField                bool
+	fieldWisps                bool
 }
 
 type posedHumanStudy struct {
