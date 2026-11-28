@@ -101,7 +101,7 @@ func newHumanSkin(spec HumanSpec) humanSkin {
 		},
 		furrows: relief.Furrows{
 			Seed:    noise.Mix(melanin.Seed ^ 0x667572726f7773),
-			Spacing: .0035, Width: .00105, Depth: .000035,
+			Spacing: .0035, Width: .00105, Depth: .000029,
 		},
 	}
 }
