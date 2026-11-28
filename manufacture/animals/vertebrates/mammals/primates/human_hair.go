@@ -69,6 +69,8 @@ type ScalpHair struct {
 // the wisp study defaults.
 type ScalpWispShape struct {
 	Spacing, TipSpread, PartReach, Volume float64
+	// BlendPart carries a common rearward flow through the end of the part.
+	BlendPart bool
 }
 
 // Groom grows selected populations on the measured rest geometry using
