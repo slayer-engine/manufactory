@@ -148,6 +148,7 @@ func table() map[string]maker {
 	rows["adult-human-groom-medium-field"] = adultHumanStudy{fibreScalp: true, mediumScalp: true, scalpField: true}
 	rows["adult-human-groom-medium-field-wisps"] = adultHumanStudy{fibreScalp: true, mediumScalp: true, scalpField: true, fieldWisps: true}
 	rows["adult-human-body-hair"] = adultHumanStudy{bareScalp: true, bodyHair: true}
+	rows["adult-human-facial-hair"] = adultHumanStudy{bareScalp: true, skinMarks: true, facialHair: true}
 	rows["adult-human-wider-stance"] = adultHumanStudy{bareScalp: true, widerStance: true}
 	maps.Copy(rows, adultIrisRows())
 	maps.Copy(rows, chestMaterialRows())

@@ -19,6 +19,7 @@ type adultHumanStudy struct {
 	male, reaching, bareScalp bool
 	widerStance               bool
 	fibreScalp, bodyHair      bool
+	facialHair                bool
 	mediumScalp, skinMarks    bool
 	thinSkin                  bool
 	crownLift                 float64
@@ -111,7 +112,7 @@ func (row adultHumanStudy) withGaze(from seed, gaze primates.Gaze) (good, error)
 
 func (row adultHumanStudy) groom(body *primates.Human, from seed) (*hair.Groom, error) {
 	style, err := row.hairStyle(from)
-	if err != nil || (style.Scalp == nil && style.Body == nil) {
+	if err != nil || style == (primates.HumanHair{}) {
 		return nil, err
 	}
 	return body.Groom(style)

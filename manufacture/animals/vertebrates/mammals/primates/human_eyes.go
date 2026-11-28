@@ -130,7 +130,14 @@ func lidMarginDepth(radius, across float64) float64 {
 	return math.Max(depth, canthus) + .25*joinWidth*join*join
 }
 
-func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {
+// lidMargin names the outer skin strip immediately beside the lid rim.
+type lidMargin struct{ first, end int }
+
+func (margin lidMargin) contains(face int) bool {
+	return face >= margin.first && face < margin.end
+}
+
+func (orbit eyeOrbit) lids(model *humanMesh, rim []int) lidMargin {
 	const rows = 20
 	edges := make([]maths.Vec, len(rim))
 	depths := make([]float64, len(rim))
@@ -142,6 +149,7 @@ func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {
 		depths[i] = edge.Z - eyelidSkin(edge.X, edge.Y).Z
 	}
 	previous := rim
+	var margin lidMargin
 	for row := 1; row <= rows; row++ {
 		share := float64(row) / rows
 		seat := maths.Smooth(.22, .96, share)
@@ -155,10 +163,13 @@ func (orbit eyeOrbit) lids(model *humanMesh, rim []int) {
 			}
 			next[i] = model.headVertex(chart, fixedWeight("head"))
 		}
+		margin.first = len(model.faces)
 		model.connect(previous, next)
 		previous = next
 	}
+	margin.end = len(model.faces)
 	orbit.lining(model, previous, edges)
+	return margin
 }
 
 func (orbit eyeOrbit) lining(model *humanMesh, rim []int, edges []maths.Vec) {

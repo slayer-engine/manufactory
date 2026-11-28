@@ -8,8 +8,7 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// hairStyle gives the scalp and body study populations independent
-// materials and draws. The ordinary human references omit body hair.
+// hairStyle gives the study populations independent materials and draws.
 func (row adultHumanStudy) hairStyle(from seed) (primates.HumanHair, error) {
 	var style primates.HumanHair
 	if !row.bareScalp {
@@ -47,6 +46,26 @@ func (row adultHumanStudy) hairStyle(from seed) (primates.HumanHair, error) {
 			Density: 65_000, Length: .014, Radius: .000071,
 			Regions:  primates.BodyHairRegions{Arms: .80, Legs: .70},
 			Material: &thing.Material{Name: "forearm and shin fibres", Fibre: model},
+		}
+	}
+	if row.facialHair {
+		style.Eyebrows = &primates.Eyebrows{
+			Seed:  noise.Mix(from.number ^ 0x65796562726f7773),
+			Left:  primates.BrowShape{Rise: .00048, Fullness: 1.04},
+			Right: primates.BrowShape{Arch: -.00055, Fullness: .96},
+			Material: &thing.Material{
+				Name: "brown eyebrow hair", Colour: maths.RGB(.044, .025, .016),
+				Gloss: .10, Index: 1.54, Satin: .52,
+			},
+		}
+		style.Eyelashes = &primates.Eyelashes{
+			Seed:  noise.Mix(from.number ^ 0x6579656c61736865),
+			Upper: &primates.LashLine{Curl: .69},
+			Lower: &primates.LashLine{Curl: .34},
+			Material: &thing.Material{
+				Name: "dark eyelash hair", Colour: maths.RGB(.023, .013, .009),
+				Gloss: .16, Index: 1.54, Satin: .47,
+			},
 		}
 	}
 	return style, nil

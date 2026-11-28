@@ -92,7 +92,7 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 	crown := model.headVertex(maths.V(0, vertex.y, vertex.front), fixedWeight("head"))
 	model.cap(grid[len(grid)-1], crown)
 	for i, side := range humanSides {
-		side.orbit().lids(model, sockets[i].headRim(grid))
+		model.lashMargins[i] = side.orbit().lids(model, sockets[i].headRim(grid))
 		side.naris(model, nares[i].headRim(grid))
 	}
 }

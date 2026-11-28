@@ -94,13 +94,14 @@ func (spec HumanSpec) check() error {
 
 // Human holds an indexed exterior and its persistent rest binding.
 type Human struct {
-	spec      HumanSpec
-	points    []maths.Vec
-	chart     []maths.Vec
-	faces     [][3]int
-	tissue    []tissueMotion
-	binding   *skeleton.Skin
-	diffusion thing.Subsurface
+	spec        HumanSpec
+	points      []maths.Vec
+	chart       []maths.Vec
+	faces       [][3]int
+	lashMargins [2]lidMargin
+	tissue      []tissueMotion
+	binding     *skeleton.Skin
+	diffusion   thing.Subsurface
 }
 
 // NewHuman constructs and binds one native adult skin.
@@ -145,7 +146,7 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	return &Human{spec: spec, points: points, chart: chart, faces: model.faces,
-		tissue: tissue, binding: binding, diffusion: diffusion}, nil
+		lashMargins: model.lashMargins, tissue: tissue, binding: binding, diffusion: diffusion}, nil
 }
 
 // RestPoints returns the measured neutral geometry in stable vertex order.
