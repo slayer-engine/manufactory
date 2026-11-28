@@ -8,16 +8,33 @@ import (
 
 type skinAbsorption struct{ melanin, blood float64 }
 
+type facialSkin struct {
+	nose, cheek, forehead, chin, temple, underEye, ear float64
+}
+
+func facialSkinAt(rest maths.Vec) facialSkin {
+	if rest.Y < 1.42 {
+		return facialSkin{}
+	}
+	x, y, z := math.Abs(rest.X), rest.Y, rest.Z
+	head := maths.Smooth(1.42, 1.48, y)
+	front := head * maths.Smooth(.031, .073, z)
+	cheekHeight := 1.536 + .002*math.Tanh(40*rest.X)
+	return facialSkin{
+		nose:     front * bell(x/.020) * bell((y-1.548)/.024),
+		cheek:    front * bell((x-.043)/.028) * bell((y-cheekHeight)/.024),
+		forehead: front * bell(x/.061) * bell((y-1.607)/.037),
+		chin:     front * bell(x/.029) * bell((y-1.483)/.018),
+		temple:   head * maths.Smooth(.005, .049, z) * bell((x-.062)/.021) * bell((y-1.588)/.033),
+		underEye: front * bell((x-eyeHalfSpacing)/.019) * bell((y-(eyeHeight-.010))/.010),
+		ear:      head * bell((x-.077)/.019) * bell((y-1.548)/.037) * bell((z+.017)/.025),
+	}
+}
+
 // adultSkinRegions follows the native chart in canonical metres. The broad
 // patches overlap smoothly across the same skin used by every pose.
-func adultSkinRegions(rest maths.Vec, complexion float64) (skinAbsorption, float64) {
+func adultSkinRegions(rest maths.Vec, face facialSkin, complexion float64) (skinAbsorption, float64) {
 	x, y, z := math.Abs(rest.X), rest.Y, rest.Z
-	face := maths.Smooth(.034, .075, z)
-	cheek := face * bell((x-.046)/.028) * bell((y-1.537)/.022)
-	nose := face * bell(x/.028) * bell((y-1.548)/.026)
-	forehead := face * bell(x/.058) * bell((y-1.607)/.031)
-	ear := bell((x-.077)/.019) * bell((y-1.548)/.037) * bell((z+.017)/.025)
-
 	side := humanSides[0]
 	elbow, wrist, knee := side.elbow(), side.wrist(), side.knee()
 	arms := maths.Smooth(.162, .198, x) * maths.Smooth(.760, .913, y) *
@@ -39,9 +56,12 @@ func adultSkinRegions(rest maths.Vec, complexion float64) (skinAbsorption, float
 	// Picked regional shifts in optical density. Reduced palmar and plantar
 	// absorption depends on the overall complexion.
 	lightening := .026 + .34*complexion + .20*complexion*complexion
+	sunExposure := .050 + .042*complexion
+	facialBlood := .29*face.cheek + .19*face.nose + .18*face.ear +
+		.12*face.chin + .12*face.underEye - .036*face.temple
 	return skinAbsorption{
-		melanin: (.050+.042*complexion)*(forehead+outer) - .040*inner +
+		melanin: sunExposure*(face.forehead+.56*face.temple+.36*face.underEye+outer) - .040*inner +
 			.063*elbowTip + .054*kneecap + .044*knuckles - lightening*glabrous,
-		blood: .18*cheek + .12*nose + .20*ear + .05*knuckles + .08*glabrous,
+		blood: (1-.28*complexion)*facialBlood + .05*knuckles + .08*glabrous,
 	}, glabrous
 }

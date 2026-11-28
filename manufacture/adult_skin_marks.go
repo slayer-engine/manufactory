@@ -9,10 +9,28 @@ import (
 )
 
 func adultSkinMarks(from seed, scarRake bool) (pigment.Paint, error) {
+	clusters := pigment.Mottle{
+		Seed: noise.Mix(from.number ^ 0x636c757374657273), Scale: .022, Strength: 1,
+	}
+	region := pigment.MaskFunc(func(rest maths.Vec, footprint float64) float64 {
+		coverage := freckledFace(rest, footprint)
+		if coverage == 0 {
+			return 0
+		}
+		return coverage * min(1, max(0, .60+.90*clusters.At(rest, footprint)))
+	})
 	freckles, err := pigment.NewScatter(pigment.Scatter{
 		Seed:    noise.Mix(from.number ^ 0x667265636b6c6573),
-		Spacing: .0034, Radius: .00156, Density: .76, Feather: .40,
-		Region: pigment.MaskFunc(freckledFace),
+		Spacing: .0025, Radius: .00100, Density: .67, Feather: .72,
+		Region: region,
+	})
+	if err != nil {
+		return pigment.Paint{}, err
+	}
+	darkerFreckles, err := pigment.NewScatter(pigment.Scatter{
+		Seed:    noise.Mix(from.number ^ 0x7374726f6e676572),
+		Spacing: .0052, Radius: .00136, Density: .48, Feather: .64,
+		Region: region,
 	})
 	if err != nil {
 		return pigment.Paint{}, err
@@ -26,8 +44,9 @@ func adultSkinMarks(from seed, scarRake bool) (pigment.Paint, error) {
 		return pigment.Paint{}, err
 	}
 	layers := []pigment.Layer{
-		{Style: pigment.Blemish, Mask: blemishes, Colour: maths.RGB(.43, .20, .17), Opacity: .43},
-		{Style: pigment.Freckle, Mask: freckles, Colour: maths.RGB(.57, .39, .27), Opacity: .75},
+		{Style: pigment.Blemish, Mask: blemishes, Colour: maths.RGB(.43, .20, .17), Opacity: .31},
+		{Style: pigment.Freckle, Mask: freckles, Colour: maths.RGB(.64, .52, .43), Opacity: .49},
+		{Style: pigment.Freckle, Mask: darkerFreckles, Colour: maths.RGB(.54, .41, .32), Opacity: .57},
 	}
 	if scarRake {
 		mark, err := adultCheekScar(from)
