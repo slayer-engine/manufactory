@@ -83,8 +83,12 @@ func (ear auricle) ray(root maths.Vec) auricleRay {
 	cosine := (root.Z - auricleZ + ear.tilt*y) / ear.halfWidth
 	radius := math.Hypot(sine, cosine)
 	sine, cosine = sine/radius, cosine/radius
-	outline := 1 + .11*sine - .11*bell((sine+.51)/.27) +
-		.10*maths.Smooth(0, .91, -cosine)*bell((sine-.39)/.56)
+	back := maths.Smooth(-.15, .83, -cosine)
+	crown := bell((sine - .49) / .48)
+	pinch := bell((sine + .51) / .20)
+	lobule := maths.Smooth(.70, .96, -sine)
+	outline := 1 + .10*sine + .10*back*crown - .14*pinch - .052*lobule
+	outline -= .11 * maths.Smooth(.35, .95, cosine) * bell((sine+.25)/.31)
 	dy := ear.halfHeight * sine
 	dz := ear.halfWidth*cosine - ear.tilt*dy
 	round := .00145 / math.Hypot(dy, dz)
@@ -97,27 +101,39 @@ func (ear auricle) ray(root maths.Vec) auricleRay {
 // The rear annulus starts on the head rim and acquires its clearance
 // gradually. Its shared outer ring turns onto the front of the pinna.
 func (ear auricle) grow(model *humanMesh, boundary []int) {
-	rays := make([]auricleRay, len(boundary))
+	const rearRows, rollRows, frontRows = 12, 10, 42
+	rays := make([]auricleRay, 2*len(boundary))
 	for i, index := range boundary {
-		rays[i] = ear.ray(model.vertices[index].chart)
+		here := model.vertices[index].chart
+		next := model.vertices[boundary[(i+1)%len(boundary)]].chart
+		rays[2*i] = ear.ray(here)
+		rays[2*i+1] = ear.ray(mixPoint(here, next, .5))
 	}
 	weight := fixedWeight("head")
-	rim := boundary
-	ring := func(profile func(auricleRay) (radius, depth float64)) {
-		next := make([]int, len(rays))
+	addRing := func(profile func(auricleRay) (radius, depth float64)) []int {
+		ring := make([]int, len(rays))
 		for i, ray := range rays {
 			radius, depth := profile(ray)
-			next[i] = model.headVertex(ear.point(ray, radius, depth), weight)
+			ring[i] = model.headVertex(ear.point(ray, radius, depth), weight)
 		}
+		return ring
+	}
+	rear := func(share float64) []int {
+		return addRing(func(ray auricleRay) (float64, float64) {
+			return mix(ray.root, ray.lip, share), 0
+		})
+	}
+	rim := rear(1.0 / rearRows)
+	model.joinAuricleRoot(boundary, rim)
+	for row := 2; row <= rearRows; row++ {
+		next := rear(float64(row) / rearRows)
 		model.connect(rim, next)
 		rim = next
 	}
-	const rearRows, rollRows, frontRows = 12, 10, 42
-	for row := 1; row <= rearRows; row++ {
-		share := float64(row) / rearRows
-		ring(func(ray auricleRay) (float64, float64) {
-			return mix(ray.root, ray.lip, share), 0
-		})
+	ring := func(profile func(auricleRay) (radius, depth float64)) {
+		next := addRing(profile)
+		model.connect(rim, next)
+		rim = next
 	}
 	for row := 1; row <= rollRows; row++ {
 		sine, cosine := math.Sincos(math.Pi * float64(row) / rollRows)
@@ -136,28 +152,67 @@ func (ear auricle) grow(model *humanMesh, boundary []int) {
 	model.cap(rim, model.headVertex(ear.point(centre, 0, centre.thickness(0)), weight))
 }
 
+// joinAuricleRoot doubles the angular sampling past the skull seam. The
+// three triangles keep the unsplit edge shared with the surrounding skin.
+func (model *humanMesh) joinAuricleRoot(root, ring []int) {
+	for i, here := range root {
+		next := (i + 1) % len(root)
+		middle := ring[2*i+1]
+		model.faces = append(model.faces, [3]int{here, root[next], middle},
+			[3]int{here, middle, ring[2*i]}, [3]int{root[next], ring[2*next], middle})
+	}
+}
+
 func (ear auricle) point(ray auricleRay, radius, depth float64) maths.Vec {
 	y := radius * ray.sine * ear.halfHeight
 	z := radius*ray.cosine*ear.halfWidth - ear.tilt*y
 	y, z = auricleY+y, auricleZ+z
-	// On these lateral stations the skull profile has elliptical depth.
-	// The lower lobule uses the same baseline as the rest of the pinna.
-	skull := headSection(y)
-	cosine := (2*z - skull.front + skull.back) / (skull.front + skull.back)
-	wall := skull.w * math.Sqrt(1-cosine*cosine)
 	gap := ray.reach * maths.Smooth(ray.root, ray.lip, radius)
-	return ear.side.at(wall+gap+depth, y, z)
+	return ear.side.at(auricleWall(y, z)+gap+depth, y, z)
+}
+
+func auricleWall(y, z float64) float64 {
+	pointAt := func(height float64) maths.Vec {
+		skull := headSection(height)
+		cosine := (2*z - skull.front + skull.back) / (skull.front + skull.back)
+		sine := math.Sqrt(1 - cosine*cosine)
+		return mandibularShape(maths.V(skull.w*sine, height, z), sine, cosine)
+	}
+	wall := pointAt(y)
+	if wall.Y == y {
+		return wall.X
+	}
+	// The ramus raises the wall below the attachment. Recover the
+	// original station at this chart height before adding ear depth.
+	lower, upper := y-.015, y
+	for range 13 {
+		middle := (lower + upper) / 2
+		wall = pointAt(middle)
+		if wall.Y < y {
+			lower = middle
+		} else {
+			upper = middle
+		}
+	}
+	return wall.X
 }
 
 func (ray auricleRay) thickness(radius float64) float64 {
 	u, v := radius*ray.cosine, radius*ray.sine
-	helix := .00165 * bell((radius/ray.lip-.93)/.10) * maths.Smooth(-.89, -.45, v)
-	concha := .00175 * bell((u-.06)/.32) * bell((v+.13)/.40)
-	antihelix := .0019 * bell((u+.36-.24*v*v)/.14) * bell((v-.05)/.58)
-	crus := .0016 * bell((u+.32-.53*v)/.13) * bell((v-.39)/.22)
-	tragus := .0028 * bell((u-.44)/.15) * bell((v+.16)/.17)
-	antitragus := .00145 * bell((u+.10)/.17) * bell((v+.44)/.14)
-	lobule := .0019 * bell((u-.04)/.55) * bell((v+.75)/.21)
-	meatus := .0011 * bell((u-.22)/.12) * bell((v+.24)/.12)
-	return .00375 + helix - concha + antihelix + crus + tragus + antitragus + lobule - meatus
+	margin := radius / ray.lip
+	helix := .00205 * bell((margin-.91)/.085) * maths.Smooth(-.58, -.33, v) *
+		(1 - .87*maths.Smooth(.30, .76, u))
+	concha := .00195 * bell((u-.12+.16*v)/.32) * bell((v+.10)/.39)
+	crest := -.27 - .14*bell((v-.24)/.43)
+	antihelix := .0037 * bell((u-crest)/.13) * bell((v-.16)/.50)
+	crus := .0026 * bell((u-(-.52+.94*v))/.11) * bell((v-.39)/.22) *
+		maths.Smooth(.08, .25, v)
+	tragus := .0036 * bell((u-.48)/.14) * bell((v+.16)/.17)
+	antitragus := .0022 * bell((u+.12)/.17) * bell((v+.44)/.14)
+	intertragic := .0010 * bell((u-.23)/.14) * bell((v+.42)/.13)
+	lobule := .00145 * bell((u-.02)/.47) * bell((v+.72)/.22)
+	meatus := .0011 * bell((u-.23)/.12) * bell((v+.23)/.12)
+	anterior := .00185 * maths.Smooth(.54, .91, u) * maths.Smooth(.68, .96, margin)
+	return .00375 + helix + antihelix + crus + tragus + antitragus + lobule -
+		concha - intertragic - meatus - anterior
 }
