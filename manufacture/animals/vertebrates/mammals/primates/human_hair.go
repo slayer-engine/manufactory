@@ -10,11 +10,13 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// HumanHair selects independently seeded scalp and body populations.
-// A nil population leaves that surface bare.
+// HumanHair selects independently seeded hair populations.
+// A nil population leaves its roots bare.
 type HumanHair struct {
-	Scalp *ScalpHair
-	Body  *BodyHair
+	Scalp     *ScalpHair
+	Body      *BodyHair
+	Eyebrows  *Eyebrows
+	Eyelashes *Eyelashes
 }
 
 // Hairline moves the reference cuts in the canonical human chart.
@@ -73,7 +75,7 @@ type ScalpWispShape struct {
 // when posing the returned groom.
 func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 	surface := hair.Surface{Points: human.points, Chart: human.chart, Faces: human.faces}
-	layers := make([]hair.Layer, 0, 5)
+	layers := make([]hair.Layer, 0, 8)
 	if style.Scalp != nil {
 		scalp, err := style.Scalp.layers(surface)
 		if err != nil {
@@ -87,6 +89,20 @@ func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 			return nil, err
 		}
 		layers = append(layers, body)
+	}
+	if style.Eyebrows != nil {
+		brows, err := style.Eyebrows.layer()
+		if err != nil {
+			return nil, err
+		}
+		layers = append(layers, brows)
+	}
+	if style.Eyelashes != nil {
+		lashes, err := style.Eyelashes.layers(human.lashMargins)
+		if err != nil {
+			return nil, err
+		}
+		layers = append(layers, lashes...)
 	}
 	return hair.New(surface, layers)
 }
