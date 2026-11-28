@@ -54,13 +54,18 @@ type Stroke struct {
 }
 
 type strokeMask struct {
-	points          []maths.Vec
-	radius, feather float64
+	points                 []maths.Vec
+	radius, feather, taper float64
 }
 
 // NewStroke makes a connected line for a scar or an outline in a tattoo.
 // Several strokes can form a design. Points are copied.
 func NewStroke(stroke Stroke) (Mask, error) {
+	return newStroke(stroke, 0)
+}
+
+// taper is the fraction of the half-width removed at each endpoint.
+func newStroke(stroke Stroke, taper float64) (Mask, error) {
 	if len(stroke.Points) < 2 || !positive(stroke.Radius) ||
 		!share(stroke.Feather) || stroke.Feather == 0 {
 		return nil, fmt.Errorf("pigment: a stroke needs points, radius and feather")
@@ -76,21 +81,32 @@ func NewStroke(stroke Stroke) (Mask, error) {
 			return nil, fmt.Errorf("pigment: invalid stroke point %d", i)
 		}
 	}
-	return strokeMask{slices.Clone(stroke.Points), stroke.Radius, stroke.Feather}, nil
+	return strokeMask{slices.Clone(stroke.Points), stroke.Radius, stroke.Feather, taper}, nil
 }
 
 func (stroke strokeMask) Coverage(point maths.Vec, footprint float64) float64 {
 	distance := math.Inf(1)
+	progress := 0.0
 	for i, end := range stroke.points[1:] {
 		start := stroke.points[i]
 		edge := end.Sub(start)
 		along := min(1, max(0, point.Sub(start).Dot(edge)/edge.Dot(edge)))
 		nearest := point.Sub(start.Add(edge.Scale(along)))
-		distance = min(distance, nearest.Dot(nearest))
+		squared := nearest.Dot(nearest)
+		if stroke.taper > 0 && squared < distance {
+			progress = float64(i) + along
+		}
+		distance = min(distance, squared)
+	}
+	radius := stroke.radius
+	if stroke.taper > 0 {
+		segments := float64(len(stroke.points) - 1)
+		fromEnd := min(progress, segments-progress) / segments
+		radius *= 1 - stroke.taper*(1-maths.Smooth(0, .23, fromEnd))
 	}
 	halfPixel := max(0, footprint/2)
-	inside := max(0, stroke.radius*(1-stroke.feather)-halfPixel)
-	outside := stroke.radius + halfPixel
+	inside := max(0, radius*(1-stroke.feather)-halfPixel)
+	outside := radius + halfPixel
 	return (1 - maths.Smooth(inside, outside, math.Sqrt(distance))) *
-		stroke.radius / outside
+		radius / outside
 }

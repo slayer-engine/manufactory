@@ -41,6 +41,21 @@ marks, then fading unresolved fields away. Choose the base palette for
 the wider view. Footprint filtering uses a scalar width in the chart's
 units.
 
+## Healed scratches
+
+`pigment.NewScarRake` generates a group of roughly parallel curved
+scratches with tapered tips. Place `Centre` in the anatomy's rest chart
+and give it two local surface directions. `Along` orients the marks and `Across` orders
+them. Choose `Count`, `Length`, `Spacing` and `Radius` for the group. The
+seed varies each stroke's path, length and width within those dimensions.
+`Depth` limits the projection onto the surface and softens its edge.
+Choose it for the local curvature and distance to any nearby skin.
+
+Apply the mask in a `pigment.Scar` layer with the desired colour and
+opacity. The mark moves with the chart when the mesh deforms and changes
+diffuse colour only. The [adult cheek study](../sets/bioforms/adult-human-cheek-scar.yaml)
+pairs a three-stroke group with the same freckled skin without the scars.
+
 ## Mottling
 
 `pigment.Mottle` gives a signed local pigment shift. Its seed selects the
