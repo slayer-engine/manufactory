@@ -1,0 +1,186 @@
+package manufacture
+
+import (
+	"math"
+
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/thing"
+)
+
+const (
+	engineValve slot = gadgetTip + 1 + iota
+	enginePlug
+	engineInjector
+	engineCooler
+	engineTurboHousing
+	engineSupercharger
+	engineGenerator
+	engineHydraulicUnit
+	engineOilPump
+	engineOilTank
+	engineExhaustPort
+	engineChargeDuct
+	engineWaterLine
+	engineHydraulicLine
+	engineOilLine
+	engineCable
+	engineExhaustAir
+	engineExhaustPropane
+	engineBore
+	enginePiston
+)
+
+func dressVEngine(a *gadgetAssembly) {
+	a.tint(gadgetCasting, maths.RGB(.32, .38, .41))
+	a.tint(gadgetCover, maths.RGB(.36, .055, .042))
+	a.tint(gadgetExhaust, maths.RGB(.31, .16, .086))
+	for id, look := range map[slot]thing.Material{
+		engineValve:          {Name: "valve actuator", Colour: maths.RGB(.085, .39, .52), Gloss: .29},
+		enginePlug:           {Name: "ceramic plug cap", Colour: maths.RGB(.87, .83, .70), Gloss: .27},
+		engineInjector:       {Name: "direct injector", Colour: maths.RGB(.72, .46, .17), Gloss: .4},
+		engineCooler:         {Name: "structural air-water exchanger", Colour: maths.RGB(.51, .60, .64), Gloss: .36},
+		engineTurboHousing:   {Name: "turbo compressor housing", Colour: maths.RGB(.46, .57, .65), Gloss: .35},
+		engineSupercharger:   {Name: "centrifugal supercharger", Colour: maths.RGB(.68, .51, .27), Gloss: .36},
+		engineGenerator:      {Name: "crank generator", Colour: maths.RGB(.50, .48, .43), Gloss: .24},
+		engineHydraulicUnit:  {Name: "electrohydraulic module", Colour: maths.RGB(.10, .29, .41), Gloss: .27},
+		engineOilPump:        {Name: "electric dry-sump pump", Colour: maths.RGB(.48, .33, .20), Gloss: .27},
+		engineOilTank:        {Name: "oil reservoir", Colour: maths.RGB(.43, .32, .22), Gloss: .4},
+		engineExhaustPort:    {Name: "inert exhaust injection fitting", Colour: maths.RGB(.71, .30, .17), Gloss: .26},
+		engineChargeDuct:     {Name: "charge air duct", Colour: maths.RGB(.26, .47, .53), Gloss: .34},
+		engineWaterLine:      {Name: "exchanger water line", Colour: maths.RGB(.095, .28, .42), Gloss: .24},
+		engineHydraulicLine:  {Name: "valvetrain hydraulic line", Colour: maths.RGB(.13, .40, .53), Gloss: .25},
+		engineOilLine:        {Name: "dry-sump oil line", Colour: maths.RGB(.42, .26, .13), Gloss: .25},
+		engineCable:          {Name: "generator harness", Colour: maths.RGB(.11, .14, .16), Gloss: .20},
+		engineExhaustAir:     {Name: "inert exhaust air feed", Colour: maths.RGB(.36, .61, .65), Gloss: .24},
+		engineExhaustPropane: {Name: "inert exhaust propane feed", Colour: maths.RGB(.77, .48, .19), Gloss: .27},
+		engineBore:           {Name: "cylinder liner", Colour: maths.RGB(.32, .34, .35), Gloss: .36},
+		enginePiston:         {Name: "piston witness", Colour: maths.RGB(.70, .68, .60), Gloss: .46},
+	} {
+		material := look
+		a.object.dressed[id] = &material
+	}
+}
+
+func (e vEngineLayout) build(a *gadgetAssembly) {
+	dressVEngine(a)
+	b, length := e.bore, e.length()
+	a.feet(2.4*b, .33*b, length+.68*b)
+	a.casing(gadgetAt(0, .20*b, 0), gadgetBlack, 1.95*b, .52*b, length, .16*b)
+	a.casing(gadgetAt(0, .60*b, 0), gadgetCasting, 2.52*b, 1.20*b, length+.22*b, .22*b)
+	e.frontDrive(a)
+	for _, side := range []float64{-1, 1} {
+		e.cylinderBank(a, side)
+		if e.spec.HotVTwinTurbos {
+			e.turboBank(a, side)
+		}
+		if e.spec.StructuralIntercoolers {
+			e.intercooler(a, side)
+		}
+		e.intakes(a, side)
+	}
+	e.services(a)
+}
+
+func (e vEngineLayout) cylinderBank(a *gadgetAssembly, side float64) {
+	b, length := e.bore, e.length()
+	pose := e.bank(side)
+	deck := e.stroke + .96*b
+	exploded := e.spec.ExplodedCylinderBank && side > 0
+	if exploded {
+		deck += .84 * b
+	} else {
+		a.casing(pose, gadgetCasting, 1.24*b, deck, length, .18*b)
+	}
+	head := pose
+	head.Origin = pose.Out(maths.V(0, deck-.025*b, 0))
+	a.casing(head, gadgetCover, 1.51*b, .42*b, length+.16*b, .125*b)
+	for i := range e.spec.Cylinders / 2 {
+		z := e.station(i)
+		e.headFittings(a, pose, deck+.37*b, z)
+		if exploded {
+			e.openCylinder(a, pose, i, z)
+			continue
+		}
+		shoulder := pose
+		shoulder.Origin = pose.Out(maths.V(0, deck-.40*b, z))
+		a.casing(shoulder, gadgetCasting, 1.38*b, .29*b, .98*b, .12*b)
+	}
+}
+
+// openCylinder shows the specified bore as an actual opening. The first
+// two piston witnesses are parked at opposite ends of the full stroke.
+func (e vEngineLayout) openCylinder(a *gadgetAssembly, bank maths.Subspace, i int, z float64) {
+	b := e.bore
+	liner := bank
+	liner.Origin = bank.Out(maths.V(0, 0, z))
+	top, bottom := .81*b+e.stroke, .16*b
+	a.turned(liner, engineBore,
+		[2]float64{b / 2, bottom}, [2]float64{.59 * b, bottom},
+		[2]float64{.59 * b, top}, [2]float64{b / 2, top})
+	parked := .48*b + float64(i%2)*e.stroke
+	a.turned(liner, enginePiston,
+		[2]float64{0, parked - .13*b}, [2]float64{.47 * b, parked - .13*b},
+		[2]float64{.47 * b, parked}, [2]float64{0, parked})
+}
+
+func (e vEngineLayout) headFittings(a *gadgetAssembly, pose maths.Subspace, deck, z float64) {
+	b := e.bore
+	pad := pose
+	pad.Origin = pose.Out(maths.V(0, deck, z))
+	a.casing(pad, gadgetBlack, 1.21*b, .115*b, 1.13*b, .080*b)
+	base := deck + .10*b
+	// Readable witness caps show the population at each cylinder.
+	for i := range e.spec.ValvesPerCylinder {
+		angle := fullTurn * float64(i) / float64(e.spec.ValvesPerCylinder)
+		u, v := math.Sincos(angle)
+		point := maths.V(.37*b*u, base, z+.36*b*v)
+		top, radius := .13*b, .070*b
+		if e.spec.HydraulicValvetrain {
+			top, radius = .28*b, .091*b
+		}
+		a.rod(pose.Out(point), pose.Out(point.Add(maths.V(0, top, 0))), radius, engineValve)
+	}
+	for i := range e.spec.PlugsPerCylinder {
+		x := (float64(i) - float64(e.spec.PlugsPerCylinder-1)/2) * .157 * b
+		plug := maths.V(x, base, z+.052*b)
+		a.rod(pose.Out(plug), pose.Out(plug.Add(maths.V(0, .20*b, 0))), .058*b, enginePlug)
+	}
+	if e.spec.DirectInjection {
+		injector := maths.V(0, base, z-.14*b)
+		a.rod(pose.Out(injector), pose.Out(injector.Add(maths.V(0, .30*b, 0))), .059*b, engineInjector)
+	}
+}
+
+func (e vEngineLayout) intakes(a *gadgetAssembly, side float64) {
+	b, length := e.bore, e.length()
+	x := side * e.intakeX()
+	y := 3.38 * b
+	a.casing(gadgetAt(x, y-.32*b, 0), engineChargeDuct, .52*b, .43*b, length+.14*b, .12*b)
+	pose := e.bank(side)
+	for i := range e.spec.Cylinders / 2 {
+		z := e.station(i)
+		port := pose.Out(maths.V(-side*.34*b, e.stroke+1.13*b, z))
+		a.displayPipe(.12*b, engineChargeDuct, maths.V(x, y-.13*b, z),
+			maths.V(x-side*.36*b, y+.03*b, z), port)
+	}
+}
+
+func (e vEngineLayout) intakeX() float64 {
+	return 3.03*e.bore + .85*e.stroke
+}
+
+func (a *gadgetAssembly) displayPipe(radius float64, material slot, path ...maths.Vec) {
+	const elbowBands = 8
+	for i := 1; i < len(path); i++ {
+		a.rod(path[i-1], path[i], radius, material)
+		if i < len(path)-1 {
+			at := path[i]
+			a.turned(gadgetAt(at.X, at.Y, at.Z), material, displayJointProfile(radius, elbowBands)...)
+		}
+	}
+}
+
+func (a *gadgetAssembly) axialAt(at maths.Vec, role slot, profile ...[2]float64) {
+	pose := maths.NewSubspace(at, maths.Rotation(maths.XAxis, math.Pi/2), 1)
+	a.turned(pose, role, profile...)
+}

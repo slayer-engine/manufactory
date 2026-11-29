@@ -26,7 +26,15 @@ type engineGadget struct {
 }
 
 func gadgetEngineRows() map[string]maker {
+	if wideV12Error != nil {
+		panic(wideV12Error)
+	}
+	wide, err := VEngineDisplay(wideV12Spec)
+	if err != nil {
+		panic(err)
+	}
 	return map[string]maker{
+		WideV12Kind:            wide.how,
 		"merlin-v12":           engineGadget{0.55, 1.09, -1.20, 1.15, buildMerlin},
 		"desmosedici-stradale": engineGadget{0.37, 0.63, -0.41, 0.44, buildDesmosedici},
 		"detroit-diesel-8v-71": engineGadget{0.67, 1.16, -0.83, 0.85, buildDetroit},
@@ -97,7 +105,9 @@ func (a *gadgetAssembly) axial(height float64, role slot, profile ...[2]float64)
 type gadgetCasing struct{ width, height, depth, bevel float64 }
 
 func (shape gadgetCasing) skin(cut) surface {
-	x, z, clip := shape.width/2, shape.depth/2, shape.bevel
+	x, z := shape.width/2, shape.depth/2
+	// Keep the inset end ring's straight edges positive on thin parts.
+	clip := min(shape.bevel, .32*shape.width, .32*shape.depth, .45*shape.height)
 	ring := func(y, inset float64) []maths.Vec {
 		w, d := x-inset, z-inset
 		return []maths.Vec{

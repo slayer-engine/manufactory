@@ -27,8 +27,7 @@ func buildMerlin(a *gadgetAssembly) {
 	}
 
 	for _, side := range []float64{-1, 1} {
-		pose := maths.NewSubspace(maths.V(side*.09, .39, -.04),
-			maths.Rotation(maths.ZAxis, -side*30*maths.Degree), 1)
+		pose := vBankPose(side, 60, maths.V(side*.09, .39, -.04))
 		a.casing(pose, gadgetCasting, .29, .57, 1.49, .044)
 		cover := pose
 		cover.Origin = pose.Out(maths.V(0, .55, 0))
@@ -101,8 +100,7 @@ func buildDetroit(a *gadgetAssembly) {
 	a.axial(.46, gadgetBlack, [2]float64{0, -.82}, [2]float64{.18, -.82},
 		[2]float64{.18, -.68}, [2]float64{0, -.68})
 	for _, side := range []float64{-1, 1} {
-		pose := maths.NewSubspace(maths.V(side*.12, .53, 0),
-			maths.Rotation(maths.ZAxis, -side*30*maths.Degree), 1)
+		pose := vBankPose(side, 60, maths.V(side*.12, .53, 0))
 		a.casing(pose, gadgetCasting, .36, .30, 1.23, .046)
 		cover := pose
 		cover.Origin = pose.Out(maths.V(0, .29, 0))

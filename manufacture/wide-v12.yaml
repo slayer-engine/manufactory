@@ -1,0 +1,15 @@
+# Jane's Wide V12 concept. Package sizes and finishes are authored display geometry.
+cylinders: 12
+bank-angle-deg: 120
+bore-mm: 125
+stroke-mm: 45
+valves-per-cylinder: 5
+plugs-per-cylinder: 3
+direct-injection: true
+hydraulic-valvetrain: true
+crank-centrifugal-supercharger: true
+hot-v-twin-turbos: true
+structural-air-water-intercoolers: true
+crank-generator: true
+electric-dry-sump: true
+exhaust-injection-displays: true
