@@ -21,6 +21,10 @@ type Pose struct {
 	Root     maths.Subspace
 	Parts    []Part
 	Features []Feature
+	// SurfaceSight confirms that the closest scene surface from eye to
+	// sample is the posed feature surface at the sample. Both positions
+	// are in scene space. Set it for the time sampled by the source.
+	SurfaceSight func(eye, sample maths.Vec) bool
 }
 
 // Source supplies posed geometry at the renderer's scene time.
@@ -63,12 +67,13 @@ type tracker struct {
 
 // Shot is a checked pinhole camera framing one sampled pose.
 type Shot struct {
-	eye      maths.Subspace
-	target   maths.Vec
-	up       maths.Vec
-	wide     float64
-	view     View
-	features []FeatureSpan
+	eye        maths.Subspace
+	target     maths.Vec
+	up         maths.Vec
+	wide       float64
+	view       View
+	features   []FeatureSpan
+	visibility []FeatureVisibility
 }
 
 // Eye is the camera placement in scene space.
@@ -181,6 +186,9 @@ func (tracking *tracker) sample(at time.Duration) (posedBounds, error) {
 		return posedBounds{}, fmt.Errorf("framing pose at %s: %w", at, err)
 	}
 	if tracking.settings.Features != (FeatureSettings{}) {
+		if tracking.settings.Features.MinVisibleFraction > 0 && pose.SurfaceSight == nil {
+			return posedBounds{}, fmt.Errorf("framing pose at %s: feature visibility needs a scene surface test", at)
+		}
 		if err := bounds.addFeatures(pose); err != nil {
 			return posedBounds{}, fmt.Errorf("framing pose at %s: %w", at, err)
 		}
