@@ -77,11 +77,10 @@ func (e vEngineLayout) turboBank(a *gadgetAssembly, side float64) {
 	e.installComponent(a, "turbocharger", side, 0)
 	turbo := e.turboPorts(side)
 
-	pose := e.bank(side)
 	rail := func(z float64) maths.Vec { return maths.V(side*.66*b, 2.83*b+e.stroke/2, z) }
 	for i := range e.spec.Cylinders / 2 {
 		z := e.station(i)
-		port := pose.Out(maths.V(side*.62*b, e.stroke+.78*b, z))
+		port := e.headExhaust(side, z)
 		a.displayPipe(.099*b, gadgetExhaust, port, port.Add(maths.V(-side*.21*b, .20*b, 0)), rail(z))
 	}
 	a.displayPipe(.20*b, gadgetExhaust, rail(e.station(0)-.23*b),

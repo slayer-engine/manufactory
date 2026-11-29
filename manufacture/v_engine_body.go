@@ -32,6 +32,10 @@ const (
 	engineRod
 	engineCrank
 	engineFuelRail
+	engineIntakeFace
+	engineExhaustFace
+	enginePlugNose
+	engineInjectorNose
 )
 
 func dressVEngine(a *gadgetAssembly) {
@@ -63,6 +67,10 @@ func dressVEngine(a *gadgetAssembly) {
 		engineRod:            {Name: "connecting rod", Colour: maths.RGB(.37, .39, .42), Gloss: .36},
 		engineCrank:          {Name: "crankshaft", Colour: maths.RGB(.29, .33, .36), Gloss: .43},
 		engineFuelRail:       {Name: "fuel manifold", Colour: maths.RGB(.63, .38, .13), Gloss: .36},
+		engineIntakeFace:     {Name: "intake valve face", Colour: maths.RGB(.68, .71, .72), Gloss: .32},
+		engineExhaustFace:    {Name: "exhaust valve face", Colour: maths.RGB(.49, .34, .24), Gloss: .26},
+		enginePlugNose:       {Name: "spark-plug nose", Colour: maths.RGB(.90, .84, .66), Gloss: .28},
+		engineInjectorNose:   {Name: "injector tip", Colour: maths.RGB(.76, .43, .16), Gloss: .28},
 	} {
 		material := look
 		a.object.dressed[id] = &material
@@ -128,34 +136,6 @@ func (e vEngineLayout) openCylinder(a *gadgetAssembly, bank maths.Subspace, z fl
 	a.turned(liner, engineBore,
 		[2]float64{b / 2, bottom}, [2]float64{.59 * b, bottom},
 		[2]float64{.59 * b, top}, [2]float64{b / 2, top})
-}
-
-func (e vEngineLayout) headFittings(a *gadgetAssembly, pose maths.Subspace, deck, z float64) {
-	b := e.bore
-	pad := pose
-	pad.Origin = pose.Out(maths.V(0, deck, z))
-	a.casing(pad, gadgetBlack, 1.21*b, .115*b, 1.13*b, .080*b)
-	base := deck + .10*b
-	// Readable witness caps show the population at each cylinder.
-	for i := range e.spec.ValvesPerCylinder {
-		angle := fullTurn * float64(i) / float64(e.spec.ValvesPerCylinder)
-		u, v := math.Sincos(angle)
-		point := maths.V(.37*b*u, base, z+.36*b*v)
-		top, radius := .13*b, .070*b
-		if e.spec.HydraulicValvetrain {
-			top, radius = .28*b, .091*b
-		}
-		a.rod(pose.Out(point), pose.Out(point.Add(maths.V(0, top, 0))), radius, engineValve)
-	}
-	for i := range e.spec.PlugsPerCylinder {
-		x := (float64(i) - float64(e.spec.PlugsPerCylinder-1)/2) * .157 * b
-		plug := maths.V(x, base, z+.052*b)
-		a.rod(pose.Out(plug), pose.Out(plug.Add(maths.V(0, .20*b, 0))), .058*b, enginePlug)
-	}
-	if e.spec.DirectInjection {
-		injector := maths.V(0, base, z-.14*b)
-		a.rod(pose.Out(injector), pose.Out(injector.Add(maths.V(0, .30*b, 0))), .059*b, engineInjector)
-	}
 }
 
 func (e vEngineLayout) intakes(a *gadgetAssembly, side float64) {

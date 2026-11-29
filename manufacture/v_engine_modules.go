@@ -40,7 +40,8 @@ func (e vEngineLayout) component(name string, side float64, i int) vEngineCompon
 	case "cylinder-head":
 		p.ref.Installed = e.headFrame(side)
 		for j := range e.spec.Cylinders / 2 {
-			anchor(fmt.Sprintf("intake-%d", j+1), e.headIntake(side, e.station(j)))
+			world[fmt.Sprintf("intake-%d", j+1)] = e.headPortFrame(side, e.station(j), true)
+			world[fmt.Sprintf("exhaust-%d", j+1)] = e.headPortFrame(side, e.station(j), false)
 			if e.spec.HydraulicValvetrain {
 				anchor(fmt.Sprintf("hydraulic-%d", j+1), e.serviceBranch(side, true, e.station(j)))
 			}
@@ -53,7 +54,7 @@ func (e vEngineLayout) component(name string, side float64, i int) vEngineCompon
 		p.ref.Installed = engineFrameAt(e.intakeIn(side))
 		anchor("charge-in", e.intakeIn(side))
 		for j := range e.spec.Cylinders / 2 {
-			anchor(fmt.Sprintf("runner-%d", j+1), e.headIntake(side, e.station(j)))
+			world[fmt.Sprintf("runner-%d", j+1)] = e.headPortFrame(side, e.station(j), true)
 		}
 		p.draw = func(a *gadgetAssembly) { e.intakes(a, side) }
 	case "supercharger":
@@ -121,22 +122,9 @@ func (e vEngineLayout) headFrame(side float64) maths.Subspace {
 	return frame
 }
 
-func (e vEngineLayout) cylinderHead(a *gadgetAssembly, side float64) {
-	b := e.bore
-	frame := e.headFrame(side)
-	a.casing(frame, gadgetCover, 1.51*b, .42*b, e.length()+.16*b, .125*b)
-	for i := range e.spec.Cylinders / 2 {
-		e.headFittings(a, frame, .395*b, e.station(i))
-	}
-}
-
-func (e vEngineLayout) headIntake(side, z float64) maths.Vec {
-	return e.headFrame(side).Out(maths.V(-side*.34*e.bore, .195*e.bore, z))
-}
-
 func (e vEngineLayout) injectorTip(side, z float64) maths.Vec {
 	b := e.bore
-	return e.headFrame(side).Out(maths.V(0, .795*b, z-.14*b))
+	return e.headFrame(side).Out(maths.V(0, .53*b, z-.139*b))
 }
 
 func (e vEngineLayout) serviceRailPoint(side float64, hydraulic bool, z float64) maths.Vec {
@@ -145,7 +133,7 @@ func (e vEngineLayout) serviceRailPoint(side float64, hydraulic bool, z float64)
 	if hydraulic {
 		x = -x
 	}
-	return e.headFrame(side).Out(maths.V(x, .76*b, z))
+	return e.headFrame(side).Out(maths.V(x, .59*b, z))
 }
 
 func (e vEngineLayout) serviceBranch(side float64, hydraulic bool, z float64) maths.Vec {
@@ -153,7 +141,7 @@ func (e vEngineLayout) serviceBranch(side float64, hydraulic bool, z float64) ma
 		return e.injectorTip(side, z)
 	}
 	b := e.bore
-	return e.headFrame(side).Out(maths.V(-side*.32*b, .72*b, z+.12*b))
+	return e.headFrame(side).Out(maths.V(-side*.46*b, .507*b, z+.12*b))
 }
 
 func (e vEngineLayout) serviceManifold(a *gadgetAssembly, side float64, hydraulic bool) {
