@@ -105,7 +105,8 @@ func TestExplodedVEngineShowsTheBoreAndFullStroke(t *testing.T) {
 			}
 			liners++
 		case enginePiston:
-			crowns = append(crowns, part.shape.(roundProfile).points[2][1])
+			layout := engineLayout(spec)
+			crowns = append(crowns, layout.bank(1).In(part.space.Origin).Y)
 		}
 	}
 	if liners != 6 || len(crowns) != 6 || math.Abs(crowns[1]-crowns[0]-.045) > 1e-12 {

@@ -28,6 +28,10 @@ const (
 	engineExhaustPropane
 	engineBore
 	enginePiston
+	engineWheel
+	engineRod
+	engineCrank
+	engineFuelRail
 )
 
 func dressVEngine(a *gadgetAssembly) {
@@ -55,6 +59,10 @@ func dressVEngine(a *gadgetAssembly) {
 		engineExhaustPropane: {Name: "inert exhaust propane feed", Colour: maths.RGB(.77, .48, .19), Gloss: .27},
 		engineBore:           {Name: "cylinder liner", Colour: maths.RGB(.32, .34, .35), Gloss: .36},
 		enginePiston:         {Name: "piston witness", Colour: maths.RGB(.70, .68, .60), Gloss: .46},
+		engineWheel:          {Name: "turbo wheel", Colour: maths.RGB(.66, .65, .63), Gloss: .47},
+		engineRod:            {Name: "connecting rod", Colour: maths.RGB(.37, .39, .42), Gloss: .36},
+		engineCrank:          {Name: "crankshaft", Colour: maths.RGB(.29, .33, .36), Gloss: .43},
+		engineFuelRail:       {Name: "fuel manifold", Colour: maths.RGB(.63, .38, .13), Gloss: .36},
 	} {
 		material := look
 		a.object.dressed[id] = &material
@@ -67,6 +75,7 @@ func (e vEngineLayout) build(a *gadgetAssembly) {
 	a.feet(2.4*b, .33*b, length+.68*b)
 	a.casing(gadgetAt(0, .20*b, 0), gadgetBlack, 1.95*b, .52*b, length, .16*b)
 	a.casing(gadgetAt(0, .60*b, 0), gadgetCasting, 2.52*b, 1.20*b, length+.22*b, .22*b)
+	e.installComponent(a, "crankshaft", 0, 0)
 	e.frontDrive(a)
 	for _, side := range []float64{-1, 1} {
 		e.cylinderBank(a, side)
@@ -76,7 +85,10 @@ func (e vEngineLayout) build(a *gadgetAssembly) {
 		if e.spec.StructuralIntercoolers {
 			e.intercooler(a, side)
 		}
-		e.intakes(a, side)
+		e.installComponent(a, "intake-manifold", side, 0)
+		if e.spec.DirectInjection {
+			e.installComponent(a, "fuel-manifold", side, 0)
+		}
 	}
 	e.services(a)
 }
@@ -91,14 +103,13 @@ func (e vEngineLayout) cylinderBank(a *gadgetAssembly, side float64) {
 	} else {
 		a.casing(pose, gadgetCasting, 1.24*b, deck, length, .18*b)
 	}
-	head := pose
-	head.Origin = pose.Out(maths.V(0, deck-.025*b, 0))
-	a.casing(head, gadgetCover, 1.51*b, .42*b, length+.16*b, .125*b)
+	e.installComponent(a, "cylinder-head", side, 0)
 	for i := range e.spec.Cylinders / 2 {
 		z := e.station(i)
-		e.headFittings(a, pose, deck+.37*b, z)
 		if exploded {
-			e.openCylinder(a, pose, i, z)
+			e.openCylinder(a, pose, z)
+			e.installComponent(a, "piston", side, i)
+			e.installComponent(a, "connecting-rod", side, i)
 			continue
 		}
 		shoulder := pose
@@ -109,7 +120,7 @@ func (e vEngineLayout) cylinderBank(a *gadgetAssembly, side float64) {
 
 // openCylinder shows the specified bore as an actual opening. The first
 // two piston witnesses are parked at opposite ends of the full stroke.
-func (e vEngineLayout) openCylinder(a *gadgetAssembly, bank maths.Subspace, i int, z float64) {
+func (e vEngineLayout) openCylinder(a *gadgetAssembly, bank maths.Subspace, z float64) {
 	b := e.bore
 	liner := bank
 	liner.Origin = bank.Out(maths.V(0, 0, z))
@@ -117,10 +128,6 @@ func (e vEngineLayout) openCylinder(a *gadgetAssembly, bank maths.Subspace, i in
 	a.turned(liner, engineBore,
 		[2]float64{b / 2, bottom}, [2]float64{.59 * b, bottom},
 		[2]float64{.59 * b, top}, [2]float64{b / 2, top})
-	parked := .48*b + float64(i%2)*e.stroke
-	a.turned(liner, enginePiston,
-		[2]float64{0, parked - .13*b}, [2]float64{.47 * b, parked - .13*b},
-		[2]float64{.47 * b, parked}, [2]float64{0, parked})
 }
 
 func (e vEngineLayout) headFittings(a *gadgetAssembly, pose maths.Subspace, deck, z float64) {
@@ -156,10 +163,9 @@ func (e vEngineLayout) intakes(a *gadgetAssembly, side float64) {
 	x := side * e.intakeX()
 	y := 3.38 * b
 	a.casing(gadgetAt(x, y-.32*b, 0), engineChargeDuct, .52*b, .43*b, length+.14*b, .12*b)
-	pose := e.bank(side)
 	for i := range e.spec.Cylinders / 2 {
 		z := e.station(i)
-		port := pose.Out(maths.V(-side*.34*b, e.stroke+1.13*b, z))
+		port := e.headIntake(side, z)
 		a.displayPipe(.12*b, engineChargeDuct, maths.V(x, y-.13*b, z),
 			maths.V(x-side*.36*b, y+.03*b, z), port)
 	}

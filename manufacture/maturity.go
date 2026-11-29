@@ -213,6 +213,8 @@ func familyOf(how maker) string {
 		return "boat"
 	case j58Engine, engineGadget:
 		return "engine"
+	case engineComponentMaker:
+		return "engine component"
 	case scaleHuman:
 		return "scale reference"
 	case whaleSwim, whaleStill, reptileStudy, sealKind,

@@ -28,7 +28,7 @@ func (a *gadgetAssembly) compressor(at maths.Vec, radius float64, role slot) {
 
 func (e vEngineLayout) frontDrive(a *gadgetAssembly) {
 	b, front := e.bore, -e.length()/2
-	crank := maths.V(0, 1.12*b, front)
+	crank := maths.V(0, e.crankAxisY(), front)
 	a.axialAt(crank, gadgetHardware, [2]float64{0, -.70 * b}, [2]float64{.22 * b, -.70 * b},
 		[2]float64{.36 * b, -.55 * b}, [2]float64{.36 * b, .12 * b}, [2]float64{0, .12 * b})
 	if !e.spec.CrankSupercharger && !e.spec.CrankGenerator {
@@ -36,16 +36,18 @@ func (e vEngineLayout) frontDrive(a *gadgetAssembly) {
 	}
 	a.casing(gadgetAt(0, .68*b, front-.52*b), gadgetBlack, 2.1*b, 1.15*b, .37*b, .14*b)
 	if e.spec.CrankSupercharger {
-		at := maths.V(-.18*b, 2.20*b, front-1.50*b)
-		a.compressor(at, .78*b, engineSupercharger)
+		at := e.superchargerAt()
+		e.installComponent(a, "supercharger", 0, 0)
 		a.displayPipe(.26*b, gadgetCasting, crank.Add(maths.V(0, 0, -.53*b)),
 			maths.V(-.18*b, 1.44*b, front-.68*b), at.Add(maths.V(0, -.45*b, .30*b)))
+		outlet := e.superchargerOutlet()
+		junction := outlet.Add(maths.V(0, .17*b, -.31*b))
+		a.rod(outlet, junction, e.superchargerOutletRadius(), engineChargeDuct)
 		for _, side := range []float64{-1, 1} {
-			junction := maths.V(-.18*b, 2.96*b, front-1.32*b)
 			out := maths.V(side*1.37*b, 3.47*b, front-.58*b)
 			target := maths.V(side*e.intakeX(), 3.21*b, front+.03*b)
 			if e.spec.HotVTwinTurbos {
-				target = e.turboAt(side).Add(maths.V(0, 0, -.27*b))
+				target = e.turboPorts(side).coldIn
 			}
 			// The two branches start at a single display header.
 			a.displayPipe(.16*b, engineChargeDuct, junction, out, target)
@@ -66,19 +68,14 @@ func (e vEngineLayout) generatorAt() maths.Vec {
 }
 
 func (e vEngineLayout) turboAt(side float64) maths.Vec {
-	return maths.V(side*.74*e.bore, 3.71*e.bore+e.stroke/2, -e.length()*.21)
+	return maths.V(side*max(.74*e.bore, 1.09*e.turboCaseRadius()),
+		max(3.71*e.bore+e.stroke/2, 1.14*e.turboCaseRadius()), -e.length()*.21)
 }
 
 func (e vEngineLayout) turboBank(a *gadgetAssembly, side float64) {
 	b, length := e.bore, e.length()
-	compressor := e.turboAt(side)
-	a.compressor(compressor, .62*b, engineTurboHousing)
-	hot := maths.V(side*.74*b, compressor.Y, .16*length)
-	a.displayPipe(.19*b, gadgetBlack, compressor.Add(maths.V(0, 0, .21*b)),
-		hot.Add(maths.V(0, 0, -.18*b)))
-	a.axialAt(hot, gadgetExhaust, [2]float64{.25 * b, -.31 * b}, [2]float64{.48 * b, -.31 * b},
-		[2]float64{.62 * b, -.13 * b}, [2]float64{.59 * b, .31 * b},
-		[2]float64{.35 * b, .42 * b}, [2]float64{.25 * b, .42 * b})
+	e.installComponent(a, "turbocharger", side, 0)
+	turbo := e.turboPorts(side)
 
 	pose := e.bank(side)
 	rail := func(z float64) maths.Vec { return maths.V(side*.66*b, 2.83*b+e.stroke/2, z) }
@@ -88,14 +85,14 @@ func (e vEngineLayout) turboBank(a *gadgetAssembly, side float64) {
 		a.displayPipe(.099*b, gadgetExhaust, port, port.Add(maths.V(-side*.21*b, .20*b, 0)), rail(z))
 	}
 	a.displayPipe(.20*b, gadgetExhaust, rail(e.station(0)-.23*b),
-		rail(hot.Z), hot.Add(maths.V(0, -.38*b, -.05*b)))
-	outlet := maths.V(side*1.07*b, hot.Y+.25*b, length/2+.54*b)
-	a.displayPipe(.23*b, gadgetExhaust, hot.Add(maths.V(0, 0, .39*b)),
-		maths.V(side*.74*b, hot.Y+.19*b, length/2-.26*b), outlet)
+		rail(turbo.hotIn.Z), turbo.hotIn)
+	outlet := e.exhaustOutlet(side)
+	a.displayPipe(.23*b, gadgetExhaust, turbo.hotOut,
+		maths.V(turbo.hotOut.X, turbo.hotOut.Y+.19*b, length/2-.26*b), outlet)
 	a.axialAt(outlet, gadgetHardware, [2]float64{.20 * b, -.04 * b}, [2]float64{.252 * b, -.04 * b},
 		[2]float64{.252 * b, .29 * b}, [2]float64{.20 * b, .29 * b})
 	if e.spec.ExhaustInjectionDisplays {
-		e.exhaustFittings(a, side, rail(hot.Z), outlet)
+		e.installComponent(a, "propane-air-manifold", side, 0)
 	}
 	if !e.spec.StructuralIntercoolers {
 		e.chargeOutlet(a, side, 3.25*b)
@@ -104,14 +101,26 @@ func (e vEngineLayout) turboBank(a *gadgetAssembly, side float64) {
 
 func (e vEngineLayout) chargeOutlet(a *gadgetAssembly, side, height float64) {
 	b, length := e.bore, e.length()
-	from := e.turboAt(side).Add(maths.V(side*.52*b, .05*b, .12*b))
+	from := e.turboPorts(side).coldOut
 	a.displayPipe(.23*b, engineChargeDuct, from,
 		maths.V(side*1.75*b, from.Y+.12*b, from.Z),
 		maths.V(side*2.36*b, height+.15*b, -length/2-.38*b),
-		maths.V(side*e.intakeX(), height, -length/2-.25*b))
+		e.coolerIn(side, height))
 }
 
 func (e vEngineLayout) intercooler(a *gadgetAssembly, side float64) {
+	b, length := e.bore, e.length()
+	x := side * e.intakeX()
+	e.installComponent(a, "intercooler", side, 0)
+	for _, z := range []float64{-.32 * length, .32 * length} {
+		a.rod(maths.V(side*1.15*b, .25*b, z), maths.V(x, 1.90*b, z), .14*b, gadgetCasting)
+	}
+	e.chargeOutlet(a, side, 2.45*b)
+	a.displayPipe(.21*b, engineChargeDuct, e.coolerOut(side),
+		maths.V(x, 3.16*b, length/2+.38*b), e.intakeIn(side))
+}
+
+func (e vEngineLayout) intercoolerCore(a *gadgetAssembly, side float64) {
 	b, length := e.bore, e.length()
 	x := side * e.intakeX()
 	a.casing(gadgetAt(x, 1.82*b, 0), engineCooler, 1.19*b, 1.16*b, length+.31*b, .20*b)
@@ -122,15 +131,10 @@ func (e vEngineLayout) intercooler(a *gadgetAssembly, side float64) {
 		a.rod(maths.V(xOutside+side*.067*b, 2.07*b, length*.84*(z-.5)),
 			maths.V(xOutside+side*.067*b, 2.74*b, length*.84*(z-.5)), .019*b, gadgetHardware)
 	}
-	for _, z := range []float64{-.32 * length, .32 * length} {
-		a.rod(maths.V(side*1.15*b, .25*b, z), maths.V(x, 1.90*b, z), .14*b, gadgetCasting)
-	}
-	a.axialAt(maths.V(x, 2.45*b, -length/2), gadgetHardware,
-		[2]float64{.19 * b, -.44 * b}, [2]float64{.28 * b, -.44 * b},
-		[2]float64{.28 * b, -.05 * b}, [2]float64{.19 * b, -.05 * b})
-	e.chargeOutlet(a, side, 2.45*b)
-	a.displayPipe(.21*b, engineChargeDuct, maths.V(x, 2.62*b, length/2+.10*b),
-		maths.V(x, 3.16*b, length/2+.38*b), maths.V(x, 3.26*b, length/2-.07*b))
+	a.axialAt(e.coolerIn(side, 2.45*b), gadgetHardware,
+		[2]float64{.19 * b, -.19 * b}, [2]float64{.28 * b, -.19 * b},
+		[2]float64{.28 * b, .20 * b}, [2]float64{.19 * b, .20 * b})
+	a.rod(e.coolerOut(side).Add(maths.V(0, 0, -.13*b)), e.coolerOut(side), .23*b, gadgetHardware)
 	a.displayPipe(.063*b, engineWaterLine, maths.V(xOutside, 2.18*b, length/2),
 		maths.V(xOutside+side*.10*b, 1.71*b, length/2+.20*b),
 		maths.V(side*1.28*b, 1.46*b, length/2+.44*b))
@@ -140,9 +144,9 @@ func (e vEngineLayout) exhaustFittings(a *gadgetAssembly, side float64, upstream
 	b := e.bore
 	// Visible, inert exhibit hardware. These two external lines and
 	// the bosses carry no flow, combustion or control settings.
-	rail := maths.V(side*1.55*b, 3.31*b, e.length()*.37)
+	rail := e.exhaustRail(side)
 	for _, port := range []maths.Vec{upstream, downstream} {
-		witness := port.Add(maths.V(side*.24*b, .07*b, 0))
+		witness := e.exhaustWitness(side, port)
 		a.rod(port.Add(maths.V(side*.16*b, .03*b, 0)), witness, .081*b, engineExhaustPort)
 		a.displayPipe(.038*b, gadgetHardware, witness, maths.V(rail.X, rail.Y, port.Z), rail)
 	}
@@ -166,11 +170,9 @@ func (e vEngineLayout) services(a *gadgetAssembly) {
 				maths.V(1.22*b, .86*b, rear-.12*b), maths.V(-.73*b, .86*b, rear+.47*b), pump)
 		}
 		for _, side := range []float64{-1, 1} {
-			pose := e.bank(side)
-			lead := pose.Out(maths.V(side*.48*b, e.stroke+1.30*b, rear))
-			end := pose.Out(maths.V(side*.48*b, e.stroke+1.30*b, -rear))
+			e.installComponent(a, "hydraulic-manifold", side, 0)
 			a.displayPipe(.044*b, engineHydraulicLine, pump.Add(maths.V(0, .36*b, 0)),
-				maths.V(side*1.33*b, 1.58*b, rear+.50*b), lead, end)
+				maths.V(side*1.33*b, 1.58*b, rear+.50*b), e.serviceRailPoint(side, true, rear))
 		}
 	}
 	if e.spec.ElectricDrySump {

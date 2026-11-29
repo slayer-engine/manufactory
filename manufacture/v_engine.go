@@ -29,7 +29,12 @@ type VEngineDisplaySpec struct {
 	DirectInjection          bool    `yaml:"direct-injection"`
 	HydraulicValvetrain      bool    `yaml:"hydraulic-valvetrain"`
 	CrankSupercharger        bool    `yaml:"crank-centrifugal-supercharger"`
+	SuperchargerVoluteIn     float64 `yaml:"supercharger-volute-in"`
+	SuperchargerOutletIn     float64 `yaml:"supercharger-outlet-in"`
+	SuperchargerFlowCFM      float64 `yaml:"supercharger-flow-cfm"`
 	HotVTwinTurbos           bool    `yaml:"hot-v-twin-turbos"`
+	TurboCompressorMM        float64 `yaml:"turbo-compressor-mm"`
+	TurboTurbineMM           float64 `yaml:"turbo-turbine-mm"`
 	StructuralIntercoolers   bool    `yaml:"structural-air-water-intercoolers"`
 	CrankGenerator           bool    `yaml:"crank-generator"`
 	ElectricDrySump          bool    `yaml:"electric-dry-sump"`
@@ -81,6 +86,15 @@ func (spec VEngineDisplaySpec) check() error {
 	if (spec.StructuralIntercoolers || spec.ExhaustInjectionDisplays) && !spec.HotVTwinTurbos {
 		return fmt.Errorf("engine display needs the paired turbos for these cooler or exhaust fittings")
 	}
+	if spec.TurboCompressorMM != 0 && !bounded(spec.TurboCompressorMM, 20, 300) ||
+		spec.TurboTurbineMM != 0 && !bounded(spec.TurboTurbineMM, 20, 300) {
+		return fmt.Errorf("engine display wheel diameters must be 20–300 mm")
+	}
+	if spec.SuperchargerVoluteIn != 0 && !bounded(spec.SuperchargerVoluteIn, 2, 20) ||
+		spec.SuperchargerOutletIn != 0 && !bounded(spec.SuperchargerOutletIn, 1, 12) ||
+		spec.SuperchargerFlowCFM != 0 && !bounded(spec.SuperchargerFlowCFM, 1, 20000) {
+		return fmt.Errorf("engine display supercharger dimensions or reference flow outside their ranges")
+	}
 	if spec.ElectricDrySump && !spec.CrankGenerator {
 		return fmt.Errorf("engine display needs the generator for the electric dry-sump module")
 	}
@@ -98,13 +112,21 @@ func VEngineDisplay(spec VEngineDisplaySpec) (Kind, error) {
 	if err := spec.check(); err != nil {
 		return Kind{}, err
 	}
-	layout := vEngineLayout{spec: spec, bore: spec.BoreMM / 1000, stroke: spec.StrokeMM / 1000}
+	layout := engineLayout(spec)
 	b := layout.bore
 	half := layout.length() / 2
+	outlet := layout.superchargerOutletRadius()
 	return kind{name: VEngineDisplayKind, how: engineGadget{
-		halfWidth: 4.65*b + layout.stroke, height: 5.8*b + layout.stroke,
-		front: -half - 3.1*b, rear: half + 2.25*b, build: layout.build,
+		halfWidth: max(4.65*b+layout.stroke, 2.5*layout.turboCaseRadius(), math.Abs(layout.superchargerOutlet().X)+1.13*outlet),
+		height:    max(5.8*b+layout.stroke, layout.turboAt(1).Y+layout.turboCaseRadius(), layout.superchargerOutlet().Y+1.13*outlet+.17*b),
+		front:     min(-half-3.1*b, layout.superchargerAt().Z-layout.superchargerRadius(), layout.superchargerOutlet().Z-outlet-.31*b),
+		rear:      max(half+2.25*b, layout.turboPorts(1).hotOut.Z+.21*b),
+		build:     layout.build,
 	}}, nil
+}
+
+func engineLayout(spec VEngineDisplaySpec) vEngineLayout {
+	return vEngineLayout{spec: spec, bore: spec.BoreMM / 1000, stroke: spec.StrokeMM / 1000}
 }
 
 type vEngineLayout struct {

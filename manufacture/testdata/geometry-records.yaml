@@ -1,4 +1,4 @@
-# Authored population: 203 kinds, seeds 5/11 and four requested details.
+# Authored population: 214 kinds, seeds 5/11 and four requested details.
 # Original: 144 cases, 78 geometries, 66 refusals, kept byte-identical.
 # Spacecraft additions: 40 cases, all supported geometry, including Roman.
 # Ground additions: 32 cases, all supported geometry.
@@ -38,6 +38,8 @@
 # Repaired-f8 scavenged assembly: 3 geometry cases; see its separate provenance.
 # Gadgets: six new kinds (48 supported cases). The two J58 kinds were
 # recaptured for the authored 130 mm bypasses and 1.58 m display envelope.
-cases: 1624
-geometries: 1392
+# Wide V12 kit: eleven standalone kinds (88 supported cases). The whole
+# Wide V12 was recaptured after modular placement and the rotor changes.
+cases: 1712
+geometries: 1480
 refusals: 232
