@@ -94,9 +94,9 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 			}
 		}
 	}
-	model.headVertices.ringsEnd = len(model.vertices)
 	vertex := humanHead[len(humanHead)-1]
 	crown := model.headVertex(maths.V(0, vertex.y, vertex.front), fixedWeight("head"))
+	model.headVertices.crown = crown
 	model.cap(grid[len(grid)-1], crown)
 	for i, side := range humanSides {
 		model.lashMargins[i] = side.orbit().lids(model, sockets[i].headRim(grid))
@@ -109,7 +109,6 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 		}
 		model.earFaces[1] = len(model.faces)
 	}
-	model.headVertices.end = len(model.vertices)
 }
 
 func (opening socket) headRim(grid [][]int) []int {

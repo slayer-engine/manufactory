@@ -9,13 +9,13 @@ import (
 )
 
 type headVertices struct {
-	first, ringsEnd, end int
+	first, crown int
 }
 
 // FeaturePose supplies a fitted head region and facial feature samples for
 // this native pose at its scene placement. The feature samples use the actual
 // posed skin vertices from the two eyelid margins, the authored nasal relief
-// and the lip contour. The region bounds the native head skin. Attachments
+// and the lip contour. The region bounds the exterior head rings and crown. Attachments
 // such as hair and glasses may extend beyond it or obscure the features.
 func (pose *HumanPose) FeaturePose(root maths.Subspace) (framing.Pose, error) {
 	if pose == nil || pose.human == nil {
@@ -32,7 +32,9 @@ func (pose *HumanPose) FeaturePose(root maths.Subspace) (framing.Pose, error) {
 	}, 1)
 	vertices := pose.human.headVertices
 	bounds := maths.Box{Min: placement.In(pose.points[vertices.first]), Max: placement.In(pose.points[vertices.first])}
-	for _, world := range pose.points[vertices.first+1 : vertices.end] {
+	// The crown follows the exterior rings. Later vertices include interior
+	// lid and nasal lining, which should not drive the exterior framing.
+	for _, world := range pose.points[vertices.first+1 : vertices.crown+1] {
 		point := placement.In(world)
 		bounds.Min = maths.V(min(bounds.Min.X, point.X), min(bounds.Min.Y, point.Y), min(bounds.Min.Z, point.Z))
 		bounds.Max = maths.V(max(bounds.Max.X, point.X), max(bounds.Max.Y, point.Y), max(bounds.Max.Z, point.Z))
@@ -49,7 +51,7 @@ func (pose *HumanPose) FeaturePose(root maths.Subspace) (framing.Pose, error) {
 			}
 		}
 	}
-	for i := vertices.first; i < vertices.ringsEnd; i++ {
+	for i := vertices.first; i < vertices.crown; i++ {
 		chart := pose.human.chart[i]
 		if chart.Z <= 0 {
 			continue

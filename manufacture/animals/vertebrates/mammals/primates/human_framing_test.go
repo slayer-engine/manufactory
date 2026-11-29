@@ -15,6 +15,13 @@ func TestHumanFeatureFraming(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	headVertices := body.headVertices
+	if point := body.chart[headVertices.crown]; point != maths.V(0, humanHeight, humanHead[len(humanHead)-1].front) {
+		t.Fatalf("compacted crown chart point = %v", point)
+	}
+	if first := body.chart[headVertices.first].Y; !(first > headBase && first < 1.46) {
+		t.Fatalf("first compacted head ring chart height = %v", first)
+	}
 	pose, err := body.Pose(skeleton.Pose{}.With("head", skeleton.NewTurn(maths.YAxis, .35)))
 	if err != nil {
 		t.Fatal(err)
