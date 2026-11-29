@@ -110,14 +110,15 @@ func (e vEngineLayout) superchargerOutletRadius() float64 {
 }
 func (e vEngineLayout) superchargerOutlet() maths.Vec {
 	r := e.superchargerRadius()
-	return e.superchargerAt().Add(maths.V(.48*r, .73*r, -.22*r))
+	return e.superchargerAt().Add(maths.V(1.15*r, .69*r, .16*r))
 }
 func (e vEngineLayout) superchargerBody(a *gadgetAssembly) {
 	at, volute, outlet := e.superchargerAt(), e.superchargerRadius(), e.superchargerOutletRadius()
 	a.compressor(at, volute, engineSupercharger)
-	a.axialAt(e.superchargerOutlet(), gadgetCasting, [2]float64{outlet, 0},
-		[2]float64{1.10 * outlet, 0}, [2]float64{1.10 * outlet, .46 * outlet},
-		[2]float64{outlet, .46 * outlet})
+	tangent := maths.NewSubspace(e.superchargerOutlet(), maths.Rotation(maths.ZAxis, -math.Pi/2), 1)
+	a.turned(tangent, gadgetCasting, [2]float64{outlet, -.49 * volute},
+		[2]float64{1.10 * outlet, -.49 * volute}, [2]float64{1.10 * outlet, 0},
+		[2]float64{outlet, 0})
 }
 
 func (e vEngineLayout) pistonFrame(side float64, i int) maths.Subspace {

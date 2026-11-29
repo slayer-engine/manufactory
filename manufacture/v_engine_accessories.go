@@ -41,7 +41,7 @@ func (e vEngineLayout) frontDrive(a *gadgetAssembly) {
 		a.displayPipe(.26*b, gadgetCasting, crank.Add(maths.V(0, 0, -.53*b)),
 			maths.V(-.18*b, 1.44*b, front-.68*b), at.Add(maths.V(0, -.45*b, .30*b)))
 		outlet := e.superchargerOutlet()
-		junction := outlet.Add(maths.V(0, .17*b, -.31*b))
+		junction := outlet.Add(maths.V(.36*b, .12*b, -.24*b))
 		a.rod(outlet, junction, e.superchargerOutletRadius(), engineChargeDuct)
 		for _, side := range []float64{-1, 1} {
 			out := maths.V(side*1.37*b, 3.47*b, front-.58*b)

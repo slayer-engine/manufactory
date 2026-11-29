@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/janearc/slayer/maths"
 )
@@ -58,7 +59,7 @@ func (e vEngineLayout) component(name string, side float64, i int) vEngineCompon
 	case "supercharger":
 		p.ref.Installed = engineFrameAt(e.superchargerAt())
 		anchor("drive", e.superchargerAt().Add(maths.V(0, -.45*b, .30*b)))
-		anchor("charge-out", e.superchargerOutlet())
+		world["charge-out"] = maths.NewSubspace(e.superchargerOutlet(), maths.Rotation(maths.YAxis, math.Pi/2), 1)
 		p.draw = e.superchargerBody
 	case "hydraulic-manifold", "fuel-manifold":
 		hydraulic := name == "hydraulic-manifold"
