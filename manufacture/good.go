@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
@@ -24,12 +25,17 @@ type good struct {
 	// native keeps already indexed, locally placed surfaces intact, including
 	// their rest coordinates and material. They are immutable after making.
 	native     []thing.Thing
+	humanPose  *primates.HumanPose
 	dressed    looks
 	lights     []lit
 	extent     *maths.Box
 	groups     map[slot]*shape.MeshGroup
 	groupParts map[slot]int
 }
+
+// HumanPose returns the native pose used to manufacture the leading skin part.
+// Other manufactured objects have no native human pose.
+func (made good) HumanPose() *primates.HumanPose { return made.humanPose }
 
 // nativeWithin composes a native part's local time-varying placement with
 // its enclosing placement without taking a premature phase-zero snapshot.

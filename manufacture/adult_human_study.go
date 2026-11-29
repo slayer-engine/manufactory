@@ -151,13 +151,13 @@ func adultHumanFrame(pose *primates.HumanPose, gaze primates.Gaze, groom *hair.G
 	}
 	parts := []thing.Thing{skin, eyes[0], eyes[1]}
 	if groom == nil {
-		return good{native: parts}, nil
+		return good{native: parts, humanPose: pose}, nil
 	}
 	fibres, err := groom.At(pose.Points())
 	if err != nil {
 		return good{}, err
 	}
-	return good{native: append(parts, fibres...)}, nil
+	return good{native: append(parts, fibres...), humanPose: pose}, nil
 }
 
 const longestStudyStrand = .058
