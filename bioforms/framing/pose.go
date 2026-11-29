@@ -38,6 +38,7 @@ func ThingsPose(sample ThingsSample) (Pose, error) {
 const orientationTolerance = 1e-8
 
 type posedBounds struct {
+	surfaceSight func(eye, sample maths.Vec) bool
 	corners      []maths.Vec
 	target       maths.Vec
 	basis        maths.Orientation
