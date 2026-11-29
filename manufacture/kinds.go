@@ -182,6 +182,7 @@ func table() map[string]maker {
 	maps.Copy(rows, lunarRows())
 	maps.Copy(rows, veneraRows())
 	maps.Copy(rows, j58Rows())
+	maps.Copy(rows, gadgetEngineRows())
 	maps.Copy(rows, alfaRows())
 	maps.Copy(rows, boatRows())
 	maps.Copy(rows, bubblesRows())

@@ -211,7 +211,7 @@ func familyOf(how maker) string {
 		return "submarine"
 	case boatRow:
 		return "boat"
-	case j58Engine:
+	case j58Engine, engineGadget:
 		return "engine"
 	case scaleHuman:
 		return "scale reference"
