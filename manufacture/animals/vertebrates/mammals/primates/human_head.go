@@ -63,6 +63,7 @@ func (model *humanMesh) headVertex(chart maths.Vec, weights jointWeights) int {
 }
 
 func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
+	model.headVertices.first = len(model.vertices)
 	stations := headStations()
 	sockets := faceEyeSockets(stations)
 	nares := nasalSockets(stations)
@@ -93,6 +94,7 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 			}
 		}
 	}
+	model.headVertices.ringsEnd = len(model.vertices)
 	vertex := humanHead[len(humanHead)-1]
 	crown := model.headVertex(maths.V(0, vertex.y, vertex.front), fixedWeight("head"))
 	model.cap(grid[len(grid)-1], crown)
@@ -107,6 +109,7 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 		}
 		model.earFaces[1] = len(model.faces)
 	}
+	model.headVertices.end = len(model.vertices)
 }
 
 func (opening socket) headRim(grid [][]int) []int {

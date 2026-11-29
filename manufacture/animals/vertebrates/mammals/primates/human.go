@@ -95,16 +95,17 @@ func (spec HumanSpec) check() error {
 
 // Human holds an indexed exterior and its persistent rest binding.
 type Human struct {
-	spec        HumanSpec
-	points      []maths.Vec
-	chart       []maths.Vec
-	faces       [][3]int
-	lashMargins [2]lidMargin
-	digitHair   []digitHairPatch
-	earFaces    [2]int
-	tissue      []tissueMotion
-	binding     *skeleton.Skin
-	diffusion   thing.Subsurface
+	spec         HumanSpec
+	points       []maths.Vec
+	chart        []maths.Vec
+	faces        [][3]int
+	lashMargins  [2]lidMargin
+	headVertices headVertices
+	digitHair    []digitHairPatch
+	earFaces     [2]int
+	tissue       []tissueMotion
+	binding      *skeleton.Skin
+	diffusion    thing.Subsurface
 }
 
 // NewHuman constructs and binds one native adult skin.
@@ -156,7 +157,7 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	return &Human{spec: spec, points: points, chart: chart, faces: model.faces,
-		lashMargins: model.lashMargins, digitHair: model.digitHair, earFaces: model.earFaces,
+		lashMargins: model.lashMargins, headVertices: model.headVertices, digitHair: model.digitHair, earFaces: model.earFaces,
 		tissue: tissue, binding: binding, diffusion: diffusion}, nil
 }
 

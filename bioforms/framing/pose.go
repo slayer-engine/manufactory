@@ -38,9 +38,11 @@ func ThingsPose(sample ThingsSample) (Pose, error) {
 const orientationTolerance = 1e-8
 
 type posedBounds struct {
-	corners []maths.Vec
-	target  maths.Vec
-	basis   maths.Orientation
+	corners      []maths.Vec
+	target       maths.Vec
+	basis        maths.Orientation
+	featureFront maths.Vec
+	features     []Feature
 }
 
 func (pose Pose) bounds() (posedBounds, error) {
