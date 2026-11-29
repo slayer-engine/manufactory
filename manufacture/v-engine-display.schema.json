@@ -23,6 +23,16 @@
     "crank-generator": {"type": "boolean"},
     "electric-dry-sump": {"type": "boolean"},
     "exhaust-injection-displays": {"type": "boolean"},
-    "exploded-cylinder-bank": {"type": "boolean"}
+    "exploded-cylinder-bank": {"type": "boolean"},
+    "rotating-throw": {
+      "type": "object",
+      "required": ["cheek-spacing-mm", "rod-seat-width-mm", "bank-stagger-mm"],
+      "additionalProperties": false,
+      "properties": {
+        "cheek-spacing-mm": {"type": "number", "exclusiveMinimum": 0},
+        "rod-seat-width-mm": {"type": "number", "exclusiveMinimum": 0},
+        "bank-stagger-mm": {"type": "number", "exclusiveMinimum": 0}
+      }
+    }
   }
 }

@@ -49,6 +49,18 @@ type EngineComponentReference struct {
 // frames. Bank is "left", "right" or empty for a shared component.
 // Cylinder numbers start at one.
 func VEngineComponent(spec VEngineDisplaySpec, name, bank string, cylinder int) (Kind, EngineComponentReference, error) {
+	if name == "rotating-throw" {
+		if bank != "" || cylinder != 0 {
+			return Kind{}, EngineComponentReference{}, fmt.Errorf("rotating throw spans both banks")
+		}
+		turn, err := NewVEngineThrow(spec)
+		if err != nil {
+			return Kind{}, EngineComponentReference{}, err
+		}
+		return kind{name: "wide-v12-rotating-throw", how: turn}, EngineComponentReference{
+			Component: name, Anchors: map[string]maths.Subspace{"mount": maths.Local()},
+		}, nil
+	}
 	if err := spec.check(); err != nil {
 		return Kind{}, EngineComponentReference{}, err
 	}

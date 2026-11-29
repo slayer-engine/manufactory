@@ -20,26 +20,35 @@ const (
 // bore, stroke and angle are recipe inputs. Accessory geometry is authored
 // relative to the bore and does not specify operating parameters.
 type VEngineDisplaySpec struct {
-	Cylinders                int     `yaml:"cylinders"`
-	BankAngleDeg             float64 `yaml:"bank-angle-deg"`
-	BoreMM                   float64 `yaml:"bore-mm"`
-	StrokeMM                 float64 `yaml:"stroke-mm"`
-	ValvesPerCylinder        int     `yaml:"valves-per-cylinder"`
-	PlugsPerCylinder         int     `yaml:"plugs-per-cylinder"`
-	DirectInjection          bool    `yaml:"direct-injection"`
-	HydraulicValvetrain      bool    `yaml:"hydraulic-valvetrain"`
-	CrankSupercharger        bool    `yaml:"crank-centrifugal-supercharger"`
-	SuperchargerVoluteIn     float64 `yaml:"supercharger-volute-in"`
-	SuperchargerOutletIn     float64 `yaml:"supercharger-outlet-in"`
-	SuperchargerFlowCFM      float64 `yaml:"supercharger-flow-cfm"`
-	HotVTwinTurbos           bool    `yaml:"hot-v-twin-turbos"`
-	TurboCompressorMM        float64 `yaml:"turbo-compressor-mm"`
-	TurboTurbineMM           float64 `yaml:"turbo-turbine-mm"`
-	StructuralIntercoolers   bool    `yaml:"structural-air-water-intercoolers"`
-	CrankGenerator           bool    `yaml:"crank-generator"`
-	ElectricDrySump          bool    `yaml:"electric-dry-sump"`
-	ExhaustInjectionDisplays bool    `yaml:"exhaust-injection-displays"`
-	ExplodedCylinderBank     bool    `yaml:"exploded-cylinder-bank"`
+	Cylinders                int               `yaml:"cylinders"`
+	BankAngleDeg             float64           `yaml:"bank-angle-deg"`
+	BoreMM                   float64           `yaml:"bore-mm"`
+	StrokeMM                 float64           `yaml:"stroke-mm"`
+	ValvesPerCylinder        int               `yaml:"valves-per-cylinder"`
+	PlugsPerCylinder         int               `yaml:"plugs-per-cylinder"`
+	DirectInjection          bool              `yaml:"direct-injection"`
+	HydraulicValvetrain      bool              `yaml:"hydraulic-valvetrain"`
+	CrankSupercharger        bool              `yaml:"crank-centrifugal-supercharger"`
+	SuperchargerVoluteIn     float64           `yaml:"supercharger-volute-in"`
+	SuperchargerOutletIn     float64           `yaml:"supercharger-outlet-in"`
+	SuperchargerFlowCFM      float64           `yaml:"supercharger-flow-cfm"`
+	HotVTwinTurbos           bool              `yaml:"hot-v-twin-turbos"`
+	TurboCompressorMM        float64           `yaml:"turbo-compressor-mm"`
+	TurboTurbineMM           float64           `yaml:"turbo-turbine-mm"`
+	StructuralIntercoolers   bool              `yaml:"structural-air-water-intercoolers"`
+	CrankGenerator           bool              `yaml:"crank-generator"`
+	ElectricDrySump          bool              `yaml:"electric-dry-sump"`
+	ExhaustInjectionDisplays bool              `yaml:"exhaust-injection-displays"`
+	ExplodedCylinderBank     bool              `yaml:"exploded-cylinder-bank"`
+	RotatingThrow            *VEngineThrowSpec `yaml:"rotating-throw"`
+}
+
+// VEngineThrowSpec supplies the display's axial layout. BankStaggerMM is
+// the distance between the two cylinder centre planes on one throw.
+type VEngineThrowSpec struct {
+	CheekSpacingMM float64 `yaml:"cheek-spacing-mm"`
+	RodSeatWidthMM float64 `yaml:"rod-seat-width-mm"`
+	BankStaggerMM  float64 `yaml:"bank-stagger-mm"`
 }
 
 //go:embed wide-v12.yaml
@@ -97,6 +106,12 @@ func (spec VEngineDisplaySpec) check() error {
 	}
 	if spec.ElectricDrySump && !spec.CrankGenerator {
 		return fmt.Errorf("engine display needs the generator for the electric dry-sump module")
+	}
+	if p := spec.RotatingThrow; p != nil && !(p.RodSeatWidthMM > .05*spec.BoreMM &&
+		p.BankStaggerMM > p.RodSeatWidthMM &&
+		p.CheekSpacingMM > p.BankStaggerMM+p.RodSeatWidthMM &&
+		p.CheekSpacingMM < 1.25*spec.BoreMM) {
+		return fmt.Errorf("rotating throw needs two distinct rod seats inside the cheek spacing")
 	}
 	return nil
 }

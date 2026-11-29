@@ -4,7 +4,6 @@ import (
 	"errors"
 	"maps"
 	"sort"
-	"time"
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
@@ -36,23 +35,6 @@ type good struct {
 // HumanPose returns the native pose used to manufacture the leading skin part.
 // Other manufactured objects have no native human pose.
 func (made good) HumanPose() *primates.HumanPose { return made.humanPose }
-
-// nativeWithin composes a native part's local time-varying placement with
-// its enclosing placement without taking a premature phase-zero snapshot.
-type nativeWithin struct {
-	local thing.Motion
-	place maths.Subspace
-}
-
-// At is the part's placement at a time: its own motion at that time, set
-// inside the enclosing place.
-func (motion nativeWithin) At(at time.Duration) maths.Subspace {
-	local := maths.Local()
-	if motion.local != nil {
-		local = motion.local.At(at)
-	}
-	return local.Within(motion.place)
-}
 
 // lit is a light a thing carries: the light, where on the thing it is, which
 // way it shines, and how far out from there its light starts, in the thing's
@@ -194,7 +176,7 @@ func (made good) placed(space maths.Subspace) (good, error) {
 	if len(made.native) > 0 {
 		moved := append([]thing.Thing(nil), made.native...)
 		for i := range moved {
-			moved[i].Motion = nativeWithin{local: moved[i].Motion, place: space}
+			moved[i].Motion = thing.PlaceMotion(moved[i].Motion, space)
 		}
 		made.native = moved
 	}
@@ -320,7 +302,7 @@ func (made good) thingsWithTouching(at maths.Subspace, separate bool) ([]thing.T
 	skins, shadings := made.skins(), made.shadings()
 	var things []thing.Thing
 	for _, one := range made.native {
-		one.Motion = thing.Still(one.At(0).Within(at))
+		one.Motion = thing.PlaceMotion(one.Motion, at)
 		things = append(things, one)
 	}
 	for _, of := range made.slots() {

@@ -18,3 +18,7 @@ structural-air-water-intercoolers: true
 crank-generator: true
 electric-dry-sump: true
 exhaust-injection-displays: true
+rotating-throw:
+  cheek-spacing-mm: 68
+  rod-seat-width-mm: 18
+  bank-stagger-mm: 32.5
