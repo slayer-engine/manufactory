@@ -5,7 +5,15 @@ title: "GE LM500 marine gas turbine"
 sources:
   - "https://www.geaerospace.com/marine/"
   - "https://www.geaerospace.com/sites/default/files/datasheet-lm500.pdf"
-geometry-notes: "Front-drive GE LM500 with an independent four-stage power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. "
+geometry-notes: "Front-drive GE LM500 with an independent four-stage power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [-0.0541171, 0, 0], on: accessory-drive/fuel-feed-union}
+  power-output: {at: [0, 0, -0.03402], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.0729, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.0729, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.0729, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.0729, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   gas-generator: {hz: 1}
   power-turbine: {hz: 1.5}
@@ -270,3 +278,11 @@ parts:
       - {id: isolator-3, at: [-0.3726, -0.54, 0.80476], solid: {kind: box, finish: fin, size: [0.1134, 0.1458, 0.43896]}}
       - {id: isolator-4, at: [0.3726, -0.54, -0.80476], solid: {kind: box, finish: fin, size: [0.1134, 0.1458, 0.43896]}}
       - {id: isolator-5, at: [0.3726, -0.54, 0.80476], solid: {kind: box, finish: fin, size: [0.1134, 0.1458, 0.43896]}}
+  - id: accessory-drive
+    explode: [0.6494057, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.4090014, -0.4329371, -0.60357], cover: true, solid: {kind: box, finish: casting, size: [0.4762309, 0.4762309, 0.8225806]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.7466923, -0.303056, -0.7983917], scale: 4.3293714, bind-drives: {input: gas-generator}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.7466923, -0.303056, -0.4477126], scale: 4.3293714, bind-drives: {input: gas-generator}}
+      - {id: lube-filter, use: sealed-filter, at: [0.9848078, -0.5195246, -0.0407517], scale: 4.3293714}
+      - {id: fuel-feed-union, at: [0.521565, -0.303056, -0.7983917], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0562818, bore: 0.0389643, length: 0.1082343}}

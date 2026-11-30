@@ -5,7 +5,11 @@ title: "Bristol Siddeley Double Mamba (Fairey Gannet)"
 sources:
   - "https://www.deutsches-museum.de/en/flugwerft-schleissheim/ausstellung/flugantriebe-und-raketen/double-mamba"
   - "https://collection.powerhouse.com.au/object/163523"
-geometry-notes: "Museum Double Mamba configuration, with two independent ten-stage compressor cores, six cans and three turbine stages per core, and concentric counter-rotating propellers. Core geometry and crossover gearcase proportions are authored. Each power section retains its own drive."
+geometry-notes: "Museum Double Mamba configuration, with two independent ten-stage compressor cores, six cans and three turbine stages per core, and concentric counter-rotating propellers. Core geometry and crossover gearcase proportions are authored. Each power section retains its own drive. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fore-propeller-output: {at: [0, 0, -0.125], on: fore-propeller/hub, rotate-deg: [0, 180, 0]}
+  aft-propeller-output: {at: [0, 0, -0.125], on: aft-propeller/hub, rotate-deg: [0, 180, 0]}
 drives:
   port-core: {hz: 1.2}
   starboard-core: {hz: 1.44}
@@ -359,3 +363,13 @@ parts:
     parts:
       - {id: hub, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.165, length: 0.25}}
       - {id: blade, at: [0, 0.153, 0], rotate-deg: [0, -25, 0], repeat: {count: 4, turn-deg: 90}, solid: {kind: blade, finish: blade, size: [0.088, 1.62, 0.26], taper: 0.61}}
+  - id: port-accessories
+    explode: [0, -0.13, 0]
+    parts:
+      - {id: lube-pump, use: external-gear-pump, at: [-0.342, -0.31, 0.24], scale: 1.65, bind-drives: {input: port-core}}
+      - {id: filter, use: sealed-filter, at: [-0.342, -0.32, 0.45], scale: 1.65}
+  - id: starboard-accessories
+    explode: [0, -0.13, 0]
+    parts:
+      - {id: lube-pump, use: external-gear-pump, at: [0.342, -0.31, 0.24], scale: 1.65, bind-drives: {input: starboard-core}}
+      - {id: filter, use: sealed-filter, at: [0.342, -0.32, 0.45], scale: 1.65}

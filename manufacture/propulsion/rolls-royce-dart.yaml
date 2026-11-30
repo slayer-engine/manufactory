@@ -6,7 +6,16 @@ sources:
   - "https://www.si.edu/object/rolls-royce-dart-mk-520-turboprop-engine-cutaway%3Anasm_A19820071000"
   - "https://www.rafmuseum.org.uk/research/collections/hawker-siddeley-andover-e3a/"
   - "https://www.rafmuseum.org.uk/research/collections/engine-rolls-royce-dart-rda-3-mk-506/"
-geometry-notes: "Dart centrifugal-compressor family as used by the RAF Andover and Argosy. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Family cutaway rather than a claim about an exact Andover or Argosy subvariant."
+geometry-notes: "Dart centrifugal-compressor family as used by the RAF Andover and Argosy. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Family cutaway rather than a claim about an exact Andover or Argosy subvariant. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [0, 0, -0.0282813], on: accessory-drive/fuel-feed-union}
+  propeller-control-oil: {at: [0, 0, 0.0237563], on: propeller-control/oil-feed-flange}
+  propeller-output: {at: [0, 0, -0.044982], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.06615, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.06615, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.06615, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.06615, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   gas-generator: {hz: 1}
 parts:
@@ -120,3 +129,16 @@ parts:
       - {id: isolator-3, at: [-0.3381, -0.49, 0.55], solid: {kind: box, finish: fin, size: [0.1029, 0.1323, 0.3]}}
       - {id: isolator-4, at: [0.3381, -0.49, -0.55], solid: {kind: box, finish: fin, size: [0.1029, 0.1323, 0.3]}}
       - {id: isolator-5, at: [0.3381, -0.49, 0.55], solid: {kind: box, finish: fin, size: [0.1029, 0.1323, 0.3]}}
+  - id: accessory-drive
+    explode: [0.3393761, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.4277748, -0.2262507, -0.4125], cover: true, solid: {kind: box, finish: casting, size: [0.2488758, 0.2488758, 0.4298764]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.6042503, -0.1583755, -0.5143128], scale: 2.2625072, bind-drives: {input: gas-generator}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.6042503, -0.1583755, -0.3310497], scale: 2.2625072, bind-drives: {input: gas-generator}}
+      - {id: lube-filter, use: sealed-filter, at: [0.7286882, -0.2715009, -0.1183741], scale: 2.2625072}
+      - {id: fuel-feed-union, at: [0.4865999, -0.1583755, -0.5143128], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0294126, bore: 0.0203626, length: 0.0565627}}
+  - id: propeller-control
+    explode: [0.2715009, -0.2488758, 0]
+    parts:
+      - {id: governor-pump-section, use: external-gear-pump, at: [0.373478, -0.338149, -1.1051995], scale: 1.583755, bind-drives: {input: gas-generator}}
+      - {id: oil-feed-flange, at: [0.525066, -0.338149, -1.1051995], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0316751, bore: 0.0226251, length: 0.0475127}}

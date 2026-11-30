@@ -5,7 +5,16 @@ title: "Europrop TP400-D6 (A400M)"
 sources:
   - "https://www.europrop-int.com/the-tp400-d6/"
   - "https://www.europrop-int.com/press-release/europrop-delivers-engines-for-first-production-a400m/"
-geometry-notes: "A400M right-handed gearbox variant with IP, HP and LP shafts. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. "
+geometry-notes: "A400M right-handed gearbox variant with IP, HP and LP shafts. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [-0.0273155, 0, 0], on: accessory-drive/fuel-feed-union}
+  propeller-control-oil: {at: [0, 0, 0.022945], on: propeller-control/oil-feed-flange}
+  propeller-output: {at: [0, 0, -0.042228], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.0621, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.0621, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.0621, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.0621, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   ip-spool: {hz: 1}
   hp-spool: {hz: 1.5}
@@ -245,3 +254,16 @@ parts:
       - {id: isolator-3, at: [-0.3174, -0.46, 0.77], solid: {kind: box, finish: fin, size: [0.0966, 0.1242, 0.42]}}
       - {id: isolator-4, at: [0.3174, -0.46, -0.77], solid: {kind: box, finish: fin, size: [0.0966, 0.1242, 0.42]}}
       - {id: isolator-5, at: [0.3174, -0.46, 0.77], solid: {kind: box, finish: fin, size: [0.0966, 0.1242, 0.42]}}
+  - id: accessory-drive
+    explode: [0.3277858, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.3995019, -0.2185239, -0.5775], cover: true, solid: {kind: box, finish: casting, size: [0.2403763, 0.2403763, 0.4151954]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.5699505, -0.1529667, -0.6758358], scale: 2.185239, bind-drives: {input: ip-spool}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.5699505, -0.1529667, -0.4988314], scale: 2.185239, bind-drives: {input: ip-spool}}
+      - {id: lube-filter, use: sealed-filter, at: [0.6901387, -0.2622287, -0.2934189], scale: 2.185239}
+      - {id: fuel-feed-union, at: [0.4563181, -0.1529667, -0.6758358], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0284081, bore: 0.0196672, length: 0.054631}}
+  - id: propeller-control
+    explode: [0.2622287, -0.2403763, 0]
+    parts:
+      - {id: governor-pump-section, use: external-gear-pump, at: [0.350612, -0.317446, -1.6101447], scale: 1.5296673, bind-drives: {input: ip-spool}}
+      - {id: oil-feed-flange, at: [0.497023, -0.317446, -1.6101447], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0305933, bore: 0.0218524, length: 0.04589}}

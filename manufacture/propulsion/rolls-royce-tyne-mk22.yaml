@@ -5,7 +5,16 @@ title: "Rolls-Royce Tyne Mk 22 (Transall C-160)"
 sources:
   - "https://www.enginehistory.org/GasTurbines/Rolls-Royce/Transall-SAAF%2CR-RTyneEngine_1.pdf"
   - "https://www.caa.co.uk/data-and-publications/publications/documents/content/cap747-059/"
-geometry-notes: "Transall twin-spool installation, with the LP rotor driving the propeller through the reduction gear. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. "
+geometry-notes: "Transall twin-spool installation, with the LP rotor driving the propeller through the reduction gear. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [0, 0, -0.0298338], on: accessory-drive/fuel-feed-union}
+  propeller-control-oil: {at: [0, 0, 0.0250604], on: propeller-control/oil-feed-flange}
+  propeller-output: {at: [0, 0, -0.049572], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.0729, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.0729, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.0729, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.0729, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   low-spool: {hz: 1}
   high-spool: {hz: 1.5}
@@ -267,3 +276,16 @@ parts:
       - {id: isolator-3, at: [-0.3726, -0.54, 0.6886], solid: {kind: box, finish: fin, size: [0.1134, 0.1458, 0.3756]}}
       - {id: isolator-4, at: [0.3726, -0.54, -0.6886], solid: {kind: box, finish: fin, size: [0.1134, 0.1458, 0.3756]}}
       - {id: isolator-5, at: [0.3726, -0.54, 0.6886], solid: {kind: box, finish: fin, size: [0.1134, 0.1458, 0.3756]}}
+  - id: accessory-drive
+    explode: [0.3580057, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.475052, -0.2386705, -0.51645], cover: true, solid: {kind: box, finish: casting, size: [0.2625375, 0.2625375, 0.4534739]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.661215, -0.1670693, -0.6238517], scale: 2.3867047, bind-drives: {input: low-spool}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.661215, -0.1670693, -0.4305286], scale: 2.3867047, bind-drives: {input: low-spool}}
+      - {id: lube-filter, use: sealed-filter, at: [0.7924838, -0.2864046, -0.2061784], scale: 2.3867047}
+      - {id: fuel-feed-union, at: [0.5371064, -0.1670693, -0.6238517], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0310272, bore: 0.0214803, length: 0.0596676}}
+  - id: propeller-control
+    explode: [0.2864046, -0.2625375, 0]
+    parts:
+      - {id: governor-pump-section, use: external-gear-pump, at: [0.411588, -0.372654, -1.4122509], scale: 1.6706933, bind-drives: {input: low-spool}}
+      - {id: oil-feed-flange, at: [0.5714972, -0.372654, -1.4122509], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0334139, bore: 0.023867, length: 0.0501208}}

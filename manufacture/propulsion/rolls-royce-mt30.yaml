@@ -5,7 +5,15 @@ title: "Rolls-Royce MT30 marine gas turbine"
 sources:
   - "https://www.rolls-royce.com/products-and-services/defence/naval/gas-turbines/mt30-marine-gas-turbine.aspx"
   - "https://www.rolls-royce.com/~/media/Files/R/Rolls-Royce/documents/defence-aerospace/MT30-brochure_REFVCOMB3258.pdf"
-geometry-notes: "Rolls-Royce MT30 with twin-spool gas generator and free power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. "
+geometry-notes: "Rolls-Royce MT30 with twin-spool gas generator and free power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [0, 0, -0.0699025], on: accessory-drive/fuel-feed-union}
+  power-output: {at: [0, 0, -0.05418], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.1161, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.1161, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.1161, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.1161, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   ip-spool: {hz: 1}
   hp-spool: {hz: 1.5}
@@ -278,3 +286,11 @@ parts:
       - {id: isolator-3, at: [-0.5934, -0.86, 1.287], solid: {kind: box, finish: fin, size: [0.1806, 0.2322, 0.702]}}
       - {id: isolator-4, at: [0.5934, -0.86, -1.287], solid: {kind: box, finish: fin, size: [0.1806, 0.2322, 0.702]}}
       - {id: isolator-5, at: [0.5934, -0.86, 1.287], solid: {kind: box, finish: fin, size: [0.1806, 0.2322, 0.702]}}
+  - id: accessory-drive
+    explode: [0.8388295, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.6956653, -0.5592196, -0.96525], cover: true, solid: {kind: box, finish: casting, size: [0.6151416, 0.6151416, 1.0625173]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [1.1318566, -0.3914538, -1.2168988], scale: 5.5921965, bind-drives: {input: ip-spool}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [1.1318566, -0.3914538, -0.7639309], scale: 5.5921965, bind-drives: {input: ip-spool}}
+      - {id: lube-filter, use: sealed-filter, at: [1.4394275, -0.6710636, -0.2382645], scale: 5.5921965}
+      - {id: fuel-feed-union, at: [0.8410624, -0.3914538, -1.2168988], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0726986, bore: 0.0503298, length: 0.1398049}}

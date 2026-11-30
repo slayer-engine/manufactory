@@ -5,8 +5,16 @@ title: "Lenin (refit) propulsion train"
 sources:
   - "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1242_prn.pdf"
   - "https://www.emsa.europa.eu/tags/download/7997/5366/23.html"
-geometry-notes: "Refitted Lenin icebreaker with two OK-900 reactor modules, in a three-shaft turboelectric installation. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only."
+geometry-notes: "Refitted Lenin icebreaker with two OK-900 reactor modules, in a three-shaft turboelectric installation. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only. Secondary-side condenser and circulator cutaways are schematic machinery studies."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  sea-water-inlet: {at: [0, 0, 0.0710739], on: condensate-and-seawater/sea-water-inlet}
+  sea-water-return: {at: [0, 0, 0.0816941], on: condensate-and-seawater/sea-water-return}
+  shaft-output-1: {at: [0, 0, 0.9072], on: drive-line-1/output-shaft}
+  shaft-output-2: {at: [0, 0, 0.9072], on: drive-line-2/output-shaft}
+  shaft-output-3: {at: [0, 0, 0.9072], on: drive-line-3/output-shaft}
 drives:
+  circulating-water: {hz: 1.25}
   steam-shaft: {hz: 1.5}
   feed-pump: {hz: 2}
   propeller-shaft: {hz: 0.5}
@@ -164,12 +172,21 @@ parts:
               - {id: blade, at: [0, 0.093074688, 0], rotate-deg: [0, 39, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: steel, size: [0.007899136, 0.11479731, 0.04988928], taper: 0.8}}
       - {id: suction, at: [0, 0, -0.336], solid: {kind: ring, finish: fin, radius: 0.10752, bore: 0.0745472, length: 0.448}}
       - {id: discharge, at: [0.28, 0, 0.0896], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: fin, radius: 0.086016, bore: 0.0559104, length: 0.6496}}
-      - {id: condenser, at: [0.8512, -0.112, 0.728], solid: {kind: box, finish: fin, size: [0.8736, 0.616, 1.3888]}}
+      - {id: condenser, use: surface-condenser, at: [0.8512, -0.112, 0.728], scale: 1.6338824}
   - id: turbo-generator
     at: [0, 0.3136, 1.0528]
     parts:
       - {id: generator-stator, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.5152, bore: 0.4256, length: 0.5824, sweep-deg: 310}}
       - {id: generator-rotor, at: [0, 0, 0], joint: {kind: spin, drive: steam-shaft, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.4144, length: 0.56}}
+  - id: condensate-and-seawater
+    at: [0.8848, 0.1232, -0.3472]
+    explode: [0.3594541, 0, 0]
+    parts:
+      - {id: circulating-water-pump, use: centrifugal-service-pump, at: [0.8512, -0.112, -0.2850071], scale: 3.5945412, bind-drives: {input: circulating-water}}
+      - {id: hotwell-extraction-pump, use: centrifugal-service-pump, at: [0.8512, -0.7165365, 0.9894212], scale: 2.6142118, bind-drives: {input: feed-pump}, rotate-deg: [-90, 0, 0]}
+      - {id: sea-water-inlet, at: [0.8512, -0.112, -0.0840395], solid: {kind: ring, finish: steel, radius: 0.0963991, bore: 0.0653553, length: 0.1421478}}
+      - {id: sea-water-return, at: [0.8512, -0.112, 1.6429741], solid: {kind: ring, finish: steel, radius: 0.1486833, bore: 0.1127379, length: 0.1633882}}
+      - {id: hotwell-return-leg, at: [0.8512, -0.7001976, 0.8538089], solid: {kind: ring, finish: steel, radius: 0.0751586, bore: 0.0506504, length: 0.3757929}}
   - id: drive-line-1
     at: [-1.68, 0.3024, 1.6688]
     explode: [0, 0, 0.3472]

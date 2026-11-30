@@ -6,7 +6,15 @@ sources:
   - "https://www.geaerospace.com/news/press-releases/marine-industrial-engines/ge-marine-industrial-engines-world-leader-marine-gas"
   - "https://www.ge.com/content/dam/gepower-pgdp/global/en_US/documents/technical/ger/ger-3695e-ge-aero-gas-turbine-design-op-features.pdf"
   - "https://asmedigitalcollection.asme.org/GT/proceedings/GT1990/79054/V002T03A001/239916"
-geometry-notes: "GE/MTU twin-spool gas generator with two-stage free power turbine for marine propulsion. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. "
+geometry-notes: "GE/MTU twin-spool gas generator with two-stage free power turbine for marine propulsion. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [-0.0614325, 0, 0], on: accessory-drive/fuel-feed-union}
+  power-output: {at: [0, 0, -0.04284], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.0918, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.0918, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.0918, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.0918, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   low-spool: {hz: 1}
   high-spool: {hz: 1.5}
@@ -219,3 +227,11 @@ parts:
       - {id: isolator-3, at: [-0.4692, -0.68, 0.957], solid: {kind: box, finish: fin, size: [0.1428, 0.1836, 0.522]}}
       - {id: isolator-4, at: [0.4692, -0.68, -0.957], solid: {kind: box, finish: fin, size: [0.1428, 0.1836, 0.522]}}
       - {id: isolator-5, at: [0.4692, -0.68, 0.957], solid: {kind: box, finish: fin, size: [0.1428, 0.1836, 0.522]}}
+  - id: accessory-drive
+    explode: [0.73719, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.5333036, -0.49146, -0.71775], cover: true, solid: {kind: box, finish: casting, size: [0.540606, 0.540606, 0.933774]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.9166424, -0.344022, -0.938907], scale: 4.9146, bind-drives: {input: low-spool}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.9166424, -0.344022, -0.5408244], scale: 4.9146, bind-drives: {input: low-spool}}
+      - {id: lube-filter, use: sealed-filter, at: [1.1869454, -0.589752, -0.078852], scale: 4.9146}
+      - {id: fuel-feed-union, at: [0.6610832, -0.344022, -0.938907], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0638898, bore: 0.0442314, length: 0.122865}}

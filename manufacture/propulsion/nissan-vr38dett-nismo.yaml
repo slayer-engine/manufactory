@@ -13,6 +13,7 @@ sources:
   - "https://www.bosch-mobility.com/en/solutions/control-units/engine-control-unit/"
 libraries: [libraries/engine-hardware.yaml]
 mounts:
+  crank-output: {at: [0, 0, 0.00764], on: cranktrain/crankshaft/flywheel}
   fuel-feed: {at: [0.108, 0.398, -0.227], rotate-deg: [0, 103, -6]}
   charge-air-right: {at: [0.069, 0.477, -0.19483], rotate-deg: [0, 180, 0]}
   charge-air-left: {at: [-0.069, 0.477, -0.14517], rotate-deg: [0, 180, 0]}
