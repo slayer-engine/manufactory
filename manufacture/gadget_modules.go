@@ -7,6 +7,39 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+type mechanicalEngine struct {
+	engineGadget
+	build func(*engineModuleBuild)
+}
+
+var mechanicalEngineRows = map[string]mechanicalEngine{
+	"merlin-v12":           {engineGadget{halfWidth: .55, height: 1.09, front: -1.20, rear: 1.15}, buildMerlin},
+	"desmosedici-stradale": {engineGadget{halfWidth: .37, height: .63, front: -.41, rear: .44}, buildDesmosedici},
+	"detroit-diesel-8v-71": {engineGadget{halfWidth: .67, height: 1.16, front: -.83, rear: .85}, buildDetroit},
+	"shvetsov-ash-73tk":    {engineGadget{halfWidth: .75, height: 1.53, front: -.53, rear: .52}, buildShvetsov},
+	"kuznetsov-nk-12":      {engineGadget{halfWidth: 2.81, height: 5.67, front: -2.75, rear: 2.59}, buildKuznetsov},
+}
+
+func (row mechanicalEngine) made(from seed) (good, error) {
+	return row.madeAt(from, "quick")
+}
+
+func (row mechanicalEngine) madeAt(from seed, detail string) (good, error) {
+	if !from.made() {
+		return good{}, errGood
+	}
+	display := row.draw(detail)
+	if _, err := display.reference("engine"); err != nil {
+		return good{}, err
+	}
+	bounds, _ := row.extent(from)
+	made, err := display.finish(bounds)
+	if err != nil {
+		return good{}, err
+	}
+	return *made, nil
+}
+
 // EngineModule describes a component in the installed engine's reference
 // frame. Selecting a parent also selects its descendant modules.
 type EngineModule struct {
@@ -42,7 +75,7 @@ func (build *engineModuleBuild) use(name string) {
 	build.active = name
 }
 
-func (row engineGadget) draw(detail string) *engineModuleBuild {
+func (row mechanicalEngine) draw(detail string) *engineModuleBuild {
 	build := &engineModuleBuild{gadgetAssembly: gadgetAssembly{
 		instrumentAssembly: instrumentAssembly{
 			fine:   cut{around: int(spacecraftValue("sides-" + detail))},
@@ -149,7 +182,7 @@ func EngineGadgetDisplay(name, component string) (Kind, error) {
 
 type engineGadgetView struct {
 	name, component string
-	engine          engineGadget
+	engine          mechanicalEngine
 }
 
 func (row engineGadgetView) made(from seed) (good, error) {
