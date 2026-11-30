@@ -21,31 +21,31 @@ parts:
           - {id: nose, at: [0, 0, -0.33884], solid: {kind: cylinder, finish: steel, radius: 0.0137514, length: 0.04945}}
           - {id: flywheel, at: [0, 0, 0.33067], solid: {kind: cylinder, finish: steel, radius: 0.06665, length: 0.01376}}
           - {id: hub, at: [0, 0, 0.33497], solid: {kind: cylinder, finish: steel, radius: 0.0177762, length: 0.02494}}
-          - {id: main-journal-1, at: [0, 0, -0.3225], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.0258}}
-          - {id: main-journal-2, at: [0, 0, -0.215], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.0258}}
-          - {id: main-journal-3, at: [0, 0, -0.1075], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.0258}}
-          - {id: main-journal-4, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.0258}}
-          - {id: main-journal-5, at: [0, 0, 0.1075], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.0258}}
-          - {id: main-journal-6, at: [0, 0, 0.215], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.0258}}
-          - {id: main-journal-7, at: [0, 0, 0.3225], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.0258}}
+          - {id: main-journal-1, at: [0, 0, -0.3225], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.072025}}
+          - {id: main-journal-2, at: [0, 0, -0.215], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.072025}}
+          - {id: main-journal-3, at: [0, 0, -0.1075], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.072025}}
+          - {id: main-journal-4, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.072025}}
+          - {id: main-journal-5, at: [0, 0, 0.1075], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.072025}}
+          - {id: main-journal-6, at: [0, 0, 0.215], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.072025}}
+          - {id: main-journal-7, at: [0, 0, 0.3225], solid: {kind: cylinder, finish: steel, radius: 0.01677, length: 0.072025}}
           - {id: inline-pin-1, at: [0, 0.0395, -0.26875], solid: {kind: cylinder, finish: steel, radius: 0.01333, length: 0.02838}}
-          - {id: inline-web-1, at: [0, 0.01817, -0.24295], rotate-deg: [0, 0, 0], solid: {kind: box, finish: steel, size: [0.03053, 0.08035, 0.01032]}}
-          - {id: inline-rear-web-1, at: [0, 0.01817, -0.29455], rotate-deg: [0, 0, 0], solid: {kind: box, finish: steel, size: [0.0344, 0.07949, 0.00946]}}
+          - {id: inline-web-1, at: [0, 0.01817, -0.250174], rotate-deg: [0, 0, 0], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
+          - {id: inline-rear-web-1, at: [0, 0.01817, -0.287326], rotate-deg: [0, 0, 0], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
           - {id: inline-pin-2, at: [-0.034208003, -0.01975, -0.16125], solid: {kind: cylinder, finish: steel, radius: 0.01333, length: 0.02838}}
-          - {id: inline-web-2, at: [-0.015735682, -0.009085, -0.13545], rotate-deg: [0, 0, 120], solid: {kind: box, finish: steel, size: [0.03053, 0.08035, 0.01032]}}
-          - {id: inline-rear-web-2, at: [-0.015735682, -0.009085, -0.18705], rotate-deg: [0, 0, 120], solid: {kind: box, finish: steel, size: [0.0344, 0.07949, 0.00946]}}
+          - {id: inline-web-2, at: [-0.015735682, -0.009085, -0.142674], rotate-deg: [0, 0, 120], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
+          - {id: inline-rear-web-2, at: [-0.015735682, -0.009085, -0.179826], rotate-deg: [0, 0, 120], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
           - {id: inline-pin-3, at: [0.034208003, -0.01975, -0.05375], solid: {kind: cylinder, finish: steel, radius: 0.01333, length: 0.02838}}
-          - {id: inline-web-3, at: [0.015735682, -0.009085, -0.02795], rotate-deg: [0, 0, 240], solid: {kind: box, finish: steel, size: [0.03053, 0.08035, 0.01032]}}
-          - {id: inline-rear-web-3, at: [0.015735682, -0.009085, -0.07955], rotate-deg: [0, 0, 240], solid: {kind: box, finish: steel, size: [0.0344, 0.07949, 0.00946]}}
+          - {id: inline-web-3, at: [0.015735682, -0.009085, -0.035174], rotate-deg: [0, 0, 240], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
+          - {id: inline-rear-web-3, at: [0.015735682, -0.009085, -0.072326], rotate-deg: [0, 0, 240], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
           - {id: inline-pin-4, at: [0.034208003, -0.01975, 0.05375], solid: {kind: cylinder, finish: steel, radius: 0.01333, length: 0.02838}}
-          - {id: inline-web-4, at: [0.015735682, -0.009085, 0.07955], rotate-deg: [0, 0, 240], solid: {kind: box, finish: steel, size: [0.03053, 0.08035, 0.01032]}}
-          - {id: inline-rear-web-4, at: [0.015735682, -0.009085, 0.02795], rotate-deg: [0, 0, 240], solid: {kind: box, finish: steel, size: [0.0344, 0.07949, 0.00946]}}
+          - {id: inline-web-4, at: [0.015735682, -0.009085, 0.072326], rotate-deg: [0, 0, 240], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
+          - {id: inline-rear-web-4, at: [0.015735682, -0.009085, 0.035174], rotate-deg: [0, 0, 240], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
           - {id: inline-pin-5, at: [-0.034208003, -0.01975, 0.16125], solid: {kind: cylinder, finish: steel, radius: 0.01333, length: 0.02838}}
-          - {id: inline-web-5, at: [-0.015735682, -0.009085, 0.18705], rotate-deg: [0, 0, 120], solid: {kind: box, finish: steel, size: [0.03053, 0.08035, 0.01032]}}
-          - {id: inline-rear-web-5, at: [-0.015735682, -0.009085, 0.13545], rotate-deg: [0, 0, 120], solid: {kind: box, finish: steel, size: [0.0344, 0.07949, 0.00946]}}
+          - {id: inline-web-5, at: [-0.015735682, -0.009085, 0.179826], rotate-deg: [0, 0, 120], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
+          - {id: inline-rear-web-5, at: [-0.015735682, -0.009085, 0.142674], rotate-deg: [0, 0, 120], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
           - {id: inline-pin-6, at: [0, 0.0395, 0.26875], solid: {kind: cylinder, finish: steel, radius: 0.01333, length: 0.02838}}
-          - {id: inline-web-6, at: [0, 0.01817, 0.29455], rotate-deg: [0, 0, 0], solid: {kind: box, finish: steel, size: [0.03053, 0.08035, 0.01032]}}
-          - {id: inline-rear-web-6, at: [0, 0.01817, 0.24295], rotate-deg: [0, 0, 0], solid: {kind: box, finish: steel, size: [0.0344, 0.07949, 0.00946]}}
+          - {id: inline-web-6, at: [0, 0.01817, 0.287326], rotate-deg: [0, 0, 0], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
+          - {id: inline-rear-web-6, at: [0, 0.01817, 0.250174], rotate-deg: [0, 0, 0], solid: {kind: box, finish: steel, size: [0.03225, 0.08035, 0.01032]}}
       - id: inline-cylinder-1
         at: [0, 0.07396, -0.26875]
         parts:

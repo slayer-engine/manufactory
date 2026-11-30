@@ -185,3 +185,101 @@ func TestGadgetMechanismMountsAndProvisionedPoses(t *testing.T) {
 		t.Fatalf("unavailable leaf poses, %v", err)
 	}
 }
+
+func TestGadgetMechanismCrankWebsMeetJournals(t *testing.T) {
+	const crank = "cranktrain/crankshaft/"
+	for _, row := range propulsionBook() {
+		view, err := row.load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		parts := map[string]mechanismPart{}
+		var mains []mechanismPart
+		for _, part := range view.parts {
+			parts[part.path] = part
+			if strings.HasPrefix(part.path, crank+"main-journal-") {
+				mains = append(mains, part)
+			}
+		}
+		for _, pin := range view.parts {
+			suffix, ok := strings.CutPrefix(pin.path, crank)
+			bank, station, isPin := strings.Cut(suffix, "-pin-")
+			if !ok || !isPin || bank == "shared" {
+				continue
+			}
+			web, ok := parts[crank+bank+"-web-"+station]
+			if !ok {
+				t.Fatal("no outer web for", row.name, pin.path)
+			}
+			at := pin.motion.At(0)
+			side := math.Copysign(1, web.motion.At(0).Origin.Z-at.Origin.Z)
+			w := web.motion.At(0)
+			contact := at.Out(maths.V(0, 0, side*pin.solid.Length*.49))
+			local := w.In(contact)
+			half := mechanismVec(web.solid.Size).Scale(.5)
+			if !insideMechanismBound(maths.NewBox(half.Scale(-1), half), local) {
+				t.Fatal(row.name, pin.path, "crankpin has no web overlap", local, half)
+			}
+			connected := false
+			for _, main := range mains {
+				placed := main.motion.At(0)
+				lo := max(placed.Origin.Z-main.solid.Length/2, w.Origin.Z-half.Z)
+				hi := min(placed.Origin.Z+main.solid.Length/2, w.Origin.Z+half.Z)
+				if hi <= lo {
+					continue
+				}
+				c := placed.Origin
+				c.Z = (lo + hi) / 2
+				connected = connected || insideMechanismBound(maths.NewBox(half.Scale(-1), half), w.In(c))
+			}
+			if !connected {
+				t.Fatal(row.name, web.path, "does not reach a main journal")
+			}
+		}
+	}
+}
+
+func TestGadgetMechanismNestedSpoolsHaveRadialClearance(t *testing.T) {
+	var multiSpool int
+	for _, row := range propulsionBook() {
+		view, err := row.load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var shafts []mechanismPart
+		for _, part := range view.parts {
+			if strings.Count(part.path, "/") == 1 && strings.HasSuffix(part.path, "/drive-shaft") {
+				shafts = append(shafts, part)
+			}
+		}
+		if len(shafts) < 2 {
+			continue
+		}
+		multiSpool++
+		for _, outer := range shafts {
+			op := outer.motion.At(0)
+			for _, inner := range shafts {
+				if outer.solid.Radius <= inner.solid.Radius {
+					continue
+				}
+				ip := inner.motion.At(0)
+				if math.Hypot(op.Origin.X-ip.Origin.X, op.Origin.Y-ip.Origin.Y) > 1e-9 ||
+					outer.solid.Kind != "ring" || outer.solid.Bore <= inner.solid.Radius {
+					t.Fatalf("%s: %s does not clear coaxial %s", row.name, outer.path, inner.path)
+				}
+				branch, _ := strings.CutSuffix(outer.path, "drive-shaft")
+				for _, part := range view.parts {
+					if !strings.HasPrefix(part.path, branch) || !strings.HasSuffix(part.path, "/disc") {
+						continue
+					}
+					if part.solid.Kind != "ring" || part.solid.Bore <= inner.solid.Radius || part.solid.Bore >= outer.solid.Radius {
+						t.Fatalf("%s: %s does not mount to its own spool around %s", row.name, part.path, inner.path)
+					}
+				}
+			}
+		}
+	}
+	if multiSpool == 0 {
+		t.Fatal("no multi-spool assembly was checked")
+	}
+}

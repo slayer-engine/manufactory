@@ -73,31 +73,31 @@ parts:
     joint: {kind: spin, drive: lp-spool, ratio: 1}
     explode: [-0.1419, 0.43, 0]
     parts:
-      - {id: drive-shaft, at: [0, 0, -0.0675], solid: {kind: cylinder, finish: steel, radius: 0.0774, length: 1.1286}}
+      - {id: drive-shaft, at: [0, 0, -0.0675], solid: {kind: ring, finish: steel, radius: 0.05934, bore: 0.04429, length: 1.1286}}
       - id: compressor-stage-1
         at: [0, 0, -0.5238]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.18576, length: 0.06835968}}
+          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: steel, radius: 0.18576, length: 0.06835968, bore: 0.0584499}}
           - {id: blade, at: [0, 0.1848312, 0], rotate-deg: [0, 50, 0], repeat: {count: 19, turn-deg: 18.947368}, solid: {kind: blade, finish: steel, size: [0.0156864, 0.2279688, 0.094944], taper: 0.8}}
       - id: turbine-stage-2
         at: [0, 0, 0.4968]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: hot, radius: 0.13416, length: 0.04292352}}
+          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: hot, radius: 0.13416, length: 0.04292352, bore: 0.0584499}}
           - {id: blade, at: [0, 0.1334892, 0], rotate-deg: [0, 34, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: hot, size: [0.011329067, 0.16464413, 0.059616], taper: 0.8}}
   - id: hp-spool
     joint: {kind: spin, drive: hp-spool, ratio: 1}
     explode: [0, 0.6407, 0]
     parts:
-      - {id: drive-shaft, at: [0, 0, 0.0351], solid: {kind: cylinder, finish: steel, radius: 0.05934, length: 0.6642}}
+      - {id: drive-shaft, at: [0, 0, 0.0351], solid: {kind: ring, finish: steel, radius: 0.0774, bore: 0.06235, length: 0.6642}}
       - id: compressor-stage-2
         at: [0, 0, -0.189]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.14319, length: 0.05269392}}
+          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: steel, radius: 0.14319, length: 0.05269392, bore: 0.076239}}
           - {id: blade, at: [0, 0.14247405, 0], rotate-deg: [0, 50, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0120916, 0.17572595, 0.073186], taper: 0.8}}
       - id: turbine-stage-1
         at: [0, 0, 0.3672]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: hot, radius: 0.118035, length: 0.04292352}}
+          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: hot, radius: 0.118035, length: 0.04292352, bore: 0.076239}}
           - {id: blade, at: [0, 0.11744482, 0], rotate-deg: [0, 34, 0], repeat: {count: 19, turn-deg: 18.947368}, solid: {kind: blade, finish: hot, size: [0.0099674, 0.14485518, 0.059616], taper: 0.8}}
   - id: power-turbine
     joint: {kind: spin, drive: power-turbine, ratio: 1}
