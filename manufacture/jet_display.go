@@ -38,8 +38,9 @@ var jetProfiles = []jetProfile{
 }
 
 type jetDisplay struct {
-	profile jetProfile
-	view    string
+	profile     jetProfile
+	view        string
+	afterburner bool
 }
 
 type jetSection struct {
@@ -64,11 +65,25 @@ func jetDisplayRows() map[string]maker {
 // JetDisplay selects the case, exposed or exploded assembly, or a single
 // named section. Every installed view uses the same engine frame.
 func JetDisplay(name, view string) (Kind, error) {
+	return JetDisplayEffect(name, view, false)
+}
+
+// JetDisplayEffect optionally fits display plumes to the complete specimen.
+func JetDisplayEffect(name, view string, afterburner bool) (Kind, error) {
+	if afterburner && view != "" {
+		return Kind{}, fmt.Errorf("manufacture: afterburner requires a complete display")
+	}
+	if name == WS110DisplayKind {
+		if view != "" {
+			return Kind{}, fmt.Errorf("manufacture: %s is a complete flight study", name)
+		}
+		return kind{name: name, how: ws110Display{afterburner: afterburner}}, nil
+	}
 	for _, profile := range jetProfiles {
 		if profile.name != name {
 			continue
 		}
-		row := jetDisplay{profile: profile, view: view}
+		row := jetDisplay{profile: profile, view: view, afterburner: afterburner}
 		switch view {
 		case "":
 			return kind{name: name, how: row}, nil
@@ -126,6 +141,9 @@ func (row jetDisplay) madeAt(from seed, detail string) (good, error) {
 	}
 	if err := display.shareRepeats(); err != nil {
 		return good{}, err
+	}
+	if row.afterburner {
+		row.exhaustForDisplay(&display.object)
 	}
 	return display.object, nil
 }

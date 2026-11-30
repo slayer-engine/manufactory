@@ -24,6 +24,7 @@ type good struct {
 	// native keeps already indexed, locally placed surfaces intact, including
 	// their rest coordinates and material. They are immutable after making.
 	native     []thing.Thing
+	volumes    []thing.Volume
 	humanPose  *primates.HumanPose
 	dressed    looks
 	lights     []lit
@@ -392,4 +393,9 @@ func (made good) withMeshGroups(members map[slot][]shape.MeshMember) (good, erro
 	}
 	made.groups = groups
 	return made, nil
+}
+
+// LocalVolumes returns the optical fields an authored display carries.
+func (made good) LocalVolumes() []thing.Volume {
+	return append([]thing.Volume(nil), made.volumes...)
 }
