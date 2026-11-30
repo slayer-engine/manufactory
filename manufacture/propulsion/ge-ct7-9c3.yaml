@@ -1,4 +1,4 @@
-# Metres and display-time hertz. See sets/gadgets/propulsion/README.md for evidence and views.
+# Metres and display-time hertz. See gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
 version: gadget-assembly/v1
 name: ge-ct7-9c3
 title: "GE CT7-9C3 (CASA CN-235-300)"
