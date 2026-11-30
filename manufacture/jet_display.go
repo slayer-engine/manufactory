@@ -250,6 +250,9 @@ func (p jetProfile) casework(b j58Build) {
 			[2]float64{.88 * r, .63 * l})
 		jetShell(b, gadgetTip, .029*r, [2]float64{1.054 * r, .145 * l}, [2]float64{1.054 * r, .165 * l})
 	}
+	if p.name == "f135" {
+		p.caseLattice(b)
+	}
 	for _, angle := range []float64{-.92, .96, 2.13} {
 		out := j58Radial(angle)
 		line := []maths.Vec{
@@ -265,6 +268,29 @@ func (p jetProfile) casework(b j58Build) {
 	for _, x := range []float64{-.78 * r, .78 * r} {
 		for _, station := range []float64{.35, .73} {
 			b.add(boxShape(.21*r, .22*r, .34*r), gadgetAt(x, station*l, -.07*r), gadgetFin)
+		}
+	}
+}
+
+// A coarse exterior lattice distinguishes the F135 display case. The
+// pattern and its spacing follow the visual treatment of the side view.
+func (p jetProfile) caseLattice(b j58Build) {
+	for _, band := range [][4]float64{
+		{p.coldEnd + .042, p.turbineEnd - .013, .88, .86},
+		{p.turbineEnd + .054, p.exhaustStart - .010, .78, .77},
+	} {
+		for row := range 3 {
+			for column := range 18 {
+				spot := func(level, index int) maths.Vec {
+					fraction := float64(level) / 3
+					angle := (float64(index) + .5*float64(level%2)) * 2 * math.Pi / 18
+					return j58Radial(angle).Scale(p.radius * (band[2] + (band[3]-band[2])*fraction)).
+						Add(maths.Up.Scale(p.length * (band[0] + (band[1]-band[0])*fraction)))
+				}
+				far := column + row%2
+				b.pipe(spot(row, column), spot(row+1, far-1), .010*p.radius, gadgetHardware)
+				b.pipe(spot(row, column), spot(row+1, far), .010*p.radius, gadgetHardware)
+			}
 		}
 	}
 }
@@ -291,6 +317,14 @@ func (p jetProfile) nozzle(b j58Build, span float64) {
 	}
 	jetShell(b, gadgetExhaust, .065*r, [2]float64{throat, 0},
 		[2]float64{throat * .85, .8 * span}, [2]float64{throat * .87, span})
+	if p.name == "f135" {
+		for panel := range 14 {
+			turn := float64(panel) * 2 * math.Pi / 14
+			b.add(boxShape(.225*r, .048*r, span*(.80+.09*float64(panel%2))),
+				j58Blading(turn, .65*r, .53*span, 0), gadgetFin)
+		}
+		return
+	}
 	for fin := range 14 {
 		turn := float64(fin) * 2 * math.Pi / 14
 		out := j58Radial(turn)
