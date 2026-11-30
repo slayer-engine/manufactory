@@ -66,6 +66,14 @@ func engineAxial(at maths.Vec) maths.Subspace {
 	return maths.NewSubspace(at, maths.Rotation(maths.XAxis, math.Pi/2), 1)
 }
 
+func (a *engineModuleBuild) roadStand(width, height, depth float64) {
+	a.feet(width, height, depth)
+	for _, station := range []float64{-.26 * depth, .26 * depth} {
+		a.casing(gadgetAt(0, .60*height, station), gadgetBlack,
+			width, .57*height, .064, .012)
+	}
+}
+
 // The rounded junction fills the outside of a bend between two pipes.
 func (a *engineModuleBuild) displayElbow(at maths.Vec, radius float64, material slot) {
 	profile := make([][2]float64, 9)
@@ -116,7 +124,7 @@ func (spec roadInline) build(a *engineModuleBuild) {
 	a.tint(gadgetCover, spec.cover)
 	a.tint(gadgetCasting, spec.block)
 	a.module("stand", "", maths.Local(), maths.V(0, -.30, .11))
-	a.feet(.52, .095, span+.10)
+	a.roadStand(.52, .095, span+.10)
 	a.module("sump", "", gadgetAt(0, .176, 0), maths.V(0, -.14, 0))
 	a.casing(gadgetAt(0, .079, .01), gadgetBlack, .302, .103, span*.92, .036)
 

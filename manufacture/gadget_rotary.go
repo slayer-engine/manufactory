@@ -65,7 +65,7 @@ func buildMazdaRotary(a *engineModuleBuild, count int) {
 	a.tint(gadgetCasting, maths.RGB(.225, .246, .264))
 	a.tint(gadgetCover, maths.RGB(.31, .345, .36))
 	a.module("stand", "", maths.Local(), maths.V(0, -.27, -.12))
-	a.feet(.59, .107, span+.21)
+	a.roadStand(.59, .107, span+.21)
 	a.module("sump", "", gadgetAt(0, .158, 0), maths.V(0, -.09, 0))
 	a.casing(gadgetAt(0, .095, 0), gadgetBlack, .276, .100, span+.044, .030)
 
