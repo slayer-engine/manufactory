@@ -116,7 +116,7 @@ func buildMazdaRotary(a *engineModuleBuild, count int) {
 		}
 	}
 
-	a.module("eccentric-shaft", "", gadgetAt(0, rotaryAxisY, 0), maths.V(-.33, -.126, 0))
+	a.module("eccentric-shaft", "", gadgetAt(0, rotaryAxisY, 0), maths.V(-.68, -.055, 0))
 	a.axial(rotaryAxisY, gadgetHardware, j58Ring(0, .026, front-.077, rear+.058)...)
 	for i := range count {
 		station := first + float64(i)*rotaryPitch
@@ -136,6 +136,7 @@ func buildMazdaRotary(a *engineModuleBuild, count int) {
 		z := first + float64(c)*rotaryPitch
 		a.rod(maths.V(-.192, .427, z), maths.V(-.225, .485, z), .024, gadgetHardware)
 		a.rod(maths.V(-.225, .485, z), maths.V(-.188, .529, z), .024, gadgetHardware)
+		a.displayElbow(maths.V(-.225, .485, z), .024, gadgetHardware)
 	}
 	a.rod(maths.V(-.107, .537, front-.026), maths.V(-.107, .537, front+.028), .047, gadgetFin)
 
@@ -150,6 +151,7 @@ func buildMazdaRotary(a *engineModuleBuild, count int) {
 		}
 		a.rod(maths.V(.192, .315, z), elbow, .020, gadgetExhaust)
 		a.rod(elbow, maths.V(.264, .275, turboStation), .021, gadgetExhaust)
+		a.displayElbow(elbow, .021, gadgetExhaust)
 	}
 	for index, station := range []float64{frontTurbo, rearTurbo} {
 		at := maths.V(.282, .243, station)

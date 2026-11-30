@@ -34,6 +34,10 @@ func (plate engineRingPlate) skin(cut) surface {
 	return skin
 }
 
+func (plate engineRingPlate) normals(skin surface) [][3]maths.Vec {
+	return geometry.Creased(skin)
+}
+
 const engineOutlinePoints = 72
 
 func engineOutline(at func(angle float64) maths.Vec) []maths.Vec {
@@ -60,6 +64,17 @@ func engineRoundedCase(x, y float64) []maths.Vec {
 
 func engineAxial(at maths.Vec) maths.Subspace {
 	return maths.NewSubspace(at, maths.Rotation(maths.XAxis, math.Pi/2), 1)
+}
+
+// The rounded junction fills the outside of a bend between two pipes.
+func (a *engineModuleBuild) displayElbow(at maths.Vec, radius float64, material slot) {
+	profile := make([][2]float64, 9)
+	for i := range profile {
+		angle := math.Pi * float64(i) / float64(len(profile)-1)
+		profile[i] = [2]float64{radius * math.Sin(angle), -radius * math.Cos(angle)}
+	}
+	profile[len(profile)-1][0] = 0
+	a.turned(gadgetAt(at.X, at.Y, at.Z), material, profile...)
 }
 
 // displayTurbo shares the same readable compressor, centre bearing
@@ -116,7 +131,7 @@ func (spec roadInline) build(a *engineModuleBuild) {
 		a.casing(gadgetAt(side*.129, .166, 0), gadgetCasting, .037, .058, span*.93, .011)
 	}
 
-	a.module("rotating-assembly", "", gadgetAt(0, .232, 0), maths.V(-.37, .05, 0))
+	a.module("rotating-assembly", "", gadgetAt(0, .232, 0), maths.V(-.55, .11, 0))
 	a.module("crankshaft", "rotating-assembly", gadgetAt(0, .232, 0), maths.Vec{})
 	a.axial(.232, gadgetHardware, j58Ring(0, .023, front-.07, front+.018)...)
 	a.axial(.232, gadgetHardware, j58Ring(0, .029, rear-.019, rear+.068)...)
@@ -192,6 +207,7 @@ func (spec roadInline) build(a *engineModuleBuild) {
 		elbow := maths.V(.210, .448, z)
 		a.rod(maths.V(.15, .496, z), elbow, .019, gadgetExhaust)
 		a.rod(elbow, maths.V(.228, .387, station), .023, gadgetExhaust)
+		a.displayElbow(elbow, .023, gadgetExhaust)
 	}
 	for turbo := range spec.turbos {
 		z := front + span*(float64(turbo)+.5)/float64(spec.turbos)
