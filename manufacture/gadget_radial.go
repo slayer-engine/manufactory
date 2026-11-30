@@ -86,7 +86,7 @@ func buildKuznetsov(a *engineModuleBuild) {
 		[2]float64{.57, -1.36}, [2]float64{.65, -.99}, [2]float64{.62, .04},
 		[2]float64{.54, .24}, [2]float64{.48, 1.28}, [2]float64{.50, 1.70},
 		[2]float64{.42, 2.25}, [2]float64{0, 2.25})
-	a.module("front-casing-band", "power-section", gadgetAt(0, axisHeight, -.98), maths.V(0, 1.12, 0))
+	a.module("front-casing-band", "power-section", gadgetAt(0, axisHeight, -.98), maths.V(0, 1.48, 0))
 	a.axial(axisHeight, gadgetCover, [2]float64{.56, -.98}, [2]float64{.66, -.98},
 		[2]float64{.657, -.42}, [2]float64{.59, -.34}, [2]float64{.56, -.34})
 	a.module("exhaust", "", gadgetAt(0, axisHeight, 2.03), maths.V(0, .22, 1.14))

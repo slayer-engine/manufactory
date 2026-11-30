@@ -17,7 +17,7 @@ func buildMerlin(a *engineModuleBuild) {
 		[2]float64{.27, -.93}, [2]float64{.29, -.69}, [2]float64{0, -.67})
 	a.axial(.47, gadgetHardware, [2]float64{0, -1.18}, [2]float64{.076, -1.18},
 		[2]float64{.076, -1.06}, [2]float64{.127, -1.04}, [2]float64{0, -1.035})
-	a.module("rear-drive", "", gadgetAt(0, .61, .60), maths.V(0, .07, .62))
+	a.module("rear-drive", "", gadgetAt(0, .61, .60), maths.V(0, .07, .90))
 	a.casing(gadgetAt(0, .33, .85), gadgetCasting, .58, .50, .49, .08)
 	a.axial(.61, gadgetHardware, [2]float64{0, .97}, [2]float64{.19, .97},
 		[2]float64{.19, 1.10}, [2]float64{.15, 1.14}, [2]float64{0, 1.14})
@@ -95,7 +95,7 @@ func buildDesmosedici(a *engineModuleBuild) {
 	a.module("right-side-cover", "", gadgetAt(.18, .22, .075), maths.V(.37, 0, 0))
 	a.rod(maths.V(.18, .22, .075), maths.V(.30, .22, .075), .142, gadgetCover)
 	a.rod(maths.V(.29, .22, .075), maths.V(.326, .22, .075), .108, gadgetCasting)
-	a.module("left-side-cover", "", gadgetAt(-.19, .24, .069), maths.V(-.37, 0, 0))
+	a.module("left-side-cover", "", gadgetAt(-.19, .24, .069), maths.V(-.56, -.12, -.15))
 	a.rod(maths.V(-.19, .24, .069), maths.V(-.30, .24, .069), .126, gadgetBlack)
 	a.rod(maths.V(-.30, .24, .069), maths.V(-.34, .24, .069), .096, gadgetCover)
 	a.use("right-side-cover")
