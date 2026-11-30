@@ -18,3 +18,10 @@ structural-air-water-intercoolers: true
 crank-generator: true
 electric-dry-sump: true
 exhaust-injection-displays: true
+rotating-throw:
+  cheek-spacing-mm: 68
+  rod-seat-width-mm: 18
+  bank-stagger-mm: 32.5
+  crank-phases-deg: [0, 240, 120, 120, 240, 0]
+  left-crankpin-lead-deg: 60
+  firing-order: [1, 12, 5, 8, 3, 10, 6, 7, 2, 11, 4, 9]

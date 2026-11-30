@@ -40,6 +40,7 @@
 # recaptured for the authored 130 mm bypasses and 1.58 m display envelope.
 # Wide V12 kit: eleven standalone kinds (88 supported cases). The whole
 # Wide V12 was recaptured after modular placement and the rotor changes.
-cases: 1712
-geometries: 1480
+# Assembled Wide V12: eight phase-zero cases of the complete new kind.
+cases: 1720
+geometries: 1488
 refusals: 232

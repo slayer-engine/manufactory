@@ -29,8 +29,10 @@ func (a *gadgetAssembly) compressor(at maths.Vec, radius float64, role slot) {
 func (e vEngineLayout) frontDrive(a *gadgetAssembly) {
 	b, front := e.bore, -e.length()/2
 	crank := maths.V(0, e.crankAxisY(), front)
-	a.axialAt(crank, gadgetHardware, [2]float64{0, -.70 * b}, [2]float64{.22 * b, -.70 * b},
-		[2]float64{.36 * b, -.55 * b}, [2]float64{.36 * b, .12 * b}, [2]float64{0, .12 * b})
+	if !e.assembled {
+		a.axialAt(crank, gadgetHardware, [2]float64{0, -.70 * b}, [2]float64{.22 * b, -.70 * b},
+			[2]float64{.36 * b, -.55 * b}, [2]float64{.36 * b, .12 * b}, [2]float64{0, .12 * b})
+	}
 	if !e.spec.CrankSupercharger && !e.spec.CrankGenerator {
 		return
 	}
