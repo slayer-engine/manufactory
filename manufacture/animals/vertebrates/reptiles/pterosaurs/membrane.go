@@ -16,7 +16,7 @@ import (
 // not tear: it pleats out of the plane, with the arc length held, so the
 // skin's area survives a fold. Where the pose pulls the ends further
 // apart than the length, the chord goes straight and the stretch is a
-// number the caller can read. See doc/bioforms/hatz-next/02-plan.md.
+// number the caller can read.
 
 // The numbers the membrane uses.
 const (

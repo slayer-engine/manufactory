@@ -16,7 +16,7 @@ import (
 // chain, hind limbs, and two panels of membrane per wing that pleat
 // and fold with the skeleton. Its proportions are authored hypotheses
 // and are marked in proportions.go; it is not an approved
-// reconstruction. The design is in doc/bioforms/hatz-next/02-plan.md.
+// reconstruction.
 //
 // A standing animal is on all fours with its wings folded; a gape opens
 // the jaw.

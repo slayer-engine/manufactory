@@ -30,5 +30,7 @@ They are read only by the `detailed`, `detailed-plain` and
 `detailed-silver` studies, and a standing row takes no bank. A worked
 set is `hatz-standing.yaml` in slayer-sets.
 
-**Notes.** The design of the lofted kind is in
-`doc/bioforms/hatz-next/02-plan.md`.
+**Notes.** A standing animal's jaw opens up to `reptiles.MaxGape`, sixty
+degrees; that limit is a chosen bound, not an anatomical one. The
+membrane keeps its glide-pose length plus a little slack and pleats
+when a pose folds it (`membrane.go`).
