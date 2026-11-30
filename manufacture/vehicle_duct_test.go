@@ -83,3 +83,35 @@ func TestVehicleProfilePowerUnitCatalogueResolvesGadgets(t *testing.T) {
 		})
 	}
 }
+
+func TestVehicleProfileIntakeMouthsClearTheFuselage(t *testing.T) {
+	for _, row := range []struct {
+		model, fuselage, inlet string
+		bore                   maths.Vec
+		wall                   maths.Vec
+	}{
+		{"f-14", "airframe/fuselage", "propulsion/raked-intakes", maths.V(1.15, 1.25, -3.55), maths.V(2.19, 1.25, -3.73)},
+		{"f-15", "airframe/fuselage", "propulsion/shoulder-intakes", maths.V(1.14, 1.51, -3.47), maths.V(2.291, 1.52, -3.7)},
+		{"mig-29", "airframe/fuselage", "propulsion/intake-tunnels", maths.V(.84, .85, -2.72), maths.V(1.80, .88, -2.99)},
+		{"mig-25", "airframe/central-shell", "propulsion/boxed-intake-and-nacelle", maths.V(1.19, 1.53, -3.85), maths.V(2.72, 1.53, -4.37)},
+		{"mig-31", "airframe/central-shell", "propulsion/boxed-intake-and-nacelle", maths.V(1.19, 1.54, -4.29), maths.V(2.732, 1.54, -4.65)},
+	} {
+		t.Run(row.model, func(t *testing.T) {
+			profile, err := vehicleRows()[row.model].(*builtinVehicle).load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, hand := range []float64{-1, 1} {
+				bore := maths.V(hand*row.bore.X, row.bore.Y, row.bore.Z)
+				wall := maths.V(hand*row.wall.X, row.wall.Y, row.wall.Z)
+				if vehiclePartEnclosesPoint(t, profile, row.fuselage, bore) ||
+					vehiclePartEnclosesPoint(t, profile, row.inlet, bore) {
+					t.Errorf("the inner edge of the opening is obstructed at %v", bore)
+				}
+				if !vehiclePartEnclosesPoint(t, profile, row.inlet, wall) {
+					t.Errorf("could not find the outer wall at %v", wall)
+				}
+			}
+		})
+	}
+}
