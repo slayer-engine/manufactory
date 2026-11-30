@@ -1,4 +1,4 @@
-# Metres and display-time hertz. See sets/gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
+# Metres and display-time hertz. See gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
 version: gadget-assembly/v1
 name: nhra-top-fuel-500
 title: "NHRA Top Fuel 500 cu in Hemi V8"

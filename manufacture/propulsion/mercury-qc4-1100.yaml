@@ -1,4 +1,4 @@
-# Metres and display-time hertz. See sets/gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
+# Metres and display-time hertz. See gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
 version: gadget-assembly/v1
 name: mercury-qc4-1100
 title: "Mercury Racing QC4 1100 Competition"
