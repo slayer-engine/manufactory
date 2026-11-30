@@ -1,0 +1,99 @@
+version: 1
+name: mig-25
+paint: [0.55,0.57,0.575]
+trim: [0.42,0.45,0.48]
+mounts:
+  propulsion/intake-left: {"at":[-1.67,1.53,-4.55]}
+  propulsion/exhibit-left: {"at":[-1.522,1.32,4.8]}
+  propulsion/intake-right: {"at":[1.67,1.53,-4.55]}
+  propulsion/exhibit-right: {"at":[1.522,1.32,4.8]}
+power-units:
+  - {kind: tumansky-r15b-300-display, count: 2}
+parts:
+  - name: airframe/central-shell
+    shape: body
+    count: 12
+    sections:
+      - [-10.61,0.065,1.43,1.54]
+      - [-9.8,0.32,1.24,1.72]
+      - [-8.1,0.734,0.93,2.11]
+      - [-5.99,1.05,0.76,2.45]
+      - [-3.64,1.26,0.55,2.62]
+      - [1.51,1.32,0.56,2.64]
+      - [6.91,1.22,0.59,2.53]
+      - [9.59,0.909,0.67,2.12]
+      - [10.61,0.41,0.93,1.67]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    count: 16
+    sections:
+      - [-7.39,0.095,1.91,2.071]
+      - [-6.64,0.53,2.04,2.88]
+      - [-5.84,0.61,2.16,2.98]
+      - [-5.11,0.54,2.17,2.83]
+      - [-4.14,0.2,2.25,2.49]
+  - name: surfaces/shoulder-wings
+    shape: foil
+    mirror: true
+    sections:
+      - [1.55,2.12,-2.12,9.31,0.51]
+      - [4.1,2.08,-0.17,6.82,0.339]
+      - [7.006,2,2.1,4.3,0.252]
+  - name: surfaces/tailplanes
+    shape: foil
+    mirror: true
+    sections:
+      - [1.51,1.22,5.58,4.99,0.37]
+      - [4.18,1.39,7.22,2.57,0.23]
+  - name: surfaces/fins
+    shape: foil
+    at: [1.92,2.04,0]
+    turn-deg: [0,0,86]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,3.15,7.25,0.37]
+      - [2.27,0,5,4.84,0.22]
+      - [3.98,0,6.55,2.42,0.155]
+  - name: propulsion/boxed-intake-and-nacelle
+    shape: duct-loft
+    at: [1.57,1.39,0]
+    mirror: true
+    sections:
+      - [-4.55,0.08,0.14,0.805,0.78,0.122,0.05,-11]
+      - [-4.3,0.08,0.14,0.837,0.804,0.153,0.067,-11]
+      - [-3.09,0.036,0.088,0.883,0.861,0.197,0.077,-2]
+      - [-0.86,0.01,0.038,0.941,0.918,0.252,0.08,0]
+      - [2.12,0,0.01,0.984,0.958,0.38,0.078,0]
+      - [6.22,-0.015,-0.052,1.027,0.992,0.792,0.077,0]
+      - [8.39,-0.04,-0.069,1.02,0.98,0.913,0.071,0]
+  - name: propulsion/recess-shadow
+    shape: box
+    at: [1.596,1.45,-1.93]
+    size: [1.47,1.52,0.12]
+    mirror: true
+    finish: dark
+  - name: propulsion/tail-collar
+    shape: duct
+    at: [1.522,1.32,8.62]
+    size: [1.006,0.81,2.95]
+    count: 0
+    mirror: true
+    finish: trim
+  - name: propulsion/exhaust-finish
+    shape: duct
+    at: [1.522,1.32,9.88]
+    size: [0.85,0.7,0.95]
+    count: 0
+    mirror: true
+    finish: metal
+  - name: surfaces/ventral-fins
+    shape: foil
+    at: [1.6,0.77,0]
+    turn-deg: [0,0,-68]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,5.02,4.08,0.22]
+      - [1.02,0,6.44,2.17,0.13]

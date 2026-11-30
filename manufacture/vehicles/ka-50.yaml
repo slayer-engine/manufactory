@@ -7,6 +7,8 @@ mounts:
   rotors/lower: {"at":[0,3.92,-0.38]}
   propulsion/left: {"at":[-0.98,2.57,-1.2]}
   propulsion/right: {"at":[0.98,2.57,-1.2]}
+power-units:
+  - {kind: klimov-tv3-117vma-display, count: 2}
 parts:
   - name: airframe/cabin
     shape: body

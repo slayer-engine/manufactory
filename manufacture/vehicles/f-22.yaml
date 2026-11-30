@@ -5,6 +5,8 @@ trim: [0.33,0.36,0.4]
 mounts:
   propulsion/side-intakes-left: {"at":[-1.15,1.14,-1.1352]}
   propulsion/side-intakes-right: {"at":[1.15,1.14,-1.1352]}
+power-units:
+  - {kind: f119-power-unit, count: 2}
 parts:
   - name: airframe/fuselage
     shape: body

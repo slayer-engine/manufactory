@@ -5,6 +5,8 @@ trim: [0.17,0.21,0.308]
 mounts:
   propulsion/chin-inlet-centre: {"at":[0,0.77,-1.4531]}
   propulsion/tail-duct-centre: {"at":[0,1.13,6.2087]}
+power-units:
+  - {kind: ge-f404-display, count: 1}
 parts:
   - name: airframe/fuselage
     shape: body

@@ -8,6 +8,8 @@ mounts:
   power/rear-left: {"at":[-0.3,0.28,1.21]}
   power/rear-right: {"at":[0.3,0.28,1.21]}
   power/input: {"at":[0,0.28,1.21],"turn-deg":[0,180,0]}
+power-units:
+  - {kind: shadow-chevrolet-v8-display, count: 1}
 parts:
   - name: body/lowline
     shape: body

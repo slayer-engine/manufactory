@@ -8,6 +8,8 @@ mounts:
   power/rear-left: {"at":[-0.33,0.67,0.54]}
   power/rear-right: {"at":[0.33,0.67,0.54]}
   power/input: {"at":[0,0.67,0.54],"turn-deg":[0,180,0]}
+power-units:
+  - {kind: packard-mavis-v12-display, count: 1}
 parts:
   - name: chassis/steel-crossmembers
     shape: box

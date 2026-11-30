@@ -9,6 +9,8 @@ mounts:
   propulsion/exhaust-bank-right-1: {"at":[1.05,2.21,25.7748]}
   propulsion/exhaust-bank-right-2: {"at":[3.07,2.21,25.7748]}
   propulsion/exhaust-bank-right-3: {"at":[5.09,2.21,25.7748]}
+power-units:
+  - {kind: yj93-power-unit, count: 6}
 parts:
   - name: airframe/fuselage
     shape: body

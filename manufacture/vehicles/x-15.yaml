@@ -4,6 +4,8 @@ paint: [0.086,0.094,0.117]
 trim: [0.17,0.19,0.23]
 mounts:
   propulsion/rocket-bell-centre: {"at":[0,1.45,7.49325]}
+power-units:
+  - {kind: xlr99-display, count: 1}
 parts:
   - name: airframe/fuselage
     shape: body

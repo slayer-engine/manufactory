@@ -7,6 +7,8 @@ mounts:
   propulsion/inner-right: {"at":[12.1,3.16,1.83]}
   propulsion/outer-left: {"at":[-21.9,3.65,9.6075]}
   propulsion/outer-right: {"at":[21.9,3.65,9.6075]}
+power-units:
+  - {kind: ge-genx-2b-display, count: 4}
 parts:
   - name: airframe/fuselage
     shape: body

@@ -165,6 +165,12 @@ func (item vehiclePart) draw(b *showcaseBuild) {
 		b.wheel(maths.Vec{}, x, y, item.rate(.22/x), spec.Count, item.finish == showcaseBody)
 	case "duct":
 		b.duct(item.finish, x, y, z, spec.Count, item.rate(.63))
+	case "duct-loft":
+		loft := item.duct
+		if item.hand < 0 {
+			loft = loft.mirrored()
+		}
+		b.add(loft, maths.Local(), item.finish)
 	case "rotor":
 		b.rotor(item.finish, maths.Local(), x, y, z, spec.Count, item.rate(.37))
 	}

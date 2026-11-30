@@ -8,6 +8,8 @@ mounts:
   power/rear-left: {"at":[-0.24,0.4,1.39]}
   power/rear-right: {"at":[0.24,0.4,1.39]}
   power/input: {"at":[0,0.4,1.39],"turn-deg":[0,180,0]}
+power-units:
+  - {kind: auto-union-type-c-v16-display, count: 1}
 parts:
   - name: body/front-cigar
     shape: body

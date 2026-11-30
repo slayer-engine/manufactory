@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"slices"
 	"strings"
 	"sync"
 
@@ -18,12 +19,19 @@ import (
 const VehicleProfileKind = "vehicle"
 
 type vehicleSpec struct {
-	Version int                      `yaml:"version"`
-	Name    string                   `yaml:"name"`
-	Paint   [3]float64               `yaml:"paint"`
-	Trim    [3]float64               `yaml:"trim"`
-	Mounts  map[string]vehicleSocket `yaml:"mounts"`
-	Parts   []vehiclePartSpec        `yaml:"parts"`
+	Version    int                      `yaml:"version"`
+	Name       string                   `yaml:"name"`
+	Paint      [3]float64               `yaml:"paint"`
+	Trim       [3]float64               `yaml:"trim"`
+	Mounts     map[string]vehicleSocket `yaml:"mounts"`
+	Parts      []vehiclePartSpec        `yaml:"parts"`
+	PowerUnits []VehiclePowerUnit       `yaml:"power-units"`
+}
+
+// VehiclePowerUnit identifies a standalone gadget associated with a vehicle profile.
+type VehiclePowerUnit struct {
+	Kind  string `yaml:"kind" json:"kind"`
+	Count int    `yaml:"count" json:"count"`
 }
 
 type vehicleSocket struct {
@@ -55,6 +63,7 @@ type vehiclePart struct {
 	hand   float64
 	finish slot
 	stock  Kind
+	duct   vehicleDuctLoft
 }
 
 type vehicleProfile struct {
@@ -62,6 +71,7 @@ type vehicleProfile struct {
 	mounts      map[string]maths.Subspace
 	parts       []vehiclePart
 	bounds      maths.Box
+	powerUnits  []VehiclePowerUnit
 }
 
 var vehicleMaterials = map[string]slot{
@@ -206,10 +216,22 @@ func (spec vehicleSpec) compile() (vehicleProfile, error) {
 			}
 		}
 	}
+	if len(spec.PowerUnits) > 16 {
+		return vehicleProfile{}, fmt.Errorf("vehicle declares more than 16 power units")
+	}
+	powerKinds := make(map[string]bool, len(spec.PowerUnits))
+	for _, unit := range spec.PowerUnits {
+		_, known := propulsionBook()[unit.Kind]
+		if !known || powerKinds[unit.Kind] || unit.Count <= 0 || unit.Count > 64 {
+			return vehicleProfile{}, fmt.Errorf("invalid or repeated power-unit gadget %q", unit.Kind)
+		}
+		powerKinds[unit.Kind] = true
+	}
 	row := vehicleProfile{
-		paint:  maths.RGB(spec.Paint[0], spec.Paint[1], spec.Paint[2]),
-		trim:   maths.RGB(spec.Trim[0], spec.Trim[1], spec.Trim[2]),
-		mounts: make(map[string]maths.Subspace, len(spec.Mounts)),
+		powerUnits: slices.Clone(spec.PowerUnits),
+		paint:      maths.RGB(spec.Paint[0], spec.Paint[1], spec.Paint[2]),
+		trim:       maths.RGB(spec.Trim[0], spec.Trim[1], spec.Trim[2]),
+		mounts:     make(map[string]maths.Subspace, len(spec.Mounts)),
 	}
 	for name, socket := range spec.Mounts {
 		if !vehicleName(name) || !socket.valid() {
@@ -268,7 +290,7 @@ func (row *vehicleProfile) add(spec vehiclePartSpec) error {
 			}
 			item.frame = socket.frame(hand).Within(parent)
 			local := bounds
-			if hand < 0 && (spec.Shape == "foil" || spec.Shape == "beam") {
+			if hand < 0 && (spec.Shape == "foil" || spec.Shape == "beam" || spec.Shape == "duct-loft") {
 				local.Min.X, local.Max.X = -bounds.Max.X, -bounds.Min.X
 			}
 			placed := transformed(local, item.frame)
@@ -334,6 +356,10 @@ func (item *vehiclePart) localBounds() (maths.Box, error) {
 			diagonal := math.Hypot(x, y/2) * math.Sqrt2
 			return vehicleCentred(diagonal, diagonal, z*2), nil
 		}
+	case "duct-loft":
+		loft, bounds, err := readVehicleDuct(spec.Sections)
+		item.duct = loft
+		return bounds, err
 	case "stock":
 		if _, ok := vehicleRows()[spec.Stock]; ok {
 			return maths.Box{}, fmt.Errorf("stock needs an installed component kind")
@@ -429,18 +455,28 @@ func VehicleNamed(name string) (Kind, error) {
 	return kind{name: name, how: how}, nil
 }
 
-// VehicleMount returns a named installation frame in the vehicle's space.
-func VehicleMount(row Kind, name string) (maths.Subspace, error) {
-	var profile vehicleProfile
+func vehicleProfileOf(row Kind) (vehicleProfile, error) {
 	switch built := row.how.(type) {
 	case vehicleProfile:
-		profile = built
+		return built, nil
 	case *builtinVehicle:
-		var err error
-		profile, err = built.load()
-		if err != nil {
-			return maths.Subspace{}, err
-		}
+		return built.load()
+	default:
+		return vehicleProfile{}, nil
+	}
+}
+
+// VehiclePowerUnits returns the catalogue associations for a vehicle recipe.
+func VehiclePowerUnits(row Kind) ([]VehiclePowerUnit, error) {
+	profile, err := vehicleProfileOf(row)
+	return slices.Clone(profile.powerUnits), err
+}
+
+// VehicleMount returns a named installation frame in the vehicle's space.
+func VehicleMount(row Kind, name string) (maths.Subspace, error) {
+	profile, err := vehicleProfileOf(row)
+	if err != nil {
+		return maths.Subspace{}, err
 	}
 	if frame, ok := profile.mounts[name]; ok {
 		return frame, nil

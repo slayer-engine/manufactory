@@ -9,6 +9,8 @@ mounts:
   propulsion/tail-nacelles-right: {"at":[1.44,1.24,6.03]}
   propulsion/exhaust-shrouds-left: {"at":[-1.44,1.24,9.3063]}
   propulsion/exhaust-shrouds-right: {"at":[1.44,1.24,9.3063]}
+power-units:
+  - {kind: saturn-al-41f1-display, count: 2}
 parts:
   - name: airframe/fuselage
     shape: body

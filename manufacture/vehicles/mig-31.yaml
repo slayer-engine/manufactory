@@ -1,0 +1,108 @@
+version: 1
+name: mig-31
+paint: [0.48,0.51,0.55]
+trim: [0.365,0.42,0.46]
+mounts:
+  propulsion/intake-left: {"at":[-1.63,1.53,-4.88]}
+  propulsion/exhibit-left: {"at":[-1.482,1.32,4.8]}
+  propulsion/intake-right: {"at":[1.63,1.53,-4.88]}
+  propulsion/exhibit-right: {"at":[1.482,1.32,4.8]}
+power-units:
+  - {kind: soloviev-d30f6-display, count: 2}
+parts:
+  - name: airframe/central-shell
+    shape: body
+    count: 12
+    sections:
+      - [-11.12,0.071,1.43,1.58]
+      - [-10.16,0.34,1.2,1.84]
+      - [-8.38,0.74,0.96,2.26]
+      - [-6.21,1.06,0.78,2.61]
+      - [-3.78,1.28,0.54,2.83]
+      - [1.4,1.33,0.55,2.92]
+      - [6.92,1.26,0.64,2.69]
+      - [9.73,0.9,0.74,2.18]
+      - [10.99,0.32,0.96,1.69]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    count: 16
+    sections:
+      - [-8.02,0.11,2.02,2.19]
+      - [-7.28,0.53,2.09,2.94]
+      - [-6.57,0.66,2.18,3.19]
+      - [-5.99,0.665,2.19,3.15]
+      - [-5.17,0.67,2.21,3.15]
+      - [-4.1,0.63,2.23,3.03]
+      - [-3.3,0.54,2.24,2.83]
+      - [-2.89,0.23,2.25,2.56]
+  - name: surfaces/shoulder-wings
+    shape: foil
+    mirror: true
+    sections:
+      - [1.6,2.14,-2.91,9.88,0.53]
+      - [3.87,2.21,-0.94,7.47,0.37]
+      - [6.707,2.2,2.11,4.2,0.273]
+  - name: surfaces/tailplanes
+    shape: foil
+    mirror: true
+    sections:
+      - [1.51,1.22,5.58,4.99,0.37]
+      - [4.18,1.39,7.22,2.57,0.23]
+  - name: surfaces/fins
+    shape: foil
+    at: [1.92,2.04,0]
+    turn-deg: [0,0,86]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,3.15,7.25,0.37]
+      - [2.27,0,5,4.84,0.22]
+      - [3.98,0,6.55,2.42,0.155]
+  - name: propulsion/boxed-intake-and-nacelle
+    shape: duct-loft
+    at: [1.53,1.39,0]
+    mirror: true
+    sections:
+      - [-4.88,0.1,0.15,0.795,0.86,0.14,0.054,-13]
+      - [-4.61,0.1,0.16,0.838,0.882,0.173,0.073,-13]
+      - [-3.38,0.074,0.125,0.891,0.927,0.206,0.081,-2]
+      - [-1.16,0.018,0.055,0.951,0.971,0.3,0.076,0]
+      - [2.25,-0.002,-0.012,0.945,0.976,0.443,0.079,0]
+      - [6.08,-0.042,-0.049,0.945,0.942,0.79,0.075,0]
+      - [8.19,-0.06,-0.075,0.937,0.928,0.856,0.072,0]
+  - name: propulsion/recess-shadow
+    shape: box
+    at: [1.556,1.45,-1.93]
+    size: [1.47,1.52,0.12]
+    mirror: true
+    finish: dark
+  - name: propulsion/tail-collar
+    shape: duct
+    at: [1.482,1.32,8.62]
+    size: [0.93,0.76,2.95]
+    count: 0
+    mirror: true
+    finish: trim
+  - name: propulsion/exhaust-finish
+    shape: duct
+    at: [1.482,1.32,10.13]
+    size: [0.78,0.62,0.95]
+    count: 0
+    mirror: true
+    finish: metal
+  - name: surfaces/ventral-fins
+    shape: foil
+    at: [1.6,0.77,0]
+    turn-deg: [0,0,-68]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,5.02,4.08,0.22]
+      - [1.02,0,6.44,2.17,0.13]
+  - name: airframe/tandem-canopy-divider
+    shape: body
+    count: 16
+    sections:
+      - [-6.062,0.623,2.55,3.166]
+      - [-5.921,0.634,2.57,3.173]

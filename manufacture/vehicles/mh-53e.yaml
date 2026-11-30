@@ -8,6 +8,8 @@ mounts:
   propulsion/left: {"at":[-1.49,4.01,-1.66]}
   propulsion/right: {"at":[1.49,4.01,-1.66]}
   propulsion/third: {"at":[0,4.1,1.68]}
+power-units:
+  - {kind: ge-t64-sea-dragon-display, count: 3}
 parts:
   - name: airframe/cargo-fuselage
     shape: body

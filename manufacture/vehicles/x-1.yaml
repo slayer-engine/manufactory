@@ -2,6 +2,8 @@ version: 1
 name: x-1
 paint: [0.82,0.184,0.033]
 trim: [0.92,0.32,0.055]
+power-units:
+  - {kind: xlr11-display, count: 1}
 parts:
   - name: airframe/fuselage
     shape: body

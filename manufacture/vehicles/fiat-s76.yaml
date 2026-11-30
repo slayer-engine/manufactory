@@ -8,6 +8,8 @@ mounts:
   power/rear-left: {"at":[-0.34,0.61,-0.16]}
   power/rear-right: {"at":[0.34,0.61,-0.16]}
   power/input: {"at":[0,0.61,-0.16],"turn-deg":[0,180,0]}
+power-units:
+  - {kind: fiat-s76-four-display, count: 1}
 parts:
   - name: chassis/ladder-crossmembers
     shape: box

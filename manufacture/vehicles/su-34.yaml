@@ -9,6 +9,8 @@ mounts:
   propulsion/aft-engine-cases-right: {"at":[1.49,1.45,6.3018]}
   propulsion/exhaust-left: {"at":[-1.49,1.45,10.3863]}
   propulsion/exhaust-right: {"at":[1.49,1.45,10.3863]}
+power-units:
+  - {kind: saturn-al-31f-display, count: 2}
 parts:
   - name: airframe/fuselage
     shape: body

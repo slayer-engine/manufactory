@@ -13,6 +13,8 @@ mounts:
   propulsion/forward-bank-right-4: {"at":[10.38,9.5,-23.736]}
   propulsion/tail-bank-left: {"at":[-1.63,15.4,31.832]}
   propulsion/tail-bank-right: {"at":[1.63,15.4,31.832]}
+power-units:
+  - {kind: dobrynin-vd-7-display, count: 10}
 parts:
   - name: airframe/fuselage
     shape: body

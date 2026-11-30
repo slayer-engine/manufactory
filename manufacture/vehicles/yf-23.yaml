@@ -7,6 +7,8 @@ mounts:
   propulsion/intakes-right: {"at":[1.16,1.08,-1.08915]}
   propulsion/engine-shrouds-left: {"at":[-1.24,1.25,5.11695]}
   propulsion/engine-shrouds-right: {"at":[1.24,1.25,5.11695]}
+power-units:
+  - {kind: pwa-yf119-display, count: 2}
 parts:
   - name: airframe/fuselage
     shape: body

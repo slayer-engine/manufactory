@@ -3,10 +3,14 @@ name: f-14
 paint: [0.64,0.66,0.68]
 trim: [0.48,0.51,0.54]
 mounts:
-  propulsion/engine-tunnels-left: {"at":[-1.24,1.12,4.6413]}
-  propulsion/engine-tunnels-right: {"at":[1.24,1.12,4.6413]}
-  propulsion/exhaust-left: {"at":[-1.24,1.1,9.1489]}
-  propulsion/exhaust-right: {"at":[1.24,1.1,9.1489]}
+  propulsion/intake-left: {"at":[-1.55,1.22,-4.02]}
+  propulsion/intake-right: {"at":[1.55,1.22,-4.02]}
+  propulsion/engine-tunnels-left: {"at":[-1.40,1.12,5.96]}
+  propulsion/engine-tunnels-right: {"at":[1.40,1.12,5.96]}
+  propulsion/exhaust-left: {"at":[-1.4,1.1,9.1489]}
+  propulsion/exhaust-right: {"at":[1.4,1.1,9.1489]}
+power-units:
+  - {kind: pwa-tf30-tomcat-display, count: 2}
 parts:
   - name: airframe/fuselage
     shape: body
@@ -14,8 +18,8 @@ parts:
       - [-9.55,0.02464,1.5151,1.5318]
       - [-8.786,0.28,1.3982,1.6487]
       - [-6.876,0.7168,1.0976,1.8825]
-      - [-4.202,1.0528,0.7135,2.2165]
-      - [-1.528,1.12,0.63,2.3]
+      - [-4.202,0.864,0.756,2.2165]
+      - [-1.528,1.03,0.682,2.3]
       - [4.202,1.0416,0.7135,2.133]
       - [7.258,0.8624,0.8137,1.9326]
       - [9.55,0.2688,1.1143,1.5819]
@@ -60,25 +64,40 @@ parts:
       - [3.22,0,6.112,2.6167,0.13]
   - name: propulsion/engine-tunnels
     shape: duct
-    at: [1.24,1.12,4.6413]
-    size: [0.94,0.73,9.43]
+    at: [1.40,1.12,5.96]
+    size: [0.91,0.71,6.76]
     count: 0
     mirror: true
   - name: propulsion/exhaust
     shape: duct
-    at: [1.24,1.1,9.1489]
+    at: [1.4,1.1,9.1489]
     size: [0.78,0.62,1.43]
     count: 0
     mirror: true
     finish: metal
-  - name: propulsion/side-inlets
-    shape: box
-    at: [1.19,1.14,-1.62]
-    size: [1.45,1.22,3.65]
+  - name: propulsion/raked-intakes
+    shape: duct-loft
+    at: [1.43,1.2,0]
     mirror: true
-  - name: propulsion/square-inlet-faces
+    sections:
+      - [-4.02,0.12,0.02,0.67,0.65,0.145,0.055,-24]
+      - [-3.8,0.12,0.015,0.704,0.665,0.175,0.077,-24]
+      - [-2.87,0.08,-0.02,0.768,0.708,0.175,0.085,-4]
+      - [-1.18,0.03,-0.025,0.824,0.755,0.251,0.085,0]
+      - [1.52,-0.01,-0.065,0.875,0.802,0.387,0.078,0]
+      - [3.46,-0.03,-0.077,0.911,0.862,0.775,0.072,0]
+      - [4.03,-0.03,-0.08,0.902,0.86,0.789,0.069,0]
+  - name: propulsion/intake-recess
     shape: box
-    at: [1.19,1.14,-3.46]
-    size: [1.22,1.01,0.07]
+    at: [1.46,1.175,-1.14]
+    size: [1.49,1.35,0.1]
     mirror: true
     finish: dark
+  - name: surfaces/intake-glove-fairings
+    shape: foil
+    mirror: true
+    sections:
+      - [0.78,1.75,-3.62,5.29,0.29]
+      - [1.52,1.76,-3.66,5.1,0.25]
+      - [2.08,1.703,-3.12,4.28,0.134]
+      - [2.6,1.66,-1.65,2.84,0.09]
