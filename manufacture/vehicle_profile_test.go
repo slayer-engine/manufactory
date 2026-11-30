@@ -114,3 +114,68 @@ parts:
 	}
 	t.Fatal("installed gadget lost its timed motion")
 }
+
+func TestVehicleProfileDisplayJoins(t *testing.T) {
+	type joinWitness struct {
+		parts [2]string
+		point maths.Vec
+	}
+	for _, model := range []struct {
+		name  string
+		joins []joinWitness
+	}{
+		{"caspian-sea-monster", []joinWitness{
+			{[2]string{"surfaces/high-tailplane", "surfaces/fin"}, maths.V(0.12, 19.65, 36)},
+			{[2]string{"surfaces/ground-effect-plane", "hull/wingtip-floats"}, maths.V(17.94, 3.7, 9.7)},
+		}},
+		{"dallara-f312-chassis", []joinWitness{
+			{[2]string{"chassis/front-wing", "chassis/front-wing-stays"}, maths.V(0.066, 0.183, -1.984)},
+			{[2]string{"body/raised-nose", "chassis/front-wing-stays"}, maths.V(0.066, 0.275, -1.984)},
+		}},
+		{"ariel-atom-4-chassis", []joinWitness{
+			{[2]string{"chassis/roll-hoop", "chassis/roll-hoop-stays"}, maths.V(0.285, 0.647, 0.4)},
+			{[2]string{"chassis/upper-perimeter", "chassis/roll-hoop-stays"}, maths.V(0.56, 0.709, 0.4)},
+		}},
+	} {
+		t.Run(model.name, func(t *testing.T) {
+			profile, err := vehicleRows()[model.name].(*builtinVehicle).load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, join := range model.joins {
+				for _, hand := range []float64{-1, 1} {
+					at := maths.V(hand*join.point.X, join.point.Y, join.point.Z)
+					for _, name := range join.parts {
+						if !vehiclePartEnclosesPoint(t, profile, name, at) {
+							t.Errorf("%s does not contain the join witness at %v", name, at)
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
+func vehiclePartEnclosesPoint(t *testing.T, profile vehicleProfile, name string, at maths.Vec) bool {
+	t.Helper()
+	for _, item := range profile.parts {
+		if item.spec.Name != name {
+			continue
+		}
+		build := &showcaseBuild{gadgetAssembly{instrumentAssembly{fine: cut{around: 24}}}}
+		item.draw(build)
+		if build.trouble != nil {
+			t.Fatal(build.trouble)
+		}
+		for _, piece := range build.object.parts {
+			mesh, err := piece.skin().shaded(nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if mesh.Distance(item.frame.In(at)) < 0 {
+				return true
+			}
+		}
+	}
+	return false
+}

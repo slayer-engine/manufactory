@@ -97,6 +97,14 @@ parts:
       - [0.22436,1.1,0.4]
       - [0.26412,1.056,0.4]
       - [0.284,0.637,0.4]
+  - name: chassis/roll-hoop-stays
+    shape: beam
+    radius: 0.032
+    mirror: true
+    finish: metal
+    points:
+      - [0.278,0.644,0.4]
+      - [0.57,0.712,0.4]
   - name: cockpit/seat-bases
     shape: box
     at: [0.255,0.31,-0.08]

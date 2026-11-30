@@ -68,6 +68,12 @@ parts:
     sections:
       - [0,0.18,-2.17,0.44,0.042]
       - [0.92,0.22,-2.07,0.36,0.032]
+  - name: chassis/front-wing-stays
+    shape: box
+    at: [0.066,0.236,-1.984]
+    size: [0.038,0.125,0.147]
+    mirror: true
+    finish: dark
   - name: body/front-endplates
     shape: box
     at: [0.88,0.237,-1.87]
