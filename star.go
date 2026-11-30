@@ -23,7 +23,7 @@ type Star struct {
 }
 
 // glow is the glow of a star's ball, in the light it gives off itself, as
-// the colour of a hot surface. Picked when the lantern was written.
+// the colour of a hot surface: a warm white, a little brighter in red.
 var glow = maths.RGB(3.2, 2.9, 2.4)
 
 // Place puts the star's ball and its light into a world, the ball first.
