@@ -33,8 +33,9 @@ func (row a12Display) madeAt(from seed, detail string) (good, error) {
 	finishes[gadgetFin].Colour = maths.RGB(.076, .091, .115)
 	finishes[gadgetFin].Gloss = .19
 	finishes[gadgetCover].Colour = maths.RGB(.046, .096, .144)
-	finishes[gadgetCover].Gloss = .52
-	finishes[gadgetHardware].Colour = maths.RGB(.26, .265, .275)
+	finishes[gadgetCover].Gloss = .38
+	finishes[gadgetCover].Texture = a12CanopyPaint{}
+	finishes[gadgetHardware].Colour = maths.RGB(.16, .175, .190)
 	finishes[gadgetHardware].Gloss = .32
 	finishes[gadgetExhaust].Colour = maths.RGB(.19, .158, .145)
 	display := gadgetAssembly{instrumentAssembly: instrumentAssembly{
@@ -61,15 +62,8 @@ func (row a12Display) madeAt(from seed, detail string) (good, error) {
 		{13.62, .40, .31, .16, .17},
 		{14.35, .058, .032, .032, .032},
 	}), maths.Local(), gadgetCasting)
-	display.add(flightBody(0, []flightSection{
-		{-12.64, .36, .10, .055},
-		{-11.92, .53, .34, .17},
-		{-11.10, .67, .44, .218},
-		{-10.18, .69, .47, .226},
-		{-9.61, .62, .44, .183},
-		{-8.53, .487, .27, .107},
-		{-7.82, .473, .088, .036},
-	}), maths.Local(), gadgetCover)
+	display.add(a12Canopy(), maths.Local(), gadgetCover)
+	display.rod(maths.V(0, 0, -15.49), maths.V(0, 0, -15.22), .013, gadgetHardware)
 
 	for _, side := range []float64{-1, 1} {
 		open := row.cutaway && side > 0
@@ -107,6 +101,45 @@ func (row a12Display) madeAt(from seed, detail string) (good, error) {
 		return good{}, display.trouble
 	}
 	return gather(display.object, engine.object)
+}
+
+// Faceted window sides and a low roof blend into the top of the chine.
+func a12Canopy() alfaLoft {
+	sections := []flightSection{
+		{-12.65, .326, .103, .056},
+		{-11.94, .412, .310, .131},
+		{-11.13, .565, .423, .248},
+		{-10.74, .600, .456, .251},
+		{-9.88, .604, .442, .233},
+		{-9.15, .562, .387, .172},
+		{-8.25, .470, .223, .082},
+		{-7.7, .449, .071, .025},
+	}
+	var rings [][]maths.Vec
+	for _, profile := range sections {
+		z, w := profile.at, profile.halfWidth
+		base := profile.height - profile.halfHeight
+		top := profile.height + profile.halfHeight
+		rings = append(rings, []maths.Vec{
+			maths.V(-w, base, z), maths.V(-.53*w, top-.10*profile.halfHeight, z),
+			maths.V(0, top, z), maths.V(.53*w, top-.10*profile.halfHeight, z),
+			maths.V(w, base, z), maths.V(.51*w, base-.06, z),
+			maths.V(-.51*w, base-.06, z),
+		})
+	}
+	return alfaLoft{rings: rings}
+}
+
+type a12CanopyPaint struct{}
+
+func (a12CanopyPaint) At(point maths.Vec) maths.Light {
+	width := math.Abs(point.X)
+	if width > .11 && width < .415 &&
+		(point.Z > -12.08 && point.Z < -11.34 && point.Y > .395 ||
+			point.Z > -11.22 && point.Z < -9.84 && point.Y > .475) {
+		return maths.RGB(.055, .112, .171)
+	}
+	return maths.RGB(.058, .068, .081)
 }
 
 // Width samples define a common top and bottom edge. The two surfaces
