@@ -73,6 +73,12 @@ func JetDisplayEffect(name, view string, afterburner bool) (Kind, error) {
 	if afterburner && view != "" {
 		return Kind{}, fmt.Errorf("manufacture: afterburner requires a complete display")
 	}
+	if name == A12DisplayKind {
+		if view != "" && view != "cutaway" {
+			return Kind{}, fmt.Errorf("manufacture: %s component %q; choose cutaway", name, view)
+		}
+		return kind{name: name, how: a12Display{afterburner: afterburner, cutaway: view == "cutaway"}}, nil
+	}
 	if name == WS110DisplayKind {
 		if view != "" {
 			return Kind{}, fmt.Errorf("manufacture: %s is a complete flight study", name)
