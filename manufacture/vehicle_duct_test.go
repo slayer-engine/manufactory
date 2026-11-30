@@ -90,7 +90,7 @@ func TestVehicleProfileIntakeMouthsClearTheFuselage(t *testing.T) {
 		bore                   maths.Vec
 		wall                   maths.Vec
 	}{
-		{"f-14", "airframe/fuselage", "propulsion/raked-intakes", maths.V(1.15, 1.25, -3.55), maths.V(2.19, 1.25, -3.73)},
+		{"f-14", "airframe/fuselage", "propulsion/raked-intakes", maths.V(0.96, 1.25, -2.65), maths.V(2.26, 1.25, -3.73)},
 		{"f-15", "airframe/fuselage", "propulsion/shoulder-intakes", maths.V(1.14, 1.51, -3.47), maths.V(2.291, 1.52, -3.7)},
 		{"mig-29", "airframe/fuselage", "propulsion/intake-tunnels", maths.V(.84, .85, -2.72), maths.V(1.80, .88, -2.99)},
 		{"mig-25", "airframe/central-shell", "propulsion/boxed-intake-and-nacelle", maths.V(1.19, 1.53, -3.85), maths.V(2.72, 1.53, -4.37)},
