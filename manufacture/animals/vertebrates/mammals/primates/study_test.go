@@ -1,6 +1,7 @@
 package primates
 
 import (
+	"reflect"
 	"slices"
 	"testing"
 
@@ -91,6 +92,26 @@ func TestChestStudiesAreNamedAndDistinct(t *testing.T) {
 	}
 	if _, found := materials["adult-chest-medium-high-chroma"]; !found {
 		t.Fatal("no medium high-chroma pigment")
+	}
+	for first, one := range materials {
+		for second, other := range materials {
+			if first < second && reflect.DeepEqual(one, other) {
+				t.Errorf("%s and %s are the same pigment study", first, second)
+			}
+		}
+	}
+}
+
+// TestTheSamePigmentStudyIsCaught is the anti-test of the check above: a
+// study compared with a copy of itself is equal, and with another is not.
+func TestTheSamePigmentStudyIsCaught(t *testing.T) {
+	materials := ChestMaterials()
+	one := materials["adult-chest-medium-high-chroma"]
+	if !reflect.DeepEqual(one, ChestStudy{one.Spec}) {
+		t.Error("a copy of a study differs from it")
+	}
+	if reflect.DeepEqual(one, materials["adult-chest-medium-low-contrast"]) {
+		t.Error("two different pigments compare as the same")
 	}
 }
 
