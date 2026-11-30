@@ -27,6 +27,13 @@ parts:
       - {id: stand-saddle, at: [0, -1.23, 0.44571], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.69, bore: 0.45, length: 0.42}}
       - {id: fan-case-bridge, at: [0, 0, -1.7721], solid: {kind: ring, finish: dark, radius: 1.509, bore: 1.38, length: 0.2148}}
       - {id: accessory-drive, at: [0, -0.9, 0.4833], solid: {kind: box, finish: casting, size: [0.675, 0.435, 1.2888]}}
+      - {id: inspection-carrier, at: [0, 0, -0.22554], solid: {kind: cylinder, finish: dark, radius: 0.1575, length: 4.6182}}
+      - {id: forward-flange, at: [0, 0, -2.26614], solid: {kind: ring, finish: fin, radius: 1.5315, bore: 1.4355, length: 0.11814}}
+      - {id: service-clamp, at: [0, 0, 0.34905], solid: {kind: ring, finish: dark, radius: 1.020825, bore: 0.938925, length: 0.11277}}
+      - {id: aft-flange-fastener, at: [0, 0.99855, 1.03104], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.051, length: 0.19869}}
+      - {id: external-service-run, at: [-0.823875,-0.443625,0.11277], solid: {kind: cylinder, finish: fin, radius: 0.06, length: 1.9332}}
+      - {id: ancillary-bracket, at: [-1.089,-0.615,0.03759], solid: {kind: box, finish: dark, size: [0.315,0.36,0.537]}}
+      - {id: service-line-coupler, at: [-0.823875,-0.443625,-0.6981], solid: {kind: cylinder, finish: steel, radius: 0.093, length: 0.09666}}
   - id: rotating-display
     explode: [0, 0, 2.148]
     parts:

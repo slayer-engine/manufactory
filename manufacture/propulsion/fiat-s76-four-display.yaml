@@ -26,6 +26,14 @@ parts:
       - {id: port, at: [0.19671, 0.65238, -0.3735], repeat: {count: 4, step: [0, 0, 0.249]}, solid: {kind: box, finish: hot, size: [0.05727, 0.07719, 0.10707]}}
       - {id: cutaway-cylinder, at: [0, 0.43077, -0.3735], rotate-deg: [90, 0, 0], repeat: {count: 4, step: [0, 0, 0.249]}, solid: {kind: cylinder, finish: steel, radius: 0.07221, length: 0.17032}}
       - {id: deck-bolt, at: [-0.13695, 0.81174, -0.3735], rotate-deg: [90, 0, 0], repeat: {count: 4, step: [0, 0, 0.249]}, solid: {kind: cylinder, finish: brass, radius: 0.01544, length: 0.03486}}
+  - id: exterior-manifolds
+    parts:
+      - {id: header-1, at: [-0.310005,0.37101,0.020916], solid: {kind: cylinder, finish: hot, radius: 0.061005, length: 1.02588}}
+      - {id: header-branch-1, at: [-0.257304,0.37101,-0.3735], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.249]}, solid: {kind: cylinder, finish: hot, radius: 0.038346, length: 0.136402}}
+      - {id: head-fastener-1, at: [-0.232504,0.44073,-0.3735], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.249]}, solid: {kind: cylinder, finish: brass, radius: 0.015189, length: 0.04731}}
+      - {id: header-2, at: [0.310005,0.37101,0.020916], solid: {kind: cylinder, finish: fin, radius: 0.048804, length: 1.02588}}
+      - {id: header-branch-2, at: [0.257304,0.37101,-0.3735], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.249]}, solid: {kind: cylinder, finish: fin, radius: 0.038346, length: 0.136402}}
+      - {id: head-fastener-2, at: [0.232504,0.44073,-0.3735], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.249]}, solid: {kind: cylinder, finish: brass, radius: 0.015189, length: 0.04731}}
   - id: flywheel
     at: [0, 0.12948, 0]
     joint: {kind: spin, drive: flywheel}

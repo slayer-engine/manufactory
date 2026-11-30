@@ -23,6 +23,13 @@ parts:
       - {id: service-housing, at: [0, -0.4779, -0.80025], solid: {kind: box, finish: dark, size: [0.2052, 0.1674, 1.3095]}}
       - {id: case-fastener, at: [0, 0.49356, -0.6305], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.02268, length: 0.2231}}
       - {id: stand-saddle, at: [0, -0.4428, 0.40255], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.2484, bore: 0.162, length: 0.1512}}
+      - {id: inspection-carrier, at: [0, 0, -0.2037], solid: {kind: cylinder, finish: dark, radius: 0.0567, length: 4.171}}
+      - {id: forward-flange, at: [0, 0, -2.0467], solid: {kind: ring, finish: fin, radius: 0.55134, bore: 0.51678, length: 0.1067}}
+      - {id: service-clamp, at: [0, 0, 0.31525], solid: {kind: ring, finish: dark, radius: 0.429689, bore: 0.395215, length: 0.10185}}
+      - {id: aft-flange-fastener, at: [0, 0.472457, 0.9312], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.01836, length: 0.17945}}
+      - {id: external-service-run, at: [-0.346788,-0.186732,0.10185], solid: {kind: cylinder, finish: fin, radius: 0.0216, length: 1.746}}
+      - {id: ancillary-bracket, at: [-0.39204,-0.2214,0.03395], solid: {kind: box, finish: dark, size: [0.1134,0.1296,0.485]}}
+      - {id: service-line-coupler, at: [-0.346788,-0.186732,-0.6305], solid: {kind: cylinder, finish: steel, radius: 0.03348, length: 0.0873}}
   - id: rotating-display
     explode: [0, 0, 1.94]
     parts:
