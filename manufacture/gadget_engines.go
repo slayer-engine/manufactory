@@ -34,8 +34,13 @@ func gadgetEngineRows() map[string]maker {
 	if err != nil {
 		panic(err)
 	}
+	full, _, err := VEngineComponent(wideV12Spec, assembledEngine, "", 0)
+	if err != nil {
+		panic(err)
+	}
 	rows := map[string]maker{
 		WideV12Kind:            wide.how,
+		full.name:              full.how,
 		"merlin-v12":           engineGadget{0.55, 1.09, -1.20, 1.15, buildMerlin},
 		"desmosedici-stradale": engineGadget{0.37, 0.63, -0.41, 0.44, buildDesmosedici},
 		"detroit-diesel-8v-71": engineGadget{0.67, 1.16, -0.83, 0.85, buildDetroit},

@@ -31,7 +31,13 @@
       "properties": {
         "cheek-spacing-mm": {"type": "number", "exclusiveMinimum": 0},
         "rod-seat-width-mm": {"type": "number", "exclusiveMinimum": 0},
-        "bank-stagger-mm": {"type": "number", "exclusiveMinimum": 0}
+        "bank-stagger-mm": {"type": "number", "exclusiveMinimum": 0},
+        "crank-phases-deg": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {"type": "number", "minimum": 0, "exclusiveMaximum": 360}
+        }
       }
     }
   }

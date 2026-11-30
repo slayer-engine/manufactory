@@ -46,9 +46,10 @@ type VEngineDisplaySpec struct {
 // VEngineThrowSpec supplies the display's axial layout. BankStaggerMM is
 // the distance between the two cylinder centre planes on one throw.
 type VEngineThrowSpec struct {
-	CheekSpacingMM float64 `yaml:"cheek-spacing-mm"`
-	RodSeatWidthMM float64 `yaml:"rod-seat-width-mm"`
-	BankStaggerMM  float64 `yaml:"bank-stagger-mm"`
+	CheekSpacingMM float64   `yaml:"cheek-spacing-mm"`
+	RodSeatWidthMM float64   `yaml:"rod-seat-width-mm"`
+	BankStaggerMM  float64   `yaml:"bank-stagger-mm"`
+	CrankPhasesDeg []float64 `yaml:"crank-phases-deg"`
 }
 
 //go:embed wide-v12.yaml
@@ -147,7 +148,11 @@ func engineLayout(spec VEngineDisplaySpec) vEngineLayout {
 type vEngineLayout struct {
 	spec         VEngineDisplaySpec
 	bore, stroke float64
+	assembled    bool
 }
+
+const assembledBankDatum = .535
+const engineHeadDeck = .935
 
 func (e vEngineLayout) pitch() float64  { return 1.28 * e.bore }
 func (e vEngineLayout) length() float64 { return float64(e.spec.Cylinders/2) * e.pitch() }
@@ -156,6 +161,11 @@ func (e vEngineLayout) station(i int) float64 {
 }
 
 func (e vEngineLayout) bank(side float64) maths.Subspace {
+	if e.assembled {
+		bank := vBankPose(side, e.spec.BankAngleDeg, maths.V(0, e.crankAxisY(), side*e.spec.RotatingThrow.BankStaggerMM/2000))
+		bank.Origin = bank.Out(maths.V(0, assembledBankDatum*e.bore, 0))
+		return bank
+	}
 	return vBankPose(side, e.spec.BankAngleDeg, maths.V(side*.54*e.bore, 1.56*e.bore, 0))
 }
 

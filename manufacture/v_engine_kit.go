@@ -61,6 +61,18 @@ func VEngineComponent(spec VEngineDisplaySpec, name, bank string, cylinder int) 
 			Component: name, Anchors: map[string]maths.Subspace{"mount": maths.Local()},
 		}, nil
 	}
+	switch name {
+	case rotatingAssembly, shortBlock, longBlock, assembledEngine, engineCutaway:
+		if bank != "" || cylinder != 0 {
+			return Kind{}, EngineComponentReference{}, fmt.Errorf("%s spans both engine banks", name)
+		}
+		row, err := NewVEngineAssembly(spec, name)
+		if err != nil {
+			return Kind{}, EngineComponentReference{}, err
+		}
+		mounts, err := row.MountsAndBounds(0, 0)
+		return kind{name: "wide-v12-" + name, how: row}, EngineComponentReference{Component: name, Anchors: mounts.Mounts}, err
+	}
 	if err := spec.check(); err != nil {
 		return Kind{}, EngineComponentReference{}, err
 	}
@@ -112,6 +124,10 @@ func (e vEngineLayout) checkComponent(name string, side float64, cylinder int) e
 // EngineComponentReferences reports every kit instance of the supplied
 // component kind, including both banks and all cylinders as appropriate.
 func EngineComponentReferences(row Kind) []EngineComponentReference {
+	if engine, ok := row.how.(VEngineAssembly); ok {
+		mounts, _ := engine.MountsAndBounds(0, 0)
+		return []EngineComponentReference{{Component: engine.view, Anchors: mounts.Mounts}}
+	}
 	part, ok := row.how.(engineComponentMaker)
 	if !ok {
 		return nil

@@ -25,14 +25,20 @@ func dressThrow(a *gadgetAssembly) {
 }
 
 func (one VEngineThrow) drawCrank(a *gadgetAssembly) {
+	one.drawCheeks(a)
+	for _, side := range []float64{-1, 1} {
+		inner := side * one.cheekHalf
+		outer := side * (one.cheekHalf + .34*one.bore)
+		a.rod(maths.V(0, 0, inner), maths.V(0, 0, outer), throwMainRadius*one.bore, engineJournal)
+	}
+}
+
+func (one VEngineThrow) drawCheeks(a *gadgetAssembly) {
 	b := one.bore
 	pin := maths.V(0, one.radius, 0)
 	zOffset := func(at maths.Vec, z float64) maths.Vec { return at.Add(maths.ZAxis.Scale(z)) }
 	a.rod(zOffset(pin, -one.cheekHalf), zOffset(pin, one.cheekHalf), throwPinRadius*b, engineJournal)
 	for _, side := range []float64{-1, 1} {
-		inner := side * one.cheekHalf
-		outer := side * (one.cheekHalf + .34*b)
-		a.rod(maths.V(0, 0, inner), maths.V(0, 0, outer), throwMainRadius*b, engineJournal)
 		cheek := side * (one.cheekHalf + .06*b)
 		a.casing(gadgetAt(0, -.21*b, cheek), engineCrank, .31*b, one.radius+.34*b, .12*b, .035*b)
 		a.witnessRing(maths.V(0, -.16*b, cheek), .07*b, .183*b, .059*b, engineCrank)
@@ -63,7 +69,7 @@ func (one VEngineThrow) drawPiston(a *gadgetAssembly) {
 		profile = append(profile, [2]float64{.463 * b, low * b}, [2]float64{.441 * b, low * b},
 			[2]float64{.441 * b, (low + .016) * b}, [2]float64{.463 * b, (low + .016) * b})
 		a.turned(crown, engineRing, [2]float64{.443 * b, (low + .002) * b}, [2]float64{.477 * b, (low + .002) * b},
-			[2]float64{.477 * b, (low + .014) * b}, [2]float64{.443 * b, (low + .014) * b})
+			[2]float64{pistonRingRadius * b, (low + .014) * b}, [2]float64{.443 * b, (low + .014) * b})
 	}
 	profile = append(profile, [2]float64{.463 * b, -.012 * b}, [2]float64{.448 * b, 0}, [2]float64{0, 0})
 	a.turned(crown, enginePiston, profile...)

@@ -114,7 +114,7 @@ func (e vEngineLayout) component(name string, side float64, i int) vEngineCompon
 
 func (e vEngineLayout) headFrame(side float64) maths.Subspace {
 	frame := e.bank(side)
-	deck := e.stroke + .935*e.bore
+	deck := e.stroke + engineHeadDeck*e.bore
 	if e.spec.ExplodedCylinderBank && side > 0 {
 		deck += .84 * e.bore
 	}
