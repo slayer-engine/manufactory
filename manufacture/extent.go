@@ -90,7 +90,7 @@ func declaredGreedy(row maker) bool {
 		beamhead, *beamhead, optical, *optical, mariner10, *mariner10, frontageRow, *frontageRow,
 		columnarCactus, *columnarCactus, fishRow, *fishRow, clusteredCityMaker, *clusteredCityMaker, terraceRow, *terraceRow,
 		conifer, *conifer, macrostructureMaker, *macrostructureMaker, whaleSwim, *whaleSwim, whaleStill, *whaleStill,
-		theropodKind, *theropodKind, sealKind, *sealKind, squidKind, *squidKind, reptileStudy, *reptileStudy:
+		jetDisplay, *jetDisplay, theropodKind, *theropodKind, sealKind, *sealKind, squidKind, *squidKind, reptileStudy, *reptileStudy:
 		return true
 	default:
 		return false
