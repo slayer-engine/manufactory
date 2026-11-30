@@ -5,8 +5,14 @@ title: "Otto Hahn propulsion train"
 sources:
   - "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1242_prn.pdf"
   - "https://www.emsa.europa.eu/tags/download/7997/5366/23.html"
-geometry-notes: "West German nuclear ore carrier and research ship, steam-turbine mechanical drive. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only."
+geometry-notes: "West German nuclear ore carrier and research ship, steam-turbine mechanical drive. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only. Secondary-side condenser and circulator cutaways are schematic machinery studies."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  sea-water-inlet: {at: [0, 0, 0.0577475], on: condensate-and-seawater/sea-water-inlet}
+  sea-water-return: {at: [0, 0, 0.0663765], on: condensate-and-seawater/sea-water-return}
+  shaft-output-1: {at: [0, 0, 0.7371], on: drive-line-1/output-shaft}
 drives:
+  circulating-water: {hz: 1.25}
   steam-shaft: {hz: 1.5}
   feed-pump: {hz: 2}
 parts:
@@ -149,7 +155,16 @@ parts:
               - {id: blade, at: [0, 0.075623184, 0], rotate-deg: [0, 39, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: steel, size: [0.006418048, 0.093272816, 0.04053504], taper: 0.8}}
       - {id: suction, at: [0, 0, -0.273], solid: {kind: ring, finish: fin, radius: 0.08736, bore: 0.0605696, length: 0.364}}
       - {id: discharge, at: [0.2275, 0, 0.0728], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: fin, radius: 0.069888, bore: 0.0454272, length: 0.5278}}
-      - {id: condenser, at: [0.6916, -0.091, 0.5915], solid: {kind: box, finish: fin, size: [0.7098, 0.5005, 1.1284]}}
+      - {id: condenser, use: surface-condenser, at: [0.6916, -0.091, 0.5915], scale: 1.3275294}
+  - id: condensate-and-seawater
+    at: [0.7189, 0.1001, -0.2821]
+    explode: [0.2920565, 0, 0]
+    parts:
+      - {id: circulating-water-pump, use: centrifugal-service-pump, at: [0.6916, -0.091, -0.2315682], scale: 2.9205647, bind-drives: {input: circulating-water}}
+      - {id: hotwell-extraction-pump, use: centrifugal-service-pump, at: [0.6916, -0.5821859, 0.8039047], scale: 2.1240471, bind-drives: {input: feed-pump}, rotate-deg: [-90, 0, 0]}
+      - {id: sea-water-inlet, at: [0.6916, -0.091, -0.0682821], solid: {kind: ring, finish: steel, radius: 0.0783242, bore: 0.0531012, length: 0.1154951}}
+      - {id: sea-water-return, at: [0.6916, -0.091, 1.3349165], solid: {kind: ring, finish: steel, radius: 0.1208052, bore: 0.0915995, length: 0.1327529}}
+      - {id: hotwell-return-leg, at: [0.6916, -0.5689106, 0.6937198], solid: {kind: ring, finish: steel, radius: 0.0610664, bore: 0.0411534, length: 0.3053318}}
   - id: drive-line-1
     at: [0, 0.2457, 1.3559]
     explode: [0, 0, 0.2821]

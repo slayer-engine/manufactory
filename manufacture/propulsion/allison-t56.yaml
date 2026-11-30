@@ -6,7 +6,16 @@ sources:
   - "https://www.af.mil/About-Us/Fact-Sheets/Display/Article/1555054/c-130-hercules/"
   - "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195714/allison-yt-56-a-3-turboprop/"
   - "https://www.rolls-royce.com/~/media/Files/R/Rolls-Royce/documents/customers/defence-aerospace/series-3-5-status-update-august-2015.pdf"
-geometry-notes: "C-130H installation, a single shaft driving the compressor, turbine and reduction gear. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. "
+geometry-notes: "C-130H installation, a single shaft driving the compressor, turbine and reduction gear. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [-0.0242328, 0, 0], on: accessory-drive/fuel-feed-union}
+  propeller-control-oil: {at: [0, 0, 0.0203555], on: propeller-control/oil-feed-flange}
+  propeller-output: {at: [0, 0, -0.033966], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.04995, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.04995, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.04995, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.04995, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   gas-generator: {hz: 1}
 parts:
@@ -250,3 +259,16 @@ parts:
       - {id: isolator-3, at: [-0.2553, -0.37, 0.803], solid: {kind: box, finish: fin, size: [0.0777, 0.0999, 0.438]}}
       - {id: isolator-4, at: [0.2553, -0.37, -0.803], solid: {kind: box, finish: fin, size: [0.0777, 0.0999, 0.438]}}
       - {id: isolator-5, at: [0.2553, -0.37, 0.803], solid: {kind: box, finish: fin, size: [0.0777, 0.0999, 0.438]}}
+  - id: accessory-drive
+    explode: [0.2907933, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.3151869, -0.1938622, -0.60225], cover: true, solid: {kind: box, finish: casting, size: [0.2132484, 0.2132484, 0.3683381]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.4663994, -0.1357035, -0.689488], scale: 1.9386217, bind-drives: {input: gas-generator}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.4663994, -0.1357035, -0.5324596], scale: 1.9386217, bind-drives: {input: gas-generator}}
+      - {id: lube-filter, use: sealed-filter, at: [0.5730236, -0.2326346, -0.3502292], scale: 1.9386217}
+      - {id: fuel-feed-union, at: [0.365591, -0.1357035, -0.689488], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0252021, bore: 0.0174476, length: 0.0484655}}
+  - id: propeller-control
+    explode: [0.2326346, -0.2132484, 0]
+    parts:
+      - {id: governor-pump-section, use: external-gear-pump, at: [0.282014, -0.255337, -1.7009282], scale: 1.3570352, bind-drives: {input: gas-generator}}
+      - {id: oil-feed-flange, at: [0.4119017, -0.255337, -1.7009282], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0271407, bore: 0.0193862, length: 0.0407111}}

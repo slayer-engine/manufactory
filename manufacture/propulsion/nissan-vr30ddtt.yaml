@@ -5,7 +5,13 @@ title: "Nissan VR30DDTT (Z)"
 sources:
   - "https://usa.nissannews.com/en-US/releases/2023-nissan-z-press-kit"
   - "https://www.nissan-global.com/JP/TECHNICALREVIEW/pdf/NISSAN_TECHINICAL_REVIEW_78.pdf"
-geometry-notes: "Nissan Z 3.0 L 60-degree V6, DOHC, twin turbochargers and direct injection. Public specifications establish configuration. Chosen display geometry, rod/seat details and rates; no service clearances, ignition events, valve timing or flow inferred. The shown injectors distinguish the direct-injection head from the VR38DETT."
+geometry-notes: "Nissan Z 3.0 L 60-degree V6, DOHC, twin turbochargers and direct injection. Public specifications establish configuration. Chosen display geometry, rod/seat details and rates; no service clearances, ignition events, valve timing or flow inferred. The shown injectors distinguish the direct-injection head from the VR38DETT. Added engine-side fuel, ignition, lubrication and cooling hardware uses functional cutaways and illustrative routing. Injection phases are display witnesses."
+libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml]
+mounts:
+  crank-output: {at: [0, 0, 0.00688], on: cranktrain/crankshaft/flywheel}
+  fuel-feed: {at: [0, 0, 0.007], on: fuel-system/right-rail/rail-end-fitting}
+  engine-harness: {at: [0, 0.006, -0.062], on: engine-management/control-module}
+  coolant-inlet: {at: [0, 0, -0.01], on: cooling/coolant-neck, rotate-deg: [0, 180, 0]}
 drives:
   crank: {hz: 1}
   turbo-1: {hz: 2.9}
@@ -256,12 +262,12 @@ parts:
         parts:
           - {id: deck-casting, at: [0, 0.24303, -0.02236], cover: true, solid: {kind: box, finish: casting, size: [0.126291, 0.01935, 0.3225]}}
           - {id: cam-cover, at: [0, 0.29119, -0.02236], cover: true, solid: {kind: box, finish: paint, size: [0.12771, 0.01849, 0.3225]}}
-          - {id: plug-1, at: [0, 0.2469, -0.12986], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.0043, length: 0.02107}}
-          - {id: injector-1, at: [0.01376, 0.24733, -0.12986], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.004515, length: 0.02021}}
-          - {id: plug-2, at: [0, 0.2469, -0.02236], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.0043, length: 0.02107}}
-          - {id: injector-2, at: [0.01376, 0.24733, -0.02236], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.004515, length: 0.02021}}
-          - {id: plug-3, at: [0, 0.2469, 0.08514], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.0043, length: 0.02107}}
-          - {id: injector-3, at: [0.01376, 0.24733, 0.08514], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.004515, length: 0.02021}}
+          - {id: plug-1, use: spark-plug, at: [0, 0.2469, -0.12986], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: injector-1, use: direct-injector, at: [0.01376, 0.26033, -0.12986], bind-drives: {engine-cycle: crank}, rotate-deg: [-90, 0, 0], explode: [0, 0.045, 0]}
+          - {id: plug-2, use: spark-plug, at: [0, 0.2469, -0.02236], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: injector-2, use: direct-injector, at: [0.01376, 0.26033, -0.02236], bind-drives: {engine-cycle: crank}, phase-deg: -60.0, rotate-deg: [-90, 0, 0], explode: [0, 0.045, 0]}
+          - {id: plug-3, use: spark-plug, at: [0, 0.2469, 0.08514], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: injector-3, use: direct-injector, at: [0.01376, 0.26033, 0.08514], bind-drives: {engine-cycle: crank}, phase-deg: -120.0, rotate-deg: [-90, 0, 0], explode: [0, 0.045, 0]}
           - id: valvetrain
             at: [0, 0.23701, 0]
             parts:
@@ -406,12 +412,12 @@ parts:
         parts:
           - {id: deck-casting, at: [0, 0.24303, 0.02236], cover: true, solid: {kind: box, finish: casting, size: [0.126291, 0.01935, 0.3225]}}
           - {id: cam-cover, at: [0, 0.29119, 0.02236], cover: true, solid: {kind: box, finish: paint, size: [0.12771, 0.01849, 0.3225]}}
-          - {id: plug-1, at: [0, 0.2469, -0.08514], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.0043, length: 0.02107}}
-          - {id: injector-1, at: [0.01376, 0.24733, -0.08514], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.004515, length: 0.02021}}
-          - {id: plug-2, at: [0, 0.2469, 0.02236], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.0043, length: 0.02107}}
-          - {id: injector-2, at: [0.01376, 0.24733, 0.02236], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.004515, length: 0.02021}}
-          - {id: plug-3, at: [0, 0.2469, 0.12986], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.0043, length: 0.02107}}
-          - {id: injector-3, at: [0.01376, 0.24733, 0.12986], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.004515, length: 0.02021}}
+          - {id: plug-1, use: spark-plug, at: [0, 0.2469, -0.08514], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: injector-1, use: direct-injector, at: [0.01376, 0.26033, -0.08514], bind-drives: {engine-cycle: crank}, phase-deg: -30.0, rotate-deg: [-90, 0, 0], explode: [0, 0.045, 0]}
+          - {id: plug-2, use: spark-plug, at: [0, 0.2469, 0.02236], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: injector-2, use: direct-injector, at: [0.01376, 0.26033, 0.02236], bind-drives: {engine-cycle: crank}, phase-deg: -90.0, rotate-deg: [-90, 0, 0], explode: [0, 0.045, 0]}
+          - {id: plug-3, use: spark-plug, at: [0, 0.2469, 0.12986], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: injector-3, use: direct-injector, at: [0.01376, 0.26033, 0.12986], bind-drives: {engine-cycle: crank}, phase-deg: -150.0, rotate-deg: [-90, 0, 0], explode: [0, 0.045, 0]}
           - id: valvetrain
             at: [0, 0.23701, 0]
             parts:
@@ -590,3 +596,69 @@ parts:
             parts:
               - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: hot, radius: 0.01671066, length: 0.006684264}}
               - {id: blade, at: [0, 0.016627107, 0], rotate-deg: [0, -38, 0], repeat: {count: 11, turn-deg: 32.727273}, solid: {kind: blade, finish: hot, size: [0.0014111224, 0.020507693, 0.0092837], taper: 0.8}}
+  - id: right-ignition
+    at: [0, 0.0817, 0]
+    explode: [0, 0.09, 0]
+    rotate-deg: [0, 0, -30]
+    parts:
+      - {id: right-coil-1, use: coil-on-plug, at: [0, 0.2939, -0.12986], scale: 0.87, rotate-deg: [-90, 0, 0]}
+      - {id: right-coil-2, use: coil-on-plug, at: [0, 0.2939, -0.02236], scale: 0.87, rotate-deg: [-90, 0, 0]}
+      - {id: right-coil-3, use: coil-on-plug, at: [0, 0.2939, 0.08514], scale: 0.87, rotate-deg: [-90, 0, 0]}
+  - id: left-ignition
+    at: [0, 0.0817, 0]
+    explode: [0, 0.09, 0]
+    rotate-deg: [0, 0, 30]
+    parts:
+      - {id: left-coil-1, use: coil-on-plug, at: [0, 0.2939, -0.08514], scale: 0.87, rotate-deg: [-90, 0, 0]}
+      - {id: left-coil-2, use: coil-on-plug, at: [0, 0.2939, 0.02236], scale: 0.87, rotate-deg: [-90, 0, 0]}
+      - {id: left-coil-3, use: coil-on-plug, at: [0, 0.2939, 0.12986], scale: 0.87, rotate-deg: [-90, 0, 0]}
+  - id: fuel-system
+    parts:
+      - id: right-rail
+        at: [0, 0.0817, 0]
+        explode: [0, 0.072, 0]
+        rotate-deg: [0, 0, -30]
+        parts:
+          - {id: injector-socket-1, at: [0.01376, 0.27033, -0.12986], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.009, bore: 0.006, length: 0.014}}
+          - {id: injector-socket-2, at: [0.01376, 0.27033, -0.02236], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.009, bore: 0.006, length: 0.014}}
+          - {id: injector-socket-3, at: [0.01376, 0.27033, 0.08514], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.009, bore: 0.006, length: 0.014}}
+          - {id: rail-tube, at: [0.01376, 0.27933, -0.02236], solid: {kind: ring, finish: steel, radius: 0.01, bore: 0.007, length: 0.265}}
+          - {id: rail-end-fitting, at: [0.01376, 0.27933, 0.11714], solid: {kind: ring, finish: brass, radius: 0.01, bore: 0.005, length: 0.014}}
+          - {id: near-rail-bracket, at: [0.02876, 0.27333, -0.12986], solid: {kind: box, finish: casting, size: [0.034, 0.007, 0.016]}}
+          - {id: far-rail-bracket, at: [0.02876, 0.27333, 0.08514], solid: {kind: box, finish: casting, size: [0.034, 0.007, 0.016]}}
+      - id: left-rail
+        at: [0, 0.0817, 0]
+        explode: [0, 0.072, 0]
+        rotate-deg: [0, 0, 30]
+        parts:
+          - {id: injector-socket-1, at: [0.01376, 0.27033, -0.08514], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.009, bore: 0.006, length: 0.014}}
+          - {id: injector-socket-2, at: [0.01376, 0.27033, 0.02236], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.009, bore: 0.006, length: 0.014}}
+          - {id: injector-socket-3, at: [0.01376, 0.27033, 0.12986], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.009, bore: 0.006, length: 0.014}}
+          - {id: rail-tube, at: [0.01376, 0.27933, 0.02236], solid: {kind: ring, finish: steel, radius: 0.01, bore: 0.007, length: 0.265}}
+          - {id: rail-end-fitting, at: [0.01376, 0.27933, 0.16186], solid: {kind: ring, finish: brass, radius: 0.01, bore: 0.005, length: 0.014}}
+          - {id: near-rail-bracket, at: [0.02876, 0.27333, -0.08514], solid: {kind: box, finish: casting, size: [0.034, 0.007, 0.016]}}
+          - {id: far-rail-bracket, at: [0.02876, 0.27333, 0.12986], solid: {kind: box, finish: casting, size: [0.034, 0.007, 0.016]}}
+  - id: engine-management
+    explode: [0.1, 0.03, 0]
+    parts:
+      - {id: control-module, use: engine-control-module, at: [0.37, 0.1057, 0.25942]}
+      - {id: engine-harness-trunk, at: [0.305, 0.1187, 0.005], solid: {kind: box, finish: dark, size: [0.016, 0.013, 0.492898]}}
+      - {id: harness-branch-guide, at: [0.252, 0.1187, 0.005], solid: {kind: box, finish: dark, size: [0.1, 0.013, 0.015]}}
+  - id: high-pressure-fuel-drive
+    parts:
+      - {id: cam-driven-metering-element, use: fuel-pressure-pump, at: [0.105, 0.3167, -0.178315], bind-drives: {input: crank}, rotate-deg: [-90, 0, 0]}
+  - id: lubrication
+    explode: [0.07, -0.013, 0]
+    parts:
+      - {id: pressure-pump, use: external-gear-pump, at: [0.084, 0.0387, -0.241315], scale: 0.78, bind-drives: {input: crank}}
+      - {id: filter, use: sealed-filter, at: [0.131, 0.0407, -0.138315], rotate-deg: [-90, 0, 0]}
+  - id: cooling
+    explode: [-0.055, 0, 0]
+    parts:
+      - {id: circulation-pump, use: centrifugal-service-pump, at: [-0.121, 0.1427, -0.239315], bind-drives: {input: crank}, rotate-deg: [0, 180, 0]}
+      - {id: coolant-neck, at: [-0.121, 0.1427, -0.291315], solid: {kind: ring, finish: casting, radius: 0.028, bore: 0.019, length: 0.02}}
+  - id: front-accessory-drive
+    explode: [0, 0, -0.078]
+    parts:
+      - {id: charging-machine, use: rotating-electrical-machine, at: [0.185, 0.1597, -0.182315], bind-drives: {input: crank}}
+      - {id: crank-drive-pulley, at: [0, 0.0817, -0.193315], joint: {kind: spin, drive: crank}, solid: {kind: ring, finish: steel, radius: 0.048, bore: 0.017, length: 0.019}}

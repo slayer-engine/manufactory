@@ -6,7 +6,16 @@ sources:
   - "https://www.airbus.com/en/products-services/defence/military-aircraft/c295"
   - "https://www.rtx.com/en/prattwhitney/products/regional-aviation-engines/pw100-150"
   - "https://www.easa.europa.eu/en/downloads/7725/en"
-geometry-notes: "C295 PW127G family with independent LP and HP centrifugal stages and two-stage free turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. "
+geometry-notes: "C295 PW127G family with independent LP and HP centrifugal stages and two-stage free turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [0, 0, -0.0263208], on: accessory-drive/fuel-feed-union}
+  propeller-control-oil: {at: [0, 0, 0.0221095], on: propeller-control/oil-feed-flange}
+  propeller-output: {at: [0, 0, -0.039474], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.05805, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.05805, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.05805, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.05805, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   lp-spool: {hz: 1}
   hp-spool: {hz: 1.5}
@@ -145,3 +154,16 @@ parts:
       - {id: isolator-3, at: [-0.2967, -0.43, 0.4752], solid: {kind: box, finish: fin, size: [0.0903, 0.1161, 0.2592]}}
       - {id: isolator-4, at: [0.2967, -0.43, -0.4752], solid: {kind: box, finish: fin, size: [0.0903, 0.1161, 0.2592]}}
       - {id: isolator-5, at: [0.2967, -0.43, 0.4752], solid: {kind: box, finish: fin, size: [0.0903, 0.1161, 0.2592]}}
+  - id: accessory-drive
+    explode: [0.3158501, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.3713073, -0.2105667, -0.3564], cover: true, solid: {kind: box, finish: casting, size: [0.2316234, 0.2316234, 0.4000768]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.5355494, -0.1473967, -0.451155], scale: 2.1056674, bind-drives: {input: lp-spool}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.5355494, -0.1473967, -0.280596], scale: 2.1056674, bind-drives: {input: lp-spool}}
+      - {id: lube-filter, use: sealed-filter, at: [0.6513611, -0.2526801, -0.0826632], scale: 2.1056674}
+      - {id: fuel-feed-union, at: [0.4260547, -0.1473967, -0.451155], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0273737, bore: 0.018951, length: 0.0526417}}
+  - id: propeller-control
+    explode: [0.2526801, -0.2316234, 0]
+    parts:
+      - {id: governor-pump-section, use: external-gear-pump, at: [0.327746, -0.296743, -0.9452373], scale: 1.4739672, bind-drives: {input: lp-spool}}
+      - {id: oil-feed-flange, at: [0.4688257, -0.296743, -0.9452373], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0294793, bore: 0.0210567, length: 0.044219}}

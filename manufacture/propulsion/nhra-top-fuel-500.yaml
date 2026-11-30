@@ -5,7 +5,11 @@ title: "NHRA Top Fuel 500 cu in Hemi V8"
 sources:
   - "https://www.nhra.com/news/2020/engine-wars-f1-vs-indycar-vs-pro-stock-vs-nascar-vs-top-fuel"
   - "https://www.nhra.com/drag-racing-classes"
-geometry-notes: "NHRA 500 cu in rule-envelope 90-degree Hemi V8, pushrod valvetrain and mechanically coupled 14-71 Roots blower. Public specifications establish configuration. Chosen display geometry, rod/seat details and rates; no service clearances, ignition events, valve timing or flow inferred. This is a class-reference assembly. Stroke is derived from nominal class displacement and the cited bore. The Roots lobes and individual team parts have schematic geometry."
+geometry-notes: "NHRA 500 cu in rule-envelope 90-degree Hemi V8, pushrod valvetrain and mechanically coupled 14-71 Roots blower. Public specifications establish configuration. Chosen display geometry, rod/seat details and rates; no service clearances, ignition events, valve timing or flow inferred. This is a class-reference assembly. Stroke is derived from nominal class displacement and the cited bore. The Roots lobes and individual team parts have schematic geometry. Added engine-side fuel, ignition, lubrication and cooling hardware uses functional cutaways and illustrative routing. Injection phases are display witnesses."
+libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml]
+mounts:
+  crank-output: {at: [0, 0, 0.008509], on: cranktrain/crankshaft/flywheel}
+  fuel-feed: {at: [0, 0, 0.007], on: fuel-system/right-rail/rail-end-fitting}
 drives:
   crank: {hz: 1}
 parts:
@@ -304,10 +308,10 @@ parts:
         parts:
           - {id: deck-casting, at: [0, 0.30398404, -0.02765425], cover: true, solid: {kind: box, finish: casting, size: [0.15619333, 0.023931562, 0.5318125]}}
           - {id: cam-cover, at: [0, 0.36354704, -0.02765425], cover: true, solid: {kind: box, finish: paint, size: [0.15794831, 0.022867937, 0.5318125]}}
-          - {id: plug-1, at: [0, 0.30877035, -0.22708394], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.005318125, length: 0.026058813}}
-          - {id: plug-2, at: [0, 0.30877035, -0.094130813], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.005318125, length: 0.026058813}}
-          - {id: plug-3, at: [0, 0.30877035, 0.038822312], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.005318125, length: 0.026058813}}
-          - {id: plug-4, at: [0, 0.30877035, 0.17177544], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.005318125, length: 0.026058813}}
+          - {id: plug-1, use: spark-plug, at: [0, 0.3087704, -0.2270839], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: plug-2, use: spark-plug, at: [0, 0.3087704, -0.0941308], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: plug-3, use: spark-plug, at: [0, 0.3087704, 0.0388223], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: plug-4, use: spark-plug, at: [0, 0.3087704, 0.1717754], scale: 0.79, rotate-deg: [-90, 0, 0]}
           - {id: rocker-0-0, at: [-0.0212725, 0.34599722, -0.22708394], solid: {kind: box, finish: steel, size: [0.0212725, 0.0090408125, 0.011699875]}}
           - {id: pushrod-0-0, at: [-0.064349313, 0.20865452, -0.22708394], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.003616325, length: 0.1469398}}
           - {id: rocker-0-1, at: [0.0212725, 0.34599722, -0.22708394], solid: {kind: box, finish: steel, size: [0.0212725, 0.0090408125, 0.011699875]}}
@@ -406,10 +410,10 @@ parts:
         parts:
           - {id: deck-casting, at: [0, 0.30398404, 0.02765425], cover: true, solid: {kind: box, finish: casting, size: [0.15619333, 0.023931562, 0.5318125]}}
           - {id: cam-cover, at: [0, 0.36354704, 0.02765425], cover: true, solid: {kind: box, finish: paint, size: [0.15794831, 0.022867937, 0.5318125]}}
-          - {id: plug-1, at: [0, 0.30877035, -0.17177544], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.005318125, length: 0.026058813}}
-          - {id: plug-2, at: [0, 0.30877035, -0.038822312], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.005318125, length: 0.026058813}}
-          - {id: plug-3, at: [0, 0.30877035, 0.094130813], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.005318125, length: 0.026058813}}
-          - {id: plug-4, at: [0, 0.30877035, 0.22708394], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.005318125, length: 0.026058813}}
+          - {id: plug-1, use: spark-plug, at: [0, 0.3087704, -0.1717754], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: plug-2, use: spark-plug, at: [0, 0.3087704, -0.0388223], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: plug-3, use: spark-plug, at: [0, 0.3087704, 0.0941308], scale: 0.79, rotate-deg: [-90, 0, 0]}
+          - {id: plug-4, use: spark-plug, at: [0, 0.3087704, 0.2270839], scale: 0.79, rotate-deg: [-90, 0, 0]}
           - {id: rocker-0-0, at: [-0.0212725, 0.34599722, -0.17177544], solid: {kind: box, finish: steel, size: [0.0212725, 0.0090408125, 0.011699875]}}
           - {id: pushrod-0-0, at: [0.021804313, 0.20865452, -0.17177544], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.003616325, length: 0.1469398}}
           - {id: rocker-0-1, at: [0.0212725, 0.34599722, -0.17177544], solid: {kind: box, finish: steel, size: [0.0212725, 0.0090408125, 0.011699875]}}
@@ -548,3 +552,51 @@ parts:
       - {id: drive-pulley, at: [-0.055983902, 0, -0.26984166], joint: {kind: spin, drive: crank, ratio: 1.4}, solid: {kind: cylinder, finish: dark, radius: 0.043608625, length: 0.013295312}}
       - {id: crank-pulley, at: [0, -0.30269599, -0.26984166], joint: {kind: spin, drive: crank, ratio: 1}, solid: {kind: cylinder, finish: dark, radius: 0.061158437, length: 0.013295312}}
       - {id: injector-hat, at: [0, 0.10617637, 0], cover: true, solid: {kind: box, finish: paint, size: [0.22844006, 0.039885937, 0.30643036]}}
+  - id: fuel-system
+    parts:
+      - id: right-rail
+        at: [0, 0.1010444, 0]
+        explode: [0, 0.072, 0]
+        rotate-deg: [0, 0, -45]
+        parts:
+          - {id: injector-socket-1, at: [-0.09625, 0.3997704, -0.2270839], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.01125, bore: 0.0075, length: 0.0175}}
+          - {id: injector-socket-2, at: [-0.09625, 0.3997704, -0.0941308], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.01125, bore: 0.0075, length: 0.0175}}
+          - {id: injector-socket-3, at: [-0.09625, 0.3997704, 0.0388223], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.01125, bore: 0.0075, length: 0.0175}}
+          - {id: injector-socket-4, at: [-0.09625, 0.3997704, 0.1717754], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.01125, bore: 0.0075, length: 0.0175}}
+          - {id: rail-tube, at: [-0.09625, 0.4087704, -0.0276543], solid: {kind: ring, finish: steel, radius: 0.0125, bore: 0.00875, length: 0.4488594}}
+          - {id: rail-end-fitting, at: [-0.09625, 0.4087704, 0.2037754], solid: {kind: ring, finish: brass, radius: 0.0125, bore: 0.00625, length: 0.014}}
+          - {id: near-rail-bracket, at: [-0.08125, 0.4027704, -0.2270839], solid: {kind: box, finish: casting, size: [0.0425, 0.007, 0.016]}}
+          - {id: far-rail-bracket, at: [-0.08125, 0.4027704, 0.1717754], solid: {kind: box, finish: casting, size: [0.0425, 0.007, 0.016]}}
+          - {id: injector-1, use: mechanical-spray-nozzle, at: [-0.09625, 0.3725204, -0.2270839], scale: 1.25, rotate-deg: [-90, 0, 0]}
+          - {id: injector-2, use: mechanical-spray-nozzle, at: [-0.09625, 0.3725204, -0.0941308], scale: 1.25, rotate-deg: [-90, 0, 0]}
+          - {id: injector-3, use: mechanical-spray-nozzle, at: [-0.09625, 0.3725204, 0.0388223], scale: 1.25, rotate-deg: [-90, 0, 0]}
+          - {id: injector-4, use: mechanical-spray-nozzle, at: [-0.09625, 0.3725204, 0.1717754], scale: 1.25, rotate-deg: [-90, 0, 0]}
+      - id: left-rail
+        at: [0, 0.1010444, 0]
+        explode: [0, 0.072, 0]
+        rotate-deg: [0, 0, 45]
+        parts:
+          - {id: injector-socket-1, at: [-0.09625, 0.3997704, -0.1717754], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.01125, bore: 0.0075, length: 0.0175}}
+          - {id: injector-socket-2, at: [-0.09625, 0.3997704, -0.0388223], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.01125, bore: 0.0075, length: 0.0175}}
+          - {id: injector-socket-3, at: [-0.09625, 0.3997704, 0.0941308], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.01125, bore: 0.0075, length: 0.0175}}
+          - {id: injector-socket-4, at: [-0.09625, 0.3997704, 0.2270839], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.01125, bore: 0.0075, length: 0.0175}}
+          - {id: rail-tube, at: [-0.09625, 0.4087704, 0.0276543], solid: {kind: ring, finish: steel, radius: 0.0125, bore: 0.00875, length: 0.4488594}}
+          - {id: rail-end-fitting, at: [-0.09625, 0.4087704, 0.2590839], solid: {kind: ring, finish: brass, radius: 0.0125, bore: 0.00625, length: 0.014}}
+          - {id: near-rail-bracket, at: [-0.08125, 0.4027704, -0.1717754], solid: {kind: box, finish: casting, size: [0.0425, 0.007, 0.016]}}
+          - {id: far-rail-bracket, at: [-0.08125, 0.4027704, 0.2270839], solid: {kind: box, finish: casting, size: [0.0425, 0.007, 0.016]}}
+          - {id: injector-1, use: mechanical-spray-nozzle, at: [-0.09625, 0.3725204, -0.1717754], scale: 1.25, rotate-deg: [-90, 0, 0]}
+          - {id: injector-2, use: mechanical-spray-nozzle, at: [-0.09625, 0.3725204, -0.0388223], scale: 1.25, rotate-deg: [-90, 0, 0]}
+          - {id: injector-3, use: mechanical-spray-nozzle, at: [-0.09625, 0.3725204, 0.0941308], scale: 1.25, rotate-deg: [-90, 0, 0]}
+          - {id: injector-4, use: mechanical-spray-nozzle, at: [-0.09625, 0.3725204, 0.2270839], scale: 1.25, rotate-deg: [-90, 0, 0]}
+  - id: magneto-ignition
+    parts:
+      - {id: magneto-left, use: rotating-electrical-machine, at: [-0.145, 0.2860444, -0.3926943], scale: 0.91, bind-drives: {input: crank}, rotate-deg: [-90, 0, 0]}
+      - {id: magneto-right, use: rotating-electrical-machine, at: [0.145, 0.2860444, -0.3926943], scale: 0.91, bind-drives: {input: crank}, rotate-deg: [-90, 0, 0]}
+  - id: mechanical-fuel-metering
+    parts:
+      - {id: crank-driven-pump, use: external-gear-pump, at: [-0.04, 0.1010444, -0.4186943], scale: 0.95, bind-drives: {input: crank}}
+  - id: lubrication
+    explode: [0.07, -0.013, 0]
+    parts:
+      - {id: pressure-pump, use: external-gear-pump, at: [0.105, 0.0580444, -0.3556943], scale: 0.975, bind-drives: {input: crank}}
+      - {id: filter, use: sealed-filter, at: [0.152, 0.0600444, -0.2526943], scale: 1.25, rotate-deg: [-90, 0, 0]}

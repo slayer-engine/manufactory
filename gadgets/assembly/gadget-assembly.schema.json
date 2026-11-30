@@ -19,7 +19,8 @@
       "type": "object", "propertyNames": {"$ref": "#/$defs/name"},
       "additionalProperties": {
         "type": "object", "required": ["at"], "additionalProperties": false,
-        "properties": {"at": {"$ref": "#/$defs/vector"}, "rotate-deg": {"$ref": "#/$defs/vector"}}
+        "properties": {"at": {"$ref": "#/$defs/vector"}, "rotate-deg": {"$ref": "#/$defs/vector"},
+          "on": {"type": "string", "pattern": "^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)*$"}}
       }
     },
     "libraries": {"type": "array", "maxItems": 16, "uniqueItems": true,
@@ -78,6 +79,15 @@
             "rod-m": {"type": "number", "exclusiveMinimum": 0, "maximum": 100000},
             "bore-deg": {"$ref": "#/$defs/scalar"}
           }
+        },
+        {
+          "required": ["throw-m", "rod-m", "master-m"],
+          "properties": {
+            "kind": {"enum": ["radial-rod", "radial-piston"]},
+            "throw-m": {"$ref": "#/$defs/length"}, "rod-m": {"$ref": "#/$defs/length"},
+            "master-m": {"$ref": "#/$defs/length"}, "articulation-m": {"$ref": "#/$defs/length"},
+            "master-deg": {"$ref": "#/$defs/scalar"}, "bore-deg": {"$ref": "#/$defs/scalar"}
+          }
         }
       ],
       "unevaluatedProperties": false
@@ -99,6 +109,14 @@
       },
       "oneOf": [
         {"required": ["size"], "properties": {"kind": {"const": "box"}, "size": {"$ref": "#/$defs/size"}}},
+        {"required": ["radius", "length", "bore"], "properties": {
+          "kind": {"const": "rotary-rotor"}, "radius": {"$ref": "#/$defs/length"}, "length": {"$ref": "#/$defs/length"},
+          "bore": {"$ref": "#/$defs/length"}
+        }},
+        {"required": ["radius", "length", "eccentric-m", "wall-m"], "properties": {
+          "kind": {"const": "rotary-housing"}, "radius": {"$ref": "#/$defs/length"}, "length": {"$ref": "#/$defs/length"},
+          "eccentric-m": {"$ref": "#/$defs/length"}, "wall-m": {"$ref": "#/$defs/length"}
+        }},
         {
           "required": ["radius", "length", "wire", "turns"],
           "properties": {
@@ -149,6 +167,7 @@
         "properties": {
           "id": {"$ref": "#/$defs/name"}, "at": {"$ref": "#/$defs/vector"},
           "rotate-deg": {"$ref": "#/$defs/vector"}, "explode": {"$ref": "#/$defs/vector"},
+          "scale": {"type": "number", "minimum": 0.01, "maximum": 100},
           "cover": {"type": "boolean"}, "joint": {"$ref": "#/$defs/joint"},
           "use": {"$ref": "#/$defs/name"}, "phase-deg": {"$ref": "#/$defs/scalar"},
           "bind-drives": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"},

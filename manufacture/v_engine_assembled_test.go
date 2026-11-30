@@ -34,7 +34,7 @@ func TestFullWideV12FitsAcrossTheCycle(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if len(entry.Parts) != 25+len(row.stationary()) || entry.Parts[0].MeshID != "crankshaft" {
+				if len(entry.Parts) != 25+len(row.stationary())+len(row.rotors()) || entry.Parts[0].MeshID != "crankshaft" {
 					t.Fatalf("missing rotating parts: %+v", entry.Parts)
 				}
 				for i := range 6 {
@@ -63,8 +63,23 @@ func TestFullWideV12FitsAcrossTheCycle(t *testing.T) {
 				t.Fatal(err)
 			}
 			b, err := row.PoseAt(-3 * time.Second / 4)
-			if err != nil || !reflect.DeepEqual(a.Parts, b.Parts) {
+			baseParts := len(a.Parts) - len(row.rotors())
+			if err != nil || !reflect.DeepEqual(a.Parts[:baseParts], b.Parts[:baseParts]) {
 				t.Fatalf("repeated phase differed after backwards sample: %v", err)
+			}
+			replay, err := row.PoseAt(time.Second / 4)
+			if err != nil || !reflect.DeepEqual(a.Parts, replay.Parts) {
+				t.Fatalf("replaying the scene time differed after sampling backwards: %v", err)
+			}
+			start, err := row.PoseAt(0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i, rotor := range row.rotors() {
+				first, second := start.Parts[baseParts+i].Pose, a.Parts[baseParts+i].Pose
+				if first.Origin != second.Origin || first.Orientation == second.Orientation {
+					t.Fatalf("%s did not rotate around its installed axis", rotor.name)
+				}
 			}
 		})
 	}

@@ -5,7 +5,16 @@ title: "Pratt & Whitney Canada PT6A-68 (T-6A)"
 sources:
   - "https://www.easa.europa.eu/sites/default/files/dfu/EASA_TCDS_IM.E.038_PT6A-68_issue%2001_20161904_1.0.pdf"
   - "https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104548/t-6a-texan-ii/"
-geometry-notes: "T-6A free power turbine with reverse-flow installation. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Reverse flow is shown in the station ordering and reverse-flow annulus; hidden duct curvature is simplified."
+geometry-notes: "T-6A free power turbine with reverse-flow installation. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Reverse flow is shown in the station ordering and reverse-flow annulus; hidden duct curvature is simplified. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [0, 0, -0.0208703], on: accessory-drive/fuel-feed-union}
+  propeller-control-oil: {at: [0, 0, 0.0175311], on: propeller-control/oil-feed-flange}
+  propeller-output: {at: [0, 0, -0.0258876], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.03807, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.03807, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.03807, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.03807, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   gas-generator: {hz: 1}
   power-turbine: {hz: 1.5}
@@ -157,3 +166,16 @@ parts:
       - {id: isolator-3, at: [-0.19458, -0.282, 0.39842], solid: {kind: box, finish: fin, size: [0.05922, 0.07614, 0.21732]}}
       - {id: isolator-4, at: [0.19458, -0.282, -0.39842], solid: {kind: box, finish: fin, size: [0.05922, 0.07614, 0.21732]}}
       - {id: isolator-5, at: [0.19458, -0.282, 0.39842], solid: {kind: box, finish: fin, size: [0.05922, 0.07614, 0.21732]}}
+  - id: accessory-drive
+    explode: [0.2504439, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.2336927, -0.1669626, 0.298815], cover: true, solid: {kind: box, finish: casting, size: [0.1836588, 0.1836588, 0.3172289]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.3639235, -0.1168738, 0.2236818], scale: 1.6696258, bind-drives: {input: gas-generator}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.3639235, -0.1168738, 0.3589215], scale: 1.6696258, bind-drives: {input: gas-generator}}
+      - {id: lube-filter, use: sealed-filter, at: [0.4557529, -0.2003551, 0.5158663], scale: 1.6696258}
+      - {id: fuel-feed-union, at: [0.277103, -0.1168738, 0.2236818], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0217051, bore: 0.0150266, length: 0.0417406}}
+  - id: propeller-control
+    explode: [0.2003551, -0.1836588, 0]
+    parts:
+      - {id: governor-pump-section, use: external-gear-pump, at: [0.2149404, -0.1946082, -0.798644], scale: 1.168738, bind-drives: {input: gas-generator}}
+      - {id: oil-feed-flange, at: [0.3268053, -0.1946082, -0.798644], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0233748, bore: 0.0166963, length: 0.0350621}}

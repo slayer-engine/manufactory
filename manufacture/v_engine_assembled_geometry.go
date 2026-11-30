@@ -3,12 +3,50 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/gadgets/assembly"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/thing"
 )
 
 type engineLayer struct {
 	name string
 	draw func(*gadgetAssembly)
+}
+
+type engineRotor struct {
+	engineLayer
+	motion thing.Motion
+}
+
+func (row VEngineAssembly) rotors() []engineRotor {
+	if row.view != assembledEngine {
+		return nil
+	}
+	e := row.layout
+	var rotors []engineRotor
+	if e.spec.CrankSupercharger {
+		// The crank display is one turn per second. This ratio makes its
+		// centrifugal wheel visibly lead the crank during a render.
+		drive := assembly.Drive{Hertz: 1, PhaseDeg: throwAngle(0) / maths.Degree}
+		rotors = append(rotors, engineRotor{engineLayer{"supercharger-rotor", func(a *gadgetAssembly) {
+			a.compressorRotor(maths.Vec{}, e.superchargerRadius())
+		}}, thing.PlaceMotion(assembly.Spin{Drive: drive, Ratio: 2}, engineFrameAt(e.superchargerAt()))})
+	}
+	if e.spec.HotVTwinTurbos {
+		// Each turbo shares an axis within its cartridge. Display clocks
+		// are independent of the crank and of one another.
+		for bank, side := range []float64{-1, 1} {
+			name := []string{"left-turbo-spool", "right-turbo-spool"}[bank]
+			centre := e.turboAt(side)
+			wheels := engineLayer{name, func(a *gadgetAssembly) {
+				a.rotorWitness(maths.Vec{}, e.compressorRadius(), -1)
+				a.rotorWitness(e.turbineAt(side).Sub(centre), e.turbineRadius(), 1)
+			}}
+			drive := assembly.Drive{Hertz: 2.9 + .55*float64(bank)}
+			rotors = append(rotors, engineRotor{wheels, thing.PlaceMotion(assembly.Spin{Drive: drive, Ratio: 1}, engineFrameAt(centre))})
+		}
+	}
+	return rotors
 }
 
 func (row VEngineAssembly) stationary() []engineLayer {

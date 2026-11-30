@@ -5,7 +5,16 @@ title: "GE CT7-9C3 (CASA CN-235-300)"
 sources:
   - "https://www.geaerospace.com/news/tr/press-releases/regional-business-engines/ges-ct7-9c3-turboprop-engines-receives-faa-certification"
   - "https://ntrs.nasa.gov/api/citations/19840017536/downloads/19840017536.pdf"
-geometry-notes: "CN-235-300 CT7-9C3 with axial and centrifugal compression and free power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. The axial/radial transition is represented by a simplified impeller."
+geometry-notes: "CN-235-300 CT7-9C3 with axial and centrifugal compression and free power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. The axial/radial transition is represented by a simplified impeller. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [-0.0249447, 0, 0], on: accessory-drive/fuel-feed-union}
+  propeller-control-oil: {at: [0, 0, 0.0209535], on: propeller-control/oil-feed-flange}
+  propeller-output: {at: [0, 0, -0.035802], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.05265, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.05265, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.05265, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.05265, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   gas-generator: {hz: 1}
   power-turbine: {hz: 1.5}
@@ -177,3 +186,16 @@ parts:
       - {id: isolator-3, at: [-0.2691, -0.39, 0.539], solid: {kind: box, finish: fin, size: [0.0819, 0.1053, 0.294]}}
       - {id: isolator-4, at: [0.2691, -0.39, -0.539], solid: {kind: box, finish: fin, size: [0.0819, 0.1053, 0.294]}}
       - {id: isolator-5, at: [0.2691, -0.39, 0.539], solid: {kind: box, finish: fin, size: [0.0819, 0.1053, 0.294]}}
+  - id: accessory-drive
+    explode: [0.299336, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.3338505, -0.1995573, -0.40425], cover: true, solid: {kind: box, finish: casting, size: [0.2195131, 0.2195131, 0.3791589]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.4895052, -0.1396901, -0.4940508], scale: 1.9955732, bind-drives: {input: gas-generator}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.4895052, -0.1396901, -0.3324094], scale: 1.9955732, bind-drives: {input: gas-generator}}
+      - {id: lube-filter, use: sealed-filter, at: [0.5992617, -0.2394688, -0.1448255], scale: 1.9955732}
+      - {id: fuel-feed-union, at: [0.3857354, -0.1396901, -0.4940508], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0259425, bore: 0.0179602, length: 0.0498893}}
+  - id: propeller-control
+    explode: [0.2394688, -0.2195131, 0]
+    parts:
+      - {id: governor-pump-section, use: external-gear-pump, at: [0.297258, -0.269139, -1.0972833], scale: 1.3969012, bind-drives: {input: gas-generator}}
+      - {id: oil-feed-flange, at: [0.4309614, -0.269139, -1.0972833], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.027938, bore: 0.0199557, length: 0.041907}}

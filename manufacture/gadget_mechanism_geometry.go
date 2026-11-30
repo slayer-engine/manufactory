@@ -2,7 +2,6 @@ package manufacture
 
 import (
 	"fmt"
-	"maps"
 	"math"
 	"time"
 
@@ -24,7 +23,16 @@ func (solid mechanismSolid) validate() error {
 	if solid.Kind != "helix" && (solid.Wire != 0 || solid.Turns != 0) {
 		return fmt.Errorf("wire and turns require a helix")
 	}
+	if solid.Kind != "rotary-housing" && (solid.Eccentric != 0 || solid.Wall != 0) {
+		return fmt.Errorf("eccentricity and wall require a rotary housing")
+	}
 	switch solid.Kind {
+	case "rotary-housing", "rotary-rotor":
+		if positive(solid.Radius) && positive(solid.Length) && solid.Taper == 0 && solid.SweepDeg == 0 &&
+			solid.Size == [3]float64{} && (solid.Kind == "rotary-rotor" && positive(solid.Bore) && solid.Bore < solid.Radius/2 ||
+			solid.Kind == "rotary-housing" && solid.Bore == 0 && positive(solid.Eccentric) && positive(solid.Wall) && solid.Radius > 3*solid.Eccentric) {
+			return nil
+		}
 	case "gear":
 		if solid.validGear() {
 			return nil
@@ -56,6 +64,10 @@ func (solid mechanismSolid) validate() error {
 
 func (solid mechanismSolid) skin(fine cut) surface {
 	switch solid.Kind {
+	case "rotary-rotor":
+		return solid.rotaryRotor(fine)
+	case "rotary-housing":
+		return solid.rotaryHousing(fine)
 	case "gear":
 		return solid.gear(fine)
 	case "helix":
@@ -160,6 +172,9 @@ func (part mechanismPart) swept() maths.Box {
 		radius.X, radius.Y = r, r
 	case "helix":
 		radius = radius.Add(maths.V(solid.Wire, solid.Wire, solid.Wire))
+	case "rotary-housing":
+		radial := solid.Eccentric + solid.Wall
+		radius = radius.Add(maths.V(radial, radial, 0))
 	}
 	box := maths.NewBox(radius.Scale(-1), radius)
 	if solid.Kind == "blade" {
@@ -179,7 +194,7 @@ func (part mechanismPart) swept() maths.Box {
 		case assembly.Pulse:
 			box.Min.Z += min(joint.TravelM, 0)
 			box.Max.Z += max(joint.TravelM, 0)
-		case assembly.SliderCrank:
+		case assembly.SliderCrank, assembly.RadialLinkage:
 			var radius float64
 			for _, corner := range mechanismBoxCorners(box) {
 				radius = max(radius, corner.Len())
@@ -237,7 +252,13 @@ func (view mechanismView) MountsAndBounds(t0, t1 time.Duration) (assembly.MountA
 	if t0 > t1 {
 		return assembly.MountAndBounds{}, fmt.Errorf("reversed assembly interval")
 	}
-	return assembly.MountAndBounds{Mounts: maps.Clone(view.mounts),
+	mounts := make(map[string]maths.Subspace, len(view.mounts))
+	for name, motion := range view.mounts {
+		frame := motion.At(t0)
+		frame.Scale = 1
+		mounts[name] = frame
+	}
+	return assembly.MountAndBounds{Mounts: mounts,
 		Bounds: view.bounds, BoundKnown: true}, nil
 }
 

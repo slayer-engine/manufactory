@@ -4,7 +4,15 @@ name: ge-lm2500-plus-g4
 title: "GE LM2500+G4 marine gas turbine"
 sources:
   - "https://www.geaerospace.com/sites/default/files/2023-11/datasheet-lm2500plusg4.pdf"
-geometry-notes: "GE LM2500+G4 family with an added compressor zero stage and free power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Zero stage is a blisk in the real engine. Its depictive disc and blade shapes are placed individually in this display."
+geometry-notes: "GE LM2500+G4 family with an added compressor zero stage and free power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Zero stage is a blisk in the real engine. Its depictive disc and blade shapes are placed individually in this display. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [-0.0671766, 0, 0], on: accessory-drive/fuel-feed-union}
+  power-output: {at: [0, 0, -0.0504], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.108, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.108, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.108, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.108, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
 drives:
   gas-generator: {hz: 1}
   power-turbine: {hz: 1.5}
@@ -319,3 +327,11 @@ parts:
       - {id: isolator-3, at: [-0.552, -0.8, 1.4828], solid: {kind: box, finish: fin, size: [0.168, 0.216, 0.8088]}}
       - {id: isolator-4, at: [0.552, -0.8, -1.4828], solid: {kind: box, finish: fin, size: [0.168, 0.216, 0.8088]}}
       - {id: isolator-5, at: [0.552, -0.8, 1.4828], solid: {kind: box, finish: fin, size: [0.168, 0.216, 0.8088]}}
+  - id: accessory-drive
+    explode: [0.8061188, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.6412797, -0.5374125, -1.1121], cover: true, solid: {kind: box, finish: casting, size: [0.5911538, 0.5911538, 1.0210838]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [1.0604615, -0.3761888, -1.3539356], scale: 5.374125, bind-drives: {input: gas-generator}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [1.0604615, -0.3761888, -0.9186315], scale: 5.374125, bind-drives: {input: gas-generator}}
+      - {id: lube-filter, use: sealed-filter, at: [1.3560384, -0.644895, -0.4134637], scale: 5.374125}
+      - {id: fuel-feed-union, at: [0.781007, -0.3761888, -1.3539356], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0698636, bore: 0.0483671, length: 0.1343531}}

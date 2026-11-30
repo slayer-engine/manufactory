@@ -1,6 +1,8 @@
 package manufacture
 
 import (
+	"fmt"
+
 	"math"
 	"strings"
 	"testing"
@@ -37,7 +39,10 @@ func TestGadgetMechanismCensus(t *testing.T) {
 				t.Fatalf("below Webb floor: %d parts %d pieces", receipt.Parts, receipt.Pieces)
 			}
 			var moving int
-			poses := []time.Duration{0, 113 * time.Millisecond, -440 * time.Millisecond, time.Second / 3, 2 * time.Second / 3, time.Second, 4 * time.Second / 3, 5 * time.Second / 3, 0}
+			poses := []time.Duration{0, 113 * time.Millisecond, -440 * time.Millisecond}
+			for frame := range 48 {
+				poses = append(poses, time.Duration(frame)*time.Second/24)
+			}
 			for i, part := range made.native {
 				base := part.Motion.At(0)
 				piece := view.parts[i]
@@ -136,22 +141,24 @@ func TestGadgetMechanismRejectsBrokenDeclarations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	load := func(file string) ([]byte, error) { return propulsionProfiles.ReadFile("propulsion/" + file) }
 	for _, no := range []struct{ old, new, reason string }{
 		{"crank: {hz: 1}", "crank: {hz: 0}", "invalid drive"},
 		{"kind: spin, drive: crank, ratio: 1", "kind: spin, drive: missing, ratio: 1", "unknown drive"},
 		{"kind: spin, drive: crank, ratio: 1", "kind: spin, drive: crank, ratio: 0", "invalid spin"},
 		{"kind: spin, drive: crank, ratio: 1", "kind: spin, drive: crank, rate: 1", "field rate not found"},
 		{"id: crankshaft", "id: Crank/Shaft", "valid id"},
+		{"on: cranktrain/crankshaft/flywheel", "on: cranktrain/no-such-shaft", "unknown instance"},
 	} {
 		changed := strings.Replace(string(raw), no.old, no.new, 1)
 		if changed == string(raw) {
 			t.Fatal("invalid test case", no.old)
 		}
-		if _, err := ReadGadgetAssembly("test.yaml", []byte(changed), "cutaway"); err == nil || !strings.Contains(err.Error(), no.reason) {
+		if _, err := ReadGadgetAssemblyWithLibraries("test.yaml", []byte(changed), "cutaway", load); err == nil || !strings.Contains(err.Error(), no.reason) {
 			t.Fatalf("expected %q, got %v", no.reason, err)
 		}
 	}
-	if _, err := ReadGadgetAssembly("test.yaml", raw, "cranktrain/no-such-shaft"); err == nil {
+	if _, err := ReadGadgetAssemblyWithLibraries("test.yaml", raw, "cranktrain/no-such-shaft", load); err == nil {
 		t.Fatal("accepted absent component")
 	}
 }
@@ -161,8 +168,10 @@ func TestGadgetMechanismMountsAndProvisionedPoses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mounted := []byte(strings.Replace(string(raw), "\nparts:\n", "\nmounts:\n  bench: {at: [1, 2, 3], rotate-deg: [90, 0, 0]}\nparts:\n", 1))
-	row, err := ReadGadgetAssembly("checked.yaml", mounted, "cranktrain")
+	mounted := []byte(strings.Replace(string(raw), "\nmounts:\n", "\nmounts:\n  bench: {at: [1, 2, 3], rotate-deg: [90, 0, 0]}\n", 1))
+	row, err := ReadGadgetAssemblyWithLibraries("checked.yaml", mounted, "cranktrain", func(file string) ([]byte, error) {
+		return propulsionProfiles.ReadFile("propulsion/" + file)
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,6 +191,131 @@ func TestGadgetMechanismMountsAndProvisionedPoses(t *testing.T) {
 	pose, err := provider.PoseAt(-time.Second / 8)
 	if err != nil || len(pose.Parts) < 35 || !strings.HasPrefix(pose.Parts[0].MeshID, "cranktrain/") {
 		t.Fatalf("unavailable leaf poses, %v", err)
+	}
+}
+
+func TestGadgetMechanismPowerUnitShaftFrames(t *testing.T) {
+	studies := map[string]string{
+		"nissan-l28et":          "crank-output",
+		"nissan-vr30ddtt":       "crank-output",
+		"toyota-2jz-fse":        "crank-output",
+		"nissan-vr38dett-nismo": "crank-output",
+		"ge-lm2500":             "power-output",
+		"pwc-pt6a-68":           "propeller-output",
+		"double-mamba":          "aft-propeller-output",
+		"ns-savannah":           "shaft-output-1",
+		"arktika-ritm200":       "shaft-output-3",
+	}
+	for name, mount := range studies {
+		t.Run(name, func(t *testing.T) {
+			spec, err := readEmbeddedMechanism(propulsionBook()[name].file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			whole, err := mechanismSelection(spec, "assembled")
+			if err != nil {
+				t.Fatal(err)
+			}
+			spread, err := mechanismSelection(spec, "exploded")
+			if err != nil {
+				t.Fatal(err)
+			}
+			const at = -173 * time.Millisecond
+			start, err := whole.MountsAndBounds(0, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pose, err := whole.MountsAndBounds(at, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			alternate, err := spread.MountsAndBounds(at, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			shaft, found := pose.Mounts[mount]
+			if !found || shaft.Scale != 1 || shaft.Origin.Sub(start.Mounts[mount].Origin).Len() > 1e-8 ||
+				shaft.Orientation == start.Mounts[mount].Orientation || shaft.Origin.Sub(alternate.Mounts[mount].Origin).Len() > 1e-8 ||
+				shaft.Orientation != alternate.Mounts[mount].Orientation {
+				t.Fatalf("shaft %q must rotate in place and keep its installed reference across views", mount)
+			}
+		})
+	}
+}
+
+func TestGadgetMechanismRotaryApexesFollowHousing(t *testing.T) {
+	for name, chambers := range map[string]int{"mazda-13b-power-unit": 2, "mazda-20b-power-unit": 3} {
+		t.Run(name, func(t *testing.T) {
+			view, err := propulsionBook()[name].load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			parts := make(map[string]mechanismPart, len(view.parts))
+			for _, part := range view.parts {
+				parts[part.path] = part
+			}
+			for chamber := 1; chamber <= chambers; chamber++ {
+				prefix := fmt.Sprintf("chamber-%d/", chamber)
+				housing := parts[prefix+"working-surface"]
+				rotor := parts[prefix+"eccentric-orbit/rotor/body"]
+				if housing.motion == nil || rotor.motion == nil {
+					t.Fatal("missing housing or rotor", prefix)
+				}
+				for frame := -31; frame <= 31; frame++ {
+					at := time.Duration(frame) * 57 * time.Millisecond
+					fixed, moving := housing.motion.At(at), rotor.motion.At(at)
+					for apex := range 3 {
+						local := rotaryRadial(fullTurn * float64(apex) / 3)
+						axis := fixed.Orientation.In(moving.Orientation.Out(local))
+						angle := math.Atan2(axis.Y, axis.X)
+						trace := axis.Scale(housing.solid.Radius).Add(rotaryRadial(3 * angle).Scale(housing.solid.Eccentric))
+						point := fixed.In(moving.Out(local.Scale(rotor.solid.Radius)))
+						clearance := axis.Scale(housing.solid.Radius - rotor.solid.Radius)
+						if err := trace.Sub(point).Sub(clearance).Len(); err > 1e-8 {
+							t.Fatalf("%sapex %d at %v differs from the housing trace by %g m", prefix, apex+1, at, err)
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestGadgetMechanismRadialRodsFollowTheirInstalledPins(t *testing.T) {
+	view, err := propulsionBook()["shvetsov-ash-73tk-power-unit"].load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts := make(map[string]mechanismPart, len(view.parts))
+	for _, part := range view.parts {
+		parts[part.path] = part
+	}
+	for _, row := range []string{"front", "rear"} {
+		crank := parts["crank-and-accessory-drive/shaft/"+row+"-crankpin"]
+		for station := 1; station <= 9; station++ {
+			prefix := row + "-row/"
+			centre := crank
+			if station > 1 {
+				centre = parts[fmt.Sprintf("%smaster-pivot-%d/pin", prefix, station)]
+			}
+			wrist := parts[fmt.Sprintf("%sconnecting-rod-%d/wrist-eye", prefix, station)]
+			piston := parts[fmt.Sprintf("%spiston-%d/wrist-pin", prefix, station)]
+			eye := "articulation-eye"
+			if station == 1 {
+				eye = "crankpin-eye"
+			}
+			bigEnd := parts[fmt.Sprintf("%sconnecting-rod-%d/%s", prefix, station, eye)]
+			if centre.motion == nil || wrist.motion == nil || piston.motion == nil || bigEnd.motion == nil {
+				t.Fatalf("missing radial linkage at %s station %d", row, station)
+			}
+			for sample := -24; sample <= 24; sample++ {
+				at := time.Duration(sample) * time.Second / 24
+				if centre.motion.At(at).Origin.Sub(bigEnd.motion.At(at).Origin).Len() > 1e-7 ||
+					wrist.motion.At(at).Origin.Sub(piston.motion.At(at).Origin).Len() > 1e-7 {
+					t.Fatalf("%s station %d lost a rod end at %v", row, station, at)
+				}
+			}
+		}
 	}
 }
 

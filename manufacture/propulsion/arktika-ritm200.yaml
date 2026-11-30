@@ -5,8 +5,16 @@ title: "Arktika (Project 22220, RITM-200) propulsion train"
 sources:
   - "https://www.emsa.europa.eu/tags/download/7997/5366/23.html"
   - "https://rosatomflot.ru/press-centr/novosti-predpriyatiya/2026/07/14/11751-atomnyy-ledokol-arktika-obespechil-vyvod-ledostoykoy-platformy-severnyy-polyus/"
-geometry-notes: "New Arktika-class dual-reactor and three-shaft turboelectric installation. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only."
+geometry-notes: "New Arktika-class dual-reactor and three-shaft turboelectric installation. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only. Secondary-side condenser and circulator cutaways are schematic machinery studies."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  sea-water-inlet: {at: [0, 0, 0.0939191], on: condensate-and-seawater/sea-water-inlet}
+  sea-water-return: {at: [0, 0, 0.1079529], on: condensate-and-seawater/sea-water-return}
+  shaft-output-1: {at: [0, 0, 1.1988], on: drive-line-1/output-shaft}
+  shaft-output-2: {at: [0, 0, 1.1988], on: drive-line-2/output-shaft}
+  shaft-output-3: {at: [0, 0, 1.1988], on: drive-line-3/output-shaft}
 drives:
+  circulating-water: {hz: 1.25}
   steam-shaft: {hz: 1.5}
   feed-pump: {hz: 2}
   propeller-shaft: {hz: 0.5}
@@ -164,12 +172,21 @@ parts:
               - {id: blade, at: [0, 0.12299155, 0], rotate-deg: [0, 39, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: steel, size: [0.010438144, 0.15169645, 0.06592512], taper: 0.8}}
       - {id: suction, at: [0, 0, -0.444], solid: {kind: ring, finish: fin, radius: 0.14208, bore: 0.0985088, length: 0.592}}
       - {id: discharge, at: [0.37, 0, 0.1184], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: fin, radius: 0.113664, bore: 0.0738816, length: 0.8584}}
-      - {id: condenser, at: [1.1248, -0.148, 0.962], solid: {kind: box, finish: fin, size: [1.1544, 0.814, 1.8352]}}
+      - {id: condenser, use: surface-condenser, at: [1.1248, -0.148, 0.962], scale: 2.1590588}
   - id: turbo-generator
     at: [0, 0.4144, 1.3912]
     parts:
       - {id: generator-stator, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.6808, bore: 0.5624, length: 0.7696, sweep-deg: 310}}
       - {id: generator-rotor, at: [0, 0, 0], joint: {kind: spin, drive: steam-shaft, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.5476, length: 0.74}}
+  - id: condensate-and-seawater
+    at: [1.1692, 0.1628, -0.4588]
+    explode: [0.4749929, 0, 0]
+    parts:
+      - {id: circulating-water-pump, use: centrifugal-service-pump, at: [1.1248, -0.148, -0.3766165], scale: 4.7499294, bind-drives: {input: circulating-water}}
+      - {id: hotwell-extraction-pump, use: centrifugal-service-pump, at: [1.1248, -0.9468518, 1.3074494], scale: 3.4544941, bind-drives: {input: feed-pump}, rotate-deg: [-90, 0, 0]}
+      - {id: sea-water-inlet, at: [1.1248, -0.148, -0.1110522], solid: {kind: ring, finish: steel, radius: 0.1273845, bore: 0.0863624, length: 0.1878381}}
+      - {id: sea-water-return, at: [1.1248, -0.148, 2.1710729], solid: {kind: ring, finish: steel, radius: 0.1964744, bore: 0.1489751, length: 0.2159059}}
+      - {id: hotwell-return-leg, at: [1.1248, -0.9252612, 1.1282475], solid: {kind: ring, finish: steel, radius: 0.0993167, bore: 0.0669308, length: 0.4965835}}
   - id: drive-line-1
     at: [-2.22, 0.3996, 2.2052]
     explode: [0, 0, 0.4588]

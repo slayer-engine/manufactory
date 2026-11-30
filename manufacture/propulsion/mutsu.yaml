@@ -5,8 +5,14 @@ title: "Mutsu propulsion train"
 sources:
   - "https://www.jaea.go.jp/04/aomori/nuclear-power-ship/outline.html"
   - "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1242_prn.pdf"
-geometry-notes: "Japanese nuclear research/demonstration vessel, steam-turbine mechanical drive. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only."
+geometry-notes: "Japanese nuclear research/demonstration vessel, steam-turbine mechanical drive. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only. Secondary-side condenser and circulator cutaways are schematic machinery studies."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  sea-water-inlet: {at: [0, 0, 0.05394], on: condensate-and-seawater/sea-water-inlet}
+  sea-water-return: {at: [0, 0, 0.062], on: condensate-and-seawater/sea-water-return}
+  shaft-output-1: {at: [0, 0, 0.6885], on: drive-line-1/output-shaft}
 drives:
+  circulating-water: {hz: 1.25}
   steam-shaft: {hz: 1.5}
   feed-pump: {hz: 2}
 parts:
@@ -149,7 +155,16 @@ parts:
               - {id: blade, at: [0, 0.07063704, 0], rotate-deg: [0, 39, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: steel, size: [0.00599488, 0.08712296, 0.0378624], taper: 0.8}}
       - {id: suction, at: [0, 0, -0.255], solid: {kind: ring, finish: fin, radius: 0.0816, bore: 0.056576, length: 0.34}}
       - {id: discharge, at: [0.2125, 0, 0.068], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: fin, radius: 0.06528, bore: 0.042432, length: 0.493}}
-      - {id: condenser, at: [0.646, -0.085, 0.5525], solid: {kind: box, finish: fin, size: [0.663, 0.4675, 1.054]}}
+      - {id: condenser, use: surface-condenser, at: [0.646, -0.085, 0.5525], scale: 1.24}
+  - id: condensate-and-seawater
+    at: [0.6715, 0.0935, -0.2635]
+    explode: [0.2728, 0, 0]
+    parts:
+      - {id: circulating-water-pump, use: centrifugal-service-pump, at: [0.646, -0.085, -0.2163], scale: 2.728, bind-drives: {input: circulating-water}}
+      - {id: hotwell-extraction-pump, use: centrifugal-service-pump, at: [0.646, -0.5438, 0.7509], scale: 1.984, bind-drives: {input: feed-pump}, rotate-deg: [-90, 0, 0]}
+      - {id: sea-water-inlet, at: [0.646, -0.085, -0.06378], solid: {kind: ring, finish: steel, radius: 0.07316, bore: 0.0496, length: 0.10788}}
+      - {id: sea-water-return, at: [0.646, -0.085, 1.2469], solid: {kind: ring, finish: steel, radius: 0.11284, bore: 0.08556, length: 0.124}}
+      - {id: hotwell-return-leg, at: [0.646, -0.5314, 0.64798], solid: {kind: ring, finish: steel, radius: 0.05704, bore: 0.03844, length: 0.2852}}
   - id: drive-line-1
     at: [0, 0.2295, 1.2665]
     explode: [0, 0, 0.2635]
