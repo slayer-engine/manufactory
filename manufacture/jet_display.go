@@ -173,7 +173,7 @@ func (p jetProfile) sections() []jetSection {
 		r := p.radius
 		tip := .64 * r
 		if p.fanRows == 0 {
-			tip = .87 * r
+			tip = .78 * r
 		}
 		b.turned([][2]float64{{0, 0}, {.20 * r, 0}, {.39 * r, .9 * span}, {0, .9 * span}}, gadgetFin)
 		jetDiskRows(b, .03*span, .96*span, .26*r, tip, .57*r, p.coreRows, 31, gadgetBlade)
