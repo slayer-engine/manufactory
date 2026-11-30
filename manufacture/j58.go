@@ -594,9 +594,7 @@ func (size j58Sizes) build(assembly *instrumentAssembly, place maths.Subspace) {
 	build := j58Build{assembly: assembly, place: place}
 	size.cases(build)
 	size.flanges(build)
-	size.spinner(build)
-	size.vanes(build)
-	size.compressorBlades(build)
+	size.compressor(build)
 	size.bypassTubes(build)
 	size.burnerCans(build)
 	size.turbine(build)
