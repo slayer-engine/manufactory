@@ -3,6 +3,7 @@ package manufacture
 import (
 	"embed"
 	"fmt"
+	"path"
 	"strings"
 	"sync"
 
@@ -13,7 +14,7 @@ import (
 // GadgetAssemblyKind is the set recipe type for YAML-authored assemblies.
 const GadgetAssemblyKind = "gadget-assembly"
 
-//go:embed propulsion/*.yaml
+//go:embed propulsion/*.yaml propulsion/libraries/*.yaml
 var propulsionProfiles embed.FS
 
 var propulsionBook = sync.OnceValue(func() map[string]*mechanismProfile {
@@ -23,6 +24,9 @@ var propulsionBook = sync.OnceValue(func() map[string]*mechanismProfile {
 	}
 	rows := make(map[string]*mechanismProfile, len(files))
 	for _, file := range files {
+		if file.IsDir() {
+			continue
+		}
 		name := strings.TrimSuffix(file.Name(), ".yaml")
 		rows[name] = &mechanismProfile{file: "propulsion/" + file.Name(), name: name}
 	}
@@ -38,13 +42,9 @@ type mechanismProfile struct {
 
 func (row *mechanismProfile) load() (mechanismView, error) {
 	row.once.Do(func() {
-		raw, err := propulsionProfiles.ReadFile(row.file)
+		spec, err := readEmbeddedMechanism(row.file)
 		if err == nil {
-			var spec mechanismSpec
-			spec, err = readMechanism(raw)
-			if err == nil {
-				row.view, err = mechanismSelection(spec, "assembled")
-			}
+			row.view, err = mechanismSelection(spec, "assembled")
 		}
 		if err == nil && row.view.name != row.name {
 			err = fmt.Errorf("profile names %q, expected %q", row.view.name, row.name)
@@ -121,4 +121,18 @@ func GadgetAssemblyInventoryOf(row Kind) (*GadgetAssemblyInventory, error) {
 		}
 	}
 	return result, nil
+}
+
+func readEmbeddedMechanism(file string) (mechanismSpec, error) {
+	raw, err := propulsionProfiles.ReadFile(file)
+	if err != nil {
+		return mechanismSpec{}, err
+	}
+	spec, err := readMechanism(raw)
+	if err == nil {
+		err = spec.loadLibraries(func(name string) ([]byte, error) {
+			return propulsionProfiles.ReadFile(path.Join(path.Dir(file), name))
+		})
+	}
+	return spec, err
 }

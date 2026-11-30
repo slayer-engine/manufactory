@@ -18,7 +18,23 @@ func (solid mechanismSolid) validate() error {
 		return fmt.Errorf("unknown finish %q", solid.Finish)
 	}
 	positive := func(v float64) bool { return v >= .00001 && v <= 1000 }
+	if solid.Kind != "gear" && (solid.Teeth != 0 || solid.Rim != 0) {
+		return fmt.Errorf("tooth count and rim require a gear")
+	}
+	if solid.Kind != "helix" && (solid.Wire != 0 || solid.Turns != 0) {
+		return fmt.Errorf("wire and turns require a helix")
+	}
 	switch solid.Kind {
+	case "gear":
+		if solid.validGear() {
+			return nil
+		}
+	case "helix":
+		if positive(solid.Radius) && positive(solid.Wire) && positive(solid.Length) && solid.Wire < solid.Radius &&
+			solid.Turns >= .25 && solid.Turns <= 80 && solid.Length/solid.Turns > 2*solid.Wire &&
+			solid.Size == [3]float64{} && solid.Bore == 0 && solid.Taper == 0 && solid.SweepDeg == 0 {
+			return nil
+		}
 	case "box", "blade":
 		if positive(solid.Size[0]) && positive(solid.Size[1]) && positive(solid.Size[2]) &&
 			solid.Radius == 0 && solid.Bore == 0 && solid.Length == 0 && solid.SweepDeg == 0 {
@@ -40,6 +56,10 @@ func (solid mechanismSolid) validate() error {
 
 func (solid mechanismSolid) skin(fine cut) surface {
 	switch solid.Kind {
+	case "gear":
+		return solid.gear(fine)
+	case "helix":
+		return solid.helix()
 	case "box":
 		x, y, z := solid.Size[0], solid.Size[1], solid.Size[2]
 		return boxShape(x, y, z).skin(fine).placed(gadgetAt(0, -y/2, 0))
@@ -135,6 +155,11 @@ func (part mechanismPart) swept() maths.Box {
 	switch solid.Kind {
 	case "box", "blade":
 		radius = mechanismVec(solid.Size).Scale(.5)
+	case "gear":
+		r := solid.gearOuter()
+		radius.X, radius.Y = r, r
+	case "helix":
+		radius = radius.Add(maths.V(solid.Wire, solid.Wire, solid.Wire))
 	}
 	box := maths.NewBox(radius.Scale(-1), radius)
 	if solid.Kind == "blade" {
@@ -143,7 +168,7 @@ func (part mechanismPart) swept() maths.Box {
 	}
 	for i := len(part.frames) - 1; i >= 0; i-- {
 		placement := part.frames[i]
-		switch placement.joint.(type) {
+		switch joint := placement.joint.(type) {
 		case assembly.Spin:
 			// A local +Z spin preserves the axial interval.
 			x := max(math.Abs(box.Min.X), math.Abs(box.Max.X))
@@ -151,6 +176,9 @@ func (part mechanismPart) swept() maths.Box {
 			radius := math.Hypot(x, y)
 			box = maths.NewBox(maths.V(-radius, -radius, box.Min.Z),
 				maths.V(radius, radius, box.Max.Z))
+		case assembly.Pulse:
+			box.Min.Z += min(joint.TravelM, 0)
+			box.Max.Z += max(joint.TravelM, 0)
 		case assembly.SliderCrank:
 			var radius float64
 			for _, corner := range mechanismBoxCorners(box) {
@@ -175,6 +203,9 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	}
 	fine := cut{around: int(spacecraftValue("sides-" + detail))}
 	finishes := gadgetFinishes()
+	finishes[mechanismCopper] = &thing.Material{Name: "copper winding", Colour: maths.RGB(.62, .245, .109), Gloss: .46}
+	finishes[mechanismBoard] = &thing.Material{Name: "circuit board solder mask", Colour: maths.RGB(.065, .30, .235), Gloss: .29}
+	finishes[mechanismCeramic] = &thing.Material{Name: "ceramic insulator", Colour: maths.RGB(.76, .76, .70), Gloss: .32}
 	prototypes := map[mechanismSolid]shape.Shape{}
 	made := good{extent: &view.bounds, native: make([]thing.Thing, 0, len(view.parts))}
 	for _, part := range view.parts {
@@ -208,4 +239,75 @@ func (view mechanismView) MountsAndBounds(t0, t1 time.Duration) (assembly.MountA
 	}
 	return assembly.MountAndBounds{Mounts: maps.Clone(view.mounts),
 		Bounds: view.bounds, BoundKnown: true}, nil
+}
+
+// helix forms one contiguous wire. Turns are geometry of the same part.
+func (solid mechanismSolid) helix() surface {
+	const stepsPerTurn, sectionSides = 16, 8
+	steps := int(math.Ceil(stepsPerTurn * solid.Turns))
+	rings := make([][]maths.Vec, steps+1)
+	for i := range rings {
+		u := float64(i) / float64(steps)
+		sin, cos := math.Sincos(fullTurn * solid.Turns * u)
+		radial := maths.V(cos, sin, 0)
+		tangent := maths.V(-sin, cos, solid.Length/(fullTurn*solid.Turns*solid.Radius))
+		normal := tangent.Cross(radial).Unit()
+		center := radial.Scale(solid.Radius).Add(maths.V(0, 0, solid.Length*(u-.5)))
+		for j := range sectionSides {
+			sn, cs := math.Sincos(fullTurn * float64(j) / sectionSides)
+			rings[i] = append(rings[i], center.Add(radial.Scale(cs*solid.Wire)).Add(normal.Scale(sn*solid.Wire)))
+		}
+	}
+	return outwardMechanismSkin(geometry.Loft[face](rings))
+}
+
+func (solid mechanismSolid) gearModule() float64 { return 2 * solid.Radius / float64(solid.Teeth) }
+
+func (solid mechanismSolid) gearOuter() float64 {
+	if solid.Rim != 0 {
+		return solid.Rim
+	}
+	return solid.Radius + .8*solid.gearModule()
+}
+
+func (solid mechanismSolid) validGear() bool {
+	positive := func(v float64) bool { return v >= .00001 && v <= 1000 }
+	if solid.Teeth < 6 || solid.Teeth > 160 || !positive(solid.Length) || !positive(solid.Radius) ||
+		solid.Size != [3]float64{} || solid.Taper != 0 || solid.SweepDeg != 0 {
+		return false
+	}
+	module := solid.gearModule()
+	if solid.Rim != 0 {
+		return positive(solid.Rim) && solid.Rim > solid.Radius+module && solid.Bore == 0
+	}
+	return positive(solid.Bore) && solid.Bore < solid.Radius-module
+}
+
+// gear uses a trapezoidal display tooth around each pitch station. The
+// shape describes wheel type and tooth count independently of the drive.
+func (solid mechanismSolid) gear(fine cut) surface {
+	inside, outside := make([]maths.Vec, 0, solid.Teeth*5), make([]maths.Vec, 0, solid.Teeth*5)
+	module := solid.gearModule()
+	for i := range solid.Teeth {
+		for j, fraction := range []float64{-.5, -.27, -.13, .13, .27} {
+			root, tip := solid.Radius-module, solid.Radius+.8*module
+			if solid.Rim != 0 {
+				root, tip = solid.Radius+module, solid.Radius-.8*module
+			}
+			tooth := root
+			if j == 2 || j == 3 {
+				tooth = tip
+			}
+			sin, cos := math.Sincos(fullTurn * (float64(i) + fraction) / float64(solid.Teeth))
+			direction := maths.V(cos, sin, 0)
+			inner, outer := solid.Bore, tooth
+			if solid.Rim != 0 {
+				inner, outer = tooth, solid.Rim
+			}
+			inside = append(inside, direction.Scale(inner))
+			outside = append(outside, direction.Scale(outer))
+		}
+	}
+	plate := engineRingPlate{outside: outside, inside: inside, thickness: solid.Length}
+	return plate.skin(fine).placed(gadgetAt(0, 0, -solid.Length/2))
 }

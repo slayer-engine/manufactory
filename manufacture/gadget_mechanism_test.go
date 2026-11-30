@@ -37,7 +37,7 @@ func TestGadgetMechanismCensus(t *testing.T) {
 				t.Fatalf("below Webb floor: %d parts %d pieces", receipt.Parts, receipt.Pieces)
 			}
 			var moving int
-			poses := []time.Duration{0, 113 * time.Millisecond, -440 * time.Millisecond, 0}
+			poses := []time.Duration{0, 113 * time.Millisecond, -440 * time.Millisecond, time.Second / 3, 2 * time.Second / 3, time.Second, 4 * time.Second / 3, 5 * time.Second / 3, 0}
 			for i, part := range made.native {
 				base := part.Motion.At(0)
 				piece := view.parts[i]
@@ -62,8 +62,7 @@ func TestGadgetMechanismCensus(t *testing.T) {
 			if moving == 0 || moving == receipt.Parts {
 				t.Fatal("expected stationary housings and driven parts")
 			}
-			raw, _ := propulsionProfiles.ReadFile(row.file)
-			spec, err := readMechanism(raw)
+			spec, err := readEmbeddedMechanism(row.file)
 			if err != nil {
 				t.Fatal(err)
 			}
