@@ -7,6 +7,7 @@ import (
 )
 
 const WS110DisplayKind = "ws110a-study"
+const ws110WingSkin slot = gadgetTip + 1
 
 type ws110Display struct{ afterburner bool }
 
@@ -32,6 +33,10 @@ func (row ws110Display) madeAt(from seed, detail string) (good, error) {
 	finishes[gadgetBlack].Colour = maths.RGB(.045, .047, .05)
 	finishes[gadgetExhaust].Colour = maths.RGB(.18, .14, .13)
 	finishes[gadgetTip].Colour = maths.RGB(.73, .24, .094)
+	wing := *finishes[gadgetCasting]
+	wing.Name = "panelled wing with painted insignia"
+	wing.Texture = wingPaint(wing.Colour)
+	finishes[ws110WingSkin] = &wing
 	display := gadgetAssembly{instrumentAssembly: instrumentAssembly{
 		fine:   cut{around: int(spacecraftValue("sides-" + detail))},
 		object: good{dressed: finishes},
@@ -111,7 +116,7 @@ func (ws110Display) wings(display *gadgetAssembly) {
 			wingSection{8.6, .29, 1.4, 14.7, .71},
 			wingSection{20.9, .37, 5.5, 15.8, .36},
 			wingSection{23.4, .40, 6.2, 15.9, .28},
-		), maths.Local(), gadgetCasting)
+		), maths.Local(), ws110WingSkin)
 		display.add(flightWing(side,
 			wingSection{23.6, .46, 5.9, 15.3, .39},
 			wingSection{27.1, .55, 7.8, 16.7, .28},

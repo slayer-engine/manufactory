@@ -128,6 +128,7 @@ func gather(things ...good) (good, error) {
 			all.groupParts[renumbered[of]] = one.partCounts()[of]
 		}
 		all.native = append(all.native, one.native...)
+		all.volumes = append(all.volumes, one.volumes...)
 		all.lights = append(all.lights, one.lights...)
 	}
 	// Only assemblies with a prescribed physical extent need metadata.
@@ -180,6 +181,12 @@ func (made good) placed(space maths.Subspace) (good, error) {
 			moved[i].Motion = thing.PlaceMotion(moved[i].Motion, space)
 		}
 		made.native = moved
+	}
+	if len(made.volumes) > 0 {
+		made.volumes = made.LocalVolumes()
+		for i := range made.volumes {
+			made.volumes[i].Motion = thing.PlaceMotion(made.volumes[i].Motion, space)
+		}
 	}
 	if len(made.groups) > 0 {
 		groups := map[slot]*shape.MeshGroup{}
