@@ -41,7 +41,7 @@ func TestFullWideV12FitsAcrossTheCycle(t *testing.T) {
 					for bank, side := range []float64{-1, 1} {
 						pos := 1 + i*4 + bank*2
 						rod, piston := entry.Parts[pos].Pose, entry.Parts[pos+1].Pose
-						big := row.pinFrame(i).Within(entry.Parts[0].Pose).Out(maths.V(0, row.throw.radius, side*row.throw.pitchHalf))
+						big := row.pinFrames(i)[bank].Within(entry.Parts[0].Pose).Out(maths.V(0, row.throw.radius, side*row.throw.pitchHalf))
 						axis := row.layout.bank(side)
 						wrist := axis.In(piston.Origin)
 						if rod.Origin.Sub(big).Len() > 1e-10 || rod.Out(maths.V(0, row.throw.length, 0)).Sub(piston.Origin).Len() > 1e-10 ||

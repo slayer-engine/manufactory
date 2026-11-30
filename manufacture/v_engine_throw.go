@@ -71,7 +71,7 @@ type throwFrames [throwPartCount]maths.Subspace
 
 func (one VEngineThrow) frames(at time.Duration) throwFrames {
 	crank := maths.NewSubspace(one.centre(), maths.Rotation(maths.ZAxis, throwAngle(at)), 1)
-	return one.framesUnder(crank)
+	return one.framesUnder(crank, [2]maths.Subspace{})
 }
 
 func throwAngle(at time.Duration) float64 {
@@ -84,13 +84,14 @@ func throwAngle(at time.Duration) float64 {
 	return fullTurn*float64(phase)/float64(time.Second) + .22
 }
 
-func (one VEngineThrow) framesUnder(crank maths.Subspace) throwFrames {
+func (one VEngineThrow) framesUnder(crank maths.Subspace, pins [2]maths.Subspace) throwFrames {
 	frames := throwFrames{throwCrank: crank}
 	for bank, side := range []float64{-1, 1} {
+		pin := pins[bank].Within(crank)
 		z := side * one.pitchHalf
 		axis := maths.Rotation(maths.ZAxis, -side*one.angle)
-		rail := crank.Origin.Add(maths.V(0, 0, z))
-		big := crank.Out(maths.V(0, one.radius, z))
+		rail := pin.Origin.Add(maths.V(0, 0, z))
+		big := pin.Out(maths.V(0, one.radius, z))
 		dir := axis.Out(maths.YAxis)
 		delta := big.Sub(rail)
 		along := delta.Dot(dir)
@@ -115,13 +116,13 @@ type throwLinkage struct {
 	rod, piston *assembly.Node
 }
 
-func (one VEngineThrow) addLinkage(train, crank *assembly.Node, frames throwFrames, pinFrame maths.Subspace, namePrefix string) [2]throwLinkage {
+func (one VEngineThrow) addLinkage(train, crank *assembly.Node, frames throwFrames, pins [2]maths.Subspace, namePrefix string) [2]throwLinkage {
 	tol := engineFitTolerance()
 	var linkages [2]throwLinkage
 	for bank, side := range []float64{-1, 1} {
 		name, z := namePrefix+[]string{"left", "right"}[bank], side*one.pitchHalf
 		seat := cylinderAttachment(maths.V(0, one.radius, z), assembly.Pin, throwPinRadius*one.bore, one.seatHalf)
-		seat.Frame = seat.Frame.Within(pinFrame)
+		seat.Frame = seat.Frame.Within(pins[bank])
 		crank.Attachments[name+"-seat"] = seat
 		rod := &assembly.Node{Name: name + "-rod", Frame: frames[throwLeftRod+bank],
 			Attachments: map[string]assembly.Attachment{
@@ -145,7 +146,7 @@ func (one VEngineThrow) fit(frames throwFrames) assembly.FitReport {
 	crank := &assembly.Node{Name: "crank", Frame: frames[throwCrank], Attachments: map[string]assembly.Attachment{}}
 	train := &assembly.Node{Name: "cranktrain", Children: []*assembly.Node{crank},
 		Attachments: map[string]assembly.Attachment{"datum": {}}}
-	one.addLinkage(train, crank, frames, maths.Local(), "")
+	one.addLinkage(train, crank, frames, [2]maths.Subspace{}, "")
 	fixture := &assembly.Node{Name: "fixture", Attachments: map[string]assembly.Attachment{"mount": {}}}
 	root := &assembly.Node{Name: "throw", Children: []*assembly.Node{train, fixture},
 		Exported: []assembly.ExportedAttachment{

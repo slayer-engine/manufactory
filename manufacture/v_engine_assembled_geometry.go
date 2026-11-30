@@ -35,15 +35,13 @@ func (row VEngineAssembly) drawCrankshaft(a *gadgetAssembly) {
 	e, b := row.layout, row.layout.bore
 	count, end := e.spec.Cylinders/2, e.length()/2
 	for i := range count {
-		layer := gadgetAssembly{instrumentAssembly: instrumentAssembly{fine: a.fine}}
-		row.throw.drawCheeks(&layer)
-		move := row.pinFrame(i)
-		for _, p := range layer.object.parts {
-			p.space = p.space.Within(move)
-			a.object.parts = append(a.object.parts, p)
+		pins := row.pinFrames(i)
+		if e.spec.RotatingThrow.LeftCrankpinLeadDeg == 0 {
+			drawCrankIn(a, pins[1], row.throw.drawCheeks)
+		} else {
+			row.drawSplitThrow(a, pins)
 		}
-		if layer.trouble != nil {
-			a.trouble = layer.trouble
+		if a.trouble != nil {
 			return
 		}
 	}
@@ -66,6 +64,43 @@ func (row VEngineAssembly) drawCrankshaft(a *gadgetAssembly) {
 		s, c := math.Sincos(fullTurn * float64(i) / 8)
 		a.rod(maths.V(.23*b*c, .23*b*s, end+.55*b), maths.V(.23*b*c, .23*b*s, end+.62*b), .043*b, gadgetHardware)
 	}
+}
+
+func drawCrankIn(a *gadgetAssembly, frame maths.Subspace, draw func(*gadgetAssembly)) {
+	layer := gadgetAssembly{instrumentAssembly: instrumentAssembly{fine: a.fine}}
+	draw(&layer)
+	if layer.trouble != nil {
+		a.trouble = layer.trouble
+		return
+	}
+	for _, p := range layer.object.parts {
+		p.space = p.space.Within(frame)
+		a.object.parts = append(a.object.parts, p)
+	}
+}
+
+// drawSplitThrow gives each rod its own journal and retains one rigid
+// crankshaft by bridging the two axes in the space between the bearings.
+func (row VEngineAssembly) drawSplitThrow(a *gadgetAssembly, pins [2]maths.Subspace) {
+	one, b := row.throw, row.throw.bore
+	webHalf := one.pitchHalf - one.seatHalf - .012*b
+	for bank, side := range []float64{-1, 1} {
+		drawCrankIn(a, pins[bank], func(layer *gadgetAssembly) {
+			one.drawCheek(layer, side)
+			layer.rod(maths.V(0, one.radius, side*(webHalf-.001*b)),
+				maths.V(0, one.radius, side*(one.cheekHalf+.001*b)), throwPinRadius*b, engineJournal)
+		})
+		if a.trouble != nil {
+			return
+		}
+	}
+	left := pins[0].Out(maths.V(0, one.radius, 0))
+	right := pins[1].Out(maths.V(0, one.radius, 0))
+	link := right.Sub(left)
+	dir := link.Unit()
+	frame := maths.NewSubspace(left.Sub(dir.Scale(.155*b)),
+		maths.Orientation{X: dir.Cross(maths.ZAxis), Y: dir, Z: maths.ZAxis}, 1)
+	a.casing(frame, engineCrank, .31*b, link.Len()+.31*b, 2*webHalf, .007*b)
 }
 
 func (row VEngineAssembly) drawBlock(a *gadgetAssembly) {

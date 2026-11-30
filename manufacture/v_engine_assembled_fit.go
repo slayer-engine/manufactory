@@ -25,7 +25,7 @@ func (row VEngineAssembly) fit(frame vEngineSample) assembly.FitReport {
 		Exported: []assembly.ExportedAttachment{engineExport("mount", block, "mount", assembly.Attachment{})}}
 	for i := range e.spec.Cylinders / 2 {
 		prefix := fmt.Sprintf("throw-%d-", i+1)
-		units := row.throw.addLinkage(rotating, crank, frame.throws[i], row.pinFrame(i), prefix)
+		units := row.throw.addLinkage(rotating, crank, frame.throws[i], row.pinFrames(i), prefix)
 		if !row.hasBlock() {
 			continue
 		}

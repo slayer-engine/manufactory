@@ -39,10 +39,15 @@ func (one VEngineThrow) drawCheeks(a *gadgetAssembly) {
 	zOffset := func(at maths.Vec, z float64) maths.Vec { return at.Add(maths.ZAxis.Scale(z)) }
 	a.rod(zOffset(pin, -one.cheekHalf), zOffset(pin, one.cheekHalf), throwPinRadius*b, engineJournal)
 	for _, side := range []float64{-1, 1} {
-		cheek := side * (one.cheekHalf + .06*b)
-		a.casing(gadgetAt(0, -.21*b, cheek), engineCrank, .31*b, one.radius+.34*b, .12*b, .035*b)
-		a.witnessRing(maths.V(0, -.16*b, cheek), .07*b, .183*b, .059*b, engineCrank)
+		one.drawCheek(a, side)
 	}
+}
+
+func (one VEngineThrow) drawCheek(a *gadgetAssembly, side float64) {
+	b := one.bore
+	cheek := side * (one.cheekHalf + .06*b)
+	a.casing(gadgetAt(0, -.21*b, cheek), engineCrank, .31*b, one.radius+.34*b, .12*b, .035*b)
+	a.witnessRing(maths.V(0, -.16*b, cheek), .07*b, .183*b, .059*b, engineCrank)
 }
 
 func (one VEngineThrow) drawRod(a *gadgetAssembly) {

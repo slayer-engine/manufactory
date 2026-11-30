@@ -46,10 +46,12 @@ type VEngineDisplaySpec struct {
 // VEngineThrowSpec supplies the display's axial layout. BankStaggerMM is
 // the distance between the two cylinder centre planes on one throw.
 type VEngineThrowSpec struct {
-	CheekSpacingMM float64   `yaml:"cheek-spacing-mm"`
-	RodSeatWidthMM float64   `yaml:"rod-seat-width-mm"`
-	BankStaggerMM  float64   `yaml:"bank-stagger-mm"`
-	CrankPhasesDeg []float64 `yaml:"crank-phases-deg"`
+	CheekSpacingMM      float64   `yaml:"cheek-spacing-mm"`
+	RodSeatWidthMM      float64   `yaml:"rod-seat-width-mm"`
+	BankStaggerMM       float64   `yaml:"bank-stagger-mm"`
+	CrankPhasesDeg      []float64 `yaml:"crank-phases-deg"`
+	LeftCrankpinLeadDeg float64   `yaml:"left-crankpin-lead-deg"`
+	FiringOrder         []int     `yaml:"firing-order"`
 }
 
 //go:embed wide-v12.yaml
@@ -113,6 +115,14 @@ func (spec VEngineDisplaySpec) check() error {
 		p.CheekSpacingMM > p.BankStaggerMM+p.RodSeatWidthMM &&
 		p.CheekSpacingMM < 1.25*spec.BoreMM) {
 		return fmt.Errorf("rotating throw needs two distinct rod seats inside the cheek spacing")
+	}
+	if p := spec.RotatingThrow; p != nil {
+		if !bounded(p.LeftCrankpinLeadDeg, -180, 180) {
+			return fmt.Errorf("rotating throw crankpin lead must be within ±180 degrees")
+		}
+		if len(p.FiringOrder) != 0 {
+			return spec.checkFiringOrder()
+		}
 	}
 	return nil
 }

@@ -39,6 +39,7 @@ func NewVEngineAssembly(spec VEngineDisplaySpec, view string) (VEngineAssembly, 
 	}
 	fitSpec := *spec.RotatingThrow
 	fitSpec.CrankPhasesDeg = slices.Clone(fitSpec.CrankPhasesDeg)
+	fitSpec.FiringOrder = slices.Clone(fitSpec.FiringOrder)
 	spec.RotatingThrow = &fitSpec
 	spec.ExplodedCylinderBank = false
 	layout := engineLayout(spec)
@@ -47,12 +48,15 @@ func NewVEngineAssembly(spec VEngineDisplaySpec, view string) (VEngineAssembly, 
 		return VEngineAssembly{}, fmt.Errorf("engine assembly needs one crank phase for each throw")
 	}
 	for _, phase := range fitSpec.CrankPhasesDeg {
-		if !(phase >= 0 && phase < 360) {
+		if !(phase >= 0 && phase < crankRevolutionDeg) {
 			return VEngineAssembly{}, fmt.Errorf("crank phase %g is outside [0, 360)", phase)
 		}
 	}
 	if layout.pitch()/2-mechanism.cheekHalf < .23*layout.bore || layout.stroke > layout.bore {
 		return VEngineAssembly{}, fmt.Errorf("engine assembly needs room for all main journals and a stroke within the liner layout")
+	}
+	if fitSpec.LeftCrankpinLeadDeg != 0 && mechanism.pitchHalf-mechanism.seatHalf <= .02*layout.bore {
+		return VEngineAssembly{}, fmt.Errorf("split crankpins need space for the web between rod seats")
 	}
 	row := VEngineAssembly{layout: layout, throw: mechanism, view: view}
 	if why := row.fit(row.sample(0)).FirstViolation(); why != "" {
@@ -61,10 +65,14 @@ func NewVEngineAssembly(spec VEngineDisplaySpec, view string) (VEngineAssembly, 
 	return row, nil
 }
 
-func (row VEngineAssembly) pinFrame(station int) maths.Subspace {
+func (row VEngineAssembly) pinFrames(station int) [2]maths.Subspace {
 	e := row.layout
-	phase := e.spec.RotatingThrow.CrankPhasesDeg[station] * maths.Degree
-	return maths.NewSubspace(maths.V(0, 0, e.station(station)), maths.Rotation(maths.ZAxis, phase), 1)
+	var pins [2]maths.Subspace
+	for bank := range pins {
+		phase := e.spec.RotatingThrow.pinPhaseDeg(station, bank) * maths.Degree
+		pins[bank] = maths.NewSubspace(maths.V(0, 0, e.station(station)), maths.Rotation(maths.ZAxis, phase), 1)
+	}
+	return pins
 }
 
 func (row VEngineAssembly) mainZ(i int) float64 {
@@ -81,7 +89,7 @@ func (row VEngineAssembly) sample(at time.Duration) vEngineSample {
 	crank := maths.NewSubspace(maths.V(0, row.layout.crankAxisY(), 0), maths.Rotation(maths.ZAxis, throwAngle(at)), 1)
 	frame := vEngineSample{at: at, crank: crank}
 	for i := range row.layout.spec.Cylinders / 2 {
-		frame.throws[i] = row.throw.framesUnder(row.pinFrame(i).Within(crank))
+		frame.throws[i] = row.throw.framesUnder(crank, row.pinFrames(i))
 	}
 	return frame
 }
