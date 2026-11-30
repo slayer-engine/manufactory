@@ -16,26 +16,52 @@ type AdultProportions struct {
 	MandibularBreadth                           float64
 }
 
-func (proportions AdultProportions) resolved() (AdultProportions, error) {
-	for _, measure := range [...]struct {
-		name      string
-		ratio     *float64
-		low, high float64
-	}{
-		{"shoulder breadth", &proportions.ShoulderBreadth, .91, 1.10},
-		{"hip breadth", &proportions.HipBreadth, .94, 1.12},
-		{"cranial breadth", &proportions.CranialBreadth, .93, 1.10},
-		{"arm drop", &proportions.ArmDrop, .88, 1.12},
-		{"arm girth", &proportions.ArmGirth, .88, 1.16},
-		{"leg girth", &proportions.LegGirth, .90, 1.13},
-		{"nasal breadth", &proportions.NasalBreadth, .88, 1.15},
-		{"nasal projection", &proportions.NasalProjection, .83, 1.16},
-		{"mandibular breadth", &proportions.MandibularBreadth, .90, 1.12},
-	} {
-		if *measure.ratio == 0 {
-			*measure.ratio = 1
+// proportionRange is the range an adult proportion's ratio may take.
+type proportionRange struct {
+	name      string
+	low, high float64
+}
+
+// proportionRanges is the range of each ratio of AdultProportions, in
+// the order resolved checks them.
+var proportionRanges = [...]proportionRange{
+	{"shoulder breadth", .91, 1.10},
+	{"hip breadth", .94, 1.12},
+	{"cranial breadth", .93, 1.10},
+	{"arm drop", .88, 1.12},
+	{"arm girth", .88, 1.16},
+	{"leg girth", .90, 1.13},
+	{"nasal breadth", .88, 1.15},
+	{"nasal projection", .83, 1.16},
+	{"mandibular breadth", .90, 1.12},
+}
+
+// ProportionRange is the range the ratio called name may take, under
+// the names resolved uses, such as "shoulder breadth". It says whether
+// the name is one of them.
+func ProportionRange(name string) (low, high float64, found bool) {
+	for _, entry := range proportionRanges {
+		if entry.name == name {
+			return entry.low, entry.high, true
 		}
-		if !between(*measure.ratio, measure.low, measure.high) {
+	}
+	return 0, 0, false
+}
+
+func (proportions AdultProportions) resolved() (AdultProportions, error) {
+	ratios := [len(proportionRanges)]*float64{
+		&proportions.ShoulderBreadth, &proportions.HipBreadth,
+		&proportions.CranialBreadth, &proportions.ArmDrop,
+		&proportions.ArmGirth, &proportions.LegGirth,
+		&proportions.NasalBreadth, &proportions.NasalProjection,
+		&proportions.MandibularBreadth,
+	}
+	for i, measure := range proportionRanges {
+		ratio := ratios[i]
+		if *ratio == 0 {
+			*ratio = 1
+		}
+		if !between(*ratio, measure.low, measure.high) {
 			return AdultProportions{}, fmt.Errorf(
 				"adult human: %s must be within %.2f–%.2f", measure.name, measure.low, measure.high)
 		}
