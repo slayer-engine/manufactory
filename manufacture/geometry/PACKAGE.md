@@ -9,8 +9,8 @@ bounding-box growth, and `FieldMesh` (a mesh from a scalar field with
 an optional warp). Most functions are generic over a `Triangle` type.
 
 **Where it sits.** Imported by `bioforms/assembly`, `bioforms/hair`,
-`manufacture`, every animal and plant subpackage that builds a skin,
-`studies/portrait` and `studies/torso`. It leans on `maths`, `mesh`,
+`manufacture` and every animal and plant subpackage that builds a
+skin. It leans on `maths`, `mesh`,
 `scene/shape` and `scene/thing`. Not to be confused with `geom`, which
 holds the `Vec3` and `Triangle` used by older kinds in `manufacture`.
 

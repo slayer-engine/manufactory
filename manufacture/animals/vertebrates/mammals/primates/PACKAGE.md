@@ -9,7 +9,7 @@ pelvis, skin regions and finish, body and head hair, and the framing
 features for a face camera. `AdultAnatomy` picks the anatomy.
 
 **Where it sits.** Imported by `manufacture` (`adult_*` files),
-`session`, `studies/torso` and `vaults/human`. It leans on six
+`session` and `vaults/human`. It leans on six
 `bioforms` packages (framing, hair, ocular, pigment, relief,
 skeleton), `manufacture/geometry`, `maths`, `mesh` and `scene/thing`.
 It does not use `mammals`.

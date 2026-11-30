@@ -9,7 +9,7 @@ binds its skin to them. It also holds bone forms (rod, blade, arc,
 centrum, hand), skin binding (`Influence`, `Carry`) and pose clips.
 
 **Where it sits.** Imported by `bioforms/assembly`, `set`, `vaults/human`,
-`studies/portrait`, `manufacture` and the birds, fishes, mammals,
+`manufacture` and the birds, fishes, mammals,
 pinnipeds, primates and whales packages. It leans on `maths` alone.
 
 **Start reading at.** `skeleton.go` for the bone tree; `bind.go` and

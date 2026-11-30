@@ -8,8 +8,8 @@ masks are patches, strokes, scatters (freckles, spots) and scar rakes.
 `NewPaint` stacks `Layer` values into a `Paint`. Mottle and spot
 styles are here too.
 
-**Where it sits.** Imported by `manufacture`, the primates package,
-the snakes package and `studies/portrait`. It leans on `maths` and
+**Where it sits.** Imported by `manufacture`, the primates package
+and the snakes package. It leans on `maths` and
 `maths/noise`. Not to be confused with `bioforms/ocular` (eyes) or
 `scene/texture` (image textures).
 
