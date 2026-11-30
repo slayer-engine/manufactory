@@ -236,16 +236,6 @@ func (surface tubeSurface) at(ring, side int) maths.Vec {
 	return surface.points[ring*surface.sides+side%surface.sides]
 }
 
-// closedMesh is the surface as a smooth mesh, wound so faces turn
-// counterclockwise seen from outside whichever way the loft ran.
-func (surface tubeSurface) closedMesh() (*mesh.Mesh, error) {
-	faces := surface.faces
-	if solidVolume(surface.points, faces) < 0 {
-		faces = flippedFaces(faces)
-	}
-	return meshOfTriangles(surface.points, nil, faces)
-}
-
 // solidVolume is the signed volume a closed set of faces encloses:
 // positive when the faces turn counterclockwise seen from outside.
 func solidVolume(points []maths.Vec, faces [][3]int) float64 {
