@@ -69,8 +69,8 @@ const pieces = 4
 
 // onPiece is the seed that what a stem's piece carries is placed and grown
 // from: the seed itself for the first piece, so a stem of one piece draws
-// exactly as it always did and a spruce stays ninja's, and a seed of its own
-// for each piece after, so two pieces of one stem do not carry the same parts.
+// from the seed as it is given, and a seed of its own for each piece after,
+// so two pieces of one stem do not carry the same parts.
 func (from seed) onPiece(piece int) seed {
 	if piece == 0 {
 		return from

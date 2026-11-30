@@ -11,20 +11,20 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// turned is a point of ninja's space, where up is z, in the world's, where up
-// is y: a quarter turn about x. it is a turn and not a mirror, so a face
+// turned is a point of the reference tube's space, where up is z, in the
+// world's, where up is y: a quarter turn about x. it is a turn and not a mirror, so a face
 // wound outward there is wound outward here.
 func turned(point geom.Vec3) maths.Vec {
 	return maths.V(point[0], point[2], -point[1])
 }
 
-// barkMaterial is the number ninja's tube is given for its material.
+// barkMaterial is the number the reference tube is given for its material.
 const barkMaterial = 2
 
 // lengthOf is the distance from the origin to v.
 func lengthOf(v geom.Vec3) float64 { return math.Sqrt(v.Dot(v)) }
 
-// orientedTube is ninja's tube of sides from one point to another, with a
+// orientedTube is the reference tube of sides from one point to another, with a
 // radius at each end and no cap. It is the truth a tube's wall is held to.
 func orientedTube(from, to geom.Vec3, r0, r1 float64, sides int, material int) []geom.Triangle {
 	axis := to.Sub(from).Normalize()
@@ -73,8 +73,8 @@ func back(point maths.Vec) geom.Vec3 {
 	return geom.Vec3{point.X, -point.Z, point.Y}
 }
 
-// close is how near two corners must be to be the same corner: ninja's tube
-// works its last ring corner out at a full turn, where the sine is not quite
+// close is how near two corners must be to be the same corner: the reference
+// tube works its last ring corner out at a full turn, where the sine is not quite
 // zero, and the tube here uses the first corner again.
 const close = 1e-12
 
@@ -130,9 +130,9 @@ func mustCut(t *testing.T, around int) cut {
 	return fine
 }
 
-// the truth for a tube's wall is ninja's orientedTube: the same faces
-// in the same order, wherever the tube runs.
-func TestATubesWallIsNinjasOrientedTube(t *testing.T) {
+// the truth for a tube's wall is the reference orientedTube: the same
+// faces in the same order, wherever the tube runs.
+func TestATubesWallIsTheReferenceOrientedTube(t *testing.T) {
 	type at = geom.Vec3
 	runs := []struct {
 		name      string
@@ -169,11 +169,11 @@ func TestATubesWallIsNinjasOrientedTube(t *testing.T) {
 	}
 }
 
-// unlike is how a surface differs from ninja's triangles, face for
+// unlike is how a surface differs from the reference triangles, face for
 // face in their order, or nothing when it does not.
 func unlike(got surface, want []geom.Triangle) string {
 	if len(got) != len(want) {
-		return fmt.Sprintf("%d faces, ninja's has %d", len(got),
+		return fmt.Sprintf("%d faces, the reference has %d", len(got),
 			len(want))
 	}
 	for index, face := range got {
@@ -181,7 +181,7 @@ func unlike(got surface, want []geom.Triangle) string {
 			truth := turned(want[index].V[corner])
 			if !point.Near(truth, close) {
 				return fmt.Sprintf("face %d corner %d is %v, "+
-					"ninja's is %v", index, corner, point,
+					"the reference is %v", index, corner, point,
 					truth)
 			}
 		}

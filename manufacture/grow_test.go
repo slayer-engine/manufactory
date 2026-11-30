@@ -511,8 +511,8 @@ func TestLyingAlongItsOwnRunLeavesASpaceAlone(t *testing.T) {
 // the next: each piece's parts are placed and grown from the seed
 // with the piece stirred in. found by review: a stem of two pieces
 // grew the same branches on both, to four places. the first piece
-// still draws from the seed itself, which is what keeps a spruce
-// ninja's.
+// still draws from the seed itself, which is what keeps a spruce's first
+// piece the same as a stem of one piece.
 func TestPiecesOfOneStemCarryDifferentParts(t *testing.T) {
 	stem, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: 0.8},
 		{OfGirth: 0.6}}, 4, body)
