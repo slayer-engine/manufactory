@@ -45,6 +45,9 @@ func gadgetEngineRows() map[string]maker {
 	for name, row := range mechanicalEngineRows {
 		rows[name] = row
 	}
+	for name, row := range propulsionBook() {
+		rows[name] = row
+	}
 	maps.Copy(rows, wideV12ComponentRows)
 	return rows
 }

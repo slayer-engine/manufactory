@@ -18,6 +18,10 @@ var mechanicalEngineRows = map[string]mechanicalEngine{
 	"detroit-diesel-8v-71": {engineGadget{halfWidth: .67, height: 1.16, front: -.83, rear: .85}, buildDetroit},
 	"shvetsov-ash-73tk":    {engineGadget{halfWidth: .75, height: 1.53, front: -.53, rear: .52}, buildShvetsov},
 	"kuznetsov-nk-12":      {engineGadget{halfWidth: 2.81, height: 5.67, front: -2.75, rear: 2.59}, buildKuznetsov},
+	"rb26dett":             {engineGadget{halfWidth: .38, height: .70, front: -.49, rear: .47}, buildRB26},
+	"sr20det":              {engineGadget{halfWidth: .38, height: .70, front: -.36, rear: .32}, buildSR20},
+	"mazda-13b":            {engineGadget{halfWidth: .39, height: .605, front: -.225, rear: .225}, buildMazda13B},
+	"mazda-20b":            {engineGadget{halfWidth: .39, height: .605, front: -.29, rear: .29}, buildMazda20B},
 }
 
 func (row mechanicalEngine) made(from seed) (good, error) {

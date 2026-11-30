@@ -8,13 +8,16 @@ import (
 
 // compressor depicts the annular mouth, case and nose of a display compressor.
 // Its profile has no aerodynamic meaning.
-func (a *gadgetAssembly) compressor(at maths.Vec, radius float64, role slot) {
+func (a *gadgetAssembly) compressorCase(at maths.Vec, radius float64, role slot) {
 	r := radius
 	a.axialAt(at, role, [2]float64{.49 * r, -.50 * r}, [2]float64{.72 * r, -.50 * r},
 		[2]float64{r, -.17 * r}, [2]float64{.94 * r, .31 * r},
 		[2]float64{.65 * r, .51 * r}, [2]float64{.49 * r, .29 * r})
 	a.axialAt(at, gadgetBlack, [2]float64{0, .13 * r}, [2]float64{.61 * r, .13 * r},
 		[2]float64{.61 * r, .23 * r}, [2]float64{0, .23 * r})
+}
+
+func (a *gadgetAssembly) compressorRotor(at maths.Vec, r float64) {
 	a.axialAt(at, gadgetHardware, [2]float64{0, -.37 * r}, [2]float64{.14 * r, -.31 * r},
 		[2]float64{.23 * r, -.10 * r}, [2]float64{.27 * r, .16 * r}, [2]float64{0, .16 * r})
 	for mark := range 8 {

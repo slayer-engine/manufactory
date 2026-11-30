@@ -54,8 +54,10 @@ func (e vEngineLayout) turboCartridge(a *gadgetAssembly, side float64) {
 	ports := e.turboPorts(side)
 	a.rod(cold.Add(maths.V(side*.93*c, .14*c, .16*c)), ports.coldOut, .34*c, gadgetHardware)
 	a.rod(hot.Add(maths.V(0, -.87*h, 0)), ports.hotIn, .36*h, gadgetExhaust)
-	a.rotorWitness(cold, c, -1)
-	a.rotorWitness(hot, h, 1)
+	if !e.assembled {
+		a.rotorWitness(cold, c, -1)
+		a.rotorWitness(hot, h, 1)
+	}
 }
 
 // displayWheelCase is an open cosmetic housing with an internal cavity
@@ -114,7 +116,10 @@ func (e vEngineLayout) superchargerOutlet() maths.Vec {
 }
 func (e vEngineLayout) superchargerBody(a *gadgetAssembly) {
 	at, volute, outlet := e.superchargerAt(), e.superchargerRadius(), e.superchargerOutletRadius()
-	a.compressor(at, volute, engineSupercharger)
+	a.compressorCase(at, volute, engineSupercharger)
+	if !e.assembled {
+		a.compressorRotor(at, volute)
+	}
 	tangent := maths.NewSubspace(e.superchargerOutlet(), maths.Rotation(maths.ZAxis, -math.Pi/2), 1)
 	a.turned(tangent, gadgetCasting, [2]float64{outlet, -.49 * volute},
 		[2]float64{1.10 * outlet, -.49 * volute}, [2]float64{1.10 * outlet, 0},
