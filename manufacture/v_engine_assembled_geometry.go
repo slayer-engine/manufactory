@@ -18,11 +18,14 @@ func (row VEngineAssembly) stationary() []engineLayer {
 	}
 	if row.hasHeads() {
 		for bank, side := range []float64{-1, 1} {
+			if row.view == engineCutaway && side > 0 {
+				continue
+			}
 			layers = append(layers, engineLayer{[]string{"left-head", "right-head"}[bank],
 				func(a *gadgetAssembly) { row.layout.installComponent(a, "cylinder-head", side, 0) }})
 		}
 	}
-	if row.view == assembledEngine || row.view == engineCutaway {
+	if row.view == assembledEngine {
 		layers = append(layers, engineLayer{"ancillaries", row.drawAncillaries})
 	}
 	return layers
@@ -127,12 +130,10 @@ func (row VEngineAssembly) drawAncillaries(a *gadgetAssembly) {
 		if e.spec.HotVTwinTurbos {
 			e.turboBank(a, side)
 		}
-		if row.view != engineCutaway || side < 0 {
-			if e.spec.StructuralIntercoolers {
-				e.intercooler(a, side)
-			}
-			e.installComponent(a, "intake-manifold", side, 0)
+		if e.spec.StructuralIntercoolers {
+			e.intercooler(a, side)
 		}
+		e.installComponent(a, "intake-manifold", side, 0)
 		if e.spec.DirectInjection {
 			e.installComponent(a, "fuel-manifold", side, 0)
 		}

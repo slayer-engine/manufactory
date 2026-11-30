@@ -130,7 +130,7 @@ func (row VEngineAssembly) MountsAndBounds(t0, t1 time.Duration) (assembly.Mount
 	}
 	if row.hasBlock() {
 		extraWidth, extraHeight, front, rear := 2.4*b, e.crankAxisY()+radial, .79*b, .83*b
-		if row.view == assembledEngine || row.view == engineCutaway {
+		if row.view == assembledEngine {
 			diameter := max(e.superchargerRadius(), e.superchargerOutletRadius(), e.turboCaseRadius())
 			extraWidth = max(e.intakeX()+1.3*b, 2.3*b+2.6*diameter)
 			extraHeight = max(5.7*b+e.stroke, 4.3*b+2.3*diameter)
