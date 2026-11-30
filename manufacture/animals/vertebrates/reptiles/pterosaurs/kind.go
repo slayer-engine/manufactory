@@ -31,10 +31,6 @@ type Lofted struct {
 	Silver bool
 }
 
-// pterosaurHeadGape is how far the head study's lower jaw is open, in
-// radians: about twelve degrees. Authored.
-const pterosaurHeadGape = .21
-
 // pterosaurGroundHalf is half the side of the ground drawn under a
 // standing animal, in metres.
 const pterosaurGroundHalf = 40.0

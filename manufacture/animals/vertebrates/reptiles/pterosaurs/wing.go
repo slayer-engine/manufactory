@@ -1,8 +1,6 @@
 package pterosaurs
 
 import (
-	"math"
-
 	"github.com/janearc/slayer/maths"
 )
 
@@ -161,16 +159,4 @@ func (pose pterosaurPose) forwardPanel(sideIndex int) membraneSpec {
 	return membraneSpec{lead: lead, far: far, rest: forwardRest(sideIndex),
 		away:  pleatAway(pterosaurSides[sideIndex]),
 		steps: forwardChordSteps, joints: jointArcs(1)}
-}
-
-// stretchOf is the largest ratio, over a panel's chords, of the distance
-// between a chord's ends to its rest length: above 1 the skin is pulled
-// tight past its length and cannot reach without stretching.
-func (spec membraneSpec) stretchOf() float64 {
-	worst := 0.0
-	for i := range spec.lead {
-		reach := spec.far[i].Sub(spec.lead[i]).Len()
-		worst = math.Max(worst, reach/spec.rest[i])
-	}
-	return worst
 }

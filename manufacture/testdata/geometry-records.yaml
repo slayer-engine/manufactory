@@ -42,6 +42,7 @@
 # Wide V12 was recaptured after modular placement and the rotor changes.
 # Assembled Wide V12: eight phase-zero cases of the complete new kind.
 # Jet display assemblies: five added kinds and 40 supported cases.
-cases: 1760
-geometries: 1528
+# Nissan and Mazda road engines: four added kinds and 32 supported cases.
+cases: 1792
+geometries: 1560
 refusals: 232
