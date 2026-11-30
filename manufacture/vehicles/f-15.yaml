@@ -1,0 +1,78 @@
+version: 1
+name: f-15
+paint: [0.48,0.51,0.53]
+trim: [0.38,0.41,0.44]
+mounts:
+  propulsion/aft-engine-cases-left: {"at":[-0.95,1.28,4.77978]}
+  propulsion/aft-engine-cases-right: {"at":[0.95,1.28,4.77978]}
+  propulsion/exhaust-left: {"at":[-0.91,1.23,9.26811]}
+  propulsion/exhaust-right: {"at":[0.91,1.23,9.26811]}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    sections:
+      - [-9.715,0.02596,1.574,1.592]
+      - [-8.9378,0.295,1.448,1.718]
+      - [-6.9948,0.7552,1.124,1.97]
+      - [-4.2746,1.1092,0.71,2.33]
+      - [-1.5544,1.18,0.62,2.42]
+      - [4.2746,1.0974,0.71,2.24]
+      - [7.3834,0.9086,0.818,2.024]
+      - [9.715,0.2832,1.142,1.646]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-6.8005,0.061,1.89,2.002]
+      - [-5.93781,0.4392,1.89,2.7636]
+      - [-4.81631,0.61,1.89,3.01]
+      - [-3.69481,0.5246,1.89,2.6628]
+      - [-2.48704,0.0732,1.89,1.9796]
+  - name: surfaces/mainplane
+    shape: foil
+    mirror: true
+    sections:
+      - [1.306,1.84,-2.1373,9.15153,0.42]
+      - [3.3956,1.84,0.11658,6.4119,0.26]
+      - [6.53,1.98,2.93393,3.3031,0.13]
+  - name: surfaces/tailplanes
+    shape: foil
+    mirror: true
+    sections:
+      - [1.0448,1.42,4.70206,4.95465,0.33]
+      - [3.7221,1.43,6.29532,2.73963,0.2]
+  - name: surfaces/fin
+    shape: foil
+    at: [1.48,1.56,0]
+    turn-deg: [0,0,90]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,2.70077,6.6062,0.29]
+      - [1.53,0,4.09973,4.8575,0.19]
+      - [3.14,0,5.94558,2.31217,0.115]
+  - name: propulsion/aft-engine-cases
+    shape: duct
+    at: [0.95,1.28,4.77978]
+    size: [0.92,0.68,8.8]
+    count: 0
+    mirror: true
+    finish: body
+  - name: propulsion/exhaust
+    shape: duct
+    at: [0.91,1.23,9.26811]
+    size: [0.69,0.52,1.25]
+    count: 0
+    mirror: true
+    finish: metal
+  - name: propulsion/shoulder-intakes
+    shape: box
+    at: [1,1.42,-0.88]
+    size: [1.31,1.39,5.8]
+    mirror: true
+  - name: propulsion/square-inlet-faces
+    shape: box
+    at: [1,1.42,-3.8]
+    size: [1.105,1.15,0.06]
+    mirror: true
+    finish: dark

@@ -1,0 +1,131 @@
+version: 1
+name: mh-53e
+paint: [0.37,0.414,0.45]
+trim: [0.27,0.31,0.355]
+mounts:
+  rotors/main: {"at":[0,5.11,-0.68]}
+  rotors/tail: {"at":[0.45,6.47,10.67]}
+  propulsion/left: {"at":[-1.49,4.01,-1.66]}
+  propulsion/right: {"at":[1.49,4.01,-1.66]}
+  propulsion/third: {"at":[0,4.1,1.68]}
+parts:
+  - name: airframe/cargo-fuselage
+    shape: body
+    sections:
+      - [-11.3,0.34,1.53,2.92]
+      - [-10.54,1.23,1.16,4.26]
+      - [-8.34,1.76,0.82,4.61]
+      - [-5,1.93,0.59,4.59]
+      - [2.69,1.97,0.65,4.56]
+      - [5.37,1.5,0.83,3.85]
+      - [7.63,0.54,1.92,3.53]
+  - name: airframe/cockpit
+    shape: body
+    count: 8
+    finish: glass
+    sections:
+      - [-11.37,0.35,2.82,3.13]
+      - [-10.86,1.05,2.96,3.88]
+      - [-9.62,1.49,2.93,4.64]
+      - [-8.79,1.41,3.16,4.7]
+  - name: airframe/side-sponsons
+    shape: body
+    at: [2.08,0,0]
+    mirror: true
+    finish: trim
+    sections:
+      - [-7.07,0.22,1.41,1.87]
+      - [-5.61,0.83,0.99,2.51]
+      - [-2.1,1.06,0.95,2.83]
+      - [3.6,0.95,1.05,2.76]
+      - [6.15,0.19,1.44,2.46]
+  - name: airframe/tail-boom
+    shape: body
+    sections:
+      - [5.04,0.81,1.99,3.59]
+      - [7.5,0.7,2.34,3.78]
+      - [10.57,0.44,3.06,4.28]
+      - [11.18,0.26,3.18,4.32]
+  - name: surfaces/fin
+    shape: foil
+    at: [0,3.62,0]
+    turn-deg: [0,0,84]
+    finish: trim
+    sections:
+      - [0,0,8.34,2.75,0.5]
+      - [2.3,0,9.44,1.83,0.33]
+      - [3.4,0,10.34,1.02,0.24]
+  - name: surfaces/tailplane
+    shape: foil
+    mirror: true
+    sections:
+      - [0,4.47,9,2.13,0.28]
+      - [3.17,4.5,9.58,1.42,0.19]
+  - name: propulsion/side-cases
+    shape: duct
+    at: [1.49,4.01,-1.66]
+    size: [0.83,0.63,5.46]
+    count: 17
+    mirror: true
+    finish: trim
+  - name: propulsion/third-engine
+    shape: duct
+    at: [0,4.1,1.68]
+    size: [0.77,0.56,3.71]
+    count: 15
+    finish: trim
+  - name: rotors/main
+    shape: rotor
+    at: [0,0,0]
+    size: [12.04,0.73,0.114]
+    count: 7
+    rate-hz: 0.31
+    finish: dark
+    mount: rotors/main
+    turn-deg: [-90,0,0]
+  - name: rotors/tail
+    shape: rotor
+    at: [0.45,6.47,10.67]
+    size: [2.92,0.43,0.096]
+    count: 4
+    rate-hz: 0.83
+    finish: dark
+    turn-deg: [0,90,0]
+  - name: rotors/main-mast
+    shape: beam
+    radius: 0.21
+    finish: metal
+    points:
+      - [0,4.19,-0.68]
+      - [0,5.14,-0.68]
+  - name: undercarriage/main
+    shape: wheel
+    at: [2.6,0.56,3.45]
+    size: [0.56,0.37,0]
+    count: 7
+    mirror: true
+    finish: metal
+    rate-hz: 0
+  - name: undercarriage/nose
+    shape: wheel
+    at: [0.27,0.43,-7.84]
+    size: [0.43,0.27,0]
+    count: 7
+    mirror: true
+    finish: metal
+    rate-hz: 0
+  - name: undercarriage/main-struts
+    shape: beam
+    radius: 0.15
+    mirror: true
+    finish: metal
+    points:
+      - [2.58,1.44,3.3]
+      - [2.6,0.56,3.45]
+  - name: undercarriage/nose-strut
+    shape: beam
+    radius: 0.14
+    finish: metal
+    points:
+      - [0,1.55,-7.5]
+      - [0,0.51,-7.84]

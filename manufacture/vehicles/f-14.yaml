@@ -1,0 +1,84 @@
+version: 1
+name: f-14
+paint: [0.64,0.66,0.68]
+trim: [0.48,0.51,0.54]
+mounts:
+  propulsion/engine-tunnels-left: {"at":[-1.24,1.12,4.6413]}
+  propulsion/engine-tunnels-right: {"at":[1.24,1.12,4.6413]}
+  propulsion/exhaust-left: {"at":[-1.24,1.1,9.1489]}
+  propulsion/exhaust-right: {"at":[1.24,1.1,9.1489]}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    sections:
+      - [-9.55,0.02464,1.5151,1.5318]
+      - [-8.786,0.28,1.3982,1.6487]
+      - [-6.876,0.7168,1.0976,1.8825]
+      - [-4.202,1.0528,0.7135,2.2165]
+      - [-1.528,1.12,0.63,2.3]
+      - [4.202,1.0416,0.7135,2.133]
+      - [7.258,0.8624,0.8137,1.9326]
+      - [9.55,0.2688,1.1143,1.5819]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-6.494,0.064,1.76,1.882]
+      - [-5.67652,0.4608,1.76,2.7116]
+      - [-4.6138,0.64,1.76,2.98]
+      - [-3.55107,0.5504,1.76,2.7482]
+      - [-2.4066,0.0768,1.76,1.8576]
+  - name: surfaces/glove
+    shape: foil
+    mirror: true
+    sections:
+      - [0.68425,1.68,-4.011,10.123,0.32]
+      - [2.83475,1.68,-1.6044,6.876,0.29]
+      - [4.301,1.68,0.764,4.202,0.205]
+  - name: surfaces/extended-wings
+    shape: foil
+    mirror: true
+    sections:
+      - [2.346,1.73,-0.8404,5.9592,0.37]
+      - [4.98525,1.82,0.3247,4.5076,0.25]
+      - [9.775,1.94,1.9291,2.7313,0.143]
+  - name: surfaces/tailplanes
+    shape: foil
+    mirror: true
+    sections:
+      - [1.27075,1.18,4.6413,4.5649,0.34]
+      - [4.8875,1.24,6.685,2.1583,0.19]
+  - name: surfaces/fin
+    shape: foil
+    at: [1.87,1.52,0]
+    turn-deg: [0,0,85]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,2.865,6.3985,0.29]
+      - [1.66,0,4.5076,4.584,0.22]
+      - [3.22,0,6.112,2.6167,0.13]
+  - name: propulsion/engine-tunnels
+    shape: duct
+    at: [1.24,1.12,4.6413]
+    size: [0.94,0.73,9.43]
+    count: 0
+    mirror: true
+  - name: propulsion/exhaust
+    shape: duct
+    at: [1.24,1.1,9.1489]
+    size: [0.78,0.62,1.43]
+    count: 0
+    mirror: true
+    finish: metal
+  - name: propulsion/side-inlets
+    shape: box
+    at: [1.19,1.14,-1.62]
+    size: [1.45,1.22,3.65]
+    mirror: true
+  - name: propulsion/square-inlet-faces
+    shape: box
+    at: [1.19,1.14,-3.46]
+    size: [1.22,1.01,0.07]
+    mirror: true
+    finish: dark

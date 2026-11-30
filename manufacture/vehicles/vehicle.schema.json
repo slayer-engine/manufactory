@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Slayer vehicle profile",
+  "type": "object",
+  "required": ["version", "name", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "name": {"type": "string", "pattern": "^[a-z0-9-]{1,96}$"},
+    "paint": {"$ref": "#/$defs/colour"},
+    "trim": {"$ref": "#/$defs/colour"},
+    "mounts": {
+      "type": "object",
+      "maxProperties": 512,
+      "propertyNames": {"$ref": "#/$defs/path"},
+      "additionalProperties": {"$ref": "#/$defs/frame"}
+    },
+    "parts": {"type": "array", "minItems": 1, "maxItems": 512, "items": {"$ref": "#/$defs/part"}}
+  },
+  "$defs": {
+    "path": {"type": "string", "maxLength": 96, "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"},
+    "point": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": -10000, "maximum": 10000}},
+    "turn": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": -360, "maximum": 360}},
+    "colour": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0, "maximum": 1}},
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"at": {"$ref": "#/$defs/point"}, "turn-deg": {"$ref": "#/$defs/turn"}}
+    },
+    "part": {
+      "type": "object",
+      "required": ["name", "shape"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/path"},
+        "shape": {"enum": ["body", "tub", "foil", "box", "beam", "wheel", "duct", "rotor", "stock"]},
+        "finish": {"enum": ["body", "trim", "rubber", "metal", "dark", "glass", "exhaust", "brass"]},
+        "at": {"$ref": "#/$defs/point"},
+        "turn-deg": {"$ref": "#/$defs/turn"},
+        "mount": {"$ref": "#/$defs/path"},
+        "stock": {"type": "string", "minLength": 1},
+        "mirror": {"type": "boolean"},
+        "repeat": {"type": "integer", "minimum": 1, "maximum": 128},
+        "step": {"$ref": "#/$defs/point"},
+        "size": {"$ref": "#/$defs/point"},
+        "sections": {"type": "array", "minItems": 2, "maxItems": 48, "items": {"type": "array", "items": {"type": "number"}}},
+        "points": {"type": "array", "minItems": 2, "maxItems": 32, "items": {"$ref": "#/$defs/point"}},
+        "radius": {"type": "number", "exclusiveMinimum": 0},
+        "count": {"type": "integer", "minimum": 0, "maximum": 64},
+        "rate-hz": {"type": "number", "minimum": -1000, "maximum": 1000}
+      },
+      "allOf": [
+        {"if": {"required": ["mirror"], "properties": {"mirror": {"const": true}}}, "then": {"not": {"required": ["mount"]}}},
+        {"if": {"properties": {"shape": {"const": "body"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 4, "maxItems": 4}}}}},
+        {"if": {"properties": {"shape": {"const": "tub"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 6, "maxItems": 6}}}}},
+        {"if": {"properties": {"shape": {"const": "foil"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 5, "maxItems": 5}}}}},
+        {"if": {"properties": {"shape": {"enum": ["box", "duct", "rotor", "wheel"]}}}, "then": {"required": ["size"]}},
+        {"if": {"properties": {"shape": {"enum": ["rotor", "wheel"]}}}, "then": {"required": ["count"]}},
+        {"if": {"properties": {"shape": {"const": "beam"}}}, "then": {"required": ["points", "radius"]}},
+        {"if": {"properties": {"shape": {"const": "stock"}}}, "then": {"required": ["stock"]}}
+      ]
+    }
+  }
+}

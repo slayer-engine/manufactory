@@ -1,0 +1,66 @@
+version: 1
+name: yf-23
+paint: [0.27,0.3,0.35]
+trim: [0.36,0.39,0.45]
+mounts:
+  propulsion/intakes-left: {"at":[-1.16,1.08,-1.08915]}
+  propulsion/intakes-right: {"at":[1.16,1.08,-1.08915]}
+  propulsion/engine-shrouds-left: {"at":[-1.24,1.25,5.11695]}
+  propulsion/engine-shrouds-right: {"at":[1.24,1.25,5.11695]}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    count: 8
+    sections:
+      - [-10.275,0.04023,1.4423,1.4596]
+      - [-8.631,0.5215,1.2693,1.7018]
+      - [-5.5485,1.0579,0.906,2.0651]
+      - [-1.8495,1.49,0.6292,2.2381]
+      - [3.0825,1.49,0.56,2.29]
+      - [6.987,1.4006,0.7157,2.0132]
+      - [10.275,0.8791,1.0271,1.6672]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-6.7815,0.058,1.89,1.97]
+      - [-5.9595,0.4176,1.89,2.514]
+      - [-4.8909,0.58,1.89,2.69]
+      - [-3.8223,0.4988,1.89,2.314]
+      - [-2.6715,0.0696,1.89,1.954]
+  - name: surfaces/diamond
+    shape: foil
+    mirror: true
+    sections:
+      - [0.665,1.52,-5.5485,15.06315,0.41]
+      - [3.2585,1.46,-1.95225,9.88455,0.28]
+      - [6.65,1.55,2.6304,0.84255,0.1]
+  - name: surfaces/fin
+    shape: foil
+    at: [1.25,1.37,0]
+    turn-deg: [0,0,46]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,3.47295,6.3705,0.36]
+      - [2.19,0,4.82925,4.8498,0.22]
+      - [4.2,0,7.13085,2.40435,0.14]
+  - name: propulsion/intakes
+    shape: duct
+    at: [1.16,1.08,-1.08915]
+    size: [0.83,0.64,4]
+    count: 18
+    mirror: true
+  - name: propulsion/engine-shrouds
+    shape: duct
+    at: [1.24,1.25,5.11695]
+    size: [0.8,0.6,8.52]
+    count: 0
+    mirror: true
+    finish: trim
+  - name: propulsion/exposed-aft-trough
+    shape: box
+    at: [1.23,1.57,8.43]
+    size: [0.72,0.09,2.54]
+    mirror: true
+    finish: dark

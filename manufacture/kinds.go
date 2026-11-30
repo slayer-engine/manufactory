@@ -201,6 +201,8 @@ func table() map[string]maker {
 	maps.Copy(rows, summitRows())
 	maps.Copy(rows, stageRows())
 	maps.Copy(rows, truckRows())
+	maps.Copy(rows, vehicleRows())
+
 	maps.Copy(rows, saucerRows())
 	maps.Copy(rows, stackRows())
 	maps.Copy(rows, lunarRows())

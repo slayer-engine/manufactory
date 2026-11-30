@@ -1,0 +1,97 @@
+version: 1
+name: 747-8
+paint: [0.8,0.84,0.86]
+trim: [0.16,0.31,0.52]
+mounts:
+  propulsion/inner-left: {"at":[-12.1,3.44,1.83]}
+  propulsion/inner-right: {"at":[12.1,3.44,1.83]}
+  propulsion/outer-left: {"at":[-21.9,4.18,9.6075]}
+  propulsion/outer-right: {"at":[21.9,4.18,9.6075]}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    sections:
+      - [-38.125,0.23075,4.7,4.97]
+      - [-35.685,1.755,3.35,7.64]
+      - [-31.64375,2.7625,2.28,9.25]
+      - [-25.7725,3.25,2,9.78]
+      - [-19.44375,3.25,2,9.75]
+      - [-12.9625,3.25,2,8.53]
+      - [-5.71875,3.25,2,8.22]
+      - [18.7575,3.25,2,8.22]
+      - [29.20375,2.6325,2.65,7.8]
+      - [35.91375,1.3,3.94,6.77]
+      - [38.125,0.39,4.77,5.77]
+  - name: surfaces/mainplane
+    shape: foil
+    mirror: true
+    sections:
+      - [2.736,4.97,-12.9625,34.23625,1.37]
+      - [11.628,4.88,-2.5925,24.47625,0.98]
+      - [20.178,5.54,6.1,16.775,0.68]
+      - [29.754,6.63,15.555,8.845,0.41]
+      - [34.2,7.37,21.12125,5.185,0.18]
+  - name: surfaces/tailplanes
+    shape: foil
+    mirror: true
+    sections:
+      - [1.026,7,20.74,17.385,0.77]
+      - [8.55,7.54,25.69625,11.51375,0.49]
+      - [12.312,8.58,30.72875,6.02375,0.26]
+  - name: surfaces/fin
+    shape: foil
+    at: [0,6.2,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,17.5375,19.74875,1]
+      - [6.9,0,23.6375,14.10625,0.69]
+      - [13.05,0,30.805,7.09125,0.39]
+  - name: propulsion/inner
+    shape: duct
+    at: [12.1,3.44,1.83]
+    size: [1.75,1.46,6.38]
+    count: 21
+    mirror: true
+  - name: propulsion/outer
+    shape: duct
+    at: [21.9,4.18,9.6075]
+    size: [1.73,1.43,6.19]
+    count: 21
+    mirror: true
+  - name: airframe/cockpit-glazing
+    shape: body
+    finish: glass
+    count: 12
+    sections:
+      - [-36.1425,1.5275,7.21,7.47]
+      - [-34.08375,2.2425,8.6,9.08]
+      - [-31.79625,2.5675,8.77,9.17]
+  - name: airframe/windows-main
+    shape: box
+    at: [3.17,4.68,-24.8575]
+    size: [0.084,0.215,0.38]
+    mirror: true
+    repeat: 52
+    step: [0,0,0.85071]
+    finish: glass
+  - name: airframe/windows-upper
+    shape: box
+    at: [2.86,7.12,-25.54375]
+    size: [0.084,0.215,0.38]
+    mirror: true
+    repeat: 11
+    step: [0,0,0.71675]
+    finish: glass
+  - name: propulsion/pylon-inner
+    shape: box
+    at: [12.1,5.33,2.83]
+    size: [0.9625,2.1875,4.725]
+    mirror: true
+    finish: trim
+  - name: propulsion/pylon-outer
+    shape: box
+    at: [21.9,6.0484,10.6075]
+    size: [0.9515,2.1625,4.671]
+    mirror: true
+    finish: trim
