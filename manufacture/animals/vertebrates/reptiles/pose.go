@@ -7,7 +7,7 @@ import (
 
 // MaxGape is the widest the lower jaw of a pterosaur may be opened by a
 // profile, in radians: sixty degrees. Past it the jaw swings into the
-// neck. The design page gives no limit, so this one is chosen here.
+// neck. It is a chosen bound, not an anatomical one.
 const MaxGape = math.Pi / 3
 
 // readPterosaurPose copies a row's standing and gape keys onto its profile.
