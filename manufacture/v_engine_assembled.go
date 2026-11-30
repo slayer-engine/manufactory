@@ -146,7 +146,8 @@ func (row VEngineAssembly) MountsAndBounds(t0, t1 time.Duration) (assembly.Mount
 		}
 		extent = enclosing(extent, maths.Box{Min: maths.V(-extraWidth, 0, -end-front), Max: maths.V(extraWidth, extraHeight, end+rear)})
 	}
-	mounts := map[string]maths.Subspace{"mount": maths.Local()}
+	output := engineFrameAt(maths.V(0, 0, row.crankOutputZ())).Within(row.sample(t0).crank)
+	mounts := map[string]maths.Subspace{"mount": maths.Local(), "crank-output": output}
 	if row.hasBlock() {
 		mounts["left-deck"], mounts["right-deck"] = e.headFrame(-1), e.headFrame(1)
 	}

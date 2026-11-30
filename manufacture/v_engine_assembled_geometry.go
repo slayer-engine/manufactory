@@ -31,6 +31,10 @@ func (row VEngineAssembly) stationary() []engineLayer {
 	return layers
 }
 
+func (row VEngineAssembly) crankOutputZ() float64 {
+	return row.layout.length()/2 + .62*row.layout.bore
+}
+
 func (row VEngineAssembly) drawCrankshaft(a *gadgetAssembly) {
 	e, b := row.layout, row.layout.bore
 	count, end := e.spec.Cylinders/2, e.length()/2
@@ -62,7 +66,7 @@ func (row VEngineAssembly) drawCrankshaft(a *gadgetAssembly) {
 	a.witnessRing(maths.V(0, 0, -end-.56*b), .097*b, .31*b, .059*b, engineCrank)
 	for i := range 8 {
 		s, c := math.Sincos(fullTurn * float64(i) / 8)
-		a.rod(maths.V(.23*b*c, .23*b*s, end+.55*b), maths.V(.23*b*c, .23*b*s, end+.62*b), .043*b, gadgetHardware)
+		a.rod(maths.V(.23*b*c, .23*b*s, end+.55*b), maths.V(.23*b*c, .23*b*s, row.crankOutputZ()), .043*b, gadgetHardware)
 	}
 }
 

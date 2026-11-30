@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"regexp"
 	"strings"
@@ -26,7 +27,9 @@ type mechanismSpec struct {
 	GeometryNotes string                    `yaml:"geometry-notes"`
 	Drives        map[string]assembly.Drive `yaml:"drives"`
 	Mounts        map[string]mechanismMount `yaml:"mounts,omitempty"`
-	Parts         []mechanismNode           `yaml:"parts"`
+	Libraries     []string                  `yaml:"libraries,omitempty"`
+	templates     map[string][]mechanismNode
+	Parts         []mechanismNode `yaml:"parts"`
 }
 
 type mechanismMount struct {
@@ -35,25 +38,33 @@ type mechanismMount struct {
 }
 
 type mechanismNode struct {
-	ID     string           `yaml:"id"`
-	At     [3]float64       `yaml:"at,omitempty"`
-	Rotate [3]float64       `yaml:"rotate-deg,omitempty"`
-	Spread [3]float64       `yaml:"explode,omitempty"`
-	Cover  bool             `yaml:"cover,omitempty"`
-	Joint  *mechanismJoint  `yaml:"joint,omitempty"`
-	Repeat *mechanismRepeat `yaml:"repeat,omitempty"`
-	Solid  *mechanismSolid  `yaml:"solid,omitempty"`
-	Parts  []mechanismNode  `yaml:"parts,omitempty"`
+	ID            string            `yaml:"id"`
+	At            [3]float64        `yaml:"at,omitempty"`
+	Rotate        [3]float64        `yaml:"rotate-deg,omitempty"`
+	Spread        [3]float64        `yaml:"explode,omitempty"`
+	Cover         bool              `yaml:"cover,omitempty"`
+	Use           string            `yaml:"use,omitempty"`
+	DriveBindings map[string]string `yaml:"bind-drives,omitempty"`
+	PhaseDeg      float64           `yaml:"phase-deg,omitempty"`
+	Joint         *mechanismJoint   `yaml:"joint,omitempty"`
+	Repeat        *mechanismRepeat  `yaml:"repeat,omitempty"`
+	Solid         *mechanismSolid   `yaml:"solid,omitempty"`
+	Parts         []mechanismNode   `yaml:"parts,omitempty"`
 }
 
 type mechanismJoint struct {
-	Kind     string   `yaml:"kind"`
-	Drive    string   `yaml:"drive"`
-	Ratio    *float64 `yaml:"ratio,omitempty"`
-	PhaseDeg float64  `yaml:"phase-deg,omitempty"`
-	BoreDeg  float64  `yaml:"bore-deg,omitempty"`
-	ThrowM   float64  `yaml:"throw-m,omitempty"`
-	RodM     float64  `yaml:"rod-m,omitempty"`
+	Kind        string   `yaml:"kind"`
+	Drive       string   `yaml:"drive"`
+	Ratio       *float64 `yaml:"ratio,omitempty"`
+	PhaseDeg    float64  `yaml:"phase-deg,omitempty"`
+	BoreDeg     float64  `yaml:"bore-deg,omitempty"`
+	ThrowM      float64  `yaml:"throw-m,omitempty"`
+	RodM        float64  `yaml:"rod-m,omitempty"`
+	TravelM     float64  `yaml:"travel-m,omitempty"`
+	WidthDeg    float64  `yaml:"width-deg,omitempty"`
+	SunTeeth    int      `yaml:"sun-teeth,omitempty"`
+	PlanetTeeth int      `yaml:"planet-teeth,omitempty"`
+	RingTeeth   int      `yaml:"ring-teeth,omitempty"`
 }
 
 type mechanismRepeat struct {
@@ -71,6 +82,10 @@ type mechanismSolid struct {
 	Length   float64    `yaml:"length,omitempty"`
 	SweepDeg float64    `yaml:"sweep-deg,omitempty"`
 	Taper    float64    `yaml:"taper,omitempty"`
+	Wire     float64    `yaml:"wire,omitempty"`
+	Turns    float64    `yaml:"turns,omitempty"`
+	Teeth    int        `yaml:"teeth,omitempty"`
+	Rim      float64    `yaml:"rim,omitempty"`
 }
 
 type mechanismPart struct {
@@ -88,8 +103,10 @@ type mechanismFrame struct {
 }
 
 type mechanismMaker struct {
-	count int
-	parts []mechanismPart
+	templates map[string][]mechanismNode
+	active    map[string]bool
+	count     int
+	parts     []mechanismPart
 }
 
 type mechanismView struct {
@@ -100,16 +117,31 @@ type mechanismView struct {
 	mounts map[string]maths.Subspace
 }
 
+const (
+	mechanismCopper slot = gadgetTip + 1 + iota
+	mechanismBoard
+	mechanismCeramic
+)
+
 var mechanismFinishes = map[string]slot{
 	"casting": gadgetCasting, "paint": gadgetCover, "steel": gadgetHardware,
 	"hot": gadgetExhaust, "dark": gadgetBlack, "fin": gadgetFin,
 	"blade": gadgetBlade, "brass": gadgetTip,
+	"copper": mechanismCopper, "board": mechanismBoard, "ceramic": mechanismCeramic,
 }
 
 // ReadGadgetAssembly compiles a versioned YAML mechanism into a maker for
 // ordinary set staging. Named paths select subassemblies in installed space.
 func ReadGadgetAssembly(file string, raw []byte, component string) (Kind, error) {
+	return ReadGadgetAssemblyWithLibraries(file, raw, component, nil)
+}
+
+// ReadGadgetAssemblyWithLibraries resolves template libraries through the provided source loader.
+func ReadGadgetAssemblyWithLibraries(file string, raw []byte, component string, load func(string) ([]byte, error)) (Kind, error) {
 	spec, err := readMechanism(raw)
+	if err == nil {
+		err = spec.loadLibraries(load)
+	}
 	if err == nil {
 		var view mechanismView
 		view, err = mechanismSelection(spec, component)
@@ -155,9 +187,13 @@ func readMechanism(raw []byte) (mechanismSpec, error) {
 }
 
 func mechanismSelection(spec mechanismSpec, component string) (mechanismView, error) {
-	full := component == "" || component == "assembled" || component == "exploded" || component == "cutaway"
-	build := mechanismMaker{}
-	if err := build.expand(spec.Parts, spec.Drives, "", nil, false, component, 0); err != nil {
+	viewMode, pathFilter := "assembled", component
+	switch mode, sub, _ := strings.Cut(component, "/"); mode {
+	case "", "assembled", "exploded", "cutaway":
+		viewMode, pathFilter = mode, sub
+	}
+	build := mechanismMaker{templates: spec.templates, active: map[string]bool{}}
+	if err := build.expand(spec.Parts, spec.Drives, "", nil, false, viewMode, 0, 0); err != nil {
 		return mechanismView{}, err
 	}
 	view := mechanismView{name: spec.Name, notes: spec.GeometryNotes, mounts: map[string]maths.Subspace{"mount": maths.Local()}}
@@ -171,7 +207,7 @@ func mechanismSelection(spec mechanismSpec, component string) (mechanismView, er
 		view.name += "-" + strings.ReplaceAll(component, "/", "-")
 	}
 	for _, part := range build.parts {
-		if full || part.path == component || strings.HasPrefix(part.path, component+"/") {
+		if pathFilter == "" || part.path == pathFilter || strings.HasPrefix(part.path, pathFilter+"/") {
 			bounds := part.swept()
 			if len(view.parts) == 0 {
 				view.bounds = bounds
@@ -188,20 +224,25 @@ func mechanismSelection(spec mechanismSpec, component string) (mechanismView, er
 }
 
 func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]assembly.Drive,
-	prefix string, frames []mechanismFrame, animated bool, view string, depth int,
+	prefix string, frames []mechanismFrame, animated bool, view string, depth int, phase float64,
 ) error {
 	if depth >= 16 {
 		return fmt.Errorf("assembly exceeds 16 nested levels at %s", prefix)
 	}
 	names := map[string]bool{}
 	for _, node := range nodes {
-		if !mechanismName.MatchString(node.ID) || (node.Solid == nil) == (len(node.Parts) == 0) {
-			return fmt.Errorf("%s%s needs a valid id and either a solid or child parts", prefix, node.ID)
+		if !mechanismName.MatchString(node.ID) {
+			return fmt.Errorf("%s%s needs a valid id", prefix, node.ID)
 		}
+		parts, available, err := build.children(node, drives)
+		if err != nil {
+			return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
+		}
+		nodePhase := phase + node.PhaseDeg
 		if !mechanismVector(node.At) || !mechanismVector(node.Rotate) || !mechanismVector(node.Spread) {
 			return fmt.Errorf("%s%s has an invalid placement", prefix, node.ID)
 		}
-		frame, err := node.jointFrame(drives)
+		frame, err := node.jointFrame(available, nodePhase)
 		if err != nil {
 			return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
 		}
@@ -236,7 +277,12 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 				if node.Cover && view == "cutaway" {
 					childView = "hidden"
 				}
-				if err := build.expand(node.Parts, drives, path+"/", chain, moves, childView, depth+1); err != nil {
+				if node.Use != "" {
+					build.active[node.Use] = true
+				}
+				err := build.expand(parts, available, path+"/", chain, moves, childView, depth+1, nodePhase)
+				delete(build.active, node.Use)
+				if err != nil {
 					return err
 				}
 				continue
@@ -257,6 +303,32 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 		}
 	}
 	return nil
+}
+
+// children resolves an invocation without mutating the definition or outer bindings.
+func (build *mechanismMaker) children(node mechanismNode, drives map[string]assembly.Drive) ([]mechanismNode, map[string]assembly.Drive, error) {
+	if node.Use == "" {
+		if (node.Solid == nil) == (len(node.Parts) == 0) || len(node.DriveBindings) != 0 || node.PhaseDeg != 0 {
+			return nil, nil, fmt.Errorf("expected exactly one solid, child list or template invocation")
+		}
+		return node.Parts, drives, nil
+	}
+	parts, exists := build.templates[node.Use]
+	if !exists || build.active[node.Use] || node.Solid != nil || len(node.Parts) != 0 || !mechanismNumber(node.PhaseDeg) {
+		return nil, nil, fmt.Errorf("unknown, recursive or invalid template %q", node.Use)
+	}
+	if len(node.DriveBindings) == 0 {
+		return parts, drives, nil
+	}
+	available := maps.Clone(drives)
+	for name, target := range node.DriveBindings {
+		drive, exists := drives[target]
+		if !exists || !mechanismName.MatchString(name) {
+			return nil, nil, fmt.Errorf("invalid drive binding %q to %q", name, target)
+		}
+		available[name] = drive
+	}
+	return parts, available, nil
 }
 
 func mechanismNumber(value float64) bool { return math.Abs(value) <= 100_000 }
@@ -285,7 +357,7 @@ func mechanismRotation(degrees [3]float64) maths.Orientation {
 		Then(maths.Rotation(maths.XAxis, angle.X))
 }
 
-func (node mechanismNode) jointFrame(drives map[string]assembly.Drive) (mechanismFrame, error) {
+func (node mechanismNode) jointFrame(drives map[string]assembly.Drive, instancePhase float64) (mechanismFrame, error) {
 	joint := node.Joint
 	if joint == nil {
 		return mechanismFrame{}, nil
@@ -294,18 +366,42 @@ func (node mechanismNode) jointFrame(drives map[string]assembly.Drive) (mechanis
 	if !known || !mechanismNumber(joint.PhaseDeg) {
 		return mechanismFrame{}, fmt.Errorf("unknown drive or invalid phase")
 	}
+	if (joint.SunTeeth != 0 || joint.PlanetTeeth != 0 || joint.RingTeeth != 0) &&
+		joint.Kind != "planet-carrier" && joint.Kind != "planet-spin" {
+		return mechanismFrame{}, fmt.Errorf("tooth counts require a planetary joint")
+	}
 	switch joint.Kind {
-	case "spin":
-		ratio := 1.0
-		if joint.Ratio != nil {
-			ratio = *joint.Ratio
+	case "planet-carrier", "planet-spin":
+		if joint.Ratio != nil || joint.TravelM != 0 || joint.WidthDeg != 0 || joint.ThrowM != 0 || joint.RodM != 0 || joint.BoreDeg != 0 {
+			return mechanismFrame{}, fmt.Errorf("planetary motion is derived from tooth counts")
 		}
-		if ratio == 0 || !mechanismNumber(ratio) || joint.ThrowM != 0 || joint.RodM != 0 || joint.BoreDeg != 0 {
+		carrier, planet, err := assembly.FixedRingPlanetary(joint.SunTeeth, joint.PlanetTeeth, joint.RingTeeth)
+		if err != nil {
+			return mechanismFrame{}, err
+		}
+		ratio := carrier
+		if joint.Kind == "planet-spin" {
+			ratio = planet
+		}
+		return mechanismFrame{joint: assembly.Spin{Drive: drive, Ratio: ratio, PhaseDeg: joint.PhaseDeg + instancePhase}}, nil
+	case "spin":
+		ratio := joint.ratio()
+		if ratio == 0 || !mechanismNumber(ratio) || joint.ThrowM != 0 || joint.RodM != 0 || joint.BoreDeg != 0 || joint.TravelM != 0 || joint.WidthDeg != 0 {
 			return mechanismFrame{}, fmt.Errorf("invalid spin parameters")
 		}
-		return mechanismFrame{joint: assembly.Spin{Drive: drive, Ratio: ratio, PhaseDeg: joint.PhaseDeg}}, nil
+		return mechanismFrame{joint: assembly.Spin{Drive: drive, Ratio: ratio, PhaseDeg: joint.PhaseDeg + instancePhase}}, nil
+	case "pulse":
+		if joint.ThrowM != 0 || joint.RodM != 0 || joint.BoreDeg != 0 {
+			return mechanismFrame{}, fmt.Errorf("invalid pulse parameters")
+		}
+		pulse := assembly.Pulse{Drive: drive, Ratio: joint.ratio(), PhaseDeg: joint.PhaseDeg + instancePhase,
+			TravelM: joint.TravelM, WidthDeg: joint.WidthDeg}
+		if err := pulse.Validate(); err != nil {
+			return mechanismFrame{}, err
+		}
+		return mechanismFrame{joint: pulse}, nil
 	case "rod", "piston":
-		if joint.Ratio != nil || !mechanismNumber(joint.ThrowM) || !mechanismNumber(joint.RodM) || !mechanismNumber(joint.BoreDeg) {
+		if joint.TravelM != 0 || joint.WidthDeg != 0 || joint.Ratio != nil || !mechanismNumber(joint.ThrowM) || !mechanismNumber(joint.RodM) || !mechanismNumber(joint.BoreDeg) {
 			return mechanismFrame{}, fmt.Errorf("invalid slider-crank parameters")
 		}
 		slider := assembly.SliderCrank{Drive: drive, ThrowM: joint.ThrowM, LengthM: joint.RodM,
@@ -321,4 +417,11 @@ func (node mechanismNode) jointFrame(drives map[string]assembly.Drive) (mechanis
 	default:
 		return mechanismFrame{}, fmt.Errorf("unknown joint %q", joint.Kind)
 	}
+}
+
+func (joint mechanismJoint) ratio() float64 {
+	if joint.Ratio == nil {
+		return 1
+	}
+	return *joint.Ratio
 }

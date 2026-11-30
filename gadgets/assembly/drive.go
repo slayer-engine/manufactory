@@ -85,3 +85,33 @@ func (joint SliderCrank) At(t time.Duration) maths.Subspace {
 	x := maths.ZAxis
 	return maths.NewSubspace(origin, maths.Orientation{X: x, Y: direction.Cross(x), Z: direction}, 1)
 }
+
+// Pulse is a smooth return-to-seat translation along local +Z. WidthDeg
+// spans the complete opening and return, centered on the requested phase.
+type Pulse struct {
+	Drive                              Drive
+	Ratio, PhaseDeg, TravelM, WidthDeg float64
+}
+
+func (joint Pulse) Validate() error {
+	if err := joint.Drive.Validate(); err != nil {
+		return err
+	}
+	if !finiteDrive(joint.Ratio) || joint.Ratio == 0 || math.Abs(joint.Ratio) > 100_000 ||
+		!finiteDrive(joint.PhaseDeg) || math.Abs(joint.PhaseDeg) > 1_000_000 ||
+		!finiteDrive(joint.TravelM) || joint.TravelM == 0 || math.Abs(joint.TravelM) > 1000 ||
+		!(joint.WidthDeg > 0 && joint.WidthDeg <= 360) {
+		return fmt.Errorf("invalid pulse ratio, phase, signed travel or width")
+	}
+	return nil
+}
+
+func (joint Pulse) At(at time.Duration) maths.Subspace {
+	phase := joint.Drive.angle(at, joint.Ratio, joint.PhaseDeg)
+	half := joint.WidthDeg * maths.Degree / 2
+	lift := 0.0
+	if math.Abs(phase) < half {
+		lift = joint.TravelM * (1 + math.Cos(math.Pi*phase/half)) / 2
+	}
+	return maths.NewSubspace(maths.V(0, 0, lift), maths.Identity, 1)
+}
