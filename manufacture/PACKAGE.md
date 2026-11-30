@@ -20,10 +20,19 @@ slayer packages: the `manufacture/*` subpackages, `bioforms/*`,
 for the row types and ranges; `maturity.go` for what each kind is made
 of; `building.md` for the shared component vocabulary.
 
-**Notes.** About 82,000 lines in 633 files (35,000 lines are tests)
+**Notes.** About 81,000 lines in 579 files (36,000 lines are tests)
 in one package; the file-name prefix is the only grouping
-(city, pterosaur, spacecraft, ground, boat, retail and others).
-Several families are split across this package and a subpackage:
-bird, kelp, coral, cactus, fish, seal, whale and conifer kinds are
-here and their profile books are in subpackages. `kinds.go` says the
+(city, assembly, spacecraft, ground, gadget, boat, retail and others).
+The animal and plant makers are in subpackages, with their profile
+books. What stays here, for bird, kelp, coral, cactus, fish, seal,
+whale, reptile, human and conifer kinds, is the per-family registry
+line: a row in the kind table that calls the family package and wraps
+what it makes. The public wrappers `walrus_study.go`,
+`purussaurus_study.go`, `pliosaur_continuous_skin.go`,
+`allosaurus_bioform.go` and `adult_torso.go` stay for the same reason:
+each is a few lines that call the family package for callers of
+`manufacture`. `KindOwner` (`kind_owner.go`) says which package builds
+a kind, from the kind's own row, and a test fails for an animal or
+human kind that answers manufacture. `digest.go` is the digest that
+`catalogue hash` records for a kind made from a seed. `kinds.go` says the
 numbers in the rows are fiction unless a row says otherwise.

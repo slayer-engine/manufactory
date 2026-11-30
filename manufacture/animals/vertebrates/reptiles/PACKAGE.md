@@ -8,7 +8,7 @@ embedded `profiles.yaml` has three rows: `pliosaur`, `purussaurus` and
 a tooth mesh. The makers are in the three child packages.
 
 **Where it sits.** Imported by `manufacture` and by the child packages
-`crocodylians`, `hatzegopteryx` and `pliosaurs`. It leans on
+`crocodylians`, `pliosaurs` and `pterosaurs`. It leans on
 `manufacture/profilecheck`, `maths` and `scene/shape`. Not to be
 confused with `reptiles/snakes`, which keeps its own book.
 

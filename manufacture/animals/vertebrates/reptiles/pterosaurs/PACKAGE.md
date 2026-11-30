@@ -7,8 +7,8 @@ rg search terms: pterosaur, hatzegopteryx, azhdarchid, Lofted, Build, wingbeat, 
 and neck, bones and joints along the wing chain, hind limbs and pleating
 membrane; `Lofted.Build` gives it as `thing.Thing` parts at a phase of
 the wingbeat, standing or flying, with a gape. Its proportions are
-authored hypotheses, marked in `proportions.go`. The earlier
-cage-and-wing studies sit beside it: `NewCage` builds the cage body,
+authored hypotheses, marked in `proportions.go`. The cage-and-wing
+studies sit beside it: `NewCage` builds the cage body,
 legs, wings and membrane at a fold and time, and `NewComposite`,
 `NewDensity` and `NewSoaring` return other posed studies. The studies
 take their numbers from `reptiles.Profile`.
