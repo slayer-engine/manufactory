@@ -29,7 +29,7 @@ func orbitSeed(object uint64) uint64 {
 }
 
 // orbitThing is the seed of the orbit set's one thing, and orbitAsk what
-// the set asks of it, as that set says (it now lives in slayer-data).
+// the set asks of it, as that set says (it now lives in slayer-sets).
 const orbitThing = 12
 
 var orbitAsk = ClusterAsk{Parts: map[string]float64{"sls-core-tank": 6,
