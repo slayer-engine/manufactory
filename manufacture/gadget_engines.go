@@ -23,7 +23,15 @@ const (
 // mounting feet and finishes are authored to distinguish the engine families.
 type engineGadget struct {
 	halfWidth, height, front, rear float64
-	build                          func(*gadgetAssembly)
+	build                          func(*engineModuleBuild)
+}
+
+var mechanicalEngineRows = map[string]engineGadget{
+	"merlin-v12":           {0.55, 1.09, -1.20, 1.15, buildMerlin},
+	"desmosedici-stradale": {0.37, 0.63, -0.41, 0.44, buildDesmosedici},
+	"detroit-diesel-8v-71": {0.67, 1.16, -0.83, 0.85, buildDetroit},
+	"shvetsov-ash-73tk":    {0.75, 1.53, -0.53, 0.52, buildShvetsov},
+	"kuznetsov-nk-12":      {2.81, 5.67, -2.75, 2.59, buildKuznetsov},
 }
 
 func gadgetEngineRows() map[string]maker {
@@ -39,13 +47,11 @@ func gadgetEngineRows() map[string]maker {
 		panic(err)
 	}
 	rows := map[string]maker{
-		WideV12Kind:            wide.how,
-		full.name:              full.how,
-		"merlin-v12":           engineGadget{0.55, 1.09, -1.20, 1.15, buildMerlin},
-		"desmosedici-stradale": engineGadget{0.37, 0.63, -0.41, 0.44, buildDesmosedici},
-		"detroit-diesel-8v-71": engineGadget{0.67, 1.16, -0.83, 0.85, buildDetroit},
-		"shvetsov-ash-73tk":    engineGadget{0.75, 1.53, -0.53, 0.52, buildShvetsov},
-		"kuznetsov-nk-12":      engineGadget{2.81, 5.67, -2.75, 2.59, buildKuznetsov},
+		WideV12Kind: wide.how,
+		full.name:   full.how,
+	}
+	for name, row := range mechanicalEngineRows {
+		rows[name] = row
 	}
 	maps.Copy(rows, wideV12ComponentRows)
 	return rows
@@ -66,11 +72,10 @@ func (row engineGadget) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	display := gadgetAssembly{instrumentAssembly: instrumentAssembly{
-		fine:   cut{around: int(spacecraftValue("sides-" + detail))},
-		object: good{dressed: gadgetFinishes()},
-	}}
-	row.build(&display)
+	display := row.draw(detail)
+	if _, err := display.reference("engine"); err != nil {
+		return good{}, err
+	}
 	bounds, _ := row.extent(from)
 	made, err := display.finish(bounds)
 	if err != nil {
