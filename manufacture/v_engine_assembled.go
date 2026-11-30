@@ -117,6 +117,9 @@ func (row VEngineAssembly) PoseAt(at time.Duration) (assembly.SolvedPose, error)
 	for _, group := range row.stationary() {
 		solved.Parts = append(solved.Parts, assembly.PosedPart{MeshID: group.name, Pose: maths.Local()})
 	}
+	for _, rotor := range row.rotors() {
+		solved.Parts = append(solved.Parts, assembly.PosedPart{MeshID: rotor.name, Pose: rotor.motion.At(at)})
+	}
 	if why := solved.Fit.FirstViolation(); why != "" {
 		return solved, fmt.Errorf("engine assembly fit: %s", why)
 	}
@@ -146,7 +149,8 @@ func (row VEngineAssembly) MountsAndBounds(t0, t1 time.Duration) (assembly.Mount
 		}
 		extent = enclosing(extent, maths.Box{Min: maths.V(-extraWidth, 0, -end-front), Max: maths.V(extraWidth, extraHeight, end+rear)})
 	}
-	mounts := map[string]maths.Subspace{"mount": maths.Local()}
+	output := engineFrameAt(maths.V(0, 0, row.crankOutputZ())).Within(row.sample(t0).crank)
+	mounts := map[string]maths.Subspace{"mount": maths.Local(), "crank-output": output}
 	if row.hasBlock() {
 		mounts["left-deck"], mounts["right-deck"] = e.headFrame(-1), e.headFrame(1)
 	}
@@ -216,6 +220,13 @@ func (row VEngineAssembly) madeAt(from seed, detail string) (good, error) {
 			return good{}, err
 		}
 		output.native = append(output.native, layers...)
+	}
+	for _, rotor := range row.rotors() {
+		layers, err := makeLayer(rotor.name, rotor.draw)
+		if err != nil {
+			return good{}, err
+		}
+		add(layers, rotor.motion)
 	}
 	return output, nil
 }
