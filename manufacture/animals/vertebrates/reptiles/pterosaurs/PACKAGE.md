@@ -21,5 +21,14 @@ take their numbers from `reptiles.Profile`.
 **Start reading at.** `kind.go` for `Lofted`; `wing.go` and
 `membrane.go` for the wing; `cage.go` for the studies' rig.
 
+**From a set.** A set reaches the lofted animal through its reptile
+book, the file an animal recipe names, as it does the bank. The
+pterosaur row takes `standing: true` (on all fours, wings folded, on
+ground) and `gape` (the lower jaw's opening, in radians, from 0 to
+`reptiles.MaxGape`, sixty degrees). `Banked` passes both to `Lofted`.
+They are read only by the `detailed`, `detailed-plain` and
+`detailed-silver` studies, and a standing row takes no bank. A worked
+set is `hatz-standing.yaml` in slayer-sets.
+
 **Notes.** The design of the lofted kind is in
 `doc/bioforms/hatz-next/02-plan.md`.

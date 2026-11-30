@@ -20,7 +20,7 @@ var bankedStudies = []string{"detailed", "detailed-plain", "detailed-silver"}
 // CheckStudy is the study this profile's scaffold will make for a name: the
 // name itself when the scaffold offers it, and the scaffold's first study
 // for an empty name. It refuses a study the scaffold does not offer, and a
-// bank asked of a study that does not take one.
+// bank, standing pose or gape asked of a study that does not take one.
 func (profile Profile) CheckStudy(study string) (string, error) {
 	switch profile.Scaffold {
 	case "pliosaur":
@@ -31,6 +31,9 @@ func (profile Profile) CheckStudy(study string) (string, error) {
 		chosen, err := chooseStudy("pterosaur", study, pterosaurStudies)
 		if err == nil && profile.Bank != 0 && !slices.Contains(bankedStudies, chosen) {
 			return "", fmt.Errorf("reptile: bank is supported only by detailed pterosaur studies")
+		}
+		if err == nil && (profile.Standing || profile.Gape != 0) && !slices.Contains(bankedStudies, chosen) {
+			return "", fmt.Errorf("reptile: standing and gape are supported only by detailed pterosaur studies")
 		}
 		return chosen, err
 	default:
