@@ -12,7 +12,7 @@ package pterosaurs
 // None is a measurement of one individual. The Hatz holotype is a
 // fragmentary skull and a proximal humerus (Averianov 2014, PMC4141157).
 // The wing chain's four bone lengths are not here: the rig keeps the
-// ones in hatz_source_next.go, authored in the earlier study.
+// ones in source_rig.go, which are authored.
 
 // Skull and neck.
 const (

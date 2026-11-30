@@ -6,8 +6,8 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// Source: hatz_source_next.go (4266c3c7d), with bone lengths from
-// 3a07cb07d. The motions and lengths are authored.
+// hatzSourceBones are the four bone lengths of the wing chain. The motions
+// and the lengths are authored.
 var hatzSourceBones = [4]float64{.85, 1.02, 1.11, 1.39}
 
 func hatzSourceJoints(phase, side float64) []maths.Vec {

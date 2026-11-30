@@ -79,7 +79,7 @@ func (recipe Recipe) Build(phase float64) ([]thing.Thing, error) {
 
 // maxPhase is the largest phase, in radians, a recipe takes. It is a
 // numerical bound that keeps the pose maths stable, not a biological one.
-const maxPhase = 100000.0 // defined: the bound the scene recipe has always held
+const maxPhase = 100000.0 // defined: the bound the scene recipe sets
 
 // CheckPhase refuses a phase that is not a finite number within the bound.
 // A phase is an illustrative input in radians; it is not a time or a gait.
