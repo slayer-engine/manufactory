@@ -1,4 +1,4 @@
-package hatzegopteryx
+package pterosaurs
 
 import (
 	"fmt"

@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/hatzegopteryx"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pliosaurs"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pterosaurs"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -102,13 +102,13 @@ func (row reptileStudy) made(from seed) (good, error) {
 	case "pterosaur":
 		switch row.study {
 		case "composite":
-			parts, err = hatzegopteryx.NewComposite(p, p.Fold, p.Seconds, maths.Local())
+			parts, err = pterosaurs.NewComposite(p, p.Fold, p.Seconds, maths.Local())
 		case "cage":
-			parts, err = hatzegopteryx.NewCage(p, p.Fold, p.Seconds, maths.Local())
+			parts, err = pterosaurs.NewCage(p, p.Fold, p.Seconds, maths.Local())
 		case "density":
 			parts, err = hatzDensity(p, p.Phase, true, maths.Local())
 		case "soaring":
-			parts, err = hatzegopteryx.NewSoaring(p, maths.Local())
+			parts, err = pterosaurs.NewSoaring(p, maths.Local())
 		case "detailed":
 			return bankedPterosaur(p, false, false)
 		case "detailed-plain":
@@ -130,9 +130,13 @@ func (row reptileStudy) made(from seed) (good, error) {
 // bankedPterosaur applies the authored bank about the animal's forward axis
 // before the scene places or turns it. It is a fixed pose, not flight physics.
 func bankedPterosaur(profile reptiles.Profile, plain, silver bool) (good, error) {
-	made, err := (pterosaurKind{plain: plain, silver: silver}).build(profile.Phase)
-	if err != nil || profile.Bank == 0 {
-		return made, err
+	things, err := (pterosaurs.Lofted{Plain: plain, Silver: silver}).Build(profile.Phase)
+	if err != nil {
+		return good{}, err
+	}
+	made := good{native: things}
+	if profile.Bank == 0 {
+		return made, nil
 	}
 	bank := maths.NewSubspace(maths.Vec{}, maths.Rotation(maths.XAxis, profile.Bank), 1)
 	for i := range made.native {
