@@ -18,6 +18,56 @@ func turned(point geom.Vec3) maths.Vec {
 	return maths.V(point[0], point[2], -point[1])
 }
 
+// barkMaterial is the number ninja's tube is given for its material.
+const barkMaterial = 2
+
+// lengthOf is the distance from the origin to v.
+func lengthOf(v geom.Vec3) float64 { return math.Sqrt(v.Dot(v)) }
+
+// orientedTube is ninja's tube of sides from one point to another, with a
+// radius at each end and no cap. It is the truth a tube's wall is held to.
+func orientedTube(from, to geom.Vec3, r0, r1 float64, sides int, material int) []geom.Triangle {
+	axis := to.Sub(from).Normalize()
+
+	var u geom.Vec3
+	if math.Abs(axis[0]) < 0.9 {
+		u = geom.Vec3{1, 0, 0}
+	} else {
+		u = geom.Vec3{0, 1, 0}
+	}
+
+	u = u.Sub(axis.Scale(u.Dot(axis))).Normalize()
+	v := axis.Cross(u)
+
+	ring := func(centre geom.Vec3, r float64, side int) geom.Vec3 {
+		angle := 2 * math.Pi * float64(side) / float64(sides)
+		uscale := u.Scale(math.Cos(angle) * r)
+		vscale := v.Scale(math.Sin(angle) * r)
+		return centre.Add(uscale).Add(vscale)
+	}
+
+	var triangles []geom.Triangle
+	for side := 0; side < sides; side++ {
+		b0 := ring(from, r0, side)
+		b1 := ring(from, r0, side+1)
+		t0 := ring(to, r1, side)
+		t1 := ring(to, r1, side+1)
+
+		triangles = append(triangles, geom.Triangle{
+			V:        [3]geom.Vec3{b0, b1, t0},
+			Material: material,
+		})
+		if r1 > 0 {
+			triangles = append(triangles, geom.Triangle{
+				V:        [3]geom.Vec3{b1, t1, t0},
+				Material: material,
+			})
+		}
+	}
+
+	return triangles
+}
+
 // back is turned, undone.
 func back(point maths.Vec) geom.Vec3 {
 	return geom.Vec3{point.X, -point.Z, point.Y}

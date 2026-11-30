@@ -1,6 +1,9 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufacture/branching"
+import (
+	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/maths/noise"
+)
 
 // seed is what a thing grows from: the number that makes one spruce
 // differ from the next. the same seed is the same thing every time, on
@@ -22,10 +25,22 @@ func sow(number uint64) seed {
 // made is whether the seed was sown.
 func (from seed) made() bool { return from.sown }
 
+// unit is a number from zero up to one, the same for the same seed and the same
+// three whole numbers.
+func unit(seed uint64, a, b, c int) float64 {
+	z := seed + noise.Golden*uint64(a+1) +
+		0xbf58476d1ce4e5b9*uint64(b+1) + 0x94d049bb133111eb*uint64(c+1)
+	return noise.Stirred(z)
+}
+
+// across is unit moved to run from minus one to one.
+func across(seed uint64, a, b, c int) float64 {
+	return 2*unit(seed, a, b, c) - 1
+}
+
 // draw is a share, from zero up to but not one, that is the same for the same
 // seed and the same three places: which part, which of those, and which number
-// of it. it is unit, which conifer_proper.go declares and the kernel mirrors,
-// so the arithmetic is written once.
+// of it. it is unit, so the arithmetic is written once.
 func (from seed) draw(part, index, which int) float64 {
 	return unit(from.number, part, index, which)
 }
