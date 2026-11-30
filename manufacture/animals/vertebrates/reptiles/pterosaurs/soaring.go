@@ -1,4 +1,4 @@
-package hatzegopteryx
+package pterosaurs
 
 import (
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"

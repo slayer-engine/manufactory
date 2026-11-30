@@ -1,4 +1,4 @@
-package manufacture
+package pterosaurs
 
 import (
 	"github.com/janearc/slayer/maths"

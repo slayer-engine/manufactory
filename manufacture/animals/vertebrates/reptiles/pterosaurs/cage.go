@@ -1,5 +1,7 @@
-// Package hatzegopteryx constructs the articulated cage and wing study.
-package hatzegopteryx
+// Package pterosaurs constructs pterosaurs from the reptile profile book: the
+// articulated cage and wing studies of Hatzegopteryx, and the profile-driven
+// lofted animal with its membrane.
+package pterosaurs
 
 import (
 	"fmt"

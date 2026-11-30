@@ -1,41 +1,35 @@
-package manufacture
+package pterosaurs
 
 import (
 	"fmt"
 	"math"
-	"time"
 
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// pterosaurKind is a pterosaur in the manner of Hatzegopteryx: an
+// Lofted is a pterosaur in the manner of Hatzegopteryx: an
 // azhdarchid with a long toothless beak, a heavy neck and long, narrow
 // wings. It is an original model made of parts, a skull and a hinged jaw,
 // a lofted trunk and neck, bones and joints along the earlier study's
 // wing chain, hind limbs, and two panels of membrane per wing that pleat
 // and fold with the skeleton. Its proportions are authored hypotheses
-// and are marked in pterosaur_proportions.go; it is not an approved
+// and are marked in proportions.go; it is not an approved
 // reconstruction. The design is in doc/bioforms/hatz-next/02-plan.md.
 //
-// The wingbeat has the three second period of the earlier study. A
-// standing kind is on all fours with its wings folded; a gape opens the
-// jaw.
-type pterosaurKind struct {
-	// standing puts the animal on the ground on all fours, wings folded.
-	standing bool
-	// gape is how far the lower jaw is open, in radians.
-	gape float64
-	// plain selects an untextured membrane where rest-space paint is unavailable.
-	plain bool
-	// silver is an invented cool, pale reflected appearance, not emission.
-	silver bool
+// A standing animal is on all fours with its wings folded; a gape opens
+// the jaw.
+type Lofted struct {
+	// Standing puts the animal on the ground on all fours, wings folded.
+	Standing bool
+	// Gape is how far the lower jaw is open, in radians.
+	Gape float64
+	// Plain selects an untextured membrane where rest-space paint is unavailable.
+	Plain bool
+	// Silver is an invented cool, pale reflected appearance, not emission.
+	Silver bool
 }
-
-// pterosaurPeriod is the wingbeat's period in seconds, as in the earlier
-// study.
-const pterosaurPeriod = 3.0
 
 // pterosaurHeadGape is how far the head study's lower jaw is open, in
 // radians: about twelve degrees. Authored.
@@ -45,52 +39,27 @@ const pterosaurHeadGape = .21
 // standing animal, in metres.
 const pterosaurGroundHalf = 40.0
 
-// made is the animal at rest in the glide pose.
-func (kind pterosaurKind) made(from seed) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
-	return kind.build(0)
-}
-
-// madeAtTime is the animal at a time in its wingbeat.
-func (kind pterosaurKind) madeAtTime(from seed, detail string,
-	at time.Duration) (good, error) {
-	if !from.made() {
-		return good{}, errGood
-	}
-	if detail != "quick" {
-		return good{}, fmt.Errorf("pterosaur: unsupported detail %q",
-			detail)
-	}
-	return kind.build(2 * math.Pi * at.Seconds() / pterosaurPeriod)
-}
-
-// build is the animal at a wingbeat phase, in radians.
-func (kind pterosaurKind) build(phase float64) (good, error) {
+// Build is the animal at a wingbeat phase, in radians, as its things.
+func (kind Lofted) Build(phase float64) ([]thing.Thing, error) {
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
-		return good{}, fmt.Errorf("pterosaur: invalid phase")
+		return nil, fmt.Errorf("pterosaur: invalid phase")
 	}
-	pose := pterosaurFlight(phase, kind.gape)
-	if kind.standing {
-		pose = pterosaurStanding(kind.gape)
+	pose := pterosaurFlight(phase, kind.Gape)
+	if kind.Standing {
+		pose = pterosaurStanding(kind.Gape)
 	}
 	looks := newPterosaurLooks()
-	if kind.silver {
+	if kind.Silver {
 		looks = silverPterosaurLooks()
 	}
-	if kind.plain {
+	if kind.Plain {
 		looks.membrane.Texture = nil
 	}
 	pieces := pose.pieces(looks)
-	if kind.standing {
+	if kind.Standing {
 		pieces = append(pieces, groundPiece())
 	}
-	things, err := thingsOf(pieces)
-	if err != nil {
-		return good{}, err
-	}
-	return good{native: things}, nil
+	return thingsOf(pieces)
 }
 
 // groundPiece is a flat square of ground under a standing animal.

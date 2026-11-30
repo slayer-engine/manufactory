@@ -1,4 +1,4 @@
-package manufacture
+package pterosaurs
 
 // The proportions of the pterosaur, in metres and radians. Each says
 // where it came from, in one of three words.
