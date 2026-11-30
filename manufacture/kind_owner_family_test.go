@@ -76,3 +76,55 @@ func TestAnimalKindsNameTheirFamily(t *testing.T) {
 		}
 	}
 }
+
+// TestTorsoMakerOwnerIsPrimates checks that the adult torso's row says the
+// primates package built it, both by its maker and through its kind.
+func TestTorsoMakerOwnerIsPrimates(t *testing.T) {
+	want := packagePath[primates.Human]()
+	if got := (torsoMaker{}).owner(); got != want || !strings.HasSuffix(got, "/mammals/primates") {
+		t.Errorf("torso maker owner %q, want %q", got, want)
+	}
+	row, err := AdultTorso(primates.Adult())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := row.Owner(); got != want {
+		t.Errorf("adult torso kind owner %q, want %q", got, want)
+	}
+}
+
+// TestTorsoMakerOwnerIsNotManufacture is the anti-test of the torso's
+// owner: the answer is not the package that only declares the row.
+func TestTorsoMakerOwnerIsNotManufacture(t *testing.T) {
+	if got := (torsoMaker{}).owner(); got == packagePath[kind]() {
+		t.Errorf("torso maker owner %q is manufacture's own", got)
+	}
+}
+
+// TestTheOwnerGuardCoversTheAnimalsOutsideTheTable checks that the makers
+// that are animals but have no registered name are in the animal family,
+// so that the guard on the owner of an animal sees them, and that each
+// names its own family's package.
+func TestTheOwnerGuardCoversTheAnimalsOutsideTheTable(t *testing.T) {
+	for _, how := range []maker{squidKind{}, theropodKind{}, coralMaker{}, torsoMaker{}} {
+		if got := familyOf(how); got != "animal" {
+			t.Errorf("%T is of the family %q, want animal", how, got)
+		}
+		if ownedByManufacture("study", how) {
+			t.Errorf("%T answers with manufacture's own package", how)
+		}
+	}
+}
+
+// TestAMakerOutsideTheAnimalFamilyIsNotGuarded is the anti-test of the check
+// above: a row with no family, and a name that does not begin adult, is not
+// called an animal, so that it is the family list that puts a maker under
+// the guard.
+func TestAMakerOutsideTheAnimalFamilyIsNotGuarded(t *testing.T) {
+	if got := familyOf(unownedAnimal{}); got != "other" {
+		t.Errorf("a maker nobody knows has the family %q", got)
+	}
+	if ownedByManufacture("coral", unownedAnimal{}) {
+		t.Error("a maker outside the animal family was guarded")
+	}
+}

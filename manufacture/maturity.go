@@ -219,7 +219,8 @@ func familyOf(how maker) string {
 		return "scale reference"
 	case whaleSwim, whaleStill, reptileStudy, sealKind,
 		birdKind, fishRow, snakeKind, sauropodKind, adultHumanStudy,
-		adultHumanReachClip, adultIrisStudy, chestMaterialStudy, nativeChestStudy:
+		adultHumanReachClip, adultIrisStudy, chestMaterialStudy, nativeChestStudy,
+		squidKind, theropodKind, coralMaker, torsoMaker:
 		return "animal"
 	case tissueStudy:
 		return "material study"
