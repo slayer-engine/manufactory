@@ -11,8 +11,8 @@ import (
 // sleeve of needles, which the GPU traces with its own ray queries. The
 // lines below are what each conifer in the book made, as `catalogue hash
 // --books --seeds 1,2 --match '^plant/conifer'` printed them: how many
-// things it made, and a SHA-256 of every corner, face, placement and
-// material name. A change to how a conifer is grown shows as a changed
+// things it made, and a SHA-256 of every field of every material and shape,
+// and every placement. A change to how a conifer is grown shows as a changed
 // line, and so does a change to what it refuses.
 
 // refusedShoot is what a conifer with no loose shoot says to being asked
@@ -31,32 +31,32 @@ type recording struct {
 // recorded is every conifer of the book, and its shoot, at seeds 1 and 2.
 var recorded = []recording{
 	{"coast-redwood", false, 1,
-		"2 03124de4fe177bd47001d55b60b7487153154f5aff9e9f75891abcbf6acf9751"},
+		"2 bc25003cdc2941a0c6121c04f9bf8ff53104950f1bccd8d675097da27f5becd6"},
 	{"coast-redwood", true, 1,
-		"2 1f20cb6750cedcc0d4f4289d74bd704f5b9590a71b101cb617ff9b595630925a"},
+		"2 2b30b6973a6bc8cf56b2d143313af3219a8003e30e0009a462dd5fc30b7f957d"},
 	{"coast-redwood", false, 2,
-		"2 618345713a4bfa0aa2d9aaaeacc02db98b9cc49e4f122a49e0a4dc95f6e5b40a"},
+		"2 6794c232d31e3c1f716e5c3694b54bdd95dc2d34d43484d449bdf1110ffb7b02"},
 	{"coast-redwood", true, 2,
-		"2 07db866fe71bc4af7ffbb6640fdb36962db1d4716b21527e63a066f4a9f6f21d"},
+		"2 b3488dc9d882b86b553bc61e1a4bcd3e17677c96051e24aed250a53c05301f9d"},
 	{"giant-sequoia", false, 1,
-		"2 56e06c9e4003221c4b8c950978fd00abac66e137be79cccbcfab49843ce76940"},
+		"2 3f5b960b5e9c4d6c2ffd8df9b0dcf781dd83a8151c83893f51d3b61aa9658f63"},
 	{"giant-sequoia", true, 1,
-		"2 6b87baf0e7ca24f644dab068591d0cfcd302438337939baaef1c5eb442b72390"},
+		"2 ffd65a8f99cc0a2ca17e16629b4ccd33ef3fc0f0b635861979fe9048063cbcc2"},
 	{"giant-sequoia", false, 2,
-		"2 ad5ebe7bec49d10f7af6b4426df3a4959954059239c20f1bda59af6cbd77989f"},
+		"2 c4ae6f3bc22ae138fe1faec6ae8ff5e5fdbec12beae873545d9cf64bc9b4ce9e"},
 	{"giant-sequoia", true, 2,
-		"2 74acb6ab46b718fb8efb6557fbc196d35ace098fa667226033dea506ce665594"},
+		"2 8a428e30579763df1a6616e23724ea6b360025935049acbe2f03564e5a29b788"},
 	{"norway", false, 1,
-		"2 77e74509f7a46b43c7ce28e4fba4039186291b3879c1200bebb626c83e7a02d8"},
+		"2 2045a074b3b44cd602f832f426ca2d8d584e11f1de1ddf9dcad9cd4a45cf2bfe"},
 	{"norway", true, 1, fmt.Sprintf(refusedShoot, "norway")},
 	{"norway", false, 2,
-		"2 eab3989710fd1b547df8b2a0d11ccbd9fe6b0bfdb4f69a352eac8555d919b38e"},
+		"2 90e3654f101e921fb02ec4cac723d3338a8d0b19e4c4a73cbf68b3bbc2903f00"},
 	{"norway", true, 2, fmt.Sprintf(refusedShoot, "norway")},
 	{"spruce", false, 1,
-		"2 f3b840bde638e7b9c78f1fe7c2702af141968b1a4cae0a91f9b4ca4a25b369d9"},
+		"2 fd1311ee9f8a144e82b178edc7722152eb46416db806b4f8218034e1b18b5636"},
 	{"spruce", true, 1, fmt.Sprintf(refusedShoot, "spruce")},
 	{"spruce", false, 2,
-		"2 1a5b26cd9c99a55e919aa53a49ec891fd5c0e5f67885cc712c91724b4a9e4ada"},
+		"2 d0e34066b2385efcc156359e151e0787bfe0aafb59984f97bdc1b3924b1f5570"},
 	{"spruce", true, 2, fmt.Sprintf(refusedShoot, "spruce")},
 }
 
