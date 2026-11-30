@@ -1,4 +1,4 @@
-# Metres and display-time hertz. See sets/gadgets/propulsion/README.md for evidence and views.
+# Metres and display-time hertz. See sets/gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
 version: gadget-assembly/v1
 name: ge-lm500
 title: "GE LM500 marine gas turbine"

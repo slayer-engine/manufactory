@@ -1,4 +1,4 @@
-# Metres and display-time hertz. See sets/gadgets/propulsion/README.md for evidence and views.
+# Metres and display-time hertz. See sets/gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
 version: gadget-assembly/v1
 name: f135-power-unit
 title: "Pratt & Whitney F135 CTOL rotating display"
