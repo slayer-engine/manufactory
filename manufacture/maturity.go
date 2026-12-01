@@ -244,6 +244,8 @@ func familyOf(how maker) string {
 		return "site equipment"
 	case truck:
 		return "truck"
+	case *builtinVehicle:
+		return "vehicle"
 	case beamhead, spot, maser:
 		return "light"
 	case fire, pyre, log, can:
