@@ -227,25 +227,31 @@ func (p *floweringPlant) brugmansia(from seed) {
 }
 
 func (p *floweringPlant) magnolia(from seed) {
-	for i := range 11 {
-		a := fullTurn * float64(i) / 11
+	for i := range 12 {
+		a := fullTurn * float64(i) / 12
 		out := gardenDirection(a)
-		middle := out.Scale(.61).Add(maths.V(0, 1.41, 0))
-		end := out.Scale(1.04 + 1.27*from.draw(1, i, 0)).Add(maths.V(0, 2.60+2.05*from.draw(1, i, 1), 0))
-		p.limb(.10, maths.V(0, 0, 0), middle, end)
+		root := out.Scale(.11 + .10*from.draw(1, i, 4))
+		middle := out.Scale(.51).Add(maths.V(0, 1.27, 0))
+		end := out.Scale(.9 + 1.35*from.draw(1, i, 0)).Add(maths.V(0, 2.55+1.76*from.draw(1, i, 1), 0))
+		p.limb(.054, root, middle, end)
 		for j := range 13 {
-			at := middle.Add(end.Sub(middle).Scale(.15 + .85*float64(j)/13))
+			at := middle.Add(end.Sub(middle).Scale(.12 + .88*float64(j)/13))
 			dir := gardenDirection(a + 2.39996*float64(j))
-			tip := at.Add(dir.Scale(.31 + .34*from.draw(2, i, j))).Add(maths.V(0, .14, 0))
-			p.stem(at, tip, .007)
-			f := flowering.At(tip, maths.YAxis.Add(dir.Scale(.71)), a)
-			n := 14 + int(4*from.draw(3, i, j))
-			for k := range n {
-				ang := fullTurn * float64(k) / float64(n)
-				p.flat(flowerPetal, f.Radial(.004, ang, 0), f.Radial(1, ang, 0).Sub(f.Centre), f.Axis,
-					.039+.009*from.draw(4, j, k), .012, .013+.009*float64(k%2), 0)
+			fork := at.Add(dir.Scale(.17 + .17*from.draw(2, i, j))).Add(maths.V(0, .10, 0))
+			p.stem(at, fork, .005)
+			for spur := range 3 {
+				side := gardenDirection(a + 2.40*float64(j) + .87*float64(spur-1))
+				tip := fork.Add(side.Scale(.18 + .19*from.draw(i, j, spur))).Add(maths.V(0, .09+.16*from.draw(3, j, spur), 0))
+				p.stem(fork, tip, .0027)
+				f := flowering.At(tip, maths.YAxis.Add(side.Scale(.71)), a)
+				n := 14 + int(4*from.draw(3, i, j))
+				for k := range n {
+					ang := fullTurn * float64(k) / float64(n)
+					p.flat(flowerPetal, f.Radial(.004, ang, 0), f.Radial(1, ang, 0).Sub(f.Centre), f.Axis,
+						.040+.010*from.draw(4, j, k), .013, .013+.009*float64(k%2), 0)
+				}
+				p.meshes[flowerThroat] = flowering.Spindle[face](p.meshes[flowerThroat], tip, tip.Add(f.Axis.Scale(.018)), .0043)
 			}
-			p.meshes[flowerThroat] = flowering.Spindle[face](p.meshes[flowerThroat], tip, tip.Add(f.Axis.Scale(.018)), .0043)
 		}
 	}
 }

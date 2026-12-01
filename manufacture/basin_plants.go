@@ -84,7 +84,7 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 				bud := base.Add(splay).Add(maths.V(0, -.16+.50*sub.draw(0, 0, 1), 0))
 
 				addBough(5, woodJoint{base, .006}, woodJoint{bud, .0027})
-				for spray := range 4 {
+				for spray := range 8 {
 					spin := fullTurn * sub.draw(3, spray, 0)
 					reach := .048 + .24*sub.draw(3, spray, 1)
 					shoot := gardenDirection(spin).Scale(reach).Add(maths.V(0, .14*sub.swing(3, spray, 2), 0))

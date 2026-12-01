@@ -37,10 +37,14 @@ func (flowers *cherrySurfaces) dress(plant *good, smooth bool) {
 	}
 }
 
-func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint int, detailed bool) {
+func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint int, detailed, compact bool) {
 	r := diameter * .5
 	if !detailed {
-		flowers[tint] = flowering.Corolla[face](flowers[tint], f, r, 5)
+		if compact {
+			flowers[tint] = flowering.CompactCorolla[face](flowers[tint], f, r, 5)
+		} else {
+			flowers[tint] = flowering.Corolla[face](flowers[tint], f, r, 5)
+		}
 		return
 	}
 	for i := range 5 {
@@ -74,8 +78,8 @@ func (flowers *cherrySurfaces) umbel(from seed, base, axis maths.Vec, wood, deta
 		if wood {
 			flowers[cherryCalyx] = flowering.Spindle[face](flowers[cherryCalyx], base, tip, .00065)
 		}
-		flowers.bloom(flowering.At(tip, normal, fullTurn*from.draw(2, i, 3)), .032+.016*from.draw(2, i, 4),
-			bloomColour(from.draw(2, i, 5)), detailed)
+		flowers.bloom(flowering.At(tip, normal, fullTurn*from.draw(2, i, 3)), .038+.015*from.draw(2, i, 4),
+			bloomColour(from.draw(2, i, 5)), detailed, !wood)
 	}
 }
 

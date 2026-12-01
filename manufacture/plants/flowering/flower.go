@@ -59,11 +59,20 @@ func petal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch flo
 // Corolla preserves the outline and cup of a free-petalled flower at a
 // distance. Each simplified mesh represents one flower.
 func Corolla[F geometry.Triangle](dst []F, f Frame, radius float64, lobes int) []F {
-	border := make([]maths.Vec, 3*lobes)
+	return corolla(dst, f, radius, lobes, 3)
+}
+
+// CompactCorolla keeps one tip and one notch per lobe for distant crowns.
+func CompactCorolla[F geometry.Triangle](dst []F, f Frame, radius float64, lobes int) []F {
+	return corolla(dst, f, radius, lobes, 2)
+}
+
+func corolla[F geometry.Triangle](dst []F, f Frame, radius float64, lobes, segments int) []F {
+	border := make([]maths.Vec, segments*lobes)
 	for i := range border {
 		angle := 2 * math.Pi * float64(i) / float64(len(border))
 		r := radius
-		if i%3 == 0 {
+		if i%segments == 0 {
 			r *= .51
 		}
 		border[i] = f.Radial(r, angle, .25*r)
