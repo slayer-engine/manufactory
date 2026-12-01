@@ -35,13 +35,25 @@ func (f Frame) Radial(radius, angle, depth float64) maths.Vec {
 // Petal forms a spoon-shaped petal with an optional apical notch.
 // Length is along Across and Width is the full breadth.
 func Petal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch float64) []F {
-	points := [8][3]float64{{0, 0, 0}, {.44, -.42, .09}, {.77, -.5, .49}, {1, -.27, 1},
-		{1 - notch, 0, .74}, {1, .27, 1}, {.77, .5, .49}, {.44, .42, .09}}
-	border := make([]maths.Vec, len(points))
-	for i, p := range points {
-		border[i] = f.Point(p[0]*length, p[1]*width, p[2]*curl)
+	return petal(dst, f, length, width, curl, notch, 12)
+}
+
+// DetailedPetal resolves the rounded margin and apical notch in close views.
+func DetailedPetal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch float64) []F {
+	return petal(dst, f, length, width, curl, notch, 32)
+}
+
+func petal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch float64, segments int) []F {
+	border := make([]maths.Vec, segments)
+	for i := range border {
+		angle := 2 * math.Pi * float64(i) / float64(segments)
+		s, c := math.Sincos(angle)
+		x := .5 + .5*c
+		y := .5 * s * (.38 + .73*x)
+		dip := notch * math.Exp(-40*(1-c)) * c * c
+		border[i] = f.Point((x-dip)*length, y*width, curl*(x*x+.30*y*y))
 	}
-	return lens(dst, border, f.Point(.64*length, 0, .11*curl), f.Axis.Scale(.033*width))
+	return lens(dst, border, f.Point(.54*length, 0, .20*curl), f.Axis.Scale(.028*width))
 }
 
 // Corolla preserves the outline and cup of a free-petalled flower at a

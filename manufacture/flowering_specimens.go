@@ -54,7 +54,11 @@ func (kind floweringSpecimen) made(from seed) (good, error) {
 	}
 	for role, faces := range p.meshes {
 		if len(faces) > 0 {
-			p.parts = append(p.parts, part{shape: gardenSkin(faces), space: maths.Local(), of: slot(role)})
+			var shape form = gardenSkin(faces)
+			if slot(role) != flowerThroat {
+				shape = botanicalSkin(faces)
+			}
+			p.parts = append(p.parts, part{shape: shape, space: maths.Local(), of: slot(role)})
 		}
 	}
 	return p.good, nil
@@ -105,7 +109,13 @@ func (p *floweringPlant) jacaranda(from seed) {
 					side := gardenDirection(a + float64(n)*math.Pi*.5 + .4)
 					bloom := rachis.Add(side.Scale(.096 + .06*from.draw(j, k, n)))
 					p.stem(rachis, bloom, .0011)
-					p.cup(bloom, side.Add(maths.YAxis.Scale(.52)), .042, .015, float64(n))
+					for flower := range 3 {
+						tip := bloom.Add(side.Cross(maths.YAxis).Scale(.023 * float64(flower-1)))
+						if flower != 1 {
+							p.stem(bloom, tip, .0009)
+						}
+						p.cup(tip, side.Add(maths.YAxis.Scale(.45+.16*float64(flower))), .046, .019, float64(n))
+					}
 				}
 			}
 			if j%3 == 0 {

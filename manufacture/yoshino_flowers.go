@@ -25,10 +25,14 @@ func cherryFinishes() looks {
 	}
 }
 
-func (flowers *cherrySurfaces) dress(plant *good) {
+func (flowers *cherrySurfaces) dress(plant *good, smooth bool) {
 	for i, shapes := range flowers {
 		if len(shapes) > 0 {
-			plant.parts = append(plant.parts, part{shape: gardenSkin(shapes), space: maths.Local(), of: cherryWhite + slot(i)})
+			var mesh form = gardenSkin(shapes)
+			if smooth && i <= cherryCalyx {
+				mesh = botanicalSkin(shapes)
+			}
+			plant.parts = append(plant.parts, part{shape: mesh, space: maths.Local(), of: cherryWhite + slot(i)})
 		}
 	}
 }
@@ -44,7 +48,7 @@ func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint i
 		at := flowering.At(f.Radial(.093*r, a, 0), f.Axis, 0)
 		at.Across = f.Radial(1, a, 0).Sub(f.Centre)
 		at.Side = at.Axis.Cross(at.Across)
-		flowers[tint] = flowering.Petal[face](flowers[tint], at, .93*r, .79*r, .27*r, .16)
+		flowers[tint] = flowering.DetailedPetal[face](flowers[tint], at, .93*r, .79*r, .27*r, .16)
 		// Five small calyx lobes sit below the petals.
 		at.Centre = at.Centre.Sub(f.Axis.Scale(.10 * r))
 		flowers[cherryCalyx] = flowering.Petal[face](flowers[cherryCalyx], at, .31*r, .16*r, -.16*r, 0)
@@ -83,7 +87,7 @@ func (yoshinoBlossom) made(from seed) (good, error) {
 	root := maths.V(0, .018, 0)
 	flowers[cherryCalyx] = flowering.Spindle[face](flowers[cherryCalyx], maths.V(-.035, 0, 0), root, .0023)
 	flowers.umbel(from, root, maths.V(.12, .85, -.35).Unit(), true, true)
-	flowers.dress(&plant)
+	flowers.dress(&plant, true)
 	return plant, nil
 }
 
@@ -108,6 +112,6 @@ func (fallenCherryPetals) made(from seed) (good, error) {
 			flowers[i] = flowering.Petal[face](flowers[i], f, .012+.011*draw.draw(0, 0, 5), .012, .004, .18)
 		}
 	}
-	flowers.dress(&plant)
+	flowers.dress(&plant, true)
 	return plant, nil
 }

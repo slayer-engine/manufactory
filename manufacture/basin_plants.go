@@ -12,6 +12,11 @@ type gardenSkin surface
 
 func (skin gardenSkin) skin(cut) surface { return surface(skin) }
 
+type botanicalSkin surface
+
+func (skin botanicalSkin) skin(cut) surface               { return surface(skin) }
+func (botanicalSkin) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
+
 type yoshinoCherry struct{}
 
 const (
@@ -95,7 +100,7 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 		}
 	}
 	plant.parts = append(plant.parts, part{shape: wood, space: maths.Local(), of: cherryBark})
-	flowers.dress(&plant)
+	flowers.dress(&plant, false)
 	return plant, nil
 }
 
