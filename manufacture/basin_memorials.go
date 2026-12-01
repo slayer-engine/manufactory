@@ -198,7 +198,12 @@ func jeffersonBronze(b *gadgetAssembly, floor float64) {
 }
 
 func kingMemorial(b *gadgetAssembly, from seed) {
-	monumentDisc(b, -.19, 17.75, .19, monumentBase)
+	// Continue the plaza below its paving grade. The shore around the
+	// terrace falls away in the terrain model, exposing its foundation.
+	monumentRound(b, maths.V(0, -2.30, 0), monumentBase,
+		[2]float64{0, 0}, [2]float64{19.7, 0},
+		[2]float64{19.1, .64}, [2]float64{17.75, 2.10},
+		[2]float64{17.75, 2.30}, [2]float64{0, 2.30})
 	for _, side := range []float64{-1, 1} {
 		block := graniteBlockOf(from.sprout(21, int(side+1)), side, 7.5, 8.2, 6.4)
 		at := maths.NewSubspace(maths.V(side*6.02, -.17, 15.1),
