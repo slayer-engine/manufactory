@@ -57,12 +57,12 @@ const (
 	// handLength and the standing wrist target are in metres.
 	// Authored: the manus is planted a little ahead of the shoulder.
 	standWristX      = .62
-	standWristHeight = .17
+	standWristHeight = .25
 	standWristSpread = .52
 	// standAnkleX, standAnkleHeight and standAnkleSpread place the
 	// planted ankle. Authored.
 	standAnkleX      = -.95
-	standAnkleHeight = .13
+	standAnkleHeight = .175
 	standAnkleSpread = .34
 )
 

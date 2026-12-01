@@ -46,6 +46,7 @@ type VEngineThrow struct {
 	cheekHalf, seatHalf, pitchHalf float64
 }
 
+// NewVEngineThrow makes the shared crank and two linkages from a display specification.
 func NewVEngineThrow(spec VEngineDisplaySpec) (VEngineThrow, error) {
 	if err := spec.check(); err != nil {
 		return VEngineThrow{}, err
