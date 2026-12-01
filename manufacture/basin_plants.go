@@ -37,9 +37,12 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	collar := maths.V(0, .68, 0).Add(lean.Scale(-.57))
 	trunkBend := maths.V(0, 1.39, 0).Add(lean.Scale(.29))
 	fork := maths.V(0, 1.85+from.draw(0, 0, 2)*.38, 0).Add(lean)
-	cherryWood(&build, maths.V(0, -.06, 0), collar, .31, .225)
-	cherryWood(&build, collar, trunkBend, .225, .189)
-	cherryWood(&build, trunkBend, fork, .189, .153)
+	trunkSides := 10
+	if detail == "demo" {
+		trunkSides = 18
+	}
+	cherryBough(&build, trunkSides, woodJoint{maths.V(0, -.10, 0), .31},
+		woodJoint{collar, .225}, woodJoint{trunkBend, .189}, woodJoint{fork, .153})
 	for i := range 5 {
 		a := gardenDirection(fullTurn * float64(i) / 5)
 		cherryWood(&build, collar.Scale(.21), a.Scale(.58).Add(maths.V(0, -.075, 0)), .10, .028)
@@ -66,10 +69,8 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 		endPath := gardenDirection(heading + .58*from.swing(1, i, 4)).Scale(1.52 + .78*from.draw(1, i, 3))
 		upper := elbow.Add(endPath.Scale(.60)).Sub(sway.Scale(.43)).Add(maths.V(0, rise*.67, 0))
 		end := elbow.Add(endPath).Add(maths.V(0, rise*.98, 0))
-		cherryWood(&build, start, knee, .135, .113)
-		cherryWood(&build, knee, elbow, .113, .087)
-		cherryWood(&build, elbow, upper, .087, .057)
-		cherryWood(&build, upper, end, .057, .037)
+		cherryBough(&build, 10, woodJoint{start, .135}, woodJoint{knee, .113},
+			woodJoint{elbow, .087}, woodJoint{upper, .057}, woodJoint{end, .037})
 		for j := range 4 {
 			base := elbow.Add(upper.Sub(elbow).Scale(.2 + float64(j)*.27))
 			if j >= 2 {
@@ -78,8 +79,7 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 			direction := gardenDirection(heading + (float64(j)-1.5)*.55 + .21*from.swing(i+2, j, 0))
 			mid := base.Add(direction.Scale(.42 + .27*from.draw(i+2, j, 1))).Add(maths.V(0, .35+from.draw(i+2, j, 2)*.25, 0))
 			tip := mid.Add(direction.Scale(.34 + .49*from.draw(i+2, j, 3))).Add(maths.V(0, .44+from.draw(i+2, j, 4)*.52, 0))
-			cherryWood(&build, base, mid, .038, .020)
-			cherryWood(&build, mid, tip, .020, .007)
+			cherryBough(&build, 8, woodJoint{base, .038}, woodJoint{mid, .020}, woodJoint{tip, .007})
 			for k := range 4 {
 				sub := from.sprout(i*4+j, k)
 				base := mid.Add(tip.Sub(mid).Scale(float64(k) / 4))
@@ -112,6 +112,39 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 		return good{}, build.trouble
 	}
 	return build.object, nil
+}
+
+type woodJoint struct {
+	centre maths.Vec
+	radius float64
+}
+
+// A shared ring through each bend keeps the bark continuous when the
+// stem's direction changes. Carry the radial frame along the stem so
+// corresponding vertices stay on the same side of the branch.
+func cherryBough(b *instrumentAssembly, sides int, joints ...woodJoint) {
+	rings := make([][]maths.Vec, len(joints))
+	radial := maths.XAxis
+	for i, joint := range joints {
+		before := joints[max(0, i-1)].centre
+		after := joints[min(len(joints)-1, i+1)].centre
+		tangent := after.Sub(before).Unit()
+		across := radial.Sub(tangent.Scale(radial.Dot(tangent)))
+		if across.Len() < .1 {
+			across = tangent.Cross(maths.ZAxis)
+		}
+		radial = across.Unit()
+		side := tangent.Cross(radial)
+		ring := make([]maths.Vec, sides)
+		for j := range ring {
+			angle := fullTurn * float64(j) / float64(sides)
+			sine, cosine := math.Sincos(angle)
+			radius := joint.radius * (1 + .034*math.Sin(3*angle+.2*float64(i)))
+			ring[j] = joint.centre.Add(radial.Scale(radius * cosine)).Add(side.Scale(radius * sine))
+		}
+		rings[i] = ring
+	}
+	b.add(alfaLoft{rings}, maths.Local(), cherryBark)
 }
 
 func cherryWood(b *instrumentAssembly, from, to maths.Vec, start, end float64) {
