@@ -36,3 +36,8 @@ a kind, from the kind's own row, and a test fails for an animal or
 human kind that answers manufacture. `digest.go` is the digest that
 `slayer catalogue hash` records for a kind made from a seed. `kinds.go` says the
 numbers in the rows are fiction unless a row says otherwise.
+
+`tree_stages.go` draws the Yoshino cherry, the American elm and the
+London plane at each stage of their year (`TreeStage`, `WithStage`,
+`StagedTree`). A stage an old kind drew is that kind; the new stages'
+shares, colours and litter are authored, and `stageLooks` says each.

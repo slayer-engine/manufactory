@@ -126,25 +126,42 @@ func (yoshinoBlossom) made(from seed) (good, error) {
 
 type fallenCherryPetals struct{}
 
+// The fallen-petal tile's drift: its pockets, the farthest a pocket's
+// middle lies from the tile's, and the widest a pocket spreads, in
+// metres. Authored.
+const (
+	tilePetalPockets = 9   // pockets of petals on one tile
+	tilePetalReach   = .62 // metres from the tile's middle
+	tilePetalSpread  = .22 // metres, the widest a pocket spreads
+)
+
+// made is one tile of fallen Yoshino petals.
 func (fallenCherryPetals) made(from seed) (good, error) {
 	plant := good{dressed: cherryFinishes()}
 	var flowers cherrySurfaces
-	// Seeded drifts have a sparse skirt, with tighter pockets of petals
-	// where wind or a crown overhead concentrates the fall.
-	for pocket := range 9 {
-		x, z := .62*from.swing(4, pocket, 0), .62*from.swing(4, pocket, 1)
+	flowers.drift(from, tilePetalPockets, tilePetalReach, tilePetalSpread)
+	flowers.dress(&plant, true)
+	return plant, nil
+}
+
+// drift lays fallen petals in pockets about the middle. Seeded drifts
+// have a sparse skirt, with tighter pockets of petals where wind or a
+// crown overhead concentrates the fall: each pocket's middle lies within
+// reach, and its petals within spread of it.
+func (flowers *cherrySurfaces) drift(from seed, pockets int,
+	reach, spread float64) {
+	for pocket := range pockets {
+		x, z := reach*from.swing(4, pocket, 0), reach*from.swing(4, pocket, 1)
 		n := 49 + int(66*from.draw(4, pocket, 2))
 		axis := maths.V(.11*from.swing(4, pocket, 3), 1, .11*from.swing(4, pocket, 4)).Unit()
 		for i := range n {
 			draw := from.sprout(pocket, i)
 			spin := fullTurn * draw.draw(0, 0, 0)
-			spread := .22 * math.Sqrt(draw.draw(0, 0, 1))
-			at := maths.V(x+spread*math.Cos(spin), .003+.008*draw.draw(0, 0, 2), z+spread*math.Sin(spin))
+			out := spread * math.Sqrt(draw.draw(0, 0, 1))
+			at := maths.V(x+out*math.Cos(spin), .003+.008*draw.draw(0, 0, 2), z+out*math.Sin(spin))
 			f := flowering.At(at, axis, fullTurn*draw.draw(0, 0, 3))
 			i := bloomColour(draw.draw(0, 0, 4))
 			flowers[i] = flowering.Petal[face](flowers[i], f, .012+.011*draw.draw(0, 0, 5), .012, .004, .18)
 		}
 	}
-	flowers.dress(&plant, true)
-	return plant, nil
 }
