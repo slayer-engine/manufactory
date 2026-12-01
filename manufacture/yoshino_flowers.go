@@ -68,7 +68,7 @@ func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint i
 	flowers[cherryCalyx] = flowering.Spindle[face](flowers[cherryCalyx], f.Centre, f.Centre.Add(f.Axis.Scale(.53*r)), .031*r)
 }
 
-func (flowers *cherrySurfaces) umbel(from seed, base, axis maths.Vec, wood, detailed bool) {
+func (flowers *cherrySurfaces) umbel(from seed, base, axis maths.Vec, wood, detailed bool, coverage float64) {
 	f := flowering.At(base, axis, fullTurn*from.draw(1, 0, 0))
 	n := 3 + int(from.draw(1, 0, 1)*2)
 	for i := range n {
@@ -78,7 +78,7 @@ func (flowers *cherrySurfaces) umbel(from seed, base, axis maths.Vec, wood, deta
 		if wood {
 			flowers[cherryCalyx] = flowering.Spindle[face](flowers[cherryCalyx], base, tip, .00065)
 		}
-		flowers.bloom(flowering.At(tip, normal, fullTurn*from.draw(2, i, 3)), .038+.015*from.draw(2, i, 4),
+		flowers.bloom(flowering.At(tip, normal, fullTurn*from.draw(2, i, 3)), coverage*(.038+.015*from.draw(2, i, 4)),
 			bloomColour(from.draw(2, i, 5)), detailed, !wood)
 	}
 }
@@ -90,7 +90,7 @@ func (yoshinoBlossom) made(from seed) (good, error) {
 	var flowers cherrySurfaces
 	root := maths.V(0, .018, 0)
 	flowers[cherryCalyx] = flowering.Spindle[face](flowers[cherryCalyx], maths.V(-.035, 0, 0), root, .0023)
-	flowers.umbel(from, root, maths.V(.12, .85, -.35).Unit(), true, true)
+	flowers.umbel(from, root, maths.V(.12, .85, -.35).Unit(), true, true, 1)
 	flowers.dress(&plant, true)
 	return plant, nil
 }

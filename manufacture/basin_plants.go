@@ -94,7 +94,17 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 						addBough(4, woodJoint{bud, .0026}, woodJoint{pivot, .0011})
 					}
 					detailed := detail == "demo" && k == 4 && spray == 1
-					flowers.umbel(sub.sprout(5, spray), pivot, normal, !far, detailed)
+					// Screen-scale corollas take up the area of neighboring
+					// blooms between stageable umbels. Close anatomy keeps
+					// the measured flower diameter.
+					coverage := 1.90
+					if far {
+						coverage = 2.34
+					}
+					if detailed {
+						coverage = 1
+					}
+					flowers.umbel(sub.sprout(5, spray), pivot, normal, !far, detailed, coverage)
 				}
 			}
 		}
