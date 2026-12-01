@@ -9,6 +9,7 @@ import (
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -254,9 +255,9 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	finishes[mechanismCopper] = &thing.Material{Name: "copper winding", Colour: maths.RGB(.62, .245, .109), Gloss: .46}
 	finishes[mechanismBoard] = &thing.Material{Name: "circuit board solder mask", Colour: maths.RGB(.065, .30, .235), Gloss: .29}
 	finishes[mechanismCeramic] = &thing.Material{Name: "ceramic insulator", Colour: maths.RGB(.76, .76, .70), Gloss: .32}
-	finishes[mechanismConcrete] = &thing.Material{Name: "weathered concrete", Colour: maths.RGB(.68, .66, .59), Gloss: .03}
-	finishes[mechanismAsphalt] = &thing.Material{Name: "asphalt", Colour: maths.RGB(.13, .14, .14), Gloss: .02}
-	finishes[mechanismSand] = &thing.Material{Name: "dry sand", Colour: maths.RGB(.55, .47, .34), Gloss: .01}
+	finishes[mechanismConcrete] = &thing.Material{Name: "weathered concrete", Texture: texture.DimensionStone{Pale: maths.RGB(.69, .68, .63), Dark: maths.RGB(.38, .38, .35), Grain: .15, Seed: 27}, Gloss: .03}
+	finishes[mechanismAsphalt] = &thing.Material{Name: "asphalt", Texture: texture.DimensionStone{Pale: maths.RGB(.18, .18, .17), Dark: maths.RGB(.07, .075, .075), Grain: .035, Seed: 31}, Gloss: .02}
+	finishes[mechanismSand] = &thing.Material{Name: "dry sand", Texture: texture.DimensionStone{Pale: maths.RGB(.64, .54, .38), Dark: maths.RGB(.37, .31, .21), Grain: .06, Seed: 39}, Gloss: .01}
 	finishes[mechanismSea] = &thing.Material{Name: "sea colour proxy", Colour: maths.RGB(.035, .19, .20), Gloss: .25}
 	prototypes := map[mechanismSolid]shape.Shape{}
 	made := good{extent: &view.bounds, native: make([]thing.Thing, 0, len(view.parts))}
