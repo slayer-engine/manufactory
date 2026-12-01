@@ -27,6 +27,7 @@ type VEngineAssembly struct {
 	view   string
 }
 
+// NewVEngineAssembly makes a shared-crank assembly in the requested view.
 func NewVEngineAssembly(spec VEngineDisplaySpec, view string) (VEngineAssembly, error) {
 	switch view {
 	case rotatingAssembly, shortBlock, longBlock, assembledEngine, engineCutaway:

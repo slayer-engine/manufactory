@@ -1,4 +1,4 @@
-# Metres and display-time hertz. See sets/gadgets/propulsion/README.md for evidence and views.
+# Metres and display-time hertz. See gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
 version: gadget-assembly/v1
 name: arktika-ritm200
 title: "Arktika (Project 22220, RITM-200) propulsion train"

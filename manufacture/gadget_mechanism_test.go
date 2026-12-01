@@ -11,7 +11,59 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-func TestGadgetMechanismCensus(t *testing.T) {
+// The reasons a display assembly sits below the Webb floor. Each is what
+// the assembly's own geometry-notes say it is.
+const (
+	// symbolicDiscs is a casing with a few painted discs that turn.
+	symbolicDiscs = "casing and symbolic discs, drawn for illustration"
+	// flywheelDemo is an engine's exterior with a flywheel that turns.
+	flywheelDemo = "exterior and a flywheel, drawn for illustration"
+	// truckDisplay is a truck engine's dressed exterior.
+	truckDisplay = "dressed truck engine exterior, display geometry"
+	// inertCasing is a museum casing with nothing that turns.
+	inertCasing = "inert museum casing, nothing turns"
+)
+
+// simpleDisplays are the display assemblies that are simple by design:
+// they have fewer parts than Webb's quick build, and the census does not
+// hold them to its floor. Each says why. A test below fails when a name
+// here no longer sits under the floor.
+var simpleDisplays = map[string]string{
+	"auto-union-type-c-v16-display": flywheelDemo,
+	"caterpillar-c15-hemtt-display": truckDisplay,
+	"dobrynin-vd-7-display":         symbolicDiscs,
+	"fiat-s76-four-display":         flywheelDemo,
+	"ge-f404-display":               symbolicDiscs,
+	"ge-genx-2b-display":            symbolicDiscs,
+	"ge-j79-display":                symbolicDiscs,
+	"ge-t64-sea-dragon-display":     symbolicDiscs,
+	"ge-t700-401c-display":          symbolicDiscs,
+	"honda-k20c1-atom-display":      flywheelDemo,
+	"klimov-rd-33-display":          symbolicDiscs,
+	"klimov-tv3-117vma-display":     symbolicDiscs,
+	"mercedes-f3-power-display":     flywheelDemo,
+	"mercedes-om934-display":        truckDisplay,
+	"paccar-mx13-display":           truckDisplay,
+	"packard-mavis-v12-display":     flywheelDemo,
+	"pwa-f100-eagle-display":        symbolicDiscs,
+	"pwa-tf30-tomcat-display":       symbolicDiscs,
+	"pwa-yf119-display":             symbolicDiscs,
+	"rolls-royce-trent-900-display": symbolicDiscs,
+	"saturn-al-31f-display":         symbolicDiscs,
+	"saturn-al-41f1-display":        symbolicDiscs,
+	"scania-dc13-display":           truckDisplay,
+	"shadow-chevrolet-v8-display":   flywheelDemo,
+	"soloviev-d30f6-display":        symbolicDiscs,
+	"tumansky-r15b-300-display":     symbolicDiscs,
+	"williams-f107-exhibit":         inertCasing,
+	"xlr11-display":                 inertCasing,
+	"xlr99-display":                 inertCasing,
+}
+
+// webbFloor is the parts and pieces of Webb built quick, which is the
+// least a propulsion assembly that is not a simple display may have.
+func webbFloor(t *testing.T) Maturity {
+	t.Helper()
 	webb, err := KindNamed("webb")
 	if err != nil {
 		t.Fatal(err)
@@ -22,8 +74,39 @@ func TestGadgetMechanismCensus(t *testing.T) {
 	}
 	var measured Maturity
 	measured.measure(reference)
+	return measured
+}
+
+// TestSimpleDisplaysSitBelowTheFloor checks that every name in
+// simpleDisplays is a propulsion assembly with fewer parts than Webb. A
+// display that has grown to the floor leaves the list.
+func TestSimpleDisplaysSitBelowTheFloor(t *testing.T) {
+	floor := webbFloor(t)
+	for name, reason := range simpleDisplays {
+		row, found := propulsionBook()[name]
+		if !found {
+			t.Errorf("%s is listed as simple (%s) and is no assembly", name, reason)
+			continue
+		}
+		made, err := MakeWithComplexity(kind{name: name, how: row}, sow(1), "quick")
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		var receipt Maturity
+		receipt.measure(made)
+		if receipt.Parts >= floor.Parts {
+			t.Errorf("%s has %d parts, which meets the floor of %d; take it off the list",
+				name, receipt.Parts, floor.Parts)
+		}
+	}
+}
+
+func TestGadgetMechanismCensus(t *testing.T) {
+	measured := webbFloor(t)
 	t.Logf("Webb quick: %d parts, %d connected pieces", measured.Parts, measured.Pieces)
 	for name, row := range propulsionBook() {
+		reason, simple := simpleDisplays[name]
 		t.Run(name, func(t *testing.T) {
 			view, err := row.load()
 			if err != nil {
@@ -35,7 +118,10 @@ func TestGadgetMechanismCensus(t *testing.T) {
 			}
 			var receipt Maturity
 			receipt.measure(made)
-			if receipt.Parts < measured.Parts || receipt.Pieces != receipt.Parts {
+			if simple {
+				t.Logf("simple display, %s", reason)
+			}
+			if (receipt.Parts < measured.Parts && !simple) || receipt.Pieces != receipt.Parts {
 				t.Fatalf("below Webb floor: %d parts %d pieces", receipt.Parts, receipt.Pieces)
 			}
 			var moving int
@@ -64,7 +150,7 @@ func TestGadgetMechanismCensus(t *testing.T) {
 					moving++
 				}
 			}
-			if moving == 0 || moving == receipt.Parts {
+			if (moving == 0 && reason != inertCasing) || moving == receipt.Parts {
 				t.Fatal("expected stationary housings and driven parts")
 			}
 			spec, err := readEmbeddedMechanism(row.file)

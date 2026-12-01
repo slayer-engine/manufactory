@@ -37,6 +37,23 @@ func WithSeason(row Kind, season string) (Kind, error) {
 	return row, nil
 }
 
+// Foliage is what a seasonal plant's profile says of its leaves: the
+// binomial a phenology knows it by, empty when the profile names none,
+// and whether the leaves fall in winter.
+type Foliage struct {
+	Species   string
+	Deciduous bool
+}
+
+// FoliageOf is the foliage a seasonal plant's profile says. Any other
+// factory kind has none, and gives the zero Foliage; WithSeason is what
+// refuses a kind with no seasons.
+func FoliageOf(row Kind) Foliage {
+	plant, _ := row.how.(seasonalPlant)
+	return Foliage{Species: plant.profile.Species,
+		Deciduous: plant.profile.Deciduous}
+}
+
 // made supplies the ordinary quick specimen.
 func (plant seasonalPlant) made(from seed) (good, error) {
 	return plant.madeAt(from, "quick")
