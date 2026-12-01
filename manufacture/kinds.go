@@ -222,7 +222,9 @@ func table() map[string]maker {
 	rows["city-clustered-night-10000"] = clusteredCityMaker{greenClusteredCity(true)}
 	rows["griffith"] = civicObservatory{}
 	rows["yoshino-cherry"] = yoshinoCherry{}
+	rows["american-elm"] = americanElm{}
 	rows["basin-meadow"] = basinMeadow{}
+	rows[FineTurfKind] = basinFineTurf{}
 	rows["yoshino-blossom"] = yoshinoBlossom{}
 	rows["fallen-cherry-petals"] = fallenCherryPetals{}
 	rows["jacaranda"] = jacaranda

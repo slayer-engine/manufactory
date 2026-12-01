@@ -293,15 +293,11 @@ func (basinMeadow) made(from seed) (good, error) {
 }
 
 func (basinMeadow) madeAt(from seed, detail string) (good, error) {
-	plant := good{dressed: looks{
-		grassBright:     plain("cool spring grass", .101, .183, .038),
-		grassShade:      plain("young meadow grass", .063, .127, .028),
-		grassStraw:      plain("dry spring blades", .21, .225, .072),
-		grassLeaves:     plain("dandelion leaves and stems", .077, .168, .035),
-		dandelionYellow: plain("golden ray florets", .90, .56, .026),
-		dandelionGold:   plain("orange disk florets", .73, .30, .016),
-		cloverBloom:     plain("pale clover florets", .63, .60, .51),
-	}}
+	plant := good{dressed: basinGrassColours()}
+	plant.dressed[grassLeaves] = plain("dandelion leaves and stems", .077, .168, .035)
+	plant.dressed[dandelionYellow] = plain("golden ray florets", .90, .56, .026)
+	plant.dressed[dandelionGold] = plain("orange disk florets", .73, .30, .016)
+	plant.dressed[cloverBloom] = plain("pale clover florets", .63, .60, .51)
 	cells, width := 20, 2.4
 	if detail == "demo" {
 		cells = 34

@@ -110,3 +110,37 @@ func TestYoshinoWoodPathRoundsTheKnot(t *testing.T) {
 		}
 	}
 }
+
+func TestAmericanElmCrownSpreadsAndPassedLeafSizeIsPhysical(t *testing.T) {
+	elm, err := americanElm{}.made(sow(62))
+	if err != nil {
+		t.Fatal(err)
+	}
+	bounds := elm.Bounds()
+	size := bounds.Max.Sub(bounds.Min)
+	if size.Y < 11 || min(size.X, size.Z) < .84*size.Y {
+		t.Fatalf("expected wide, open-grown crown, got %v", size)
+	}
+	const length = .14
+	faces := elmLeaf(nil, maths.Vec{}, maths.XAxis, length)
+	extent := 0.0
+	for _, triangle := range faces {
+		for _, point := range triangle {
+			extent = max(extent, point.X)
+		}
+	}
+	if extent != length {
+		t.Fatalf("leaf length %g, want %g", extent, length)
+	}
+}
+
+func TestFineBasinTurfPutsTwoFineBladesInEveryCell(t *testing.T) {
+	fine := fineBasinTurf(good{}, sow(83))
+	faces := 0
+	for _, part := range fine.parts {
+		faces += len(part.skin())
+	}
+	if want := 48 * 48 * 2 * 3; faces != want {
+		t.Fatalf("got %d turf triangles, want %d", faces, want)
+	}
+}
