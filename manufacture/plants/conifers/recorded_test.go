@@ -9,7 +9,7 @@ import (
 
 // A conifer is the one grown as a mesh: whorls of branches, each with its
 // sleeve of needles, which the GPU traces with its own ray queries. The
-// lines below are what each conifer in the book made, as `catalogue hash
+// lines below are what each conifer in the book made, as `slayer catalogue hash
 // --books --seeds 1,2 --match '^plant/conifer'` printed them: how many
 // things it made, and a SHA-256 of every field of every material and shape,
 // and every placement. A change to how a conifer is grown shows as a changed
