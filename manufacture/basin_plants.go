@@ -121,7 +121,9 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					if detailed {
 						coverage = 1
 					}
-					flowers.umbel(sub.sprout(5, spray), pivot, normal, !far, detailed, coverage)
+					flowers.crownUmbels(sub.sprout(5, spray), pivot, normal, !far, detailed, coverage, func(tip maths.Vec) {
+						addBough(4, woodJoint{pivot, .0011}, woodJoint{tip, .00065})
+					})
 				}
 			}
 		}
