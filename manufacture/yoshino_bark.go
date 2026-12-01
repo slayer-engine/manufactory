@@ -20,7 +20,7 @@ func (b yoshinoBark) Within(p maths.Vec, footprint float64) maths.Light {
 	lenticel := b.lenticel(p, footprint)
 	grain := noise.Gradient(b.seed+7, p.X*53, p.Y*89, p.Z*53) * texture.Detail(footprint, .011)
 	skin := noise.Gradient(b.seed+11, p.X*30, p.Y*49, p.Z*30) * texture.Detail(footprint, .023)
-	return colour.Scale(1 + .28*skin + .35*grain - .62*lenticel)
+	return colour.Scale(.85 * (1 + .28*skin + .35*grain - .62*lenticel))
 }
 
 func (b yoshinoBark) lenticel(p maths.Vec, footprint float64) float64 {
@@ -41,7 +41,7 @@ func barkLenticels(seed uint64, p maths.Vec, footprint, feature float64) float64
 }
 
 func (b yoshinoBark) FinishAt(p maths.Vec, footprint float64) (maths.Vec, float64) {
-	const satin = .112
+	const satin = .085
 	if footprint >= .012 {
 		return maths.Vec{}, satin
 	}

@@ -133,7 +133,7 @@ func (fallenCherryPetals) made(from seed) (good, error) {
 	// where wind or a crown overhead concentrates the fall.
 	for pocket := range 9 {
 		x, z := .62*from.swing(4, pocket, 0), .62*from.swing(4, pocket, 1)
-		n := 19 + int(31*from.draw(4, pocket, 2))
+		n := 49 + int(66*from.draw(4, pocket, 2))
 		axis := maths.V(.11*from.swing(4, pocket, 3), 1, .11*from.swing(4, pocket, 4)).Unit()
 		for i := range n {
 			draw := from.sprout(pocket, i)
