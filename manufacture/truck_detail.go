@@ -28,14 +28,15 @@ func (row truck) detailed(from seed, style string, mounted bool) (good, error) {
 	at.chassis(build)
 	at.body(build)
 	if !mounted {
+		profile := shapedTruckCab(at, style)
 		var shell func(*instrumentAssembly)
-		if style == "tatra" {
+		if len(profile) > 0 {
 			shell = func(b *instrumentAssembly) {
-				b.add(tatraCab(at), maths.Local(), truckPaint)
+				b.add(profile, maths.Local(), truckPaint)
 			}
 		}
 		at.cabinWith(build, shell)
-		at.cabHardware(build, style)
+		at.cabHardware(build, style, profile)
 	}
 	at.runningHardware(build)
 	at.cargoHardware(build)
@@ -55,7 +56,7 @@ func truckTyreWithBore(b *instrumentAssembly, outer, z, radius, tread, side floa
 	b.add(mechanismSolid{Kind: "ring", Radius: radius, Bore: radius * .668, Length: tread}, at, truckRubber)
 }
 
-func (at rig) cabHardware(b *instrumentAssembly, style string) {
+func (at rig) cabHardware(b *instrumentAssembly, style string, cab truckCabLoft) {
 	const frameWidth = .031
 	width := 2*at.side - .05
 	cabLength := at.face - at.behind
@@ -88,8 +89,8 @@ func (at rig) cabHardware(b *instrumentAssembly, style string) {
 		truckBox(b, x, glassBottom+.27*tall, at.face-.06, .016, .228, .11, truckChassis)
 		truckBox(b, x-side*.008, glassBottom+.285*tall, at.face-.018, .014, .196, .021, truckGlass)
 	}
-	if style == "tatra" {
-		at.tatraWindshield(b, width, glassBottom, tall)
+	if len(cab) != 0 {
+		drawTruckWindshield(b, cab[len(cab)-1], width, glassBottom, tall, style != "daf-xf")
 	} else {
 		for _, divider := range []float64{-1, 0, 1} {
 			truckBox(b, divider*width*.451, glassBottom, at.face+.033, .023, tall*.384, .011, truckChassis)
@@ -201,6 +202,10 @@ type truckCabStation struct {
 	z, halfWidth, floor, roof, corner, topSetback float64
 }
 
+func (station truckCabStation) depthAt(height float64) float64 {
+	return station.z - station.topSetback*(height-station.floor)/(station.roof-station.floor)
+}
+
 // truckCabLoft is a closed loft with clipped corners; later cab styles can
 // reuse it without changing the truck's measured envelope.
 type truckCabLoft []truckCabStation
@@ -211,12 +216,11 @@ func (cab truckCabLoft) skin(cut) surface {
 		corner := min(station.corner, min(station.halfWidth*.35,
 			(station.roof-station.floor)*.35))
 		w, low, high := station.halfWidth, station.floor, station.roof
-		z, lean := station.z, station.topSetback
 		rings = append(rings, []maths.Vec{
-			maths.V(-w+corner, low, z), maths.V(w-corner, low, z),
-			maths.V(w, low+corner, z), maths.V(w, high-corner, z),
-			maths.V(w-corner, high, z-lean), maths.V(-w+corner, high, z-lean),
-			maths.V(-w, high-corner, z), maths.V(-w, low+corner, z),
+			maths.V(-w+corner, low, station.depthAt(low)), maths.V(w-corner, low, station.depthAt(low)),
+			maths.V(w, low+corner, station.depthAt(low+corner)), maths.V(w, high-corner, station.depthAt(high-corner)),
+			maths.V(w-corner, high, station.depthAt(high)), maths.V(-w+corner, high, station.depthAt(high)),
+			maths.V(-w, high-corner, station.depthAt(high-corner)), maths.V(-w, low+corner, station.depthAt(low+corner)),
 		})
 	}
 	return outwardMechanismSkin(geometry.Loft[face](rings))
@@ -242,33 +246,50 @@ func (pane truckCabPane) skin(cut) surface {
 	return outwardMechanismSkin(geometry.Loft[face]([][]maths.Vec{front, back}))
 }
 
-// tatraCab returns a rounded, slightly tapered T 815-7 cab contained by the
-// published truck width, height and wheelbase envelope.
-func tatraCab(at rig) truckCabLoft {
+// These cab profiles share the same clipped corner construction with
+// different roof lines and front rakes.
+func shapedTruckCab(at rig, style string) truckCabLoft {
 	width := at.side - .035
 	end := at.front
 	back := at.behind + .025
-	return truckCabLoft{
-		{back, width * .94, at.floor, at.high - .10, .16, 0},
-		{back + .18, width, at.floor, at.high - .035, .19, 0},
-		{end - .42, width, at.floor, at.high - .035, .19, .025},
-		{end, width - .035, at.floor, at.high - .09, .16, .18},
+	switch style {
+	case "daf-xf":
+		return truckCabLoft{
+			{back, width * .93, at.floor, at.high - .16, .22, 0},
+			{back + .21, width, at.floor, at.high - .04, .24, 0},
+			{end - .55, width, at.floor, at.high - .06, .24, .055},
+			{end, width * .95, at.floor, at.high - .15, .22, .23},
+		}
+	case "scania-r":
+		return truckCabLoft{
+			{back, width * .96, at.floor, at.high - .10, .115, 0},
+			{back + .15, width, at.floor, at.high - .045, .13, 0},
+			{end - .38, width, at.floor, at.high - .045, .14, .025},
+			{end, width * .98, at.floor, at.high - .085, .125, .10},
+		}
+	case "tatra":
+		return truckCabLoft{
+			{back, width * .94, at.floor, at.high - .10, .16, 0},
+			{back + .18, width, at.floor, at.high - .035, .19, 0},
+			{end - .42, width, at.floor, at.high - .035, .19, .025},
+			{end, width - .035, at.floor, at.high - .09, .16, .18},
+		}
 	}
+	return nil
 }
 
-// tatraWindshield makes the Tatra's split front glass follow the raked nose.
-func (at rig) tatraWindshield(b *instrumentAssembly, width, bottom, tall float64) {
+func drawTruckWindshield(b *instrumentAssembly, face truckCabStation, width, bottom, tall float64, split bool) {
 	top := bottom + tall*.373
-	bottomZ, topZ := at.front+.02, at.front-.15
-	for _, hand := range []float64{-1, 1} {
-		left, right := -width*.43, -width*.035
-		if hand > 0 {
-			left, right = width*.035, width*.43
-		}
-		b.add(truckCabPane{left, right, bottom, top, bottomZ, topZ, .012},
-			maths.Local(), truckGlass)
+	bottomZ, topZ := face.depthAt(bottom)+.015, face.depthAt(top)+.015
+	half := min(width*.43, face.halfWidth-face.corner*.65)
+	panes := [][2]float64{{-half, half}}
+	if split {
+		panes = [][2]float64{{-half, -.035 * width}, {.035 * width, half}}
 	}
-	left, right := -.44*width, .44*width
+	for _, pane := range panes {
+		b.add(truckCabPane{pane[0], pane[1], bottom, top, bottomZ, topZ, .012}, maths.Local(), truckGlass)
+	}
+	left, right := -half-.015, half+.015
 	bottomLeft := maths.V(left, bottom, bottomZ+.004)
 	bottomRight := maths.V(right, bottom, bottomZ+.004)
 	topLeft := maths.V(left, top, topZ+.004)
@@ -277,12 +298,13 @@ func (at rig) tatraWindshield(b *instrumentAssembly, width, bottom, tall float64
 	b.rod(topLeft, topRight, .01, truckChassis)
 	b.rod(bottomLeft, topLeft, .01, truckChassis)
 	b.rod(bottomRight, topRight, .01, truckChassis)
-	b.rod(maths.V(0, bottom, bottomZ+.006), maths.V(0, top, topZ+.006),
-		.009, truckChassis)
+	if split {
+		b.rod(maths.V(0, bottom, bottomZ+.006), maths.V(0, top, topZ+.006), .009, truckChassis)
+	}
 	// A pair of short wipers sits on the lower edge of the angled panes.
 	for _, hand := range []float64{-1, 1} {
-		b.rod(maths.V(0, bottom+.028, bottomZ+.008),
-			maths.V(hand*width*.32, bottom+.055, bottomZ+.008), .006, truckBright)
+		b.rod(maths.V(0, bottom+.028, face.depthAt(bottom+.028)+.023),
+			maths.V(hand*width*.32, bottom+.055, face.depthAt(bottom+.055)+.023), .006, truckBright)
 	}
 }
 
@@ -296,21 +318,19 @@ func (at rig) runningHardware(b *instrumentAssembly) {
 			start := side * (outer - .055)
 			axis := maths.V(side*.028, 0, 0)
 			b.rodAlong(maths.V(start, at.radius, z), axis, at.radius*.22, truckChassis)
-			outboardRoom := max(0, at.side-outer)
-			rimFace := outer + min(.006, outboardRoom)
+			rimFace := min(outer, at.side-.007)
 			rimStart := outer - .012
 			b.rodAlong(maths.V(side*rimStart, at.radius, z),
 				maths.V(side*(rimFace-rimStart), 0, 0), at.radius*.68, truckBright)
-			capFace := rimFace
-			capStart := max(0, outer-.004)
+			capFace := rimFace + .005
+			capStart := rimFace - .006
 			b.rodAlong(maths.V(side*capStart, at.radius, z),
 				maths.V(side*(capFace-capStart), 0, 0), at.radius*.31, truckChassis)
 			for i := range 10 {
 				s, c := math.Sincos(fullTurn * float64(i) / 10)
-				studStart := max(0, rimFace-.004)
-				point := maths.V(side*studStart, at.radius+s*at.radius*.53,
+				point := maths.V(side*(rimFace-.001), at.radius+s*at.radius*.53,
 					z+c*at.radius*.53)
-				b.rodAlong(point, maths.V(side*(rimFace-studStart), 0, 0),
+				b.rodAlong(point, maths.V(side*.004, 0, 0),
 					at.radius*.033, truckBright)
 			}
 			// Hangers, axle straps, a damper body and its sliding rod.
@@ -344,10 +364,17 @@ func (at rig) cargoHardware(b *instrumentAssembly) {
 		if at.row.carries.tractor {
 			// Side cabinets and rear-mudguard supports leave the fifth wheel clear.
 			start = at.behind + .02
+			long := start - tail
+			truckBox(b, anchor-side*.055, at.frame+.055, (tail+start)/2,
+				.12, .15, long, truckChassis)
+			for _, z := range []float64{tail + long*.20, tail + long*.76} {
+				b.rod(maths.V(side*.45, at.frame-.20, z),
+					maths.V(anchor-side*.055, at.frame+.067, z), .029, truckChassis)
+			}
 			for i := range 8 {
 				z := tail + (start-tail)*(float64(i)+.5)/8
 				for row := range 4 {
-					y := at.frame - .092 + float64(row)*.038
+					y := at.frame + .060 + float64(row)*.036
 					truckBox(b, anchor, y, z, .035, .024, .084, truckBright)
 				}
 			}
