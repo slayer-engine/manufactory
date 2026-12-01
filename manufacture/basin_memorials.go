@@ -43,7 +43,7 @@ func (row tidalMemorial) madeAt(from seed, detail string) (good, error) {
 		work.object.dressed[monumentCornice] = plain("finished granite of the inscription wall", .46, .396, .342)
 		for _, slot := range []slot{monumentStone, monumentRough, monumentCornice} {
 			material := work.object.dressed[slot]
-			material.Texture = basinStoneTexture{material.Colour, .14}
+			material.Texture = basinStoneTexture{material.Colour, .063}
 		}
 		kingMemorial(&work, from)
 	} else {
@@ -245,6 +245,10 @@ func graniteBlockOf(from seed, side, w, h, d float64) graniteBlock {
 
 type carvedStone struct{}
 
+func (carvedStone) normals(skin surface) [][3]maths.Vec {
+	return geometry.Creased(skin)
+}
+
 func (carvedStone) skin(cut) surface {
 	const across, up = 106, 152
 	p := func(i, j int) maths.Vec {
@@ -293,22 +297,24 @@ func stoneFigureDepth(x, y float64) float64 {
 		return math.Exp(-(u*u + v*v) / (radius * radius))
 	}
 	var depth float64
-	depth += .75*g(0, 3.7, 1.36, 2.37) + .68*g(0, 5.92, 1.32, .69)
-	depth += .81*g(0, 7.79, .67, .86) + .49*g(0, 8.19, .56, .39) + .45*g(0, 7.20, .49, .43)
-	depth += .37*g(0, 6.94, .405, .39) + .64*g(0, 7.72, .17, .31) + .27*g(0, 7.53, .21, .14)
-	depth += .09*g(0, 7.24, .25, .07) - .10*g(0, 7.30, .24, .033)
-	depth += .07*g(0, 7.36, .29, .085) - .066*g(0, 7.46, .105, .06)
+	depth += .82*g(0, 3.7, 1.52, 2.45) + .62*g(0, 5.92, 1.42, .77)
+	depth += .98*g(0, 7.79, .79, .92) + .42*g(0, 8.22, .69, .41) + .46*g(0, 7.23, .56, .52)
+	depth += .36*g(0, 6.89, .42, .40) + .345*g(0, 7.73, .22, .32) + .21*g(0, 7.55, .26, .15)
+	depth += .10*g(0, 7.24, .30, .075) - .043*g(0, 7.31, .29, .039)
+	depth += .095*g(0, 7.39, .305, .084) - .035*g(0, 7.48, .14, .061)
 	for _, hand := range []float64{-1, 1} {
-		depth += .25*g(hand*.44, 7.61, .20, .32) + .18*g(hand*.52, 7.20, .16, .47)
-		depth -= .27 * g(hand*.30, 7.89, .17, .095)
-		depth += .18*g(hand*.29, 8.03, .22, .082) + .18*g(hand*.67, 7.67, .105, .24)
-		depth += .37 * line(hand*1.48, 5.72, hand*1.24, 4.56, .40)
-		depth += .17 * line(hand*.38, 6.56, hand*.71, 5.56, .118)
-		depth -= .093 * line(hand*.64, 6.22, hand*.19, 4.13, .084)
+		depth += .24*g(hand*.51, 7.59, .235, .34) + .16*g(hand*.57, 7.28, .20, .42)
+		depth -= .10 * g(hand*.34, 7.91, .205, .10)
+		depth += .080 * g(hand*.35, 7.90, .145, .056)
+		depth += .092*g(hand*.32, 8.045, .23, .099) + .205*g(hand*.74, 7.69, .15, .255)
+		depth += .39 * line(hand*1.53, 5.77, hand*1.37, 4.57, .48)
+		depth += .18 * line(hand*.36, 6.58, hand*.64, 5.55, .15)
+		depth -= .058 * line(hand*.71, 6.10, hand*.20, 4.26, .102)
 	}
-	depth += .62 * line(-1.15, 4.47, .90, 5.18, .28)
-	depth += .64 * line(1.15, 4.43, -.91, 4.92, .28)
-	depth += .26*g(-.91, 4.92, .39, .19) + .245*g(.91, 5.18, .36, .18)
-	depth -= .10 * line(0, 6.58, -.04, 5.35, .063)
+	firstArm := .39 * line(-1.24, 4.48, .94, 5.19, .36)
+	secondArm := .38 * line(1.28, 4.46, -.98, 4.88, .34)
+	depth += max(firstArm, secondArm) + .22*min(firstArm, secondArm)
+	depth += .215*g(-.99, 4.89, .395, .215) + .235*g(.95, 5.19, .38, .215)
+	depth -= .065 * line(0, 6.59, -.04, 5.4, .087)
 	return depth
 }
