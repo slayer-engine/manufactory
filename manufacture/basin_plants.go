@@ -3,7 +3,6 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 )
@@ -27,12 +26,16 @@ func (yoshinoCherry) made(from seed) (good, error) {
 }
 
 func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
-	build := instrumentAssembly{fine: cut{around: 9}, object: good{dressed: looks{
+	plant := good{dressed: looks{
 		cherryBark:  plain("Yoshino silvery brown bark", .100, .065, .049),
 		cherryWhite: plain("Yoshino ivory petals", .91, .79, .81),
 		cherryBlush: plain("Yoshino blush petals", .82, .55, .61),
 		cherryPink:  plain("Yoshino pink buds and calyces", .56, .29, .34),
-	}}}
+	}}
+	var wood cherryWoodSkin
+	addBough := func(sides int, joints ...woodJoint) {
+		wood = append(wood, cherryBough(sides, joints...))
+	}
 	lean := maths.V(.31*from.swing(0, 0, 0), 0, .31*from.swing(0, 0, 1))
 	collar := maths.V(0, .68, 0).Add(lean.Scale(-.57))
 	trunkBend := maths.V(0, 1.39, 0).Add(lean.Scale(.29))
@@ -41,19 +44,17 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	if detail == "demo" {
 		trunkSides = 18
 	}
-	cherryBough(&build, trunkSides, woodJoint{maths.V(0, -.10, 0), .31},
+	addBough(trunkSides, woodJoint{maths.V(0, -.10, 0), .31},
 		woodJoint{collar, .225}, woodJoint{trunkBend, .189}, woodJoint{fork, .153})
 	for i := range 5 {
 		a := gardenDirection(fullTurn * float64(i) / 5)
-		cherryWood(&build, collar.Scale(.21), a.Scale(.58).Add(maths.V(0, -.075, 0)), .10, .028)
+		addBough(8, woodJoint{collar.Scale(.21), .10}, woodJoint{a.Scale(.58).Add(maths.V(0, -.075, 0)), .028})
 	}
 
 	var flowers [3]surface
 	branches := 7
 	blossoms := 17
-	if detail == "hull" {
-		blossoms = 13
-	}
+	far := detail == "hull"
 	if detail == "demo" || detail == "clumps" {
 		blossoms = 31
 	}
@@ -69,7 +70,7 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 		endPath := gardenDirection(heading + .58*from.swing(1, i, 4)).Scale(1.52 + .78*from.draw(1, i, 3))
 		upper := elbow.Add(endPath.Scale(.60)).Sub(sway.Scale(.43)).Add(maths.V(0, rise*.67, 0))
 		end := elbow.Add(endPath).Add(maths.V(0, rise*.98, 0))
-		cherryBough(&build, 10, woodJoint{start, .135}, woodJoint{knee, .113},
+		addBough(10, woodJoint{start, .135}, woodJoint{knee, .113},
 			woodJoint{elbow, .087}, woodJoint{upper, .057}, woodJoint{end, .037})
 		for j := range 4 {
 			base := elbow.Add(upper.Sub(elbow).Scale(.2 + float64(j)*.27))
@@ -79,13 +80,19 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 			direction := gardenDirection(heading + (float64(j)-1.5)*.55 + .21*from.swing(i+2, j, 0))
 			mid := base.Add(direction.Scale(.42 + .27*from.draw(i+2, j, 1))).Add(maths.V(0, .35+from.draw(i+2, j, 2)*.25, 0))
 			tip := mid.Add(direction.Scale(.34 + .49*from.draw(i+2, j, 3))).Add(maths.V(0, .44+from.draw(i+2, j, 4)*.52, 0))
-			cherryBough(&build, 8, woodJoint{base, .038}, woodJoint{mid, .020}, woodJoint{tip, .007})
+			addBough(8, woodJoint{base, .038}, woodJoint{mid, .020}, woodJoint{tip, .007})
 			for k := range 4 {
 				sub := from.sprout(i*4+j, k)
 				base := mid.Add(tip.Sub(mid).Scale(float64(k) / 4))
 				splay := gardenDirection(heading + float64(k)*2.40).Scale(.27 + .37*sub.draw(0, 0, 0))
 				bud := base.Add(splay).Add(maths.V(0, -.16+.50*sub.draw(0, 0, 1), 0))
-				cherryWood(&build, base, bud, .011, .004)
+				if far {
+					tone := min(2, int(sub.draw(1, 0, 5)*2.18))
+					size := .25 + .16*sub.draw(0, 0, 3)
+					flowers[tone] = cherryCluster(flowers[tone], bud, size, heading+float64(k))
+					continue
+				}
+				addBough(6, woodJoint{base, .011}, woodJoint{bud, .004})
 				for n := range blossoms {
 					angle := fullTurn * sub.draw(1, n, 0)
 					height := sub.swing(1, n, 1)
@@ -105,13 +112,13 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 			}
 		}
 	}
+	plant.parts = append(plant.parts, part{shape: wood, space: maths.Local(), of: cherryBark})
 	for i, shapes := range flowers {
-		build.add(gardenSkin(shapes), maths.Local(), cherryWhite+slot(i))
+		if len(shapes) > 0 {
+			plant.parts = append(plant.parts, part{shape: gardenSkin(shapes), space: maths.Local(), of: cherryWhite + slot(i)})
+		}
 	}
-	if build.trouble != nil {
-		return good{}, build.trouble
-	}
-	return build.object, nil
+	return plant, nil
 }
 
 type woodJoint struct {
@@ -122,7 +129,7 @@ type woodJoint struct {
 // A shared ring through each bend keeps the bark continuous when the
 // stem's direction changes. Carry the radial frame along the stem so
 // corresponding vertices stay on the same side of the branch.
-func cherryBough(b *instrumentAssembly, sides int, joints ...woodJoint) {
+func cherryBough(sides int, joints ...woodJoint) alfaLoft {
 	rings := make([][]maths.Vec, len(joints))
 	radial := maths.XAxis
 	for i, joint := range joints {
@@ -144,25 +151,44 @@ func cherryBough(b *instrumentAssembly, sides int, joints ...woodJoint) {
 		}
 		rings[i] = ring
 	}
-	b.add(alfaLoft{rings}, maths.Local(), cherryBark)
+	return alfaLoft{rings}
 }
 
-func cherryWood(b *instrumentAssembly, from, to maths.Vec, start, end float64) {
-	if b.trouble != nil {
-		return
+// One mesh per seed holds all bark, so a surveyed grove can share a
+// small family of tree meshes and instance each tree cheaply.
+type cherryWoodSkin []alfaLoft
+
+func (wood cherryWoodSkin) skin(fine cut) surface {
+	var all surface
+	for _, bough := range wood {
+		all = append(all, bough.skin(fine)...)
 	}
-	run := to.Sub(from)
-	tube, err := newTube(measure.Metres(run.Len()), measure.Metres(start), measure.Metres(end))
-	if err != nil {
-		b.trouble = err
-		return
+	return all
+}
+
+func (cherryWoodSkin) normals(skin surface) [][3]maths.Vec {
+	return geometry.Creased(skin)
+}
+
+// At the width of a projected blossom cluster, a shallow closed shell
+// carries the silhouette of the spray. Close trees use the petal meshes.
+func cherryCluster(dst surface, at maths.Vec, size, phase float64) surface {
+	const sides = 7
+	rings := make([][]maths.Vec, 3)
+	for i, h := range []float64{-.47, -.06, .46} {
+		ring := make([]maths.Vec, sides)
+		for j := range ring {
+			angle := phase + fullTurn*float64(j)/sides
+			radius := size * (.78 + .16*math.Cos(3*angle))
+			if i != 1 {
+				radius *= .59
+			}
+			out := gardenDirection(angle).Scale(radius)
+			ring[j] = at.Add(out).Add(maths.V(0, size*(h+.11*math.Sin(2*angle)), 0))
+		}
+		rings[i] = ring
 	}
-	at, err := spaceAlong(from, run)
-	if err != nil {
-		b.trouble = err
-		return
-	}
-	b.add(tube, at, cherryBark)
+	return append(dst, geometry.Loft[face](rings)...)
 }
 
 func gardenDirection(angle float64) maths.Vec {
@@ -205,6 +231,10 @@ const (
 )
 
 func (basinMeadow) made(from seed) (good, error) {
+	return basinMeadow{}.madeAt(from, "quick")
+}
+
+func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 	plant := good{dressed: looks{
 		grassBright:     plain("cool spring grass", .101, .183, .038),
 		grassShade:      plain("young meadow grass", .063, .127, .028),
@@ -214,22 +244,28 @@ func (basinMeadow) made(from seed) (good, error) {
 		dandelionGold:   plain("orange disk florets", .73, .30, .016),
 		cloverBloom:     plain("pale clover florets", .63, .60, .51),
 	}}
-	const cells = 14
-	const width = 2.4
+	cells, width := 20, 2.4
+	if detail == "demo" {
+		cells = 34
+	}
+	if detail == "hull" {
+		cells, width = 13, 5.4
+	}
+	spacing := width / float64(cells)
 	var sides [7]surface
 	for x := range cells {
 		for z := range cells {
 			index := x*cells + z
-			centre := maths.V(width*((float64(x)+from.draw(0, index, 0))/cells-.5),
-				-.038, width*((float64(z)+from.draw(0, index, 1))/cells-.5))
+			centre := maths.V(spacing*(float64(x)+from.draw(0, index, 0))-width/2,
+				-.056, spacing*(float64(z)+from.draw(0, index, 1))-width/2)
 			angle := fullTurn * from.draw(0, index, 2)
-			length := .067 + .093*from.draw(0, index, 3)
+			length := .089 + .106*from.draw(0, index, 3)
 			for blade := range 4 {
 				dir := gardenDirection(angle + float64(blade)*1.81)
-				base := centre.Add(dir.Scale(float64(blade) * .021))
+				base := centre.Add(dir.Scale(float64(blade) * min(.019, spacing*.24)))
 				edge := dir.Cross(maths.YAxis).Scale(.0041)
-				mid := base.Add(dir.Scale(.024)).Add(maths.V(0, length*.59, 0))
-				tip := mid.Add(dir.Scale(.057)).Add(maths.V(0, length*.43, 0))
+				mid := base.Add(dir.Scale(.026)).Add(maths.V(0, length*.64, 0))
+				tip := mid.Add(dir.Scale(.044 + .050*from.draw(2, index, blade+4))).Add(maths.V(0, length*.36, 0))
 				slot := min(2, int(from.draw(2, index, blade)*2.42))
 				sides[slot] = grassBlade(sides[slot], base, mid, tip, edge)
 			}
@@ -237,7 +273,7 @@ func (basinMeadow) made(from seed) (good, error) {
 	}
 	// A low number of dispersed parent plants produces local flower patches.
 	// A quarter of the tiles have no flowering plants at all.
-	if from.draw(6, 0, 0) > .25 {
+	if detail != "hull" && from.draw(6, 0, 0) > .25 {
 		count := 1 + int(6*math.Pow(from.draw(6, 0, 1), 2))
 		centre := maths.V(.8*from.swing(6, 0, 2), 0, .8*from.swing(6, 0, 3))
 		for i := range count {
@@ -250,11 +286,12 @@ func (basinMeadow) made(from seed) (good, error) {
 					root.Add(out.Scale(.105)).Add(maths.V(0, .055, 0)), out.Cross(maths.YAxis).Scale(.011))
 			}
 			sides[grassLeaves] = grassBlade(sides[grassLeaves], root, root.Add(head).Scale(.5), head, maths.XAxis.Scale(.0027))
-			sides[dandelionYellow] = gardenFlower(sides[dandelionYellow], head, maths.YAxis, .021, 13, 0)
-			sides[dandelionGold] = gardenFlower(sides[dandelionGold], head.Add(maths.V(0, .003, 0)), maths.YAxis, .009, 9, .25)
+			tilt := gardenDirection(fullTurn * from.draw(7, i, 3)).Scale(.45).Add(maths.YAxis).Unit()
+			sides[dandelionYellow] = gardenFlower(sides[dandelionYellow], head, tilt, .023, 13, 0)
+			sides[dandelionGold] = gardenFlower(sides[dandelionGold], head.Add(tilt.Scale(.003)), tilt, .010, 9, .25)
 		}
 	}
-	if from.draw(10, 0, 0) > .58 {
+	if detail != "hull" && from.draw(10, 0, 0) > .58 {
 		centre := maths.V(.83*from.swing(10, 0, 1), 0, .83*from.swing(10, 0, 2))
 		for i := range 4 {
 			root := centre.Add(gardenDirection(fullTurn * from.draw(10, i, 3)).Scale(.21 * from.draw(10, i, 4)))
