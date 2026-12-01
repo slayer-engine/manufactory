@@ -28,9 +28,9 @@ func (yoshinoCherry) made(from seed) (good, error) {
 func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	plant := good{dressed: looks{
 		cherryBark:  plain("Yoshino silvery brown bark", .100, .065, .049),
-		cherryWhite: plain("Yoshino ivory petals", .91, .79, .81),
-		cherryBlush: plain("Yoshino blush petals", .82, .55, .61),
-		cherryPink:  plain("Yoshino pink buds and calyces", .56, .29, .34),
+		cherryWhite: plain("Yoshino ivory petals", .98, .906, .904),
+		cherryBlush: plain("Yoshino blush petals", .934, .69, .748),
+		cherryPink:  plain("Yoshino pink buds and calyces", .795, .45, .548),
 	}}
 	var wood cherryWoodSkin
 	addBough := func(sides int, joints ...woodJoint) {
@@ -52,11 +52,11 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	}
 
 	var flowers [3]surface
-	branches := 7
-	blossoms := 17
+	branches := 8
+	blossoms := 11
 	far := detail == "hull"
 	if detail == "demo" || detail == "clumps" {
-		blossoms = 31
+		blossoms = 22
 	}
 	for i := range branches {
 		start := trunkBend.Add(fork.Sub(trunkBend).Scale(.13 + .81*from.draw(1, i, 5)))
@@ -72,24 +72,36 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 		end := elbow.Add(endPath).Add(maths.V(0, rise*.98, 0))
 		addBough(10, woodJoint{start, .135}, woodJoint{knee, .113},
 			woodJoint{elbow, .087}, woodJoint{upper, .057}, woodJoint{end, .037})
-		for j := range 4 {
-			base := elbow.Add(upper.Sub(elbow).Scale(.2 + float64(j)*.27))
-			if j >= 2 {
-				base = upper.Add(end.Sub(upper).Scale(.22 + float64(j-2)*.54))
+		for j := range 5 {
+			base := elbow.Add(upper.Sub(elbow).Scale(.12 + float64(j)*.29))
+			if j >= 3 {
+				base = upper.Add(end.Sub(upper).Scale(.22 + float64(j-3)*.57))
 			}
-			direction := gardenDirection(heading + (float64(j)-1.5)*.55 + .21*from.swing(i+2, j, 0))
+			direction := gardenDirection(heading + (float64(j)-2)*.50 + .21*from.swing(i+2, j, 0))
 			mid := base.Add(direction.Scale(.42 + .27*from.draw(i+2, j, 1))).Add(maths.V(0, .35+from.draw(i+2, j, 2)*.25, 0))
 			tip := mid.Add(direction.Scale(.34 + .49*from.draw(i+2, j, 3))).Add(maths.V(0, .44+from.draw(i+2, j, 4)*.52, 0))
 			addBough(8, woodJoint{base, .038}, woodJoint{mid, .020}, woodJoint{tip, .007})
-			for k := range 4 {
-				sub := from.sprout(i*4+j, k)
-				base := mid.Add(tip.Sub(mid).Scale(float64(k) / 4))
+			for k := range 6 {
+				sub := from.sprout(i*5+j, k)
+				base := mid.Add(tip.Sub(mid).Scale(float64(k) / 5.5))
 				splay := gardenDirection(heading + float64(k)*2.40).Scale(.27 + .37*sub.draw(0, 0, 0))
 				bud := base.Add(splay).Add(maths.V(0, -.16+.50*sub.draw(0, 0, 1), 0))
+				mass := 3
+				if !far {
+					mass = 2
+				}
+				for i := range mass {
+					spin := fullTurn * sub.draw(3, i, 0)
+					spacing := .13 + .20*sub.draw(3, i, 1)
+					pos := bud.Add(gardenDirection(spin).Scale(spacing)).Add(maths.V(0, .24*sub.swing(3, i, 2), 0))
+					radius := .141 + .162*sub.draw(3, i, 3)
+					if !far {
+						radius *= .56
+					}
+					tone := bloomColour(sub.draw(3, i, 4))
+					flowers[tone] = cherryCluster(flowers[tone], pos, radius, spin)
+				}
 				if far {
-					tone := min(2, int(sub.draw(1, 0, 5)*2.18))
-					size := .25 + .16*sub.draw(0, 0, 3)
-					flowers[tone] = cherryCluster(flowers[tone], bud, size, heading+float64(k))
 					continue
 				}
 				addBough(6, woodJoint{base, .011}, woodJoint{bud, .004})
@@ -99,8 +111,8 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					radius := math.Cbrt(sub.draw(1, n, 2)) * (.30 + .25*sub.draw(0, 0, 3))
 					offset := gardenDirection(angle).Scale(radius * math.Sqrt(1-height*height)).Add(maths.V(0, height*radius*.8, 0))
 					normal := gardenDirection(fullTurn * sub.draw(1, n, 3)).Add(maths.V(0, sub.swing(1, n, 4)*1.65, 0)).Unit()
-					tone := min(2, int(sub.draw(1, n, 5)*2.18))
-					size := .066 + .043*sub.draw(1, n, 6)
+					tone := bloomColour(sub.draw(1, n, 5))
+					size := .078 + .063*sub.draw(1, n, 6)
 					// Medium and far blooms represent small clusters of
 					// flowers. Near tips also carry individual five-petal
 					// geometry between those clusters.
@@ -115,11 +127,31 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	plant.parts = append(plant.parts, part{shape: wood, space: maths.Local(), of: cherryBark})
 	for i, shapes := range flowers {
 		if len(shapes) > 0 {
-			plant.parts = append(plant.parts, part{shape: gardenSkin(shapes), space: maths.Local(), of: cherryWhite + slot(i)})
+			var shape form = gardenSkin(shapes)
+			if far {
+				shape = blossomMass(shapes)
+			}
+			plant.parts = append(plant.parts, part{shape: shape, space: maths.Local(), of: cherryWhite + slot(i)})
 		}
 	}
 	return plant, nil
 }
+
+func bloomColour(draw float64) int {
+	switch {
+	case draw < .64:
+		return 0
+	case draw < .94:
+		return 1
+	default:
+		return 2
+	}
+}
+
+type blossomMass surface
+
+func (mass blossomMass) skin(cut) surface               { return surface(mass) }
+func (blossomMass) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
 type woodJoint struct {
 	centre maths.Vec
@@ -175,11 +207,11 @@ func (cherryWoodSkin) normals(skin surface) [][3]maths.Vec {
 func cherryCluster(dst surface, at maths.Vec, size, phase float64) surface {
 	const sides = 7
 	rings := make([][]maths.Vec, 3)
-	for i, h := range []float64{-.47, -.06, .46} {
+	for i, h := range []float64{-.61, -.06, .61} {
 		ring := make([]maths.Vec, sides)
 		for j := range ring {
 			angle := phase + fullTurn*float64(j)/sides
-			radius := size * (.78 + .16*math.Cos(3*angle))
+			radius := size * (.83 + .17*math.Cos(3*angle))
 			if i != 1 {
 				radius *= .59
 			}

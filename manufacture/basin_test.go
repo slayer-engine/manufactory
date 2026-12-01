@@ -14,7 +14,7 @@ func TestTidalBasinFactorySpecimensStage(t *testing.T) {
 	}{
 		{"yoshino-cherry", "demo", 6, 9, 6},
 		{"basin-meadow", "quick", .13, .26, 2.2},
-		{"jefferson-memorial", "demo", 27, 31, 50},
+		{"jefferson-memorial", "demo", 31, 35, 50},
 		{"mlk-memorial", "quick", 11, 11.7, 44},
 	} {
 		t.Run(row.name, func(t *testing.T) {

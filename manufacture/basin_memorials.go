@@ -17,6 +17,11 @@ const (
 	monumentBase
 	monumentBronze
 	monumentRough
+	monumentInterior
+	monumentFloor
+	monumentLimestone
+	monumentPedestal
+	monumentApron
 )
 
 func (row tidalMemorial) made(from seed) (good, error) {
@@ -47,8 +52,7 @@ func (row tidalMemorial) madeAt(from seed, detail string) (good, error) {
 		}
 		kingMemorial(&work, from)
 	} else {
-		material := work.object.dressed[monumentStone]
-		material.Texture = basinStoneTexture{material.Colour, .051}
+		dressJefferson(work.object.dressed)
 		jeffersonMemorial(&work)
 	}
 	if work.trouble != nil {
@@ -80,110 +84,8 @@ func monumentDisc(b *gadgetAssembly, y, r, h float64, role slot) {
 		[2]float64{r, h}, [2]float64{0, h})
 }
 
-func jeffersonMemorial(b *gadgetAssembly) {
-	const floor = 4.05
-	const colTop = 16.91
-	for step := range 21 {
-		monumentDisc(b, -.15+float64(step)*.2, 26.35-float64(step)*.235, .2, monumentBase)
-	}
-	monumentDisc(b, floor, 21.70, .27, monumentStone)
-	monumentDisc(b, floor+.27, 20.56, .14, monumentCornice)
-	for i := range 26 {
-		a := (float64(i) + .5) * fullTurn / 26
-		ionicColumn(b, maths.V(19.25*math.Sin(a), floor+.41, -19.25*math.Cos(a)), colTop, 1)
-	}
-	// The four large openings pierce the inner room, behind a distinct
-	// outer colonnade. Cast bronze remains visible on the north axis.
-	for quarter := range 4 {
-		angle := (float64(quarter)*90 + 19) * maths.Degree
-		frame := maths.NewSubspace(maths.V(0, 11.0, 0),
-			maths.Rotation(maths.YAxis, -angle).Then(maths.Rotation(maths.XAxis, math.Pi/2)), 1)
-		b.add(mechanismSolid{Kind: "ring", Radius: 15.99, Bore: 14.62, Length: 13.10, SweepDeg: 53}, frame, monumentStone)
-		for c := range 4 {
-			local := (float64(c) - 1.5) * 2.02
-			turn := float64(quarter) * math.Pi / 2
-			at := maths.V(local, floor+.38, -15.25)
-			at = maths.Rotation(maths.YAxis, turn).Out(at)
-			ionicColumn(b, at, colTop, .55)
-		}
-	}
-	monumentDisc(b, colTop, 20.55, .34, monumentCornice)
-	monumentDisc(b, colTop+.34, 20.10, 1.27, monumentStone)
-	monumentDisc(b, colTop+1.61, 20.68, .57, monumentCornice)
-	monumentDisc(b, colTop+2.18, 18.65, .55, monumentStone)
-	monumentRound(b, maths.V(0, colTop+2.73, 0), monumentStone,
-		[2]float64{0, 0}, [2]float64{18.30, 0}, [2]float64{18.16, .54},
-		[2]float64{17.35, 2.14}, [2]float64{15.91, 3.85}, [2]float64{13.70, 5.39},
-		[2]float64{10.95, 6.66}, [2]float64{7.50, 7.63}, [2]float64{4.02, 8.15},
-		[2]float64{1.67, 8.31}, [2]float64{0, 8.36})
-	northPortico(b, floor, colTop)
-	jeffersonBronze(b, floor+.42)
-}
-
-func ionicColumn(b *gadgetAssembly, at maths.Vec, top, mass float64) {
-	h := top - at.Y
-	monumentRound(b, at, monumentStone, [2]float64{0, 0}, [2]float64{.91 * mass, 0},
-		[2]float64{.91 * mass, .21}, [2]float64{.79 * mass, .33}, [2]float64{.83 * mass, .44},
-		[2]float64{.73 * mass, .59}, [2]float64{.70 * mass, 1.18}, [2]float64{.69 * mass, 4.40},
-		[2]float64{.565 * mass, h - .67}, [2]float64{.65 * mass, h - .53},
-		[2]float64{.79 * mass, h - .31}, [2]float64{.79 * mass, h - .15}, [2]float64{0, h - .15})
-	b.box(1.61*mass, .24, 1.34*mass, at.Add(maths.V(-.805*mass, h-.24, -.67*mass)), monumentCornice)
-	for _, hand := range []float64{-1, 1} {
-		centre := at.Add(maths.V(hand*.645*mass, h-.42, -.57*mass))
-		b.add(mechanismSolid{Kind: "ring", Radius: .27 * mass, Bore: .125 * mass, Length: .24 * mass},
-			maths.NewSubspace(centre, maths.Identity, 1), monumentCornice)
-	}
-}
-
-func northPortico(b *gadgetAssembly, floor, columnTop float64) {
-	// Two flights and a landing follow the surveyed rise from the basin.
-	// The slabs continue through the soil where the DTM averages the treads.
-	graniteStairs(b, 62, 14, -50.0, -39.1, -1.18, 1.74)
-	b.box(62, .31, 8.25, maths.V(-31, -1.49, -58.25), monumentBase)
-	b.box(58, .30, 3.14, maths.V(-29, 1.48, -39.15), monumentBase)
-	graniteStairs(b, 39.6, 11, -36.05, -27.48, 1.83, floor+.40)
-	b.box(31.4, .46, 16.15, maths.V(-15.7, floor-.05, -29.9), monumentBase)
-	for i := range 8 {
-		ionicColumn(b, maths.V((float64(i)-3.5)*3.76, floor+.41, -28.18), columnTop, 1)
-	}
-	for _, side := range []float64{-1, 1} {
-		for _, depth := range []float64{-24.48, -20.70} {
-			ionicColumn(b, maths.V(side*13.16, floor+.41, depth), columnTop, 1)
-		}
-	}
-	b.box(31.6, .45, 16.8, maths.V(-15.8, columnTop, -30.2), monumentCornice)
-	b.box(30.8, 1.34, 16.3, maths.V(-15.4, columnTop+.45, -29.84), monumentStone)
-	b.box(32.2, .37, 16.65, maths.V(-16.1, columnTop+1.79, -30.16), monumentCornice)
-	base := columnTop + 2.16
-	tri := func(z, over float64) []maths.Vec {
-		return []maths.Vec{maths.V(-16-over, base, z), maths.V(16+over, base, z), maths.V(0, base+5.64+over, z)}
-	}
-	b.add(alfaLoft{[][]maths.Vec{tri(-29.89, 0), tri(-13.57, 0)}}, maths.Local(), monumentStone)
-	for _, side := range []float64{-1, 1} {
-		p := maths.V(side*16.06, base, -30.075)
-		q := maths.V(0, base+5.67, -30.075)
-		b.rod(p, q, .22, monumentCornice)
-	}
-	for i, torso := range []float64{1.15, 1.79, 2.14, 1.74, 1.17} {
-		x := (float64(i) - 2) * 2.05
-		tunic := maths.V(x, base+.55, -30.04)
-		b.rod(tunic, tunic.Add(maths.V(.10, torso, -.05)), .29, monumentCornice)
-		b.rod(tunic.Add(maths.V(.10, torso-.05, -.09)), tunic.Add(maths.V(.11, torso+.29, -.09)), .174, monumentCornice)
-		b.rod(tunic.Add(maths.V(.2, torso*.85, -.07)), tunic.Add(maths.V(.67, torso*.69, -.08)), .12, monumentCornice)
-	}
-}
-
-func graniteStairs(b *gadgetAssembly, width float64, steps int, start, end, low, high float64) {
-	depth := (end - start) / float64(steps)
-	rise := (high - low) / float64(steps)
-	for i := range steps {
-		y := low + (float64(i)+1)*rise
-		b.box(width, rise+.215, depth+.03, maths.V(-width/2, y-rise-.215, start+float64(i)*depth), monumentBase)
-	}
-}
-
 func jeffersonBronze(b *gadgetAssembly, floor float64) {
-	b.box(2.47, 1.36, 2.18, maths.V(-1.235, floor, -1.09), monumentBase)
+	b.box(2.47, 1.36, 2.18, maths.V(-1.235, floor, -1.09), monumentPedestal)
 	stand := floor + 1.36
 	for _, x := range []float64{-.43, .46} {
 		b.rod(maths.V(x, stand, -.08), maths.V(x*.78, stand+2.39, .08), .29, monumentBronze)
