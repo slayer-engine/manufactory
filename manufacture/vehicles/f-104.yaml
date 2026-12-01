@@ -3,14 +3,18 @@ name: f-104
 paint: [0.74,0.78,0.81]
 trim: [0.39,0.44,0.51]
 mounts:
+  installation/engine: {at: [0,1.12,4.82]}
   propulsion/side-intakes-left: {"at":[-0.61,1.17,-1.3328]}
   propulsion/side-intakes-right: {"at":[0.61,1.17,-1.3328]}
   propulsion/tail-duct-centre: {"at":[0,1.13,8.03012]}
 power-units:
   - {kind: ge-j79-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: ge-j79-display, guest-mount: case-datum, min: [-0.445,-0.44,-1.58], max: [0.445,0.44,1.58], wall: 0.035, clearance: 0.012, display-scale: 0.57}
 parts:
   - name: airframe/fuselage
     shape: body
+    panels: {along: 2, around: 12}
     sections:
       - [-8.33,0.01188,1.175,1.2052]
       - [-6.9972,0.1518,1.0542,1.2807]
@@ -30,19 +34,22 @@ parts:
       - [-1.666,0.0576,1.39,1.4532]
   - name: surfaces/straight-stub-wings
     shape: foil
+    panels: {along: 2, around: 8}
     mirror: true
     sections:
-      - [0.49725,1.14,-0.833,4.7481,0.16]
-      - [1.6575,1,0,3.6652,0.105]
-      - [3.315,0.95,1.3328,1.5827,0.049]
+      - [0.49725,1.14,-0.833,2.55,0.16]
+      - [1.6575,1,0,1.95,0.105]
+      - [3.315,0.95,1.3328,0.9,0.049]
   - name: surfaces/high-tailplane
     shape: foil
+    panels: {along: 3, around: 6}
     mirror: true
     sections:
       - [0.00332,3.8,5.44782,2.18246,0.13]
       - [1.2597,3.8,6.39744,1.21618,0.08]
   - name: surfaces/fin
     shape: foil
+    panels: {along: 2, around: 6}
     at: [0,1.4,0]
     turn-deg: [0,0,90]
     finish: trim
@@ -51,13 +58,17 @@ parts:
       - [1.48,0,4.6648,3.1654,0.19]
       - [2.4,0,5.44782,2.11582,0.11]
   - name: propulsion/side-intakes
-    shape: duct
+    shape: duct-loft
     at: [0.61,1.17,-1.3328]
-    size: [0.4,0.32,2.25]
-    count: 0
     mirror: true
+    sections:
+      - [-1.15,0,0.28,0.43,0.35,0.13,0.045,-18]
+      - [-0.9,0,0.28,0.47,0.38,0.14,0.05,-12]
+      - [0,0,0.24,0.42,0.32,0.12,0.05,-2]
+      - [1,0,0.18,0.34,0.28,0.10,0.045,0]
   - name: propulsion/tail-duct
     shape: duct
+    fit-cover: true
     at: [0,1.13,8.03012]
     size: [0.49,0.4,0.92]
     count: 0

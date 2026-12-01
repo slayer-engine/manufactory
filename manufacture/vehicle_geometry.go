@@ -18,18 +18,22 @@ const (
 	showcaseGlass
 	showcaseHot
 	showcaseBrass
+	showcasePanelSeam
+	showcaseTrimSeam
 )
 
 func vehicleFinishes(paint, trim maths.Light) looks {
 	return looks{
-		showcaseBody:   {Name: "vehicle body", Colour: paint, Gloss: .38},
-		showcaseAccent: {Name: "vehicle trim", Colour: trim, Gloss: .37},
-		showcaseRubber: {Name: "tyre rubber", Colour: maths.RGB(.033, .037, .045), Gloss: .12},
-		showcaseMetal:  {Name: "wheel and alloy fittings", Colour: maths.RGB(.63, .67, .73), Gloss: .51},
-		showcaseDark:   {Name: "structure and grilles", Colour: maths.RGB(.062, .070, .082), Gloss: .2},
-		showcaseGlass:  {Name: "smoked glazing", Colour: maths.RGB(.05, .135, .206), Gloss: .73},
-		showcaseHot:    {Name: "exhaust metal", Colour: maths.RGB(.27, .16, .092), Gloss: .33},
-		showcaseBrass:  {Name: "brass fittings", Colour: maths.RGB(.70, .45, .12), Gloss: .47},
+		showcaseBody:      {Name: "vehicle body", Colour: paint, Gloss: .38},
+		showcaseAccent:    {Name: "vehicle trim", Colour: trim, Gloss: .37},
+		showcaseRubber:    {Name: "tyre rubber", Colour: maths.RGB(.033, .037, .045), Gloss: .12},
+		showcaseMetal:     {Name: "wheel and alloy fittings", Colour: maths.RGB(.63, .67, .73), Gloss: .51},
+		showcaseDark:      {Name: "structure and grilles", Colour: maths.RGB(.062, .070, .082), Gloss: .2},
+		showcaseGlass:     {Name: "smoked glazing", Colour: maths.RGB(.05, .135, .206), Gloss: .73},
+		showcaseHot:       {Name: "exhaust metal", Colour: maths.RGB(.27, .16, .092), Gloss: .33},
+		showcasePanelSeam: {Name: "vehicle panel seams", Colour: paint.Scale(.82), Gloss: .31},
+		showcaseTrimSeam:  {Name: "vehicle trim seams", Colour: trim.Scale(.82), Gloss: .30},
+		showcaseBrass:     {Name: "brass fittings", Colour: maths.RGB(.70, .45, .12), Gloss: .47},
 	}
 }
 
@@ -37,7 +41,7 @@ type showcaseBuild struct{ gadgetAssembly }
 
 type bodyStation struct{ z, halfWidth, lower, upper float64 }
 
-func (b *showcaseBuild) body(role slot, around int, profile ...bodyStation) {
+func (b *showcaseBuild) body(role slot, around int, panels *vehiclePanels, profile ...bodyStation) {
 	var rings [][]maths.Vec
 	if around == 0 {
 		around = 32
@@ -50,7 +54,7 @@ func (b *showcaseBuild) body(role slot, around int, profile ...bodyStation) {
 		}
 		rings = append(rings, ring)
 	}
-	b.add(alfaLoft{rings}, maths.Local(), role)
+	b.panelLoft(role, rings, panels)
 }
 
 func (b *showcaseBuild) cuboid(role slot, centre, size maths.Vec) {
@@ -77,22 +81,24 @@ func (b *showcaseBuild) moving(at maths.Subspace, rate float64, draw func(*showc
 	}
 	// Stage the moving geometry through the same absolute-time motion used
 	// by the engine assemblies, keeping the host's placement outside it.
-	meshes, err := parts.object.things(maths.Local())
-	if err != nil {
-		b.trouble = err
-		return
-	}
-	spin := assembly.Spin{Drive: assembly.Drive{Hertz: rate}, Ratio: 1}
-	for _, one := range meshes {
-		one.Motion = thing.WithinMotion(one.Motion, thing.PlaceMotion(spin, at))
-		b.object.native = append(b.object.native, one)
+	parent := thing.PlaceMotion(assembly.Spin{Drive: assembly.Drive{Hertz: rate}, Ratio: 1}, at)
+	for _, piece := range parts.object.parts {
+		mesh, err := piece.shape.skin(piece.fine).shaded(nil)
+		if err != nil {
+			b.trouble = err
+			return
+		}
+		b.object.native = append(b.object.native, thing.Thing{
+			Shape: mesh, Material: parts.object.dressed[piece.of],
+			Motion: thing.WithinMotion(thing.Still(piece.space), parent),
+		})
 	}
 }
 
 type foilStation struct{ span, height, nose, chord, thickness float64 }
 
 // foil uses the shared rounded foil section for wings and tailplanes.
-func (b *showcaseBuild) foil(role slot, hand float64, rows ...foilStation) {
+func (b *showcaseBuild) foil(role slot, hand float64, panels *vehiclePanels, rows ...foilStation) {
 	var rings [][]maths.Vec
 	for _, row := range rows {
 		var ring []maths.Vec
@@ -101,7 +107,7 @@ func (b *showcaseBuild) foil(role slot, hand float64, rows ...foilStation) {
 		}
 		rings = append(rings, ring)
 	}
-	b.add(alfaLoft{rings}, maths.Local(), role)
+	b.panelLoft(role, rings, panels)
 }
 
 func (b *showcaseBuild) wheel(at maths.Vec, radius, width, rate float64, spokes int, period bool) {
@@ -119,6 +125,18 @@ func (b *showcaseBuild) wheel(at maths.Vec, radius, width, rate float64, spokes 
 		rotor.cylindrical(metal, maths.Local(), bore*1.03, bore*.87, width*.91, 0)
 		rotor.cylindrical(showcaseMetal, maths.Local(), r*.28, 0, width*1.02, 0)
 		rotor.cylindrical(showcaseDark, maths.Local(), r*.52, 0, width*.29, 0)
+		if !period {
+			// A hub-mounted disc, hat and individual drive bobbins rotate
+			// with the wheel. Period wheels use the enclosed drum above.
+			face := engineFrameAt(maths.V(0, 0, -.56*w))
+			rotor.cylindrical(showcaseMetal, face, r*.60, r*.39, width*.07, 0)
+			rotor.cylindrical(showcaseDark, face, r*.40, r*.22, width*.11, 0)
+			for i := range 8 {
+				s, c := math.Sincos(fullTurn * float64(i) / 8)
+				bobbin := engineFrameAt(maths.V(r*.395*c, r*.395*s, -.56*w))
+				rotor.cylindrical(showcaseBrass, bobbin, r*.033, 0, width*.10, 0)
+			}
+		}
 		for i := range spokes {
 			s, c := math.Sincos(fullTurn * float64(i) / float64(spokes))
 			rotor.rod(maths.V(c*r*.23, s*r*.23, -.22*w), maths.V(c*bore, s*bore, .48*w), r*.12/math.Sqrt(float64(spokes)), metal)
@@ -144,7 +162,7 @@ func (item vehiclePart) draw(b *showcaseBuild) {
 		for _, section := range spec.Sections {
 			rows = append(rows, bodyStation{section[0], section[1], section[2], section[3]})
 		}
-		b.body(item.finish, spec.Count, rows...)
+		b.body(item.finish, spec.Count, spec.Panels, rows...)
 	case "tub":
 		b.add(vehicleTub{sections: spec.Sections}, maths.Local(), item.finish)
 	case "foil":
@@ -152,7 +170,7 @@ func (item vehiclePart) draw(b *showcaseBuild) {
 		for _, section := range spec.Sections {
 			rows = append(rows, foilStation{section[0], section[1], section[2], section[3], section[4]})
 		}
-		b.foil(item.finish, item.hand, rows...)
+		b.foil(item.finish, item.hand, spec.Panels, rows...)
 	case "box":
 		b.cuboid(item.finish, maths.Vec{}, vehicleVec(spec.Size))
 	case "beam":

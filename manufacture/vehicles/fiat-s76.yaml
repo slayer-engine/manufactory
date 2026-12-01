@@ -3,6 +3,7 @@ name: fiat-s76
 paint: [0.65,0.066,0.04]
 trim: [0.43,0.14,0.084]
 mounts:
+  installation/engine: {at: [0,0.64,-0.88]}
   power/front-left: {"at":[-0.34,0.61,-1.57]}
   power/front-right: {"at":[0.34,0.61,-1.57]}
   power/rear-left: {"at":[-0.34,0.61,-0.16]}
@@ -10,6 +11,8 @@ mounts:
   power/input: {"at":[0,0.61,-0.16],"turn-deg":[0,180,0]}
 power-units:
   - {kind: fiat-s76-four-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: fiat-s76-four-display, guest-mount: case-datum, min: [-0.41,-0.29,-0.69], max: [0.41,0.84,0.69], wall: 0.035, clearance: 0.012, display-scale: 0.88}
 parts:
   - name: chassis/ladder-crossmembers
     shape: box
@@ -30,13 +33,15 @@ parts:
       - [0.4,0.42,1.83]
   - name: body/tall-bonnet
     shape: body
+    fit-cover: true
+    panels: {along: 2, around: 10}
     count: 12
     sections:
-      - [-2.17,0.372,0.59,1.37]
-      - [-2.06,0.415,0.56,1.46]
-      - [-1.5,0.433,0.56,1.5]
-      - [-0.49,0.417,0.55,1.518]
-      - [0.44,0.406,0.545,1.53]
+      - [-2.17,0.415,0.49,1.24]
+      - [-2.06,0.455,0.51,1.34]
+      - [-1.5,0.47,0.51,1.37]
+      - [-0.49,0.46,0.5,1.39]
+      - [0.44,0.43,0.48,1.4]
   - name: body/brass-radiator
     shape: box
     at: [0,0.995,-2.119]
@@ -55,6 +60,7 @@ parts:
     finish: brass
   - name: body/bonnet-side-louvres
     shape: box
+    fit-cover: true
     at: [0.405,1.036,-1.45]
     size: [0.043,0.248,0.021]
     mirror: true
@@ -64,12 +70,13 @@ parts:
   - name: cockpit/two-place-tub
     shape: tub
     sections:
-      - [0.41,0.397,0.53,1.239,0.332,0.7]
-      - [0.66,0.429,0.52,1.153,0.346,0.71]
-      - [1.29,0.402,0.51,1.08,0.338,0.707]
-      - [1.6,0.36,0.55,1,0.3,0.72]
+      - [0.41,0.36,0.53,0.99,0.22,0.68]
+      - [0.66,0.36,0.52,0.98,0.23,0.69]
+      - [1.29,0.35,0.51,0.94,0.22,0.69]
+      - [1.6,0.32,0.55,0.9,0.19,0.7]
   - name: body/tail
     shape: body
+    panels: {along: 2, around: 10}
     count: 12
     sections:
       - [1.52,0.37,0.55,1.03]
@@ -80,13 +87,11 @@ parts:
     at: [0.164,0.929,0.804]
     size: [0.285,0.12,0.421]
     finish: dark
-    mirror: true
   - name: cockpit/leather-seat-backs
     shape: box
     at: [0.165,1.111,1.012]
     size: [0.285,0.374,0.077]
     finish: trim
-    mirror: true
     turn-deg: [15,0,0]
   - name: cockpit/steering-column
     shape: beam

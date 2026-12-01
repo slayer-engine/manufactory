@@ -3,6 +3,9 @@ name: mh-53e
 paint: [0.37,0.414,0.45]
 trim: [0.27,0.31,0.355]
 mounts:
+  installation/left: {at: [-1.49,4.01,-1.66]}
+  installation/right: {at: [1.49,4.01,-1.66]}
+  installation/third: {at: [0,4.1,1.68]}
   rotors/main: {"at":[0,5.11,-0.68]}
   rotors/tail: {"at":[0.45,6.47,10.67]}
   propulsion/left: {"at":[-1.49,4.01,-1.66]}
@@ -10,6 +13,10 @@ mounts:
   propulsion/third: {"at":[0,4.1,1.68]}
 power-units:
   - {kind: ge-t64-sea-dragon-display, count: 3}
+bays:
+  - {name: left, host-mount: installation/left, guest: ge-t64-sea-dragon-display, guest-mount: case-datum, min: [-0.44,-0.45,-1.3], max: [0.44,0.45,1.3], wall: 0.035, clearance: 0.012, display-scale: 0.95}
+  - {name: right, host-mount: installation/right, guest: ge-t64-sea-dragon-display, guest-mount: case-datum, min: [-0.44,-0.45,-1.3], max: [0.44,0.45,1.3], wall: 0.035, clearance: 0.012, display-scale: 0.95}
+  - {name: third, host-mount: installation/third, guest: ge-t64-sea-dragon-display, guest-mount: case-datum, min: [-0.44,-0.45,-1.3], max: [0.44,0.45,1.3], wall: 0.035, clearance: 0.012, display-scale: 0.95}
 parts:
   - name: airframe/cargo-fuselage
     shape: body
@@ -32,17 +39,20 @@ parts:
       - [-8.79,1.4664,3.16,4.99]
   - name: airframe/side-sponsons
     shape: body
+    panels: {along: 2, around: 12}
     at: [2.08,0,0]
     mirror: true
     finish: trim
     sections:
-      - [-7.07,0.22,1.41,1.87]
-      - [-5.61,0.83,0.99,2.51]
-      - [-2.1,1.06,0.95,2.83]
-      - [3.6,0.95,1.05,2.76]
-      - [6.15,0.19,1.44,2.46]
+      - [-7.07,0.12,1.45,1.95]
+      - [-6.55,0.65,1.02,2.45]
+      - [-5.61,1.02,0.88,2.62]
+      - [-2.1,1.16,0.84,2.72]
+      - [3.6,1.14,0.89,2.65]
+      - [6.15,0.18,1.39,2.3]
   - name: airframe/tail-boom
     shape: body
+    panels: {along: 2, around: 12}
     sections:
       - [5.04,0.81,1.99,3.59]
       - [7.5,0.7,2.34,3.78]
@@ -50,6 +60,7 @@ parts:
       - [11.18,0.26,3.18,4.32]
   - name: surfaces/fin
     shape: foil
+    panels: {along: 2, around: 6}
     at: [0,3.62,0]
     turn-deg: [0,0,84]
     finish: trim
@@ -59,21 +70,24 @@ parts:
       - [3.4,0,10.34,1.02,0.24]
   - name: surfaces/tailplane
     shape: foil
+    panels: {along: 3, around: 6}
     mirror: true
     sections:
       - [0,4.47,9,2.13,0.28]
       - [3.17,4.5,9.58,1.42,0.19]
   - name: propulsion/side-cases
     shape: duct
+    fit-cover: true
     at: [1.49,4.01,-1.66]
-    size: [0.83,0.63,5.46]
+    size: [0.72,0.52,4.45]
     count: 17
     mirror: true
     finish: trim
   - name: propulsion/third-engine
     shape: duct
+    fit-cover: true
     at: [0,4.1,1.68]
-    size: [0.77,0.56,3.71]
+    size: [0.67,0.49,3.28]
     count: 15
     finish: trim
   - name: rotors/main

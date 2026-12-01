@@ -21,11 +21,13 @@ const VehicleProfileKind = "vehicle"
 type vehicleSpec struct {
 	Version    int                      `yaml:"version"`
 	Name       string                   `yaml:"name"`
+	BaseTruck  string                   `yaml:"base-truck"`
 	Paint      [3]float64               `yaml:"paint"`
 	Trim       [3]float64               `yaml:"trim"`
 	Mounts     map[string]vehicleSocket `yaml:"mounts"`
 	Parts      []vehiclePartSpec        `yaml:"parts"`
 	PowerUnits []VehiclePowerUnit       `yaml:"power-units"`
+	Bays       []vehicleBaySpec         `yaml:"bays"`
 }
 
 // VehiclePowerUnit identifies a standalone gadget associated with a vehicle profile.
@@ -41,20 +43,23 @@ type vehicleSocket struct {
 
 type vehiclePartSpec struct {
 	vehicleSocket `yaml:",inline"`
-	Name          string       `yaml:"name"`
-	Shape         string       `yaml:"shape"`
-	Finish        string       `yaml:"finish"`
-	Mount         string       `yaml:"mount"`
-	Stock         string       `yaml:"stock"`
-	Mirror        bool         `yaml:"mirror"`
-	Repeat        int          `yaml:"repeat"`
-	Step          [3]float64   `yaml:"step"`
-	Size          [3]float64   `yaml:"size"`
-	Sections      [][]float64  `yaml:"sections"`
-	Points        [][3]float64 `yaml:"points"`
-	Radius        float64      `yaml:"radius"`
-	Count         int          `yaml:"count"`
-	Rate          *float64     `yaml:"rate-hz"`
+	Name          string         `yaml:"name"`
+	Shape         string         `yaml:"shape"`
+	Finish        string         `yaml:"finish"`
+	Mount         string         `yaml:"mount"`
+	Stock         string         `yaml:"stock"`
+	Mirror        bool           `yaml:"mirror"`
+	Repeat        int            `yaml:"repeat"`
+	Step          [3]float64     `yaml:"step"`
+	Size          [3]float64     `yaml:"size"`
+	Sections      [][]float64    `yaml:"sections"`
+	Points        [][3]float64   `yaml:"points"`
+	Radius        float64        `yaml:"radius"`
+	Count         int            `yaml:"count"`
+	Rate          *float64       `yaml:"rate-hz"`
+	Panels        *vehiclePanels `yaml:"panels"`
+	FitCover      bool           `yaml:"fit-cover"`
+	FitOpening    *[2]int        `yaml:"fit-opening"`
 }
 
 type vehiclePart struct {
@@ -72,6 +77,10 @@ type vehicleProfile struct {
 	parts       []vehiclePart
 	bounds      maths.Box
 	powerUnits  []VehiclePowerUnit
+	bays        []vehicleBay
+	mounted     bool
+	baseTruck   *truck
+	model       string
 }
 
 var vehicleMaterials = map[string]slot{
@@ -206,7 +215,7 @@ func ReadVehicleProfile(file string, raw []byte) (Kind, error) {
 
 func (spec vehicleSpec) compile() (vehicleProfile, error) {
 	if spec.Version != 1 || !vehicleName(spec.Name) || strings.Contains(spec.Name, "/") ||
-		len(spec.Parts) == 0 || len(spec.Parts) > 512 || len(spec.Mounts) > 512 {
+		(len(spec.Parts) == 0 && spec.BaseTruck == "") || len(spec.Parts) > 512 || len(spec.Mounts) > 512 {
 		return vehicleProfile{}, fmt.Errorf("vehicle requires version 1, a name and 1–512 parts")
 	}
 	for _, colour := range [][3]float64{spec.Paint, spec.Trim} {
@@ -229,9 +238,22 @@ func (spec vehicleSpec) compile() (vehicleProfile, error) {
 	}
 	row := vehicleProfile{
 		powerUnits: slices.Clone(spec.PowerUnits),
+		model:      spec.Name,
 		paint:      maths.RGB(spec.Paint[0], spec.Paint[1], spec.Paint[2]),
 		trim:       maths.RGB(spec.Trim[0], spec.Trim[1], spec.Trim[2]),
 		mounts:     make(map[string]maths.Subspace, len(spec.Mounts)),
+	}
+	if spec.BaseTruck != "" {
+		base, known := truckRows()[spec.BaseTruck].(truck)
+		if !known {
+			return vehicleProfile{}, fmt.Errorf("unknown truck chassis %q", spec.BaseTruck)
+		}
+		rig, err := base.rigged()
+		if err != nil {
+			return vehicleProfile{}, err
+		}
+		row.baseTruck = &base
+		row.bounds = rig.bounds()
 	}
 	for name, socket := range spec.Mounts {
 		if !vehicleName(name) || !socket.valid() {
@@ -252,6 +274,22 @@ func (spec vehicleSpec) compile() (vehicleProfile, error) {
 			return vehicleProfile{}, fmt.Errorf("vehicle expands to more than 2048 parts")
 		}
 	}
+	if len(spec.Bays) > 24 {
+		return vehicleProfile{}, fmt.Errorf("vehicle declares more than 24 installation bays")
+	}
+	remaining := make(map[string]int, len(spec.PowerUnits))
+	for _, unit := range spec.PowerUnits {
+		remaining[unit.Kind] = unit.Count
+	}
+	for _, bay := range spec.Bays {
+		if remaining[bay.Guest] == 0 {
+			return vehicleProfile{}, fmt.Errorf("bay %q exceeds catalogue count for %q", bay.Name, bay.Guest)
+		}
+		remaining[bay.Guest]--
+		if err := row.addBay(bay); err != nil {
+			return vehicleProfile{}, fmt.Errorf("bay %q: %w", bay.Name, err)
+		}
+	}
 	return row, nil
 }
 
@@ -260,6 +298,14 @@ func (row *vehicleProfile) add(spec vehiclePartSpec) error {
 	if !known || !spec.vehicleSocket.valid() || !vehicleValues(spec.Step[:], 10000) ||
 		spec.Repeat < 0 || spec.Repeat > 128 || (spec.Rate != nil && !vehicleValues([]float64{*spec.Rate}, 1000)) {
 		return fmt.Errorf("invalid finish, placement, repeat count or rate")
+	}
+	if spec.Panels != nil && ((spec.Shape != "body" && spec.Shape != "foil") || !spec.Panels.valid(len(spec.Sections))) {
+		return fmt.Errorf("panels require a valid layout on a body or foil")
+	}
+	if opening := spec.FitOpening; opening != nil &&
+		(spec.Shape != "body" || spec.Panels == nil || spec.FitCover || spec.Panels.Around%2 != 0 ||
+			opening[0] < 0 || opening[1] <= opening[0] || opening[1] >= len(spec.Sections)) {
+		return fmt.Errorf("fit opening requires an even body panel layout and a valid pair of station indices")
 	}
 	if spec.Mirror && spec.Mount != "" {
 		return fmt.Errorf("use explicit placement for a named mount")
@@ -294,7 +340,7 @@ func (row *vehicleProfile) add(spec vehiclePartSpec) error {
 				local.Min.X, local.Max.X = -bounds.Max.X, -bounds.Min.X
 			}
 			placed := transformed(local, item.frame)
-			if len(row.parts) == 0 {
+			if len(row.parts) == 0 && row.baseTruck == nil {
 				row.bounds = placed
 			} else {
 				row.bounds = enclosing(row.bounds, placed)
@@ -403,7 +449,15 @@ func (spec vehiclePartSpec) sectionBounds() (maths.Box, error) {
 	return total, nil
 }
 
-func (row vehicleProfile) extent(seed) (maths.Box, error) { return row.bounds, nil }
+func (row vehicleProfile) extent(seed) (maths.Box, error) {
+	bound := row.bounds
+	if row.mounted {
+		for _, bay := range row.bays {
+			bound = enclosing(bound, bay.bound())
+		}
+	}
+	return bound, nil
+}
 
 func (row vehicleProfile) made(from seed) (good, error) { return row.madeAt(from, "quick") }
 
@@ -413,8 +467,17 @@ func (row vehicleProfile) madeAt(from seed, detail string) (good, error) {
 	}
 	finishes := vehicleFinishes(row.paint, row.trim)
 	fine := cut{around: max(24, int(spacecraftValue("sides-"+detail)))}
-	result := good{extent: &row.bounds, dressed: finishes}
+	bound, _ := row.extent(from)
+	result := good{extent: &bound, dressed: finishes}
 	for _, item := range row.parts {
+		if row.mounted && item.spec.FitCover {
+			continue
+		}
+		if row.mounted && item.spec.FitOpening != nil {
+			panels := *item.spec.Panels
+			panels.openStations = *item.spec.FitOpening
+			item.spec.Panels = &panels
+		}
 		parts := &showcaseBuild{gadgetAssembly{instrumentAssembly{
 			fine: fine, object: good{dressed: finishes},
 		}}}
@@ -442,6 +505,35 @@ func (row vehicleProfile) madeAt(from seed, detail string) (good, error) {
 			piece.Motion = thing.PlaceMotion(piece.Motion, item.frame)
 			result.native = append(result.native, piece)
 		}
+	}
+	if row.mounted {
+		for _, bay := range row.bays {
+			hardware := &showcaseBuild{gadgetAssembly{instrumentAssembly{fine: fine, object: good{dressed: finishes}}}}
+			bay.draw(hardware)
+			for _, piece := range hardware.object.parts {
+				piece.space = piece.space.Within(bay.frame)
+				result.parts = append(result.parts, piece)
+			}
+			made, err := bay.model.madeAt(from, detail)
+			if err != nil {
+				return good{}, err
+			}
+			pieces, err := made.things(bay.guest)
+			if err != nil {
+				return good{}, err
+			}
+			result.native = append(result.native, pieces...)
+		}
+	}
+	if row.baseTruck != nil {
+		base, err := row.baseTruck.detailed(from, row.model, row.mounted)
+		if err != nil {
+			return good{}, err
+		}
+		if len(result.native) == 0 && len(result.parts) == 0 {
+			return base, nil
+		}
+		return gather(base, result)
 	}
 	return result, nil
 }

@@ -3,15 +3,25 @@ name: 747-8
 paint: [0.8,0.84,0.86]
 trim: [0.16,0.31,0.52]
 mounts:
+  installation/inner-left: {at: [-12.1,3.16,1.83]}
+  installation/inner-right: {at: [12.1,3.16,1.83]}
+  installation/outer-left: {at: [-21.9,3.65,9.6075]}
+  installation/outer-right: {at: [21.9,3.65,9.6075]}
   propulsion/inner-left: {"at":[-12.1,3.16,1.83]}
   propulsion/inner-right: {"at":[12.1,3.16,1.83]}
   propulsion/outer-left: {"at":[-21.9,3.65,9.6075]}
   propulsion/outer-right: {"at":[21.9,3.65,9.6075]}
 power-units:
   - {kind: ge-genx-2b-display, count: 4}
+bays:
+  - {name: inner-left, host-mount: installation/inner-left, guest: ge-genx-2b-display, guest-mount: case-datum, min: [-1.52,-1.47,-2.2], max: [1.52,1.47,2.2], wall: 0.07, clearance: 0.012, display-scale: 0.8}
+  - {name: inner-right, host-mount: installation/inner-right, guest: ge-genx-2b-display, guest-mount: case-datum, min: [-1.52,-1.47,-2.2], max: [1.52,1.47,2.2], wall: 0.07, clearance: 0.012, display-scale: 0.8}
+  - {name: outer-left, host-mount: installation/outer-left, guest: ge-genx-2b-display, guest-mount: case-datum, min: [-1.52,-1.47,-2.2], max: [1.52,1.47,2.2], wall: 0.07, clearance: 0.012, display-scale: 0.8}
+  - {name: outer-right, host-mount: installation/outer-right, guest: ge-genx-2b-display, guest-mount: case-datum, min: [-1.52,-1.47,-2.2], max: [1.52,1.47,2.2], wall: 0.07, clearance: 0.012, display-scale: 0.8}
 parts:
   - name: airframe/fuselage
     shape: body
+    panels: {along: 2, around: 12}
     sections:
       - [-38.125,0.23075,4.7,4.97]
       - [-35.685,1.755,3.35,7.64]
@@ -26,6 +36,7 @@ parts:
       - [38.125,0.39,4.77,5.77]
   - name: surfaces/mainplane
     shape: foil
+    panels: {along: 2, around: 8}
     mirror: true
     sections:
       - [2.736,4.97,-12.9625,34.23625,1.37]
@@ -35,6 +46,7 @@ parts:
       - [34.2,7.37,21.12125,5.185,0.18]
   - name: surfaces/tailplanes
     shape: foil
+    panels: {along: 2, around: 6}
     mirror: true
     sections:
       - [1.026,7,20.74,17.385,0.77]
@@ -42,6 +54,7 @@ parts:
       - [12.312,8.58,30.72875,6.02375,0.26]
   - name: surfaces/fin
     shape: foil
+    panels: {along: 2, around: 6}
     at: [0,6.2,0]
     turn-deg: [0,0,90]
     finish: trim
@@ -51,24 +64,39 @@ parts:
       - [13.05,0,30.805,7.09125,0.39]
   - name: propulsion/inner
     shape: duct
+    fit-cover: true
     at: [12.1,3.16,1.83]
     size: [1.75,1.46,6.38]
     count: 21
     mirror: true
   - name: propulsion/outer
     shape: duct
+    fit-cover: true
     at: [21.9,3.65,9.6075]
     size: [1.73,1.43,6.19]
     count: 21
     mirror: true
-  - name: airframe/cockpit-glazing
-    shape: body
+  - name: airframe/flight-deck-windscreens-1
+    shape: box
+    at: [0.46,7.7727,-35.22]
+    turn-deg: [55,-5,0]
+    size: [0.76,0.49,0.09]
+    mirror: true
     finish: glass
-    count: 12
-    sections:
-      - [-36.1425,1.5275,7.21,7.47]
-      - [-34.08375,2.2425,8.6,9.08]
-      - [-31.79625,2.5675,8.77,9.17]
+  - name: airframe/flight-deck-windscreens-2
+    shape: box
+    at: [1.3,7.3737,-34.87]
+    turn-deg: [55,-24,0]
+    size: [0.76,0.49,0.09]
+    mirror: true
+    finish: glass
+  - name: airframe/flight-deck-windscreens-3
+    shape: box
+    at: [1.92,6.6612,-34.3]
+    turn-deg: [46,-43,0]
+    size: [0.66,0.49,0.09]
+    mirror: true
+    finish: glass
   - name: airframe/windows-main
     shape: box
     at: [3.226,4.68,-24.8575]

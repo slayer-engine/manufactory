@@ -3,6 +3,7 @@ name: auto-union-type-c
 paint: [0.65,0.689,0.73]
 trim: [0.14,0.16,0.19]
 mounts:
+  installation/engine: {at: [0,0.42,0.83]}
   power/front-left: {"at":[-0.24,0.4,0.34]}
   power/front-right: {"at":[0.24,0.4,0.34]}
   power/rear-left: {"at":[-0.24,0.4,1.39]}
@@ -10,9 +11,12 @@ mounts:
   power/input: {"at":[0,0.4,1.39],"turn-deg":[0,180,0]}
 power-units:
   - {kind: auto-union-type-c-v16-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: auto-union-type-c-v16-display, guest-mount: case-datum, min: [-0.349,-0.19,-0.58], max: [0.349,0.43,0.58], wall: 0.035, clearance: 0.012, display-scale: 0.67}
 parts:
   - name: body/front-cigar
     shape: body
+    panels: {along: 2, around: 10}
     sections:
       - [-2.22,0.21,0.29,0.65]
       - [-2.17,0.322,0.227,0.716]
@@ -22,12 +26,14 @@ parts:
   - name: body/cockpit-shell
     shape: tub
     sections:
-      - [-0.49,0.456,0.187,0.793,0.316,0.471]
-      - [-0.25,0.464,0.185,0.758,0.324,0.476]
-      - [0.24,0.46,0.182,0.761,0.322,0.484]
-      - [0.41,0.451,0.186,0.79,0.302,0.496]
+      - [-0.49,0.456,0.187,0.765,0.132,0.485]
+      - [-0.25,0.45,0.184,0.748,0.14,0.49]
+      - [0.24,0.45,0.182,0.75,0.14,0.5]
+      - [0.41,0.451,0.186,0.775,0.132,0.51]
   - name: body/engine-cover
     shape: body
+    fit-cover: true
+    panels: {along: 2, around: 10}
     sections:
       - [0.32,0.456,0.185,0.833]
       - [0.75,0.44,0.185,0.901]
@@ -73,6 +79,7 @@ parts:
       - [0.11,0.306,0.736,0.832]
   - name: body/engine-cover-louvres
     shape: box
+    fit-cover: true
     at: [0.292,0.842,0.52]
     size: [0.093,0.025,0.041]
     mirror: true

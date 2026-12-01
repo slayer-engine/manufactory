@@ -3,6 +3,16 @@ name: caspian-sea-monster
 paint: [0.52,0.57,0.57]
 trim: [0.26,0.32,0.33]
 mounts:
+  installation/forward-bank-left-1: {at: [-4.14,9.5,-23.736]}
+  installation/forward-bank-left-2: {at: [-6.22,9.5,-23.736]}
+  installation/forward-bank-left-3: {at: [-8.3,9.5,-23.736]}
+  installation/forward-bank-left-4: {at: [-10.38,9.5,-23.736]}
+  installation/forward-bank-right-1: {at: [4.14,9.5,-23.736]}
+  installation/forward-bank-right-2: {at: [6.22,9.5,-23.736]}
+  installation/forward-bank-right-3: {at: [8.3,9.5,-23.736]}
+  installation/forward-bank-right-4: {at: [10.38,9.5,-23.736]}
+  installation/tail-bank-left: {at: [-1.63,15.4,31.832]}
+  installation/tail-bank-right: {at: [1.63,15.4,31.832]}
   propulsion/forward-bank-left-1: {"at":[-4.14,9.5,-23.736]}
   propulsion/forward-bank-left-2: {"at":[-6.22,9.5,-23.736]}
   propulsion/forward-bank-left-3: {"at":[-8.3,9.5,-23.736]}
@@ -15,9 +25,21 @@ mounts:
   propulsion/tail-bank-right: {"at":[1.63,15.4,31.832]}
 power-units:
   - {kind: dobrynin-vd-7-display, count: 10}
+bays:
+  - {name: forward-bank-left-1, host-mount: installation/forward-bank-left-1, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
+  - {name: forward-bank-left-2, host-mount: installation/forward-bank-left-2, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
+  - {name: forward-bank-left-3, host-mount: installation/forward-bank-left-3, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
+  - {name: forward-bank-left-4, host-mount: installation/forward-bank-left-4, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
+  - {name: forward-bank-right-1, host-mount: installation/forward-bank-right-1, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
+  - {name: forward-bank-right-2, host-mount: installation/forward-bank-right-2, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
+  - {name: forward-bank-right-3, host-mount: installation/forward-bank-right-3, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
+  - {name: forward-bank-right-4, host-mount: installation/forward-bank-right-4, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
+  - {name: tail-bank-left, host-mount: installation/tail-bank-left, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
+  - {name: tail-bank-right, host-mount: installation/tail-bank-right, guest: dobrynin-vd-7-display, guest-mount: case-datum, min: [-0.7,-0.72,-1.82], max: [0.7,0.72,1.82], wall: 0.035, clearance: 0.012, display-scale: 0.68}
 parts:
   - name: airframe/fuselage
     shape: body
+    panels: {along: 2, around: 12}
     count: 12
     sections:
       - [-46,0.23725,4.27,4.642]
@@ -74,6 +96,7 @@ parts:
       - [15.71,0,39.652,6.164,0.41]
   - name: propulsion/forward-bank
     shape: duct
+    fit-cover: true
     at: [4.14,9.5,-23.736]
     size: [1.07,0.83,6.29]
     count: 14
@@ -83,6 +106,7 @@ parts:
     finish: trim
   - name: propulsion/tail-bank
     shape: duct
+    fit-cover: true
     at: [1.63,15.4,31.832]
     size: [1.15,0.86,6.67]
     count: 14

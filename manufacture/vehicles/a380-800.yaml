@@ -3,15 +3,25 @@ name: a380-800
 paint: [0.8,0.84,0.86]
 trim: [0.115,0.35,0.61]
 mounts:
+  installation/inner-left: {at: [-14.3,3.02,1.818]}
+  installation/inner-right: {at: [14.3,3.02,1.818]}
+  installation/outer-left: {at: [-25.1,3.64,8.87184]}
+  installation/outer-right: {at: [25.1,3.64,8.87184]}
   propulsion/inner-left: {"at":[-14.3,3.02,1.818]}
   propulsion/inner-right: {"at":[14.3,3.02,1.818]}
   propulsion/outer-left: {"at":[-25.1,3.64,8.87184]}
   propulsion/outer-right: {"at":[25.1,3.64,8.87184]}
 power-units:
   - {kind: rolls-royce-trent-900-display, count: 4}
+bays:
+  - {name: inner-left, host-mount: installation/inner-left, guest: rolls-royce-trent-900-display, guest-mount: case-datum, min: [-1.69,-1.62,-2.42], max: [1.69,1.62,2.42], wall: 0.07, clearance: 0.012, display-scale: 0.8}
+  - {name: inner-right, host-mount: installation/inner-right, guest: rolls-royce-trent-900-display, guest-mount: case-datum, min: [-1.69,-1.62,-2.42], max: [1.69,1.62,2.42], wall: 0.07, clearance: 0.012, display-scale: 0.8}
+  - {name: outer-left, host-mount: installation/outer-left, guest: rolls-royce-trent-900-display, guest-mount: case-datum, min: [-1.69,-1.62,-2.42], max: [1.69,1.62,2.42], wall: 0.07, clearance: 0.012, display-scale: 0.8}
+  - {name: outer-right, host-mount: installation/outer-right, guest: rolls-royce-trent-900-display, guest-mount: case-datum, min: [-1.69,-1.62,-2.42], max: [1.69,1.62,2.42], wall: 0.07, clearance: 0.012, display-scale: 0.8}
 parts:
   - name: airframe/fuselage
     shape: body
+    panels: {along: 2, around: 12}
     sections:
       - [-36.36,0.2327,5.28,5.65]
       - [-34.32384,1.79,3.79,7.99]
@@ -23,6 +33,7 @@ parts:
       - [36.36,0.5012,5.16,6.47]
   - name: surfaces/mainplane
     shape: foil
+    panels: {along: 2, around: 8}
     mirror: true
     sections:
       - [2.79125,4.71,-12.50784,33.0876,1.41]
@@ -33,6 +44,7 @@ parts:
       - [39.875,8.47,18.47088,2.83608,0.21]
   - name: surfaces/tailplanes
     shape: foil
+    panels: {along: 2, around: 6}
     mirror: true
     sections:
       - [1.19625,7,19.77984,16.58016,0.77]
@@ -40,6 +52,7 @@ parts:
       - [14.355,8.58,29.30616,5.74488,0.26]
   - name: surfaces/fin
     shape: foil
+    panels: {along: 2, around: 6}
     at: [0,6.2,0]
     turn-deg: [0,0,90]
     finish: trim
@@ -49,24 +62,39 @@ parts:
       - [15.9,0,29.8152,5.74488,0.42]
   - name: propulsion/inner
     shape: duct
+    fit-cover: true
     at: [14.3,3.02,1.818]
     size: [1.99,1.66,6.45]
     count: 21
     mirror: true
   - name: propulsion/outer
     shape: duct
+    fit-cover: true
     at: [25.1,3.64,8.87184]
     size: [1.98,1.61,6.21]
     count: 21
     mirror: true
-  - name: airframe/cockpit-glazing
-    shape: body
+  - name: airframe/flight-deck-windscreens-1
+    shape: box
+    at: [0.48,8.0641,-34.1]
+    turn-deg: [55,-7,0]
+    size: [0.76,0.49,0.09]
+    mirror: true
     finish: glass
-    count: 12
-    sections:
-      - [-34.46928,1.6826,7.56,7.82]
-      - [-32.50584,2.4702,9.15,9.63]
-      - [-30.32424,2.8282,9.32,9.72]
+  - name: airframe/flight-deck-windscreens-2
+    shape: box
+    at: [1.34,7.7084,-33.79]
+    turn-deg: [55,-22,0]
+    size: [0.76,0.49,0.09]
+    mirror: true
+    finish: glass
+  - name: airframe/flight-deck-windscreens-3
+    shape: box
+    at: [2.04,7.0259,-33.25]
+    turn-deg: [46,-43,0]
+    size: [0.66,0.49,0.09]
+    mirror: true
+    finish: glass
   - name: airframe/windows-main
     shape: box
     at: [3.541,5.5,-22.32504]

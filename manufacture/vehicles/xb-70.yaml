@@ -3,6 +3,12 @@ name: xb-70
 paint: [0.88,0.86,0.82]
 trim: [0.56,0.58,0.59]
 mounts:
+  installation/exhaust-bank-left-1: {at: [-1.05,2.21,22.2048]}
+  installation/exhaust-bank-left-2: {at: [-3.07,2.21,22.2048]}
+  installation/exhaust-bank-left-3: {at: [-5.09,2.21,22.2048]}
+  installation/exhaust-bank-right-1: {at: [1.05,2.21,22.2048]}
+  installation/exhaust-bank-right-2: {at: [3.07,2.21,22.2048]}
+  installation/exhaust-bank-right-3: {at: [5.09,2.21,22.2048]}
   propulsion/exhaust-bank-left-1: {"at":[-1.05,2.21,25.7748]}
   propulsion/exhaust-bank-left-2: {"at":[-3.07,2.21,25.7748]}
   propulsion/exhaust-bank-left-3: {"at":[-5.09,2.21,25.7748]}
@@ -11,9 +17,17 @@ mounts:
   propulsion/exhaust-bank-right-3: {"at":[5.09,2.21,25.7748]}
 power-units:
   - {kind: yj93-power-unit, count: 6}
+bays:
+  - {name: exhaust-bank-left-1, host-mount: installation/exhaust-bank-left-1, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-left-2, host-mount: installation/exhaust-bank-left-2, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-left-3, host-mount: installation/exhaust-bank-left-3, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-right-1, host-mount: installation/exhaust-bank-right-1, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-right-2, host-mount: installation/exhaust-bank-right-2, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-right-3, host-mount: installation/exhaust-bank-right-3, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
 parts:
   - name: airframe/fuselage
     shape: body
+    panels: {along: 2, around: 12}
     sections:
       - [-28.2,0.0396,3.6626,3.6968]
       - [-24.252,0.756,3.4232,4.1414]
@@ -33,12 +47,21 @@ parts:
       - [-14.664,0.126,4.28,4.3832]
   - name: surfaces/delta-and-droop-tips
     shape: foil
+    panels: {along: 2, around: 8}
     mirror: true
     sections:
       - [0.32,3.9,-8.178,36.378,0.84]
       - [4.64,3.82,-5.358,32.994,0.76]
       - [11.04,3.59,7.05,20.304,0.53]
-      - [16,1.9,16.356,9.588,0.28]
+  - name: surfaces/folded-wing-tips
+    shape: foil
+    panels: {along: 3, around: 8}
+    at: [11.04,3.59,0]
+    turn-deg: [0,0,-65]
+    mirror: true
+    sections:
+      - [0,0,7.05,20.304,0.53]
+      - [4.96,0,16.356,9.588,0.28]
   - name: surfaces/canards
     shape: foil
     mirror: true
@@ -47,6 +70,7 @@ parts:
       - [6.4,4.92,-10.8288,3.4968,0.15]
   - name: surfaces/fin
     shape: foil
+    panels: {along: 2, around: 6}
     at: [2.8,4,0]
     turn-deg: [0,0,88]
     mirror: true
@@ -57,6 +81,7 @@ parts:
       - [6,0,21.996,4.2864,0.17]
   - name: propulsion/exhaust-bank
     shape: duct
+    fit-cover: true
     at: [1.05,2.21,25.7748]
     size: [0.98,0.77,4.2]
     count: 0

@@ -4,9 +4,12 @@
   "type": "object",
   "required": ["version", "name", "parts"],
   "additionalProperties": false,
+  "if": {"not": {"required": ["base-truck"]}},
+  "then": {"properties": {"parts": {"minItems": 1}}},
   "properties": {
     "version": {"const": 1},
     "name": {"type": "string", "pattern": "^[a-z0-9-]{1,96}$"},
+    "base-truck": {"enum": ["hemtt", "kamaz", "unimog", "tatra", "scania-r", "daf-xf"]},
     "paint": {"$ref": "#/$defs/colour"},
     "trim": {"$ref": "#/$defs/colour"},
     "mounts": {
@@ -15,6 +18,7 @@
       "propertyNames": {"$ref": "#/$defs/path"},
       "additionalProperties": {"$ref": "#/$defs/frame"}
     },
+    "bays": {"type": "array", "maxItems": 24, "items": {"$ref": "#/$defs/bay"}},
     "power-units": {"type": "array", "maxItems": 16, "items": {
       "type": "object",
       "required": ["kind", "count"],
@@ -24,7 +28,7 @@
         "count": {"type": "integer", "minimum": 1, "maximum": 64}
       }
     }},
-    "parts": {"type": "array", "minItems": 1, "maxItems": 512, "items": {"$ref": "#/$defs/part"}}
+    "parts": {"type": "array", "maxItems": 512, "items": {"$ref": "#/$defs/part"}}
   },
   "$defs": {
     "path": {"type": "string", "maxLength": 96, "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"},
@@ -35,6 +39,19 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {"at": {"$ref": "#/$defs/point"}, "turn-deg": {"$ref": "#/$defs/turn"}}
+    },
+    "bay": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "host-mount", "guest", "guest-mount", "min", "max", "wall", "clearance"],
+      "properties": {
+        "name": {"$ref": "#/$defs/path"}, "host-mount": {"$ref": "#/$defs/path"},
+        "guest": {"$ref": "#/$defs/path"}, "guest-mount": {"$ref": "#/$defs/path"},
+        "min": {"$ref": "#/$defs/point"}, "max": {"$ref": "#/$defs/point"},
+        "wall": {"type": "number", "exclusiveMinimum": 0},
+        "clearance": {"type": "number", "minimum": 0},
+        "display-scale": {"type": "number", "minimum": 0.05, "maximum": 4},
+        "omit": {"type": "array", "maxItems": 16, "uniqueItems": true, "items": {"$ref": "#/$defs/path"}}
+      }
     },
     "part": {
       "type": "object",
@@ -56,10 +73,24 @@
         "points": {"type": "array", "minItems": 2, "maxItems": 32, "items": {"$ref": "#/$defs/point"}},
         "radius": {"type": "number", "exclusiveMinimum": 0},
         "count": {"type": "integer", "minimum": 0, "maximum": 64},
+        "fit-cover": {"type": "boolean"},
+        "fit-opening": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"type": "integer", "minimum": 0, "maximum": 47}
+        },
+        "panels": {
+          "type": "object", "required": ["along", "around"], "additionalProperties": false,
+          "properties": {
+            "along": {"type": "integer", "minimum": 1, "maximum": 8},
+            "around": {"type": "integer", "minimum": 3, "maximum": 20}
+          }
+        },
         "rate-hz": {"type": "number", "minimum": -1000, "maximum": 1000}
       },
       "allOf": [
         {"if": {"required": ["mirror"], "properties": {"mirror": {"const": true}}}, "then": {"not": {"required": ["mount"]}}},
+        {"if": {"required": ["fit-opening"]}, "then": {"required": ["panels"], "properties": {"shape": {"const": "body"}, "fit-cover": {"const": false}}}},
+        {"if": {"required": ["panels"]}, "then": {"properties": {"shape": {"enum": ["body", "foil"]}}}},
         {"if": {"properties": {"shape": {"const": "body"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 4, "maxItems": 4}}}}},
         {"if": {"properties": {"shape": {"const": "tub"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 6, "maxItems": 6}}}}},
         {"if": {"properties": {"shape": {"const": "foil"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 5, "maxItems": 5}}}}},

@@ -3,15 +3,21 @@ name: x-15
 paint: [0.086,0.094,0.117]
 trim: [0.17,0.19,0.23]
 mounts:
+  installation/engine: {at: [0,1.45,6.63]}
   propulsion/rocket-bell-centre: {"at":[0,1.45,7.49325]}
 power-units:
   - {kind: xlr99-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: xlr99-display, guest-mount: mount, min: [-0.69,-0.56,-0.35], max: [0.69,0.56,0.35], wall: 0.035, clearance: 0.012, display-scale: 0.57, omit: ["stand"]}
 parts:
   - name: airframe/fuselage
     shape: body
+    panels: {along: 2, around: 12}
+    fit-opening: [5,7]
     sections:
-      - [-7.725,0.02449,1.422,1.478]
-      - [-6.6435,0.2765,1.198,1.702]
+      - [-7.725,0.09,1.36,1.54]
+      - [-7.31,0.30,1.23,1.73]
+      - [-6.6435,0.39,1.198,1.76]
       - [-4.944,0.6162,0.96,1.968]
       - [-1.854,0.7742,0.764,2.136]
       - [3.5535,0.79,0.75,2.15]
@@ -28,19 +34,22 @@ parts:
       - [-3.09,0.054,1.69,1.7404]
   - name: surfaces/stub-wings
     shape: foil
+    panels: {along: 2, around: 8}
     mirror: true
     sections:
-      - [0.544,1.42,0,4.24875,0.18]
-      - [2.108,1.39,0.7725,3.3681,0.125]
-      - [3.4,1.35,1.74585,1.8849,0.09]
+      - [0.544,1.42,0,3.35,0.32]
+      - [2.108,1.39,0.7725,2.76,0.27]
+      - [3.35,1.35,1.74585,1.82,0.19]
   - name: surfaces/tailplanes
     shape: foil
+    panels: {along: 3, around: 6}
     mirror: true
     sections:
-      - [0.408,1.48,4.1715,3.2136,0.22]
-      - [2.142,1.42,5.0676,1.90035,0.14]
+      - [0.408,1.48,4.1715,2.56,0.31]
+      - [1.95,1.42,5.0676,1.72,0.23]
   - name: surfaces/fin
     shape: foil
+    panels: {along: 3, around: 6}
     at: [0,1.78,0]
     turn-deg: [0,0,90]
     finish: trim
@@ -57,6 +66,7 @@ parts:
       - [0.91,0,5.60835,2.0085,0.24]
   - name: propulsion/rocket-bell
     shape: duct
+    fit-cover: true
     at: [0,1.45,7.49325]
     size: [0.55,0.44,0.64]
     count: 0
