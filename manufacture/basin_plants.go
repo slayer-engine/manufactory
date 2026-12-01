@@ -36,40 +36,45 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	plant.dressed[cherryBark].Texture = bark
 	plant.dressed[cherryBark].Finish = bark
 	var wood cherryWoodSkin
-	addBough := func(sides int, joints ...woodJoint) {
-		wood = append(wood, cherryBough(sides, joints...))
+	far := detail == "hull"
+	trunkSides, woodStep := 20, .14
+	if far {
+		trunkSides, woodStep = 13, .29
 	}
-	lean := maths.V(.31*from.swing(0, 0, 0), 0, .31*from.swing(0, 0, 1))
-	collar := maths.V(0, .68, 0).Add(lean.Scale(-.57))
-	trunkBend := maths.V(0, 1.39, 0).Add(lean.Scale(.29))
-	fork := maths.V(0, 1.85+from.draw(0, 0, 2)*.38, 0).Add(lean)
-	trunkSides := 10
-	if detail == "demo" {
-		trunkSides = 18
+	addBough := func(sides int, path woodPath) {
+		wood = append(wood, curvedCherryBough(sides, woodStep, path))
 	}
+	lean := maths.V(.35*from.swing(0, 0, 0), 0, .35*from.swing(0, 0, 1))
+	drift := maths.V(.67*from.swing(4, 0, 0), 0, .68*from.swing(4, 0, 1))
+	collar := maths.V(0, .68, 0).Add(lean.Scale(.08))
+	trunkBend := maths.V(0, 1.39, 0).Add(lean.Scale(.45))
+	fork := maths.V(0, 1.85+from.draw(0, 0, 2)*.38, 0).Add(lean.Scale(.94))
 	// Carry one dominant leader through the crown. Laterals leave
 	// different elevations instead of sharing a single heavy fork.
-	leader := []woodJoint{
+	leader := woodPath{
 		{maths.V(0, -.10, 0), .32}, {collar, .269}, {trunkBend, .221}, {fork, .177},
-		{maths.V(.15*from.swing(4, 0, 0), 2.87, .21*from.swing(4, 0, 1)).Add(lean), .132},
-		{maths.V(.49*from.swing(4, 0, 2), 3.91, .41*from.swing(4, 0, 3)).Add(lean), .090},
-		{maths.V(.72*from.swing(4, 0, 4), 4.94, .54*from.swing(4, 0, 5)).Add(lean), .048},
-		{maths.V(.90*from.swing(4, 0, 6), 6.10, .65*from.swing(4, 0, 7)).Add(lean), .014},
+		{maths.V(0, 2.87, 0).Add(lean.Scale(1.30)).Add(drift.Scale(.11)), .132},
+		{maths.V(0, 3.91, 0).Add(lean.Scale(1.37)).Add(drift.Scale(.39)), .090},
+		{maths.V(0, 4.94, 0).Add(lean.Scale(1.31)).Add(drift.Scale(.79)), .048},
+		{maths.V(0, 6.10, 0).Add(lean.Scale(1.17)).Add(drift.Scale(1.19)), .014},
 	}
-	addBough(trunkSides, leader...)
+	addBough(trunkSides, leader)
 	for i := range 5 {
 		a := gardenDirection(fullTurn * float64(i) / 5)
-		addBough(8, woodJoint{collar.Scale(.21), .10}, woodJoint{a.Scale(.58).Add(maths.V(0, -.075, 0)), .028})
+		addBough(9, woodPath{
+			{collar.Scale(.21), .10},
+			{a.Scale(.31).Add(maths.V(0, .045, 0)), .061},
+			{a.Scale(.58).Add(maths.V(0, -.12, 0)), .021},
+		})
 	}
 
 	var flowers cherrySurfaces
 	const branches = 8
-	far := detail == "hull"
 	for i := range branches {
 		level := 2 + i/2
 		t := .11 + .72*from.draw(1, i, 5)
-		root := leader[level]
-		start := root.centre.Add(leader[level+1].centre.Sub(root.centre).Scale(t))
+		root := leader.at(level, t)
+		start := root.centre
 		heading := float64(i)*2.39996 + .37*from.swing(1, i, 0)
 		out := gardenDirection(heading)
 		rise := .54 + .74*from.draw(1, i, 1)
@@ -81,26 +86,28 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 		upper := elbow.Add(endPath.Scale(.56)).Add(sway.Scale(.40)).Add(maths.V(0, rise*.41, 0))
 		end := elbow.Add(endPath).Add(maths.V(0, rise*.83, 0))
 		radius := root.radius * (.50 - .018*float64(i))
-		addBough(10, woodJoint{start, radius}, woodJoint{knee, .73 * radius},
-			woodJoint{elbow, .54 * radius}, woodJoint{upper, .33 * radius}, woodJoint{end, .14 * radius})
+		primary := woodPath{{start, radius}, {knee, .73 * radius}, {elbow, .54 * radius},
+			{upper, .33 * radius}, {end, .14 * radius}}
+		addBough(trunkSides-3, primary)
 		for j := range 5 {
-			base := elbow.Add(upper.Sub(elbow).Scale(.12 + float64(j)*.29))
+			base := primary.at(2, .12+float64(j)*.29).centre
 			if j >= 3 {
-				base = upper.Add(end.Sub(upper).Scale(.22 + float64(j-3)*.57))
+				base = primary.at(3, .22+float64(j-3)*.57).centre
 			}
 			hand := float64(2*(j%2) - 1)
 			direction := gardenDirection(heading + hand*(.53+.19*float64(j)) + .28*from.swing(i+2, j, 0))
 			mid := base.Add(direction.Scale(.42 + .27*from.draw(i+2, j, 1))).Add(maths.V(0, .35+from.draw(i+2, j, 2)*.25, 0))
 			tip := mid.Add(direction.Scale(.34 + .49*from.draw(i+2, j, 3))).Add(maths.V(0, .44+from.draw(i+2, j, 4)*.52, 0))
-			addBough(8, woodJoint{base, .30 * radius}, woodJoint{mid, .16 * radius}, woodJoint{tip, .066 * radius})
+			secondary := woodPath{{base, .30 * radius}, {mid, .16 * radius}, {tip, .066 * radius}}
+			addBough(9, secondary)
 			for k := range 6 {
 				sub := from.sprout(i*5+j, k)
-				base := mid.Add(tip.Sub(mid).Scale(float64(k) / 5.5))
+				base := secondary.at(1, float64(k)/5.5).centre
 				splay := gardenDirection(heading + float64(k)*2.40).Scale(.27 + .37*sub.draw(0, 0, 0))
 				bud := base.Add(splay).Add(maths.V(0, -.16+.50*sub.draw(0, 0, 1), 0))
 
 				join := base.Add(bud.Sub(base).Scale(.58)).Add(maths.V(0, .039*sub.swing(0, 0, 2), 0))
-				addBough(5, woodJoint{base, .0036}, woodJoint{join, .0022}, woodJoint{bud, .0009})
+				addBough(5, woodPath{{base, .0036}, {join, .0022}, {bud, .0009}})
 				for spray := range 8 {
 					spin := fullTurn * sub.draw(3, spray, 0)
 					reach := .048 + .24*sub.draw(3, spray, 1)
@@ -108,7 +115,7 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					pivot := bud.Add(shoot)
 					normal := gardenDirection(spin).Scale(.48).Add(maths.V(0, .66+sub.swing(3, spray, 3), 0)).Unit()
 					if !far {
-						addBough(4, woodJoint{bud, .0026}, woodJoint{pivot, .0011})
+						addBough(4, woodPath{{bud, .0026}, {pivot, .0011}})
 					}
 					detailed := detail == "demo" && k == 4 && spray == 1
 					// Screen-scale corollas take up the area of neighboring
@@ -122,7 +129,7 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 						coverage = 1
 					}
 					flowers.crownUmbels(sub.sprout(5, spray), pivot, normal, !far, detailed, coverage, func(tip maths.Vec) {
-						addBough(4, woodJoint{pivot, .0011}, woodJoint{tip, .00065})
+						addBough(4, woodPath{{pivot, .0011}, {tip, .00065}})
 					})
 				}
 			}
@@ -149,12 +156,56 @@ type woodJoint struct {
 	radius float64
 }
 
-// A shared ring through each bend keeps the bark continuous when the
-// stem's direction changes. Carry the radial frame along the stem so
-// corresponding vertices stay on the same side of the branch.
+// woodPath carries a round stem through its control joints. Attachments and
+// the loft both sample this path so smaller limbs emerge from the curved wood.
+type woodPath []woodJoint
+
+func (path woodPath) at(segment int, t float64) woodJoint {
+	a, b := path[segment], path[segment+1]
+	if len(path) == 2 {
+		return woodJoint{a.centre.Add(b.centre.Sub(a.centre).Scale(t)), a.radius + t*(b.radius-a.radius)}
+	}
+	before := path[max(0, segment-1)]
+	after := path[min(len(path)-1, segment+2)]
+	curve := func(p0, p1, p2, p3 float64) float64 { return geometry.CatmullRom(p0, p1, p2, p3, t) }
+	centre := maths.V(
+		curve(before.centre.X, a.centre.X, b.centre.X, after.centre.X),
+		curve(before.centre.Y, a.centre.Y, b.centre.Y, after.centre.Y),
+		curve(before.centre.Z, a.centre.Z, b.centre.Z, after.centre.Z),
+	)
+	radius := curve(before.radius, a.radius, b.radius, after.radius)
+	return woodJoint{centre, min(max(a.radius, b.radius), max(min(a.radius, b.radius), radius))}
+}
+
+func (path woodPath) samples(step float64) []woodJoint {
+	if len(path) == 2 {
+		return path
+	}
+	joints := make([]woodJoint, 0, len(path)*4)
+	for segment := range len(path) - 1 {
+		length := path[segment+1].centre.Sub(path[segment].centre).Len()
+		count := max(2, int(math.Ceil(length/step)))
+		for j := range count {
+			joints = append(joints, path.at(segment, float64(j)/float64(count)))
+		}
+	}
+	return append(joints, path[len(path)-1])
+}
+
+// Carry the radial frame along the sampled stem so the bark does not twist
+// at a bend. The ring's slight lobing varies gradually along the wood.
+func curvedCherryBough(sides int, step float64, path woodPath) alfaLoft {
+	return woodLoft(sides, path.samples(step), true)
+}
+
 func cherryBough(sides int, joints ...woodJoint) alfaLoft {
+	return woodLoft(sides, joints, false)
+}
+
+func woodLoft(sides int, joints []woodJoint, followDistance bool) alfaLoft {
 	rings := make([][]maths.Vec, len(joints))
 	radial := maths.XAxis
+	distance := 0.0
 	for i, joint := range joints {
 		before := joints[max(0, i-1)].centre
 		after := joints[min(len(joints)-1, i+1)].centre
@@ -165,11 +216,16 @@ func cherryBough(sides int, joints ...woodJoint) alfaLoft {
 		}
 		radial = across.Unit()
 		side := tangent.Cross(radial)
+		phase := .2 * float64(i)
+		if followDistance {
+			distance += joint.centre.Sub(before).Len()
+			phase = .91 * distance
+		}
 		ring := make([]maths.Vec, sides)
 		for j := range ring {
 			angle := fullTurn * float64(j) / float64(sides)
 			sine, cosine := math.Sincos(angle)
-			radius := joint.radius * (1 + .034*math.Sin(3*angle+.2*float64(i)))
+			radius := joint.radius * (1 + .034*math.Sin(3*angle+phase))
 			ring[j] = joint.centre.Add(radial.Scale(radius * cosine)).Add(side.Scale(radius * sine))
 		}
 		rings[i] = ring

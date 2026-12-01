@@ -82,3 +82,30 @@ func TestYoshinoCrownQuadruplesBlossoms(t *testing.T) {
 		}
 	}
 }
+
+func TestYoshinoWoodPathRoundsTheKnot(t *testing.T) {
+	path := woodPath{
+		{maths.V(0, 0, 0), .2},
+		{maths.V(.1, 1, 0), .13},
+		{maths.V(.9, 1.5, .3), .028},
+	}
+	knot := path[1]
+	if got := path.at(0, 1); got != knot || path.at(1, 0) != knot {
+		t.Fatalf("curved stem moved its attachment joint: %v", got)
+	}
+	before := knot.centre.Sub(path.at(0, .999).centre).Unit()
+	after := path.at(1, .001).centre.Sub(knot.centre).Unit()
+	if before.Dot(after) < .9999 {
+		t.Fatalf("branch tangent breaks at the joint: %v and %v", before, after)
+	}
+	there := curvedCherryBough(16, .14, path)
+	if len(there.rings) <= len(path) || len(there.rings[0]) != 16 {
+		t.Fatalf("expected a round, subdivided stem, got %d rings", len(there.rings))
+	}
+	joints := path.samples(.14)
+	for i := 1; i < len(joints); i++ {
+		if joints[i].radius > joints[i-1].radius {
+			t.Fatalf("taper increased at sample %d: %g to %g", i, joints[i-1].radius, joints[i].radius)
+		}
+	}
+}
