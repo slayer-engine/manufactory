@@ -130,6 +130,10 @@ const (
 	mechanismCopper slot = gadgetTip + 1 + iota
 	mechanismBoard
 	mechanismCeramic
+	mechanismConcrete
+	mechanismAsphalt
+	mechanismSand
+	mechanismSea
 )
 
 var mechanismFinishes = map[string]slot{
@@ -137,6 +141,8 @@ var mechanismFinishes = map[string]slot{
 	"hot": gadgetExhaust, "dark": gadgetBlack, "fin": gadgetFin,
 	"blade": gadgetBlade, "brass": gadgetTip,
 	"copper": mechanismCopper, "board": mechanismBoard, "ceramic": mechanismCeramic,
+	"concrete": mechanismConcrete, "asphalt": mechanismAsphalt,
+	"sand": mechanismSand, "sea": mechanismSea,
 }
 
 // ReadGadgetAssembly compiles a versioned YAML mechanism into a maker for
