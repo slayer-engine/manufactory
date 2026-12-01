@@ -258,6 +258,8 @@ func (plant seasonalPlant) litter(crown maths.Box, detail string,
 	return fallen[0].meshed()
 }
 
+// plantBark is a tube for each woody axis of the plan, as many sides
+// round as the detail asks.
 func plantBark(plan seasonal.Plan, detail string) ([]part, error) {
 	var parts []part
 	fine := cut{around: int(plantValue("stem-sides-" + detail))}

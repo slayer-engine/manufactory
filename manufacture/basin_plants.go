@@ -10,12 +10,20 @@ import (
 // A gardenSkin batches closed botanical surfaces that share a material.
 type gardenSkin surface
 
+// skin is the batched surfaces as they are, at any cut.
 func (skin gardenSkin) skin(cut) surface { return surface(skin) }
 
+// A botanicalSkin is a gardenSkin whose normals are creased, so a petal's
+// fold reads as a fold and its face stays smooth.
 type botanicalSkin surface
 
-func (skin botanicalSkin) skin(cut) surface               { return surface(skin) }
-func (botanicalSkin) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
+// skin is the batched surfaces as they are, at any cut.
+func (skin botanicalSkin) skin(cut) surface { return surface(skin) }
+
+// normals are the surfaces' creased normals.
+func (botanicalSkin) normals(skin surface) [][3]maths.Vec {
+	return geometry.Creased(skin)
+}
 
 // yoshinoCherry is the Yoshino cherry in bloom on bare wood, in autumn
 // leaf, or bare. A staged Yoshino keeps the look of its leaf stage and
@@ -26,6 +34,8 @@ type yoshinoCherry struct {
 	bloom        string
 }
 
+// The Yoshino's material slots: its bark, and its petals' three tints,
+// which the autumn row dresses as its three leaf colours.
 const (
 	cherryBark slot = iota
 	cherryWhite
@@ -150,10 +160,13 @@ func (tree yoshinoCherry) dressLeaves(plant *good, leaves []surface) {
 	}
 }
 
+// made is the Yoshino at the quick detail.
 func (tree yoshinoCherry) made(from seed) (good, error) {
 	return tree.madeAt(from, "quick")
 }
 
+// madeAt is the Yoshino at a detail: its bark, a leader with laterals and
+// their sprays, and on each spray what its row or stage carries.
 func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	plant := good{dressed: cherryFinishes()}
 	bark := yoshinoBark{from.number}
@@ -309,6 +322,8 @@ func cherryLeafSpray(leaves []surface, from seed, pivot maths.Vec,
 	}
 }
 
+// bloomColour is the tint of a petal, or the colour of an autumn leaf, by
+// its draw: mostly the first, some the second, a few the third.
 func bloomColour(draw float64) int {
 	switch {
 	case draw < .64:
@@ -320,6 +335,7 @@ func bloomColour(draw float64) int {
 	}
 }
 
+// woodJoint is one control joint of a stem: its centre and its radius.
 type woodJoint struct {
 	centre maths.Vec
 	radius float64
@@ -329,6 +345,8 @@ type woodJoint struct {
 // the loft both sample this path so smaller limbs emerge from the curved wood.
 type woodPath []woodJoint
 
+// at is the joint a share t of the way along a segment of the path, on
+// the curve through its joints, its radius kept between the segment's.
 func (path woodPath) at(segment int, t float64) woodJoint {
 	a, b := path[segment], path[segment+1]
 	if len(path) == 2 {
@@ -346,6 +364,8 @@ func (path woodPath) at(segment int, t float64) woodJoint {
 	return woodJoint{centre, min(max(a.radius, b.radius), max(min(a.radius, b.radius), radius))}
 }
 
+// samples is the path's joints about a step apart along it; a straight
+// path of two joints is its own samples.
 func (path woodPath) samples(step float64) []woodJoint {
 	if len(path) == 2 {
 		return path
@@ -367,10 +387,14 @@ func curvedCherryBough(sides int, step float64, path woodPath) alfaLoft {
 	return woodLoft(sides, path.samples(step), true)
 }
 
+// cherryBough lofts a stem through the joints given, as they are.
 func cherryBough(sides int, joints ...woodJoint) alfaLoft {
 	return woodLoft(sides, joints, false)
 }
 
+// woodLoft is a ring of sides about each joint, its frame carried along
+// the stem, slightly lobed in a phase that follows the joint's number or,
+// with followDistance, the distance along the stem.
 func woodLoft(sides int, joints []woodJoint, followDistance bool) alfaLoft {
 	rings := make([][]maths.Vec, len(joints))
 	radial := maths.XAxis
@@ -406,6 +430,7 @@ func woodLoft(sides int, joints []woodJoint, followDistance bool) alfaLoft {
 // small family of tree meshes and instance each tree cheaply.
 type cherryWoodSkin []alfaLoft
 
+// skin is every bough's surface at the cut, in one batch.
 func (wood cherryWoodSkin) skin(fine cut) surface {
 	var all surface
 	for _, bough := range wood {
@@ -414,10 +439,13 @@ func (wood cherryWoodSkin) skin(fine cut) surface {
 	return all
 }
 
+// normals are the bark's creased normals.
 func (cherryWoodSkin) normals(skin surface) [][3]maths.Vec {
 	return geometry.Creased(skin)
 }
 
+// gardenDirection is the level unit direction at an angle about the
+// vertical, from the x axis toward z.
 func gardenDirection(angle float64) maths.Vec {
 	sin, cos := math.Sincos(angle)
 	return maths.V(cos, 0, sin)
@@ -445,8 +473,12 @@ func gardenFlower(dst surface, centre, normal maths.Vec, radius float64, petals 
 	return append(dst, geometry.Loft[face](rings)...)
 }
 
+// basinMeadow is a tile of the basin's lawn: bladed grass with scattered
+// dandelions and clover.
 type basinMeadow struct{}
 
+// The meadow's material slots: three grass tones, the dandelion leaves,
+// the dandelions' rays and disks, and the clover.
 const (
 	grassBright slot = iota
 	grassShade
@@ -457,10 +489,13 @@ const (
 	cloverBloom
 )
 
+// made is the meadow tile at the quick detail.
 func (basinMeadow) made(from seed) (good, error) {
 	return basinMeadow{}.madeAt(from, "quick")
 }
 
+// madeAt is the meadow tile at a detail: more cells close, fewer and
+// wider as a hull, and flowers on all but the hull.
 func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 	plant := good{dressed: basinGrassColours()}
 	plant.dressed[grassLeaves] = plain("dandelion leaves and stems", .077, .168, .035)
@@ -531,6 +566,8 @@ func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 	return plant, nil
 }
 
+// grassBlade is one blade lofted from its root through a bend to its
+// tip, narrowing as it goes, with a little thickness.
 func grassBlade(shapes surface, root, bend, tip, width maths.Vec) surface {
 	thick := width.Scale(.21)
 	up := width.Cross(tip.Sub(root)).Unit().Scale(thick.Len())
