@@ -48,16 +48,29 @@ func ProportionRange(name string) (low, high float64, found bool) {
 	return 0, 0, false
 }
 
-func (proportions AdultProportions) resolved() (AdultProportions, error) {
-	ratios := [len(proportionRanges)]*float64{
-		&proportions.ShoulderBreadth, &proportions.HipBreadth,
-		&proportions.CranialBreadth, &proportions.ArmDrop,
-		&proportions.ArmGirth, &proportions.LegGirth,
-		&proportions.NasalBreadth, &proportions.NasalProjection,
-		&proportions.MandibularBreadth,
+// ratioFields is each field of proportions, under the name the range
+// table gives it, so the table and the fields are paired by name and not
+// by position.
+func ratioFields(proportions *AdultProportions) map[string]*float64 {
+	return map[string]*float64{
+		"shoulder breadth":   &proportions.ShoulderBreadth,
+		"hip breadth":        &proportions.HipBreadth,
+		"cranial breadth":    &proportions.CranialBreadth,
+		"arm drop":           &proportions.ArmDrop,
+		"arm girth":          &proportions.ArmGirth,
+		"leg girth":          &proportions.LegGirth,
+		"nasal breadth":      &proportions.NasalBreadth,
+		"nasal projection":   &proportions.NasalProjection,
+		"mandibular breadth": &proportions.MandibularBreadth,
 	}
-	for i, measure := range proportionRanges {
-		ratio := ratios[i]
+}
+
+// resolved is the proportions with each zero ratio made 1, or the first
+// ratio of the table that is out of its range, named.
+func (proportions AdultProportions) resolved() (AdultProportions, error) {
+	ratios := ratioFields(&proportions)
+	for _, measure := range proportionRanges {
+		ratio := ratios[measure.name]
 		if *ratio == 0 {
 			*ratio = 1
 		}

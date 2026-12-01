@@ -88,6 +88,31 @@ func TestProportionRangeOrderIsKept(t *testing.T) {
 	}
 }
 
+// TestRatioFieldsAreTheTableByName says the fields and the range table
+// have the same names, so each pairs with exactly one.
+func TestRatioFieldsAreTheTableByName(t *testing.T) {
+	var proportions AdultProportions
+	fields := ratioFields(&proportions)
+	if len(fields) != len(proportionRanges) {
+		t.Fatalf("%d fields, %d ranges", len(fields), len(proportionRanges))
+	}
+	for _, entry := range proportionRanges {
+		if fields[entry.name] == nil {
+			t.Errorf("no field is called %q", entry.name)
+		}
+	}
+}
+
+// TestAntiRatioFieldsPointAtTheirOwnField says a name gives its own
+// field and no other: setting one through its name changes only it.
+func TestAntiRatioFieldsPointAtTheirOwnField(t *testing.T) {
+	var proportions AdultProportions
+	*ratioFields(&proportions)["leg girth"] = 1.05
+	if proportions != (AdultProportions{LegGirth: 1.05}) {
+		t.Fatalf("got %+v", proportions)
+	}
+}
+
 // TestProportionNamesAreTheTable keeps the test's own list honest
 // against the table: nine names, none twice.
 func TestProportionNamesAreTheTable(t *testing.T) {
