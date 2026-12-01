@@ -32,6 +32,9 @@ func (yoshinoCherry) made(from seed) (good, error) {
 
 func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	plant := good{dressed: cherryFinishes()}
+	bark := yoshinoBark{from.number}
+	plant.dressed[cherryBark].Texture = bark
+	plant.dressed[cherryBark].Finish = bark
 	var wood cherryWoodSkin
 	addBough := func(sides int, joints ...woodJoint) {
 		wood = append(wood, cherryBough(sides, joints...))
@@ -44,8 +47,16 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	if detail == "demo" {
 		trunkSides = 18
 	}
-	addBough(trunkSides, woodJoint{maths.V(0, -.10, 0), .31},
-		woodJoint{collar, .225}, woodJoint{trunkBend, .189}, woodJoint{fork, .153})
+	// Carry one dominant leader through the crown. Laterals leave
+	// different elevations instead of sharing a single heavy fork.
+	leader := []woodJoint{
+		{maths.V(0, -.10, 0), .32}, {collar, .269}, {trunkBend, .221}, {fork, .177},
+		{maths.V(.15*from.swing(4, 0, 0), 2.87, .21*from.swing(4, 0, 1)).Add(lean), .132},
+		{maths.V(.49*from.swing(4, 0, 2), 3.91, .41*from.swing(4, 0, 3)).Add(lean), .090},
+		{maths.V(.72*from.swing(4, 0, 4), 4.94, .54*from.swing(4, 0, 5)).Add(lean), .048},
+		{maths.V(.90*from.swing(4, 0, 6), 6.10, .65*from.swing(4, 0, 7)).Add(lean), .014},
+	}
+	addBough(trunkSides, leader...)
 	for i := range 5 {
 		a := gardenDirection(fullTurn * float64(i) / 5)
 		addBough(8, woodJoint{collar.Scale(.21), .10}, woodJoint{a.Scale(.58).Add(maths.V(0, -.075, 0)), .028})
@@ -55,35 +66,41 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	const branches = 8
 	far := detail == "hull"
 	for i := range branches {
-		start := trunkBend.Add(fork.Sub(trunkBend).Scale(.13 + .81*from.draw(1, i, 5)))
-		heading := (float64(i) + .47*from.swing(1, i, 0)) * fullTurn / float64(branches)
+		level := 2 + i/2
+		t := .11 + .72*from.draw(1, i, 5)
+		root := leader[level]
+		start := root.centre.Add(leader[level+1].centre.Sub(root.centre).Scale(t))
+		heading := float64(i)*2.39996 + .37*from.swing(1, i, 0)
 		out := gardenDirection(heading)
-		rise := 1.26 + .87*from.draw(1, i, 1)
-		spread := 1.10 + .54*from.draw(1, i, 2)
-		sway := out.Cross(maths.YAxis).Scale(.43 * from.swing(1, i, 6))
-		knee := start.Add(out.Scale(spread * .53)).Add(sway.Scale(.32)).Add(maths.V(0, rise*.32, 0))
-		elbow := start.Add(out.Scale(spread)).Add(sway).Add(maths.V(0, rise*.64, 0))
-		endPath := gardenDirection(heading + .58*from.swing(1, i, 4)).Scale(1.52 + .78*from.draw(1, i, 3))
-		upper := elbow.Add(endPath.Scale(.60)).Sub(sway.Scale(.43)).Add(maths.V(0, rise*.67, 0))
-		end := elbow.Add(endPath).Add(maths.V(0, rise*.98, 0))
-		addBough(10, woodJoint{start, .135}, woodJoint{knee, .113},
-			woodJoint{elbow, .087}, woodJoint{upper, .057}, woodJoint{end, .037})
+		rise := .54 + .74*from.draw(1, i, 1)
+		spread := (1.07 + .50*from.draw(1, i, 2)) * (1 - .052*float64(i))
+		sway := out.Cross(maths.YAxis).Scale(.38 * from.swing(1, i, 6))
+		knee := start.Add(out.Scale(spread * .55)).Add(sway.Scale(.26)).Add(maths.V(0, rise*.35, 0))
+		elbow := start.Add(out.Scale(spread)).Add(sway).Add(maths.V(0, rise*.61, 0))
+		endPath := gardenDirection(heading + .49*from.swing(1, i, 4)).Scale((1.41 + .85*from.draw(1, i, 3)) * (1 - .065*float64(i)))
+		upper := elbow.Add(endPath.Scale(.56)).Add(sway.Scale(.40)).Add(maths.V(0, rise*.41, 0))
+		end := elbow.Add(endPath).Add(maths.V(0, rise*.83, 0))
+		radius := root.radius * (.50 - .018*float64(i))
+		addBough(10, woodJoint{start, radius}, woodJoint{knee, .73 * radius},
+			woodJoint{elbow, .54 * radius}, woodJoint{upper, .33 * radius}, woodJoint{end, .14 * radius})
 		for j := range 5 {
 			base := elbow.Add(upper.Sub(elbow).Scale(.12 + float64(j)*.29))
 			if j >= 3 {
 				base = upper.Add(end.Sub(upper).Scale(.22 + float64(j-3)*.57))
 			}
-			direction := gardenDirection(heading + (float64(j)-2)*.50 + .21*from.swing(i+2, j, 0))
+			hand := float64(2*(j%2) - 1)
+			direction := gardenDirection(heading + hand*(.53+.19*float64(j)) + .28*from.swing(i+2, j, 0))
 			mid := base.Add(direction.Scale(.42 + .27*from.draw(i+2, j, 1))).Add(maths.V(0, .35+from.draw(i+2, j, 2)*.25, 0))
 			tip := mid.Add(direction.Scale(.34 + .49*from.draw(i+2, j, 3))).Add(maths.V(0, .44+from.draw(i+2, j, 4)*.52, 0))
-			addBough(8, woodJoint{base, .038}, woodJoint{mid, .020}, woodJoint{tip, .007})
+			addBough(8, woodJoint{base, .30 * radius}, woodJoint{mid, .16 * radius}, woodJoint{tip, .066 * radius})
 			for k := range 6 {
 				sub := from.sprout(i*5+j, k)
 				base := mid.Add(tip.Sub(mid).Scale(float64(k) / 5.5))
 				splay := gardenDirection(heading + float64(k)*2.40).Scale(.27 + .37*sub.draw(0, 0, 0))
 				bud := base.Add(splay).Add(maths.V(0, -.16+.50*sub.draw(0, 0, 1), 0))
 
-				addBough(5, woodJoint{base, .006}, woodJoint{bud, .0027})
+				join := base.Add(bud.Sub(base).Scale(.58)).Add(maths.V(0, .039*sub.swing(0, 0, 2), 0))
+				addBough(5, woodJoint{base, .0036}, woodJoint{join, .0022}, woodJoint{bud, .0009})
 				for spray := range 8 {
 					spin := fullTurn * sub.draw(3, spray, 0)
 					reach := .048 + .24*sub.draw(3, spray, 1)
