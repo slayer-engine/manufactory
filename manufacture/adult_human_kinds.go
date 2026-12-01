@@ -20,6 +20,29 @@ type adultHumanStudy struct{ study primates.Study }
 // owner is the package that builds the adult human.
 func (adultHumanStudy) owner() string { return packagePath[primates.Human]() }
 
+// HumanReference returns the editable anatomy of a native adult study.
+func HumanReference(row Kind) (primates.HumanSpec, error) {
+	study, ok := row.how.(adultHumanStudy)
+	if !ok {
+		return primates.HumanSpec{}, fmt.Errorf("human controls require a native adult human kind")
+	}
+	return study.study.Reference(), nil
+}
+
+// WithHumanSpec keeps the study's grooming and pose while replacing its anatomy.
+func WithHumanSpec(row Kind, spec primates.HumanSpec) (Kind, error) {
+	study, ok := row.how.(adultHumanStudy)
+	if !ok {
+		return Kind{}, fmt.Errorf("human controls require a native adult human kind")
+	}
+	if err := spec.Validate(); err != nil {
+		return Kind{}, err
+	}
+	study.study.Spec = &spec
+	row.how = study
+	return row, nil
+}
+
 // bareStudy is the study with no scalp hair, which the iris and chest
 // studies stand on, and take their extent from.
 var bareStudy = adultHumanStudy{primates.Study{BareScalp: true}}

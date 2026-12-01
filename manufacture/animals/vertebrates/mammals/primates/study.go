@@ -25,6 +25,9 @@ type Study struct {
 	CrownLift                 float64
 	ScalpField                bool
 	FieldWisps                bool
+	// Spec, when set, is the anatomy the study stands on in place of the
+	// reference adult.
+	Spec *HumanSpec
 }
 
 // Made is what a study makes: its things, and the pose they stand in.
@@ -66,21 +69,31 @@ var maleSkinTone = SkinTone{
 	Undertone: Chroma{Gold: .16, Olive: .10},
 }
 
-// spec is the adult the study begins with, before its seed is put in.
-func (study Study) spec(seed uint64) (HumanSpec, error) {
+// Reference is the editable anatomy of the study: the adult it begins with,
+// or the anatomy that replaced it.
+func (study Study) Reference() HumanSpec {
+	if study.Spec != nil {
+		return *study.Spec
+	}
 	spec := AdultHuman()
 	if study.Male {
 		spec = AdultMaleHuman().WithSkinTone(maleSkinTone)
 	}
+	if study.Auricles {
+		spec = spec.WithAuricles(AuricleForm{Asymmetry: .025})
+	}
+	return spec
+}
+
+// spec is the adult the study begins with, before its seed is put in.
+func (study Study) spec(seed uint64) (HumanSpec, error) {
+	spec := study.Reference()
 	if study.SkinMarks {
 		marks, err := SkinMarks(seed, study.ScarRake)
 		if err != nil {
 			return spec, err
 		}
 		spec = spec.WithPaint(marks)
-	}
-	if study.Auricles {
-		spec = spec.WithAuricles(AuricleForm{Asymmetry: .025})
 	}
 	if study.ThinSkin {
 		profile, err := thinSkinProfile(study.Auricles)
