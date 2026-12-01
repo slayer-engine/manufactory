@@ -4,7 +4,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-type americanElm struct{ autumn bool }
+type americanElm struct{ autumn, bare bool }
 
 func (elm americanElm) made(from seed) (good, error) {
 	return elm.madeAt(from, "quick")
@@ -19,9 +19,9 @@ func (elm americanElm) madeAt(from seed, detail string) (good, error) {
 		3: plain("dark elm leaves", .083, .213, .038),
 	}}
 	if elm.autumn {
-		object.dressed[1] = plain("tawny elm leaves", .39, .255, .052)
-		object.dressed[2] = plain("golden elm leaves", .56, .381, .06)
-		object.dressed[3] = plain("late green elm leaves", .181, .215, .032)
+		object.dressed[1] = plain("golden elm leaves", .64, .423, .065)
+		object.dressed[2] = plain("copper red elm leaves", .52, .119, .038)
+		object.dressed[3] = plain("russet elm leaves", .30, .138, .045)
 	}
 	var wood cherryWoodSkin
 	add := func(sides int, path woodPath) {
@@ -77,6 +77,9 @@ func (elm americanElm) madeAt(from seed, detail string) (good, error) {
 				aim := gardenDirection(angle + float64(spray)*2.39996).Scale(.42 + .56*leafSeed.draw(0, 0, 0))
 				end := base.Add(aim).Add(maths.YAxis.Scale(.42 * leafSeed.swing(0, 0, 1)))
 				add(4, woodPath{{base, .0030}, {end, .0008}})
+				if elm.bare {
+					continue
+				}
 				for leaf := range leafCount {
 					spin := angle + float64(leaf)*2.39996 + .36*leafSeed.swing(1, leaf, 0)
 					dir := gardenDirection(spin)
@@ -85,7 +88,14 @@ func (elm americanElm) madeAt(from seed, detail string) (good, error) {
 						Add(maths.YAxis.Scale(.48 * leafSeed.swing(1, leaf, 3)))
 					length := .136 + .016*leafSeed.draw(1, leaf, 4)
 					forward := dir.Add(maths.YAxis.Scale(.67 * leafSeed.swing(1, leaf, 5))).Unit()
-					role := int(leafSeed.draw(1, leaf, 6) * 3)
+					tone := leafSeed.draw(1, leaf, 6)
+					role := int(tone * 3)
+					if elm.autumn {
+						role = int(tone * 1.55)
+						if tone >= .86 {
+							role = 2
+						}
+					}
 					leaves[role] = elmLeaf(leaves[role], root, forward, length)
 				}
 			}
@@ -93,7 +103,9 @@ func (elm americanElm) madeAt(from seed, detail string) (good, error) {
 	}
 	object.parts = append(object.parts, part{shape: wood, space: maths.Local(), of: 0})
 	for i, skin := range leaves {
-		object.parts = append(object.parts, part{shape: gardenSkin(skin), space: maths.Local(), of: slot(i + 1)})
+		if len(skin) > 0 {
+			object.parts = append(object.parts, part{shape: gardenSkin(skin), space: maths.Local(), of: slot(i + 1)})
+		}
 	}
 	return object, nil
 }

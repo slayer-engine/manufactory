@@ -17,7 +17,7 @@ type botanicalSkin surface
 func (skin botanicalSkin) skin(cut) surface               { return surface(skin) }
 func (botanicalSkin) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
-type yoshinoCherry struct{ autumn bool }
+type yoshinoCherry struct{ autumn, bare bool }
 
 const (
 	cherryBark slot = iota
@@ -121,6 +121,9 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					normal := gardenDirection(spin).Scale(.48).Add(maths.V(0, .66+sub.swing(3, spray, 3), 0)).Unit()
 					if !far {
 						addBough(4, woodPath{{bud, .0026}, {pivot, .0011}})
+					}
+					if tree.bare {
+						continue
 					}
 					detailed := detail == "demo" && k == 4 && spray == 1
 					// Screen-scale corollas take up the area of neighboring
