@@ -58,3 +58,27 @@ func TestFloweringStudySpecimensStage(t *testing.T) {
 		})
 	}
 }
+
+func TestYoshinoCrownQuadruplesBlossoms(t *testing.T) {
+	for _, wood := range []bool{false, true} {
+		for _, number := range []uint64{8, 9, 30} {
+			from := sow(number)
+			var one, crown cherrySurfaces
+			axis := maths.V(.2, 1, .1).Unit()
+			one.umbel(from, maths.V(0, 1, 0), axis, wood, false, 1.9)
+			stems := 0
+			crown.crownUmbels(from, maths.V(0, 1, 0), axis, wood, false, 1.9, func(maths.Vec) {
+				stems++
+			})
+			want := 4 * (len(one[0]) + len(one[1]) + len(one[2]))
+			got := len(crown[0]) + len(crown[1]) + len(crown[2])
+			wantStems := 0
+			if wood {
+				wantStems = 3
+			}
+			if got != want || stems != wantStems {
+				t.Fatalf("seed %d, wood %v: %d petal faces want %d, %d stems", number, wood, got, want, stems)
+			}
+		}
+	}
+}

@@ -5,6 +5,8 @@ import (
 
 	"github.com/janearc/slayer/manufacture/plants/flowering"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/scene/texture"
 )
 
 const (
@@ -23,6 +25,29 @@ func cherryFinishes() looks {
 		cherryWhite + cherryCalyx:  plain("Yoshino pedicels and calyx", .29, .31, .115),
 		cherryWhite + cherryAnther: plain("Yoshino pollen and filaments", .86, .62, .24),
 	}
+}
+
+// yoshinoBark paints weathered colour and dark horizontal dashes in tree space.
+type yoshinoBark struct {
+	base maths.Light
+	seed uint64
+}
+
+// At paints the bark at a point without a pixel footprint.
+func (bark yoshinoBark) At(point maths.Vec) maths.Light {
+	return bark.Within(point, 0)
+}
+
+// Within softens small grain and dashes as they recede from the camera.
+func (bark yoshinoBark) Within(point maths.Vec, footprint float64) maths.Light {
+	x, y, z := point.X, point.Y, point.Z
+	mottle := noise.Gradient(bark.seed, 8*x, 5*y, 8*z)
+	grain := noise.Gradient(bark.seed+1, 32*x, 69*y, 32*z)
+	jitter := noise.Gradient(bark.seed+2, 13*x, 6*y, 13*z)
+	dash := math.Pow(max(0, math.Cos(fullTurn*(11*y+.72*mottle))), 12) * min(1, max(0, .56+2*jitter))
+	tone := 1 + .50*mottle*texture.Detail(footprint, .14) +
+		.27*grain*texture.Detail(footprint, .028) - .61*dash*texture.Detail(footprint, .023)
+	return bark.base.Scale(min(1.55, max(.44, tone)))
 }
 
 func (flowers *cherrySurfaces) dress(plant *good, smooth bool) {
@@ -69,10 +94,39 @@ func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint i
 }
 
 func (flowers *cherrySurfaces) umbel(from seed, base, axis maths.Vec, wood, detailed bool, coverage float64) {
+	flowers.umbelFlowers(from, base, axis, wood, detailed, coverage, yoshinoUmbelCount(from))
+}
+
+// yoshinoUmbelCount gives the number of flowers carried by one umbel.
+func yoshinoUmbelCount(from seed) int {
+	return 3 + int(from.draw(1, 0, 1)*2)
+}
+
+// crownUmbels retains the original spray and gives three surrounding
+// sprays the same flower count, with independently varied petals.
+func (flowers *cherrySurfaces) crownUmbels(from seed, base, axis maths.Vec, wood, detailed bool, coverage float64, stem func(maths.Vec)) {
+	count := yoshinoUmbelCount(from)
+	flowers.umbelFlowers(from, base, axis, wood, detailed, coverage, count)
+	rotation := fullTurn * from.draw(7, 0, 0)
+	for i := range 3 {
+		replica := from.sprout(8, i)
+		angle := rotation + fullTurn*float64(i)/3 + .32*replica.swing(0, 0, 0)
+		offset := gardenDirection(angle).Scale(.085 + .083*replica.draw(0, 0, 1))
+		offset = offset.Add(maths.V(0, .095*replica.swing(0, 0, 2), 0))
+		tip := base.Add(offset)
+		if wood {
+			stem(tip)
+		}
+		normal := axis.Add(offset.Unit().Scale(.33)).Unit()
+		flowers.umbelFlowers(replica, tip, normal, wood, false, coverage, count)
+	}
+}
+
+// umbelFlowers stages the given number of flowers around one spray.
+func (flowers *cherrySurfaces) umbelFlowers(from seed, base, axis maths.Vec, wood, detailed bool, coverage float64, count int) {
 	f := flowering.At(base, axis, fullTurn*from.draw(1, 0, 0))
-	n := 3 + int(from.draw(1, 0, 1)*2)
-	for i := range n {
-		a := fullTurn * (float64(i) + .37*from.swing(2, i, 0)) / float64(n)
+	for i := range count {
+		a := fullTurn * (float64(i) + .37*from.swing(2, i, 0)) / float64(count)
 		tip := f.Radial(.020+.031*from.draw(2, i, 1), a, .023+.030*from.draw(2, i, 2))
 		normal := tip.Sub(base).Unit().Add(axis).Unit()
 		if wood {

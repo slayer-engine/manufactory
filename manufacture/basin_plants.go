@@ -32,6 +32,8 @@ func (yoshinoCherry) made(from seed) (good, error) {
 
 func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	plant := good{dressed: cherryFinishes()}
+	bark := plant.dressed[cherryBark]
+	bark.Texture = yoshinoBark{base: bark.Colour, seed: from.number}
 	var wood cherryWoodSkin
 	addBough := func(sides int, joints ...woodJoint) {
 		wood = append(wood, cherryBough(sides, joints...))
@@ -104,7 +106,9 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					if detailed {
 						coverage = 1
 					}
-					flowers.umbel(sub.sprout(5, spray), pivot, normal, !far, detailed, coverage)
+					flowers.crownUmbels(sub.sprout(5, spray), pivot, normal, !far, detailed, coverage, func(tip maths.Vec) {
+						addBough(4, woodJoint{pivot, .0011}, woodJoint{tip, .00065})
+					})
 				}
 			}
 		}
