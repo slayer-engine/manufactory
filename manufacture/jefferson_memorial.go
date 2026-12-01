@@ -58,10 +58,8 @@ func jeffersonMemorial(b *gadgetAssembly) {
 		ionicColumn(b, maths.V(21.45*math.Sin(angle), jeffFloor+.36, -21.45*math.Cos(angle)), jeffColumnTop, 1)
 	}
 	for quarter := range 4 {
-		angle := (float64(quarter)*90 + 19) * maths.Degree
-		frame := maths.NewSubspace(maths.V(0, 10.46, 0),
-			maths.Rotation(maths.YAxis, -angle).Then(maths.Rotation(maths.XAxis, math.Pi/2)), 1)
-		b.add(mechanismSolid{Kind: "ring", Radius: 15.99, Bore: 14.52, Length: 12.1, SweepDeg: 52}, frame, monumentInterior)
+		begin := (float64(quarter)*90 + 17) * maths.Degree
+		b.add(jeffersonChamberWall{begin}, maths.Local(), monumentInterior)
 		for _, x := range []float64{-2.0, 2.0} {
 			for _, z := range []float64{-15.65, -12.64} {
 				at := maths.Rotation(maths.YAxis, float64(quarter)*math.Pi/2).Out(maths.V(x, jeffFloor+.36, z))
@@ -211,12 +209,12 @@ func northPortico(b *gadgetAssembly) {
 	landing := func(wide, north, south, level float64, role slot) {
 		b.box(wide, level-foundation, south-north, maths.V(-wide/2, foundation, north), role)
 	}
-	landing(69, -82.6, -64.1, -2.68, monumentApron)
-	graniteStairs(b, 62, 7, -64.1, -59.7, -2.68, -1.38, foundation)
-	landing(63, -59.7, -50, -1.38, monumentApron)
-	graniteStairs(b, 60, 15, -50, -38.6, -1.38, 1.72, foundation)
-	landing(56, -38.6, -35.9, 1.72, monumentBase)
-	graniteStairs(b, 38.8, 13, -35.9, -27.95, 1.72, jeffFloor+.34, foundation)
+	landing(69, -82.6, -64.8, -2.58, monumentApron)
+	graniteStairs(b, 62, 7, -64.8, -60.1, -2.58, -1.15, foundation)
+	landing(63, -60.1, -51.2, -1.15, monumentApron)
+	graniteStairs(b, 60, 15, -51.2, -39.7, -1.15, 1.91, foundation)
+	landing(56, -39.7, -36.6, 1.91, monumentBase)
+	graniteStairs(b, 38.8, 13, -36.6, -27.95, 1.91, jeffFloor+.34, foundation)
 	landing(31.9, -29.8, -13.3, jeffFloor+.36, monumentCornice)
 	for _, hand := range []float64{-1, 1} {
 		for i := range 3 {
@@ -262,32 +260,117 @@ func northPortico(b *gadgetAssembly) {
 }
 
 func graniteStairs(b *gadgetAssembly, width float64, steps int, north, south, low, high, foot float64) {
-	tread, rise := (south-north)/float64(steps), (high-low)/float64(steps)
-	for row := range steps {
-		y, z := low+float64(row+1)*rise, north+float64(row)*tread
-		b.box(width, y-foot-.063, tread+.016, maths.V(-width/2, foot, z), monumentBase)
-		b.box(width+.024, .064, tread+.028, maths.V(-width/2-.012, y-.064, z-.027), monumentBase)
-	}
+	b.add(graniteFlight{width, steps, north, south, low, high, foot}, maths.Local(), monumentBase)
 }
+
+type graniteFlight struct {
+	width                         float64
+	steps                         int
+	north, south, low, high, foot float64
+}
+
+func (flight graniteFlight) skin(cut) surface {
+	const left, right = -1, 1
+	x := func(hand int) float64 { return float64(hand) * flight.width / 2 }
+	tread := (flight.south - flight.north) / float64(flight.steps)
+	rise := (flight.high - flight.low) / float64(flight.steps)
+	at := func(hand int, y, z float64) maths.Vec { return maths.V(x(hand), y, z) }
+	z, y := flight.north, flight.foot
+	var steps surface
+	for row := range flight.steps {
+		h, end := flight.low+float64(row+1)*rise, flight.north+float64(row+1)*tread
+		steps = geometry.Quad(steps, at(left, h, z), at(left, h, end), at(right, h, end), at(right, h, z))
+		steps = geometry.Quad(steps, at(left, y, z), at(left, h, z), at(right, h, z), at(right, y, z))
+		steps = geometry.Quad(steps, at(left, flight.foot, z), at(right, flight.foot, z), at(right, flight.foot, end), at(left, flight.foot, end))
+		for _, hand := range []int{left, right} {
+			sideA, sideB := at(hand, flight.foot, z), at(hand, flight.foot, end)
+			sideC, sideD := at(hand, h, end), at(hand, y, z)
+			cap := at(hand, h, z)
+			if hand == left {
+				steps = geometry.Quad(steps, sideA, sideB, sideC, sideD)
+				steps = geometry.Quad(steps, sideD, sideC, cap, cap)
+			} else {
+				steps = geometry.Quad(steps, sideA, sideD, sideC, sideB)
+				steps = geometry.Quad(steps, sideD, cap, sideC, sideC)
+			}
+		}
+		z, y = end, h
+	}
+	steps = geometry.Quad(steps, at(left, flight.foot, z), at(right, flight.foot, z), at(right, y, z), at(left, y, z))
+	return outwardMechanismSkin(steps)
+}
+
+type jeffersonChamberWall struct{ begin float64 }
+
+func (wall jeffersonChamberWall) skin(cut) surface {
+	const panels, inner, outer = 31, 14.64, 15.92
+	corner := func(i int, r, y float64) maths.Vec {
+		a := wall.begin + 56*maths.Degree*float64(i)/panels
+		return maths.V(r*math.Sin(a), y, -r*math.Cos(a))
+	}
+	var solid surface
+	for i := range panels {
+		a, b, c, d := corner(i, inner, jeffFloor+.36), corner(i, outer, jeffFloor+.36),
+			corner(i, outer, jeffColumnTop), corner(i, inner, jeffColumnTop)
+		e, f, g, h := corner(i+1, inner, jeffFloor+.36), corner(i+1, outer, jeffFloor+.36),
+			corner(i+1, outer, jeffColumnTop), corner(i+1, inner, jeffColumnTop)
+		solid = geometry.Quad(solid, a, b, f, e)
+		solid = geometry.Quad(solid, b, c, g, f)
+		solid = geometry.Quad(solid, c, d, h, g)
+		solid = geometry.Quad(solid, d, a, e, h)
+		if i == 0 {
+			solid = geometry.Quad(solid, a, d, c, b)
+		}
+		if i == panels-1 {
+			solid = geometry.Quad(solid, e, f, g, h)
+		}
+	}
+	return outwardMechanismSkin(solid)
+}
+
+func (jeffersonChamberWall) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
 func archSide(b *gadgetAssembly, x, z float64) {
 	const wide, spring, radius = 7.75, 10.4, 2.10
 	floor := jeffFloor + .36
 	pier := wide/2 - radius
 	for _, side := range []float64{-1, 1} {
-		b.box(pier, jeffColumnTop-floor, 5.4, maths.V(x+side*(radius+pier/2)-pier/2, floor, z), monumentInterior)
+		b.box(pier, jeffColumnTop-floor, 4.84, maths.V(x+side*(radius+pier/2)-pier/2, floor, z), monumentInterior)
 	}
-	for i := range 19 {
-		const end = radius
-		a, c := -end+2*end*float64(i)/19, -end+2*end*float64(i+1)/19
-		lower := func(k float64) float64 { return spring + math.Sqrt(max(0, radius*radius-k*k)) }
-		edge := func(depth float64) []maths.Vec {
-			return []maths.Vec{maths.V(x+a, lower(a), depth), maths.V(x+c, lower(c), depth),
-				maths.V(x+c, jeffColumnTop, depth), maths.V(x+a, jeffColumnTop, depth)}
+	b.add(jeffersonArch{x, z, spring, radius}, maths.Local(), monumentInterior)
+	// The original north bays are blind recesses with a carved stone back.
+	b.box(2*radius-.012, jeffColumnTop-floor, .61, maths.V(x-radius+.006, floor, z+1.03), monumentInterior)
+	b.box(2*radius, .42, 1.03, maths.V(x-radius, floor, z+.015), monumentCornice)
+}
+
+type jeffersonArch struct{ x, z, spring, radius float64 }
+
+func (arch jeffersonArch) skin(cut) surface {
+	const sections = 44
+	corner := func(i int, depth float64, top bool) maths.Vec {
+		u := -arch.radius + 2*arch.radius*float64(i)/sections
+		y := arch.spring + math.Sqrt(max(0, arch.radius*arch.radius-u*u))
+		if top {
+			y = jeffColumnTop
 		}
-		b.add(alfaLoft{[][]maths.Vec{edge(z), edge(z + 5.4)}}, maths.Local(), monumentInterior)
+		return maths.V(arch.x+u, y, arch.z+depth)
 	}
-	b.box(2*radius, .44, 5.32, maths.V(x-radius, floor, z+.05), monumentCornice)
+	var archStone surface
+	for i := range sections {
+		a, b, c, d := corner(i, 0, false), corner(i+1, 0, false), corner(i+1, 0, true), corner(i, 0, true)
+		e, f, g, h := corner(i, 4.84, false), corner(i+1, 4.84, false), corner(i+1, 4.84, true), corner(i, 4.84, true)
+		archStone = geometry.Quad(archStone, a, d, c, b)
+		archStone = geometry.Quad(archStone, e, f, g, h)
+		archStone = geometry.Quad(archStone, a, b, f, e)
+		archStone = geometry.Quad(archStone, d, h, g, c)
+		if i == 0 {
+			archStone = geometry.Quad(archStone, a, e, h, d)
+		}
+		if i == sections-1 {
+			archStone = geometry.Quad(archStone, b, c, g, f)
+		}
+	}
+	return outwardMechanismSkin(archStone)
 }
 
 type jeffersonPediment struct{}
