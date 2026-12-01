@@ -16,6 +16,7 @@ func TestTidalBasinFactorySpecimensStage(t *testing.T) {
 		{"basin-meadow", "quick", .13, .26, 2.2},
 		{"jefferson-memorial", "demo", 36, 39, 50},
 		{"mlk-memorial", "quick", 11, 11.7, 44},
+		{"washington-monument", "quick", 169.29, 169.30, 16.80},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			kind, err := KindNamed(row.name)

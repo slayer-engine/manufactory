@@ -52,9 +52,9 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	// Carry one dominant leader through the crown. Laterals leave
 	// different elevations instead of sharing a single heavy fork.
 	leader := woodPath{
-		{maths.V(0, -.10, 0), .32}, {collar, .269}, {trunkBend, .221}, {fork, .177},
-		{maths.V(0, 2.87, 0).Add(lean.Scale(1.30)).Add(drift.Scale(.11)), .132},
-		{maths.V(0, 3.91, 0).Add(lean.Scale(1.37)).Add(drift.Scale(.39)), .090},
+		{maths.V(0, -.10, 0), .204}, {collar, .174}, {trunkBend, .149}, {fork, .124},
+		{maths.V(0, 2.87, 0).Add(lean.Scale(1.30)).Add(drift.Scale(.11)), .101},
+		{maths.V(0, 3.91, 0).Add(lean.Scale(1.37)).Add(drift.Scale(.39)), .074},
 		{maths.V(0, 4.94, 0).Add(lean.Scale(1.31)).Add(drift.Scale(.79)), .048},
 		{maths.V(0, 6.10, 0).Add(lean.Scale(1.17)).Add(drift.Scale(1.19)), .014},
 	}
@@ -62,37 +62,37 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	for i := range 5 {
 		a := gardenDirection(fullTurn * float64(i) / 5)
 		addBough(9, woodPath{
-			{collar.Scale(.21), .10},
-			{a.Scale(.31).Add(maths.V(0, .045, 0)), .061},
-			{a.Scale(.58).Add(maths.V(0, -.12, 0)), .021},
+			{collar.Scale(.15), .064},
+			{a.Scale(.24).Add(maths.V(0, .025, 0)), .045},
+			{a.Scale(.46).Add(maths.V(0, -.13, 0)), .016},
 		})
 	}
 
 	var flowers cherrySurfaces
-	const branches = 8
+	const branches = 11
 	for i := range branches {
-		level := 2 + i/2
+		level := 2 + i/3
 		t := .11 + .72*from.draw(1, i, 5)
 		root := leader.at(level, t)
 		start := root.centre
 		heading := float64(i)*2.39996 + .37*from.swing(1, i, 0)
 		out := gardenDirection(heading)
-		rise := .54 + .74*from.draw(1, i, 1)
-		spread := (1.07 + .50*from.draw(1, i, 2)) * (1 - .052*float64(i))
+		rise := .44 + .74*from.draw(1, i, 1)
+		spread := (1.58 + .75*from.draw(1, i, 2)) * (1 - .048*float64(i))
 		sway := out.Cross(maths.YAxis).Scale(.38 * from.swing(1, i, 6))
 		knee := start.Add(out.Scale(spread * .55)).Add(sway.Scale(.26)).Add(maths.V(0, rise*.35, 0))
 		elbow := start.Add(out.Scale(spread)).Add(sway).Add(maths.V(0, rise*.61, 0))
-		endPath := gardenDirection(heading + .49*from.swing(1, i, 4)).Scale((1.41 + .85*from.draw(1, i, 3)) * (1 - .065*float64(i)))
+		endPath := gardenDirection(heading + .49*from.swing(1, i, 4)).Scale((2.29 + 1.12*from.draw(1, i, 3)) * (1 - .053*float64(i)))
 		upper := elbow.Add(endPath.Scale(.56)).Add(sway.Scale(.40)).Add(maths.V(0, rise*.41, 0))
-		end := elbow.Add(endPath).Add(maths.V(0, rise*.83, 0))
-		radius := root.radius * (.50 - .018*float64(i))
+		end := elbow.Add(endPath).Add(maths.V(0, rise*.56-.48*from.draw(1, i, 7), 0))
+		radius := root.radius * (.60 - .017*float64(i))
 		primary := woodPath{{start, radius}, {knee, .73 * radius}, {elbow, .54 * radius},
 			{upper, .33 * radius}, {end, .14 * radius}}
 		addBough(trunkSides-3, primary)
-		for j := range 5 {
+		for j := range 6 {
 			base := primary.at(2, .12+float64(j)*.29).centre
 			if j >= 3 {
-				base = primary.at(3, .22+float64(j-3)*.57).centre
+				base = primary.at(3, .16+float64(j-3)*.36).centre
 			}
 			hand := float64(2*(j%2) - 1)
 			direction := gardenDirection(heading + hand*(.53+.19*float64(j)) + .28*from.swing(i+2, j, 0))
@@ -101,14 +101,14 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 			secondary := woodPath{{base, .30 * radius}, {mid, .16 * radius}, {tip, .066 * radius}}
 			addBough(9, secondary)
 			for k := range 6 {
-				sub := from.sprout(i*5+j, k)
+				sub := from.sprout(i*6+j, k)
 				base := secondary.at(1, float64(k)/5.5).centre
 				splay := gardenDirection(heading + float64(k)*2.40).Scale(.27 + .37*sub.draw(0, 0, 0))
 				bud := base.Add(splay).Add(maths.V(0, -.16+.50*sub.draw(0, 0, 1), 0))
 
 				join := base.Add(bud.Sub(base).Scale(.58)).Add(maths.V(0, .039*sub.swing(0, 0, 2), 0))
 				addBough(5, woodPath{{base, .0036}, {join, .0022}, {bud, .0009}})
-				for spray := range 8 {
+				for spray := range 5 {
 					spin := fullTurn * sub.draw(3, spray, 0)
 					reach := .048 + .24*sub.draw(3, spray, 1)
 					shoot := gardenDirection(spin).Scale(reach).Add(maths.V(0, .14*sub.swing(3, spray, 2), 0))
@@ -121,9 +121,9 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					// Screen-scale corollas take up the area of neighboring
 					// blooms between stageable umbels. Close anatomy keeps
 					// the measured flower diameter.
-					coverage := 1.90
+					coverage := 2.24
 					if far {
-						coverage = 2.34
+						coverage = 2.65
 					}
 					if detailed {
 						coverage = 1

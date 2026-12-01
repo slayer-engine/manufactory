@@ -232,6 +232,7 @@ func table() map[string]maker {
 	rows["star-magnolia"] = starMagnolia
 	rows["jefferson-memorial"] = tidalMemorial{}
 	rows["mlk-memorial"] = tidalMemorial{king: true}
+	rows["washington-monument"] = washingtonMonument{}
 	rows["space-observatory"] = rows["spitzer"]
 	maps.Copy(rows, groundRows())
 	return rows
