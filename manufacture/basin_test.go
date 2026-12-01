@@ -1,0 +1,40 @@
+package manufacture
+
+import (
+	"testing"
+
+	"github.com/janearc/slayer/maths"
+)
+
+func TestTidalBasinFactorySpecimensStage(t *testing.T) {
+	for _, row := range []struct {
+		name, detail         string
+		minHeight, maxHeight float64
+		minWidth             float64
+	}{
+		{"yoshino-cherry", "demo", 6, 9, 6},
+		{"basin-meadow", "quick", .13, .26, 2.2},
+		{"jefferson-memorial", "demo", 27, 31, 50},
+		{"mlk-memorial", "quick", 9, 10, 44},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			kind, err := KindNamed(row.name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			grown, err := MakeWithComplexity(kind, Sow(30), row.detail)
+			if err != nil {
+				t.Fatal(err)
+			}
+			bound := grown.Bounds()
+			size := bound.Max.Sub(bound.Min)
+			if size.Y < row.minHeight || size.Y > row.maxHeight || size.X < row.minWidth {
+				t.Fatalf("unrecognizable specimen size %v", size)
+			}
+			pieces, err := grown.Things(maths.Local())
+			if err != nil || len(pieces) == 0 {
+				t.Fatalf("failed to stage surfaces: %d, %v", len(pieces), err)
+			}
+		})
+	}
+}

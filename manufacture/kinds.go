@@ -221,6 +221,10 @@ func table() map[string]maker {
 	rows["city-clustered-green-10000"] = clusteredCityMaker{greenClusteredCity(false)}
 	rows["city-clustered-night-10000"] = clusteredCityMaker{greenClusteredCity(true)}
 	rows["griffith"] = civicObservatory{}
+	rows["yoshino-cherry"] = yoshinoCherry{}
+	rows["basin-meadow"] = basinMeadow{}
+	rows["jefferson-memorial"] = tidalMemorial{}
+	rows["mlk-memorial"] = tidalMemorial{king: true}
 	rows["space-observatory"] = rows["spitzer"]
 	maps.Copy(rows, groundRows())
 	return rows
