@@ -127,6 +127,10 @@ type jeffersonCap struct {
 	centre float64
 }
 
+func (cap jeffersonCap) skin(fine cut) surface {
+	return outwardMechanismSkin(cap.turnedProfile.skin(fine))
+}
+
 func (cap jeffersonCap) normals(skin surface) [][3]maths.Vec {
 	normals := aroundAxis(skin)
 	for i, triangle := range skin {
@@ -297,6 +301,7 @@ func (jeffersonPediment) skin(cut) surface {
 		for j := range up {
 			a, b, c, d := point(i, j), point(i+1, j), point(i+1, j+1), point(i, j+1)
 			stone = geometry.Quad(stone, a, d, c, b)
+			stone = geometry.Quad(stone, back(a), back(b), back(c), back(d))
 			if i == 0 {
 				stone = geometry.Quad(stone, a, back(a), back(d), d)
 			}
@@ -311,8 +316,6 @@ func (jeffersonPediment) skin(cut) surface {
 			}
 		}
 	}
-	a, b, c, d := point(0, 0), point(across, 0), point(across, up), point(0, up)
-	stone = geometry.Quad(stone, back(a), back(b), back(c), back(d))
 	return outwardMechanismSkin(stone)
 }
 
