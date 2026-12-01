@@ -38,3 +38,23 @@ func TestTidalBasinFactorySpecimensStage(t *testing.T) {
 		})
 	}
 }
+
+func TestFloweringStudySpecimensStage(t *testing.T) {
+	for _, name := range []string{"yoshino-blossom", "fallen-cherry-petals", "jacaranda",
+		"japanese-wisteria", "southern-indian-azalea", "brugmansia", "star-magnolia"} {
+		t.Run(name, func(t *testing.T) {
+			kind, err := KindNamed(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			specimen, err := MakeWithComplexity(kind, Sow(30), "quick")
+			if err != nil {
+				t.Fatal(err)
+			}
+			meshes, err := specimen.Things(maths.Local())
+			if err != nil || len(meshes) < 2 {
+				t.Fatalf("staging %s: %d meshes, %v", name, len(meshes), err)
+			}
+		})
+	}
+}

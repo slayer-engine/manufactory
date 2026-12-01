@@ -26,12 +26,7 @@ func (yoshinoCherry) made(from seed) (good, error) {
 }
 
 func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
-	plant := good{dressed: looks{
-		cherryBark:  plain("Yoshino silvery brown bark", .100, .065, .049),
-		cherryWhite: plain("Yoshino ivory petals", .98, .906, .904),
-		cherryBlush: plain("Yoshino blush petals", .934, .69, .748),
-		cherryPink:  plain("Yoshino pink buds and calyces", .795, .45, .548),
-	}}
+	plant := good{dressed: cherryFinishes()}
 	var wood cherryWoodSkin
 	addBough := func(sides int, joints ...woodJoint) {
 		wood = append(wood, cherryBough(sides, joints...))
@@ -51,13 +46,9 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 		addBough(8, woodJoint{collar.Scale(.21), .10}, woodJoint{a.Scale(.58).Add(maths.V(0, -.075, 0)), .028})
 	}
 
-	var flowers [3]surface
-	branches := 8
-	blossoms := 11
+	var flowers cherrySurfaces
+	const branches = 8
 	far := detail == "hull"
-	if detail == "demo" || detail == "clumps" {
-		blossoms = 22
-	}
 	for i := range branches {
 		start := trunkBend.Add(fork.Sub(trunkBend).Scale(.13 + .81*from.draw(1, i, 5)))
 		heading := (float64(i) + .47*from.swing(1, i, 0)) * fullTurn / float64(branches)
@@ -86,54 +77,25 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 				base := mid.Add(tip.Sub(mid).Scale(float64(k) / 5.5))
 				splay := gardenDirection(heading + float64(k)*2.40).Scale(.27 + .37*sub.draw(0, 0, 0))
 				bud := base.Add(splay).Add(maths.V(0, -.16+.50*sub.draw(0, 0, 1), 0))
-				mass := 3
-				if !far {
-					mass = 2
-				}
-				for i := range mass {
-					spin := fullTurn * sub.draw(3, i, 0)
-					spacing := .13 + .20*sub.draw(3, i, 1)
-					pos := bud.Add(gardenDirection(spin).Scale(spacing)).Add(maths.V(0, .24*sub.swing(3, i, 2), 0))
-					radius := .141 + .162*sub.draw(3, i, 3)
+
+				addBough(5, woodJoint{base, .006}, woodJoint{bud, .0027})
+				for spray := range 4 {
+					spin := fullTurn * sub.draw(3, spray, 0)
+					reach := .048 + .24*sub.draw(3, spray, 1)
+					shoot := gardenDirection(spin).Scale(reach).Add(maths.V(0, .14*sub.swing(3, spray, 2), 0))
+					pivot := bud.Add(shoot)
+					normal := gardenDirection(spin).Scale(.48).Add(maths.V(0, .66+sub.swing(3, spray, 3), 0)).Unit()
 					if !far {
-						radius *= .56
+						addBough(4, woodJoint{bud, .0026}, woodJoint{pivot, .0011})
 					}
-					tone := bloomColour(sub.draw(3, i, 4))
-					flowers[tone] = cherryCluster(flowers[tone], pos, radius, spin)
-				}
-				if far {
-					continue
-				}
-				addBough(6, woodJoint{base, .011}, woodJoint{bud, .004})
-				for n := range blossoms {
-					angle := fullTurn * sub.draw(1, n, 0)
-					height := sub.swing(1, n, 1)
-					radius := math.Cbrt(sub.draw(1, n, 2)) * (.30 + .25*sub.draw(0, 0, 3))
-					offset := gardenDirection(angle).Scale(radius * math.Sqrt(1-height*height)).Add(maths.V(0, height*radius*.8, 0))
-					normal := gardenDirection(fullTurn * sub.draw(1, n, 3)).Add(maths.V(0, sub.swing(1, n, 4)*1.65, 0)).Unit()
-					tone := bloomColour(sub.draw(1, n, 5))
-					size := .078 + .063*sub.draw(1, n, 6)
-					// Medium and far blooms represent small clusters of
-					// flowers. Near tips also carry individual five-petal
-					// geometry between those clusters.
-					if detail == "demo" && n%3 == 0 {
-						size = .020 + .014*sub.draw(1, n, 6)
-					}
-					flowers[tone] = gardenFlower(flowers[tone], bud.Add(offset), normal, size, 5, angle)
+					detailed := detail == "demo" && k == 4 && spray == 1
+					flowers.umbel(sub.sprout(5, spray), pivot, normal, !far, detailed)
 				}
 			}
 		}
 	}
 	plant.parts = append(plant.parts, part{shape: wood, space: maths.Local(), of: cherryBark})
-	for i, shapes := range flowers {
-		if len(shapes) > 0 {
-			var shape form = gardenSkin(shapes)
-			if far {
-				shape = blossomMass(shapes)
-			}
-			plant.parts = append(plant.parts, part{shape: shape, space: maths.Local(), of: cherryWhite + slot(i)})
-		}
-	}
+	flowers.dress(&plant)
 	return plant, nil
 }
 
@@ -147,11 +109,6 @@ func bloomColour(draw float64) int {
 		return 2
 	}
 }
-
-type blossomMass surface
-
-func (mass blossomMass) skin(cut) surface               { return surface(mass) }
-func (blossomMass) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
 type woodJoint struct {
 	centre maths.Vec
@@ -200,27 +157,6 @@ func (wood cherryWoodSkin) skin(fine cut) surface {
 
 func (cherryWoodSkin) normals(skin surface) [][3]maths.Vec {
 	return geometry.Creased(skin)
-}
-
-// At the width of a projected blossom cluster, a shallow closed shell
-// carries the silhouette of the spray. Close trees use the petal meshes.
-func cherryCluster(dst surface, at maths.Vec, size, phase float64) surface {
-	const sides = 7
-	rings := make([][]maths.Vec, 3)
-	for i, h := range []float64{-.61, -.06, .61} {
-		ring := make([]maths.Vec, sides)
-		for j := range ring {
-			angle := phase + fullTurn*float64(j)/sides
-			radius := size * (.83 + .17*math.Cos(3*angle))
-			if i != 1 {
-				radius *= .59
-			}
-			out := gardenDirection(angle).Scale(radius)
-			ring[j] = at.Add(out).Add(maths.V(0, size*(h+.11*math.Sin(2*angle)), 0))
-		}
-		rings[i] = ring
-	}
-	return append(dst, geometry.Loft[face](rings)...)
 }
 
 func gardenDirection(angle float64) maths.Vec {
