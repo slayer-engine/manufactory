@@ -10,11 +10,11 @@ import (
 
 const (
 	jeffFloor       = 4.05
-	jeffColumnTop   = jeffFloor + .36 + 13.1064 // 43 foot Ionic order
-	jeffPortico     = 31.0896                   // 102 feet over the principal cornice
-	jeffOuterRadius = 25.146                    // 165 foot diameter of the exterior base
-	jeffDomeRadius  = 18.3
-	jeffDomeRise    = 8.12
+	jeffColumnTop   = jeffFloor + 12.519 // HABS sheet 12, stylobate to architrave
+	jeffPortico     = 31.0896            // 102 feet over the principal cornice
+	jeffOuterRadius = 25.146             // 165 foot diameter of the exterior base
+	jeffDomeRadius  = 11.59
+	jeffDomeRise    = 5.47
 )
 
 func dressJefferson(materials looks) {
@@ -59,9 +59,9 @@ func jeffersonMemorial(b *gadgetAssembly) {
 	}
 	for quarter := range 4 {
 		angle := (float64(quarter)*90 + 19) * maths.Degree
-		frame := maths.NewSubspace(maths.V(0, 11.12, 0),
+		frame := maths.NewSubspace(maths.V(0, 10.46, 0),
 			maths.Rotation(maths.YAxis, -angle).Then(maths.Rotation(maths.XAxis, math.Pi/2)), 1)
-		b.add(mechanismSolid{Kind: "ring", Radius: 15.99, Bore: 14.52, Length: 13.42, SweepDeg: 52}, frame, monumentInterior)
+		b.add(mechanismSolid{Kind: "ring", Radius: 15.99, Bore: 14.52, Length: 12.1, SweepDeg: 52}, frame, monumentInterior)
 		for _, x := range []float64{-2.0, 2.0} {
 			for _, z := range []float64{-15.65, -12.64} {
 				at := maths.Rotation(maths.YAxis, float64(quarter)*math.Pi/2).Out(maths.V(x, jeffFloor+.36, z))
@@ -80,17 +80,20 @@ func monumentAnnulus(b *gadgetAssembly, y, inner, outer, height float64, role sl
 }
 
 func jeffersonRoof(b *gadgetAssembly) {
+	// HABS sheet 12 dimensions fix the attic and both rotunda parapets.
 	for _, course := range []struct{ up, out, height float64 }{
-		{0, 22.60, .27}, {.27, 22.40, .39}, {.66, 22.19, .96}, {1.62, 22.52, .19},
-		{1.81, 22.86, .25}, {2.06, 22.97, .19}, {2.25, 22.70, .22},
+		{0, 22.80, .27}, {.27, 22.67, .35}, {.62, 22.65, 1.24}, {1.86, 22.82, .23},
+		{2.09, 23.33, .29}, {2.38, 23.54, .37}, {2.75, 22.60, 1.25}, {4, 22.7, .232},
+		{4.232, 16.62, 2.68}, {6.912, 16.82, .34}, {7.252, 16.97, .333},
+		{7.585, 14.21, 1.43}, {9.015, 14.64, .31},
+		{9.325, 13.92, .50}, {9.825, 13.41, .53}, {10.355, 12.85, .52},
+		{10.875, 12.21, .57},
 	} {
-		monumentAnnulus(b, jeffColumnTop+course.up, 14.67, course.out, course.height, monumentCornice)
+		monumentAnnulus(b, jeffColumnTop+course.up, 14.67-course.up*.35, course.out, course.height, monumentCornice)
 	}
-	const spring = jeffColumnTop + 3.36
-	for i := range 4 {
-		monumentAnnulus(b, jeffColumnTop+2.39+float64(i)*.255, 14.67,
-			19.61-float64(i)*.41, .255, monumentCornice)
-	}
+	const spring = jeffColumnTop + 11.719
+	monumentAnnulus(b, jeffColumnTop+11.445, 10.6, jeffDomeRadius+.12, .275, monumentCornice)
+	monumentAnnulus(b, jeffColumnTop-.02, 14.56, 15.65, 3.39, monumentInterior)
 	const segments = 32
 	outer := make([][2]float64, 0, segments+4)
 	sphere := (jeffDomeRadius*jeffDomeRadius + jeffDomeRise*jeffDomeRise) / (2 * jeffDomeRise)
@@ -103,7 +106,7 @@ func jeffersonRoof(b *gadgetAssembly) {
 	b.add(jeffersonCap{turnedProfile{outer}, spring + jeffDomeRise - sphere}, maths.Local(), monumentStone)
 	// The chamber ceiling is a separate inward vault. Its coffer rims sit
 	// slightly into its lower courses, leaving the upper cap plain.
-	const inside, insideSpring, insideRise = 14.73, jeffColumnTop - .04, 10.17
+	const inside, insideSpring, insideRise = 14.59, jeffColumnTop + 3.33, 12.59
 	inner := make([][2]float64, 0, segments+4)
 	for i := range segments + 1 {
 		a := float64(i) * math.Pi / (2 * segments)
@@ -161,18 +164,22 @@ func (roof jeffersonCoffers) skin(cut) surface {
 			start := float64(col)*width + .006
 			end := start + width - .012
 			outline := [4][2]float64{{top, start}, {top, end}, {bottom, end}, {bottom, start}}
+			var outer, inner [4]maths.Vec
 			for j, point := range outline {
-				next := outline[(j+1)%4]
-				inner := func(p [2]float64) maths.Vec {
-					return place(.78*p[0]+.22*(top+bottom)/2, .78*p[1]+.22*(start+end)/2, .124)
-				}
-				outerA, outerB := place(point[0], point[1], -.042), place(next[0], next[1], -.042)
-				innerA, innerB := inner(point), inner(next)
-				panels = append(panels, geometry.Loft[face]([][]maths.Vec{
-					{outerA, outerB, innerB, innerA},
-					{outerA.Add(maths.V(0, .07, 0)), outerB.Add(maths.V(0, .07, 0)), innerB.Add(maths.V(0, .07, 0)), innerA.Add(maths.V(0, .07, 0))},
-				})...)
+				outer[j] = place(point[0], point[1], -.038)
+				inner[j] = place(.81*point[0]+.19*(top+bottom)/2, .81*point[1]+.19*(start+end)/2, .145)
 			}
+			up := maths.V(0, .079, 0)
+			var rim surface
+			for j := range outer {
+				k := (j + 1) % 4
+				a, b, c, d := outer[j], outer[k], inner[k], inner[j]
+				rim = geometry.Quad(rim, a, b, c, d)
+				rim = geometry.Quad(rim, a.Add(up), d.Add(up), c.Add(up), b.Add(up))
+				rim = geometry.Quad(rim, a, a.Add(up), b.Add(up), b)
+				rim = geometry.Quad(rim, d, c, c.Add(up), d.Add(up))
+			}
+			panels = append(panels, outwardMechanismSkin(rim)...)
 		}
 	}
 	return panels
