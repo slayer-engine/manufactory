@@ -17,7 +17,7 @@ type botanicalSkin surface
 func (skin botanicalSkin) skin(cut) surface               { return surface(skin) }
 func (botanicalSkin) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
-type yoshinoCherry struct{}
+type yoshinoCherry struct{ autumn bool }
 
 const (
 	cherryBark slot = iota
@@ -26,15 +26,20 @@ const (
 	cherryPink
 )
 
-func (yoshinoCherry) made(from seed) (good, error) {
-	return yoshinoCherry{}.madeAt(from, "quick")
+func (tree yoshinoCherry) made(from seed) (good, error) {
+	return tree.madeAt(from, "quick")
 }
 
-func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
+func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	plant := good{dressed: cherryFinishes()}
 	bark := yoshinoBark{from.number}
 	plant.dressed[cherryBark].Texture = bark
 	plant.dressed[cherryBark].Finish = bark
+	if tree.autumn {
+		plant.dressed[cherryWhite] = plain("amber cherry leaves", .43, .234, .046)
+		plant.dressed[cherryBlush] = plain("copper cherry leaves", .37, .131, .031)
+		plant.dressed[cherryPink] = plain("late green cherry leaves", .175, .226, .041)
+	}
 	var wood cherryWoodSkin
 	far := detail == "hull"
 	trunkSides, woodStep := 20, .14
@@ -128,6 +133,10 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					if detailed {
 						coverage = 1
 					}
+					if tree.autumn {
+						cherryAutumnSpray(&flowers, sub.sprout(5, spray), pivot)
+						continue
+					}
 					flowers.crownUmbels(sub.sprout(5, spray), pivot, normal, !far, detailed, coverage, func(tip maths.Vec) {
 						addBough(4, woodPath{{pivot, .0011}, {tip, .00065}})
 					})
@@ -138,6 +147,16 @@ func (yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	plant.parts = append(plant.parts, part{shape: wood, space: maths.Local(), of: cherryBark})
 	flowers.dress(&plant, false)
 	return plant, nil
+}
+
+func cherryAutumnSpray(leaves *cherrySurfaces, from seed, pivot maths.Vec) {
+	for i := range 9 {
+		dir := gardenDirection(fullTurn * from.draw(1, i, 0))
+		start := pivot.Add(dir.Scale(.10 + .31*from.draw(1, i, 1))).Add(maths.YAxis.Scale(.22 * from.swing(1, i, 2)))
+		forward := dir.Add(maths.YAxis.Scale(.42 * from.swing(1, i, 3))).Unit()
+		slot := bloomColour(from.draw(1, i, 4))
+		leaves[slot] = elmLeaf(leaves[slot], start, forward, .081+.060*from.draw(1, i, 5))
+	}
 }
 
 func bloomColour(draw float64) int {

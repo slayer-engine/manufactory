@@ -223,6 +223,8 @@ func table() map[string]maker {
 	rows["griffith"] = civicObservatory{}
 	rows["yoshino-cherry"] = yoshinoCherry{}
 	rows["american-elm"] = americanElm{}
+	rows["american-elm-autumn"] = americanElm{autumn: true}
+	rows["yoshino-cherry-autumn"] = yoshinoCherry{autumn: true}
 	rows["basin-meadow"] = basinMeadow{}
 	rows[FineTurfKind] = basinFineTurf{}
 	rows["yoshino-blossom"] = yoshinoBlossom{}

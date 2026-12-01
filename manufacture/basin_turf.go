@@ -1,6 +1,9 @@
 package manufacture
 
-import "github.com/janearc/slayer/maths"
+import (
+	"github.com/janearc/slayer/maths"
+	"math"
+)
 
 // FineTurfKind is the stock patch aligned to the local ground surface.
 const FineTurfKind = "basin-fine-turf"
@@ -19,22 +22,23 @@ func basinGrassColours() looks {
 	}
 }
 
-// Fine turf is a 1.2 m patch with short blades distributed across the
-// whole surface. Each cell has two independent roots and orientations.
+// Fine turf scatters short blades over a round patch with a thin fringe.
 func fineBasinTurf(plant good, from seed) good {
-	const (
-		cells = 48
-		width = 1.2
-		step  = width / cells
-	)
+	const cells = 48
 	var grass [3]surface
 	for x := range cells {
 		for z := range cells {
 			index := x*cells + z
 			for blade := range 2 {
 				n := 2*index + blade
-				root := maths.V((float64(x)+from.draw(1, n, 0))*step-width/2,
-					-.015, (float64(z)+from.draw(1, n, 1))*step-width/2)
+				// Vary the outer radius and thin the fringe by area. Adjacent
+				// sprays can overlap without laying a straight border.
+				spin := fullTurn * (float64(z) + from.draw(1, n, 0)) / cells
+				run := gardenDirection(spin)
+				profile := .65 + .057*from.swing(2, z/4, 0)
+				area := (float64(x) + from.draw(1, n, 1)) / cells
+				reachFromCentre := profile * math.Sqrt(area) * (1 + .18*area*area*area)
+				root := run.Scale(reachFromCentre).Add(maths.V(0, -.015, 0))
 				dir := gardenDirection(fullTurn * from.draw(1, n, 2))
 				height := .030 + .040*from.draw(1, n, 3)
 				reach := .014 + .034*from.draw(1, n, 4)

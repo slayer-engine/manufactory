@@ -4,48 +4,53 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-type americanElm struct{}
+type americanElm struct{ autumn bool }
 
-func (americanElm) made(from seed) (good, error) {
-	return americanElm{}.madeAt(from, "quick")
+func (elm americanElm) made(from seed) (good, error) {
+	return elm.madeAt(from, "quick")
 }
 
 // Open-grown American elms carry several arching limbs above a short bole.
-func (americanElm) madeAt(from seed, detail string) (good, error) {
+func (elm americanElm) madeAt(from seed, detail string) (good, error) {
 	object := good{dressed: looks{
 		0: plain("ridged gray elm bark", .174, .154, .124),
 		1: plain("spring elm leaves", .131, .301, .051),
 		2: plain("new elm leaves", .177, .356, .083),
 		3: plain("dark elm leaves", .083, .213, .038),
 	}}
+	if elm.autumn {
+		object.dressed[1] = plain("tawny elm leaves", .39, .255, .052)
+		object.dressed[2] = plain("golden elm leaves", .56, .381, .06)
+		object.dressed[3] = plain("late green elm leaves", .181, .215, .032)
+	}
 	var wood cherryWoodSkin
 	add := func(sides int, path woodPath) {
 		wood = append(wood, curvedCherryBough(sides, .35, path))
 	}
 	height := 12.4 + 3.5*from.draw(0, 0, 0)
-	reach := height * (.50 + .057*from.draw(0, 0, 1))
+	reach := height * (.62 + .083*from.draw(0, 0, 1))
 	lean := maths.V(.6*from.swing(0, 0, 2), 0, .6*from.swing(0, 0, 3))
 	bole := woodPath{
-		{maths.V(0, -.17, 0), .35},
-		{maths.V(0, .54, 0).Add(lean.Scale(.05)), .27},
-		{maths.V(0, 2.75, 0).Add(lean.Scale(.58)), .224},
-		{maths.V(0, 4.46, 0).Add(lean), .129},
-		{maths.V(0, 6.15, 0).Add(lean.Scale(1.38)), .043},
+		{maths.V(0, -.17, 0), .72},
+		{maths.V(0, .54, 0).Add(lean.Scale(.05)), .55},
+		{maths.V(0, 2.75, 0).Add(lean.Scale(.58)), .435},
+		{maths.V(0, 4.46, 0).Add(lean), .265},
+		{maths.V(0, 6.15, 0).Add(lean.Scale(1.38)), .091},
 	}
 	add(15, bole)
 	var leaves [3]surface
-	branches, leafCount := 8, 41
+	branches, leafCount := 10, 43
 	if detail == "hull" {
 		branches, leafCount = 6, 26
 	}
 	for limb := range branches {
 		pick := from.sprout(1, limb)
-		root := bole.at(2+limb%2, .12+.73*pick.draw(0, 0, 0))
+		root := bole.at(1+limb%3, .54+.40*pick.draw(0, 0, 0))
 		angle := float64(limb)*2.39996 + .32*pick.swing(0, 0, 1)
 		out := gardenDirection(angle)
 		side := out.Cross(maths.YAxis).Scale(pick.swing(0, 0, 2))
-		length := reach * (.72 + .29*pick.draw(0, 0, 3))
-		rise := (height - root.centre.Y) * (.65 + .26*pick.draw(0, 0, 4))
+		length := reach * (1.08 - .14*float64(limb%3) - .24*pick.draw(0, 0, 3))
+		rise := (height - root.centre.Y) * (.62 + .28*pick.draw(0, 0, 4))
 		at := func(x, y, z float64) maths.Vec {
 			return root.centre.Add(out.Scale(x * length)).Add(side.Scale(z)).Add(maths.YAxis.Scale(y * rise))
 		}
@@ -58,7 +63,7 @@ func (americanElm) madeAt(from seed, detail string) (good, error) {
 		add(11, scaffold)
 		for lateral := range 9 {
 			branch := pick.sprout(2, lateral)
-			root := scaffold.at(1+lateral/3, .10+.30*float64(lateral%3))
+			root := scaffold.at(lateral/3, .54+.17*float64(lateral%3))
 			sign := float64(2*(lateral%2) - 1)
 			swing := gardenDirection(angle + sign*(.48+.79*branch.draw(0, 0, 0)))
 			run := swing.Scale(1.1 + .95*branch.draw(0, 0, 1))
@@ -66,9 +71,9 @@ func (americanElm) madeAt(from seed, detail string) (good, error) {
 			tip := root.centre.Add(run).Add(maths.YAxis.Scale(.75 + 1.18*branch.draw(0, 0, 3)))
 			twig := woodPath{{root.centre, root.radius * .56}, {penultimate, .013}, {tip, .0031}}
 			add(7, twig)
-			for spray := range 9 {
+			for spray := range 10 {
 				leafSeed := branch.sprout(3, spray)
-				base := twig.at(spray/5, .13+.16*float64(spray%5)).centre
+				base := twig.at(spray/5, .13+.18*float64(spray%5)).centre
 				aim := gardenDirection(angle + float64(spray)*2.39996).Scale(.42 + .56*leafSeed.draw(0, 0, 0))
 				end := base.Add(aim).Add(maths.YAxis.Scale(.42 * leafSeed.swing(0, 0, 1)))
 				add(4, woodPath{{base, .0030}, {end, .0008}})
@@ -77,7 +82,7 @@ func (americanElm) madeAt(from seed, detail string) (good, error) {
 					dir := gardenDirection(spin)
 					share := (float64(leaf) + .36*leafSeed.draw(1, leaf, 1)) / float64(leafCount)
 					root := base.Add(end.Sub(base).Scale(share)).Add(dir.Scale(.16 + .39*leafSeed.draw(1, leaf, 2))).
-						Add(maths.YAxis.Scale(.27 * leafSeed.swing(1, leaf, 3)))
+						Add(maths.YAxis.Scale(.48 * leafSeed.swing(1, leaf, 3)))
 					length := .136 + .016*leafSeed.draw(1, leaf, 4)
 					forward := dir.Add(maths.YAxis.Scale(.67 * leafSeed.swing(1, leaf, 5))).Unit()
 					role := int(leafSeed.draw(1, leaf, 6) * 3)
