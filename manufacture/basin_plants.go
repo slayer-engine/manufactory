@@ -52,8 +52,8 @@ const cherryFoliage = cherryWhite + cherryAnther + 1
 // draws: yoshino-cherry-bare and yoshino-cherry. Colouring is drawn by
 // the staged path, which the autumn row's leaves lacked twigs for.
 var yoshinoReused = map[TreeStage]yoshinoCherry{
-	{Leaves: LeafDormant, Bloom: BloomNone}:   {bare: true},
-	{Leaves: LeafDormant, Bloom: BloomOpen}:   {},
+	{Leaves: LeafDormant, Bloom: BloomNone}: {bare: true},
+	{Leaves: LeafDormant, Bloom: BloomOpen}: {},
 }
 
 // cherryPalettes are a staged Yoshino's leaf colours, at most three to a
