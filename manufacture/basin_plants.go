@@ -59,13 +59,14 @@ var yoshinoReused = map[TreeStage]yoshinoCherry{
 // cherryPalettes are a staged Yoshino's leaf colours, at most three to a
 // palette. The autumn three are the autumn row's; the greens, the bud and
 // the opening leaves are authored, by eye. Opening Yoshino leaves run
-// from bronze through reddish green to yellow-green, lighter than the
+// from olive bronze through fresh green to yellow-green, lighter than the
 // summer greens, and glow a little, by leafOutGlow, so that seen from
-// below they stay soft and lit.
+// below they stay soft and lit. The bronze is kept near green: redder,
+// among the blossom, it read as autumn.
 var cherryPalettes = map[string][]leafColour{
 	paletteBud: {{"swelling Yoshino buds", .30, .17, .11}},
-	paletteLeafOut: {{"bronze Yoshino leaves", .34, .17, .04},
-		{"reddish green Yoshino leaves", .24, .26, .05},
+	paletteLeafOut: {{"olive bronze Yoshino leaves", .27, .25, .06},
+		{"fresh green Yoshino leaves", .19, .32, .06},
 		{"yellow green Yoshino leaves", .31, .42, .08}},
 	paletteGreen: {{"Yoshino summer leaves", .135, .27, .06},
 		{"light Yoshino leaves", .20, .34, .085},
