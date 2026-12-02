@@ -17,6 +17,12 @@ const (
 	delticWrist   = .30 // local wrist-eye offset in both native rod templates
 )
 
+// The distinct sides a polygonal Deltic study can show in the studio.
+const (
+	MinDelticStudySides = 3
+	MaxDelticStudySides = 12
+)
+
 type delticParts struct {
 	liner, piston, fork, blade []mechanismNode
 }
@@ -24,7 +30,7 @@ type delticParts struct {
 // PolygonalDeltic makes a static, portable cutaway concept from the packaged
 // Deltic liner, piston and rod parts, and returns its checked native bounds.
 func PolygonalDeltic(count int) ([]byte, maths.Box, error) {
-	if count < 3 || count > 12 {
+	if count < MinDelticStudySides || count > MaxDelticStudySides {
 		return nil, maths.Box{}, fmt.Errorf("choose three to twelve sides for the opposed-piston concept")
 	}
 	parts, err := delticLibraryParts()
