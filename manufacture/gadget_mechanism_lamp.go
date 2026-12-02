@@ -12,13 +12,17 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// A part of an assembly may carry a lamp: a black body at a heat, giving
-// so much power every way from the part's middle. The part then wears
-// glass that glows with the lamp's light, in place of its finish. A lamp
-// stands still: one on a joint, or under one, is refused.
+// A part of an assembly may carry a lamp: a black body at a heat, shining
+// every way from the part's middle. The part then wears glass that glows
+// with the lamp's light, in place of its finish. A lamp stands still: one
+// on a joint, or under one, is refused, as is one on a part too thin.
+//
+// A lamp's watts are its strength in the kit's relative light, not a
+// power: lampLuminance of luminance at a metre a watt, never scaled by a
+// picture's exposure, so that the glass and the light keep one ratio.
 
 // mechanismLamp is a lamp a part carries: the heat of its black body, in
-// kelvin, and the power it gives, in watts.
+// kelvin, and its strength, in watts of the kit's relative light.
 type mechanismLamp struct {
 	Kelvin float64 `yaml:"kelvin"`
 	Watts  float64 `yaml:"watts"`
@@ -38,25 +42,33 @@ const (
 	// lampHottest is the hottest a lamp may burn, in kelvin: the blue of
 	// a clear north sky is about 10000.
 	lampHottest = 10000
-	// lampMostWatts is the most power a lamp may give, in watts: a large
-	// floodlight's.
+	// lampMostWatts is the most watts a lamp may say: a large
+	// floodlight's number. The watts are relative light, so this bounds
+	// a number, not a power: luminance 500 at a metre.
 	lampMostWatts = 5000
 	// lampLuminance is the luminance at a metre, in the kit's relative
 	// light, that each watt of a lamp gives: picked, so that a forty watt
 	// bulb is a luminance of four, as the warm lamps of the retail rooms
-	// are.
+	// are. It is not scaled by exposure.
 	lampLuminance = .1
 	// glassHaze is the share of the light falling on a clear lamp's glass
-	// from inside that the glass sends on as a glow of its own: picked by
-	// eye, so that a forty watt bulb 64 mm across glows amber at dusk.
+	// from inside that the glass sends on as a glow of its own: picked
+	// and not yet tuned. A forty watt bulb 64 mm across then glows 2.5.
 	glassHaze = .002
+	// lampThinnest is the least a lamp's solid may measure across its
+	// narrowest side, in metres, as it stands in the assembly: a small
+	// festoon bulb's 2 cm. The glow goes as one over that squared, so a
+	// cord a few millimetres thick would glow a hundred times a bulb.
+	lampThinnest = .02
 	// lampGloss is how much a lamp's glass shines: picked, as glass.
 	lampGloss = .6
 )
 
-// lampGlass is the colour of a lamp's glass, unlit: pale, a little warm.
-// Picked by eye.
-var lampGlass = maths.RGB(.86, .84, .78)
+// lampGlass is the colour of a lamp's glass to light from outside it:
+// none. Clear glass passes or mirrors what falls on it and scatters next
+// to nothing, so its brightness is its own lamp's glow and what its gloss
+// mirrors, and a bulb glows alike alone or among others.
+var lampGlass = maths.Grey(0)
 
 // errMovingLamp is why a lamp on a moving part is refused: its light is
 // placed once, where the part stands at rest.
@@ -75,7 +87,38 @@ func (node mechanismNode) checkLamp() error {
 	return node.Lamp.validate()
 }
 
-// validate is why a lamp's heat or power is out of range, or nothing.
+// checkPlaced is why a part's lamp cannot stand where its chain of frames
+// puts it: the part moves, or its solid stands too thin there. A part
+// with no lamp is fine. checkLamp has already found the lamp a solid.
+func (node mechanismNode) checkPlaced(moves bool,
+	chain []mechanismFrame) error {
+	if node.Lamp == nil {
+		return nil
+	}
+	if moves {
+		return errMovingLamp
+	}
+	return node.Solid.checkThin(restStretch(mechanismMotion(chain)))
+}
+
+// checkThin is why a lamp cannot be on a solid standing stretch times its
+// own size: it is narrower than lampThinnest, or nothing.
+func (solid mechanismSolid) checkThin(stretch float64) error {
+	_, near, _ := solid.heart()
+	if across := 2 * near * stretch; !(across >= lampThinnest) {
+		return fmt.Errorf("a lamp's solid must be at least %g m across "+
+			"at its narrowest, and this is %.4g m", lampThinnest, across)
+	}
+	return nil
+}
+
+// restStretch is how much a part's place at rest scales its own lengths.
+func restStretch(motion thing.Motion) float64 {
+	rest := motion.At(0)
+	return rest.Out(maths.XAxis).Sub(rest.Out(maths.Vec{})).Len()
+}
+
+// validate is why a lamp's heat or strength is out of range, or nothing.
 func (lamp mechanismLamp) validate() error {
 	if !(lamp.Kelvin >= lampColdest && lamp.Kelvin <= lampHottest) {
 		return fmt.Errorf("a lamp's kelvin must be from %d to %d",
@@ -142,8 +185,7 @@ func (part mechanismPart) lighting(made good,
 		return good{}, nil, err
 	}
 	middle, near, far := part.solid.heart()
-	rest := part.motion.At(0)
-	stretch := rest.Out(maths.XAxis).Sub(rest.Out(maths.Vec{})).Len()
+	rest, stretch := part.motion.At(0), restStretch(part.motion)
 	key := lampGlassKey{lamp: *part.lamp, near: near * stretch}
 	if glasses[key] == nil {
 		glasses[key] = part.lamp.glass(key.near)

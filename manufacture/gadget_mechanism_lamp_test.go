@@ -132,6 +132,70 @@ func TestAssemblyLampRefusals(t *testing.T) {
 	}
 }
 
+// lampBulb is the bulb solid lampAssembly's lamps are on.
+const lampBulb = "solid: {kind: bulb, finish: brass, radius: 0.032, " +
+	"length: 0.14}"
+
+// TestAThinLampIsRefusedByName refuses, at read time and naming the part,
+// a lamp on a cord, on a bulb under 2 cm across, and on a bulb scaled
+// below that; and takes a bulb just over it, and a box 3 cm thin.
+func TestAThinLampIsRefusedByName(t *testing.T) {
+	for _, thin := range []struct{ old, new string }{
+		{lampBulb, "solid: {kind: cylinder, finish: dark, radius: 0.003, " +
+			"length: 0.2}"},
+		{"radius: 0.032, length: 0.14", "radius: 0.0099, length: 0.04"},
+		{"lamp: {", "scale: 0.3, lamp: {"},
+	} {
+		changed := strings.Replace(lampAssembly, thin.old, thin.new, 1)
+		_, err := ReadGadgetAssembly("lamp.yaml", []byte(changed), "")
+		if err == nil || !strings.Contains(err.Error(), "bulb-1:") ||
+			!strings.Contains(err.Error(), "at its narrowest") {
+			t.Errorf("%s: want bulb-1 refused as thin, got %v", thin.new, err)
+		}
+	}
+	for _, wide := range []string{
+		"solid: {kind: bulb, finish: brass, radius: 0.0101, length: 0.04}",
+		"solid: {kind: box, finish: board, size: [0.1, 0.03, 0.1]}",
+	} {
+		changed := strings.Replace(lampAssembly, lampBulb, wide, 1)
+		if _, err := ReadGadgetAssembly("lamp.yaml", []byte(changed),
+			""); err != nil {
+			t.Errorf("%s refused: %v", wide, err)
+		}
+	}
+}
+
+// TestABoxLampShinesFromItsMiddle finds a box's lamp at the middle of the
+// box, its glass as near as half the box's thinnest side and its light
+// starting at the box's corners; and the box's glass glowing as the
+// derivation says for that nearness.
+func TestABoxLampShinesFromItsMiddle(t *testing.T) {
+	const thick = .1
+	box := mechanismSolid{Kind: "box", Finish: "board",
+		Size: [3]float64{.2, thick, .4}}
+	middle, near, far := box.heart()
+	corner := math.Sqrt(.1*.1 + .05*.05 + .2*.2)
+	if middle.Len() > lampTolerance || math.Abs(near-thick/2) >
+		lampTolerance || math.Abs(far-corner) > lampTolerance {
+		t.Fatalf("box lamp at %v, near %v, far %v", middle, near, far)
+	}
+	made := madeLamps(t, strings.Replace(lampAssembly, lampBulb,
+		"solid: {kind: box, finish: board, size: [0.2, 0.1, 0.4]}", 1))
+	for index, one := range made.lights {
+		want := maths.V(.25+.5*float64(index), 1.8, 0)
+		if one.at.Sub(want).Len() > lampTolerance ||
+			math.Abs(one.beyond.InMetres()-corner) > lampTolerance {
+			t.Errorf("light %d at %v from %v, want %v from %v", index,
+				one.at, one.beyond.InMetres(), want, corner)
+		}
+	}
+	glow := made.native[1].Material.Glow.Luminance()
+	if want := glassHaze * 4 / (math.Pi * near * near); math.Abs(
+		glow/want-1) > .02 {
+		t.Errorf("box glass glows %v, want about %v", glow, want)
+	}
+}
+
 // TestLampGlassGlowsWhiterHotterAndBrighterStronger checks the glass's
 // glow: a hotter lamp's is bluer against its red, a stronger lamp's
 // brighter in proportion, and a forty watt lamp's in a 64 mm globe is its

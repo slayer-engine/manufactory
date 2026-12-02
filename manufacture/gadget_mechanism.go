@@ -328,8 +328,8 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 				build.anchors[path] = mechanismMotion(anchor)
 			}
 			moves := animated || frame.joint != nil
-			if moves && node.Lamp != nil {
-				return fmt.Errorf("%s: %w", path, errMovingLamp)
+			if err := node.checkPlaced(moves, chain); err != nil {
+				return fmt.Errorf("%s: %w", path, err)
 			}
 			if node.Solid == nil {
 				childView := view
