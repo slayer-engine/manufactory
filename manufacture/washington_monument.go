@@ -13,6 +13,8 @@ const (
 	washingtonHalf     = 10.5029 / 2
 	washingtonTip      = 169.294675
 	washingtonBeaconY  = 516 * .3048
+	// washingtonBaseWidth is the shaft's width at its base, in metres.
+	washingtonBaseWidth = 16.8021
 )
 
 const (
@@ -27,7 +29,7 @@ const (
 // 555 ft 5⅛ in above the entrance floor.
 func (monument washingtonMonument) made(seed) (good, error) {
 	const (
-		baseWidth  = 16.8021
+		baseWidth  = washingtonBaseWidth
 		marbleLine = 45.72
 	)
 	object := good{dressed: looks{
@@ -64,6 +66,8 @@ func (monument washingtonMonument) made(seed) (good, error) {
 	return object, nil
 }
 
+// washingtonFace adds one face of the pyramidion to the four skins, facing
+// outward: its marble, its reveals, its glazing and its obstruction lens.
 func washingtonFace(skins *[4]surface, outward maths.Vec) {
 	stone, reveal, glass, lens := &skins[0], &skins[1], &skins[2], &skins[3]
 	along := maths.YAxis.Cross(outward)
