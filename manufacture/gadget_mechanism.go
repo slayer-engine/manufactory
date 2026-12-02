@@ -172,6 +172,8 @@ func ReadGadgetAssemblyWithLibraries(file string, raw []byte, component string, 
 	return Kind{}, fmt.Errorf("%s: gadget assembly: %w", file, err)
 }
 
+// readMechanism is a profile read strictly, one document of known fields,
+// with its version, names, sources and drives checked.
 func readMechanism(raw []byte) (mechanismSpec, error) {
 	var spec mechanismSpec
 	if len(raw) > 1<<20 {
@@ -206,6 +208,8 @@ func readMechanism(raw []byte) (mechanismSpec, error) {
 	return spec, nil
 }
 
+// mechanismSelection is the view of a profile a component asks for: a
+// mode, assembled, exploded or cutaway, and the parts under a path.
 func mechanismSelection(spec mechanismSpec, component string) (mechanismView, error) {
 	viewMode, pathFilter := "assembled", component
 	switch mode, sub, _ := strings.Cut(component, "/"); mode {
@@ -254,6 +258,8 @@ func mechanismSelection(spec mechanismSpec, component string) (mechanismView, er
 	return view, nil
 }
 
+// expand walks a list of nodes, each repeat of each, into the maker's
+// leaf parts, carrying the frames above them and whether they move.
 func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]assembly.Drive,
 	prefix string, frames []mechanismFrame, animated bool, view string, depth int, phase float64,
 ) error {
@@ -353,6 +359,7 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 	return nil
 }
 
+// mechanismMotion is a chain of frames as one motion, the innermost last.
 func mechanismMotion(frames []mechanismFrame) thing.Motion {
 	var motion thing.Motion
 	for _, frame := range frames {
@@ -387,14 +394,19 @@ func (build *mechanismMaker) children(node mechanismNode, drives map[string]asse
 	return parts, available, nil
 }
 
+// mechanismNumber is whether a number is one a profile may give.
 func mechanismNumber(value float64) bool { return math.Abs(value) <= 100_000 }
 
+// mechanismVector is whether each of three numbers is one a profile may give.
 func mechanismVector(v [3]float64) bool {
 	return mechanismNumber(v[0]) && mechanismNumber(v[1]) && mechanismNumber(v[2])
 }
 
+// mechanismVec is three numbers as a vector.
 func mechanismVec(v [3]float64) maths.Vec { return maths.V(v[0], v[1], v[2]) }
 
+// placement is where one repeat of a node stands in its parent, moved
+// out along its explode offset in the exploded view.
 func (node mechanismNode) placement(repeat mechanismRepeat, index int, view string) maths.Subspace {
 	orientation := mechanismRotation(node.Rotate)
 	at := mechanismVec(node.At)
@@ -410,6 +422,7 @@ func (node mechanismNode) placement(repeat mechanismRepeat, index int, view stri
 	return maths.NewSubspace(at, orientation, scale).Within(outside)
 }
 
+// mechanismRotation is a turn of three angles in degrees, about z, y and x.
 func mechanismRotation(degrees [3]float64) maths.Orientation {
 	angle := mechanismVec(degrees).Scale(maths.Degree)
 	return maths.Rotation(maths.ZAxis, angle.Z).
@@ -417,6 +430,8 @@ func mechanismRotation(degrees [3]float64) maths.Orientation {
 		Then(maths.Rotation(maths.XAxis, angle.X))
 }
 
+// jointFrame is the motion a node's joint gives it on its drive, or none,
+// with each kind of joint's parameters checked.
 func (node mechanismNode) jointFrame(drives map[string]assembly.Drive, instancePhase float64) (mechanismFrame, error) {
 	joint := node.Joint
 	if joint == nil {
@@ -502,6 +517,7 @@ func (node mechanismNode) jointFrame(drives map[string]assembly.Drive, instanceP
 	}
 }
 
+// ratio is the joint's ratio to its drive, one where it gives none.
 func (joint mechanismJoint) ratio() float64 {
 	if joint.Ratio == nil {
 		return 1
