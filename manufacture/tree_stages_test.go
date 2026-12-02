@@ -197,12 +197,149 @@ func TestEachStageWearsItsColours(t *testing.T) {
 	}
 }
 
+// A Yoshino leafing out wears its own opening colours and none of the
+// summer greens, and the elm leafing out still wears its spring green.
+func TestAYoshinoLeafingOutWearsItsOwnPalette(t *testing.T) {
+	cherry := madeLooks(t, stagedTree(t, yoshinoSpecies,
+		TreeStage{Leaves: LeafOut}), "hull")
+	if !cherry["bronze Yoshino leaves"] || cherry["Yoshino summer leaves"] {
+		t.Errorf("the Yoshino leafing out wears %v", cherry)
+	}
+	elm := madeLooks(t, stagedTree(t, elmSpecies,
+		TreeStage{Leaves: LeafOut}), "hull")
+	if !elm["spring elm leaves"] {
+		t.Errorf("the elm leafing out wears %v", elm)
+	}
+}
+
+// The opening leaves give light of their own, and the summer leaves of a
+// full crown do not.
+func TestOnlyOpeningYoshinoLeavesGlow(t *testing.T) {
+	for stage, glows := range map[string]bool{LeafOut: true, LeafFull: false,
+		LeafFalling: false} {
+		made, err := MakeWithComplexity(stagedTree(t, yoshinoSpecies,
+			TreeStage{Leaves: stage}), Sow(stagedSeed), "hull")
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := made.dressed[cherryFoliage].Glow != maths.Light{}
+		if got != glows {
+			t.Errorf("%s leaves glow is %v, want %v", stage, got, glows)
+		}
+	}
+}
+
+// leafLength is the mean length of the leaves in a skin: from a leaf's
+// root to its tip, the sixth rim vertex.
+func leafLength(skin surface) float64 {
+	const facesToALeaf, tipFace = 10, 5 // elmLeaf's faces; the tip's
+	var sum float64
+	count := 0
+	for first := 0; first+tipFace < len(skin); first += facesToALeaf {
+		sum += skin[first+tipFace][1].Sub(skin[first][1]).Len()
+		count++
+	}
+	return sum / float64(count)
+}
+
+// meanLeaf is the mean leaf length of a Yoshino at a leaf stage, as a
+// hull or not, over forty sprays.
+func meanLeaf(stage string, hull bool) float64 {
+	leaves := make([]surface, leafRoles)
+	tree := yoshinoCherry{look: lookAt(TreeStage{Leaves: stage}), hull: hull}
+	for spray := range 40 {
+		cherryLeafSpray(leaves, Sow(stagedSeed).sprout(5, spray),
+			maths.V(0, 3, 0), tree, nil)
+	}
+	return leafLength(append(append(leaves[0], leaves[1]...), leaves[2]...))
+}
+
+// A hull of a crown leafing out draws its leaves whole, so a distant tree
+// keeps its colour; near, they are the stage's share. A hull in full leaf
+// draws them as it always did.
+func TestAHullLeafingOutDrawsWholeLeaves(t *testing.T) {
+	near, far := meanLeaf(LeafOut, false), meanLeaf(LeafOut, true)
+	if far < 1.3*near {
+		t.Errorf("leaves leafing out are %g m near and %g m on a hull",
+			near, far)
+	}
+	if meanLeaf(LeafFull, true) != meanLeaf(LeafFull, false) {
+		t.Error("a hull in full leaf draws its leaves another length")
+	}
+}
+
+// leafRoots is the root of each leaf in a skin of leaves, one leaf to
+// every ten faces, the root being the first rim vertex of its first face.
+func leafRoots(skin surface) []maths.Vec {
+	const facesToALeaf = 10 // the faces elmLeaf draws for one leaf
+	var roots []maths.Vec
+	for first := 0; first < len(skin); first += facesToALeaf {
+		roots = append(roots, skin[first][1])
+	}
+	return roots
+}
+
+// sprayOf is one spray of leaves of a Yoshino at a leaf stage, and the
+// ends of the twigs drawn for it.
+func sprayOf(stage string, twigs bool) ([]maths.Vec, []maths.Vec) {
+	var ends []maths.Vec
+	stem := func(end maths.Vec) { ends = append(ends, end) }
+	if !twigs {
+		stem = nil
+	}
+	leaves := make([]surface, leafRoles)
+	tree := yoshinoCherry{look: lookAt(TreeStage{Leaves: stage})}
+	var roots []maths.Vec
+	for spray := range 40 {
+		cherryLeafSpray(leaves, Sow(stagedSeed).sprout(5, spray),
+			maths.V(0, 3, 0), tree, stem)
+	}
+	for _, skin := range leaves {
+		roots = append(roots, leafRoots(skin)...)
+	}
+	return roots, ends
+}
+
+// Every leaf of a Yoshino leafing out, or in bud, hangs from a twig: a
+// twig ends where each leaf's root is, and there is no twig without one.
+func TestEveryOpeningLeafHangsFromATwig(t *testing.T) {
+	for _, stage := range []string{LeafOut, LeafBudBreak} {
+		roots, ends := sprayOf(stage, true)
+		if len(roots) == 0 || len(roots) != len(ends) {
+			t.Fatalf("%s: %d leaves and %d twigs", stage, len(roots),
+				len(ends))
+		}
+		for _, root := range roots {
+			if !slices.Contains(ends, root) {
+				t.Errorf("%s: a leaf at %v hangs from no twig", stage, root)
+			}
+			const hand = .06 // metres; the farthest a leaf lies from its twig
+			if gap := root.Sub(maths.V(0, 3, 0)).Len(); gap > hand {
+				t.Errorf("%s: a leaf is %g m from its twig's end", stage, gap)
+			}
+		}
+	}
+}
+
+// Anti-test: a crown in full leaf or colouring draws no twig of its
+// own, and a stem that is nil, as on a hull, is never called.
+func TestAFullCrownDrawsNoLeafTwigs(t *testing.T) {
+	for _, stage := range []string{LeafFull, LeafColouring, LeafFalling} {
+		if _, ends := sprayOf(stage, true); len(ends) != 0 {
+			t.Errorf("%s drew %d leaf twigs", stage, len(ends))
+		}
+	}
+	if roots, _ := sprayOf(LeafOut, false); len(roots) == 0 {
+		t.Error("a leafing hull has no leaves")
+	}
+}
+
 // A Yoshino in bloom over its leaves has its flowers and its leaves,
 // and one after its bloom has petals on the ground and no flowers open.
 func TestTheYoshinoBloomsOverItsLeaves(t *testing.T) {
 	open := madeLooks(t, stagedTree(t, yoshinoSpecies,
 		TreeStage{Leaves: LeafOut, Bloom: BloomOpen}), "hull")
-	if !open["ivory Yoshino petal"] || !open["Yoshino summer leaves"] {
+	if !open["ivory Yoshino petal"] || !open["bronze Yoshino leaves"] {
 		t.Errorf("the Yoshino leafing in bloom wears %v", open)
 	}
 	after, err := MakeWithComplexity(stagedTree(t, yoshinoSpecies,
