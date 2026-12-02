@@ -41,17 +41,17 @@ func (m *MockGround) EXPECT() *MockGroundMockRecorder {
 }
 
 // Seen mocks base method.
-func (m *MockGround) Seen(point maths.Vec) bool {
+func (m *MockGround) Seen(x, z float64) bool {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Seen", point)
+	ret := m.ctrl.Call(m, "Seen", x, z)
 	ret0, _ := ret[0].(bool)
 	return ret0
 }
 
 // Seen indicates an expected call of Seen.
-func (mr *MockGroundMockRecorder) Seen(point any) *gomock.Call {
+func (mr *MockGroundMockRecorder) Seen(x, z any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Seen", reflect.TypeOf((*MockGround)(nil).Seen), point)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Seen", reflect.TypeOf((*MockGround)(nil).Seen), x, z)
 }
 
 // Share mocks base method.

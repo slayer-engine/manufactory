@@ -39,9 +39,10 @@ type Ground interface {
 	// Share is how much of the ground at a point, facing as normal says,
 	// is the surface the sward grows on: nought to one.
 	Share(point, normal maths.Vec) float64
-	// Seen is whether the camera sees a point, or is near enough to seeing
-	// it that what stands there shades what it sees.
-	Seen(point maths.Vec) bool
+	// Seen is whether the camera may see what stands at a place, at any
+	// height, or what stands there may shade what it sees. It is asked
+	// before Under, so it must be cheap and may say yes too often.
+	Seen(x, z float64) bool
 }
 
 // Laid is a sward stood on its ground: for each slot, the sward's living
@@ -110,15 +111,16 @@ func (sward Sward) stand(ground Ground, eye maths.Vec, column, row int,
 	}
 	x := cell * (float64(column) + half + stray*(2*draw(cellAcross)-1))
 	z := cell * (float64(row) + half + stray*(2*draw(cellAlong)-1))
-	if math.Hypot(x-eye.X, z-eye.Z) > sward.Near {
+	if math.Hypot(x-eye.X, z-eye.Z) > sward.Near || !ground.Seen(x, z) {
 		return placed{}, false
 	}
 	point, normal, found := ground.Under(x, z)
 	far := point.Sub(eye).Len()
-	if !found || far > sward.Near || !ground.Seen(point) {
+	if !found || far > sward.Near {
 		return placed{}, false
 	}
-	fade := 1 - maths.Smooth(sward.Near*fadeFrom, sward.Near, far)
+	from, until := sward.Thinning()
+	fade := 1 - maths.Smooth(from, until, far)
 	if draw(cellKeep) >= ground.Share(point, normal)*fade {
 		return placed{}, false
 	}

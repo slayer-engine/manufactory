@@ -30,11 +30,20 @@ const (
 	// repeat reads across a field.
 	tuftKinds    = 12
 	tussockKinds = 4
+	// footReach is the most, metres, a blade roots from its tuft's middle,
+	// tuft or tussock, whatever the density: only the middle is found on
+	// the drawn ground, so the reach bounds how far the ground under a
+	// root can stray from the tuft's tangent. Picked: a tuft's crown.
+	footReach = 0.035
 	// sink is how far, metres, a blade runs on into the ground under its
 	// root, so ground that bends under a tuft laid on its tangent leaves
-	// no blade standing in the air. Picked: more than made ground departs
-	// from its tangent across a cell.
+	// no blade standing in the air. Picked over what session's
+	// TestSwardStandsOnTheDrawnGround measures on made ground.
 	sink = 0.02
+	// MostTufts is the most tufts a sward may stand: a reach's whole disc
+	// at the sward's density. It bounds the cells walked, the rays cast
+	// and the members held. Picked: twice the distillery proof's disc.
+	MostTufts = 600000
 	// bendRise is how high up a blade its bend is, as a share of its tip's
 	// height, and bendOut how far out, as a share of the tip's lean: a
 	// blade rises before it arches. Picked, after the basin meadow's.
@@ -47,8 +56,8 @@ const (
 	// sward's, as a share of it. Picked.
 	widthStray = 0.3
 	// tussockFoot is how far from its middle a tussock's blades root, as
-	// a share of its height. Picked: a tussock's foot is narrower than it
-	// is tall.
+	// a share of its height, up to footReach. Picked: a tussock's foot is
+	// narrower than it is tall.
 	tussockFoot = 0.25
 	// tussockLean is the least a tussock's blades lean out from its
 	// middle, as a share of their length. Picked: a tussock arches open.
@@ -94,11 +103,11 @@ const (
 )
 
 // ErrSward is the refusal of a sward that cannot be made: one with no
-// height, width, density or reach, no colour, or heights that stray to
-// none.
+// height, width, density or reach, no colour, heights that stray to
+// none, or more tufts than MostTufts.
 var ErrSward = errors.New("grasses: a sward needs a height, a width, " +
-	"a density and a reach, each more than none, a colour, and a spread " +
-	"from none up to but not a whole")
+	"a density and a reach, each more than none, a colour, a spread " +
+	"from none up to but not a whole, and no more tufts than MostTufts")
 
 // Sward is grass as a set says it. Heights and widths are metres, shares
 // nought to one.
@@ -166,7 +175,25 @@ func Blade[F geometry.Triangle](skin []F, foot, bend, tip,
 func (sward Sward) sayable() bool {
 	return sward.Height > 0 && sward.Width > 0 && sward.Density > 0 &&
 		sward.Near > 0 && len(sward.Colours) > 0 && sward.Spread >= 0 &&
-		sward.Spread < 1
+		sward.Spread < 1 && Tufts(sward.Density, sward.Near) <= MostTufts
+}
+
+// Tallest is the most a blade of the sward stands: its height, or its
+// tussocks' where it has any and they are taller, strayed up as far as
+// the spread lets it.
+func (sward Sward) Tallest() float64 {
+	tall := sward.Height
+	if sward.Tussocks > 0 {
+		tall = max(tall, sward.TussockHeight)
+	}
+	return tall * (1 + sward.Spread)
+}
+
+// Tufts is how many tufts a sward of a density, blades a square metre the
+// surface wholly holds, stands within a reach in metres at most: the
+// reach's whole disc of cells, each a tuft. It is what MostTufts bounds.
+func Tufts(density, near float64) float64 {
+	return math.Pi * near * near * density / bladesPerTuft
 }
 
 // cell is how wide a cell of the ground is, metres: as wide as holds one
@@ -241,20 +268,25 @@ func (sward Sward) blade(kind, blade int, tussock bool) bladeShape {
 		slot:  sward.slotOf(draw)}
 }
 
-// plainRoot is where a plain tuft's blade roots: anywhere in its cell.
+// plainRoot is where a plain tuft's blade roots: anywhere in a disc half
+// its cell wide, or footReach where that is less.
 func (sward Sward) plainRoot(draw func(int) float64) maths.Vec {
-	cell := sward.cell()
-	return maths.V(cell*(draw(drawAcross)-half), 0,
-		cell*(draw(drawAlong)-half))
+	return rootIn(min(sward.cell()*half, footReach), draw)
+}
+
+// rootIn is a root drawn evenly over a disc of a radius about the middle.
+func rootIn(radius float64, draw func(int) float64) maths.Vec {
+	reach := radius * math.Sqrt(draw(drawAcross))
+	around := fullTurn * draw(drawAlong)
+	return maths.V(reach*math.Cos(around), 0, reach*math.Sin(around))
 }
 
 // tussockBlade is a tussock's blade: its middle height, where it roots
 // in the tussock's foot, and its heading and lean, out from the middle.
 func (sward Sward) tussockBlade(draw func(int) float64) (tall float64,
 	root maths.Vec, heading, lean float64) {
-	reach := sward.TussockHeight * tussockFoot * math.Sqrt(draw(drawAcross))
-	around := fullTurn * draw(drawAlong)
-	root = maths.V(reach*math.Cos(around), 0, reach*math.Sin(around))
+	root = rootIn(min(sward.TussockHeight*tussockFoot, footReach), draw)
+	around := math.Atan2(root.Z, root.X)
 	heading = around + tussockTwist*(2*draw(drawHeading)-1)
 	return sward.TussockHeight, root, heading,
 		tussockLean + sward.Bend*draw(drawLean)
