@@ -9,6 +9,7 @@ import (
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -50,11 +51,11 @@ func (solid mechanismSolid) validate() error {
 				return nil
 			}
 		}
-	case "cylinder", "ring":
+	case "cylinder", "ring", "dome":
 		if positive(solid.Radius) && positive(solid.Length) && solid.Size == [3]float64{} && solid.Taper == 0 {
 			if solid.Kind == "cylinder" && solid.Bore == 0 && solid.SweepDeg == 0 ||
-				solid.Kind == "ring" && positive(solid.Bore) && solid.Bore < solid.Radius-.00001 &&
-					(solid.SweepDeg == 0 || solid.SweepDeg >= 1 && solid.SweepDeg <= 359) {
+				(solid.Kind == "ring" || solid.Kind == "dome") && positive(solid.Bore) && solid.Bore < solid.Radius-.00001 &&
+					(solid.SweepDeg == 0 || solid.Kind == "ring" && solid.SweepDeg >= 1 && solid.SweepDeg <= 359) {
 				return nil
 			}
 		}
@@ -91,9 +92,38 @@ func (solid mechanismSolid) skin(fine cut) surface {
 		profile := [][2]float64{{0, -z}, {r, -z}, {r, z}, {0, z}}
 		return (roundProfile{turnedProfile{points: profile}}).skin(fine).
 			placed(maths.NewSubspace(maths.Vec{}, maths.Rotation(maths.XAxis, math.Pi/2), 1))
+	case "dome":
+		return solid.dome(fine)
 	default:
 		return solid.ring(fine)
 	}
+}
+
+// dome revolves inner and outer elliptical meridians into a closed shell.
+// Its axis is local Z, as for the other round mechanism solids.
+func (solid mechanismSolid) dome(fine cut) surface {
+	const levels = 24
+	profile := make([][2]float64, 0, 2*(levels+1))
+	for i := 0; i <= levels; i++ {
+		angle := math.Pi * float64(i) / (2 * levels)
+		radius := solid.Radius * math.Cos(angle)
+		if i == levels {
+			radius = 0
+		}
+		profile = append(profile, [2]float64{radius, solid.Length * math.Sin(angle)})
+	}
+	innerHeight := solid.Length * solid.Bore / solid.Radius
+	for i := levels; i >= 0; i-- {
+		angle := math.Pi * float64(i) / (2 * levels)
+		radius := solid.Bore * math.Cos(angle)
+		if i == levels {
+			radius = 0
+		}
+		profile = append(profile, [2]float64{radius, innerHeight * math.Sin(angle)})
+	}
+	fine.around = max(fine.around, 32)
+	skin := (roundProfile{turnedProfile{points: profile}}).skin(fine)
+	return outwardMechanismSkin(skin.placed(maths.NewSubspace(maths.Vec{}, maths.Rotation(maths.XAxis, math.Pi/2), 1)))
 }
 
 // ring builds a closed annular prism. A full ring shares its seam vertices;
@@ -181,6 +211,10 @@ func (part mechanismPart) swept() maths.Box {
 		box.Min.Y = 0
 		box.Max.Y *= 2
 	}
+	if solid.Kind == "dome" {
+		box.Min.Z = 0
+		box.Max.Z = solid.Length
+	}
 	for i := len(part.frames) - 1; i >= 0; i-- {
 		placement := part.frames[i]
 		switch joint := placement.joint.(type) {
@@ -221,6 +255,10 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	finishes[mechanismCopper] = &thing.Material{Name: "copper winding", Colour: maths.RGB(.62, .245, .109), Gloss: .46}
 	finishes[mechanismBoard] = &thing.Material{Name: "circuit board solder mask", Colour: maths.RGB(.065, .30, .235), Gloss: .29}
 	finishes[mechanismCeramic] = &thing.Material{Name: "ceramic insulator", Colour: maths.RGB(.76, .76, .70), Gloss: .32}
+	finishes[mechanismConcrete] = &thing.Material{Name: "weathered concrete", Texture: texture.DimensionStone{Pale: maths.RGB(.69, .68, .63), Dark: maths.RGB(.38, .38, .35), Grain: .15, Seed: 27}, Gloss: .03}
+	finishes[mechanismAsphalt] = &thing.Material{Name: "asphalt", Texture: texture.DimensionStone{Pale: maths.RGB(.18, .18, .17), Dark: maths.RGB(.07, .075, .075), Grain: .035, Seed: 31}, Gloss: .02}
+	finishes[mechanismSand] = &thing.Material{Name: "dry sand", Texture: texture.DimensionStone{Pale: maths.RGB(.64, .54, .38), Dark: maths.RGB(.37, .31, .21), Grain: .06, Seed: 39}, Gloss: .01}
+	finishes[mechanismSea] = &thing.Material{Name: "sea colour proxy", Colour: maths.RGB(.035, .19, .20), Gloss: .25}
 	prototypes := map[mechanismSolid]shape.Shape{}
 	made := good{extent: &view.bounds, native: make([]thing.Thing, 0, len(view.parts))}
 	for _, part := range view.parts {

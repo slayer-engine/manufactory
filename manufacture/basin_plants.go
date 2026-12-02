@@ -1,0 +1,395 @@
+package manufacture
+
+import (
+	"math"
+
+	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/maths"
+)
+
+// A gardenSkin batches closed botanical surfaces that share a material.
+type gardenSkin surface
+
+func (skin gardenSkin) skin(cut) surface { return surface(skin) }
+
+type botanicalSkin surface
+
+func (skin botanicalSkin) skin(cut) surface               { return surface(skin) }
+func (botanicalSkin) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
+
+type yoshinoCherry struct{ autumn, bare bool }
+
+const (
+	cherryBark slot = iota
+	cherryWhite
+	cherryBlush
+	cherryPink
+)
+
+func (tree yoshinoCherry) made(from seed) (good, error) {
+	return tree.madeAt(from, "quick")
+}
+
+func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
+	plant := good{dressed: cherryFinishes()}
+	bark := yoshinoBark{from.number}
+	plant.dressed[cherryBark].Texture = bark
+	plant.dressed[cherryBark].Finish = bark
+	if tree.autumn {
+		plant.dressed[cherryWhite] = plain("amber cherry leaves", .43, .234, .046)
+		plant.dressed[cherryBlush] = plain("copper cherry leaves", .37, .131, .031)
+		plant.dressed[cherryPink] = plain("late green cherry leaves", .175, .226, .041)
+	}
+	var wood cherryWoodSkin
+	far := detail == "hull"
+	trunkSides, woodStep := 20, .14
+	if far {
+		trunkSides, woodStep = 13, .29
+	}
+	addBough := func(sides int, path woodPath) {
+		wood = append(wood, curvedCherryBough(sides, woodStep, path))
+	}
+	lean := maths.V(.35*from.swing(0, 0, 0), 0, .35*from.swing(0, 0, 1))
+	drift := maths.V(.67*from.swing(4, 0, 0), 0, .68*from.swing(4, 0, 1))
+	collar := maths.V(0, .68, 0).Add(lean.Scale(.08))
+	trunkBend := maths.V(0, 1.39, 0).Add(lean.Scale(.45))
+	fork := maths.V(0, 1.85+from.draw(0, 0, 2)*.38, 0).Add(lean.Scale(.94))
+	// Carry one dominant leader through the crown. Laterals leave
+	// different elevations instead of sharing a single heavy fork.
+	leader := woodPath{
+		{maths.V(0, -.10, 0), .204}, {collar, .174}, {trunkBend, .149}, {fork, .124},
+		{maths.V(0, 2.87, 0).Add(lean.Scale(1.30)).Add(drift.Scale(.11)), .101},
+		{maths.V(0, 3.91, 0).Add(lean.Scale(1.37)).Add(drift.Scale(.39)), .074},
+		{maths.V(0, 4.94, 0).Add(lean.Scale(1.31)).Add(drift.Scale(.79)), .048},
+		{maths.V(0, 6.10, 0).Add(lean.Scale(1.17)).Add(drift.Scale(1.19)), .014},
+	}
+	addBough(trunkSides, leader)
+	for i := range 5 {
+		a := gardenDirection(fullTurn * float64(i) / 5)
+		addBough(9, woodPath{
+			{collar.Scale(.15), .064},
+			{a.Scale(.24).Add(maths.V(0, .025, 0)), .045},
+			{a.Scale(.46).Add(maths.V(0, -.13, 0)), .016},
+		})
+	}
+
+	var flowers cherrySurfaces
+	const branches = 11
+	for i := range branches {
+		level := 2 + i/3
+		t := .11 + .72*from.draw(1, i, 5)
+		root := leader.at(level, t)
+		start := root.centre
+		heading := float64(i)*2.39996 + .37*from.swing(1, i, 0)
+		out := gardenDirection(heading)
+		rise := .44 + .74*from.draw(1, i, 1)
+		spread := (1.58 + .75*from.draw(1, i, 2)) * (1 - .048*float64(i))
+		sway := out.Cross(maths.YAxis).Scale(.38 * from.swing(1, i, 6))
+		knee := start.Add(out.Scale(spread * .55)).Add(sway.Scale(.26)).Add(maths.V(0, rise*.35, 0))
+		elbow := start.Add(out.Scale(spread)).Add(sway).Add(maths.V(0, rise*.61, 0))
+		endPath := gardenDirection(heading + .49*from.swing(1, i, 4)).Scale((2.29 + 1.12*from.draw(1, i, 3)) * (1 - .053*float64(i)))
+		upper := elbow.Add(endPath.Scale(.56)).Add(sway.Scale(.40)).Add(maths.V(0, rise*.41, 0))
+		end := elbow.Add(endPath).Add(maths.V(0, rise*.56-.48*from.draw(1, i, 7), 0))
+		radius := root.radius * (.60 - .017*float64(i))
+		primary := woodPath{{start, radius}, {knee, .73 * radius}, {elbow, .54 * radius},
+			{upper, .33 * radius}, {end, .14 * radius}}
+		addBough(trunkSides-3, primary)
+		for j := range 6 {
+			base := primary.at(2, .12+float64(j)*.29).centre
+			if j >= 3 {
+				base = primary.at(3, .16+float64(j-3)*.36).centre
+			}
+			hand := float64(2*(j%2) - 1)
+			direction := gardenDirection(heading + hand*(.53+.19*float64(j)) + .28*from.swing(i+2, j, 0))
+			mid := base.Add(direction.Scale(.42 + .27*from.draw(i+2, j, 1))).Add(maths.V(0, .35+from.draw(i+2, j, 2)*.25, 0))
+			tip := mid.Add(direction.Scale(.34 + .49*from.draw(i+2, j, 3))).Add(maths.V(0, .44+from.draw(i+2, j, 4)*.52, 0))
+			secondary := woodPath{{base, .30 * radius}, {mid, .16 * radius}, {tip, .066 * radius}}
+			addBough(9, secondary)
+			for k := range 6 {
+				sub := from.sprout(i*6+j, k)
+				base := secondary.at(1, float64(k)/5.5).centre
+				splay := gardenDirection(heading + float64(k)*2.40).Scale(.27 + .37*sub.draw(0, 0, 0))
+				bud := base.Add(splay).Add(maths.V(0, -.16+.50*sub.draw(0, 0, 1), 0))
+
+				join := base.Add(bud.Sub(base).Scale(.58)).Add(maths.V(0, .039*sub.swing(0, 0, 2), 0))
+				addBough(5, woodPath{{base, .0036}, {join, .0022}, {bud, .0009}})
+				for spray := range 5 {
+					spin := fullTurn * sub.draw(3, spray, 0)
+					reach := .048 + .24*sub.draw(3, spray, 1)
+					shoot := gardenDirection(spin).Scale(reach).Add(maths.V(0, .14*sub.swing(3, spray, 2), 0))
+					pivot := bud.Add(shoot)
+					normal := gardenDirection(spin).Scale(.48).Add(maths.V(0, .66+sub.swing(3, spray, 3), 0)).Unit()
+					if !far {
+						addBough(4, woodPath{{bud, .0026}, {pivot, .0011}})
+					}
+					if tree.bare {
+						continue
+					}
+					detailed := detail == "demo" && k == 4 && spray == 1
+					// Screen-scale corollas take up the area of neighboring
+					// blooms between stageable umbels. Close anatomy keeps
+					// the measured flower diameter.
+					coverage := 2.24
+					if far {
+						coverage = 2.65
+					}
+					if detailed {
+						coverage = 1
+					}
+					if tree.autumn {
+						cherryAutumnSpray(&flowers, sub.sprout(5, spray), pivot)
+						continue
+					}
+					flowers.crownUmbels(sub.sprout(5, spray), pivot, normal, !far, detailed, coverage, func(tip maths.Vec) {
+						addBough(4, woodPath{{pivot, .0011}, {tip, .00065}})
+					})
+				}
+			}
+		}
+	}
+	plant.parts = append(plant.parts, part{shape: wood, space: maths.Local(), of: cherryBark})
+	flowers.dress(&plant, false)
+	return plant, nil
+}
+
+func cherryAutumnSpray(leaves *cherrySurfaces, from seed, pivot maths.Vec) {
+	for i := range 9 {
+		dir := gardenDirection(fullTurn * from.draw(1, i, 0))
+		start := pivot.Add(dir.Scale(.10 + .31*from.draw(1, i, 1))).Add(maths.YAxis.Scale(.22 * from.swing(1, i, 2)))
+		forward := dir.Add(maths.YAxis.Scale(.42 * from.swing(1, i, 3))).Unit()
+		slot := bloomColour(from.draw(1, i, 4))
+		leaves[slot] = elmLeaf(leaves[slot], start, forward, .081+.060*from.draw(1, i, 5))
+	}
+}
+
+func bloomColour(draw float64) int {
+	switch {
+	case draw < .64:
+		return 0
+	case draw < .94:
+		return 1
+	default:
+		return 2
+	}
+}
+
+type woodJoint struct {
+	centre maths.Vec
+	radius float64
+}
+
+// woodPath carries a round stem through its control joints. Attachments and
+// the loft both sample this path so smaller limbs emerge from the curved wood.
+type woodPath []woodJoint
+
+func (path woodPath) at(segment int, t float64) woodJoint {
+	a, b := path[segment], path[segment+1]
+	if len(path) == 2 {
+		return woodJoint{a.centre.Add(b.centre.Sub(a.centre).Scale(t)), a.radius + t*(b.radius-a.radius)}
+	}
+	before := path[max(0, segment-1)]
+	after := path[min(len(path)-1, segment+2)]
+	curve := func(p0, p1, p2, p3 float64) float64 { return geometry.CatmullRom(p0, p1, p2, p3, t) }
+	centre := maths.V(
+		curve(before.centre.X, a.centre.X, b.centre.X, after.centre.X),
+		curve(before.centre.Y, a.centre.Y, b.centre.Y, after.centre.Y),
+		curve(before.centre.Z, a.centre.Z, b.centre.Z, after.centre.Z),
+	)
+	radius := curve(before.radius, a.radius, b.radius, after.radius)
+	return woodJoint{centre, min(max(a.radius, b.radius), max(min(a.radius, b.radius), radius))}
+}
+
+func (path woodPath) samples(step float64) []woodJoint {
+	if len(path) == 2 {
+		return path
+	}
+	joints := make([]woodJoint, 0, len(path)*4)
+	for segment := range len(path) - 1 {
+		length := path[segment+1].centre.Sub(path[segment].centre).Len()
+		count := max(2, int(math.Ceil(length/step)))
+		for j := range count {
+			joints = append(joints, path.at(segment, float64(j)/float64(count)))
+		}
+	}
+	return append(joints, path[len(path)-1])
+}
+
+// Carry the radial frame along the sampled stem so the bark does not twist
+// at a bend. The ring's slight lobing varies gradually along the wood.
+func curvedCherryBough(sides int, step float64, path woodPath) alfaLoft {
+	return woodLoft(sides, path.samples(step), true)
+}
+
+func cherryBough(sides int, joints ...woodJoint) alfaLoft {
+	return woodLoft(sides, joints, false)
+}
+
+func woodLoft(sides int, joints []woodJoint, followDistance bool) alfaLoft {
+	rings := make([][]maths.Vec, len(joints))
+	radial := maths.XAxis
+	distance := 0.0
+	for i, joint := range joints {
+		before := joints[max(0, i-1)].centre
+		after := joints[min(len(joints)-1, i+1)].centre
+		tangent := after.Sub(before).Unit()
+		across := radial.Sub(tangent.Scale(radial.Dot(tangent)))
+		if across.Len() < .1 {
+			across = tangent.Cross(maths.ZAxis)
+		}
+		radial = across.Unit()
+		side := tangent.Cross(radial)
+		phase := .2 * float64(i)
+		if followDistance {
+			distance += joint.centre.Sub(before).Len()
+			phase = .91 * distance
+		}
+		ring := make([]maths.Vec, sides)
+		for j := range ring {
+			angle := fullTurn * float64(j) / float64(sides)
+			sine, cosine := math.Sincos(angle)
+			radius := joint.radius * (1 + .034*math.Sin(3*angle+phase))
+			ring[j] = joint.centre.Add(radial.Scale(radius * cosine)).Add(side.Scale(radius * sine))
+		}
+		rings[i] = ring
+	}
+	return alfaLoft{rings}
+}
+
+// One mesh per seed holds all bark, so a surveyed grove can share a
+// small family of tree meshes and instance each tree cheaply.
+type cherryWoodSkin []alfaLoft
+
+func (wood cherryWoodSkin) skin(fine cut) surface {
+	var all surface
+	for _, bough := range wood {
+		all = append(all, bough.skin(fine)...)
+	}
+	return all
+}
+
+func (cherryWoodSkin) normals(skin surface) [][3]maths.Vec {
+	return geometry.Creased(skin)
+}
+
+func gardenDirection(angle float64) maths.Vec {
+	sin, cos := math.Sincos(angle)
+	return maths.V(cos, 0, sin)
+}
+
+// The petal tips form a shallow cup. The narrow waist between each pair
+// of tips keeps individual flowers legible in the near tree.
+func gardenFlower(dst surface, centre, normal maths.Vec, radius float64, petals int, phase float64) surface {
+	u := normal.Cross(maths.YAxis)
+	if u.Len() < .1 {
+		u = normal.Cross(maths.XAxis)
+	}
+	u = u.Unit()
+	v := normal.Cross(u)
+	radii := [4]float64{.57, .885, 1, .885}
+	n := petals * len(radii)
+	rings := make([][]maths.Vec, 2)
+	for i := range n {
+		az := phase + fullTurn*float64(i)/float64(n)
+		r := radius * radii[i%len(radii)]
+		loc := centre.Add(u.Scale(r * math.Cos(az))).Add(v.Scale(r * math.Sin(az)))
+		rings[0] = append(rings[0], loc.Add(normal.Scale(r*.12)))
+		rings[1] = append(rings[1], loc.Add(normal.Scale(r*.12-radius*.045)))
+	}
+	return append(dst, geometry.Loft[face](rings)...)
+}
+
+type basinMeadow struct{}
+
+const (
+	grassBright slot = iota
+	grassShade
+	grassStraw
+	grassLeaves
+	dandelionYellow
+	dandelionGold
+	cloverBloom
+)
+
+func (basinMeadow) made(from seed) (good, error) {
+	return basinMeadow{}.madeAt(from, "quick")
+}
+
+func (basinMeadow) madeAt(from seed, detail string) (good, error) {
+	plant := good{dressed: basinGrassColours()}
+	plant.dressed[grassLeaves] = plain("dandelion leaves and stems", .077, .168, .035)
+	plant.dressed[dandelionYellow] = plain("golden ray florets", .90, .56, .026)
+	plant.dressed[dandelionGold] = plain("orange disk florets", .73, .30, .016)
+	plant.dressed[cloverBloom] = plain("pale clover florets", .63, .60, .51)
+	cells, width := 20, 2.4
+	if detail == "demo" {
+		cells = 34
+	}
+	if detail == "hull" {
+		cells, width = 13, 5.4
+	}
+	spacing := width / float64(cells)
+	var sides [7]surface
+	for x := range cells {
+		for z := range cells {
+			index := x*cells + z
+			centre := maths.V(spacing*(float64(x)+from.draw(0, index, 0))-width/2,
+				-.056, spacing*(float64(z)+from.draw(0, index, 1))-width/2)
+			angle := fullTurn * from.draw(0, index, 2)
+			length := .089 + .106*from.draw(0, index, 3)
+			for blade := range 4 {
+				dir := gardenDirection(angle + float64(blade)*1.81)
+				base := centre.Add(dir.Scale(float64(blade) * min(.019, spacing*.24)))
+				edge := dir.Cross(maths.YAxis).Scale(.0041)
+				mid := base.Add(dir.Scale(.026)).Add(maths.V(0, length*.64, 0))
+				tip := mid.Add(dir.Scale(.044 + .050*from.draw(2, index, blade+4))).Add(maths.V(0, length*.36, 0))
+				slot := min(2, int(from.draw(2, index, blade)*2.42))
+				sides[slot] = grassBlade(sides[slot], base, mid, tip, edge)
+			}
+		}
+	}
+	// A low number of dispersed parent plants produces local flower patches.
+	// A quarter of the tiles have no flowering plants at all.
+	if detail != "hull" && from.draw(6, 0, 0) > .25 {
+		count := 1 + int(6*math.Pow(from.draw(6, 0, 1), 2))
+		centre := maths.V(.8*from.swing(6, 0, 2), 0, .8*from.swing(6, 0, 3))
+		for i := range count {
+			root := centre.Add(gardenDirection(fullTurn * from.draw(7, i, 0)).Scale(.39 * from.draw(7, i, 1)))
+			head := root.Add(maths.V(.014, .116+.085*from.draw(7, i, 2), .012))
+			for j := range 8 {
+				out := gardenDirection(fullTurn * (float64(j) + .26*from.swing(8, i, j)) / 8)
+				sides[grassLeaves] = grassBlade(sides[grassLeaves], root,
+					root.Add(out.Scale(.047)).Add(maths.V(0, .028, 0)),
+					root.Add(out.Scale(.105)).Add(maths.V(0, .055, 0)), out.Cross(maths.YAxis).Scale(.011))
+			}
+			sides[grassLeaves] = grassBlade(sides[grassLeaves], root, root.Add(head).Scale(.5), head, maths.XAxis.Scale(.0027))
+			tilt := gardenDirection(fullTurn * from.draw(7, i, 3)).Scale(.45).Add(maths.YAxis).Unit()
+			sides[dandelionYellow] = gardenFlower(sides[dandelionYellow], head, tilt, .023, 13, 0)
+			sides[dandelionGold] = gardenFlower(sides[dandelionGold], head.Add(tilt.Scale(.003)), tilt, .010, 9, .25)
+		}
+	}
+	if detail != "hull" && from.draw(10, 0, 0) > .58 {
+		centre := maths.V(.83*from.swing(10, 0, 1), 0, .83*from.swing(10, 0, 2))
+		for i := range 4 {
+			root := centre.Add(gardenDirection(fullTurn * from.draw(10, i, 3)).Scale(.21 * from.draw(10, i, 4)))
+			head := root.Add(maths.V(.003, .077+.04*from.draw(10, i, 5), 0))
+			sides[grassLeaves] = grassBlade(sides[grassLeaves], root, root.Add(head).Scale(.5), head, maths.XAxis.Scale(.002))
+			sides[cloverBloom] = gardenFlower(sides[cloverBloom], head, maths.YAxis, .011, 7, .12*float64(i))
+		}
+	}
+	for i, shapes := range sides {
+		if len(shapes) > 0 {
+			plant.parts = append(plant.parts, part{shape: gardenSkin(shapes), space: maths.Local(), of: slot(i)})
+		}
+	}
+	return plant, nil
+}
+
+func grassBlade(shapes surface, root, bend, tip, width maths.Vec) surface {
+	thick := width.Scale(.21)
+	up := width.Cross(tip.Sub(root)).Unit().Scale(thick.Len())
+	points := func(at, edge maths.Vec) []maths.Vec {
+		return []maths.Vec{at.Sub(edge), at.Add(up), at.Add(edge), at.Sub(up)}
+	}
+	rings := [][]maths.Vec{points(root, width), points(bend, width.Scale(.69)), points(tip, width.Scale(.07))}
+	return append(shapes, geometry.Loft[face](rings)...)
+}

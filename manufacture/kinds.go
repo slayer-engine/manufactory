@@ -199,6 +199,25 @@ func table() map[string]maker {
 	rows["city-clustered-green-10000"] = clusteredCityMaker{greenClusteredCity(false)}
 	rows["city-clustered-night-10000"] = clusteredCityMaker{greenClusteredCity(true)}
 	rows["griffith"] = civicObservatory{}
+	rows["yoshino-cherry"] = yoshinoCherry{}
+	rows["american-elm"] = americanElm{}
+	rows["american-elm-autumn"] = americanElm{autumn: true}
+	rows["yoshino-cherry-autumn"] = yoshinoCherry{autumn: true}
+	rows["yoshino-cherry-bare"] = yoshinoCherry{bare: true}
+	rows["american-elm-bare"] = americanElm{bare: true}
+	rows["basin-meadow"] = basinMeadow{}
+	rows[FineTurfKind] = basinFineTurf{}
+	rows["yoshino-blossom"] = yoshinoBlossom{}
+	rows["fallen-cherry-petals"] = fallenCherryPetals{}
+	rows["jacaranda"] = jacaranda
+	rows["japanese-wisteria"] = wisteria
+	rows["southern-indian-azalea"] = azalea
+	rows["brugmansia"] = brugmansia
+	rows["star-magnolia"] = starMagnolia
+	rows["jefferson-memorial"] = tidalMemorial{}
+	rows["mlk-memorial"] = tidalMemorial{king: true}
+	rows["washington-monument"] = washingtonMonument{}
+	rows["washington-monument-lit"] = washingtonMonument{lit: true}
 	rows["space-observatory"] = rows["spitzer"]
 	maps.Copy(rows, groundRows())
 	return rows
