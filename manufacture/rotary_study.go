@@ -2,80 +2,93 @@ package manufacture
 
 import (
 	"fmt"
-	"math"
 
 	"github.com/janearc/slayer/gadgets/assembly"
 	yaml "gopkg.in/yaml.v3"
 )
 
-// MaxRotaryStudyRotors keeps each visible module legible in the studio view.
+// MaxRotaryStudyRotors is the largest checked axial cutaway layout.
 const MaxRotaryStudyRotors = 36
 
 const (
-	rotaryStudyDrive = "display-drive"
-	rotaryStudyPitch = .36
-	rotaryStudyBank  = .35
+	rotaryStudyDrive  = "display-drive"
+	rotaryStudyPitch  = .126
+	rotaryEndOffset   = .102
+	rotaryEndBearing  = .030
+	rotaryShaftRadius = .019
 )
 
-// BuildRotaryStudy encodes a banked cutaway using native Wankel display
-// housings, rotors and eccentric joints. The shared drive is illustrative.
+// BuildRotaryStudy encodes a single native axial Wankel-inspired cutaway
+// sharing one display shaft. The display phasing is illustrative.
 func BuildRotaryStudy(count int) ([]byte, error) {
 	if count < 1 || count > MaxRotaryStudyRotors {
 		return nil, fmt.Errorf("the rotary study supports 1 to %d rotors", MaxRotaryStudyRotors)
 	}
-	columns := int(math.Ceil(math.Sqrt(float64(count))))
-	rows := (count + columns - 1) / columns
-	parts := make([]mechanismNode, 0, count+rows+1)
-	parts = append(parts, rotaryStudyBox("backplane", "dark", [3]float64{0, 0, -.115},
-		[3]float64{float64(columns)*rotaryStudyPitch + .10, float64(rows)*rotaryStudyBank + .10, .075}))
-	for row := range rows {
-		y := (float64(rows-1)/2 - float64(row)) * rotaryStudyBank
-		size := min(columns, count-row*columns)
-		parts = append(parts, rotaryStudyBox(fmt.Sprintf("bank-%d-rail", row+1), "fin",
-			[3]float64{0, y, -.075}, [3]float64{float64(size)*rotaryStudyPitch + .035, .074, .044}))
-		for column := range size {
-			index := row*columns + column
-			x := (float64(column) - float64(size-1)/2) * rotaryStudyPitch
-			parts = append(parts, rotaryStudyModule(index, count, x, y))
-		}
+	last := rotaryStation(count-1, count)
+	ends := last + rotaryEndOffset
+	length := 2 * (ends + .04)
+	shaft := mechanismNode{ID: "shared-shaft",
+		Joint: &mechanismJoint{Kind: "spin", Drive: rotaryStudyDrive},
+		Solid: &mechanismSolid{Kind: "cylinder", Finish: "steel", Radius: rotaryShaftRadius, Length: length}}
+	parts := []mechanismNode{
+		rotaryStudyBox("base-skid", "dark", [3]float64{0, -.204, 0}, [3]float64{.310, .035, length + .018}),
+		rotaryStudyBox("skid-rail-left", "fin", [3]float64{-.119, -.178, 0}, [3]float64{.033, .032, length}),
+		rotaryStudyBox("skid-rail-right", "fin", [3]float64{.119, -.178, 0}, [3]float64{.033, .032, length}),
+		shaft, rotaryStudyEnd("front-end-support", -ends), rotaryStudyEnd("rear-end-support", ends),
+	}
+	for i := range count {
+		parts = append(parts, rotaryStudyModule(i, count))
 	}
 	return yaml.Marshal(mechanismSpec{
 		Version: mechanismVersion, Name: "rotary-study",
-		Title:   fmt.Sprintf("%d-rotor Wankel cutaway study", count),
-		Sources: []string{"https://github.com/janearc/slayer/blob/main/manufacture/gadget_rotary_geometry.go"},
-		GeometryNotes: "Banked cutaway exhibit using Slayer's native three-apex rotors and epitrochoid housings. " +
-			"Phased eccentric motion is illustrative. The layout carries no clearance, coupling, combustion or operating qualification.",
+		Title:   fmt.Sprintf("%d-rotor axial Wankel cutaway concept", count),
+		Sources: []string{"https://github.com/janearc/slayer"},
+		GeometryNotes: "One axial visual assembly from Slayer's three-apex rotors and sectioned epitrochoid housings. " +
+			"A common shaft carries eccentric display journals between two end supports. The spaces between housings and the open casing are for inspection. " +
+			"Display motion is illustrative. The layout carries no clearance, combustion, fabrication or operating qualification.",
 		Drives: map[string]assembly.Drive{rotaryStudyDrive: {Hertz: .45}},
 		Parts:  parts,
 	})
+}
+
+func rotaryStation(i, count int) float64 {
+	return (float64(i) - float64(count-1)/2) * rotaryStudyPitch
 }
 
 func rotaryStudyBox(id, finish string, at, size [3]float64) mechanismNode {
 	return mechanismNode{ID: id, At: at, Solid: &mechanismSolid{Kind: "box", Finish: finish, Size: size}}
 }
 
-func rotaryStudyModule(index, count int, x, y float64) mechanismNode {
-	const rotorRadius, eccentric = .105, .015
+func rotaryStudyEnd(id string, z float64) mechanismNode {
+	return mechanismNode{ID: id, At: [3]float64{0, 0, z}, Parts: []mechanismNode{
+		{ID: "bearing", Solid: &mechanismSolid{Kind: "ring", Finish: "brass", Radius: .052, Bore: .020, Length: rotaryEndBearing}},
+		rotaryStudyBox("foot", "casting", [3]float64{0, -.112, 0}, [3]float64{.111, .155, .048}),
+	}}
+}
+
+func rotaryStudyModule(index, count int) mechanismNode {
+	const (
+		rotorRadius, eccentric = .105, .015
+		rotorBore              = .029
+	)
 	phase := 360 * float64(index) / float64(count)
 	counter := -2.0 / 3
 	housing := mechanismNode{ID: "housing", Solid: &mechanismSolid{
 		Kind: "rotary-housing", Finish: "copper", Radius: rotorRadius + .001,
-		Eccentric: eccentric, Wall: .021, Length: .078,
+		Eccentric: eccentric, Wall: .016, Length: .065, SweepDeg: 220,
 	}}
-	seat := mechanismNode{ID: "rear-support", At: [3]float64{0, 0, -.044}, Solid: &mechanismSolid{
-		Kind: "ring", Finish: "casting", Radius: .120, Bore: .046, Length: .016,
-	}}
+	seat := rotaryStudyBox("pedestal", "casting", [3]float64{-.023, -.146, 0}, [3]float64{.126, .090, .063})
 	rotor := mechanismNode{ID: "rotor", Solid: &mechanismSolid{
-		Kind: "rotary-rotor", Finish: "steel", Radius: rotorRadius, Bore: .029, Length: .063,
-	}}
-	collar := mechanismNode{ID: "bearing-collar", At: [3]float64{0, 0, .028}, Solid: &mechanismSolid{
-		Kind: "ring", Finish: "brass", Radius: .039, Bore: .029, Length: .013,
+		Kind: "rotary-rotor", Finish: "steel", Radius: rotorRadius, Bore: rotorBore, Length: .047,
 	}}
 	turn := mechanismNode{ID: "rotor-turn", At: [3]float64{eccentric, 0, 0},
 		Joint: &mechanismJoint{Kind: "spin", Drive: rotaryStudyDrive, Ratio: &counter, PhaseDeg: counter * phase},
-		Parts: []mechanismNode{rotor, collar}}
-	orbit := mechanismNode{ID: "eccentric-orbit", At: [3]float64{0, 0, .016},
-		Joint: &mechanismJoint{Kind: "spin", Drive: rotaryStudyDrive, PhaseDeg: phase}, Parts: []mechanismNode{turn}}
-	return mechanismNode{ID: fmt.Sprintf("module-%d", index+1), At: [3]float64{x, y, 0},
+		Parts: []mechanismNode{rotor}}
+	journal := mechanismNode{ID: "eccentric-journal", At: [3]float64{eccentric, 0, 0}, Solid: &mechanismSolid{
+		Kind: "cylinder", Finish: "brass", Radius: .028, Length: .066,
+	}}
+	orbit := mechanismNode{ID: "eccentric-orbit",
+		Joint: &mechanismJoint{Kind: "spin", Drive: rotaryStudyDrive, PhaseDeg: phase}, Parts: []mechanismNode{turn, journal}}
+	return mechanismNode{ID: fmt.Sprintf("module-%d", index+1), At: [3]float64{0, 0, rotaryStation(index, count)},
 		Parts: []mechanismNode{housing, seat, orbit}}
 }
