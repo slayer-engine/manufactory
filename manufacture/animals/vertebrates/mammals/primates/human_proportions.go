@@ -48,16 +48,29 @@ func ProportionRange(name string) (low, high float64, found bool) {
 	return 0, 0, false
 }
 
-func (proportions AdultProportions) resolved() (AdultProportions, error) {
-	ratios := [len(proportionRanges)]*float64{
-		&proportions.ShoulderBreadth, &proportions.HipBreadth,
-		&proportions.CranialBreadth, &proportions.ArmDrop,
-		&proportions.ArmGirth, &proportions.LegGirth,
-		&proportions.NasalBreadth, &proportions.NasalProjection,
-		&proportions.MandibularBreadth,
+// ratioFields is each field of proportions, under the name the range
+// table gives it, so the table and the fields are paired by name and not
+// by position.
+func ratioFields(proportions *AdultProportions) map[string]*float64 {
+	return map[string]*float64{
+		"shoulder breadth":   &proportions.ShoulderBreadth,
+		"hip breadth":        &proportions.HipBreadth,
+		"cranial breadth":    &proportions.CranialBreadth,
+		"arm drop":           &proportions.ArmDrop,
+		"arm girth":          &proportions.ArmGirth,
+		"leg girth":          &proportions.LegGirth,
+		"nasal breadth":      &proportions.NasalBreadth,
+		"nasal projection":   &proportions.NasalProjection,
+		"mandibular breadth": &proportions.MandibularBreadth,
 	}
-	for i, measure := range proportionRanges {
-		ratio := ratios[i]
+}
+
+// resolved is the proportions with each zero ratio made 1, or the first
+// ratio of the table that is out of its range, named.
+func (proportions AdultProportions) resolved() (AdultProportions, error) {
+	ratios := ratioFields(&proportions)
+	for _, measure := range proportionRanges {
+		ratio := ratios[measure.name]
 		if *ratio == 0 {
 			*ratio = 1
 		}
@@ -85,6 +98,8 @@ type proportionSite struct {
 	side       float64
 }
 
+// baseHeight is the height of the authored height y once the leg length
+// is applied: legs scale below the pelvis, trunk above, eased between.
 func (spec HumanSpec) baseHeight(y float64) float64 {
 	pelvis := pelvisY * spec.LegLength
 	// The two linear scales meet at the authored pelvis height. Ease
@@ -99,10 +114,14 @@ func (spec HumanSpec) baseHeight(y float64) float64 {
 	return mix(y*spec.LegLength, trunk, maths.Smooth(.725, .875, y))
 }
 
+// point is the proportioned place of a point that belongs to no one
+// branch of the body.
 func (spec HumanSpec) point(point maths.Vec) maths.Vec {
 	return spec.measure(point, proportionSite{})
 }
 
+// measure is the proportioned place of a point grown by the branch the
+// site names: the face, core, arm or leg rule is applied to it.
 func (spec HumanSpec) measure(point maths.Vec, site proportionSite) maths.Vec {
 	if point.Y >= 1.470 && point.Y < 1.573 {
 		point = spec.Proportions.face(point)
@@ -124,6 +143,7 @@ func (spec HumanSpec) measure(point maths.Vec, site proportionSite) maths.Vec {
 		Scale(spec.Stature / humanHeight)
 }
 
+// face is the point moved by the cranial, nasal and mandibular ratios.
 func (proportions AdultProportions) face(point maths.Vec) maths.Vec {
 	x, y, z := math.Abs(point.X), point.Y, point.Z
 	// Keep the nasal controls below the globes and give the nasal sidewalls
@@ -137,6 +157,8 @@ func (proportions AdultProportions) face(point maths.Vec) maths.Vec {
 	return point
 }
 
+// coreX is the sideways place of a trunk or head point after the
+// shoulder, hip and cranial breadth ratios widen it about its own level.
 func (spec HumanSpec) coreX(point maths.Vec) float64 {
 	proportions := spec.Proportions
 	shoulderY := humanSides[0].shoulder().Y
@@ -148,6 +170,8 @@ func (spec HumanSpec) coreX(point maths.Vec) float64 {
 	return point.X * (1 + shoulder + pelvis + vault)
 }
 
+// armPoint is the place of an arm point at rest: moved by shoulder
+// breadth, arm drop and leg length, and thickened by arm girth.
 func (spec HumanSpec) armPoint(side humanSide, rest, core maths.Vec) maths.Vec {
 	shoulder, elbow, wrist := side.shoulder(), side.elbow(), side.wrist()
 	share := 1 - maths.Smooth(1.122, 1.253, rest.Y)
@@ -167,6 +191,8 @@ func (spec HumanSpec) armPoint(side humanSide, rest, core maths.Vec) maths.Vec {
 	return point
 }
 
+// legPoint is the place of a leg point at rest: moved by hip breadth
+// and thickened by leg girth, less so near the perineal bridge.
 func (spec HumanSpec) legPoint(side humanSide, rest, core maths.Vec) maths.Vec {
 	hip, knee, ankle := side.hip(), side.knee(), side.ankle()
 	departure := 1 - maths.Smooth(.664, pelvisY, rest.Y)
@@ -183,6 +209,8 @@ func (spec HumanSpec) legPoint(side humanSide, rest, core maths.Vec) maths.Vec {
 	return point
 }
 
+// limbAxisAt is the point of the limb's bent axis at height y: along
+// high to hinge above the hinge, hinge to low below it, held at the ends.
 func limbAxisAt(y float64, high, hinge, low maths.Vec) maths.Vec {
 	first, last := high, hinge
 	if y < hinge.Y {
