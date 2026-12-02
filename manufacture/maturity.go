@@ -236,7 +236,9 @@ func familyOf(how maker) string {
 		return "summit instrument"
 	case personalTelescope:
 		return "personal telescope"
-	case physicalSpruce, conifer, seasonalPlant, columnarCactus, shootKind, fern:
+	case physicalSpruce, conifer, seasonalPlant, columnarCactus, shootKind, fern,
+		yoshinoCherry, americanElm, basinMeadow, basinFineTurf, yoshinoBlossom,
+		fallenCherryPetals, floweringSpecimen:
 		return "plant"
 	case kelpRow:
 		return "alga"
@@ -256,7 +258,8 @@ func familyOf(how maker) string {
 		return "macrostructure"
 	case landformMaker:
 		return "landform"
-	case cityFamily, frontageRow, retailBlockRow:
+	case cityFamily, frontageRow, retailBlockRow, tidalMemorial,
+		washingtonMonument:
 		return "city building"
 	case cityMaker, clusteredCityMaker, scavengedRow, superblockRow,
 		pierRow, villageRow, streetRow, lashedStreetRow, signRow:

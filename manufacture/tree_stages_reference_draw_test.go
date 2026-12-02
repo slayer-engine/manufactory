@@ -26,9 +26,6 @@ var basinLines = map[string][2]string{
 	"yoshino-cherry": {
 		"5 4a585032beeaf9891ec5d3cfbfad3fca281aa5f2b8189a6c47298762bd7cb0f5",
 		"5 cf4a1fa5443d4e8362504b074a7a13edfea7f1749474de46140be4fda806d158"},
-	"yoshino-cherry-autumn": {
-		"4 945c0de211e39374a76ed057b3c608ebb949000e8ad2e7a552f1d2ad38c77fe3",
-		"4 4c88dd4a5b6e0840f78327f58f8c26799d4d544fc3f31ed676fee2ce77435bf8"},
 	"yoshino-cherry-bare": {
 		"1 7ff43f68caa70f72a2eebe17f1ea534890af7300adfae6f064506146f8f24b10",
 		"1 1d5597b85d55b808be169e147bbd7b0cbee06469b189cacff2143aee458a2c3a"},

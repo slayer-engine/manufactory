@@ -10,9 +10,11 @@ package manufacture
 // and yoshino-cherry-autumn its bare and colouring stages, american-elm
 // and its -autumn and -bare rows the elm's full leaf, colouring and bare.
 //
-// What a new stage looks like is authored, not measured: the share of a
-// leaf's length grown, the share of leaves on the tree, the colours and
-// the litter beneath are picked by eye, and stageLooks says each.
+// What a new stage looks like is authored, by eye: the share of a leaf's
+// length grown, the share of leaves on the tree, the colours and the
+// litter beneath, and stageLooks says each. The
+// Yoshino's opening leaves have a palette of their own, bronze to
+// yellow-green, and the elm and plane draw them in their summer greens.
 
 import (
 	_ "embed"
@@ -81,24 +83,42 @@ type stageable interface {
 // species but in colour: the share of a full leaf's length grown, the
 // share of leaves on the tree, the palette they take, and whether
 // fallen leaves lie beneath. A share of nought leaves is a bare tree.
+//
+// A stage that is twigged hangs each leaf from a twig of its own. Its
+// leaves are sparse, so one with no twig floats clear of the wood.
+//
+// A far size, when it is not nought, is the share of a leaf's length a
+// hull draws in place of the size: a leaf too small to see from afar is
+// drawn whole, so a distant crown keeps its colour.
+//
+// A Yoshino's full crowd is its own: crowd is how many leaves a spray
+// carries, bulk how much longer than usual each is, and spread how far
+// from its twig's end a leaf lies, as a share of a full crown's. Nought
+// in each is the usual. The elm and the plane draw none of these.
 type stageLook struct {
 	size, density float64
 	palette       string
 	litter        bool
+	twigged       bool
+	farSize       float64
+	crowd         int
+	bulk, spread  float64
 }
 
 // The palettes a staged crown's leaves take.
 const (
 	// paletteBud is the colour of swelling buds.
 	paletteBud = "bud"
+	// paletteLeafOut is the colour of leaves just opening. Only the
+	// Yoshino has one of its own; the elm and the plane take their greens.
+	paletteLeafOut = "leaf-out"
 	// paletteGreen is the species' summer greens.
 	paletteGreen = "green"
 	// paletteAutumn is the species' autumn colours.
 	paletteAutumn = "autumn"
 )
 
-// The authored shares of the stage looks, picked by eye and not
-// measured. A bud is drawn as a leaf an eighth grown, so a tree keeps
+// The authored shares of the stage looks, by eye. A bud is drawn as a leaf an eighth grown, so a tree keeps
 // its twigs and cells from bud to leaf; a third of them show.
 const (
 	// fullShare is the whole of a leaf, or every leaf.
@@ -108,9 +128,10 @@ const (
 	// budDensity is the share of the leaves to come that show as buds.
 	budDensity = .35
 	// leafOutSize is an opening leaf's length, as a share of its full one.
-	leafOutSize = .45
-	// leafOutDensity is the share of the leaves out while leafing.
-	leafOutDensity = .6
+	leafOutSize = .7
+	// leafOutDensity is the share of the leaves out while leafing. A
+	// Yoshino leafs out fast after its bloom, and the crown stays full.
+	leafOutDensity = .9
 	// fallingDensity is the share of the leaves still on while falling.
 	fallingDensity = .35
 )
@@ -125,16 +146,29 @@ const (
 var stageLooks = map[string]stageLook{
 	LeafDormant: {},
 	LeafBudBreak: {size: budSize, density: budDensity,
-		palette: paletteBud},
+		palette: paletteBud, twigged: true},
 	LeafOut: {size: leafOutSize, density: leafOutDensity,
-		palette: paletteGreen},
+		palette: paletteLeafOut, twigged: true, farSize: fullShare},
 	LeafFull: {size: fullShare, density: fullShare,
-		palette: paletteGreen},
+		palette: paletteGreen, twigged: true, crowd: crownLeaves,
+		bulk: crownBulk, spread: crownSpread},
 	LeafColouring: {size: fullShare, density: fullShare,
-		palette: paletteAutumn},
+		palette: paletteAutumn, twigged: true, crowd: crownLeaves,
+		bulk: crownBulk, spread: crownSpread},
 	LeafFalling: {size: fullShare, density: fallingDensity,
-		palette: paletteAutumn, litter: true},
+		palette: paletteAutumn, litter: true, twigged: true,
+		crowd: crownLeaves, bulk: crownBulk, spread: crownSpread},
 }
+
+// The authored fullness of a Yoshino's crown in leaf, by eye: leaves to
+// a spray, each this much longer than the usual, lying this share of the
+// usual distance from its twig's end. A fuller, softer crown than the
+// nine small leaves that were.
+const (
+	crownLeaves = 22
+	crownBulk   = 1.3
+	crownSpread = .4
+)
 
 // leafColour is one authored leaf colour: its name and its linear red,
 // green and blue.
@@ -279,10 +313,70 @@ func (look *stageLook) grown(length float64) float64 {
 	return length * look.size
 }
 
+// twigReach is how far a leaf of a twigged stage lies from its twig's
+// end, as a share of how far a full crown's lies. Picked by eye: a leaf
+// hangs from the tip of its twig, a few centimetres off.
+const twigReach = .12
+
+// reach is the share of a leaf's usual distance from its twig's end that
+// a staged crown keeps: all of it, but for a twigged stage.
+func (look *stageLook) reach() float64 {
+	switch {
+	case look.twigs() && look.spread != 0:
+		return look.spread
+	case look.twigs():
+		return twigReach
+	}
+	return fullShare
+}
+
+// twigGirth is how many times thicker than the old row's hairlines a
+// staged Yoshino draws its finest twigs, so a leaf visibly hangs from
+// wood. Authored, by eye.
+const twigGirth = 3
+
+// girth is the multiple of the usual radius a crown's finest twigs have:
+// one, but for a twigged stage.
+func (look *stageLook) girth() float64 {
+	if look.twigs() {
+		return twigGirth
+	}
+	return fullShare
+}
+
+// sprayLeaves is how many leaves a Yoshino spray carries.
+func (look *stageLook) sprayLeaves() int {
+	if look == nil || look.crowd == 0 {
+		return cherrySprayLeaves
+	}
+	return look.crowd
+}
+
+// bulky is a Yoshino leaf's length made as long as its stage's crown
+// carries it.
+func (look *stageLook) bulky(length float64) float64 {
+	if look == nil || look.bulk == 0 {
+		return length
+	}
+	return length * look.bulk
+}
+
+// grownFar is a leaf's length on a hull: the far size of the stage when it
+// has one, and else what grown says.
+func (look *stageLook) grownFar(length float64) float64 {
+	if look == nil || look.farSize == 0 {
+		return look.grown(length)
+	}
+	return length * look.farSize
+}
+
 // budding is whether a staged crown is in bud.
 func (look *stageLook) budding() bool {
 	return look != nil && look.palette == paletteBud
 }
+
+// twigs is whether each leaf of a staged crown hangs from a twig.
+func (look *stageLook) twigs() bool { return look != nil && look.twigged }
 
 // littered is whether fallen leaves lie under a staged crown.
 func (look *stageLook) littered() bool { return look != nil && look.litter }
