@@ -44,7 +44,7 @@ func (d TurbineExhibit) Mechanism() ([]byte, error) {
 	ratio := 1.0
 	rotor := mechanismNode{ID: "rotor", Joint: &mechanismJoint{Kind: "spin", Drive: "inspection", Ratio: &ratio},
 		Parts: []mechanismNode{{ID: "shaft", Solid: &mechanismSolid{Kind: "cylinder", Finish: "steel", Radius: 0.061, Length: length + 0.20}}}}
-	stator := mechanismNode{ID: "stator", Spread: [3]float64{0, 0.24, 0}}
+	stator := mechanismNode{ID: "stator", Cover: true, Spread: [3]float64{0, 0.15, 0}}
 	for i, blades := range d.RotorBlades {
 		z := -length/2 + (float64(i)+0.25)*spacing
 		hub := mechanismNode{ID: "hub", Solid: &mechanismSolid{Kind: "cylinder", Finish: "steel", Radius: 0.125, Length: 0.05}}
