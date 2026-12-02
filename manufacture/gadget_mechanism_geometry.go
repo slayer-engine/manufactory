@@ -9,6 +9,7 @@ import (
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/scene/swatches"
 	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -260,6 +261,7 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	finishes[mechanismSand] = &thing.Material{Name: "dry sand", Texture: texture.DimensionStone{Pale: maths.RGB(.64, .54, .38), Dark: maths.RGB(.37, .31, .21), Grain: .06, Seed: 39}, Gloss: .01}
 	finishes[mechanismSea] = &thing.Material{Name: "sea colour proxy", Colour: maths.RGB(.035, .19, .20), Gloss: .25}
 	prototypes := map[mechanismSolid]shape.Shape{}
+	woods := map[mechanismSolid]*thing.Material{}
 	made := good{extent: &view.bounds, native: make([]thing.Thing, 0, len(view.parts))}
 	for _, part := range view.parts {
 		mesh := prototypes[part.solid]
@@ -272,9 +274,62 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 			mesh = formed
 			prototypes[part.solid] = mesh
 		}
-		made.native = append(made.native, thing.Thing{Shape: mesh, Material: finishes[mechanismFinishes[part.solid.Finish]], Motion: part.motion})
+		worn := finishes[mechanismFinishes[part.solid.Finish]]
+		if grown, wooden := oaks[part.solid.Finish]; wooden {
+			if woods[part.solid] == nil {
+				woods[part.solid] = grown.sawn(part.solid)
+			}
+			worn = woods[part.solid]
+		}
+		made.native = append(made.native, thing.Thing{Shape: mesh, Material: worn, Motion: part.motion})
 	}
 	return made, nil
+}
+
+// oak is an oak finish: its two woods, how much it shines and its name.
+type oak struct {
+	name        string
+	early, late maths.Light
+	gloss       float64
+}
+
+// oaks are the wooden finishes. Fresh oak is the smoke studio's table's
+// two woods; weathered oak is the silver grey that oak left out of doors
+// goes, its colours picked by eye, not measured.
+var oaks = map[string]oak{
+	"oak": {name: "oak", early: swatches.Light(swatches.Oak),
+		late: swatches.Light(swatches.OakLate), gloss: .08},
+	"weathered-oak": {name: "weathered oak", early: maths.RGB(.26, .25, .23),
+		late: maths.RGB(.12, .115, .105), gloss: .02},
+}
+
+// oakRing is a year's growth of oak, in metres: picked, a slow-grown
+// tree's.
+const oakRing = .004
+
+// oakPith is how far off a sawn piece's middle its tree's pith runs, in
+// metres, across each of its two short sides: picked, a piece sawn from
+// the side of a log, so its faces show the rings as arches and stripes.
+const oakPith = .3
+
+// sawn is the oak a solid is cut from, its grain along the solid's longest
+// side: a box's or a blade's longest size, and every other solid's length,
+// which is along its z.
+func (wood oak) sawn(solid mechanismSolid) *thing.Material {
+	along := maths.V(0, 0, 1)
+	if solid.Kind == "box" || solid.Kind == "blade" {
+		longest := 0
+		for side := range solid.Size {
+			if solid.Size[side] > solid.Size[longest] {
+				longest = side
+			}
+		}
+		along = [3]maths.Vec{maths.V(1, 0, 0), maths.V(0, 1, 0), maths.V(0, 0, 1)}[longest]
+	}
+	pith := maths.V(oakPith, oakPith, oakPith).Sub(along.Scale(oakPith))
+	return &thing.Material{Name: wood.name, Colour: wood.early, Gloss: wood.gloss,
+		Texture: texture.Wood{Early: wood.early, Late: wood.late, Pith: pith,
+			Along: along, Ring: oakRing, Wander: 1}}
 }
 
 // PoseAt yields the same leaf poses used by the normal staging path.

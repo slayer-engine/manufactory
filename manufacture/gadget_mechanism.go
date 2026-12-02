@@ -134,6 +134,8 @@ const (
 	mechanismAsphalt
 	mechanismSand
 	mechanismSea
+	mechanismOak
+	mechanismWeatheredOak
 )
 
 var mechanismFinishes = map[string]slot{
@@ -143,6 +145,7 @@ var mechanismFinishes = map[string]slot{
 	"copper": mechanismCopper, "board": mechanismBoard, "ceramic": mechanismCeramic,
 	"concrete": mechanismConcrete, "asphalt": mechanismAsphalt,
 	"sand": mechanismSand, "sea": mechanismSea,
+	"oak": mechanismOak, "weathered-oak": mechanismWeatheredOak,
 }
 
 // ReadGadgetAssembly compiles a versioned YAML mechanism into a maker for
