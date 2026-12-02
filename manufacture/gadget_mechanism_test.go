@@ -249,6 +249,27 @@ func TestGadgetMechanismRejectsBrokenDeclarations(t *testing.T) {
 	}
 }
 
+// stillAssembly is a structure with nothing that turns: a frame of posts.
+const stillAssembly = `version: gadget-assembly/v1
+name: still-frame
+title: "A frame of posts"
+sources: ["https://en.wikipedia.org/wiki/Pergola"]
+geometry-notes: "Two posts and a beam, picked."
+parts:
+  - {id: post, at: [0, 1, 0], repeat: {count: 2, step: [2, 0, 0]}, solid: {kind: box, finish: board, size: [0.1, 2, 0.1]}}
+  - {id: beam, at: [1, 2.05, 0], solid: {kind: box, finish: board, size: [2.2, 0.1, 0.1]}}
+`
+
+func TestGadgetAssemblyStandsStillWithoutDrives(t *testing.T) {
+	if _, err := ReadGadgetAssemblyWithLibraries("still.yaml", []byte(stillAssembly), "assembled", nil); err != nil {
+		t.Fatalf("a still assembly with no drives was refused: %v", err)
+	}
+	turning := strings.Replace(stillAssembly, "{id: beam,", "{id: beam, joint: {kind: spin, drive: wind, ratio: 1},", 1)
+	if _, err := ReadGadgetAssemblyWithLibraries("still.yaml", []byte(turning), "assembled", nil); err == nil || !strings.Contains(err.Error(), "unknown drive") {
+		t.Fatalf("a joint on a drive the profile does not have: want unknown drive, got %v", err)
+	}
+}
+
 func TestGadgetMechanismMountsAndProvisionedPoses(t *testing.T) {
 	raw, err := propulsionProfiles.ReadFile("propulsion/nissan-l28et.yaml")
 	if err != nil {

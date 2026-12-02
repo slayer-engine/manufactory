@@ -3,7 +3,7 @@
   "$id": "https://github.com/janearc/slayer/schemas/gadget-assembly-v1.json",
   "title": "Slayer gadget assembly profile",
   "type": "object",
-  "required": ["version", "name", "title", "sources", "geometry-notes", "drives", "parts"],
+  "required": ["version", "name", "title", "sources", "geometry-notes", "parts"],
   "additionalProperties": false,
   "properties": {
     "version": {"const": "gadget-assembly/v1"},
@@ -12,7 +12,7 @@
     "sources": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^https://.+"}},
     "geometry-notes": {"type": "string", "minLength": 1},
     "drives": {
-      "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/name"},
+      "type": "object", "propertyNames": {"$ref": "#/$defs/name"},
       "additionalProperties": {"$ref": "#/$defs/drive"}
     },
     "mounts": {

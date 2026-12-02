@@ -182,8 +182,8 @@ func readMechanism(raw []byte) (mechanismSpec, error) {
 	}
 	if spec.Version != mechanismVersion || !mechanismName.MatchString(spec.Name) ||
 		spec.Title == "" || spec.GeometryNotes == "" || len(spec.Sources) == 0 ||
-		len(spec.Parts) == 0 || len(spec.Drives) == 0 {
-		return spec, fmt.Errorf("version, name, title, sources, geometry notes, drives and parts are required")
+		len(spec.Parts) == 0 {
+		return spec, fmt.Errorf("version, name, title, sources, geometry notes and parts are required")
 	}
 	for name, drive := range spec.Drives {
 		if !mechanismName.MatchString(name) {
