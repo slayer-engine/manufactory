@@ -51,6 +51,7 @@ type mechanismNode struct {
 	Joint         *mechanismJoint   `yaml:"joint,omitempty"`
 	Repeat        *mechanismRepeat  `yaml:"repeat,omitempty"`
 	Solid         *mechanismSolid   `yaml:"solid,omitempty"`
+	Lamp          *mechanismLamp    `yaml:"lamp,omitempty"`
 	Parts         []mechanismNode   `yaml:"parts,omitempty"`
 }
 
@@ -101,6 +102,7 @@ type mechanismPart struct {
 	motion   thing.Motion
 	frames   []mechanismFrame
 	animated bool
+	lamp     *mechanismLamp
 }
 
 type mechanismFrame struct {
@@ -291,6 +293,9 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 				return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
 			}
 		}
+		if err := node.checkLamp(); err != nil {
+			return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
+		}
 		for i := range repeat.Count {
 			id := node.ID
 			if node.Repeat != nil {
@@ -317,6 +322,9 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 				build.anchors[path] = mechanismMotion(anchor)
 			}
 			moves := animated || frame.joint != nil
+			if moves && node.Lamp != nil {
+				return fmt.Errorf("%s: %w", path, errMovingLamp)
+			}
 			if node.Solid == nil {
 				childView := view
 				if node.Cover && view == "cutaway" {
@@ -339,7 +347,7 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 			if view == "hidden" || view == "cutaway" && node.Cover {
 				continue
 			}
-			build.parts = append(build.parts, mechanismPart{path, *node.Solid, mechanismMotion(chain), chain, moves})
+			build.parts = append(build.parts, mechanismPart{path, *node.Solid, mechanismMotion(chain), chain, moves, node.Lamp})
 		}
 	}
 	return nil

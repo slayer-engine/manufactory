@@ -161,16 +161,31 @@
             "kind": {"const": "dome"}, "radius": {"$ref": "#/$defs/length"},
             "bore": {"$ref": "#/$defs/length"}, "length": {"$ref": "#/$defs/length"}
           }
+        },
+        {
+          "description": "A glass globe drawn out toward its neck along local z, tip at 0, neck at length; length from 2 to 6 radii.",
+          "required": ["radius", "length"],
+          "properties": {
+            "kind": {"const": "bulb"}, "radius": {"$ref": "#/$defs/length"}, "length": {"$ref": "#/$defs/length"}
+          }
         }
       ],
       "unevaluatedProperties": false
+    },
+    "lamp": {
+      "description": "A black body at kelvin giving watts every way from the part's middle; the part wears glowing glass. Refused on a moving part.",
+      "type": "object", "required": ["kelvin", "watts"], "additionalProperties": false,
+      "properties": {
+        "kelvin": {"type": "number", "minimum": 1000, "maximum": 10000},
+        "watts": {"type": "number", "exclusiveMinimum": 0, "maximum": 5000}
+      }
     },
     "parts": {
       "type": "array", "minItems": 1,
       "items": {
         "type": "object", "required": ["id"], "additionalProperties": false,
         "oneOf": [{"required": ["solid"]}, {"required": ["parts"]}, {"required": ["use"]}],
-        "dependentRequired": {"phase-deg": ["use"], "bind-drives": ["use"]},
+        "dependentRequired": {"phase-deg": ["use"], "bind-drives": ["use"], "lamp": ["solid"]},
         "properties": {
           "id": {"$ref": "#/$defs/name"}, "at": {"$ref": "#/$defs/vector"},
           "rotate-deg": {"$ref": "#/$defs/vector"}, "explode": {"$ref": "#/$defs/vector"},
@@ -179,7 +194,8 @@
           "use": {"$ref": "#/$defs/name"}, "phase-deg": {"$ref": "#/$defs/scalar"},
           "bind-drives": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"},
             "additionalProperties": {"$ref": "#/$defs/name"}},
-          "repeat": {"$ref": "#/$defs/repeat"}, "solid": {"$ref": "#/$defs/solid"}, "parts": {"$ref": "#/$defs/parts"}
+          "repeat": {"$ref": "#/$defs/repeat"}, "solid": {"$ref": "#/$defs/solid"}, "parts": {"$ref": "#/$defs/parts"},
+          "lamp": {"$ref": "#/$defs/lamp"}
         }
       }
     }

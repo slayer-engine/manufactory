@@ -15,4 +15,16 @@ parts it checks.
 **Start reading at.** `assembly.go` for the types; `fit.go` for fit
 checks; `pose.go`.
 
-**Notes.** None.
+**Lamps.** A part with a `solid` may carry `lamp: {kelvin, watts}`: a
+black body at that heat giving that power every way from the part's
+middle, one light for each repeat. The part wears glowing glass in place
+of its finish; a lamp on or under a joint is refused.
+
+```yaml
+- {id: bulb, at: [0.4, 2.06, 0], rotate-deg: [-90, 0, 0],
+   repeat: {count: 6, step: [0.4, 0, 0]}, lamp: {kelvin: 2200, watts: 40},
+   solid: {kind: bulb, finish: brass, radius: 0.032, length: 0.14}}
+```
+
+`bulb {radius, length}` is a glass globe drawn out to its neck along
+local z, the tip at nought: an Edison bulb's shape.

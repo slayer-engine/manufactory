@@ -60,6 +60,10 @@ func (solid mechanismSolid) validate() error {
 				return nil
 			}
 		}
+	case "bulb":
+		if solid.validBulb() {
+			return nil
+		}
 	}
 	return fmt.Errorf("invalid %q dimensions", solid.Kind)
 }
@@ -95,6 +99,8 @@ func (solid mechanismSolid) skin(fine cut) surface {
 			placed(maths.NewSubspace(maths.Vec{}, maths.Rotation(maths.XAxis, math.Pi/2), 1))
 	case "dome":
 		return solid.dome(fine)
+	case "bulb":
+		return solid.bulb(fine)
 	default:
 		return solid.ring(fine)
 	}
@@ -212,7 +218,7 @@ func (part mechanismPart) swept() maths.Box {
 		box.Min.Y = 0
 		box.Max.Y *= 2
 	}
-	if solid.Kind == "dome" {
+	if solid.Kind == "dome" || solid.Kind == "bulb" {
 		box.Min.Z = 0
 		box.Max.Z = solid.Length
 	}
@@ -262,6 +268,7 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	finishes[mechanismSea] = &thing.Material{Name: "sea colour proxy", Colour: maths.RGB(.035, .19, .20), Gloss: .25}
 	prototypes := map[mechanismSolid]shape.Shape{}
 	woods := map[mechanismSolid]*thing.Material{}
+	glasses := map[lampGlassKey]*thing.Material{}
 	made := good{extent: &view.bounds, native: make([]thing.Thing, 0, len(view.parts))}
 	for _, part := range view.parts {
 		mesh := prototypes[part.solid]
@@ -280,6 +287,13 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 				woods[part.solid] = grown.sawn(part.solid)
 			}
 			worn = woods[part.solid]
+		}
+		if part.lamp != nil {
+			var err error
+			made, worn, err = part.lighting(made, glasses)
+			if err != nil {
+				return good{}, fmt.Errorf("%s/%s: %w", view.name, part.path, err)
+			}
 		}
 		made.native = append(made.native, thing.Thing{Shape: mesh, Material: worn, Motion: part.motion})
 	}
