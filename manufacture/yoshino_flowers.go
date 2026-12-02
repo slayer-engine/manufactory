@@ -7,13 +7,18 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// The flower parts past the three petal tints: the calyx and pedicels,
+// and the anthers and filaments.
 const (
 	cherryCalyx  = 3
 	cherryAnther = 4
 )
 
+// cherrySurfaces are a Yoshino's flower surfaces: three petal tints, the
+// calyx and the anthers.
 type cherrySurfaces [5]surface
 
+// cherryFinishes are the Yoshino's bark and flower materials.
 func cherryFinishes() looks {
 	return looks{
 		cherryBark:                 plain("Yoshino bark", .11, .073, .056),
@@ -25,6 +30,8 @@ func cherryFinishes() looks {
 	}
 }
 
+// dress gives the plant a part for each flower surface that has faces,
+// the petals and calyx creased when smooth.
 func (flowers *cherrySurfaces) dress(plant *good, smooth bool) {
 	for i, shapes := range flowers {
 		if len(shapes) > 0 {
@@ -37,6 +44,8 @@ func (flowers *cherrySurfaces) dress(plant *good, smooth bool) {
 	}
 }
 
+// bloom is one flower of a diameter in a tint: a corolla, or close up
+// its petals, calyx lobes and stamens one by one.
 func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint int, detailed, compact bool) {
 	r := diameter * .5
 	if !detailed {
@@ -68,6 +77,7 @@ func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint i
 	flowers[cherryCalyx] = flowering.Spindle[face](flowers[cherryCalyx], f.Centre, f.Centre.Add(f.Axis.Scale(.53*r)), .031*r)
 }
 
+// umbel is one umbel of the seeded number of flowers.
 func (flowers *cherrySurfaces) umbel(from seed, base, axis maths.Vec, wood, detailed bool, coverage float64) {
 	flowers.umbelFlowers(from, base, axis, wood, detailed, coverage, yoshinoUmbelCount(from))
 }
@@ -112,8 +122,10 @@ func (flowers *cherrySurfaces) umbelFlowers(from seed, base, axis maths.Vec, woo
 	}
 }
 
+// yoshinoBlossom is one close umbel of Yoshino flowers on its stem.
 type yoshinoBlossom struct{}
 
+// made is the umbel, each flower in its full anatomy.
 func (yoshinoBlossom) made(from seed) (good, error) {
 	plant := good{dressed: cherryFinishes()}
 	var flowers cherrySurfaces
@@ -124,27 +136,45 @@ func (yoshinoBlossom) made(from seed) (good, error) {
 	return plant, nil
 }
 
+// fallenCherryPetals is a tile of Yoshino petals on the ground.
 type fallenCherryPetals struct{}
 
+// The fallen-petal tile's drift: its pockets, the farthest a pocket's
+// middle lies from the tile's, and the widest a pocket spreads, in
+// metres. Authored.
+const (
+	tilePetalPockets = 9   // pockets of petals on one tile
+	tilePetalReach   = .62 // metres from the tile's middle
+	tilePetalSpread  = .22 // metres, the widest a pocket spreads
+)
+
+// made is one tile of fallen Yoshino petals.
 func (fallenCherryPetals) made(from seed) (good, error) {
 	plant := good{dressed: cherryFinishes()}
 	var flowers cherrySurfaces
-	// Seeded drifts have a sparse skirt, with tighter pockets of petals
-	// where wind or a crown overhead concentrates the fall.
-	for pocket := range 9 {
-		x, z := .62*from.swing(4, pocket, 0), .62*from.swing(4, pocket, 1)
+	flowers.drift(from, tilePetalPockets, tilePetalReach, tilePetalSpread)
+	flowers.dress(&plant, true)
+	return plant, nil
+}
+
+// drift lays fallen petals in pockets about the middle. Seeded drifts
+// have a sparse skirt, with tighter pockets of petals where wind or a
+// crown overhead concentrates the fall: each pocket's middle lies within
+// reach, and its petals within spread of it.
+func (flowers *cherrySurfaces) drift(from seed, pockets int,
+	reach, spread float64) {
+	for pocket := range pockets {
+		x, z := reach*from.swing(4, pocket, 0), reach*from.swing(4, pocket, 1)
 		n := 49 + int(66*from.draw(4, pocket, 2))
 		axis := maths.V(.11*from.swing(4, pocket, 3), 1, .11*from.swing(4, pocket, 4)).Unit()
 		for i := range n {
 			draw := from.sprout(pocket, i)
 			spin := fullTurn * draw.draw(0, 0, 0)
-			spread := .22 * math.Sqrt(draw.draw(0, 0, 1))
-			at := maths.V(x+spread*math.Cos(spin), .003+.008*draw.draw(0, 0, 2), z+spread*math.Sin(spin))
+			out := spread * math.Sqrt(draw.draw(0, 0, 1))
+			at := maths.V(x+out*math.Cos(spin), .003+.008*draw.draw(0, 0, 2), z+out*math.Sin(spin))
 			f := flowering.At(at, axis, fullTurn*draw.draw(0, 0, 3))
 			i := bloomColour(draw.draw(0, 0, 4))
 			flowers[i] = flowering.Petal[face](flowers[i], f, .012+.011*draw.draw(0, 0, 5), .012, .004, .18)
 		}
 	}
-	flowers.dress(&plant, true)
-	return plant, nil
 }

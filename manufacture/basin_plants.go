@@ -10,15 +10,32 @@ import (
 // A gardenSkin batches closed botanical surfaces that share a material.
 type gardenSkin surface
 
+// skin is the batched surfaces as they are, at any cut.
 func (skin gardenSkin) skin(cut) surface { return surface(skin) }
 
+// A botanicalSkin is a gardenSkin whose normals are creased, so a petal's
+// fold reads as a fold and its face stays smooth.
 type botanicalSkin surface
 
-func (skin botanicalSkin) skin(cut) surface               { return surface(skin) }
-func (botanicalSkin) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
+// skin is the batched surfaces as they are, at any cut.
+func (skin botanicalSkin) skin(cut) surface { return surface(skin) }
 
-type yoshinoCherry struct{ autumn, bare bool }
+// normals are the surfaces' creased normals.
+func (botanicalSkin) normals(skin surface) [][3]maths.Vec {
+	return geometry.Creased(skin)
+}
 
+// yoshinoCherry is the Yoshino cherry in bloom on bare wood, in autumn
+// leaf, or bare. A staged Yoshino keeps the look of its leaf stage and
+// its bloom too; one with no look is drawn as these three always were.
+type yoshinoCherry struct {
+	autumn, bare bool
+	look         *stageLook
+	bloom        string
+}
+
+// The Yoshino's material slots: its bark, and its petals' three tints,
+// which the autumn row dresses as its three leaf colours.
 const (
 	cherryBark slot = iota
 	cherryWhite
@@ -26,19 +43,139 @@ const (
 	cherryPink
 )
 
+// cherryFoliage is the first of a staged Yoshino's three leaf slots, past
+// the slots of its flowers' parts.
+const cherryFoliage = cherryWhite + cherryAnther + 1
+
+// yoshinoReused is the Yoshino drawn at each stage a Yoshino row already
+// draws: yoshino-cherry-bare, yoshino-cherry and yoshino-cherry-autumn.
+var yoshinoReused = map[TreeStage]yoshinoCherry{
+	{Leaves: LeafDormant, Bloom: BloomNone}:   {bare: true},
+	{Leaves: LeafDormant, Bloom: BloomOpen}:   {},
+	{Leaves: LeafColouring, Bloom: BloomNone}: {autumn: true},
+}
+
+// cherryPalettes are a staged Yoshino's leaf colours, at most three to a
+// palette. The autumn three are the autumn row's; the greens and the bud
+// are authored, picked by eye.
+var cherryPalettes = map[string][]leafColour{
+	paletteBud: {{"swelling Yoshino buds", .30, .17, .11}},
+	paletteGreen: {{"Yoshino summer leaves", .135, .27, .06},
+		{"light Yoshino leaves", .20, .34, .085},
+		{"dark Yoshino leaves", .085, .19, .045}},
+	paletteAutumn: {{"amber cherry leaves", .43, .234, .046},
+		{"copper cherry leaves", .37, .131, .031},
+		{"late green cherry leaves", .175, .226, .041}},
+}
+
+// The Yoshino's authored litter: the row of its seed it is drawn from,
+// past the rows its boughs draw; how far out its fallen petals and
+// leaves lie; how many pockets of petals near and far, and how widely
+// each spreads. Picked by eye: the crown reaches about five metres.
+const (
+	cherryLitterRow       = 90  // the seed row of the litter
+	cherryLitterRadius    = 4   // metres from the trunk
+	cherryLitterLength    = .11 // metres, a fallen leaf's full length
+	cherryPetalPockets    = 22  // pockets of petals under a near tree
+	cherryPetalPocketsFar = 8   // pockets of petals under a hull
+	cherryPetalReach      = 3.4 // metres, the farthest a pocket's middle lies
+	cherryPetalSpread     = .85 // metres, the widest a pocket spreads
+	cherrySprayLeaves     = 9   // leaves on one spray
+	cherryKeepDraw        = 6   // the draw that keeps a leaf on a staged spray
+)
+
+// at is the Yoshino at a stage: a stage a Yoshino row draws is that row;
+// another keeps its leaf stage's look and its bloom.
+func (yoshinoCherry) at(stage TreeStage) (maker, error) {
+	if reused, found := yoshinoReused[stage]; found {
+		return reused, nil
+	}
+	return yoshinoCherry{look: lookAt(stage), bloom: stage.Bloom}, nil
+}
+
+// foliage is the Yoshino's: deciduous, and it flowers.
+func (yoshinoCherry) foliage() Foliage {
+	return Foliage{Species: yoshinoSpecies, Deciduous: true, Flowers: true}
+}
+
+// role is the colour role of a Yoshino's leaf by its tone: the one bud
+// colour, three greens evenly, or the autumn row's three, which is what
+// a Yoshino with no stage that draws leaves draws.
+func (tree yoshinoCherry) role(tone float64) int {
+	palette := paletteAutumn
+	if tree.look != nil {
+		palette = tree.look.palette
+	}
+	switch palette {
+	case paletteBud:
+		return 0
+	case paletteGreen:
+		return int(tone * leafRoles)
+	}
+	return bloomColour(tone)
+}
+
+// stagedSpray is one spray of a staged Yoshino: its flowers when in
+// bloom, as the bloom row draws them, and its leaves at their stage.
+func (tree yoshinoCherry) stagedSpray(flowers *cherrySurfaces,
+	leaves []surface, from seed, pivot, normal maths.Vec, wood, detailed bool,
+	coverage float64, stem func(maths.Vec)) {
+	if tree.bloom == BloomOpen {
+		flowers.crownUmbels(from, pivot, normal, wood, detailed, coverage,
+			stem)
+	}
+	cherryLeafSpray(leaves, from, pivot, tree)
+}
+
+// litter is what lies under a staged Yoshino: its petals after the
+// bloom, and its leaves while they fall.
+func (tree yoshinoCherry) litter(flowers *cherrySurfaces, leaves []surface,
+	from seed, detail string) {
+	if tree.bloom == BloomFallen {
+		pockets := cherryPetalPockets
+		if detail == "hull" {
+			pockets = cherryPetalPocketsFar
+		}
+		flowers.drift(from.sprout(cherryLitterRow, 0), pockets,
+			cherryPetalReach, cherryPetalSpread)
+	}
+	if tree.look.littered() {
+		groundLeaves(leaves, from.sprout(cherryLitterRow, 1),
+			cherryLitterRadius, cherryLitterLength, litterCount(detail),
+			tree.role)
+	}
+}
+
+// dressLeaves gives a staged Yoshino its leaf colours, and a part for
+// each leaf slot that has leaves.
+func (tree yoshinoCherry) dressLeaves(plant *good, leaves []surface) {
+	for index, colour := range cherryPalettes[tree.look.palette] {
+		plant.dressed[cherryFoliage+slot(index)] = colour.look()
+	}
+	for index, shapes := range leaves {
+		if len(shapes) > 0 {
+			plant.parts = append(plant.parts, part{shape: gardenSkin(shapes),
+				space: maths.Local(), of: cherryFoliage + slot(index)})
+		}
+	}
+}
+
+// made is the Yoshino at the quick detail.
 func (tree yoshinoCherry) made(from seed) (good, error) {
 	return tree.madeAt(from, "quick")
 }
 
+// madeAt is the Yoshino at a detail: its bark, a leader with laterals and
+// their sprays, and on each spray what its row or stage carries.
 func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	plant := good{dressed: cherryFinishes()}
 	bark := yoshinoBark{from.number}
 	plant.dressed[cherryBark].Texture = bark
 	plant.dressed[cherryBark].Finish = bark
 	if tree.autumn {
-		plant.dressed[cherryWhite] = plain("amber cherry leaves", .43, .234, .046)
-		plant.dressed[cherryBlush] = plain("copper cherry leaves", .37, .131, .031)
-		plant.dressed[cherryPink] = plain("late green cherry leaves", .175, .226, .041)
+		for index, colour := range cherryPalettes[paletteAutumn] {
+			plant.dressed[cherryWhite+slot(index)] = colour.look()
+		}
 	}
 	var wood cherryWoodSkin
 	far := detail == "hull"
@@ -74,6 +211,7 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 	}
 
 	var flowers cherrySurfaces
+	var leaves [leafRoles]surface
 	const branches = 11
 	for i := range branches {
 		level := 2 + i/3
@@ -136,8 +274,15 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					if detailed {
 						coverage = 1
 					}
+					if tree.look != nil {
+						tree.stagedSpray(&flowers, leaves[:], sub.sprout(5, spray),
+							pivot, normal, !far, detailed, coverage, func(tip maths.Vec) {
+								addBough(4, woodPath{{pivot, .0011}, {tip, .00065}})
+							})
+						continue
+					}
 					if tree.autumn {
-						cherryAutumnSpray(&flowers, sub.sprout(5, spray), pivot)
+						cherryLeafSpray(flowers[:], sub.sprout(5, spray), pivot, tree)
 						continue
 					}
 					flowers.crownUmbels(sub.sprout(5, spray), pivot, normal, !far, detailed, coverage, func(tip maths.Vec) {
@@ -148,20 +293,37 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 		}
 	}
 	plant.parts = append(plant.parts, part{shape: wood, space: maths.Local(), of: cherryBark})
+	if tree.look != nil {
+		tree.litter(&flowers, leaves[:], from, detail)
+	}
 	flowers.dress(&plant, false)
+	if tree.look != nil {
+		tree.dressLeaves(&plant, leaves[:])
+	}
 	return plant, nil
 }
 
-func cherryAutumnSpray(leaves *cherrySurfaces, from seed, pivot maths.Vec) {
-	for i := range 9 {
+// cherryLeafSpray is the leaves of one spray of a Yoshino, each in the
+// role its tone gives: all nine on an autumn crown, as the autumn row
+// draws them, or on a staged one the share its stage keeps, as long as
+// its stage grows them.
+func cherryLeafSpray(leaves []surface, from seed, pivot maths.Vec,
+	tree yoshinoCherry) {
+	for i := range cherrySprayLeaves {
+		if !tree.look.keeps(from.draw(1, i, cherryKeepDraw)) {
+			continue
+		}
 		dir := gardenDirection(fullTurn * from.draw(1, i, 0))
 		start := pivot.Add(dir.Scale(.10 + .31*from.draw(1, i, 1))).Add(maths.YAxis.Scale(.22 * from.swing(1, i, 2)))
 		forward := dir.Add(maths.YAxis.Scale(.42 * from.swing(1, i, 3))).Unit()
-		slot := bloomColour(from.draw(1, i, 4))
-		leaves[slot] = elmLeaf(leaves[slot], start, forward, .081+.060*from.draw(1, i, 5))
+		slot := tree.role(from.draw(1, i, 4))
+		length := tree.look.grown(.081 + .060*from.draw(1, i, 5))
+		leaves[slot] = elmLeaf(leaves[slot], start, forward, length)
 	}
 }
 
+// bloomColour is the tint of a petal, or the colour of an autumn leaf, by
+// its draw: mostly the first, some the second, a few the third.
 func bloomColour(draw float64) int {
 	switch {
 	case draw < .64:
@@ -173,6 +335,7 @@ func bloomColour(draw float64) int {
 	}
 }
 
+// woodJoint is one control joint of a stem: its centre and its radius.
 type woodJoint struct {
 	centre maths.Vec
 	radius float64
@@ -182,6 +345,8 @@ type woodJoint struct {
 // the loft both sample this path so smaller limbs emerge from the curved wood.
 type woodPath []woodJoint
 
+// at is the joint a share t of the way along a segment of the path, on
+// the curve through its joints, its radius kept between the segment's.
 func (path woodPath) at(segment int, t float64) woodJoint {
 	a, b := path[segment], path[segment+1]
 	if len(path) == 2 {
@@ -199,6 +364,8 @@ func (path woodPath) at(segment int, t float64) woodJoint {
 	return woodJoint{centre, min(max(a.radius, b.radius), max(min(a.radius, b.radius), radius))}
 }
 
+// samples is the path's joints about a step apart along it; a straight
+// path of two joints is its own samples.
 func (path woodPath) samples(step float64) []woodJoint {
 	if len(path) == 2 {
 		return path
@@ -220,10 +387,14 @@ func curvedCherryBough(sides int, step float64, path woodPath) alfaLoft {
 	return woodLoft(sides, path.samples(step), true)
 }
 
+// cherryBough lofts a stem through the joints given, as they are.
 func cherryBough(sides int, joints ...woodJoint) alfaLoft {
 	return woodLoft(sides, joints, false)
 }
 
+// woodLoft is a ring of sides about each joint, its frame carried along
+// the stem, slightly lobed in a phase that follows the joint's number or,
+// with followDistance, the distance along the stem.
 func woodLoft(sides int, joints []woodJoint, followDistance bool) alfaLoft {
 	rings := make([][]maths.Vec, len(joints))
 	radial := maths.XAxis
@@ -259,6 +430,7 @@ func woodLoft(sides int, joints []woodJoint, followDistance bool) alfaLoft {
 // small family of tree meshes and instance each tree cheaply.
 type cherryWoodSkin []alfaLoft
 
+// skin is every bough's surface at the cut, in one batch.
 func (wood cherryWoodSkin) skin(fine cut) surface {
 	var all surface
 	for _, bough := range wood {
@@ -267,10 +439,13 @@ func (wood cherryWoodSkin) skin(fine cut) surface {
 	return all
 }
 
+// normals are the bark's creased normals.
 func (cherryWoodSkin) normals(skin surface) [][3]maths.Vec {
 	return geometry.Creased(skin)
 }
 
+// gardenDirection is the level unit direction at an angle about the
+// vertical, from the x axis toward z.
 func gardenDirection(angle float64) maths.Vec {
 	sin, cos := math.Sincos(angle)
 	return maths.V(cos, 0, sin)
@@ -298,8 +473,12 @@ func gardenFlower(dst surface, centre, normal maths.Vec, radius float64, petals 
 	return append(dst, geometry.Loft[face](rings)...)
 }
 
+// basinMeadow is a tile of the basin's lawn: bladed grass with scattered
+// dandelions and clover.
 type basinMeadow struct{}
 
+// The meadow's material slots: three grass tones, the dandelion leaves,
+// the dandelions' rays and disks, and the clover.
 const (
 	grassBright slot = iota
 	grassShade
@@ -310,10 +489,13 @@ const (
 	cloverBloom
 )
 
+// made is the meadow tile at the quick detail.
 func (basinMeadow) made(from seed) (good, error) {
 	return basinMeadow{}.madeAt(from, "quick")
 }
 
+// madeAt is the meadow tile at a detail: more cells close, fewer and
+// wider as a hull, and flowers on all but the hull.
 func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 	plant := good{dressed: basinGrassColours()}
 	plant.dressed[grassLeaves] = plain("dandelion leaves and stems", .077, .168, .035)
@@ -384,6 +566,8 @@ func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 	return plant, nil
 }
 
+// grassBlade is one blade lofted from its root through a bend to its
+// tip, narrowing as it goes, with a little thickness.
 func grassBlade(shapes surface, root, bend, tip, width maths.Vec) surface {
 	thick := width.Scale(.21)
 	up := width.Cross(tip.Sub(root)).Unit().Scale(thick.Len())

@@ -4,8 +4,80 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-type americanElm struct{ autumn, bare bool }
+// americanElm is the open-grown American elm in summer leaf, in autumn
+// colour, or bare. A staged elm keeps the look of its leaf stage too; one
+// with none is drawn as these three always were.
+type americanElm struct {
+	autumn, bare bool
+	look         *stageLook
+}
 
+// elmReused is the elm drawn at each leaf stage the elm rows already
+// draw: american-elm-bare, american-elm and american-elm-autumn.
+var elmReused = map[string]americanElm{LeafDormant: {bare: true},
+	LeafFull: {}, LeafColouring: {autumn: true}}
+
+// elmBud is the authored colour of the elm's swelling buds, a chestnut
+// brown picked by eye.
+var elmBud = leafColour{"swelling elm buds", .29, .19, .11}
+
+// The elm's authored litter: the row of its seed the fallen leaves are
+// drawn from, past the rows its limbs draw, and their full length, that
+// of its crown's leaves.
+const (
+	elmLitterRow    = 90  // the seed row of the fallen leaves
+	elmLitterLength = .14 // metres, a fallen leaf's full length
+	elmKeepDraw     = 7   // the draw that keeps a leaf on a thinning crown
+)
+
+// at is the elm at a leaf stage: a stage an elm row draws is that row;
+// another keeps its look, in autumn colours if its palette is. The
+// elm's flowers are not drawn.
+func (americanElm) at(stage TreeStage) (maker, error) {
+	if err := flowerless(stage); err != nil {
+		return nil, err
+	}
+	if reused, found := elmReused[stage.Leaves]; found {
+		return reused, nil
+	}
+	look := lookAt(stage)
+	return americanElm{autumn: look.palette == paletteAutumn, look: look}, nil
+}
+
+// foliage is the American elm's: deciduous, its flowers not drawn.
+func (americanElm) foliage() Foliage {
+	return Foliage{Species: elmSpecies, Deciduous: true}
+}
+
+// elmRole is the colour role of an elm leaf of a tone: three greens
+// evenly, or in autumn mostly gold, some copper and the last few russet.
+func elmRole(autumn bool, tone float64) int {
+	role := int(tone * 3)
+	if autumn {
+		role = int(tone * 1.55)
+		if tone >= .86 {
+			role = 2
+		}
+	}
+	return role
+}
+
+// holds is whether a leaf, by its seed and its number, is on the elm's
+// crown: every leaf of an unstaged elm, a share of a staged one's.
+func (elm americanElm) holds(leafSeed seed, leaf int) bool {
+	return elm.look.keeps(leafSeed.draw(1, leaf, elmKeepDraw))
+}
+
+// role is the colour role of one of the elm's leaves by its tone; a
+// staged elm in bud has the one role, its bud colour.
+func (elm americanElm) role(tone float64) int {
+	if elm.look.budding() {
+		return 0
+	}
+	return elmRole(elm.autumn, tone)
+}
+
+// made is the elm at the quick detail.
 func (elm americanElm) made(from seed) (good, error) {
 	return elm.madeAt(from, "quick")
 }
@@ -22,6 +94,9 @@ func (elm americanElm) madeAt(from seed, detail string) (good, error) {
 		object.dressed[1] = plain("golden elm leaves", .64, .423, .065)
 		object.dressed[2] = plain("copper red elm leaves", .52, .119, .038)
 		object.dressed[3] = plain("russet elm leaves", .30, .138, .045)
+	}
+	if elm.look.budding() {
+		object.dressed[1] = elmBud.look()
 	}
 	var wood cherryWoodSkin
 	add := func(sides int, path woodPath) {
@@ -81,25 +156,26 @@ func (elm americanElm) madeAt(from seed, detail string) (good, error) {
 					continue
 				}
 				for leaf := range leafCount {
+					if !elm.holds(leafSeed, leaf) {
+						continue
+					}
 					spin := angle + float64(leaf)*2.39996 + .36*leafSeed.swing(1, leaf, 0)
 					dir := gardenDirection(spin)
 					share := (float64(leaf) + .36*leafSeed.draw(1, leaf, 1)) / float64(leafCount)
 					root := base.Add(end.Sub(base).Scale(share)).Add(dir.Scale(.16 + .39*leafSeed.draw(1, leaf, 2))).
 						Add(maths.YAxis.Scale(.48 * leafSeed.swing(1, leaf, 3)))
-					length := .136 + .016*leafSeed.draw(1, leaf, 4)
+					length := elm.look.grown(.136 + .016*leafSeed.draw(1, leaf, 4))
 					forward := dir.Add(maths.YAxis.Scale(.67 * leafSeed.swing(1, leaf, 5))).Unit()
-					tone := leafSeed.draw(1, leaf, 6)
-					role := int(tone * 3)
-					if elm.autumn {
-						role = int(tone * 1.55)
-						if tone >= .86 {
-							role = 2
-						}
-					}
+					role := elm.role(leafSeed.draw(1, leaf, 6))
 					leaves[role] = elmLeaf(leaves[role], root, forward, length)
 				}
 			}
 		}
+	}
+	if elm.look.littered() {
+		groundLeaves(leaves[:], from.sprout(elmLitterRow, 0),
+			litterReach*reach, elmLitterLength, litterCount(detail),
+			func(tone float64) int { return elmRole(true, tone) })
 	}
 	object.parts = append(object.parts, part{shape: wood, space: maths.Local(), of: 0})
 	for i, skin := range leaves {
