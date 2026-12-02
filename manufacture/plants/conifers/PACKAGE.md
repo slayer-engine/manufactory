@@ -17,5 +17,6 @@ a given style and length; `NeedleSkin` builds a needle's triangles;
 `profiles.go` for `Read`.
 
 **Notes.** This is the one conifer path. `recorded_test.go` holds the
-SHA-256 of every conifer the book makes, as `catalogue hash` prints it,
+SHA-256 of every conifer the book makes, as `slayer catalogue hash`
+prints it,
 so a change to the trees shows as a changed line.

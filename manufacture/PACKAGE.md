@@ -11,7 +11,7 @@ plants, animals and more. Animals and plants delegate to the
 subpackages below, which hold the profile books.
 
 **Where it sits.** Called by `session` (44 files), `set` (28),
-`cmd/catalogue`, `job`, `gpu` and `scene/named`. It leans on about 50
+`catalogue`, `job`, `gpu` and `scene/named`. It leans on about 50
 slayer packages: the `manufacture/*` subpackages, `bioforms/*`,
 `materials`, `geom`, `maths` and `scene/*`. Not to be confused with
 `set`, which reads the scene file and names a kind, or `session`.
@@ -34,5 +34,5 @@ each is a few lines that call the family package for callers of
 `manufacture`. `KindOwner` (`kind_owner.go`) says which package builds
 a kind, from the kind's own row, and a test fails for an animal or
 human kind that answers manufacture. `digest.go` is the digest that
-`catalogue hash` records for a kind made from a seed. `kinds.go` says the
+`slayer catalogue hash` records for a kind made from a seed. `kinds.go` says the
 numbers in the rows are fiction unless a row says otherwise.

@@ -18,11 +18,11 @@ func hatzBookWith(t *testing.T, lines string) (*ReptileProfiles, error) {
 	t.Helper()
 	file, raw := EmbeddedReptileBook()
 	anchor := []byte("    phase: 0\n    fold: 0.5\n")
+	if bytes.Count(raw, anchor) != 1 {
+		t.Fatal("missing or repeated pterosaur row fixture")
+	}
 	changed := bytes.Replace(raw, anchor,
 		[]byte("    phase: 0\n"+lines+"    fold: 0.5\n"), 1)
-	if bytes.Equal(raw, changed) {
-		t.Fatal("missing pterosaur row fixture")
-	}
 	return ReadReptileProfiles(file, changed)
 }
 
