@@ -9,7 +9,7 @@ import (
 )
 
 func TestSanOnofreReactorInventory(t *testing.T) {
-	raw, err := os.ReadFile("../sets/san-onofre/reactor.yaml")
+	raw, err := os.ReadFile(movedSet(t, "san-onofre/reactor.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +88,7 @@ func TestDomeSolidIsClosedAndRejectsInvalidThickness(t *testing.T) {
 func TestSanOnofreAssembliesProduceGeometry(t *testing.T) {
 	for _, name := range []string{"site", "reactor", "turbine-generator"} {
 		t.Run(name, func(t *testing.T) {
-			raw, err := os.ReadFile("../sets/san-onofre/" + name + ".yaml")
+			raw, err := os.ReadFile(movedSet(t, "san-onofre/"+name+".yaml"))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -114,7 +114,7 @@ func TestSanOnofreAssembliesProduceGeometry(t *testing.T) {
 }
 
 func TestSanOnofreReactorRejectsMissingSource(t *testing.T) {
-	raw, err := os.ReadFile("../sets/san-onofre/reactor.yaml")
+	raw, err := os.ReadFile(movedSet(t, "san-onofre/reactor.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestSanOnofreReactorRejectsMissingSource(t *testing.T) {
 }
 
 func TestSanOnofreTurbineTrain(t *testing.T) {
-	raw, err := os.ReadFile("../sets/san-onofre/turbine-generator.yaml")
+	raw, err := os.ReadFile(movedSet(t, "san-onofre/turbine-generator.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
