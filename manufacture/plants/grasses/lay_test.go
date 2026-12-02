@@ -28,6 +28,8 @@ const (
 	// unthinnedShare is a share of the reach inside which no tuft is
 	// thinned by its distance. Picked: under the sward's own 0.6.
 	unthinnedShare = 0.55
+	// halfway is the middle of a band, as a share of it.
+	halfway = 0.5 // defined
 )
 
 // testSward is a short dense turf with straw and tussocks, every number
@@ -251,5 +253,34 @@ func TestASwardThatCannotBeMadeIsRefused(t *testing.T) {
 		if !errors.Is(err, grasses.ErrSward) || laid.Tufts() != 0 {
 			t.Errorf("%s: %d tufts, err %v", name, laid.Tufts(), err)
 		}
+	}
+}
+
+// The sward thins across its band: whole inside it, so a square metre
+// there holds more tufts than one in the band's outer half, and none
+// past the reach, where the band ends.
+func TestTheSwardThinsAcrossItsBand(t *testing.T) {
+	sward := testSward()
+	from, until := sward.Thinning()
+	if !(from > 0 && from < until && until == sward.Near) {
+		t.Fatalf("the band runs %v to %v of a reach of %v", from, until,
+			sward.Near)
+	}
+	inner, outer := 0, 0
+	for _, place := range lay(t, sward, slope{share: whole},
+		eyeOver).Places() {
+		switch far := place.Sub(eyeOver).Len(); {
+		case far < from:
+			inner++
+		case far > (from+until)*halfway:
+			outer++
+		}
+	}
+	middle := (from + until) * halfway
+	innerArea := from * from
+	outerArea := until*until - middle*middle
+	if float64(outer)/outerArea >= float64(inner)/innerArea {
+		t.Errorf("%d tufts inside the band and %d in its outer half: no "+
+			"thinning", inner, outer)
 	}
 }

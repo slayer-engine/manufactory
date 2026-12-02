@@ -87,6 +87,13 @@ func Lay(sward Sward, ground Ground, eye maths.Vec) (Laid, error) {
 	return laid, err
 }
 
+// Thinning is the band, metres from the eye, across which the sward's
+// tufts thin from whole to none: what stands on the ground past it is
+// the cover's to carry, eased in across the same band.
+func (sward Sward) Thinning() (from, until float64) {
+	return sward.Near * fadeFrom, sward.Near
+}
+
 // cellOf is the number of the cell a place along one axis is in.
 func cellOf(place, cell float64) int {
 	return int(math.Floor(place / cell))
