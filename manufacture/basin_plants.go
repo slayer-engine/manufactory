@@ -49,20 +49,19 @@ const (
 const cherryFoliage = cherryWhite + cherryAnther + 1
 
 // yoshinoReused is the Yoshino drawn at each stage a Yoshino row already
-// draws: yoshino-cherry-bare, yoshino-cherry and yoshino-cherry-autumn.
+// draws: yoshino-cherry-bare and yoshino-cherry. Colouring is drawn by
+// the staged path, which the autumn row's leaves lacked twigs for.
 var yoshinoReused = map[TreeStage]yoshinoCherry{
 	{Leaves: LeafDormant, Bloom: BloomNone}:   {bare: true},
 	{Leaves: LeafDormant, Bloom: BloomOpen}:   {},
-	{Leaves: LeafColouring, Bloom: BloomNone}: {autumn: true},
 }
 
 // cherryPalettes are a staged Yoshino's leaf colours, at most three to a
 // palette. The autumn three are the autumn row's; the greens, the bud and
-// the opening leaves are authored, by eye. Opening Yoshino leaves run
-// from olive bronze through fresh green to yellow-green, lighter than the
-// summer greens, and glow a little, by leafOutGlow, so that seen from
-// below they stay soft and lit. The bronze is kept near green: redder,
-// among the blossom, it read as autumn.
+// the opening leaves are authored, by eye. Opening leaves run from olive
+// bronze through fresh green to yellow-green, lighter than the summer
+// greens, and glow, by cherryGlow, so that seen from below they stay soft
+// and lit. The bronze is kept near green: redder, it read as autumn.
 var cherryPalettes = map[string][]leafColour{
 	paletteBud: {{"swelling Yoshino buds", .30, .17, .11}},
 	paletteLeafOut: {{"olive bronze Yoshino leaves", .27, .25, .06},
@@ -94,7 +93,16 @@ const (
 	// as light of its own, so a crown seen from below stays soft and lit.
 	// Authored, by eye.
 	leafOutGlow = .25
+	// summerGlow and autumnGlow are the same for a crown in full leaf and
+	// one in its autumn colours. Authored, by eye.
+	summerGlow = .3
+	autumnGlow = .32
 )
+
+// cherryGlow is the share of its colour a leaf of each palette gives
+// back as light; the bud gives none.
+var cherryGlow = map[string]float64{paletteLeafOut: leafOutGlow,
+	paletteGreen: summerGlow, paletteAutumn: autumnGlow}
 
 // at is the Yoshino at a stage: a stage a Yoshino row draws is that row;
 // another keeps its leaf stage's look and its bloom.
@@ -166,9 +174,7 @@ func (tree yoshinoCherry) litter(flowers *cherrySurfaces, leaves []surface,
 func (tree yoshinoCherry) dressLeaves(plant *good, leaves []surface) {
 	for index, colour := range cherryPalettes[tree.look.palette] {
 		look := colour.look()
-		if tree.look.palette == paletteLeafOut {
-			look.Glow = look.Colour.Scale(leafOutGlow)
-		}
+		look.Glow = look.Colour.Scale(cherryGlow[tree.look.palette])
 		plant.dressed[cherryFoliage+slot(index)] = look
 	}
 	for index, shapes := range leaves {
@@ -232,6 +238,7 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 
 	var flowers cherrySurfaces
 	var leaves [leafRoles]surface
+	girth := tree.look.girth()
 	const branches = 11
 	for i := range branches {
 		level := 2 + i/3
@@ -270,7 +277,7 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 				bud := base.Add(splay).Add(maths.V(0, -.16+.50*sub.draw(0, 0, 1), 0))
 
 				join := base.Add(bud.Sub(base).Scale(.58)).Add(maths.V(0, .039*sub.swing(0, 0, 2), 0))
-				addBough(5, woodPath{{base, .0036}, {join, .0022}, {bud, .0009}})
+				addBough(5, woodPath{{base, .0036 * girth}, {join, .0022 * girth}, {bud, .0009 * girth}})
 				for spray := range 5 {
 					spin := fullTurn * sub.draw(3, spray, 0)
 					reach := .048 + .24*sub.draw(3, spray, 1)
@@ -278,7 +285,7 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					pivot := bud.Add(shoot)
 					normal := gardenDirection(spin).Scale(.48).Add(maths.V(0, .66+sub.swing(3, spray, 3), 0)).Unit()
 					if !far {
-						addBough(4, woodPath{{bud, .0026}, {pivot, .0011}})
+						addBough(4, woodPath{{bud, .0026 * girth}, {pivot, .0011 * girth}})
 					}
 					if tree.bare {
 						continue
@@ -297,7 +304,7 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					if tree.look != nil {
 						tree.stagedSpray(&flowers, leaves[:], sub.sprout(5, spray),
 							pivot, normal, !far, detailed, coverage, func(tip maths.Vec) {
-								addBough(4, woodPath{{pivot, .0011}, {tip, .00065}})
+								addBough(4, woodPath{{pivot, .0011 * girth}, {tip, .00065 * girth}})
 							})
 						continue
 					}
@@ -334,7 +341,7 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 func cherryLeafSpray(leaves []surface, from seed, pivot maths.Vec,
 	tree yoshinoCherry, stem func(maths.Vec)) {
 	reach := tree.look.reach()
-	for i := range cherrySprayLeaves {
+	for i := range tree.look.sprayLeaves() {
 		if !tree.look.keeps(from.draw(1, i, cherryKeepDraw)) {
 			continue
 		}
@@ -345,7 +352,7 @@ func cherryLeafSpray(leaves []surface, from seed, pivot maths.Vec,
 			stem(start)
 		}
 		slot := tree.role(from.draw(1, i, 4))
-		length := .081 + .060*from.draw(1, i, 5)
+		length := tree.look.bulky(.081 + .060*from.draw(1, i, 5))
 		if tree.hull {
 			length = tree.look.grownFar(length)
 		} else {
