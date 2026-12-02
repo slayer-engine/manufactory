@@ -32,13 +32,18 @@ const (
 	// halfway is the middle of a band, as a share of it.
 	halfway = 0.5 // defined
 	// waveHeight and waveLength are the curved ground's swell and the
-	// length of one, metres. Picked: a swell that bends as much across a
-	// tuft as made ground does, about two a metre of curvature.
-	waveHeight = 0.05
-	waveLength = 1.0
-	// footBelow is how far under a blade's root plane its foot ring is
-	// taken to lie, metres: half the package's 2 cm sink.
-	footBelow = 0.01
+	// length of one, metres. Picked so the ground bends as made ground
+	// does across a tuft: a curvature of about 25 a metre leaves it 1.5 cm
+	// off a tuft's tangent at 3.5 cm, near the 2 cm sink.
+	waveHeight = 0.025
+	waveLength = 0.2
+	// footReach is the package's widest foot, metres, and footWays how
+	// many ways round it the ground's fall is read. comparableFall is
+	// the least fall the curved ground must show to be as bent as made
+	// ground: half the 2 cm sink.
+	footReach      = 0.035
+	footWays       = 16 // picked
+	comparableFall = 0.01
 	// slopeStep is the step a curved ground's normal is read across,
 	// metres. Picked: a rounding's worth over a millimetre.
 	slopeStep = 1e-5
@@ -144,17 +149,21 @@ func TestEveryRootIsOnTheSlope(t *testing.T) {
 	}
 }
 
-// On ground that swells and bends every way, every placed blade's foot,
-// read from the groups' own meshes where they stand, is under the
-// ground: none stands in the air.
+// On ground that swells and bends every way, as much across a tuft as
+// made ground does, every placed blade's foot, read from the groups' own
+// meshes where they stand, is under the ground: none stands in the air.
 func TestEveryFootIsUnderCurvedGround(t *testing.T) {
 	laid := lay(t, testSward(), groundOf(t, waveHeightAt, whole,
 		everywhere), eyeOver)
-	feet, deepest := 0, 0.0
+	if fall := tangentFall(laid); fall < comparableFall {
+		t.Fatalf("the ground falls at most %v m under a tuft's tangent "+
+			"within its foot, want past %v", fall, comparableFall)
+	}
+	feet, nearest := 0, math.Inf(-1)
 	for _, group := range laid.Groups {
 		for _, member := range group.Members() {
 			for _, corner := range member.Mesh.(*mesh.Mesh).Points() {
-				if corner.Y > -footBelow {
+				if corner.Y >= 0 {
 					continue
 				}
 				placed := member.Space.Out(corner)
@@ -163,14 +172,35 @@ func TestEveryFootIsUnderCurvedGround(t *testing.T) {
 					t.Fatalf("a foot at %v stands %v m in the air", placed,
 						above)
 				}
-				feet, deepest = feet+1, min(deepest, above)
+				feet, nearest = feet+1, max(nearest, above)
 			}
 		}
 	}
 	if feet == 0 {
 		t.Fatal("no foot was read")
 	}
-	t.Logf("%d feet, the deepest %.4f m under the ground", feet, deepest)
+	t.Logf("%d feet, the nearest %.4f m under the ground; the ground "+
+		"falls %.4f m under a tuft's tangent", feet, nearest,
+		tangentFall(laid))
+}
+
+// tangentFall is the most the curved ground falls under a laid tuft's
+// tangent plane anywhere within a tuft's foot: how far a root there
+// would stand in the air with no sink.
+func tangentFall(laid grasses.Laid) float64 {
+	most := 0.0
+	for _, origin := range laid.Places() {
+		normal := normalOf(waveHeightAt, origin.X, origin.Z)
+		for way := range footWays {
+			turn := 2 * math.Pi * float64(way) / footWays
+			x := origin.X + footReach*math.Cos(turn)
+			z := origin.Z + footReach*math.Sin(turn)
+			along := maths.V(x-origin.X, 0, z-origin.Z)
+			tangent := origin.Y - along.Dot(normal)/normal.Y
+			most = max(most, tangent-waveHeightAt(x, z))
+		}
+	}
+	return most
 }
 
 // The same sward, ground and eye lay the same blades in the same places,
@@ -330,6 +360,35 @@ func TestTuftsShareTheirMeshes(t *testing.T) {
 		if group.StoredFaces()*2 > group.FaceCount() {
 			t.Errorf("slot %d stores %d of its %d faces", slot,
 				group.StoredFaces(), group.FaceCount())
+		}
+	}
+}
+
+// The tallest blade is the tussocks' height strayed up by the spread
+// where the sward has tussocks taller than its height, and the sward's
+// own height strayed up where it has none.
+func TestTallestIsTheTallestBladeAllowed(t *testing.T) {
+	sward := testSward()
+	if got, want := sward.Tallest(),
+		sward.TussockHeight*(1+sward.Spread); got != want {
+		t.Errorf("with tussocks the tallest is %v, want %v", got, want)
+	}
+	sward.Tussocks = 0
+	if got, want := sward.Tallest(),
+		sward.Height*(1+sward.Spread); got != want {
+		t.Errorf("with no tussocks the tallest is %v, want %v", got, want)
+	}
+	sward.Tussocks = 1
+	for _, group := range lay(t, sward, slopeOf(t, whole),
+		eyeOver).Groups {
+		if group == nil {
+			continue
+		}
+		for _, corner := range group.Member(0).Mesh.(*mesh.Mesh).Points() {
+			if corner.Y > sward.Tallest() {
+				t.Fatalf("a blade reaches %v up, past the tallest %v",
+					corner.Y, sward.Tallest())
+			}
 		}
 	}
 }
