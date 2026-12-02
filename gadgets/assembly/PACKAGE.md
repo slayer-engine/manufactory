@@ -6,7 +6,10 @@ cylinder role, fit report, FitIssue, local frame, pose, assembly check
 **What it is.** Verifies solved mechanisms in their local frame. It
 holds the types for attachments, cylinders (with a role such as `Pin`),
 a `FitReport` made of `FitIssue`s, and `Rigid`, which tests that a frame
-is rigid. It checks fit; it does not make geometry.
+is rigid. It checks fit; it does not make geometry. It also keeps
+`gadget-assembly.schema.json`, the schema of the profiles `manufacture`
+reads assemblies from and makes their parts by; the notes on lamps and
+bulbs below are that schema's, and `manufacture` makes what they say.
 
 **Where it sits.** Used by `manufacture` and `vaults/gadget`. It leans
 only on `maths`. Not to be confused with `manufacture`, which builds the
@@ -16,9 +19,15 @@ parts it checks.
 checks; `pose.go`.
 
 **Lamps.** A part with a `solid` may carry `lamp: {kelvin, watts}`: a
-black body at that heat giving that power every way from the part's
-middle, one light for each repeat. The part wears glowing glass in place
-of its finish; a lamp on or under a joint is refused.
+black body of 1000 to 10000 kelvin shining every way from the part's
+middle, one light for each repeat. `watts` is not a power. It is the
+lamp's strength in the kit's relative light, 0.1 luminance at a metre a
+watt, and is not scaled by the picture's exposure: 40 is luminance 4.
+
+The part wears glowing glass in place of its finish, which is still
+required. The glass has no colour of its own: it glows with its own
+lamp's light alone. A lamp on or under a joint is refused, and so is one
+on a solid under 2 cm across at its narrowest, as the part stands.
 
 ```yaml
 - {id: bulb, at: [0.4, 2.06, 0], rotate-deg: [-90, 0, 0],

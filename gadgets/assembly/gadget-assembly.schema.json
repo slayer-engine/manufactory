@@ -173,11 +173,11 @@
       "unevaluatedProperties": false
     },
     "lamp": {
-      "description": "A black body at kelvin giving watts every way from the part's middle; the part wears glowing glass. Refused on a moving part.",
+      "description": "A black body at kelvin shining every way from the part's middle; the part wears glowing glass in place of its finish, which is still required. Refused on a moving part, and on a solid under 2 cm across at its narrowest as the part stands.",
       "type": "object", "required": ["kelvin", "watts"], "additionalProperties": false,
       "properties": {
         "kelvin": {"type": "number", "minimum": 1000, "maximum": 10000},
-        "watts": {"type": "number", "exclusiveMinimum": 0, "maximum": 5000}
+        "watts": {"description": "The lamp's strength in the kit's relative light, 0.1 luminance at a metre a watt, not scaled by exposure: not a power.", "type": "number", "exclusiveMinimum": 0, "maximum": 5000}
       }
     },
     "parts": {
