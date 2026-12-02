@@ -14,6 +14,8 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
+// validate is why a solid cannot be made: an unknown finish, a field its
+// kind does not take, or sizes its kind cannot have; or nothing.
 func (solid mechanismSolid) validate() error {
 	if _, known := mechanismFinishes[solid.Finish]; !known {
 		return fmt.Errorf("unknown finish %q", solid.Finish)
@@ -60,10 +62,15 @@ func (solid mechanismSolid) validate() error {
 				return nil
 			}
 		}
+	case "bulb":
+		if solid.validBulb() {
+			return nil
+		}
 	}
 	return fmt.Errorf("invalid %q dimensions", solid.Kind)
 }
 
+// skin is the solid's surface in its own space, cut so finely.
 func (solid mechanismSolid) skin(fine cut) surface {
 	switch solid.Kind {
 	case "rotary-rotor":
@@ -95,6 +102,8 @@ func (solid mechanismSolid) skin(fine cut) surface {
 			placed(maths.NewSubspace(maths.Vec{}, maths.Rotation(maths.XAxis, math.Pi/2), 1))
 	case "dome":
 		return solid.dome(fine)
+	case "bulb":
+		return solid.bulb(fine)
 	default:
 		return solid.ring(fine)
 	}
@@ -165,6 +174,7 @@ func (solid mechanismSolid) ring(fine cut) surface {
 	return outwardMechanismSkin(skin)
 }
 
+// outwardMechanismSkin is a closed skin with its faces turned to face out.
 func outwardMechanismSkin(skin surface) surface {
 	if geometry.Volume(skin) < 0 {
 		for i := range skin {
@@ -174,6 +184,7 @@ func outwardMechanismSkin(skin surface) surface {
 	return skin
 }
 
+// mechanismBoxCorners is a box's eight corners.
 func mechanismBoxCorners(box maths.Box) [8]maths.Vec {
 	var corners [8]maths.Vec
 	for i := range corners {
@@ -192,6 +203,8 @@ func mechanismBoxCorners(box maths.Box) [8]maths.Vec {
 	return corners
 }
 
+// swept is the box a part fills through all its motion, in the
+// assembly's space: its solid's box, widened by each joint above it.
 func (part mechanismPart) swept() maths.Box {
 	solid := part.solid
 	radius := maths.V(solid.Radius, solid.Radius, solid.Length/2)
@@ -212,7 +225,7 @@ func (part mechanismPart) swept() maths.Box {
 		box.Min.Y = 0
 		box.Max.Y *= 2
 	}
-	if solid.Kind == "dome" {
+	if solid.Kind == "dome" || solid.Kind == "bulb" {
 		box.Min.Z = 0
 		box.Max.Z = solid.Length
 	}
@@ -243,10 +256,14 @@ func (part mechanismPart) swept() maths.Box {
 	return box
 }
 
+// extent is the box the view's parts sweep, whatever the seed.
 func (view mechanismView) extent(seed) (maths.Box, error) { return view.bounds, nil }
 
+// made is the view made quick.
 func (view mechanismView) made(from seed) (good, error) { return view.madeAt(from, "quick") }
 
+// madeAt is the view made at a detail: a thing for each part in its
+// finish, sharing meshes and materials, and the lights of its lamps.
 func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -262,6 +279,7 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	finishes[mechanismSea] = &thing.Material{Name: "sea colour proxy", Colour: maths.RGB(.035, .19, .20), Gloss: .25}
 	prototypes := map[mechanismSolid]shape.Shape{}
 	woods := map[mechanismSolid]*thing.Material{}
+	glasses := map[lampGlassKey]*thing.Material{}
 	made := good{extent: &view.bounds, native: make([]thing.Thing, 0, len(view.parts))}
 	for _, part := range view.parts {
 		mesh := prototypes[part.solid]
@@ -280,6 +298,13 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 				woods[part.solid] = grown.sawn(part.solid)
 			}
 			worn = woods[part.solid]
+		}
+		if part.lamp != nil {
+			var err error
+			made, worn, err = part.lighting(made, glasses)
+			if err != nil {
+				return good{}, fmt.Errorf("%s/%s: %w", view.name, part.path, err)
+			}
 		}
 		made.native = append(made.native, thing.Thing{Shape: mesh, Material: worn, Motion: part.motion})
 	}
@@ -341,6 +366,8 @@ func (view mechanismView) PoseAt(t time.Duration) (assembly.SolvedPose, error) {
 	return solved, nil
 }
 
+// MountsAndBounds is the view's mounting frames where they stand at the
+// start of an interval, and the box its parts sweep.
 func (view mechanismView) MountsAndBounds(t0, t1 time.Duration) (assembly.MountAndBounds, error) {
 	if t0 > t1 {
 		return assembly.MountAndBounds{}, fmt.Errorf("reversed assembly interval")
@@ -375,8 +402,11 @@ func (solid mechanismSolid) helix() surface {
 	return outwardMechanismSkin(geometry.Loft[face](rings))
 }
 
+// gearModule is a gear's pitch diameter over its teeth.
 func (solid mechanismSolid) gearModule() float64 { return 2 * solid.Radius / float64(solid.Teeth) }
 
+// gearOuter is the furthest a gear reaches from its axis: its rim, or the
+// tips of its teeth.
 func (solid mechanismSolid) gearOuter() float64 {
 	if solid.Rim != 0 {
 		return solid.Rim
@@ -384,6 +414,8 @@ func (solid mechanismSolid) gearOuter() float64 {
 	return solid.Radius + .8*solid.gearModule()
 }
 
+// validGear is whether a gear's teeth, radius, length and bore or rim
+// make one.
 func (solid mechanismSolid) validGear() bool {
 	positive := func(v float64) bool { return v >= .00001 && v <= 1000 }
 	if solid.Teeth < 6 || solid.Teeth > 160 || !positive(solid.Length) || !positive(solid.Radius) ||
