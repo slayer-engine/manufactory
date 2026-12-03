@@ -305,6 +305,11 @@ numbers:
   says: share of the trunk radius, from its axis, a prop root starts at
   kind: picked
   by: mangrove study, 2026-11-20
+- name: buttress-start-share
+  value: 0.35
+  says: share of the bole's reach from the trunk's axis, its stems' spread and radius, at which a buttress root leaves it, inside the bark
+  kind: picked
+  by: weeping willow study, 2026-12-03
 - name: maximum-burls
   value: 16
   says: most burls one stem of a bole carries
@@ -356,10 +361,10 @@ numbers:
   kind: picked
   by: weeping willow study, 2026-12-02
 - name: shoot-length-variation
-  value: 0.5
-  says: most share by which the seed shortens a shoot from the drop under it
+  value: 0.35
+  says: most share by which the seed shortens a shoot from the drop under it; less than half, so the curtain hangs full and its hem is ragged, not torn
   kind: picked
-  by: weeping willow study, 2026-12-02
+  by: weeping willow study, 2026-12-03
 - name: shoot-heading-variation-deg
   value: 50
   says: most degrees a shoot's arch strays either side of the way its tip runs
