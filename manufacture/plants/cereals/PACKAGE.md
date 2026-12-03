@@ -10,8 +10,10 @@ parts and its colours; `On` is how far it has grown on a day of the year:
 bare, seedling, knee-high, green, tasselled, ripe or stubble.
 
 A plant is a stalk with nodes, strap leaves alternate in two ranks, folded
-along the midrib and waved at the edge, a tassel and ears in husk with
-their silks, or a cut stalk with a leaf or two.
+along the midrib and waved at the edge, a tassel whose spike and branches
+are beaded with spikelets, and ears in husk close along the stalk with
+their flags and silks out of the tip, hanging on their shanks once ripe;
+or a cut stalk with a leaf or two.
 
 `Lay` stands a `Field` on
 a `Ground`: a plant at each place of its rows inside its outline, founded

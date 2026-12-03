@@ -60,7 +60,9 @@ const (
 	demoSteps, quickSteps, hullSteps       = 10, 5, 3
 	demoAcross, quickAcross, hullAcross    = 5, 3, 2
 	demoBranches, quickBranches, noneDrawn = 1, 0.35, 0
-	demoSilks, quickSilks                  = 1, 0.3
+	demoSilks, quickSilks                  = 1, 0.5
+	demoSpikelets, quickSpikelets          = 1, 0.35
+	demoFlags, quickFlags                  = 1, 1
 )
 
 // the points across a leaf, by what they draw
@@ -77,12 +79,23 @@ const (
 	// foot. Picked: a stalk's foot stands under ground sloping 1 in 0.3
 	// across it, and under made ground's bends across a few centimetres.
 	sink = 0.05
-	// shankShare is a shank's radius as a share of its ear's; silkRadius
-	// the radius a drawn silk stands for a bunch of them, metres; and
+	// shankShare is a shank's radius as a share of its ear's, and
 	// silkDroop how far, degrees, a silk bends down by its end. Picked.
 	shankShare = 0.3
-	silkRadius = 0.0012
 	silkDroop  = 70
+	// flagBend is how far, degrees, a flag bends on down by its tip,
+	// flagWidest the share of its length at which it is widest, its foot
+	// as wide, and flagDraws the first draw of a flag, past every silk's.
+	// Picked.
+	flagBend   = 40
+	flagWidest = 0.1
+	flagDraws  = drawSilk + mostCount
+	// spikeletMiddle is where along a spikelet it is thickest and
+	// spikeletFoot how thick its foot is, as shares; branchBare the share
+	// of a branch, from its foot, that bears no spikelet. Picked.
+	spikeletFoot   = 0.5
+	spikeletMiddle = 0.5
+	branchBare     = 0.1
 	// silkSpread is the most, degrees, a silk turns aside from its ear,
 	// and drySilk the share of its length a dry silk keeps. Picked.
 	silkSpread = 50
@@ -133,11 +146,12 @@ const (
 
 // huskAt and huskWidth are where along an ear in its husk its rings stand,
 // as shares of its length, and how wide each is as a share of its radius:
-// narrow at the shank, full in the middle and to a point at the tip.
-// Picked by eye.
+// a husk wrapped about its shank at its foot, full most of its length and
+// drawn in to a blunt twist at its tip, where the flags and silks come
+// out. Picked by eye.
 var (
 	huskAt    = []float64{0, 0.12, 0.45, 0.75, 0.92, 1}
-	huskWidth = []float64{0.55, 0.95, 1, 0.85, 0.45, 0.08}
+	huskWidth = []float64{0.7, 0.95, 1, 0.92, 0.6, 0.22}
 )
 
 // the parts of a plant whose draws are their own
@@ -163,21 +177,25 @@ const (
 
 // detail is how finely a level draws a plant: the sides round a stalk or
 // husk, the steps along a leaf, the points across one, the shares of the
-// tassel's branches and the ear's silks drawn, and whether nodes show.
+// tassel's branches and spikelets and the ear's silks and flags drawn,
+// and whether nodes show.
 type detail struct {
-	sides, steps, across int
-	branches, silks      float64
-	nodes                bool
+	sides, steps, across              int
+	branches, spikelets, silks, flags float64
+	nodes                             bool
 }
 
 // details is each level's detail.
 var details = [levels]detail{
 	Demo: {sides: demoSides, steps: demoSteps, across: demoAcross,
-		branches: demoBranches, silks: demoSilks, nodes: true},
+		branches: demoBranches, spikelets: demoSpikelets, silks: demoSilks,
+		flags: demoFlags, nodes: true},
 	Quick: {sides: quickSides, steps: quickSteps, across: quickAcross,
-		branches: quickBranches, silks: quickSilks},
+		branches: quickBranches, spikelets: quickSpikelets, silks: quickSilks,
+		flags: quickFlags},
 	Hull: {sides: hullSides, steps: hullSteps, across: hullAcross,
-		branches: noneDrawn, silks: noneDrawn},
+		branches: noneDrawn, spikelets: noneDrawn, silks: noneDrawn,
+		flags: noneDrawn},
 }
 
 // maker draws the plants of one profile at one growth and one level, each
@@ -446,8 +464,9 @@ func (making maker) across(centre, way, side maths.Vec, shape leafShape,
 	return points
 }
 
-// tassel lofts a tassel on the stalk's top: its spike, and its branches
-// about the spike's foot as many as the level draws.
+// tassel lofts a tassel on the stalk's top: its spike, beaded with
+// spikelets above its branches, and its branches about the spike's foot
+// as many as the level draws, each beaded with spikelets past its foot.
 func (making maker) tassel(made *plant, variant int, stalk stalkShape) {
 	tassel, sides := making.profile.Tassel, making.detail.sides
 	slot := making.dried(SlotTassel, SlotDryTassel)
@@ -458,6 +477,7 @@ func (making maker) tassel(made *plant, variant int, stalk stalkShape) {
 		spikeSteps)
 	made.skins[slot] = tube(made.skins[slot], spike,
 		tapered(tassel.Radius, spikeTip, len(spike)), sides)
+	made.skins[slot] = making.spikelets(made.skins[slot], spike, branchFoot)
 	count := int(math.Round(float64(tassel.Branches) * making.detail.branches))
 	tip := spike[len(spike)-1]
 	for branch := range count {
@@ -469,7 +489,53 @@ func (making maker) tassel(made *plant, variant int, stalk stalkShape) {
 			arcPower, tassel.BranchLength, branchSteps)
 		made.skins[slot] = tube(made.skins[slot], path,
 			tapered(tassel.Radius*branchShare, spikeTip, len(path)), hullSides)
+		made.skins[slot] = making.spikelets(made.skins[slot], path, branchBare)
 	}
+}
+
+// spikelets beads a spike or a branch with as many of the profile's
+// spikelets as the level draws, evenly from a share of the way along it
+// to its tip, turning round it by the golden angle so no two line up.
+func (making maker) spikelets(skin [][3]maths.Vec, path []maths.Vec,
+	from float64) [][3]maths.Vec {
+	tassel := making.profile.Tassel
+	count := int(math.Round(float64(tassel.Spikelets) *
+		making.detail.spikelets))
+	for spikelet := range count {
+		along := from + (whole-from)*(float64(spikelet)+half)/float64(count)
+		at, way := pointAlong(path, along)
+		skin = making.spikelet(skin, at, way, goldenTurn*float64(spikelet))
+	}
+	return skin
+}
+
+// spikelet lofts one spikelet: a spindle from the side of its branch at a
+// point, turned round the branch's way by an angle, radians, pointing on
+// toward the branch's tip and leaning out from it by the profile's rise.
+func (making maker) spikelet(skin [][3]maths.Vec, at, way maths.Vec,
+	turn float64) [][3]maths.Vec {
+	tassel := making.profile.Tassel
+	first, second := squareTo(way)
+	out := first.Scale(math.Cos(turn)).Add(second.Scale(math.Sin(turn)))
+	rise := tassel.SpikeletRise * maths.Degree
+	toward := way.Scale(math.Cos(rise)).Add(out.Scale(math.Sin(rise)))
+	foot := at.Add(out.Scale(tassel.Radius * branchShare))
+	path := []maths.Vec{foot,
+		foot.Add(toward.Scale(tassel.SpikeletLength * spikeletMiddle)),
+		foot.Add(toward.Scale(tassel.SpikeletLength))}
+	radius := tassel.SpikeletRadius
+	return tube(skin, path, []float64{radius * spikeletFoot, radius,
+		radius * spikeTip}, hullSides)
+}
+
+// pointAlong is the point a share of the way along a path of even steps,
+// and the way the path runs there.
+func pointAlong(path []maths.Vec, along float64) (maths.Vec, maths.Vec) {
+	last := len(path) - 1
+	place := min(max(along, 0), whole) * float64(last)
+	step := min(int(place), last-1)
+	way := path[step+1].Sub(path[step])
+	return path[step].Add(way.Scale(place - float64(step))), way.Unit()
 }
 
 // ears stands a plant's ear at its ear node, and a second a node below on
@@ -486,29 +552,66 @@ func (making maker) ears(made *plant, variant int, stalk stalkShape) {
 	}
 }
 
-// ear lofts one ear at a node: its shank out from the stalk, the husk
-// about it, pointing up while green and hanging as it ripens, and its
-// silks out of the husk's tip.
+// ear lofts one ear at a node: in its husk close along the stalk while
+// green, its husk leaves wrapping its shank, and hanging as it ripens on
+// its shank, shown as far as it has hung; then its flags and its silks
+// out of the husk's tip.
 func (making maker) ear(made *plant, variant, node int, stalk stalkShape) {
 	ears, sides := making.profile.Ears, making.detail.sides
 	slot := making.dried(SlotHusk, SlotDryHusk)
 	height := making.profile.nodeAt(node, stalk)
 	out := making.azimuth(variant, node)
-	angle := (ears.Rise + (ears.Hung-ears.Rise)*
-		maths.Smooth(0, ears.HangBy, making.growth.Ripened)) * maths.Degree
+	hung := maths.Smooth(0, ears.HangBy, making.growth.Ripened)
+	angle := (ears.Rise + (ears.Hung-ears.Rise)*hung) * maths.Degree
 	way := bearing(out, angle)
 	foot := out.Scale(radiusAt(stalk, height)).Add(maths.YAxis.Scale(height))
-	husk := foot.Add(way.Scale(ears.Shank))
-	shank := ears.Radius * shankShare
-	made.skins[slot] = tube(made.skins[slot], []maths.Vec{foot, husk},
-		[]float64{shank, shank}, sides)
+	husk := foot.Add(way.Scale(ears.Shank * hung))
+	if hung > 0 {
+		shank := ears.Radius * shankShare
+		made.skins[slot] = tube(made.skins[slot], []maths.Vec{foot, husk},
+			[]float64{shank, shank}, sides)
+	}
+	var tip maths.Vec
+	made.skins[slot], tip = making.husk(made.skins[slot], husk, way)
+	making.flags(made, variant, node, tip, out, angle)
+	making.silks(made, variant, node, tip, out, angle)
+}
+
+// husk lofts an ear in its husk from its foot along a way, and is the
+// husk's tip.
+func (making maker) husk(skin [][3]maths.Vec, foot,
+	way maths.Vec) ([][3]maths.Vec, maths.Vec) {
+	ears := making.profile.Ears
 	path, radii := make([]maths.Vec, len(huskAt)), make([]float64, len(huskAt))
 	for at, along := range huskAt {
-		path[at] = husk.Add(way.Scale(ears.Length * along))
+		path[at] = foot.Add(way.Scale(ears.Length * along))
 		radii[at] = ears.Radius * huskWidth[at]
 	}
-	made.skins[slot] = tube(made.skins[slot], path, radii, sides)
-	making.silks(made, variant, node, path[len(path)-1], out, angle)
+	return tube(skin, path, radii, making.detail.sides), path[len(path)-1]
+}
+
+// flags lays an ear's flags out of its husk's tip, as many as the level
+// draws: short narrow blades carrying on the way the ear points, each
+// splayed from it by up to the profile's spread up or down and to either
+// side, and bending on down, of the husk's colour.
+func (making maker) flags(made *plant, variant, node int, tip,
+	out maths.Vec, angle float64) {
+	ears := making.profile.Ears
+	slot := making.dried(SlotHusk, SlotDryHusk)
+	count := int(math.Round(float64(ears.Flags) * making.detail.flags))
+	draw := making.draws(variant, earPart+node)
+	spread := func(which int) float64 {
+		return ears.FlagSpread * maths.Degree * (twice*draw(which) - whole)
+	}
+	for flag := range count {
+		first := flagDraws + twice*flag
+		made.skins[slot] = making.leaf(made.skins[slot], leafShape{
+			out:  maths.Rotation(maths.YAxis, spread(first)).Out(out),
+			base: tip, rise: angle + spread(first+1),
+			bend: flagBend * maths.Degree, power: whole,
+			length: ears.FlagLength, width: ears.FlagWidth, collar: whole,
+			widest: flagWidest, slot: slot})
+	}
 }
 
 // silks lays an ear's silks out of its husk's tip, carrying on the way
@@ -532,7 +635,7 @@ func (making maker) silks(made *plant, variant, node int, tip,
 		path := arc(tip, way, angle, silkDroop*maths.Degree, arcPower, length,
 			silkSteps)
 		made.skins[slot] = tube(made.skins[slot], path,
-			tapered(silkRadius, spikeTip, len(path)), silkSides)
+			tapered(ears.SilkRadius, spikeTip, len(path)), silkSides)
 	}
 }
 

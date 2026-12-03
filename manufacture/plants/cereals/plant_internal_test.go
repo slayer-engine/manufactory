@@ -122,6 +122,101 @@ func TestRipeEarsHangAndGreenEarsStand(t *testing.T) {
 	}
 }
 
+// A tasselled plant's spike and every branch the level draws are beaded
+// with the profile's spikelets at demo, a share of them at quick; anti: a
+// hull's tassel bears none.
+func TestTasselsAreBeadedWithSpikelets(t *testing.T) {
+	growth := carriedMaize(t).On(time.July, 30)
+	for _, level := range []int{Demo, Quick, Hull} {
+		beaded := grownAt(t, growth, level)
+		bare := beaded
+		bare.profile.Tassel.Spikelets = 0
+		tassel, drawn := beaded.profile.Tassel, details[level]
+		branches := math.Round(float64(tassel.Branches) * drawn.branches)
+		each := math.Round(float64(tassel.Spikelets) * drawn.spikelets)
+		one := len(beaded.spikelet(nil, maths.V(0, 0, 0), maths.YAxis, 0))
+		added := len(beaded.plant(0).skins[SlotTassel]) -
+			len(bare.plant(0).skins[SlotTassel])
+		if want := (branches + 1) * each * float64(one); float64(added) != want {
+			t.Errorf("%s: the spikelets add %d faces, want %v",
+				LevelNames[level], added, want)
+		}
+		if level == Hull && added != 0 {
+			t.Errorf("a hull's tassel bears %d faces of spikelets", added)
+		}
+	}
+}
+
+// A green ear's husk starts at its node, close along the stalk, so no
+// point of it stands farther from the node than the ear's length but its
+// flags', which carry on past that by no more than their length; anti:
+// with no flags the husk ends there; a ripe ear hangs on its shank, past
+// both.
+func TestAGreenEarHugsItsStalkAndARipeOneHangsOnItsShank(t *testing.T) {
+	profile := carriedMaize(t)
+	ears := profile.Ears
+	husk := ears.Length + ears.Radius
+	flagged := husk + ears.FlagLength + ears.FlagWidth
+	green, ripe := profile.On(time.July, 30), profile.On(time.September, 23)
+	for name, each := range map[string]struct {
+		growth      Growth
+		flags       int
+		least, most float64
+	}{
+		"green":          {green, ears.Flags, husk, flagged},
+		"green and bare": {green, 0, 0, husk},
+		"ripe":           {ripe, ears.Flags, flagged, math.Inf(1)},
+	} {
+		making := grownAt(t, each.growth, Demo)
+		making.profile.Ears.Second, making.profile.Ears.Flags = 0, each.flags
+		farthest := farthestFromTheEarsNode(making)
+		if farthest <= each.least || farthest > each.most {
+			t.Errorf("%s: the husk reaches %v m from its node, want past %v "+
+				"and within %v", name, farthest, each.least, each.most)
+		}
+	}
+}
+
+// farthestFromTheEarsNode is how far from the ear's node, on the side of
+// the stalk it stands out from, the farthest point of a plant's husks is.
+func farthestFromTheEarsNode(making maker) float64 {
+	stalk, node := making.stalkOf(0), making.profile.Ears.Node
+	height := making.profile.nodeAt(node, stalk)
+	foot := making.azimuth(0, node).Scale(radiusAt(stalk, height)).
+		Add(maths.YAxis.Scale(height))
+	farthest := 0.0
+	for _, face := range making.plant(0).skins[making.dried(SlotHusk,
+		SlotDryHusk)] {
+		for _, point := range face {
+			farthest = max(farthest, point.Sub(foot).Len())
+		}
+	}
+	return farthest
+}
+
+// Every silk the profile says is drawn at demo and half of them at quick;
+// anti: a hull draws none.
+func TestSilksAreDrawnAsTheProfileSays(t *testing.T) {
+	growth := carriedMaize(t).On(time.July, 30)
+	for level, share := range map[int]float64{Demo: whole, Quick: half,
+		Hull: 0} {
+		making := grownAt(t, growth, level)
+		making.profile.Ears.Second = 0
+		ears := making.profile.Ears
+		path := arc(maths.V(0, 0, 0), maths.XAxis, 0, 0, arcPower, ears.Silk,
+			silkSteps)
+		one := len(tube(nil, path, tapered(ears.SilkRadius, spikeTip,
+			len(path)), silkSides))
+		made := making.plant(0)
+		drawn := len(made.skins[SlotSilk]) + len(made.skins[SlotDrySilk])
+		want := math.Round(float64(ears.Silks)*share) * float64(one)
+		if float64(drawn) != want {
+			t.Errorf("%s draws %d faces of silk, want %v", LevelNames[level],
+				drawn, want)
+		}
+	}
+}
+
 // A seedling shows a few leaves and stands a hand high, and has no
 // tassel and no ear.
 func TestASeedlingIsSmall(t *testing.T) {
