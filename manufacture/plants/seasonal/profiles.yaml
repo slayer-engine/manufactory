@@ -1272,19 +1272,22 @@ profiles:
   leaf-pairs: 8
   rosette-leaves: 0
   rosette-angle: 70
-  # roots: the flared foot of an old willow, a few low buttresses; counts
-  # and sizes picked
+  # roots: the flared foot of an old willow, seven to ten buttresses that
+  # leave the bole 0.5 to 1.1 m up, 0.2 m in radius there, and go straight
+  # into the ground 0.5 to 0.6 m past its bark, thinning to a third;
+  # counts and sizes picked by eye, after the first draw's arching props
+  # read as legs
   roots:
-    habit: prop
+    habit: buttress
     count:
-      minimum: 4
-      maximum: 7
+      minimum: 7
+      maximum: 10
     height:
-      minimum: 0.35
-      maximum: 0.7
-    radius: 0.12
-    tip: 0.5
-    spread: 0.06
+      minimum: 0.5
+      maximum: 1.1
+    radius: 0.2
+    tip: 0.3
+    spread: 0.03
   # bole: leaning by about a fifth of its height, and knobbed with burls;
   # picked for "short, thick, gnarled, leaning"
   bole:
@@ -1293,15 +1296,17 @@ profiles:
       minimum: 3
       maximum: 6
     burl: 0.45
-  # weeping: sixteen shoots from each tip, hanging to a metre over the
-  # ground, from 1 to 9 m long, a leaf every 3.5 cm; all picked for
-  # "curtains nearly to the ground"
+  # weeping: thirty-two shoots from each tip, hanging to a metre over the
+  # ground, from 1 to 11 m long, a leaf every 3.5 cm; all picked for
+  # "curtains nearly to the ground", the shoots doubled after the first
+  # draw's spring curtain was thin, and lengthened so the crown's highest
+  # tips hang to the ground too
   weeping:
-    shoots: 16
+    shoots: 32
     arch: 1.2
     clearance: 1.0
     shortest: 1.0
-    longest: 9.0
+    longest: 11.0
     spacing: 0.035
     radius: 0.003
   kind: salix-sepulcralis
