@@ -22,8 +22,6 @@ import (
 // reference, plants.ces.ncsu.edu/plants/jacaranda-mimosifolia/. Where a
 // number is picked inside those ranges, its line says so.
 const (
-	// jacarandaFork is the height of the trunk's first fork, picked low.
-	jacarandaFork = 1.8
 	// jacarandaTrunk is the trunk's radius at its foot, picked, and
 	// jacarandaSink how far its foot starts under the ground.
 	jacarandaTrunk = .2
@@ -44,27 +42,57 @@ const (
 )
 
 // How the jacaranda branches, picked by eye for a crown about 8 m tall
-// and 10 m across: its scaffold limbs from the fork, from the least to
-// the most; the orders of limbs, the scaffolds' the first and the twigs'
-// the last; a scaffold's length, and the share each order keeps of its
-// parent's, strayed by a share; the chance a fork is of three limbs, not
-// two; how many steps a limb is drawn in; how far the trunk leans.
+// and 10 m across: its scaffold limbs up the trunk, from the least to the
+// most, the first so high and each next so far above it; the orders of
+// limbs, the scaffolds' the first and the twigs' the last; a scaffold's
+// length; the share a fork's leader keeps of its parent's length, and its
+// side limb's, strayed by a share.
+//
+// Then how many steps a limb is drawn in; how far the trunk leans; the
+// least and the most share of its parent's cross-section a fork's side
+// limb takes; and how far a side limb starts back inside its parent, as a
+// share of the parent's radius, so it leaves through a collar.
 const (
-	jacarandaLeastLimbs  = 3
-	jacarandaMostLimbs   = 5
-	jacarandaOrders      = 5
-	jacarandaLimbLength  = 2.6
-	jacarandaShortening  = .72
-	jacarandaLengthStray = .1
-	jacarandaThreeFork   = .3
-	jacarandaJoints      = 6
-	jacarandaTrunkLean   = .08
+	jacarandaLeastLimbs    = 3
+	jacarandaMostLimbs     = 5
+	jacarandaFirstLimb     = 1.4
+	jacarandaTrunkStep     = .3
+	jacarandaOrders        = 6
+	jacarandaLimbLength    = 2.4
+	jacarandaLeaderShorter = .74
+	jacarandaSideShorter   = .62
+	jacarandaLengthStray   = .1
+	jacarandaJoints        = 6
+	jacarandaTrunkLean     = .08
+	jacarandaSideLeast     = .3
+	jacarandaSideMost      = .45
+	jacarandaCollar        = .6
+)
+
+// How a fork divides, in radians but where said. The pipe rule: the
+// children's radii, each raised to the exponent, sum to the parent's, so
+// a trunk never narrows into its limbs; 2 is Leonardo's rule of areas,
+// and measured trees run from about 2 to 3.
+//
+// Recalled, not read: en.wikipedia.org/wiki/Pipe_model_theory, and Eloy,
+// "Leonardo's rule, self-similarity, and wind-induced stresses in trees",
+// Physical Review Letters 107, 2011.
+//
+// A fork's leader carries on, turned only so far from its parent's way;
+// the trunk leans so far from each scaffold that leaves it; and the
+// scaffolds turn about the trunk by the golden angle, one above another.
+// Picked by eye but the golden angle.
+const (
+	jacarandaPipeExponent = 2.0
+	jacarandaLeaderAngle  = .22
+	jacarandaTrunkAway    = .15
+	jacarandaGoldenTurn   = 2.39996
 )
 
 // How the jacaranda's limbs lie, in radians but where said, picked by
-// eye: a scaffold's rise above level and its stray; the share of the gap
-// between scaffolds their headings stray; how far each limb of a fork
-// turns from its parent's way, and the share that strays.
+// eye: a scaffold's rise above level and its stray; how far scaffolds'
+// headings stray from the golden spiral; how far a fork's side limb turns
+// from its parent's way, and the share that strays.
 //
 // Then how much nearer level each order leans; the lowest and the
 // steepest a limb may point; how far a fork's limbs turn out from the
@@ -85,7 +113,7 @@ const (
 // side by at least a share of its length and up to a share more, and by a
 // share of that in a wave and a half square to it, so no limb is
 // straight; it keeps a share of its radius to its end, where it forks by
-// Leonardo's rule into limbs whose areas together are its own.
+// the pipe rule.
 //
 // A limb that would end past the crown is shortened by a share, so many
 // times at most. Its bark is drawn in rings so far apart, of so many sides.
@@ -133,11 +161,12 @@ const (
 )
 
 // The parts of the jacaranda's seeds its draws are taken from: a limb's
-// own shape, a twig's sprays, and its panicles.
+// own shape, a twig's sprays, its panicles, and the trunk's lengths.
 const (
 	jacarandaLimbDraws = 21 + iota
 	jacarandaLeafDraws
 	jacarandaPanicleDraws
+	jacarandaTrunkDraws
 )
 
 // The places a limb's own draws are taken from in its seed, past the
@@ -224,38 +253,79 @@ func (p *floweringPlant) jacaranda(from seed) error {
 }
 
 // jacarandaSkeleton is the jacaranda's wood from a seed: a short, leaning
-// trunk forking low into its scaffold limbs, evenly round it but for the
-// seed's strays, each forking order by order into two or three, to the
-// twigs.
+// trunk carrying its scaffold limbs one above another, each turned from
+// the last by the golden angle and taking its share of the trunk's
+// cross-section, the trunk's top the last of them; each scaffold forks
+// order by order into a leader and a side limb, to the twigs.
 func jacarandaSkeleton(from seed) []jacarandaLimb {
-	lean := gardenDirection(fullTurn * from.draw(jacarandaLimbDraws, 0,
-		limbLean)).Scale(jacarandaTrunkLean)
-	trunk := sinuous(from, woodJoint{maths.V(0, -jacarandaSink, 0),
-		jacarandaTrunk}, lean.Add(maths.YAxis).Unit(),
-		jacarandaFork+jacarandaSink)
-	limbs := []jacarandaLimb{{wood: trunk, parent: -1}}
-	fork := trunk[len(trunk)-1]
 	count := jacarandaLeastLimbs + int(from.draw(jacarandaLimbDraws, 0,
 		limbForks)*(jacarandaMostLimbs-jacarandaLeastLimbs+1))
-	start := woodJoint{fork.centre, fork.radius / math.Sqrt(float64(count))}
-	for i := range count {
-		heading := fullTurn * (float64(i) + jacarandaHeadingStray*
-			from.swing(jacarandaLimbDraws, i, limbHeading)) / float64(count)
-		rise := jacarandaRise + jacarandaRiseStray*
-			from.swing(jacarandaLimbDraws, i, limbRise)
-		way := gardenDirection(heading).Scale(math.Cos(rise)).Add(
-			maths.YAxis.Scale(math.Sin(rise)))
-		limbs = grownLimb(limbs, from.sprout(jacarandaLimbDraws, i), 0,
-			start, way, 1, jacarandaLimbLength)
+	way := gardenDirection(fullTurn * from.draw(jacarandaLimbDraws, 0,
+		limbLean)).Scale(jacarandaTrunkLean).Add(maths.YAxis).Unit()
+	start := woodJoint{maths.V(0, -jacarandaSink, 0), jacarandaTrunk}
+	length := jacarandaFirstLimb + jacarandaSink
+	turn := fullTurn * from.draw(jacarandaLimbDraws, 0, limbRoll)
+	var limbs []jacarandaLimb
+	parent := -1
+	for k := range count - 1 {
+		wood := sinuous(from.sprout(jacarandaTrunkDraws, k), start, way,
+			length)
+		limbs = append(limbs, jacarandaLimb{wood: wood, parent: parent})
+		parent = len(limbs) - 1
+		end := wood[len(wood)-1]
+		heading := scaffoldHeading(from, turn, k)
+		side, kept := pipeSplit(end.radius, 1/float64(count-k))
+		out := scaffoldWay(from, k, heading)
+		limbs = grownLimb(limbs, from.sprout(jacarandaLimbDraws, k), parent,
+			collared(end, side, out), out, 1, jacarandaLimbLength)
+		start = woodJoint{end.centre, kept}
+		way = way.Sub(gardenDirection(heading).Scale(jacarandaTrunkAway)).
+			Unit()
+		length = jacarandaTrunkStep
 	}
-	return limbs
+	last := count - 1
+	return grownLimb(limbs, from.sprout(jacarandaLimbDraws, last), parent,
+		start, scaffoldWay(from, last, scaffoldHeading(from, turn, last)), 1,
+		jacarandaLimbLength)
+}
+
+// scaffoldHeading is the heading the k'th scaffold leaves the trunk at:
+// the golden angle on from the last, strayed by the seed.
+func scaffoldHeading(from seed, turn float64, k int) float64 {
+	return turn + jacarandaGoldenTurn*float64(k) + jacarandaHeadingStray*
+		from.swing(jacarandaLimbDraws, k, limbHeading)
+}
+
+// scaffoldWay is the way the k'th scaffold leaves the trunk: out along a
+// heading, risen by the scaffolds' rise and its stray.
+func scaffoldWay(from seed, k int, heading float64) maths.Vec {
+	rise := jacarandaRise + jacarandaRiseStray*
+		from.swing(jacarandaLimbDraws, k, limbRise)
+	return gardenDirection(heading).Scale(math.Cos(rise)).Add(
+		maths.YAxis.Scale(math.Sin(rise)))
+}
+
+// pipeSplit is the radius of a side limb that takes a share of its
+// parent's cross-section, and of the parent carrying on with the rest, by
+// the pipe rule.
+func pipeSplit(radius, share float64) (float64, float64) {
+	return radius * math.Pow(share, 1/jacarandaPipeExponent),
+		radius * math.Pow(1-share, 1/jacarandaPipeExponent)
+}
+
+// collared is where a side limb of a radius starts from its parent's end:
+// back along its own way, inside the parent, by the collar's share of the
+// parent's radius there, so it leaves through the bark, not from a knot.
+func collared(end woodJoint, radius float64, way maths.Vec) woodJoint {
+	return woodJoint{end.centre.Sub(way.Scale(end.radius * jacarandaCollar)),
+		radius}
 }
 
 // grownLimb is the limbs with one more and every limb that forks from it:
 // from a joint along a way, of an order and a length, shortened where it
-// would end past the crown. At its end it forks into two or three, each
-// thinner by Leonardo's rule and shorter by the order's share, until the
-// twigs, which fork no more.
+// would end past the crown. At its end it forks in two by the pipe rule: a
+// leader carrying on nearly its way, and a thinner side limb leaving
+// through a collar, each shorter by its share, until the twigs.
 func grownLimb(limbs []jacarandaLimb, from seed, parent int,
 	start woodJoint, way maths.Vec, order int,
 	length float64) []jacarandaLimb {
@@ -266,25 +336,28 @@ func grownLimb(limbs []jacarandaLimb, from seed, parent int,
 		return limbs
 	}
 	self, end := len(limbs)-1, wood[len(wood)-1]
-	count := 2
-	if from.draw(jacarandaLimbDraws, 0, limbForks) < jacarandaThreeFork {
-		count = 3
-	}
-	thinner := woodJoint{end.centre, end.radius / math.Sqrt(float64(count))}
+	share := jacarandaSideLeast + (jacarandaSideMost-jacarandaSideLeast)*
+		from.draw(jacarandaLimbDraws, 0, limbForks)
+	side, kept := pipeSplit(end.radius, share)
 	ending := end.centre.Sub(wood[len(wood)-2].centre).Unit()
 	roll := fullTurn * from.draw(jacarandaLimbDraws, 0, limbRoll)
-	for child := range count {
-		grown := from.sprout(jacarandaLimbDraws, child)
-		angle := jacarandaForkAngle * (1 + jacarandaForkStray*
-			grown.swing(jacarandaLimbDraws, 0, limbForkAngle))
-		next := forked(ending, roll+fullTurn*float64(child)/float64(count),
-			angle, end.centre)
-		longer := 1 + jacarandaLengthStray*
-			grown.swing(jacarandaLimbDraws, 0, limbLonger)
-		limbs = grownLimb(limbs, grown, self, thinner, next, order+1,
-			length*jacarandaShortening*longer)
-	}
-	return limbs
+	leader := from.sprout(jacarandaLimbDraws, 0)
+	limbs = grownLimb(limbs, leader, self, woodJoint{end.centre, kept},
+		forked(ending, roll+math.Pi, jacarandaLeaderAngle, end.centre),
+		order+1, length*jacarandaLeaderShorter*longer(leader))
+	branch := from.sprout(jacarandaLimbDraws, 1)
+	angle := jacarandaForkAngle * (1 + jacarandaForkStray*
+		branch.swing(jacarandaLimbDraws, 0, limbForkAngle))
+	out := forked(ending, roll, angle, end.centre)
+	return grownLimb(limbs, branch, self, collared(end, side, out), out,
+		order+1, length*jacarandaSideShorter*longer(branch))
+}
+
+// longer is the share a limb's seed makes it longer or shorter than its
+// order's length.
+func longer(from seed) float64 {
+	return 1 + jacarandaLengthStray*from.swing(jacarandaLimbDraws, 0,
+		limbLonger)
 }
 
 // withinCrown is a limb's length from a point along a way, shortened by a
