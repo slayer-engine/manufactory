@@ -1217,20 +1217,34 @@ profiles:
   # of the last, picked so the crown spreads in many orders
   reach: 0.14
   contraction: 0.8
-  # radius-power: steep, so a limb's twigs are a few centimetres through
-  # four orders out; by eye, after the first draw's limbs were beams
+  # radius-power: not read, since the forking block's pipe rule gives a
+  # child's radius; kept as the row had it
   radius-power: 2.5
-  taper: 0.55
+  # taper: each branch keeps about two thirds of its radius to its tip,
+  # picked by eye
+  taper: 0.65
   fork: 45
   twist: 140
-  # upward: a little, so the limbs spread and arch rather than climb
-  upward: 0.2
+  # upward: enough that the first limbs rise into a mounded crown before
+  # the forking block's arching bends each order further over; by eye
+  upward: 0.35
   leader-gain: 1.0
   stem-spread: 0.18
   orders: 4
   children: 3
   stems: 2
-  leader: false
+  # leader: each branch's first child carries on its way, the others leave
+  # it staggered back along it, so a fork is no knot
+  leader: true
+  # forking: the pipe rule at 2.5, between Leonardo's 2 and 3, so no fork
+  # is a waist; the second and third children leave 0.2 and 0.4 of the way
+  # back along their parent; the last order bends down by 0.6, so the
+  # limbs arch over; all picked by eye, after the first draws read as a
+  # drum of even streaks with no limbs and every fork a knot
+  forking:
+    exponent: 2.5
+    stagger: 0.6
+    arching: 0.6
   deciduous: true
   # bark: grey-brown and deeply ridged; the colours are picked by eye
   bark:

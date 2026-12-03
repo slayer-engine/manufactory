@@ -1,7 +1,6 @@
 package manufacture
 
 import (
-	"math"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
@@ -90,20 +89,15 @@ func TestTheWeepingWillowIsBareInWinter(t *testing.T) {
 	}
 }
 
-// The curtain's measures: how many shoots the spring willow hangs at the
-// least, twice the most the first draw's could; how many sectors round
-// the trunk it is looked at in; and how low, in metres, a shoot in each
-// must hang.
-const (
-	springShoots   = 3000
-	curtainSectors = 24
-	curtainHem     = 3.0
-)
+// springShoots is how many shoots the spring willow hangs at the least,
+// more than the most the first draw's could.
+const springShoots = 3000
 
-// In spring, as its leaves open, the willow hangs a full curtain: three
-// thousand shoots or more, and in every sector round its trunk a shoot
-// hanging under three metres, so the curtain has no gap.
-func TestTheSpringWillowHangsAFullCurtain(t *testing.T) {
+// In spring, as its leaves open, the willow hangs a full crown of shoots:
+// three thousand or more, in clumps with gaps between them, which the
+// seasonal package's clump test holds; a curtain with no gap anywhere is
+// no longer asked, since a willow's clumps leave gaps.
+func TestTheSpringWillowHangsManyShoots(t *testing.T) {
 	profile := plantAt(t, weepingWillow, LeafOut).staged()
 	plan, err := profile.Plan(Sow(7))
 	if err != nil {
@@ -116,19 +110,6 @@ func TestTheSpringWillowHangsAFullCurtain(t *testing.T) {
 	if len(shoots) < springShoots {
 		t.Errorf("the spring willow hangs %d shoots, want %d or more",
 			len(shoots), springShoots)
-	}
-	hung := map[int]bool{}
-	for _, one := range shoots {
-		at := one.Pose.Origin
-		turn := math.Atan2(at.Z, at.X) + math.Pi
-		sector := min(int(turn/(2*math.Pi)*curtainSectors), curtainSectors-1)
-		if transformed(one.Bounds, one.Pose).Min.Y < curtainHem {
-			hung[sector] = true
-		}
-	}
-	if len(hung) != curtainSectors {
-		t.Errorf("the curtain hangs low in %d of %d sectors", len(hung),
-			curtainSectors)
 	}
 }
 

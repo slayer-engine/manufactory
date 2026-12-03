@@ -34,11 +34,13 @@ type Weeping struct {
 // the rows its children and cells are drawn from.
 const shootsRow = 110
 
-// the places a shoot's own draws are taken from in its tip's seed.
+// the places a shoot's own draws are taken from in its tip's seed, and
+// the place its clump's share is.
 const (
 	shootAlong = iota
 	shootLength
 	shootHeading
+	shootClump
 )
 
 // shootKey is what changes one shared shoot: the leaf it bears, how it
@@ -108,28 +110,46 @@ func (profile Profile) Shoots(plan Plan, detail string) ([]Attachment, error) {
 	}
 	var hung []Attachment
 	for _, index := range plan.tips {
-		axis := plan.axes[index]
-		grown := axis.seed.Sprout(shootsRow, spaceZero)
-		for each := range profile.Weeping.Shoots {
-			one, hangs, err := profile.hang(axis, grown, each, detail, ground)
-			if err != nil {
-				return nil, err
-			}
-			if hangs {
-				hung = append(hung, one)
-			}
+		clump, err := profile.clumpAt(plan.axes[index], detail, ground)
+		if err != nil {
+			return nil, err
 		}
+		hung = append(hung, clump...)
 	}
 	return hung, nil
+}
+
+// clumpAt is the clump of shoots a tip hangs: all from its outer share,
+// all hanging the clump's share of the drop under them, which the tip's
+// seed picks from the least to all of it, each shoot a little shorter by
+// its own.
+func (profile Profile) clumpAt(axis plantAxis, detail string,
+	ground Ground) ([]Attachment, error) {
+	grown := axis.seed.Sprout(shootsRow, spaceZero)
+	least := profile.value("shoot-clump-least")
+	share := least + (spaceOne-least)*grown.Draw(picking, spaceZero,
+		shootClump)
+	var clump []Attachment
+	for each := range profile.Weeping.Shoots {
+		one, hangs, err := profile.hang(axis, grown, each, detail, ground,
+			share)
+		if err != nil {
+			return nil, err
+		}
+		if hangs {
+			clump = append(clump, one)
+		}
+	}
+	return clump, nil
 }
 
 // hang is one shoot from a tip: from a point along the outer share of it,
 // arching out the way the tip runs across the ground, strayed by the
 // seed, and the longest of the shared lengths whose end hangs within the
-// drop to the clearance over the ground, less by the seed. Where that is
-// shorter than the shortest shoot it hangs none.
+// clump's share of the drop to the clearance over the ground, less by the
+// seed. Where that is shorter than the shortest shoot it hangs none.
 func (profile Profile) hang(axis plantAxis, grown branching.Seed, each int,
-	detail string, ground Ground) (Attachment, bool, error) {
+	detail string, ground Ground, clump float64) (Attachment, bool, error) {
 	weeping := profile.Weeping
 	run := axis.end.Sub(axis.root)
 	back := profile.value("shoot-reach-share") *
@@ -141,7 +161,7 @@ func (profile Profile) hang(axis plantAxis, grown branching.Seed, each int,
 	shorter := profile.value("shoot-length-variation") *
 		grown.Draw(growing, each, shootLength)
 	want := math.Min(weeping.Longest, profile.shootFor(
-		profile.dropUnder(at, turn, ground)*(spaceOne-shorter)))
+		profile.dropUnder(at, turn, ground)*clump*(spaceOne-shorter)))
 	if want < weeping.Shortest {
 		return Attachment{}, false, nil
 	}

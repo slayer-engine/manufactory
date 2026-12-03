@@ -71,6 +71,10 @@ type Profile struct {
 	// Weeping is the shoots the crown lets hang, where the row says.
 	Weeping *Weeping
 
+	// Forking is how the branches divide and arch, where the row says; a
+	// row without one forks as it always did.
+	Forking *Forking
+
 	// Spring is the colour of leaves just opening, where the row says one;
 	// a row without one opens its leaves in its green.
 	Spring *maths.Light

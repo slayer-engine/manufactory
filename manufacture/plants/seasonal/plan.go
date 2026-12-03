@@ -196,15 +196,16 @@ func (profile Profile) child(parent plantAxis, index, child int,
 	local := maths.V(sinAngle*cosTurn, cosAngle, -sinAngle*sinTurn)
 	orientation := maths.Upright(run)
 	direction := orientation.Out(local)
-	direction = direction.Scale(spaceOne - profile.Upward).
-		Add(maths.YAxis.Scale(profile.Upward)).Unit()
-	radius := parent.radius * math.Pow(length/run.Len(), profile.RadiusPower)
+	direction = profile.arched(direction.Scale(spaceOne-profile.Upward).
+		Add(maths.YAxis.Scale(profile.Upward)).Unit(), parent.order+spaceOne)
+	radius := profile.childRadius(parent, length)
 	if !positive(radius) || !positive(length) {
 		return plantAxis{}, fmt.Errorf("manufacture: invalid contracted plant axis")
 	}
 	inset := direction.Scale(radius * profile.value("branch-inset"))
-	root := parent.end.Sub(inset)
-	return plantAxis{root: root, end: parent.end.Add(direction.Scale(length)),
+	base := profile.forkPoint(parent, child)
+	root := base.Sub(inset)
+	return plantAxis{root: root, end: base.Add(direction.Scale(length)),
 		radius: radius, tip: radius * profile.Taper,
 		order: parent.order + spaceOne, seed: from}, nil
 }

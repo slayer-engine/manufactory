@@ -356,20 +356,35 @@ numbers:
   kind: picked
   by: weeping willow study, 2026-12-02
 - name: shoot-reach-share
-  value: 0.8
-  says: share of a tip's length, back from its end, along which its shoots hang
+  value: 0.5
+  says: share of a tip's length, back from its end, along which its shoots hang, so a tip's shoots hang together as one clump
   kind: picked
-  by: weeping willow study, 2026-12-02
+  by: weeping willow study, 2026-12-03
 - name: shoot-length-variation
-  value: 0.35
-  says: most share by which the seed shortens a shoot from the drop under it; less than half, so the curtain hangs full and its hem is ragged, not torn
+  value: 0.2
+  says: most share by which the seed shortens a shoot from its clump's length, so a clump's hem is ragged
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: shoot-clump-least
+  value: 0.3
+  says: least share of the drop under it a tip's clump of shoots hangs, the seed picking each clump's share up to all of it, so some clumps sweep near the ground and others stop high
   kind: picked
   by: weeping willow study, 2026-12-03
 - name: shoot-heading-variation-deg
-  value: 50
-  says: most degrees a shoot's arch strays either side of the way its tip runs
+  value: 20
+  says: most degrees a shoot's arch strays either side of the way its tip runs, so a tip's shoots fall as one clump
   kind: picked
-  by: weeping willow study, 2026-12-02
+  by: weeping willow study, 2026-12-03
+- name: most-stagger
+  value: 0.9
+  says: most share of its parent's length back from its end over which a profile's forks may leave it
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: most-arching
+  value: 1.0
+  says: most share a profile's last order of branches may bend down from its way
+  kind: picked
+  by: weeping willow study, 2026-12-03
 - name: shoot-rise-deg
   value: 35
   says: degrees a shoot rises from level as it leaves its tip, before it arches over
