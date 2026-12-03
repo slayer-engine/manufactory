@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -24,6 +25,15 @@ const (
 	level   = math.Pi / 2
 	// angleTolerance is how near two angles must be to be one, radians.
 	angleTolerance = 1e-9 // picked: a rounding
+	// meshSeeds and meshVariants are how many seeds, and variants of
+	// each, the mesh test makes; meshDay the day of each month it makes
+	// them on, the set's. Picked: as many variants as a field makes.
+	meshSeeds    = 8
+	meshVariants = 8
+	meshDay      = 23
+	// manyFlags is how many flags the splayed ear of the mesh test has.
+	// Picked: enough that some splay past straight down on every plant.
+	manyFlags = 8
 )
 
 // A grown plant's leaves are broad straps that arch over: every leaf's
@@ -118,6 +128,142 @@ func TestRipeEarsHangAndGreenEarsStand(t *testing.T) {
 		if hangs != (growth.Stage == Ripe) {
 			t.Errorf("%s: the husk's middle is %v m up, the ear's node %v",
 				name, meanHeight(husk), node)
+		}
+	}
+}
+
+// A tasselled plant's spike and every branch the level draws are beaded
+// with the profile's spikelets at demo, a share of them at quick; anti: a
+// hull's tassel bears none.
+func TestTasselsAreBeadedWithSpikelets(t *testing.T) {
+	growth := carriedMaize(t).On(time.July, 30)
+	for _, level := range []int{Demo, Quick, Hull} {
+		beaded := grownAt(t, growth, level)
+		bare := beaded
+		bare.profile.Tassel.Spikelets = 0
+		tassel, drawn := beaded.profile.Tassel, details[level]
+		branches := math.Round(float64(tassel.Branches) * drawn.branches)
+		each := math.Round(float64(tassel.Spikelets) * drawn.spikelets)
+		one := len(beaded.spikelet(nil, maths.V(0, 0, 0), maths.YAxis, 0))
+		added := len(beaded.plant(0).skins[SlotTassel]) -
+			len(bare.plant(0).skins[SlotTassel])
+		if want := (branches + 1) * each * float64(one); float64(added) != want {
+			t.Errorf("%s: the spikelets add %d faces, want %v",
+				LevelNames[level], added, want)
+		}
+		if level == Hull && added != 0 {
+			t.Errorf("a hull's tassel bears %d faces of spikelets", added)
+		}
+	}
+}
+
+// A green ear's husk starts at its node, close along the stalk, so no
+// point of it stands farther from the node than the ear's length but its
+// flags', which carry on past that by no more than their length; anti:
+// with no flags the husk ends there; a ripe ear hangs on its shank, past
+// both.
+func TestAGreenEarHugsItsStalkAndARipeOneHangsOnItsShank(t *testing.T) {
+	profile := carriedMaize(t)
+	ears := profile.Ears
+	husk := ears.Length + ears.Radius
+	flagged := husk + ears.FlagLength + ears.FlagWidth
+	green, ripe := profile.On(time.July, 30), profile.On(time.September, 23)
+	for name, each := range map[string]struct {
+		growth      Growth
+		flags       int
+		least, most float64
+	}{
+		"green":          {green, ears.Flags, husk, flagged},
+		"green and bare": {green, 0, 0, husk},
+		"ripe":           {ripe, ears.Flags, flagged, math.Inf(1)},
+	} {
+		making := grownAt(t, each.growth, Demo)
+		making.profile.Ears.Second, making.profile.Ears.Flags = 0, each.flags
+		farthest := farthestFromTheEarsNode(making)
+		if farthest <= each.least || farthest > each.most {
+			t.Errorf("%s: the husk reaches %v m from its node, want past %v "+
+				"and within %v", name, farthest, each.least, each.most)
+		}
+	}
+}
+
+// farthestFromTheEarsNode is how far from the ear's node, on the side of
+// the stalk it stands out from, the farthest point of a plant's husks is.
+func farthestFromTheEarsNode(making maker) float64 {
+	stalk, node := making.stalkOf(0), making.profile.Ears.Node
+	height := making.profile.nodeAt(node, stalk)
+	foot := making.azimuth(0, node).Scale(radiusAt(stalk, height)).
+		Add(maths.YAxis.Scale(height))
+	farthest := 0.0
+	for _, face := range making.plant(0).skins[making.dried(SlotHusk,
+		SlotDryHusk)] {
+		for _, point := range face {
+			farthest = max(farthest, point.Sub(foot).Len())
+		}
+	}
+	return farthest
+}
+
+// Every silk the profile says is drawn at demo and half of them at quick;
+// anti: a hull draws none.
+func TestSilksAreDrawnAsTheProfileSays(t *testing.T) {
+	growth := carriedMaize(t).On(time.July, 30)
+	for level, share := range map[int]float64{Demo: whole, Quick: half,
+		Hull: 0} {
+		making := grownAt(t, growth, level)
+		making.profile.Ears.Second = 0
+		ears := making.profile.Ears
+		path := arc(maths.V(0, 0, 0), maths.XAxis, 0, 0, arcPower, ears.Silk,
+			silkSteps)
+		one := len(tube(nil, path, tapered(ears.SilkRadius, spikeTip,
+			len(path)), silkSides))
+		made := making.plant(0)
+		drawn := len(made.skins[SlotSilk]) + len(made.skins[SlotDrySilk])
+		want := math.Round(float64(ears.Silks)*share) * float64(one)
+		if float64(drawn) != want {
+			t.Errorf("%s draws %d faces of silk, want %v", LevelNames[level],
+				drawn, want)
+		}
+	}
+}
+
+// Every plant of every stage, level and variant, of a few seeds, makes a
+// mesh of each slot as a field makes it: no two of its parts run through
+// the same points and share an edge, as two flags of a hanging ear did
+// when splayed past straight down. Anti: an ear with many flags splayed
+// as far as a profile may say makes one too.
+func TestEveryPlantMakesAMesh(t *testing.T) {
+	splayed := carriedMaize(t)
+	splayed.Ears.Flags, splayed.Ears.FlagSpread = manyFlags, mostAngle
+	for _, profile := range []Profile{carriedMaize(t), splayed} {
+		for _, month := range []time.Month{time.May, time.July,
+			time.September, time.December} {
+			growth := profile.On(month, meshDay)
+			for drawn := Demo; drawn < levels; drawn++ {
+				for seed := range uint64(meshSeeds) {
+					making := maker{profile: profile, growth: growth,
+						detail: details[drawn], seed: seed}
+					for variant := range meshVariants {
+						meshesOf(t, making, variant)
+					}
+				}
+			}
+		}
+	}
+}
+
+// meshesOf makes a mesh of each slot of a variant's plant, as a field
+// does, or the test stops, saying which plant could not be made.
+func meshesOf(t *testing.T, making maker, variant int) {
+	t.Helper()
+	for slot, skin := range making.plant(variant).skins {
+		kept := withArea(skin)
+		if len(kept) == 0 {
+			continue
+		}
+		if _, err := geometry.FaceMesh(kept, nil); err != nil {
+			t.Fatalf("%v, seed %d, variant %d, %s: %v", making.growth,
+				making.seed, variant, SlotNames[slot], err)
 		}
 	}
 }

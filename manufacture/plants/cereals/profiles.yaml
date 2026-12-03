@@ -124,6 +124,17 @@ profiles:
     branch-bend: 55
     # picked
     radius: 0.004
+    # the spike and every branch bear the pollen spikelets, in pairs, each
+    # about a centimetre long and a few millimetres thick, pressed along
+    # the branch and leaning out from it as they open: recalled from
+    # Kiesselbach, The Structure and Reproduction of Corn, Nebraska
+    # Research Bulletin 161 (1949), not read here. A drawn spikelet stands
+    # for a few, so a branch is drawn with 16 of them, beaded all along it;
+    # the count and the lean picked
+    spikelets: 16
+    spikelet-length: 0.01
+    spikelet-radius: 0.0015
+    spikelet-rise: 25
   ears:
     # the ear node, counted from nought at the foot: the fourteenth leaf,
     # about six leaves above the top ear [P]; "An ear shoot (potential
@@ -139,17 +150,31 @@ profiles:
     radius: 0.025
     shank: 0.15
     # how far from straight up the ear points while green and once it
-    # hangs, degrees, and the share of the drying by which it has hung;
-    # picked
-    rise: 25
+    # hangs, degrees, and the share of the drying by which it has hung. A
+    # green ear stands close along the stalk, its husk leaves wrapping its
+    # shank from the node, and only shows its shank as it hangs: recalled
+    # from Kiesselbach (1949), not read; the angles picked
+    rise: 15
     hung: 150
     hang-by: 0.3
     # the silks out of the husk's tip, how many are drawn; picked. "2-3
     # days are required for all silks on a single ear to be exposed" [R];
-    # the share of the tasselled days by which they have browned picked
+    # the share of the tasselled days by which they have browned picked.
+    # A silk is a fraction of a millimetre through, one to a kernel, so a
+    # drawn silk stands for a bunch: 24 bunches 5 mm through make a tuft
+    # about as wide as the husk's tip; picked
     silk: 0.14
-    silks: 10
+    silks: 24
+    silk-radius: 0.0025
     silk-brown: 0.35
+    # the flags: the free tips of the outer husk leaves, short narrow
+    # blades out of the husk's tip beside the silks, splayed either side
+    # of the ear's way by up to the spread, degrees: recalled from
+    # Kiesselbach (1949), not read; the count and sizes picked
+    flags: 3
+    flag-length: 0.1
+    flag-width: 0.02
+    flag-spread: 35
   stubble:
     # picked: the stalks cut about a third of a metre up, and a leaf or
     # two left hanging

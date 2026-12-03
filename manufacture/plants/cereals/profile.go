@@ -29,8 +29,9 @@ const (
 	// mostFigure is the most any length of a profile may be, metres.
 	// Picked: no part of a cereal is a hundred metres.
 	mostFigure = 100
-	// mostCount is the most leaves, tassel branches, silks or edge waves a
-	// profile may say. Picked: past any maize's 22 leaves.
+	// mostCount is the most leaves, tassel branches, drawn spikelets,
+	// silks, flags or edge waves a profile may say. Picked: past any
+	// maize's 22 leaves.
 	mostCount = 60
 	// mostAngle is the most an angle of a profile may be, degrees:
 	// straight down. Defined.
@@ -117,30 +118,42 @@ type Leaves struct {
 	SeedlingLength float64 `yaml:"seedling-length"`
 }
 
-// Tassel is the spike and branches at a plant's top.
+// Tassel is the spike and branches at a plant's top, and the spikelets
+// they bear: how many a branch is drawn with, each standing for a few,
+// how long and thick one is, and how far it leans out from its branch.
 type Tassel struct {
-	Length       float64 `yaml:"length"`
-	Branches     int     `yaml:"branches"`
-	BranchLength float64 `yaml:"branch-length"`
-	BranchRise   float64 `yaml:"branch-rise"`
-	BranchBend   float64 `yaml:"branch-bend"`
-	Radius       float64 `yaml:"radius"`
+	Length         float64 `yaml:"length"`
+	Branches       int     `yaml:"branches"`
+	BranchLength   float64 `yaml:"branch-length"`
+	BranchRise     float64 `yaml:"branch-rise"`
+	BranchBend     float64 `yaml:"branch-bend"`
+	Radius         float64 `yaml:"radius"`
+	Spikelets      int     `yaml:"spikelets"`
+	SpikeletLength float64 `yaml:"spikelet-length"`
+	SpikeletRadius float64 `yaml:"spikelet-radius"`
+	SpikeletRise   float64 `yaml:"spikelet-rise"`
 }
 
 // Ears is a plant's ears in husk: which node they stand at, how big, how
-// they point green and hang ripe, and their silks.
+// they point green and hang ripe, their silks and how thick a drawn one
+// is, and the flags, the husk leaves' free tips, out of the husk's tip.
 type Ears struct {
-	Node      int     `yaml:"node"`
-	Second    float64 `yaml:"second"`
-	Length    float64 `yaml:"length"`
-	Radius    float64 `yaml:"radius"`
-	Shank     float64 `yaml:"shank"`
-	Rise      float64 `yaml:"rise"`
-	Hung      float64 `yaml:"hung"`
-	HangBy    float64 `yaml:"hang-by"`
-	Silk      float64 `yaml:"silk"`
-	Silks     int     `yaml:"silks"`
-	SilkBrown float64 `yaml:"silk-brown"`
+	Node       int     `yaml:"node"`
+	Second     float64 `yaml:"second"`
+	Length     float64 `yaml:"length"`
+	Radius     float64 `yaml:"radius"`
+	Shank      float64 `yaml:"shank"`
+	Rise       float64 `yaml:"rise"`
+	Hung       float64 `yaml:"hung"`
+	HangBy     float64 `yaml:"hang-by"`
+	Silk       float64 `yaml:"silk"`
+	Silks      int     `yaml:"silks"`
+	SilkRadius float64 `yaml:"silk-radius"`
+	SilkBrown  float64 `yaml:"silk-brown"`
+	Flags      int     `yaml:"flags"`
+	FlagLength float64 `yaml:"flag-length"`
+	FlagWidth  float64 `yaml:"flag-width"`
+	FlagSpread float64 `yaml:"flag-spread"`
 }
 
 // Cut is what a cut plant leaves: its stalk to a height, and a few short
@@ -245,7 +258,8 @@ func (book *Book) has(kind string) bool {
 // valid refuses a profile with a number out of its bounds, naming it.
 func (profile Profile) valid() error {
 	bounds := slices.Concat(profile.plantBounds(), profile.leafBounds(),
-		profile.partBounds(), profile.colourBounds())
+		profile.tasselBounds(), profile.earBounds(), profile.standBounds(),
+		profile.colourBounds())
 	for _, each := range bounds {
 		if math.IsNaN(each.value) || each.value < each.least ||
 			each.value > each.most {
@@ -298,19 +312,27 @@ func (profile Profile) leafBounds() []bound {
 		{"leaves seedling-length", leaves.SeedlingLength, some, whole}}
 }
 
-// partBounds is the bounds of the tassel's, the ears', the stubble's and
-// the stand's numbers.
-func (profile Profile) partBounds() []bound {
-	tassel, ears, stubble, stand := profile.Tassel, profile.Ears,
-		profile.Stubble, profile.Stand
+// tasselBounds is the bounds of the tassel's numbers and its spikelets'.
+func (profile Profile) tasselBounds() []bound {
+	tassel := profile.Tassel
 	return []bound{{"tassel length", tassel.Length, some, profile.Height},
 		{"tassel branches", float64(tassel.Branches), none, mostCount},
 		{"tassel branch-length", tassel.BranchLength, some, mostFigure},
 		{"tassel branch-rise", tassel.BranchRise, none, mostAngle},
 		{"tassel branch-bend", tassel.BranchBend, none, mostAngle},
 		{"tassel radius", tassel.Radius, some, mostFigure},
-		{"ears node", float64(ears.Node), none,
-			float64(profile.Leaves.Count) - whole},
+		{"tassel spikelets", float64(tassel.Spikelets), none, mostCount},
+		{"tassel spikelet-length", tassel.SpikeletLength, some, mostFigure},
+		{"tassel spikelet-radius", tassel.SpikeletRadius, some, mostFigure},
+		{"tassel spikelet-rise", tassel.SpikeletRise, none, mostAngle}}
+}
+
+// earBounds is the bounds of the ears' numbers, their silks' and their
+// flags'.
+func (profile Profile) earBounds() []bound {
+	ears := profile.Ears
+	return []bound{{"ears node", float64(ears.Node), none,
+		float64(profile.Leaves.Count) - whole},
 		{"ears second", ears.Second, none, whole},
 		{"ears length", ears.Length, some, mostFigure},
 		{"ears radius", ears.Radius, some, mostFigure},
@@ -320,9 +342,19 @@ func (profile Profile) partBounds() []bound {
 		{"ears hang-by", ears.HangBy, some, whole},
 		{"ears silk", ears.Silk, some, mostFigure},
 		{"ears silks", float64(ears.Silks), none, mostCount},
+		{"ears silk-radius", ears.SilkRadius, some, mostFigure},
 		{"ears silk-brown", ears.SilkBrown, some, whole},
-		{"stubble height", stubble.Height, some,
-			profile.Height - tassel.Length},
+		{"ears flags", float64(ears.Flags), none, mostCount},
+		{"ears flag-length", ears.FlagLength, some, mostFigure},
+		{"ears flag-width", ears.FlagWidth, some, mostFigure},
+		{"ears flag-spread", ears.FlagSpread, none, mostAngle}}
+}
+
+// standBounds is the bounds of the stubble's and the stand's numbers.
+func (profile Profile) standBounds() []bound {
+	stubble, stand := profile.Stubble, profile.Stand
+	return []bound{{"stubble height", stubble.Height, some,
+		profile.Height - profile.Tassel.Length},
 		{"stubble leaves", float64(stubble.Leaves), none,
 			float64(profile.Leaves.Count)},
 		{"stubble leaf-length", stubble.LeafLength, some, mostFigure},
