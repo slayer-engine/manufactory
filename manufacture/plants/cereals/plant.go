@@ -90,6 +90,11 @@ const (
 	flagBend   = 40
 	flagWidest = 0.1
 	flagDraws  = drawSilk + mostCount
+	// flagFurthest is the most, degrees from straight up, a flag leaves
+	// the husk at: short of straight down, so the flags of a hanging ear,
+	// splayed past it, do not run down one line through the same points
+	// and share their edges. Picked.
+	flagFurthest = 170
 	// spikeletMiddle is where along a spikelet it is thickest and
 	// spikeletFoot how thick its foot is, as shares; branchBare the share
 	// of a branch, from its foot, that bears no spikelet. Picked.
@@ -607,7 +612,8 @@ func (making maker) flags(made *plant, variant, node int, tip,
 		first := flagDraws + twice*flag
 		made.skins[slot] = making.leaf(made.skins[slot], leafShape{
 			out:  maths.Rotation(maths.YAxis, spread(first)).Out(out),
-			base: tip, rise: angle + spread(first+1),
+			base: tip,
+			rise: min(angle+spread(first+1), flagFurthest*maths.Degree),
 			bend: flagBend * maths.Degree, power: whole,
 			length: ears.FlagLength, width: ears.FlagWidth, collar: whole,
 			widest: flagWidest, slot: slot})

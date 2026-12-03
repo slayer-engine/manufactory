@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -24,6 +25,15 @@ const (
 	level   = math.Pi / 2
 	// angleTolerance is how near two angles must be to be one, radians.
 	angleTolerance = 1e-9 // picked: a rounding
+	// meshSeeds and meshVariants are how many seeds, and variants of
+	// each, the mesh test makes; meshDay the day of each month it makes
+	// them on, the set's. Picked: as many variants as a field makes.
+	meshSeeds    = 8
+	meshVariants = 8
+	meshDay      = 23
+	// manyFlags is how many flags the splayed ear of the mesh test has.
+	// Picked: enough that some splay past straight down on every plant.
+	manyFlags = 8
 )
 
 // A grown plant's leaves are broad straps that arch over: every leaf's
@@ -213,6 +223,47 @@ func TestSilksAreDrawnAsTheProfileSays(t *testing.T) {
 		if float64(drawn) != want {
 			t.Errorf("%s draws %d faces of silk, want %v", LevelNames[level],
 				drawn, want)
+		}
+	}
+}
+
+// Every plant of every stage, level and variant, of a few seeds, makes a
+// mesh of each slot as a field makes it: no two of its parts run through
+// the same points and share an edge, as two flags of a hanging ear did
+// when splayed past straight down. Anti: an ear with many flags splayed
+// as far as a profile may say makes one too.
+func TestEveryPlantMakesAMesh(t *testing.T) {
+	splayed := carriedMaize(t)
+	splayed.Ears.Flags, splayed.Ears.FlagSpread = manyFlags, mostAngle
+	for _, profile := range []Profile{carriedMaize(t), splayed} {
+		for _, month := range []time.Month{time.May, time.July,
+			time.September, time.December} {
+			growth := profile.On(month, meshDay)
+			for drawn := Demo; drawn < levels; drawn++ {
+				for seed := range uint64(meshSeeds) {
+					making := maker{profile: profile, growth: growth,
+						detail: details[drawn], seed: seed}
+					for variant := range meshVariants {
+						meshesOf(t, making, variant)
+					}
+				}
+			}
+		}
+	}
+}
+
+// meshesOf makes a mesh of each slot of a variant's plant, as a field
+// does, or the test stops, saying which plant could not be made.
+func meshesOf(t *testing.T, making maker, variant int) {
+	t.Helper()
+	for slot, skin := range making.plant(variant).skins {
+		kept := withArea(skin)
+		if len(kept) == 0 {
+			continue
+		}
+		if _, err := geometry.FaceMesh(kept, nil); err != nil {
+			t.Fatalf("%v, seed %d, variant %d, %s: %v", making.growth,
+				making.seed, variant, SlotNames[slot], err)
 		}
 	}
 }
