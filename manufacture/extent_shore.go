@@ -93,11 +93,12 @@ func (row scaleHuman) seen(from seed, at maths.Subspace,
 	return seenFrom(row, from, at, by)
 }
 
-// extent is the box of the plant: the box of its woody axes and roots,
-// grown by the reach of the largest cell of foliage at any level and any
-// variant, since a cell is posed at a tip and may turn any way.
+// extent is the box of the plant: the box of its woody axes and roots on
+// the ground it was told, grown by the reach of the largest cell of
+// foliage at any level and any variant, since a cell is posed at a tip
+// and may turn any way.
 func (plant seasonalPlant) extent(from seed) (maths.Box, error) {
-	plan, err := plant.profile.Plan(from)
+	plan, err := plant.profile.PlanOn(from, plant.ground)
 	if err != nil {
 		return maths.Box{}, err
 	}

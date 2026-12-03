@@ -36,7 +36,7 @@ func (profile Profile) valid() error {
 		return err
 	}
 	for _, check := range []func() error{profile.validRoots,
-		profile.validBole, profile.validWeeping} {
+		profile.validBole, profile.validWeeping, profile.validForking} {
 		if err := check(); err != nil {
 			return err
 		}

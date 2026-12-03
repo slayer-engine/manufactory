@@ -34,11 +34,13 @@ type Weeping struct {
 // the rows its children and cells are drawn from.
 const shootsRow = 110
 
-// the places a shoot's own draws are taken from in its tip's seed.
+// the places a shoot's own draws are taken from in its tip's seed, and
+// the place its clump's share is.
 const (
 	shootAlong = iota
 	shootLength
 	shootHeading
+	shootClump
 )
 
 // shootKey is what changes one shared shoot: the leaf it bears, how it
@@ -96,45 +98,70 @@ func (profile Profile) validWeeping() error {
 }
 
 // Shoots are the shoots a weeping tree hangs from the tips of its crown,
-// each one of the shared shoots placed. A tree that does not weep hangs
-// none.
+// each one of the shared shoots placed, stopping its clearance over the
+// ground the plan was grown on. A tree that does not weep hangs none.
 func (profile Profile) Shoots(plan Plan, detail string) ([]Attachment, error) {
 	if profile.Weeping == nil {
 		return nil, nil
 	}
+	ground := plan.ground
+	if ground == nil {
+		ground = flat
+	}
 	var hung []Attachment
 	for _, index := range plan.tips {
-		axis := plan.axes[index]
-		grown := axis.seed.Sprout(shootsRow, spaceZero)
-		for each := range profile.Weeping.Shoots {
-			one, hangs, err := profile.hang(axis, grown, each, detail)
-			if err != nil {
-				return nil, err
-			}
-			if hangs {
-				hung = append(hung, one)
-			}
+		clump, err := profile.clumpAt(plan.axes[index], detail, ground)
+		if err != nil {
+			return nil, err
 		}
+		hung = append(hung, clump...)
 	}
 	return hung, nil
+}
+
+// clumpAt is the clump of shoots a tip hangs: all from its outer share,
+// all hanging the clump's share of the drop under them, which the tip's
+// seed picks from the least to all of it, each shoot a little shorter by
+// its own.
+func (profile Profile) clumpAt(axis plantAxis, detail string,
+	ground Ground) ([]Attachment, error) {
+	grown := axis.seed.Sprout(shootsRow, spaceZero)
+	least := profile.value("shoot-clump-least")
+	share := least + (spaceOne-least)*grown.Draw(picking, spaceZero,
+		shootClump)
+	var clump []Attachment
+	for each := range profile.Weeping.Shoots {
+		one, hangs, err := profile.hang(axis, grown, each, detail, ground,
+			share)
+		if err != nil {
+			return nil, err
+		}
+		if hangs {
+			clump = append(clump, one)
+		}
+	}
+	return clump, nil
 }
 
 // hang is one shoot from a tip: from a point along the outer share of it,
 // arching out the way the tip runs across the ground, strayed by the
 // seed, and the longest of the shared lengths whose end hangs within the
-// drop to the clearance, less by the seed. Where that is shorter than the
-// shortest shoot it hangs none.
+// clump's share of the drop to the clearance over the ground, less by the
+// seed. Where that is shorter than the shortest shoot it hangs none.
 func (profile Profile) hang(axis plantAxis, grown branching.Seed, each int,
-	detail string) (Attachment, bool, error) {
+	detail string, ground Ground, clump float64) (Attachment, bool, error) {
 	weeping := profile.Weeping
 	run := axis.end.Sub(axis.root)
 	back := profile.value("shoot-reach-share") *
 		grown.Draw(growing, each, shootAlong)
 	at := axis.end.Sub(run.Scale(back))
+	stray := profile.value("shoot-heading-variation-deg") * maths.Degree *
+		grown.Swing(growing, each, shootHeading)
+	turn := outward(run, stray)
 	shorter := profile.value("shoot-length-variation") *
 		grown.Draw(growing, each, shootLength)
-	want := math.Min(weeping.Longest,
-		profile.shootFor((at.Y-weeping.Clearance)*(spaceOne-shorter)))
+	want := math.Min(weeping.Longest, profile.shootFor(
+		profile.dropUnder(at, turn, ground)*clump*(spaceOne-shorter)))
 	if want < weeping.Shortest {
 		return Attachment{}, false, nil
 	}
@@ -142,11 +169,27 @@ func (profile Profile) hang(axis plantAxis, grown branching.Seed, each int,
 	if err != nil {
 		return Attachment{}, false, err
 	}
-	stray := profile.value("shoot-heading-variation-deg") * maths.Degree *
-		grown.Swing(growing, each, shootHeading)
-	pose := maths.NewSubspace(at, outward(run, stray), spaceOne)
+	pose := maths.NewSubspace(at, turn, spaceOne)
 	return Attachment{Wood: shared.wood, Green: shared.green,
 		Bounds: shared.bounds, Pose: pose}, true, nil
+}
+
+// dropUnder is how far a shoot from a point, arching out along a turn,
+// may fall to its clearance over the ground: over the higher of the
+// ground under the point and under its arch's end, so neither where it
+// leaves nor where it hangs straight is nearer the ground than that.
+func (profile Profile) dropUnder(at maths.Vec, turn maths.Orientation,
+	ground Ground) float64 {
+	reach := at.Add(turn.Out(profile.archEnd()))
+	under := math.Max(ground(at.X, at.Z), ground(reach.X, reach.Z))
+	return at.Y - under - profile.Weeping.Clearance
+}
+
+// archEnd is where a shoot's whole arch ends in its own frame, x the way
+// it arches and y up: how far out it reaches, and how far it falls.
+func (profile Profile) archEnd() maths.Vec {
+	path := profile.shootPath(profile.Weeping.Arch)
+	return path[len(path)-spaceOne]
 }
 
 // outward is the turn that carries a shoot's x, the way it arches, to the
@@ -162,8 +205,7 @@ func outward(run maths.Vec, stray float64) maths.Orientation {
 // past that the whole arch and the rest of the drop hanging straight.
 func (profile Profile) shootFor(drop float64) float64 {
 	arch := profile.Weeping.Arch
-	path := profile.shootPath(arch)
-	fall := -path[len(path)-spaceOne].Y
+	fall := -profile.archEnd().Y
 	if drop <= fall {
 		return drop
 	}

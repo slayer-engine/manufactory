@@ -65,9 +65,9 @@ const (
 	// wisteriaLeaf is a leaf's length and wisteriaLeaflet a leaflet's.
 	wisteriaLeaf    = .30
 	wisteriaLeaflet = .06
-	// wisteriaTrunkRadius is a trunk's radius at its foot, picked for an
-	// old vine's trunk of about 11 cm across.
-	wisteriaTrunkRadius = .055
+	// wisteriaTrunkRadius is a trunk's radius over its flared foot, picked
+	// by eye for an old vine's trunk of about 14 cm across.
+	wisteriaTrunkRadius = .07
 )
 
 // How an old trunk wanders, picked by eye: it is two or three stems
@@ -92,6 +92,33 @@ const (
 	// wisteriaTrunkSink is how far a stem's foot starts under the ground.
 	wisteriaTrunkSink = .06
 )
+
+// How an old trunk's stems fuse, picked by eye: each stem flares at its
+// foot to twice its girth, easing to none a share of the way up; below a
+// share of the height the stems are one foot, their turns about the post
+// drawn together to a small share of their braided spacing, and they part
+// over a further share; once, at a seeded share of the height between the
+// lowest and the highest, they come together again over a half width.
+const (
+	wisteriaFootFlare   = 1.0
+	wisteriaFootHeight  = .14
+	wisteriaFusedSpread = .08
+	wisteriaFusedBelow  = .12
+	wisteriaParting     = .14
+	wisteriaJoinLowest  = .4
+	wisteriaJoinHighest = .8
+	wisteriaJoinWidth   = .08
+	// wisteriaJoinSwell is the share each stem swells by where the stems
+	// join, as old fused wood does.
+	wisteriaJoinSwell = .25
+)
+
+// joining is how near a share of a trunk's height is to where its stems
+// join, eased: one there, none a half width away or further.
+func joining(share, join float64) float64 {
+	near := math.Max(0, 1-math.Abs(share-join)/wisteriaJoinWidth)
+	return (1 - math.Cos(math.Pi*near)) / 2
+}
 
 // The strays of a stem of a trunk, each drawn from its own place in the
 // seed.
@@ -422,47 +449,96 @@ func (p *floweringPlant) vine(radius, thinning float64, points []maths.Vec) {
 
 // trunkStems are the stems of the trunk at a foot, the index'th, each its
 // joints from just under the ground up to just under the canopy's top:
-// two or three by the seed, braided, each starting its twine at its own
-// share of a turn after the trunk's own start.
+// two or three by the seed, one fused foot that parts into stems braided
+// about the post, each starting its twine at its own share of a turn
+// after the trunk's own start, that come together again once higher up.
 func trunkStems(foot maths.Vec, height float64, from seed,
 	index int) [][]woodJoint {
 	count := wisteriaLeastStems + int(from.draw(trunkDraws, index, 1)*
 		(wisteriaMostStems-wisteriaLeastStems+1))
 	start := from.draw(trunkDraws, index, 0)
+	join := wisteriaJoinLowest + (wisteriaJoinHighest-wisteriaJoinLowest)*
+		from.draw(trunkDraws, index, 2)
+	free := make([][]float64, count)
+	for stem := range free {
+		free[stem] = stemTurns(from, index*wisteriaMostStems+stem,
+			start+float64(stem)/float64(count))
+	}
 	stems := make([][]woodJoint, count)
 	for stem := range stems {
 		stems[stem] = trunkStem(foot, height, from,
-			index*wisteriaMostStems+stem,
-			start+float64(stem)/float64(count))
+			index*wisteriaMostStems+stem, braided(free, stem, join), join)
 	}
 	return stems
 }
 
-// trunkStem is one stem of a trunk, twining clockwise, seen from above,
-// about its post's line from a share of a turn: each step round it turns
-// the even twist's share and more or less by its pitch's stray, it lies
-// out from the line by the twine and its stray but never inside the
-// post's clearance, and it thins from its foot, thicker or thinner by its
-// girth's stray.
-func trunkStem(foot maths.Vec, height float64, from seed, stem int,
-	start float64) []woodJoint {
-	rise := height - wisteriaHang/2
-	joints := make([]woodJoint, wisteriaTrunkJoints+1)
+// stemTurns are the turns about its post's line a stem would twine
+// through alone, joint by joint, clockwise seen from above from a share of
+// a turn: each step round the even twist's share, and more or less by its
+// pitch's stray.
+func stemTurns(from seed, stem int, start float64) []float64 {
+	turns := make([]float64, wisteriaTrunkJoints+1)
 	turn := -fullTurn * start
 	step := fullTurn * wisteriaTwists / wisteriaTrunkJoints
-	for i := range joints {
+	for i := range turns {
+		turns[i] = turn
 		share := float64(i) / wisteriaTrunkJoints
+		turn -= step * (1 + wisteriaPitchStray*
+			wander(from, stem*strays+strayPitch, share))
+	}
+	return turns
+}
+
+// braided is the turns a trunk's stem twines through among its fellows:
+// at each joint the stems' mean turn, and the stem's own way from it as
+// far as together lets it stray there.
+func braided(free [][]float64, stem int, join float64) []float64 {
+	turns := make([]float64, len(free[stem]))
+	for i := range turns {
+		mean := 0.0
+		for _, each := range free {
+			mean += each[i] / float64(len(free))
+		}
+		share := float64(i) / float64(len(turns)-1)
+		turns[i] = mean + together(share, join)*(free[stem][i]-mean)
+	}
+	return turns
+}
+
+// together is how far a trunk's stems stray from their mean turn at a
+// share of its height, from the fused spread to all of their own way: the
+// fused spread at the foot, parting above it, and fused again about the
+// share where they join.
+func together(share, join float64) float64 {
+	parted := math.Min(1, math.Max(0,
+		(share-wisteriaFusedBelow)/wisteriaParting))
+	apart := (1 - math.Cos(math.Pi*parted)) / 2 * (1 - joining(share, join))
+	return wisteriaFusedSpread + (1-wisteriaFusedSpread)*apart
+}
+
+// trunkStem is one stem of a trunk, through the turns it twines about its
+// post's line: it lies out from the line by the twine and its stray but
+// never inside the post's clearance, and it thins from its flared foot,
+// thicker or thinner by its girth's stray, swelling where the stems join.
+func trunkStem(foot maths.Vec, height float64, from seed, stem int,
+	turns []float64, join float64) []woodJoint {
+	rise := height - wisteriaHang/2
+	joints := make([]woodJoint, len(turns))
+	for i, turn := range turns {
+		share := float64(i) / float64(len(turns)-1)
 		stray := func(what int) float64 {
 			return wander(from, stem*strays+what, share)
 		}
+		flare := math.Max(0, 1-share/wisteriaFootHeight)
 		girth := wisteriaTrunkRadius * wisteriaStemShare *
 			(1 - wisteriaTrunkThinning*share) *
-			(1 + wisteriaGirthStray*stray(strayGirth))
+			(1 + wisteriaGirthStray*stray(strayGirth)) *
+			(1 + wisteriaFootFlare*flare*flare) *
+			(1 + wisteriaJoinSwell*joining(share, join))
 		out := math.Max(wisteriaPostClear+girth,
 			wisteriaTwine*(1+wisteriaTwineStray*stray(strayTwine)))
 		joints[i] = woodJoint{foot.Add(maths.V(out*math.Cos(turn),
 			rise*share-wisteriaTrunkSink, out*math.Sin(turn))), girth}
-		turn -= step * (1 + wisteriaPitchStray*stray(strayPitch))
 	}
 	return joints
 }

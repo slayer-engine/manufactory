@@ -88,3 +88,70 @@ func TestTheWeepingWillowIsBareInWinter(t *testing.T) {
 			len(summer.groups[body].Members()))
 	}
 }
+
+// springShoots is how many shoots the spring willow hangs at the least,
+// more than the most the first draw's could.
+const springShoots = 3000
+
+// In spring, as its leaves open, the willow hangs a full crown of shoots:
+// three thousand or more, in clumps with gaps between them, which the
+// seasonal package's clump test holds; a curtain with no gap anywhere is
+// no longer asked, since a willow's clumps leave gaps.
+func TestTheSpringWillowHangsManyShoots(t *testing.T) {
+	profile := plantAt(t, weepingWillow, LeafOut).staged()
+	plan, err := profile.Plan(Sow(7))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shoots, err := profile.Shoots(plan, "quick")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(shoots) < springShoots {
+		t.Errorf("the spring willow hangs %d shoots, want %d or more",
+			len(shoots), springShoots)
+	}
+}
+
+// slopeRun is how far the slope runs for each metre it rises, as the
+// distillery's hill falls about one in 2.3 (measured there,
+// testdata/distillery/distillery.yaml).
+const slopeRun = 2.3
+
+// slopeUnder is ground rising one in slopeRun toward x through a thing's
+// foot.
+func slopeUnder(x, _ float64) float64 { return x / slopeRun }
+
+// A plant whose roots or shoots reach the ground is made for the ground
+// under it: the willow on a slope reaches lower than on flat ground, its
+// downhill buttresses going into the falling ground. A plant that reaches
+// no ground is refused one.
+func TestAWillowIsMadeForTheGroundUnderIt(t *testing.T) {
+	row, err := defaultPlantProfiles.NewPlant(weepingWillow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	grounded, err := Grounded(row, slopeUnder)
+	if err != nil || !ReachesGround(row) {
+		t.Fatalf("the willow is not made for the ground: %v", err)
+	}
+	flat, err := extentOf(row, Sow(41))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sloped, err := extentOf(grounded, Sow(41))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sloped.Min.Y >= flat.Min.Y {
+		t.Errorf("on a slope the willow reaches down to %.2f m, on flat "+
+			"ground to %.2f", sloped.Min.Y, flat.Min.Y)
+	}
+	oak, err := defaultPlantProfiles.NewPlant("valley-oak")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Grounded(oak, slopeUnder); err == nil || ReachesGround(oak) {
+		t.Error("a valley oak, which reaches no ground, was given one")
+	}
+}
