@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"math"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -288,5 +289,65 @@ func TestFloweringLeavesGiveNoLightOfTheirOwn(t *testing.T) {
 			(maths.Light{}) {
 			t.Errorf("kind %d's leaves glow %v", kind, glow)
 		}
+	}
+}
+
+// An old trunk is two or three stems braided round its post, the arbor's
+// trunks some of each, and the same seed braids the same stems; each stem
+// wanders, as checkWandering says.
+func TestWisteriaTrunksWanderAndBraid(t *testing.T) {
+	layout := canopyOf(t, arborCanopy).layout(Sow(11))
+	counts := map[int]int{}
+	for i, foot := range layout.trunks {
+		stems := trunkStems(foot, arborCanopy.Height, Sow(11), i)
+		counts[len(stems)]++
+		again := trunkStems(foot, arborCanopy.Height, Sow(11), i)
+		if !reflect.DeepEqual(stems, again) {
+			t.Fatalf("trunk %d: one seed braided two trunks", i)
+		}
+		for _, stem := range stems {
+			checkWandering(t, foot, stem)
+		}
+	}
+	if len(counts) != 2 || counts[wisteriaLeastStems] == 0 ||
+		counts[wisteriaMostStems] == 0 {
+		t.Errorf("trunks of each count of stems: %v", counts)
+	}
+}
+
+// checkWandering fails a stem that does not wander: one that twines at
+// one distance from its post's line, turns the same way at every step,
+// or only ever thins as it climbs; or one that comes inside the post's
+// clearance anywhere.
+func checkWandering(t *testing.T, foot maths.Vec, stem []woodJoint) {
+	t.Helper()
+	var outs, turns []float64
+	thickens := false
+	for i, joint := range stem {
+		off := joint.centre.Sub(foot)
+		out := math.Hypot(off.X, off.Z)
+		if out < wisteriaPostClear+joint.radius-1e-9 {
+			t.Errorf("a stem comes %.3f m from its post's line, inside "+
+				"its clearance", out-joint.radius)
+		}
+		outs = append(outs, out)
+		if i == 0 {
+			continue
+		}
+		before := stem[i-1].centre.Sub(foot)
+		turns = append(turns, math.Remainder(math.Atan2(before.Z, before.X)-
+			math.Atan2(off.Z, off.X), 2*math.Pi))
+		thickens = thickens || joint.radius > stem[i-1].radius
+	}
+	if slices.Max(outs)-slices.Min(outs) < .03 {
+		t.Errorf("a stem twines from %.3f to %.3f m out, all but even",
+			slices.Min(outs), slices.Max(outs))
+	}
+	if slices.Max(turns) < 1.5*slices.Min(turns) {
+		t.Errorf("a stem turns from %.3f to %.3f a step, all but even",
+			slices.Min(turns), slices.Max(turns))
+	}
+	if !thickens {
+		t.Error("a stem only ever thins as it climbs")
 	}
 }
