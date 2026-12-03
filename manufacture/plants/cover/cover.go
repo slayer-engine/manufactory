@@ -22,9 +22,10 @@ import (
 const (
 	// MostPlants is the most plants a cover may lay: its outline's cells
 	// and its stands' plants. It bounds the cells walked, the rays cast and
-	// the members held. Picked: a cell a square metre over the distillery's
-	// hill to its cliff, about 400,000, and its hedges.
-	MostPlants = 500000
+	// the members held. Picked: a cell and a half a square metre over the
+	// distillery's hill to its cliff, about 670,000, and its hedges, under
+	// a million; at 213,000 plants laid its plan drew in 4.3 GB.
+	MostPlants = 1000000
 	// stray is the most a plant strays from the middle of its cell, either
 	// way along each axis, as a share of the cell. Picked, as the strew's.
 	stray = 0.45
