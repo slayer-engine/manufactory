@@ -102,7 +102,7 @@ const (
 	// bendStray is how far a leaf's bend strays either side of its
 	// profile's, as a share, and colourStray how far a ripe leaf's place
 	// strays as it browns. Picked.
-	bendStray   = 0.2
+	bendStray   = 0.1
 	colourStray = 0.15
 	// stubbleRise is how far from straight up a stubble's leaf leaves its
 	// stalk, degrees, and stubbleWidth its width as a share of a grown
@@ -112,6 +112,9 @@ const (
 	// silkSteps is the steps a silk is drawn in, and silkSides its sides.
 	silkSteps = 3
 	silkSides = 3
+	// arcPower is how a tassel branch's or a silk's bend gathers along
+	// it: toward its end. Picked.
+	arcPower = 2
 )
 
 // the arithmetic of a plant
@@ -154,7 +157,8 @@ const (
 	drawSecond        // whether a plant has a second ear
 	drawPhase         // where along it a leaf's edge waves start
 	drawLean          // how far a spike leans
-	drawSilk          // which way a silk turns
+	drawRoll          // which way and how far a leaf twists
+	drawSilk          // which way a silk turns, the last: one a silk
 )
 
 // detail is how finely a level draws a plant: the sides round a stalk or
@@ -202,10 +206,13 @@ type stalkShape struct {
 
 // leafShape is one leaf as drawn: where it leaves the stalk and which way
 // out, how far from straight up it rises and bends by its tip, radians,
-// its length and greatest width, its shape across, and its slot.
+// how the bend gathers along it, how far it twists about its midrib by
+// its tip, radians, its length and greatest width, its shape across, and
+// its slot.
 type leafShape struct {
 	base, out                  maths.Vec
-	rise, bend, length, width  float64
+	rise, bend, power, roll    float64
+	length, width              float64
 	collar, widest, fold, wave float64
 	waves, phase               float64
 	slot                       int
@@ -347,7 +354,9 @@ func (making maker) leafOf(variant, node int, stalk stalkShape) leafShape {
 	rise := leaves.RiseLow + (leaves.RiseHigh-leaves.RiseLow)*up
 	base := out.Scale(radiusAt(stalk, height)).Add(maths.YAxis.Scale(height))
 	return leafShape{out: out, base: base, rise: rise * maths.Degree,
-		bend: bend * maths.Degree, length: leaves.Length * length * grown,
+		bend: bend * maths.Degree, power: leaves.BendPower,
+		roll:   leaves.Roll * maths.Degree * (twice*draw(drawRoll) - whole),
+		length: leaves.Length * length * grown,
 		width:  leaves.Width * (half + half*length) * grown,
 		collar: leaves.Collar, widest: leaves.WidestAt, fold: leaves.Fold,
 		wave: leaves.Wave, waves: float64(leaves.Waves),
@@ -366,6 +375,21 @@ func (making maker) leafSlot(up float64, draw func(int) float64) int {
 	return SlotGoldLeaf
 }
 
+// angleAt is how far from straight up a leaf runs at a share of the way
+// along it, radians: its rise, and its bend gathered as its power says,
+// evenly for one, toward the tip for more.
+func (shape leafShape) angleAt(along float64) float64 {
+	return shape.rise + shape.bend*math.Pow(along, shape.power)
+}
+
+// sideAt is the way across a leaf at a share of the way along it: level
+// and square to the way out at its base, turned about the way the leaf
+// runs there by its share of the leaf's twist.
+func (shape leafShape) sideAt(way maths.Vec, along float64) maths.Vec {
+	level := shape.out.Cross(maths.YAxis).Unit()
+	return maths.Rotation(way, shape.roll*along).Out(level)
+}
+
 // widthAt is a leaf's width along it: from its collar to its widest, then
 // narrowing to a point at its tip.
 func (shape leafShape) widthAt(along float64) float64 {
@@ -378,17 +402,18 @@ func (shape leafShape) widthAt(along float64) float64 {
 }
 
 // leaf lays a leaf along an arc from its base: a strap across it at each
-// step, folded along its midrib and waved at its edge as the level draws.
+// step, twisting about its midrib as it goes, folded along the midrib and
+// waved at its edge as the level draws.
 func (making maker) leaf(skin [][3]maths.Vec, shape leafShape) [][3]maths.Vec {
 	steps := making.detail.steps
-	path := arc(shape.base, shape.out, shape.rise, shape.bend, shape.length,
-		steps)
-	side := shape.out.Cross(maths.YAxis).Unit()
+	path := arc(shape.base, shape.out, shape.rise, shape.bend, shape.power,
+		shape.length, steps)
 	var before []maths.Vec
 	for step, centre := range path {
 		along := float64(step) / float64(steps)
-		way := bearing(shape.out, shape.rise+shape.bend*along*along)
-		points := making.across(centre, way, side, shape, along)
+		way := bearing(shape.out, shape.angleAt(along))
+		points := making.across(centre, way, shape.sideAt(way, along),
+			shape, along)
 		if before != nil {
 			skin = strip(skin, before, points)
 		}
@@ -429,7 +454,8 @@ func (making maker) tassel(made *plant, variant int, stalk stalkShape) {
 	draw := making.draws(variant, tasselPart)
 	foot := maths.V(0, stalk.tall, 0)
 	spike := arc(foot, making.azimuth(variant, 0),
-		spikeLean*maths.Degree*draw(drawLean), 0, tassel.Length, spikeSteps)
+		spikeLean*maths.Degree*draw(drawLean), 0, arcPower, tassel.Length,
+		spikeSteps)
 	made.skins[slot] = tube(made.skins[slot], spike,
 		tapered(tassel.Radius, spikeTip, len(spike)), sides)
 	count := int(math.Round(float64(tassel.Branches) * making.detail.branches))
@@ -440,7 +466,7 @@ func (making maker) tassel(made *plant, variant int, stalk stalkShape) {
 		out := maths.V(math.Cos(turn), 0, math.Sin(turn))
 		path := arc(foot.Add(tip.Sub(foot).Scale(up)), out,
 			tassel.BranchRise*maths.Degree, tassel.BranchBend*maths.Degree,
-			tassel.BranchLength, branchSteps)
+			arcPower, tassel.BranchLength, branchSteps)
 		made.skins[slot] = tube(made.skins[slot], path,
 			tapered(tassel.Radius*branchShare, spikeTip, len(path)), hullSides)
 	}
@@ -503,7 +529,8 @@ func (making maker) silks(made *plant, variant, node int, tip,
 	for silk := range count {
 		turn := silkSpread * maths.Degree * (twice*draw(drawSilk+silk) - whole)
 		way := maths.Rotation(maths.YAxis, turn).Out(out)
-		path := arc(tip, way, angle, silkDroop*maths.Degree, length, silkSteps)
+		path := arc(tip, way, angle, silkDroop*maths.Degree, arcPower, length,
+			silkSteps)
 		made.skins[slot] = tube(made.skins[slot], path,
 			tapered(silkRadius, spikeTip, len(path)), silkSides)
 	}
@@ -526,7 +553,8 @@ func (making maker) stubble(variant int) plant {
 			leafShape{out: out, base: out.Scale(stalk.radius).
 				Add(maths.YAxis.Scale(height)), rise: stubbleRise * maths.Degree,
 				bend: (profile.Leaves.Bend + profile.Leaves.RipeBend) *
-					maths.Degree, length: profile.Stubble.LeafLength,
+					maths.Degree, power: profile.Leaves.BendPower,
+				length: profile.Stubble.LeafLength,
 				width:  profile.Leaves.Width * stubbleWidth,
 				collar: profile.Leaves.Collar, widest: profile.Leaves.WidestAt})
 	}
@@ -534,16 +562,16 @@ func (making maker) stubble(variant int) plant {
 }
 
 // arc is a path from a start, out along a way as it rises at an angle from
-// straight up and bends on down by another by its end, radians, of a
-// length, in steps.
-func arc(start, out maths.Vec, rise, bend, length float64,
+// straight up and bends on down by another by its end, radians, the bend
+// gathered along it as a power says, of a length, in steps.
+func arc(start, out maths.Vec, rise, bend, power, length float64,
 	steps int) []maths.Vec {
 	path := make([]maths.Vec, 0, steps+1)
 	path = append(path, start)
 	at := start
 	for step := range steps {
 		along := (float64(step) + half) / float64(steps)
-		at = at.Add(bearing(out, rise+bend*along*along).
+		at = at.Add(bearing(out, rise+bend*math.Pow(along, power)).
 			Scale(length / float64(steps)))
 		path = append(path, at)
 	}

@@ -41,6 +41,9 @@ const (
 	// shy is how far short of whole a share that must be less than whole
 	// may come at most. Picked: a rounding's worth.
 	shy = 1e-9
+	// mostPower is the most a leaf's bend may gather toward its tip, as a
+	// power of the way along it. Picked: past that a leaf is a hook.
+	mostPower = 8
 	// mostBook is the most bytes a book may be, and mostProfiles the most
 	// profiles it may hold. Picked: the plant books' own bounds.
 	mostBook     = 1 << 20
@@ -104,6 +107,8 @@ type Leaves struct {
 	RiseLow        float64 `yaml:"rise-low"`
 	RiseHigh       float64 `yaml:"rise-high"`
 	Bend           float64 `yaml:"bend"`
+	BendPower      float64 `yaml:"bend-power"`
+	Roll           float64 `yaml:"roll"`
 	RipeBend       float64 `yaml:"ripe-bend"`
 	Twist          float64 `yaml:"twist"`
 	Fold           float64 `yaml:"fold"`
@@ -283,6 +288,8 @@ func (profile Profile) leafBounds() []bound {
 		{"leaves rise-low", leaves.RiseLow, none, mostAngle},
 		{"leaves rise-high", leaves.RiseHigh, none, mostAngle},
 		{"leaves bend", leaves.Bend, none, mostAngle},
+		{"leaves bend-power", leaves.BendPower, some, mostPower},
+		{"leaves roll", leaves.Roll, none, mostAngle},
 		{"leaves ripe-bend", leaves.RipeBend, none, mostAngle},
 		{"leaves twist", leaves.Twist, none, mostAngle},
 		{"leaves fold", leaves.Fold, none, whole},

@@ -44,8 +44,8 @@ func TestTheCarriedBookHoldsMaize(t *testing.T) {
 		t.Errorf("the carried book's kinds are %v", kinds)
 	}
 	profile := carried(t)
-	if profile.Species != "Zea mays" || profile.Height != 2.4 ||
-		profile.Leaves.Count != 18 || profile.Source == "" {
+	if profile.Species != "Zea mays" || profile.Height != 2.8 ||
+		profile.Leaves.Count != 20 || profile.Source == "" {
 		t.Errorf("maize reads %q, %v m, %d leaves, source %q",
 			profile.Species, profile.Height, profile.Leaves.Count,
 			profile.Source)
@@ -81,11 +81,16 @@ func TestABookRefusesWhatCannotBeRead(t *testing.T) {
 	text := string(cereals.Embedded())
 	profile := text[strings.Index(text, "- kind: "+maize):]
 	for name, edit := range map[string]struct{ from, to, want string }{
-		"no height":        {"height: 2.4", "height: -1", "height is -1"},
-		"a whole spread":   {"spread: 0.08", "spread: 1", "spread is 1"},
-		"no leaves":        {"count: 18", "count: 0", "leaves count"},
-		"seedling past":    {"seedling: 2", "seedling: 19", "leaves seedling"},
-		"ear past the top": {"node: 11", "node: 18", "ears node"},
+		"no height":        {"height: 2.8", "height: -1", "height is -1"},
+		"a whole spread":   {"spread: 0.05", "spread: 1", "spread is 1"},
+		"no leaves":        {"count: 20", "count: 0", "leaves count"},
+		"seedling past":    {"seedling: 2", "seedling: 21", "leaves seedling"},
+		"ear past the top": {"node: 13", "node: 20", "ears node"},
+		"a bend of no power": {"bend-power: 1", "bend-power: 0",
+			"leaves bend-power"},
+		"a hook": {"bend-power: 1", "bend-power: 9",
+			"leaves bend-power"},
+		"a roll past a half turn": {"roll: 70", "roll: 190", "leaves roll"},
 		"stubble too tall": {"    height: 0.3\n", "    height: 3\n",
 			"stubble height"},
 		"a colour past one": {"stalk: [0.06, 0.12, 0.03]",
@@ -93,12 +98,12 @@ func TestABookRefusesWhatCannotBeRead(t *testing.T) {
 		"a lean past down": {"lean: 4", "lean: 200", "stalk lean"},
 		"tilled after sown": {"tilled: 04-20", "tilled: 05-02",
 			"falls on or before"},
-		"ripe not a day": {"ripe: 08-30", "ripe: harvest", "not a day"},
-		"not authored": {"status: derived", "status: guessed",
+		"ripe not a day": {"ripe: 09-14", "ripe: harvest", "not a day"},
+		"not authored": {"status: read", "status: guessed",
 			"not authored"},
-		"a key it does not take": {"  spread: 0.08\n",
-			"  spread: 0.08\n  girth: 3\n", "girth"},
-		"a number left out": {"  spread: 0.08\n", "", "spread"},
+		"a key it does not take": {"  spread: 0.05\n",
+			"  spread: 0.05\n  girth: 3\n", "girth"},
+		"a number left out": {"  spread: 0.05\n", "", "spread"},
 		"two of a kind":     {profile, profile + profile, "another has"},
 	} {
 		if !strings.Contains(text, edit.from) {

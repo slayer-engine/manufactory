@@ -37,8 +37,8 @@ func TestEachStageIsChosenByItsDate(t *testing.T) {
 		{time.July, 10, cereals.Green},
 		{time.July, 30, cereals.Tasselled},
 		{time.September, 23, cereals.Ripe},
-		{time.October, 11, cereals.Ripe},
-		{time.October, 12, cereals.Stubble},
+		{time.October, 9, cereals.Ripe},
+		{time.October, 10, cereals.Stubble},
 		{time.December, 10, cereals.Stubble},
 	} {
 		if got := profile.On(day.month, day.of).Stage; got != day.want {

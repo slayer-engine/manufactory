@@ -1,6 +1,7 @@
 package cereals
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -17,7 +18,47 @@ const (
 	// seedlingTall is the most a seedling that short stands, metres.
 	// Picked: a hand's height.
 	seedlingTall = 0.3
+	// halfway is the middle of a leaf, as a share of its length; level is
+	// a leaf running straight out, radians. Defined.
+	halfway = 0.5
+	level   = math.Pi / 2
+	// angleTolerance is how near two angles must be to be one, radians.
+	angleTolerance = 1e-9 // picked: a rounding
 )
+
+// A grown plant's leaves are broad straps that arch over: every leaf's
+// tip runs below level, the outer half of every leaf below the ear hangs
+// below level, the ear leaf is as wide as the profile says, and each leaf
+// twists about its midrib by its tip as far as its roll, some of them by
+// more than half the profile's.
+func TestLeavesArchOverAndTwist(t *testing.T) {
+	making := grownAt(t, carriedMaize(t).On(time.July, 30), Demo)
+	stalk, leaves := making.stalkOf(0), making.profile.Leaves
+	twisted := false
+	for node := range stalk.shown {
+		shape := making.leafOf(0, node, stalk)
+		if shape.angleAt(whole) <= level || (node < making.profile.Ears.Node &&
+			shape.angleAt(halfway) <= level) {
+			t.Errorf("leaf %d runs %v at its middle and %v at its tip", node,
+				shape.angleAt(halfway), shape.angleAt(whole))
+		}
+		if node == making.profile.Ears.Node && shape.width != leaves.Width {
+			t.Errorf("the ear leaf is %v wide, want %v", shape.width,
+				leaves.Width)
+		}
+		way := bearing(shape.out, shape.angleAt(whole))
+		flat := shape.out.Cross(maths.YAxis).Unit()
+		turned := math.Acos(min(shape.sideAt(way, whole).Dot(flat), whole))
+		if math.Abs(turned-math.Abs(shape.roll)) > angleTolerance {
+			t.Errorf("leaf %d turns %v by its tip, its roll %v", node, turned,
+				shape.roll)
+		}
+		twisted = twisted || math.Abs(shape.roll) > leaves.Roll*maths.Degree*half
+	}
+	if !twisted {
+		t.Error("no leaf twists by half the profile's roll")
+	}
+}
 
 // carriedMaize is the carried book's maize, or the test stops.
 func carriedMaize(t *testing.T) Profile {
