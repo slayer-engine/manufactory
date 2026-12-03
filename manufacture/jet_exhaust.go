@@ -42,3 +42,10 @@ func (row jetDisplay) exhaustForDisplay(made *good) {
 	at, width, height := row.profile.displayNozzle()
 	made.volumes = displayExhaust(at, width, height, 14*math.Max(width, height), 0)
 }
+
+// displayFlame keeps the stock exhaust cue in the same frame as the nozzle.
+func (size j58Sizes) displayFlame(frame maths.Subspace, phase float64) []thing.Volume {
+	at := gadgetAt(0, size.Length, 0).Within(frame)
+	radius := size.Nozzle.Exit
+	return displayExhaust(at, radius, radius, 15*radius, phase)
+}
