@@ -188,15 +188,18 @@ type Stand struct {
 // in the plant, none where it has none; Height how tall it stands as made
 // and Foot how far from its middle it roots, so it is sunk as far as the
 // ground falls across its foot. A plant laid places its parts, never
-// copies them.
+// copies them. Colours are each colour's reflectance, linear, which the
+// look's aggregate is worked from.
 type Look struct {
 	Parts        [][]shape.MeshMember
+	Colours      []maths.Light
 	Height, Foot float64
 }
 
 // Whole is a look of one mesh a colour, each placed as made, nil where it
-// has none.
-func Whole(meshes []*mesh.Mesh, height, foot float64) Look {
+// has none, in its colours.
+func Whole(meshes []*mesh.Mesh, colours []maths.Light, height,
+	foot float64) Look {
 	parts := make([][]shape.MeshMember, len(meshes))
 	for slot, each := range meshes {
 		if each != nil {
@@ -204,7 +207,7 @@ func Whole(meshes []*mesh.Mesh, height, foot float64) Look {
 				Space: maths.Local()}}
 		}
 	}
-	return Look{Parts: parts, Height: height, Foot: foot}
+	return Look{Parts: parts, Colours: colours, Height: height, Foot: foot}
 }
 
 // Looks are the plants a cover lays as made: for each kind its looks near
@@ -243,7 +246,8 @@ func (cover Cover) refusal(looks Looks) error {
 }
 
 // looksFault is why the looks do not fit the cover's kinds and stands, or
-// nil: a kind or a stand with no look, or a look with no height.
+// nil: a kind or a stand with no look, or a look with no height or not a
+// colour to each of its colours' parts.
 func (cover Cover) looksFault(looks Looks) error {
 	if len(looks.Near) != len(cover.Kinds) ||
 		len(looks.Far) != len(cover.Kinds) ||
@@ -259,8 +263,10 @@ func (cover Cover) looksFault(looks Looks) error {
 			return fmt.Errorf("%w: a kind or a stand has no look", ErrCover)
 		}
 		for _, look := range each {
-			if !(look.Height > 0) {
-				return fmt.Errorf("%w: a look stands no height", ErrCover)
+			if !(look.Height > 0) || len(look.Colours) != len(look.Parts) {
+				return fmt.Errorf("%w: a look stands no height, or says "+
+					"%d colours for %d", ErrCover, len(look.Colours),
+					len(look.Parts))
 			}
 		}
 	}

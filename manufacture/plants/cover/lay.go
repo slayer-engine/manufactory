@@ -59,6 +59,18 @@ type place struct {
 // looks, ground and eye lay the same plants every time.
 func Lay(cover Cover, looks Looks, ground Ground, eye maths.Vec) (Laid,
 	error) {
+	laid, err := Place(cover, looks, ground, eye)
+	if err != nil {
+		return Laid{}, err
+	}
+	return laid, laid.Group(looks)
+}
+
+// Place is Lay without its groups: where every plant stands and which
+// look it is, each near or far by its distance from the eye, so the looks
+// each is drawn from may be chosen again before Group makes them.
+func Place(cover Cover, looks Looks, ground Ground, eye maths.Vec) (Laid,
+	error) {
 	if err := cover.refusal(looks); err != nil {
 		return Laid{}, err
 	}
@@ -67,9 +79,14 @@ func Lay(cover Cover, looks Looks, ground Ground, eye maths.Vec) (Laid,
 	for number, stand := range cover.Stands {
 		cover.layStand(&laid, number, stand, looks.Stands[number], ground)
 	}
+	return laid, nil
+}
+
+// Group makes the laid plants' groups from the looks each is drawn from.
+func (laid *Laid) Group(looks Looks) error {
 	var err error
 	laid.Kinds, laid.Stands, err = laid.grouped(looks)
-	return laid, err
+	return err
 }
 
 // Plants is every plant laid, kinds' first.

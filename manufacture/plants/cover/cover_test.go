@@ -70,7 +70,7 @@ func testLooks(t *testing.T, cover Cover) Looks {
 	if err != nil {
 		t.Fatalf("the test clump: %v", err)
 	}
-	look := []Look{Whole(meshes, 1, clump.Foot)}
+	look := []Look{Whole(meshes, testColours(1), 1, clump.Foot)}
 	looks := Looks{}
 	for range cover.Kinds {
 		looks.Near = append(looks.Near, look)
@@ -80,6 +80,13 @@ func testLooks(t *testing.T, cover Cover) Looks {
 		looks.Stands = append(looks.Stands, look)
 	}
 	return looks
+}
+
+// testColours is the test clump's colours, a green and a straw, each
+// times a brightness. Picked.
+func testColours(brightness float64) []maths.Light {
+	return []maths.Light{maths.RGB(0.1, 0.3, 0.05).Scale(brightness),
+		maths.RGB(0.5, 0.4, 0.2).Scale(brightness)}
 }
 
 // groundOf is ground whose height and normal a function says, all of it
