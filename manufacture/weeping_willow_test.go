@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"math"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
@@ -86,5 +87,90 @@ func TestTheWeepingWillowIsBareInWinter(t *testing.T) {
 		t.Errorf("the winter willow has %d pieces of wood, the summer %d",
 			len(winter.groups[body].Members()),
 			len(summer.groups[body].Members()))
+	}
+}
+
+// The curtain's measures: how many shoots the spring willow hangs at the
+// least, twice the most the first draw's could; how many sectors round
+// the trunk it is looked at in; and how low, in metres, a shoot in each
+// must hang.
+const (
+	springShoots   = 3000
+	curtainSectors = 24
+	curtainHem     = 3.0
+)
+
+// In spring, as its leaves open, the willow hangs a full curtain: three
+// thousand shoots or more, and in every sector round its trunk a shoot
+// hanging under three metres, so the curtain has no gap.
+func TestTheSpringWillowHangsAFullCurtain(t *testing.T) {
+	profile := plantAt(t, weepingWillow, LeafOut).staged()
+	plan, err := profile.Plan(Sow(7))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shoots, err := profile.Shoots(plan, "quick")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(shoots) < springShoots {
+		t.Errorf("the spring willow hangs %d shoots, want %d or more",
+			len(shoots), springShoots)
+	}
+	hung := map[int]bool{}
+	for _, one := range shoots {
+		at := one.Pose.Origin
+		turn := math.Atan2(at.Z, at.X) + math.Pi
+		sector := min(int(turn/(2*math.Pi)*curtainSectors), curtainSectors-1)
+		if transformed(one.Bounds, one.Pose).Min.Y < curtainHem {
+			hung[sector] = true
+		}
+	}
+	if len(hung) != curtainSectors {
+		t.Errorf("the curtain hangs low in %d of %d sectors", len(hung),
+			curtainSectors)
+	}
+}
+
+// slopeRun is how far the slope runs for each metre it rises, as the
+// distillery's hill falls about one in 2.3 (measured there,
+// testdata/distillery/distillery.yaml).
+const slopeRun = 2.3
+
+// slopeUnder is ground rising one in slopeRun toward x through a thing's
+// foot.
+func slopeUnder(x, _ float64) float64 { return x / slopeRun }
+
+// A plant whose roots or shoots reach the ground is made for the ground
+// under it: the willow on a slope reaches lower than on flat ground, its
+// downhill buttresses going into the falling ground. A plant that reaches
+// no ground is refused one.
+func TestAWillowIsMadeForTheGroundUnderIt(t *testing.T) {
+	row, err := defaultPlantProfiles.NewPlant(weepingWillow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	grounded, err := Grounded(row, slopeUnder)
+	if err != nil || !ReachesGround(row) {
+		t.Fatalf("the willow is not made for the ground: %v", err)
+	}
+	flat, err := extentOf(row, Sow(41))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sloped, err := extentOf(grounded, Sow(41))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sloped.Min.Y >= flat.Min.Y {
+		t.Errorf("on a slope the willow reaches down to %.2f m, on flat "+
+			"ground to %.2f", sloped.Min.Y, flat.Min.Y)
+	}
+	oak, err := defaultPlantProfiles.NewPlant("valley-oak")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Grounded(oak, slopeUnder); err == nil || ReachesGround(oak) {
+		t.Error("a valley oak, which reaches no ground, was given one")
 	}
 }

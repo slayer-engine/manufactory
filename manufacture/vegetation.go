@@ -13,11 +13,13 @@ import (
 
 // seasonalPlant carries a picked architecture and an explicit foliage season.
 // A staged plant also keeps the look of its leaf stage; one with none is
-// drawn at its season, as it always was.
+// drawn at its season, as it always was. A plant told the ground under it
+// keeps that, and one told none stands on flat ground.
 type seasonalPlant struct {
 	profile plantProfile
 	season  string
 	look    *stageLook
+	ground  seasonal.Ground
 }
 
 // seasonsReused is the season a seasonal plant is drawn at for each leaf
@@ -139,14 +141,15 @@ func (plant seasonalPlant) made(from seed) (good, error) {
 }
 
 // madeAt uses one seeded scaffold and fixed physical leaf cells at every
-// detail. A staged plant draws its staged profile.
+// detail. A staged plant draws its staged profile, on the ground it was
+// told.
 func (plant seasonalPlant) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, errGood
 	}
 	plant.profile = plant.staged()
-	plan, err := plant.profile.Plan(from)
+	plan, err := plant.profile.PlanOn(from, plant.ground)
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
