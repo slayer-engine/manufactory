@@ -8,6 +8,12 @@ import (
 var defaultConiferProfilesRaw = conifers.Embedded()
 var defaultConiferProfiles = mustConiferProfiles(defaultConiferProfilesRaw)
 
+// owner reports the taxon that builds the whorled scaffold.
+func (conifer) owner() string { return packagePath[conifers.Tree]() }
+
+// owner is the same for a conifer with explicit physical needles.
+func (row physicalSpruce) owner() string { return row.legacy.owner() }
+
 func mustConiferProfiles(raw []byte) *ConiferProfiles {
 	book, err := ReadConiferProfiles("conifer-profiles.yaml", raw)
 	if err != nil {

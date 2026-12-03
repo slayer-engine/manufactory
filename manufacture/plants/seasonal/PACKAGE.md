@@ -6,6 +6,8 @@ rg search terms: seasonal plants, broadleaf, deciduous, twig, rosette, valley oa
 `profiles.yaml` has rows such as `valley-oak`, `alder`, `poplar`,
 `manzanita`, `chaparral-brush`, `joshua-tree` and the mangroves
 `kandelia-obovata` and `aegiceras-corniculatum`.
+It also holds the broadleaf [tree allometry
+profiles](../../../doc/model/vegetation/tree-allometry.md).
 
 A `Plan` separates the permanent woody scaffold from the leaf
 representation; `Roots`, `Attachment` and the broad-leaf code build the

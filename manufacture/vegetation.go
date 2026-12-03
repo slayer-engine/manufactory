@@ -22,6 +22,9 @@ type seasonalPlant struct {
 	ground  seasonal.Ground
 }
 
+// owner reports the taxon that builds the seeded woody scaffold.
+func (seasonalPlant) owner() string { return packagePath[seasonal.Profile]() }
+
 // seasonsReused is the season a seasonal plant is drawn at for each leaf
 // stage a season already draws: those stages are the seasons, unchanged.
 var seasonsReused = map[string]string{LeafDormant: "winter",

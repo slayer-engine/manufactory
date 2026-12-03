@@ -9,7 +9,7 @@ import (
 
 // A conifer is the one grown as a mesh: whorls of branches, each with its
 // sleeve of needles, which the GPU traces with its own ray queries. The
-// lines below are what each conifer in the book made, as `slayer catalogue hash
+// lines below are what the four authored conifers made, as `slayer catalogue hash
 // --books --seeds 1,2 --match '^plant/conifer'` printed them: how many
 // things it made, and a SHA-256 of every field of every material and shape,
 // and every placement. A change to how a conifer is grown shows as a changed
@@ -28,7 +28,7 @@ type recording struct {
 	line    string
 }
 
-// recorded is every conifer of the book, and its shoot, at seeds 1 and 2.
+// recorded holds the authored references and their shoots at seeds 1 and 2.
 var recorded = []recording{
 	{"coast-redwood", false, 1,
 		"2 bc25003cdc2941a0c6121c04f9bf8ff53104950f1bccd8d675097da27f5becd6"},
@@ -90,7 +90,7 @@ func lineOf(t *testing.T, species string, shoot bool, seed uint64) string {
 	return manufacture.Line(row, seed, manufacture.Boxed{})
 }
 
-func TestEveryConiferIsTheOneRecorded(t *testing.T) {
+func TestAuthoredConifersMatchTheirRecord(t *testing.T) {
 	for _, one := range recorded {
 		name := fmt.Sprintf("%s shoot %v seed %d", one.species, one.shoot,
 			one.seed)
@@ -103,7 +103,7 @@ func TestEveryConiferIsTheOneRecorded(t *testing.T) {
 	}
 }
 
-// anti-test of TestEveryConiferIsTheOneRecorded: a line that ignored the
+// anti-test of TestAuthoredConifersMatchTheirRecord: a line that ignored the
 // seed would match the record at every seed.
 func TestAConiferAtAnotherSeedIsNotTheOneRecorded(t *testing.T) {
 	for _, one := range recorded {
@@ -116,21 +116,12 @@ func TestAConiferAtAnotherSeedIsNotTheOneRecorded(t *testing.T) {
 	}
 }
 
-// the species in the record are the species in the book, no more and no
-// fewer, so that a conifer added to the book is added to the record.
-func TestTheRecordHoldsEveryConiferOfTheBook(t *testing.T) {
+// authoredNames keeps the authored references at full detail, distinct from
+// the allometry profiles recorded as hulls.
+func authoredNames() map[string]bool {
 	held := map[string]bool{}
 	for _, one := range recorded {
 		held[one.species] = true
 	}
-	species := bookOf(t).Species()
-	if len(held) != len(species) {
-		t.Fatalf("the book has %v, the record has %d species", species,
-			len(held))
-	}
-	for _, name := range species {
-		if !held[name] {
-			t.Errorf("%s is in the book and not in the record", name)
-		}
-	}
+	return held
 }
