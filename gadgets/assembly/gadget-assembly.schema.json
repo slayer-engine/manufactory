@@ -101,11 +101,29 @@
         "turn-deg": {"$ref": "#/$defs/scalar"}
       }
     },
+    "vary": {
+      "description": "Each copy of the part, by a seed and its own path, turns about its up by up to turn-deg either way, leans from upright by up to lean-deg toward a drawn way, swings about its x by up to swing-deg so its foot goes out along its z, and grows or shrinks by up to a size share, all about its origin.",
+      "type": "object", "required": ["seed"], "additionalProperties": false,
+      "properties": {
+        "seed": {"type": "integer", "minimum": 0},
+        "turn-deg": {"type": "number", "minimum": 0, "maximum": 180},
+        "lean-deg": {"type": "number", "minimum": 0, "maximum": 90},
+        "swing-deg": {"type": "number", "minimum": 0, "maximum": 90},
+        "size": {"type": "number", "minimum": 0, "maximum": 0.5}
+      }
+    },
+    "settle": {
+      "description": "Each copy of the part is moved along the assembly's up until its origin rests on the top of the highest box made before it in the assembly under its origin, within reach metres over and under it. A copy with nothing to rest on within reach, or one that moves, is refused.",
+      "type": "object", "required": ["reach"], "additionalProperties": false,
+      "properties": {
+        "reach": {"type": "number", "exclusiveMinimum": 0, "maximum": 10}
+      }
+    },
     "teeth": {"type": "integer", "minimum": 6, "maximum": 160},
     "solid": {
       "type": "object", "required": ["kind", "finish"],
       "properties": {
-        "finish": {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea", "oak", "weathered-oak", "polished-copper", "dulled-copper", "float-glass"]}
+        "finish": {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea", "oak", "weathered-oak", "polished-copper", "dulled-copper", "float-glass", "kraft-paper", "wax"]}
       },
       "oneOf": [
         {"required": ["size"], "properties": {"kind": {"const": "box"}, "size": {"$ref": "#/$defs/size"}}},
@@ -200,11 +218,13 @@
       "unevaluatedProperties": false
     },
     "lamp": {
-      "description": "A black body at kelvin shining every way from the part's middle; the part wears glowing glass in place of its finish, which is still required. Refused on a moving part, and on a solid under 2 cm across at its narrowest as the part stands.",
-      "type": "object", "required": ["kelvin", "watts"], "additionalProperties": false,
+      "description": "A black body at kelvin shining every way from the part's middle; the part wears glowing glass in place of its finish, which is still required, or for a lamp of candela a flame. Refused on a moving part, and a lamp of watts on a solid under 2 cm across at its narrowest as the part stands.",
+      "type": "object", "required": ["kelvin"], "additionalProperties": false,
+      "oneOf": [{"required": ["watts"]}, {"required": ["candela"]}],
       "properties": {
         "kelvin": {"type": "number", "minimum": 1000, "maximum": 10000},
-        "watts": {"description": "The lamp's strength in the kit's relative light, 0.1 luminance at a metre a watt, not scaled by exposure: not a power.", "type": "number", "exclusiveMinimum": 0, "maximum": 5000}
+        "watts": {"description": "The lamp's strength in the kit's relative light, 0.1 luminance at a metre a watt, not scaled by exposure: not a power.", "type": "number", "exclusiveMinimum": 0, "maximum": 5000},
+        "candela": {"description": "The lamp's luminous intensity, as a candle's is measured: a light of watts a steradian scaled by the picture's exposure, and its part a flame as bright as that light spread over it.", "type": "number", "exclusiveMinimum": 0, "maximum": 100000}
       }
     },
     "parts": {
@@ -222,7 +242,8 @@
           "bind-drives": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"},
             "additionalProperties": {"$ref": "#/$defs/name"}},
           "repeat": {"$ref": "#/$defs/repeat"}, "solid": {"$ref": "#/$defs/solid"}, "parts": {"$ref": "#/$defs/parts"},
-          "lamp": {"$ref": "#/$defs/lamp"}
+          "lamp": {"$ref": "#/$defs/lamp"}, "vary": {"$ref": "#/$defs/vary"},
+          "settle": {"$ref": "#/$defs/settle"}
         }
       }
     }

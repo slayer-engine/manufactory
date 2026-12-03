@@ -37,3 +37,20 @@ on a solid under 2 cm across at its narrowest, as the part stands.
 
 `bulb {radius, length}` is a glass globe drawn out to its neck along
 local z, the tip at nought: an Edison bulb's shape.
+
+A lamp may say `candela` in place of `watts`: a luminous intensity, as a
+candle's is measured. It is then a light of watts a steradian, scaled by
+the picture's exposure as the sun is, and its part is a flame as bright
+as that light spread over it, with no thin floor.
+
+**Paper.** The `kraft-paper` finish is a sheet: opaque to the eye, it
+lets a share of each colour of a lamp's light through diffusely, so a bag
+glows with the candle inside it and by nothing of its own. `wax` is a
+candle's matte paraffin.
+
+**Varying and settling.** `vary: {seed, turn-deg, lean-deg, swing-deg,
+size}` turns, leans, swings and grows each copy of a part by its own draw
+of the seed and its path, about its origin. `settle: {reach}` moves each
+copy along the assembly's up until its origin rests on the highest box
+made before it under it, within reach: a line of bags laid at a flight's
+slope stands each bag on the tread under it.
