@@ -1343,26 +1343,32 @@ profiles:
   scale:
     minimum: 1.5
     maximum: 2.5
-  slenderness: 0.016
+  # stems: twelve from a crowded base (the most whose three orders keep
+  # under the scaffold's 512 axes), about a centimetre across at the
+  # foot (a radius of 0.0025 of the scale, 6 mm at the most), tapering to
+  # under half, leaning out and arching over (picked, after the first
+  # profile's eight stems eight centimetres across drew as a candelabra)
+  slenderness: 0.0025
   trunk: 0.12
   reach: 0.45
   contraction: 0.7
   radius-power: 1.6
-  taper: 0.58
-  fork: 40
+  taper: 0.4
+  fork: 35
   twist: 150
-  upward: 0.3
+  upward: 0.15
   leader-gain: 1.1
-  stem-spread: 0.35
+  stem-spread: 0.1
   orders: 3
   children: 3
-  stems: 8
+  stems: 12
   leader: false
   deciduous: true
+  # bark: a pale brown, peeling on old stems; picked by eye
   bark:
-    r: 0.3
-    g: 0.2
-    b: 0.15
+    r: 0.38
+    g: 0.3
+    b: 0.22
   # green: a dark, dull green, picked by eye; it holds its leaves into
   # October, so 23 September draws it in leaf
   green:
@@ -1377,19 +1383,21 @@ profiles:
     r: 0.25
     g: 0.18
     b: 0.1
-  leaf-shape: lance
-  # leaf: four centimetres by one and a half, within "2.5 to 5 cm"
-  leaf-length: 0.04
-  leaf-width: 0.015
+  leaf-shape: oval
+  # leaf: ovate, three and a half centimetres by two, within "2.5 to 5
+  # cm"; dense along every shoot: a cell every 15 cm of 16 twigs of 14
+  # pairs, about 3,000 leaves a metre of shoot (picked)
+  leaf-length: 0.035
+  leaf-width: 0.02
   leaf-thickness: 0.0005
   lobes: 0
   lobe-depth: 0
   cell-length: 0.25
-  cell-spacing: 0.22
-  twig-count: 8
+  cell-spacing: 0.15
+  twig-count: 16
   twig-length: 0.15
   twig-radius: 0.0015
-  leaf-pairs: 10
+  leaf-pairs: 14
   rosette-leaves: 0
   rosette-angle: 70
   kind: fuchsia-magellanica
@@ -1411,26 +1419,31 @@ profiles:
   scale:
     minimum: 1
     maximum: 1.5
-  slenderness: 0.018
+  # stems: twelve upright from a suckering base, about a centimetre
+  # across at the foot (a radius of 6 mm at the most scale), tapering to
+  # under half (picked, after the first profile's ten of over five
+  # centimetres); their prickles are not drawn
+  slenderness: 0.004
   trunk: 0.15
   reach: 0.35
   contraction: 0.68
   radius-power: 1.6
-  taper: 0.58
+  taper: 0.45
   fork: 30
   twist: 150
-  upward: 0.5
+  upward: 0.6
   leader-gain: 1.1
-  stem-spread: 0.25
+  stem-spread: 0.15
   orders: 3
   children: 3
-  stems: 10
+  stems: 12
   leader: false
   deciduous: true
+  # bark: a pale grey-brown, picked by eye
   bark:
-    r: 0.25
-    g: 0.17
-    b: 0.12
+    r: 0.32
+    g: 0.25
+    b: 0.18
   # green: a deep green, picked by eye; in leaf on 23 September
   green:
     r: 0.07
@@ -1452,12 +1465,14 @@ profiles:
   leaf-thickness: 0.0005
   lobes: 0
   lobe-depth: 0
+  # cells: dense, a cell every 15 cm of 14 twigs of 16 pairs, about
+  # 3,000 leaflets a metre of shoot (picked)
   cell-length: 0.2
-  cell-spacing: 0.2
-  twig-count: 8
+  cell-spacing: 0.15
+  twig-count: 14
   twig-length: 0.12
   twig-radius: 0.0015
-  leaf-pairs: 12
+  leaf-pairs: 16
   rosette-leaves: 0
   rosette-angle: 70
   kind: rosa-rugosa
