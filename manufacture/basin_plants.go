@@ -194,7 +194,7 @@ func (tree yoshinoCherry) made(from seed) (good, error) {
 // madeAt is the Yoshino at a detail: its bark, a leader with laterals and
 // their sprays, and on each spray what its row or stage carries.
 func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
-	plant := good{extent: &yoshinoBox, dressed: cherryFinishes()}
+	plant := good{framing: &yoshinoBox, dressed: cherryFinishes()}
 	bark := yoshinoBark{from.number}
 	plant.dressed[cherryBark].Texture = bark
 	plant.dressed[cherryBark].Finish = bark

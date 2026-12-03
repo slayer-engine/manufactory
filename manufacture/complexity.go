@@ -37,9 +37,9 @@ func MakeWithComplexity(row kind, from seed, detail string) (good, error) {
 	return makeOf(row, from)
 }
 
-// Bounds is the specimen's local extent, independent of representation.
-// Native surfaces without an explicit extent are enclosed at their local
-// time-zero placements; unbounded surfaces conservatively enclose everywhere.
+// Bounds is the specimen's local extent. When a model prescribes none,
+// it encloses the generated surfaces at their time-zero placements.
+// Unbounded surfaces conservatively enclose everywhere.
 func (made good) Bounds() maths.Box {
 	if made.extent != nil {
 		return *made.extent
@@ -58,6 +58,14 @@ func (made good) Bounds() maths.Box {
 		box = enclosing(box, group.Bounds())
 	}
 	return box
+}
+
+// FramingBounds reports a model's prescribed camera envelope, if given.
+func (made good) FramingBounds() (maths.Box, bool) {
+	if made.framing != nil {
+		return *made.framing, true
+	}
+	return maths.Box{}, false
 }
 
 // partBounds encloses parts in the specimen's own space.

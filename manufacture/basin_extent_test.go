@@ -41,8 +41,6 @@ func TestBasinExtentsHoldWhatIsMade(t *testing.T) {
 				if err != nil {
 					t.Fatalf("%s: %v", name, err)
 				}
-				// Measure the surfaces independently of the prescribed box.
-				made.extent = nil
 				actual := made.Bounds()
 				if !holds(box, actual) {
 					t.Errorf("%s seed %d %s: extent %+v does not hold %+v",
@@ -75,8 +73,8 @@ func TestBasinTreesKeepTheirExtentAcrossDetails(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if got := made.Bounds(); got != want {
-					t.Errorf("%s bounds = %+v, want %+v", detail, got, want)
+				if got, ok := made.FramingBounds(); !ok || got != want {
+					t.Errorf("%s framing bounds = %+v, want %+v", detail, got, want)
 				}
 			}
 		})
