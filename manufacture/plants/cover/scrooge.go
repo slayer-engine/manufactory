@@ -127,6 +127,38 @@ func (tree Hierarchy) choose(node scrooge.Node, at scrooge.Footprint,
 	}
 }
 
+// PatchWidth is how wide, metres, the hierarchy's leaf patches are.
+const PatchWidth = leafPatch
+
+// Patches is the leaf patches the cover's plants fall in, leafPatch wide
+// on a grid from nought, as scrooge would take them: how many hold a
+// plant, the mean share of its ground a patch's plants block and their
+// mean colour over all of them, weighted by what they block, and the
+// share the fullest patch blocks.
+func (tree Hierarchy) Patches() (int, float64, maths.Light, float64) {
+	held := map[[2]int][]int{}
+	for index, spot := range tree.laid.placed {
+		key := [2]int{int(math.Floor(spot.At.X / leafPatch)),
+			int(math.Floor(spot.At.Z / leafPatch))}
+		held[key] = append(held[key], index)
+	}
+	total, fullest, blocked, albedo := 0.0, 0.0, 0.0, maths.Light{}
+	for key, plants := range held {
+		leaf := patch{tree: tree, side: leafPatch, plants: plants,
+			low: [2]float64{float64(key[0]) * leafPatch,
+				float64(key[1]) * leafPatch}}
+		_, each, colour := leaf.sum()
+		share := leaf.Coverage(leafPatch)
+		total, fullest = total+share, max(fullest, share)
+		blocked, albedo = blocked+each, albedo.Add(colour)
+	}
+	if len(held) == 0 || !(blocked > 0) {
+		return len(held), 0, maths.Light{}, 0
+	}
+	return len(held), total / float64(len(held)), albedo.Scale(1 / blocked),
+		fullest
+}
+
 // Aggregate is the patch's plants together: the box they fill, the mean
 // colour of what they block, weighted by how much each blocks, and how
 // wide its quarters, or at a leaf its largest plant, are.
