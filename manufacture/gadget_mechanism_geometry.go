@@ -288,6 +288,9 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	if err := dressCopper(finishes); err != nil {
 		return good{}, fmt.Errorf("%s: %w", view.name, err)
 	}
+	if err := dressGlass(finishes); err != nil {
+		return good{}, fmt.Errorf("%s: %w", view.name, err)
+	}
 	finishes[mechanismBoard] = &thing.Material{Name: "circuit board solder mask", Colour: maths.RGB(.065, .30, .235), Gloss: .29}
 	finishes[mechanismCeramic] = &thing.Material{Name: "ceramic insulator", Colour: maths.RGB(.76, .76, .70), Gloss: .32}
 	finishes[mechanismConcrete] = &thing.Material{Name: "weathered concrete", Texture: texture.DimensionStone{Pale: maths.RGB(.69, .68, .63), Dark: maths.RGB(.38, .38, .35), Grain: .15, Seed: 27}, Gloss: .03}
