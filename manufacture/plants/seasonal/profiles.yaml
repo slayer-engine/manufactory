@@ -1186,3 +1186,118 @@ profiles:
   rosette-angle: 70
   kind: salix-alba
   species: Salix alba
+# salix x sepulcralis, the weeping willow, the hybrid of Salix alba and
+# Salix babylonica to which the white willow's weeping form 'Tristis' is
+# now given. A broad tree of 10 to 20 m, its crown about as wide as tall,
+# on a short, thick trunk that forks low into arching limbs; its slender
+# shoots hang in curtains nearly to the ground; leaves lance-shaped, 7 to
+# 12 cm long and 1 to 1.5 cm wide, alternate; yellow catkins open with the
+# leaves in spring; the leaves turn yellow in autumn and fall. Recalled,
+# not read this session, from
+# https://en.wikipedia.org/wiki/Salix_%C3%97_sepulcralis and
+# https://en.wikipedia.org/wiki/Salix_babylonica. Where a number is picked
+# inside those ranges, its line says so. Catkins are not drawn: a plant
+# from a profile draws no flowers.
+- status: picked
+  by: weeping willow study; height, crown, leaf and the habit of shoots and
+    trunk recalled from the sources named above it; the rest picked
+  date: '2026-12-02'
+  form: twig
+  # scale: a tree of 12 to 16 m, within "10 to 20 m"
+  scale:
+    minimum: 12
+    maximum: 16
+  # slenderness: each of two stems 0.3 to 0.4 m in radius, picked, so the
+  # bole is a metre or more through where they join
+  slenderness: 0.026
+  # trunk: a bole of 2 to 3 m before it forks, picked for "short"
+  trunk: 0.18
+  reach: 0.3
+  contraction: 0.72
+  radius-power: 1.7
+  taper: 0.55
+  fork: 50
+  twist: 140
+  # upward: little, so the limbs spread and arch rather than climb
+  upward: 0.12
+  leader-gain: 1.0
+  stem-spread: 0.18
+  orders: 4
+  children: 3
+  stems: 2
+  leader: false
+  deciduous: true
+  # bark: grey-brown and deeply ridged; the colours are picked by eye
+  bark:
+    r: 0.24
+    g: 0.21
+    b: 0.17
+  green:
+    r: 0.11
+    g: 0.2
+    b: 0.055
+  autumn:
+    r: 0.45
+    g: 0.38
+    b: 0.07
+  dry:
+    r: 0.25
+    g: 0.2
+    b: 0.1
+  # spring: the fresh yellow-green of opening leaves, picked by eye
+  spring:
+    r: 0.2
+    g: 0.3
+    b: 0.05
+  leaf-shape: lance
+  # leaf: ten centimetres by one and a half, within "7 to 12 cm" and "1 to
+  # 1.5 cm"
+  leaf-length: 0.1
+  leaf-width: 0.014
+  leaf-thickness: 0.0012
+  lobes: 0
+  lobe-depth: 0
+  # cells: a few short twigs at the crown's tips, picked, so the crown has
+  # a top and the shoots carry most of its leaves
+  cell-length: 0.4
+  cell-spacing: 0.6
+  twig-count: 3
+  twig-length: 0.25
+  twig-radius: 0.0025
+  leaf-pairs: 8
+  rosette-leaves: 0
+  rosette-angle: 70
+  # roots: the flared foot of an old willow, a few low buttresses; counts
+  # and sizes picked
+  roots:
+    habit: prop
+    count:
+      minimum: 4
+      maximum: 7
+    height:
+      minimum: 0.35
+      maximum: 0.7
+    radius: 0.12
+    tip: 0.5
+    spread: 0.06
+  # bole: leaning by about a fifth of its height, and knobbed with burls;
+  # picked for "short, thick, gnarled, leaning"
+  bole:
+    lean: 0.06
+    burls:
+      minimum: 3
+      maximum: 6
+    burl: 0.45
+  # weeping: sixteen shoots from each tip, hanging to a metre over the
+  # ground, from 1 to 9 m long, a leaf every 3.5 cm; all picked for
+  # "curtains nearly to the ground"
+  weeping:
+    shoots: 16
+    arch: 1.2
+    clearance: 1.0
+    shortest: 1.0
+    longest: 9.0
+    spacing: 0.035
+    radius: 0.003
+  kind: salix-sepulcralis
+  species: Salix × sepulcralis
