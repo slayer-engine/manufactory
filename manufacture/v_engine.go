@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"bytes"
 	_ "embed"
 	"fmt"
 	"math"
@@ -56,6 +57,9 @@ type VEngineThrowSpec struct {
 
 //go:embed wide-v12.yaml
 var wideV12Raw []byte
+
+// EmbeddedWideV12Profile returns a fresh copy of the packaged display profile.
+func EmbeddedWideV12Profile() []byte { return bytes.Clone(wideV12Raw) }
 
 //go:embed v-engine-display.schema.json
 var vEngineSchemaRaw []byte
