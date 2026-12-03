@@ -1,0 +1,147 @@
+# Cereal grasses of one stalk to a plant, sown in rows: each profile is one
+# species, its year by date, the sizes and counts of its parts and their
+# colours. Lengths are metres, angles degrees from straight up, shares
+# nought to one, colours reflectances in linear light.
+#
+# The numbers of the plant are recalled from two agronomy references and
+# were not read again for this book: Abendroth, Elmore, Boyer and Marlay,
+# Corn Growth and Development, Iowa State University Extension PMR 1009
+# (2011), and Ritchie, Hanway and Benson, How a Corn Plant Develops, Iowa
+# State University Special Report 48 (1993). The calendar is fiction for
+# a field far north of the corn belt, and the colours are picked by eye.
+---
+profiles:
+- kind: zea-mays
+  species: Zea mays
+  status: derived
+  by: maize field study
+  date: '2026-12-02'
+  source: "Abendroth and others, Corn Growth and Development, Iowa State PMR 1009 (2011), and Ritchie, Hanway and Benson, How a Corn Plant Develops, Iowa State SR-48 (1993), recalled, not read again; the calendar is fiction for the latitude; colours by eye"
+  # the year, month-day: the stubble tilled into bare ground, the seed
+  # sown, the first leaves up (VE), knee-high (about V8), full green leaf
+  # (about V12), tasselled with silks out (VT and R1), ripe (R6, black
+  # layer) and drying, then cut. The order of the stages is the
+  # references'; the days are fiction.
+  calendar:
+    tilled: 04-20
+    sown: 05-01
+    emerged: 05-12
+    knee-high: 06-20
+    green: 07-05
+    tasselled: 07-25
+    ripe: 08-30
+    harvested: 10-12
+  # a grown plant stands two to three metres to the tip of its tassel
+  height: 2.4
+  # how far a plant's height strays either side of it
+  spread: 0.08
+  stalk:
+    # a stalk is about two and a half centimetres through at its foot
+    radius: 0.0125
+    # thickness at the top, as a share of the foot's; picked
+    top: 0.5
+    # how much thicker a node is than the stalk about it; picked
+    node-bulge: 0.12
+    # the top leaf's node, as a share of the stalk's height; picked
+    top-node: 0.9
+    # the lower internodes are short and the upper long: a node's height
+    # goes as its number to this power; picked
+    node-power: 1.5
+    # how tall and how thick, as a share of the grown foot, a seedling's
+    # stalk is as it comes up; picked
+    seedling-height: 0.04
+    seedling-radius: 0.25
+    # a plant's height goes as its share of the way from emerging to
+    # tasselling to this power: slow early, fastest late in the vegetative
+    # stages; picked
+    height-power: 1.6
+    # the most a stalk leans from straight up, degrees; picked
+    lean: 4
+  leaves:
+    # most hybrids grow 18 to 21 leaves in all
+    count: 18
+    # leaves showing as the seedling comes up
+    seedling: 2
+    # the ear leaf is the longest, near a metre, and about nine wide
+    length: 0.85
+    width: 0.09
+    # the lowest and the top leaf's length as shares of the longest; picked
+    lowest: 0.35
+    topmost: 0.45
+    # where along a leaf it is widest, and its width at its collar, as
+    # shares; picked
+    widest-at: 0.45
+    collar: 0.4
+    # how far from straight up a leaf leaves the stalk, low and high on
+    # it, and how much further it bends down by its tip, and further when
+    # ripe, degrees; picked
+    rise-low: 55
+    rise-high: 25
+    bend: 70
+    ripe-bend: 35
+    # leaves alternate in two ranks; the most one strays from its rank
+    twist: 12
+    # how deep the leaf folds along its midrib, and how far its edge
+    # waves, as shares of its width, and how many waves a leaf's edge has
+    fold: 0.08
+    wave: 0.035
+    waves: 9
+    # a seedling's leaves, as shares of a grown leaf's length; picked
+    seedling-length: 0.2
+  tassel:
+    # the tassel is a spike with branches about its foot
+    length: 0.4
+    branches: 14
+    branch-length: 0.22
+    branch-rise: 35
+    branch-bend: 55
+    radius: 0.004
+  ears:
+    # the ear stands at about the twelfth node, a metre up, in the axil of
+    # the ear leaf (counted from nought at the foot)
+    node: 11
+    # the share of plants with a second ear a node below; picked
+    second: 0.25
+    # the ear in its husk, and the shank it stands on
+    length: 0.26
+    radius: 0.028
+    shank: 0.09
+    # how far from straight up the ear points while green and once it
+    # hangs, degrees, and the share of the drying by which it has hung
+    rise: 25
+    hung: 150
+    hang-by: 0.5
+    # the silks out of the husk's tip, how many are drawn, and the share
+    # of the tasselled days by which they have browned
+    silk: 0.14
+    silks: 10
+    silk-brown: 0.35
+  stubble:
+    # a combine cuts the stalks about a third of a metre up, and a leaf
+    # or two hangs on what is left
+    height: 0.3
+    leaves: 2
+    leaf-length: 0.25
+  stand:
+    # the share of places with a plant come up, and how far a plant strays
+    # along its row as a share of the spacing and across it as a share of
+    # the rows'; picked
+    kept: 0.95
+    stray-along: 0.25
+    stray-across: 0.04
+    # how far, degrees, a plant's ranks of leaves stray from square to its
+    # row; picked
+    heading-stray: 40
+  colours:
+    stalk: [0.06, 0.12, 0.03]
+    dry-stalk: [0.36, 0.3, 0.17]
+    leaf: [0.05, 0.13, 0.025]
+    gold-leaf: [0.45, 0.36, 0.14]
+    brown-leaf: [0.24, 0.16, 0.08]
+    tassel: [0.4, 0.36, 0.14]
+    dry-tassel: [0.3, 0.22, 0.12]
+    husk: [0.14, 0.26, 0.06]
+    dry-husk: [0.52, 0.44, 0.28]
+    silk: [0.5, 0.55, 0.2]
+    dry-silk: [0.22, 0.1, 0.04]
+    stubble: [0.32, 0.27, 0.19]
