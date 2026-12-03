@@ -41,12 +41,45 @@ func TestBasinExtentsHoldWhatIsMade(t *testing.T) {
 				if err != nil {
 					t.Fatalf("%s: %v", name, err)
 				}
-				if !holds(box, made.Bounds()) {
+				// Measure the surfaces independently of the prescribed box.
+				made.extent = nil
+				actual := made.Bounds()
+				if !holds(box, actual) {
 					t.Errorf("%s seed %d %s: extent %+v does not hold %+v",
-						name, number, detail, box, made.Bounds())
+						name, number, detail, box, actual)
 				}
 			}
 		}
+	}
+}
+
+// TestBasinTreesKeepTheirExtentAcrossDetails checks that the boxes used
+// by the catalogue are the boxes used by the planner, even when the
+// hull drops branches or draws a different crown.
+func TestBasinTreesKeepTheirExtentAcrossDetails(t *testing.T) {
+	for _, name := range []string{"american-elm", "american-elm-autumn",
+		"american-elm-bare", "yoshino-cherry", "yoshino-cherry-autumn",
+		"yoshino-cherry-bare"} {
+		t.Run(name, func(t *testing.T) {
+			from := Sow(1)
+			row, err := KindNamed(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, err := ExtentOf(row, from)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, detail := range Complexities() {
+				made, err := MakeWithComplexity(row, from, detail)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got := made.Bounds(); got != want {
+					t.Errorf("%s bounds = %+v, want %+v", detail, got, want)
+				}
+			}
+		})
 	}
 }
 
