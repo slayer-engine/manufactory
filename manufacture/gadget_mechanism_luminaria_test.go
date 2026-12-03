@@ -179,14 +179,13 @@ func TestACandleOfOneCandelaIsOneCandela(t *testing.T) {
 	}
 	flame := made.native[0].Material
 	glow := shining.Strength() * weighing / (math.Pi * radius * radius)
+	// the kit's black body's colour is about a luminance of one, to its
+	// own rounding; the flame is that colour times its worked glow
+	want := swatches.Light(swatch.Planckian(1850)).Scale(glow)
 	if !flame.Exposed || flame.Colour != (maths.Light{}) ||
-		math.Abs(flame.Glow.Luminance()-glow) > 1e-6*glow {
-		t.Errorf("the flame glows %v, exposed %v, want luminance %.6g",
-			flame.Glow, flame.Exposed, glow)
-	}
-	if want := swatches.Light(swatch.Planckian(1850)); !nearColour(
-		flame.Glow.Scale(1/flame.Glow.Luminance()), want, 1e-9) {
-		t.Errorf("the flame is %v, not 1850 K's %v", flame.Glow, want)
+		!nearColour(flame.Glow, want, 1e-9*glow) {
+		t.Errorf("the flame glows %v, exposed %v, want %v", flame.Glow,
+			flame.Exposed, want)
 	}
 	for _, wrong := range []string{"{kelvin: 1850}",
 		"{kelvin: 1850, candela: 1, watts: 4}",
