@@ -186,11 +186,12 @@ type Stand struct {
 
 // Look is one plant as made, in its own space: up is y and its foot at
 // the origin; for each of its colours its parts, each a shared mesh placed
-// in the plant, none where it has none; Height how tall it stands as made
-// and Foot how far from its middle it roots, so it is sunk as far as the
-// ground falls across its foot. A plant laid places its parts, never
-// copies them. Colours are each colour's reflectance, linear, which the
-// look's aggregate is worked from.
+// in the plant, none where it has none; and each colour's reflectance,
+// linear, which its aggregate is worked from.
+//
+// Height is how tall it stands as made, and Foot how far from its middle
+// it roots, so it sinks as far as the ground falls across its foot. A
+// plant laid places its parts, never copies them.
 type Look struct {
 	Parts        [][]shape.MeshMember
 	Colours      []maths.Light
