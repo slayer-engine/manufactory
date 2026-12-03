@@ -9,6 +9,7 @@ package strew
 import (
 	"errors"
 	"math"
+	"slices"
 
 	"github.com/janearc/slayer/maths/noise"
 )
@@ -126,6 +127,10 @@ type Wall struct {
 	// courses under the cope standing as much lower; nought caps it with
 	// none.
 	Cope float64
+	// Heights, where said, is how high the wall stands at each corner of
+	// its line, straight between them, Height the most of them: each stone
+	// is laid only where its course stands under the wall there.
+	Heights []float64
 }
 
 // class is the stones of one span of lengths: which class it is, its
@@ -151,11 +156,18 @@ func (strew Strew) sayable(shapes int) bool {
 func share(number float64) bool { return number >= 0 && number <= 1 }
 
 // walled is whether every wall can be stacked: two corners or more, a
-// height and a stone, and a batter and a cope of nought or more.
+// height and a stone, a batter and a cope of nought or more, and a height
+// at each corner, none past its height, where it says them.
 func (strew Strew) walled() bool {
 	for _, wall := range strew.Walls {
 		if len(wall.Line) < 2 || wall.Height <= 0 || wall.Stone <= 0 ||
 			wall.Batter < 0 || wall.Cope < 0 {
+			return false
+		}
+		if wall.Heights != nil && (len(wall.Heights) != len(wall.Line) ||
+			slices.ContainsFunc(wall.Heights, func(height float64) bool {
+				return height < 0 || height > wall.Height
+			})) {
 			return false
 		}
 	}
