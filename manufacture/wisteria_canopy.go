@@ -70,6 +70,39 @@ const (
 	wisteriaTrunkRadius = .055
 )
 
+// How an old trunk wanders, picked by eye: it is two or three stems
+// braided round its post, each a share as thick as a lone trunk, each
+// wandering from the even twine by shares of its radius about the post,
+// its pitch and its thickness, the strays changing smoothly between knots
+// evenly up its height; and it keeps clear of a 0.15 m square post, whose
+// half diagonal is 0.106 m (the arbor's post, read from its gadget file).
+const (
+	wisteriaLeastStems  = 2
+	wisteriaMostStems   = 3
+	wisteriaStemShare   = .75
+	wisteriaTwineStray  = .3
+	wisteriaPitchStray  = .85
+	wisteriaGirthStray  = .3
+	wisteriaKnots       = 5
+	wisteriaTrunkJoints = 44
+	wisteriaPostClear   = .11
+	// wisteriaTrunkThinning is the share of its radius a stem loses from
+	// its foot to its top.
+	wisteriaTrunkThinning = .45
+	// wisteriaTrunkSink is how far a stem's foot starts under the ground.
+	wisteriaTrunkSink = .06
+)
+
+// The strays of a stem of a trunk, each drawn from its own place in the
+// seed.
+const (
+	strayTwine = iota
+	strayPitch
+	strayGirth
+	// strays is how many strays a stem has.
+	strays
+)
+
 // How the canopy is laid out, in metres, picked by eye: how far below
 // its top a raceme hangs from, and how far that strays; how far the
 // racemes and leaves reach past each side; how far a trunk twines from
@@ -344,7 +377,10 @@ func (row wisteriaCanopy) wood(p *floweringPlant, layout canopyLayout,
 	from seed) {
 	c := row.canopy
 	for i, foot := range layout.trunks {
-		p.wisteriaTrunk(foot, c.Height, from.draw(trunkDraws, i, 0))
+		for _, stem := range trunkStems(foot, c.Height, from, i) {
+			p.meshes[flowerWood] = append(p.meshes[flowerWood],
+				cherryBough(7, stem...).skin(cut{})...)
+		}
 	}
 	for _, foot := range layout.posts {
 		p.beam(.06, foot.Sub(maths.V(0, .06, 0)), foot.Add(
@@ -384,21 +420,68 @@ func (p *floweringPlant) vine(radius, thinning float64, points []maths.Vec) {
 		cherryBough(7, joints...).skin(cut{})...)
 }
 
-// wisteriaTrunk is a trunk twining clockwise, seen from above, about its
-// line from its foot up to just under the canopy's top, starting at a
-// share of a turn.
-func (p *floweringPlant) wisteriaTrunk(foot maths.Vec, height, start float64) {
-	const steps = 28
-	rise := height - wisteriaHang/2
-	points := make([]maths.Vec, steps+1)
-	for i := range points {
-		share := float64(i) / steps
-		a := -fullTurn * (start + wisteriaTwists*share)
-		points[i] = foot.Add(maths.V(wisteriaTwine*math.Cos(a),
-			rise*share-.06, wisteriaTwine*math.Sin(a)))
+// trunkStems are the stems of the trunk at a foot, the index'th, each its
+// joints from just under the ground up to just under the canopy's top:
+// two or three by the seed, braided, each starting its twine at its own
+// share of a turn after the trunk's own start.
+func trunkStems(foot maths.Vec, height float64, from seed,
+	index int) [][]woodJoint {
+	count := wisteriaLeastStems + int(from.draw(trunkDraws, index, 1)*
+		(wisteriaMostStems-wisteriaLeastStems+1))
+	start := from.draw(trunkDraws, index, 0)
+	stems := make([][]woodJoint, count)
+	for stem := range stems {
+		stems[stem] = trunkStem(foot, height, from,
+			index*wisteriaMostStems+stem,
+			start+float64(stem)/float64(count))
 	}
-	p.vine(wisteriaTrunkRadius, .45, points)
+	return stems
 }
+
+// trunkStem is one stem of a trunk, twining clockwise, seen from above,
+// about its post's line from a share of a turn: each step round it turns
+// the even twist's share and more or less by its pitch's stray, it lies
+// out from the line by the twine and its stray but never inside the
+// post's clearance, and it thins from its foot, thicker or thinner by its
+// girth's stray.
+func trunkStem(foot maths.Vec, height float64, from seed, stem int,
+	start float64) []woodJoint {
+	rise := height - wisteriaHang/2
+	joints := make([]woodJoint, wisteriaTrunkJoints+1)
+	turn := -fullTurn * start
+	step := fullTurn * wisteriaTwists / wisteriaTrunkJoints
+	for i := range joints {
+		share := float64(i) / wisteriaTrunkJoints
+		stray := func(what int) float64 {
+			return wander(from, stem*strays+what, share)
+		}
+		girth := wisteriaTrunkRadius * wisteriaStemShare *
+			(1 - wisteriaTrunkThinning*share) *
+			(1 + wisteriaGirthStray*stray(strayGirth))
+		out := math.Max(wisteriaPostClear+girth,
+			wisteriaTwine*(1+wisteriaTwineStray*stray(strayTwine)))
+		joints[i] = woodJoint{foot.Add(maths.V(out*math.Cos(turn),
+			rise*share-wisteriaTrunkSink, out*math.Sin(turn))), girth}
+		turn -= step * (1 + wisteriaPitchStray*stray(strayPitch))
+	}
+	return joints
+}
+
+// wander is a smooth stray from minus one to one at a share of a stem's
+// height: the seed's swings at evenly spaced knots, eased from each to
+// the next.
+func wander(from seed, index int, share float64) float64 {
+	at := share * wisteriaKnots
+	knot := min(int(at), wisteriaKnots-1)
+	ease := (1 - math.Cos(math.Pi*(at-float64(knot)))) / 2
+	low := from.swing(trunkDraws+1, index, knot+knotPlace)
+	high := from.swing(trunkDraws+1, index, knot+knotPlace+1)
+	return low + (high-low)*ease
+}
+
+// knotPlace is the first place a stem's knots are drawn from in the seed,
+// past the places sprouts and pieces are drawn from.
+const knotPlace = pieces + 1
 
 // beamVine is a vine along one side of the canopy, end to end, twisting
 // about the side's line where the racemes hang from, from a phase.

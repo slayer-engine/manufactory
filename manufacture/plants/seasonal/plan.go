@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
@@ -22,12 +23,14 @@ type Plan struct {
 	axes  []plantAxis
 	tips  []int
 	roots []plantAxis
+	burls []plantAxis
 }
 
-// woody is every woody axis the plan draws: the scaffold, then the roots
-// that show above the ground. Only the scaffold's tips carry foliage.
+// woody is every woody axis the plan draws: the scaffold, the roots that
+// show above the ground, then the burls on the bole. Only the scaffold's
+// tips carry foliage.
 func (plan Plan) woody() []plantAxis {
-	return append(append([]plantAxis{}, plan.axes...), plan.roots...)
+	return slices.Concat(plan.axes, plan.roots, plan.burls)
 }
 
 // plan applies bounded parametric branching rules directly, without strings.
@@ -57,7 +60,12 @@ func (profile Profile) Plan(from branching.Seed) (Plan, error) {
 	if err := profile.roots(&plan, from, scale); err != nil {
 		return plan, err
 	}
-	for _, axis := range plan.axes {
+	plan.burls = profile.burls(plan.axes, from)
+	budget -= len(plan.burls)
+	if len(plan.roots) >= budget {
+		return Plan{}, fmt.Errorf("manufacture: plant scaffold exceeds its axis budget")
+	}
+	for _, axis := range slices.Concat(plan.axes, plan.burls) {
 		if !validPlantAxis(axis) {
 			return Plan{}, fmt.Errorf("manufacture: invalid plant stem axis")
 		}
@@ -106,6 +114,7 @@ func (profile Profile) roots(plan *Plan, from branching.Seed, scale float64) err
 	if profile.Stems > int(profile.value("maximum-axes")) {
 		return fmt.Errorf("manufacture: excessive plant stem count")
 	}
+	lean := profile.leaning(from, scale)
 	for index := range profile.Stems {
 		angle := fullTurn * float64(index) / float64(profile.Stems)
 		sine, cosine := math.Sincos(angle)
@@ -113,7 +122,8 @@ func (profile Profile) roots(plan *Plan, from branching.Seed, scale float64) err
 		root := maths.V(profile.StemSpread*cosine, spaceZero,
 			profile.StemSpread*sine)
 		bend := scale * profile.value("root-lean") * from.Swing(picking, index, spaceOne)
-		end := root.Add(maths.V(bend*cosine, scale*profile.Trunk, bend*sine))
+		end := root.Add(maths.V(bend*cosine, scale*profile.Trunk, bend*sine)).
+			Add(lean)
 		plan.axes = append(plan.axes, plantAxis{root: root, end: end,
 			radius: radius, tip: radius * profile.Taper, seed: from.Sprout(index, spaceZero)})
 	}
