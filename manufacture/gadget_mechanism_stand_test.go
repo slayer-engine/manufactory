@@ -23,7 +23,11 @@ parts:
   - id: group
     rotate-deg: [%s]
     parts:
-      - {id: post, solid: {kind: turned, finish: steel, profile: [[0, 0], [0.1, 0], [0.1, 3], [0, 3]]}}
+      - id: post
+        solid:
+          kind: turned
+          finish: steel
+          profile: [[0, 0], [0.1, 0], [0.1, 3], [0, 3]]
 `
 	stood := standingBox(t, upright, "-90, 0, 0")
 	if !(stood.Max.Y-stood.Min.Y > 2.9 && stood.Max.X-stood.Min.X < 0.3 &&
