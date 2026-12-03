@@ -105,7 +105,7 @@
     "solid": {
       "type": "object", "required": ["kind", "finish"],
       "properties": {
-        "finish": {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea", "oak", "weathered-oak"]}
+        "finish": {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea", "oak", "weathered-oak", "polished-copper", "dulled-copper"]}
       },
       "oneOf": [
         {"required": ["size"], "properties": {"kind": {"const": "box"}, "size": {"$ref": "#/$defs/size"}}},
