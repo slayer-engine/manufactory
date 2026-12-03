@@ -113,10 +113,19 @@ type Strew struct {
 
 // Wall is stones stacked dry along a line, in courses up to a height.
 type Wall struct {
-	// Line is the wall's corners, each [x, z], in order along it.
+	// Line is the wall's foot, its corners each [x, z], in order along it.
 	Line [][2]float64
 	// Height is how high it stands, and Stone how long its stones are.
 	Height, Stone float64
+	// Batter is how far the wall leans to the right of its line as it
+	// runs, run over rise: each course stands that share of its lift
+	// further right, founded on the ground under the line. Nought stands
+	// it upright.
+	Batter float64
+	// Cope is how long the stones of the course that caps it are, its
+	// courses under the cope standing as much lower; nought caps it with
+	// none.
+	Cope float64
 }
 
 // class is the stones of one span of lengths: which class it is, its
@@ -142,10 +151,11 @@ func (strew Strew) sayable(shapes int) bool {
 func share(number float64) bool { return number >= 0 && number <= 1 }
 
 // walled is whether every wall can be stacked: two corners or more, a
-// height and a stone.
+// height and a stone, and a batter and a cope of nought or more.
 func (strew Strew) walled() bool {
 	for _, wall := range strew.Walls {
-		if len(wall.Line) < 2 || wall.Height <= 0 || wall.Stone <= 0 {
+		if len(wall.Line) < 2 || wall.Height <= 0 || wall.Stone <= 0 ||
+			wall.Batter < 0 || wall.Cope < 0 {
 			return false
 		}
 	}
@@ -218,28 +228,56 @@ func (strew Strew) drawer(realm uint64, first, second int) func(int) float64 {
 	}
 }
 
-// courses is how many courses the wall stands in: its height over a
-// course's, and one at least.
+// courses is how many courses the wall stands in under its cope: its
+// height, less its cope's course, over a course's, and one at least.
 func (wall Wall) courses() int {
-	return max(1, int(math.Round(wall.Height/(wall.Stone*courseShare))))
+	under := wall.Height - wall.Cope*courseShare
+	return max(1, int(math.Round(under/(wall.Stone*courseShare))))
+}
+
+// laid is how many courses the wall stands in, its cope's among them.
+func (wall Wall) laid() int {
+	if wall.Cope > 0 {
+		return wall.courses() + 1
+	}
+	return wall.courses()
+}
+
+// length is how long a course's stones are: the cope's for the course
+// over the rest, and the wall's for any other.
+func (wall Wall) length(course int) float64 {
+	if course >= wall.courses() {
+		return wall.Cope
+	}
+	return wall.Stone
+}
+
+// lift is how high a course's foot stands over the wall's: on top of the
+// courses under it.
+func (wall Wall) lift(course int) float64 {
+	return float64(course) * wall.Stone * courseShare
 }
 
 // step is how far apart a course's stones are along the wall.
-func (wall Wall) step() float64 { return wall.Stone * stepShare }
+func (wall Wall) step(course int) float64 {
+	return wall.length(course) * stepShare
+}
 
 // along is how many stones a course of the wall lays along its run that
 // ends at a corner.
-func (wall Wall) along(corner int) int {
+func (wall Wall) along(corner, course int) int {
 	from, to := wall.Line[corner-1], wall.Line[corner]
 	run := math.Hypot(to[0]-from[0], to[1]-from[1])
-	return int(math.Ceil(run / wall.step()))
+	return int(math.Ceil(run / wall.step(course)))
 }
 
 // stones is the most stones the wall lays: each run's in every course.
 func (wall Wall) stones() int {
 	count := 0
 	for corner := 1; corner < len(wall.Line); corner++ {
-		count += wall.along(corner)
+		for course := range wall.laid() {
+			count += wall.along(corner, course)
+		}
 	}
-	return count * wall.courses()
+	return count
 }
