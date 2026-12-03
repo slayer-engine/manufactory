@@ -140,13 +140,13 @@ const (
 	mechanismAsphalt
 	mechanismSand
 	mechanismSea
-	mechanismOak
-	mechanismWeatheredOak
 	mechanismPolishedCopper
 	mechanismDulledCopper
 	mechanismFloatGlass
 )
 
+// mechanismFinishes are the finishes a solid may name, but the woods,
+// which woods.yaml names and each part wears as its own board.
 var mechanismFinishes = map[string]slot{
 	"casting": gadgetCasting, "paint": gadgetCover, "steel": gadgetHardware,
 	"hot": gadgetExhaust, "dark": gadgetBlack, "fin": gadgetFin,
@@ -154,7 +154,6 @@ var mechanismFinishes = map[string]slot{
 	"copper": mechanismCopper, "board": mechanismBoard, "ceramic": mechanismCeramic,
 	"concrete": mechanismConcrete, "asphalt": mechanismAsphalt,
 	"sand": mechanismSand, "sea": mechanismSea,
-	"oak": mechanismOak, "weathered-oak": mechanismWeatheredOak,
 	"polished-copper": mechanismPolishedCopper,
 	"dulled-copper":   mechanismDulledCopper,
 	"float-glass":     mechanismFloatGlass,
