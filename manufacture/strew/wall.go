@@ -69,12 +69,13 @@ func (wall Wall) standing(corner int, share float64) (Wall, bool) {
 // its place on the line, its course's length along the run, skewed and
 // sized as drawn, its foot sunk as a stone of its length is, lifted by its
 // course and moved right of the line by the batter of its lift; and only
-// where its course stands under the wall's height there.
+// where its course stands under the wall's height there. A clearing keeps
+// strewn stones off its ground, and a wall said through it stands.
 func (strew Strew) walling(ground Ground, wall Wall, corner, course,
 	stone int, draw func(int) float64, heights []float64) (placed, bool) {
 	x, z, way, share, lies := wall.wallPlace(corner, course, stone)
 	local, stands := wall.standing(corner, share)
-	if !lies || !stands || course >= local.laid() || strew.cleared(x, z) {
+	if !lies || !stands || course >= local.laid() {
 		return placed{}, false
 	}
 	point, _, found := ground.Under(x, z)

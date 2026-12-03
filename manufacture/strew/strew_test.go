@@ -3,6 +3,7 @@ package strew
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"go.uber.org/mock/gomock"
@@ -129,9 +130,11 @@ func TestStrewHoldsItsCap(t *testing.T) {
 	}
 }
 
-// TestStrewLaysNothingInAClearing: no stone, strewn or walled, is laid in
-// a clearing, though stones lie all round it and a wall runs through it.
-func TestStrewLaysNothingInAClearing(t *testing.T) {
+// TestAClearingKeepsStrewnStonesOffAndAWallStands: no strewn stone is
+// laid in a clearing, though stones lie all round it; a wall said through
+// it stands there whole, as a terrace's wall stands in the ground a set
+// keeps clear of stones among its corn.
+func TestAClearingKeepsStrewnStonesOffAndAWallStands(t *testing.T) {
 	clearing := [][2]float64{{-3, -3}, {4, -2}, {3, 3}, {-2, 4}}
 	made := testStrew()
 	made.Flat = 1
@@ -139,14 +142,49 @@ func TestStrewLaysNothingInAClearing(t *testing.T) {
 	made.Walls = []Wall{{Line: [][2]float64{{-8, 0}, {8, 0}}, Height: 0.6,
 		Stone: 0.3}}
 	laid := layOn(t, made, 0)
-	for _, spot := range laid.placed {
-		at := spot.space.Origin
-		if inside(clearing, at.X, at.Z) {
-			t.Fatalf("a stone lies in the clearing at %v", at)
+	strewn := laid.Count() - laid.Walled()
+	walledInside := 0
+	for at, spot := range laid.placed {
+		place := spot.space.Origin
+		if !inside(clearing, place.X, place.Z) {
+			continue
 		}
+		if at < strewn {
+			t.Fatalf("a strewn stone lies in the clearing at %v", place)
+		}
+		walledInside++
 	}
-	if laid.Walled() == 0 {
-		t.Fatal("the wall through the clearing laid no stone outside it")
+	if walledInside == 0 {
+		t.Fatal("the wall through the clearing laid no stone in it")
+	}
+}
+
+// TestARefusedWallSaysWhichAndWhy: a wall of no height is refused by its
+// name, saying how high it stands, and an unnamed one by its number; a
+// strew past the most says how many stones it may lay and how many of
+// them in walls.
+func TestARefusedWallSaysWhichAndWhy(t *testing.T) {
+	low := testStrew()
+	low.Walls = []Wall{{Line: [][2]float64{{0, 0}, {1, 0}}, Height: 1,
+		Stone: 0.3}, {Name: "the low wall", Line: [][2]float64{{0, 0},
+		{1, 0}}, Stone: 0.3}}
+	unnamed := low
+	unnamed.Walls = []Wall{{Line: [][2]float64{{0, 0}}, Height: 1,
+		Stone: 0.3}}
+	over := testStrew()
+	over.Density = MostStones
+	for name, refused := range map[string]struct {
+		made Strew
+		says string
+	}{"a low wall": {low, `the wall "the low wall" stands 0 m high`},
+		"a lone corner": {unnamed, "wall 1 has 1 corners"},
+		"too many":      {over, "0 of them in walls, past the most"}} {
+		_, err := Lay(refused.made, stoneShapes(t), plane(t, 0), maths.Vec{})
+		if !errors.Is(err, ErrStrew) ||
+			!strings.Contains(err.Error(), refused.says) {
+			t.Errorf("%s: refused as %v, not saying %q", name, err,
+				refused.says)
+		}
 	}
 }
 
