@@ -70,7 +70,7 @@ func testLooks(t *testing.T, cover Cover) Looks {
 	if err != nil {
 		t.Fatalf("the test clump: %v", err)
 	}
-	look := []Look{{Meshes: meshes, Height: 1, Foot: clump.Foot}}
+	look := []Look{Whole(meshes, 1, clump.Foot)}
 	looks := Looks{}
 	for range cover.Kinds {
 		looks.Near = append(looks.Near, look)

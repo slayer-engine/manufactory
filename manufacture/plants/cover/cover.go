@@ -15,6 +15,7 @@ import (
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
 	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/scene/shape"
 )
 
 // the numbers a cover is laid by
@@ -183,12 +184,27 @@ type Stand struct {
 }
 
 // Look is one plant as made, in its own space: up is y and its foot at
-// the origin, a mesh for each of its colours, nil where it has none,
-// Height how tall it stands as made and Foot how far from its middle it
-// roots, so it is sunk as far as the ground falls across its foot.
+// the origin; for each of its colours its parts, each a shared mesh placed
+// in the plant, none where it has none; Height how tall it stands as made
+// and Foot how far from its middle it roots, so it is sunk as far as the
+// ground falls across its foot. A plant laid places its parts, never
+// copies them.
 type Look struct {
-	Meshes       []*mesh.Mesh
+	Parts        [][]shape.MeshMember
 	Height, Foot float64
+}
+
+// Whole is a look of one mesh a colour, each placed as made, nil where it
+// has none.
+func Whole(meshes []*mesh.Mesh, height, foot float64) Look {
+	parts := make([][]shape.MeshMember, len(meshes))
+	for slot, each := range meshes {
+		if each != nil {
+			parts[slot] = []shape.MeshMember{{Mesh: each,
+				Space: maths.Local()}}
+		}
+	}
+	return Look{Parts: parts, Height: height, Foot: foot}
 }
 
 // Looks are the plants a cover lays as made: for each kind its looks near

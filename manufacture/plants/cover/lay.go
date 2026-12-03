@@ -390,10 +390,13 @@ func (laid Laid) grouped(looks Looks) ([][]*shape.MeshGroup,
 			look = looks.Near[spot.Kind][spot.variant]
 		}
 		which := max(spot.Kind, spot.Stand)
-		for slot, skin := range look.Meshes {
-			if skin != nil && slot < len(into[which]) {
-				into[which][slot] = append(into[which][slot],
-					shape.MeshMember{Mesh: skin, Space: spot.space})
+		for slot, parts := range look.Parts {
+			for _, part := range parts {
+				if slot < len(into[which]) {
+					into[which][slot] = append(into[which][slot],
+						shape.MeshMember{Mesh: part.Mesh,
+							Space: part.Space.Within(spot.space)})
+				}
 			}
 		}
 	}
@@ -410,7 +413,7 @@ func (laid Laid) grouped(looks Looks) ([][]*shape.MeshGroup,
 func membersFor(looks [][]Look) [][][]shape.MeshMember {
 	made := make([][][]shape.MeshMember, len(looks))
 	for index, each := range looks {
-		made[index] = make([][]shape.MeshMember, len(each[0].Meshes))
+		made[index] = make([][]shape.MeshMember, len(each[0].Parts))
 	}
 	return made
 }
