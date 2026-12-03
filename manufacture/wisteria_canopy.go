@@ -81,9 +81,9 @@ const (
 	wisteriaMostStems   = 3
 	wisteriaStemShare   = .75
 	wisteriaTwineStray  = .3
-	wisteriaPitchStray  = .6
+	wisteriaPitchStray  = .85
 	wisteriaGirthStray  = .3
-	wisteriaKnots       = 7
+	wisteriaKnots       = 5
 	wisteriaTrunkJoints = 44
 	wisteriaPostClear   = .11
 	// wisteriaTrunkThinning is the share of its radius a stem loses from
