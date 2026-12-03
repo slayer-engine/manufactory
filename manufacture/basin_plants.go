@@ -291,16 +291,13 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					if tree.bare {
 						continue
 					}
-					detailed := detail == "demo" && k == 4 && spray == 1
-					// Screen-scale corollas take up the area of neighboring
-					// blooms between stageable umbels. Close anatomy keeps
-					// the measured flower diameter.
-					coverage := 2.24
+					// Every near spray draws its umbels in full anatomy at
+					// the measured flower diameter. Far flowers are smaller
+					// than a pixel, so a screen-scale corolla stands for them.
+					detailed := !far
+					coverage := 1.0
 					if far {
-						coverage = 2.65
-					}
-					if detailed {
-						coverage = 1
+						coverage = farCoverage
 					}
 					if tree.look != nil {
 						tree.stagedSpray(&flowers, leaves[:], sub.sprout(5, spray),

@@ -38,6 +38,12 @@ func Petal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch flo
 	return petal(dst, f, length, width, curl, notch, 12)
 }
 
+// SimplePetal is a petal of eight border points, for a crown seen at a
+// distance of metres, where the margin and notch are not told apart.
+func SimplePetal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch float64) []F {
+	return petal(dst, f, length, width, curl, notch, 8)
+}
+
 // DetailedPetal resolves the rounded margin and apical notch in close views.
 func DetailedPetal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch float64) []F {
 	return petal(dst, f, length, width, curl, notch, 32)
