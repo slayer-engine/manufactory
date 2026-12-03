@@ -105,7 +105,7 @@
     "solid": {
       "type": "object", "required": ["kind", "finish"],
       "properties": {
-        "finish": {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea", "oak", "weathered-oak"]}
+        "finish": {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea", "oak", "weathered-oak", "polished-copper", "dulled-copper"]}
       },
       "oneOf": [
         {"required": ["size"], "properties": {"kind": {"const": "box"}, "size": {"$ref": "#/$defs/size"}}},
@@ -167,6 +167,33 @@
           "required": ["radius", "length"],
           "properties": {
             "kind": {"const": "bulb"}, "radius": {"$ref": "#/$defs/length"}, "length": {"$ref": "#/$defs/length"}
+          }
+        },
+        {
+          "description": "A profile of radius and height points turned about local z, closed from its last point back to its first.",
+          "required": ["profile"],
+          "properties": {
+            "kind": {"const": "turned"},
+            "profile": {"type": "array", "minItems": 3, "maxItems": 512, "items": {
+              "type": "array", "items": false, "minItems": 2, "prefixItems": [
+                {"type": "number", "minimum": 0, "maximum": 1000},
+                {"type": "number", "minimum": -1000, "maximum": 1000}
+              ]
+            }}
+          }
+        },
+        {
+          "description": "A round section of a radius swept along a path, bending smoothly through each of its points, capped at both ends.",
+          "required": ["path", "radius"],
+          "properties": {
+            "kind": {"const": "tube"}, "radius": {"$ref": "#/$defs/length"},
+            "path": {"type": "array", "minItems": 2, "maxItems": 512, "items": {
+              "type": "array", "items": false, "minItems": 3, "prefixItems": [
+                {"type": "number", "minimum": -1000, "maximum": 1000},
+                {"type": "number", "minimum": -1000, "maximum": 1000},
+                {"type": "number", "minimum": -1000, "maximum": 1000}
+              ]
+            }}
           }
         }
       ],

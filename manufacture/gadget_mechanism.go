@@ -94,6 +94,10 @@ type mechanismSolid struct {
 	Rim       float64    `yaml:"rim,omitempty"`
 	Eccentric float64    `yaml:"eccentric-m,omitempty"`
 	Wall      float64    `yaml:"wall-m,omitempty"`
+	// Profile is a turned solid's points, each a radius and a height.
+	Profile [][2]float64 `yaml:"profile,omitempty"`
+	// Path is a tube's points, which it bends smoothly through.
+	Path [][3]float64 `yaml:"path,omitempty"`
 }
 
 type mechanismPart struct {
@@ -138,6 +142,8 @@ const (
 	mechanismSea
 	mechanismOak
 	mechanismWeatheredOak
+	mechanismPolishedCopper
+	mechanismDulledCopper
 )
 
 var mechanismFinishes = map[string]slot{
@@ -148,6 +154,8 @@ var mechanismFinishes = map[string]slot{
 	"concrete": mechanismConcrete, "asphalt": mechanismAsphalt,
 	"sand": mechanismSand, "sea": mechanismSea,
 	"oak": mechanismOak, "weathered-oak": mechanismWeatheredOak,
+	"polished-copper": mechanismPolishedCopper,
+	"dulled-copper":   mechanismDulledCopper,
 }
 
 // ReadGadgetAssembly compiles a versioned YAML mechanism into a maker for
