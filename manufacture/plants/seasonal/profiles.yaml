@@ -1203,23 +1203,28 @@ profiles:
     trunk recalled from the sources named above it; the rest picked
   date: '2026-12-02'
   form: twig
-  # scale: a tree of 12 to 16 m, within "10 to 20 m"
+  # scale: 16 to 20, which with the shares below grows a crown about 9 to
+  # 11 m tall and as wide, within "10 to 20 m"
   scale:
-    minimum: 12
-    maximum: 16
-  # slenderness: each of two stems 0.3 to 0.4 m in radius, picked, so the
+    minimum: 16
+    maximum: 20
+  # slenderness: each of two stems 0.32 to 0.4 m in radius, picked, so the
   # bole is a metre or more through where they join
-  slenderness: 0.026
-  # trunk: a bole of 2 to 3 m before it forks, picked for "short"
-  trunk: 0.18
-  reach: 0.3
-  contraction: 0.72
-  radius-power: 1.7
+  slenderness: 0.02
+  # trunk: a bole of 2.4 to 3 m before it forks, picked for "short"
+  trunk: 0.15
+  # reach and contraction: limbs no longer than the bole, each order 0.8
+  # of the last, picked so the crown spreads in many orders
+  reach: 0.14
+  contraction: 0.8
+  # radius-power: steep, so a limb's twigs are a few centimetres through
+  # four orders out; by eye, after the first draw's limbs were beams
+  radius-power: 2.5
   taper: 0.55
-  fork: 50
+  fork: 45
   twist: 140
-  # upward: little, so the limbs spread and arch rather than climb
-  upward: 0.12
+  # upward: a little, so the limbs spread and arch rather than climb
+  upward: 0.2
   leader-gain: 1.0
   stem-spread: 0.18
   orders: 4
