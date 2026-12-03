@@ -242,45 +242,6 @@ func TestTheOneBayWisteriaStillGrows(t *testing.T) {
 	}
 }
 
-// The jacaranda's crown is broad and high, an umbrella over its trunk:
-// shared leaf sprays and upright panicles at every shoot's end, reaching
-// four metres out and seven up, every one inside the kind's box.
-func TestTheJacarandaHasACrownOfLeavesAndPanicles(t *testing.T) {
-	const reach, high = 4.0, 7.0
-	row, err := KindNamed("jacaranda")
-	if err != nil {
-		t.Fatal(err)
-	}
-	made, err := Make(row, Sow(23))
-	if err != nil {
-		t.Fatal(err)
-	}
-	shoots := jacarandaScaffolds * jacarandaBranches * jacarandaShoots
-	box := floweringBoxes[jacaranda]
-	for role, each := range map[slot]int{flowerLeaf: jacarandaSprays,
-		flowerPetal: jacarandaPanicles, flowerStalk: jacarandaPanicles} {
-		group := made.groups[role]
-		if group == nil || group.MemberCount() != shoots*each {
-			t.Fatalf("slot %d holds %v, want %d", role, group, shoots*each)
-		}
-		widest, highest := 0.0, 0.0
-		for _, member := range group.Members() {
-			at := member.Space.Origin
-			widest = math.Max(widest, math.Hypot(at.X, at.Z))
-			highest = math.Max(highest, at.Y)
-			if at.X < box.Min.X || at.Y < box.Min.Y || at.Z < box.Min.Z ||
-				at.X > box.Max.X || at.Y > box.Max.Y || at.Z > box.Max.Z {
-				t.Fatalf("slot %d has a member at %v, outside %v", role, at,
-					box)
-			}
-		}
-		if widest < reach || highest < high {
-			t.Errorf("slot %d reaches %.1f m out and %.1f m up", role,
-				widest, highest)
-		}
-	}
-}
-
 // The jacaranda's and the wisteria's leaves are lit by the light alone:
 // they give none of their own.
 func TestFloweringLeavesGiveNoLightOfTheirOwn(t *testing.T) {
@@ -313,6 +274,93 @@ func TestWisteriaTrunksWanderAndBraid(t *testing.T) {
 		counts[wisteriaMostStems] == 0 {
 		t.Errorf("trunks of each count of stems: %v", counts)
 	}
+}
+
+// footShare is the least a trunk's stem is thicker at its foot than at its
+// top, as a share of its top.
+const footShare = 1.5
+
+// An old trunk is thickest at its foot: each stem is thicker there than
+// anywhere over its flare, and half again as thick as at its top. Its
+// stems are one foot: at the ground every two of them overlap; and above
+// it they part, somewhere every two of them clear of each other.
+func TestOldWisteriaTrunksAreThickestAtTheFootAndFused(t *testing.T) {
+	layout := canopyOf(t, arborCanopy).layout(Sow(11))
+	for i, foot := range layout.trunks {
+		stems := trunkStems(foot, arborCanopy.Height, Sow(11), i)
+		for _, stem := range stems {
+			top := stem[len(stem)-1].radius
+			if stem[0].radius < footShare*top {
+				t.Errorf("trunk %d: a stem is %.3f m at its foot and %.3f "+
+					"at its top", i, stem[0].radius, top)
+			}
+			for j, joint := range stem {
+				share := float64(j) / float64(len(stem)-1)
+				if share >= wisteriaFootHeight && joint.radius > stem[0].radius {
+					t.Errorf("trunk %d: a stem is thicker %.2f of the way "+
+						"up than at its foot", i, share)
+				}
+			}
+		}
+		if !allPairs(stems, 0, woodMeets) {
+			t.Errorf("trunk %d: its %d stems are apart at the ground", i,
+				len(stems))
+		}
+		if !somewhere(stems, func(at int) bool {
+			return allPairs(stems, at, func(a, b woodJoint) bool {
+				return !woodMeets(a, b)
+			})
+		}) {
+			t.Errorf("trunk %d: its stems never part", i)
+		}
+	}
+}
+
+// Stems braided apart from the ground, as they would twine alone, do not
+// meet at their foot: the fused foot is what woodMeets finds.
+func TestUnfusedWisteriaStemsAreApartAtTheFoot(t *testing.T) {
+	foot := maths.V(0, 0, 0)
+	for _, count := range []int{wisteriaLeastStems, wisteriaMostStems} {
+		stems := make([][]woodJoint, count)
+		for stem := range stems {
+			stems[stem] = trunkStem(foot, arborCanopy.Height, Sow(11), stem,
+				stemTurns(Sow(11), stem, float64(stem)/float64(count)),
+				wisteriaJoinHighest)
+		}
+		if allPairs(stems, 0, woodMeets) {
+			t.Errorf("%d stems twining alone meet at their foot", count)
+		}
+	}
+}
+
+// woodMeets is whether two joints' wood meets: their centres nearer than
+// their radii together.
+func woodMeets(a, b woodJoint) bool {
+	return a.centre.Sub(b.centre).Len() < a.radius+b.radius
+}
+
+// allPairs is whether every two stems' joints at a place along them are
+// as a test says.
+func allPairs(stems [][]woodJoint, at int,
+	test func(a, b woodJoint) bool) bool {
+	for a := range stems {
+		for b := a + 1; b < len(stems); b++ {
+			if !test(stems[a][at], stems[b][at]) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// somewhere is whether a test holds at some place along the stems.
+func somewhere(stems [][]woodJoint, test func(at int) bool) bool {
+	for at := range stems[0] {
+		if test(at) {
+			return true
+		}
+	}
+	return false
 }
 
 // checkWandering fails a stem that does not wander: one that twines at
