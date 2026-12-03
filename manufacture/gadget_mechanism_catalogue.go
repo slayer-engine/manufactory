@@ -3,6 +3,7 @@ package manufacture
 import (
 	"embed"
 	"fmt"
+	"io/fs"
 	"path"
 	"strings"
 	"sync"
@@ -16,6 +17,9 @@ const GadgetAssemblyKind = "gadget-assembly"
 
 //go:embed propulsion/*.yaml propulsion/libraries/*.yaml
 var propulsionProfiles embed.FS
+
+// GadgetAssemblyAssets supplies the packaged native profiles and their relative libraries.
+func GadgetAssemblyAssets() fs.FS { return propulsionProfiles }
 
 var propulsionBook = sync.OnceValue(func() map[string]*mechanismProfile {
 	files, err := propulsionProfiles.ReadDir("propulsion")

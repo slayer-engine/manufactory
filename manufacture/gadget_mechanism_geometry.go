@@ -35,9 +35,10 @@ func (solid mechanismSolid) validate() error {
 	}
 	switch solid.Kind {
 	case "rotary-housing", "rotary-rotor":
-		if positive(solid.Radius) && positive(solid.Length) && solid.Taper == 0 && solid.SweepDeg == 0 &&
-			solid.Size == [3]float64{} && (solid.Kind == "rotary-rotor" && positive(solid.Bore) && solid.Bore < solid.Radius/2 ||
-			solid.Kind == "rotary-housing" && solid.Bore == 0 && positive(solid.Eccentric) && positive(solid.Wall) && solid.Radius > 3*solid.Eccentric) {
+		if positive(solid.Radius) && positive(solid.Length) && solid.Taper == 0 && solid.Size == [3]float64{} &&
+			(solid.Kind == "rotary-rotor" && solid.SweepDeg == 0 && positive(solid.Bore) && solid.Bore < solid.Radius/2 ||
+				solid.Kind == "rotary-housing" && solid.Bore == 0 && positive(solid.Eccentric) && positive(solid.Wall) &&
+					solid.Radius > 3*solid.Eccentric && (solid.SweepDeg == 0 || solid.SweepDeg >= 1 && solid.SweepDeg <= 359)) {
 			return nil
 		}
 	case "gear":
