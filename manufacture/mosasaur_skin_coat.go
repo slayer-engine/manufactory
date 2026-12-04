@@ -73,6 +73,11 @@ const (
 	// skinLiningWidth is the share of a section's half-width within
 	// which it shows.
 	skinLiningWidth = .85
+	// skinNeckCoatFade is the authored distance ahead of the neck's
+	// end over which the skull takes on its own countershading.
+	skinNeckCoatFade = .18
+	// skinExteriorGloss is the shared finish across the skull and trunk.
+	skinExteriorGloss = .13
 )
 
 // At is the tone at a rest point of the head.
@@ -94,15 +99,21 @@ func (coat skinHeadCoat) At(point maths.Vec) maths.Light {
 	if rise < 0 {
 		reach = section[skinKeyDown]
 	}
-	return skinShade(rise / reach)
+	shade := skinShade(rise / reach)
+	if !coat.jaw && point.X < skinBodyFront+skinNeckCoatFade {
+		head := skinStep(skinBodyFront, skinBodyFront+skinNeckCoatFade, point.X)
+		neck := (skinBodyCoat{}).At(point)
+		return neck.Scale(1 - head).Add(shade.Scale(head))
+	}
+	return shade
 }
 
 // The materials.
 var (
 	skinBodyMaterial = &thing.Material{Name: "mosasaur skin, countershaded",
-		Texture: skinBodyCoat{}, Colour: skinFlankColour, Gloss: .13, Satin: .5}
+		Texture: skinBodyCoat{}, Colour: skinFlankColour, Gloss: skinExteriorGloss, Satin: .5}
 	skinSkullMaterial = &thing.Material{Name: "mosasaur skull skin",
-		Texture: skinHeadCoat{}, Colour: skinFlankColour, Gloss: .15,
+		Texture: skinHeadCoat{}, Colour: skinFlankColour, Gloss: skinExteriorGloss,
 		Satin: .5}
 	skinJawMaterial = &thing.Material{Name: "mosasaur jaw skin",
 		Texture: skinHeadCoat{jaw: true}, Colour: skinFlankColour,
@@ -118,7 +129,8 @@ var (
 	skinPitMaterial = &thing.Material{Name: "mosasaur nostril pit",
 		Colour: maths.RGB(.03, .028, .026), Gloss: .05, Satin: .5}
 	skinEyeMaterial = &thing.Material{Name: "mosasaur eyeball",
-		Colour: maths.RGB(.52, .36, .12), Gloss: .45, Satin: .3}
+		// Authored dark amber for the submerged close view.
+		Colour: maths.RGB(.22, .16, .08), Gloss: .45, Satin: .3}
 	skinPupilMaterial = &thing.Material{Name: "mosasaur pupil",
 		Colour: maths.RGB(.012, .010, .009), Gloss: .5, Satin: .25}
 )

@@ -80,10 +80,11 @@ const (
 	skinEyeRadius = .034
 	// skinEyeSink is how far the eyeball's centre lies inside the
 	// skull's surface.
-	skinEyeSink = .020
+	// Seat the iris apex at the nominal skin, leaving the pupil exposed.
+	skinEyeSink = skinEyeRadius
 	// skinSocketDepth and skinSocketReach are how deep and how wide the
 	// socket is pressed into the skin.
-	skinSocketDepth, skinSocketReach = .026, .045
+	skinSocketDepth, skinSocketReach = .012, .045
 	// skinRimHeight and skinRimRadius are the raised lid rim round the
 	// socket and its distance from the eye's centre.
 	skinRimHeight, skinRimRadius = .007, .062
