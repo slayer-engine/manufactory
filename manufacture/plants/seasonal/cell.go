@@ -50,6 +50,7 @@ type plantCellKey struct {
 
 type plantCellStore struct{ cells sync.Map }
 
+// cellShape collects only the geometry inputs shared by cached foliage cells.
 func (profile Profile) cellShape() plantCellShape {
 	return plantCellShape{form: profile.Form, leafShape: profile.LeafShape,
 		leafLength: profile.LeafLength, leafWidth: profile.LeafWidth,
