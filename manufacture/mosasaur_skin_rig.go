@@ -21,7 +21,7 @@ type mosasaurSkeleton struct {
 	axial   []int
 	centres []float64
 	forms   map[string]skeleton.BoneForm
-	paddles [2][2]int
+	paddles [2][2]mosasaurPaddleRig
 	skull   int
 	jaw     int
 }
@@ -94,8 +94,9 @@ func makeMosasaurSkeleton() (*mosasaurSkeleton, error) {
 			if err != nil {
 				return nil, err
 			}
-			rig.paddles[pair][sideIndex] = paddle
 			wrist := skinLimbFrame(limb, side, limb.stalk+.18*limb.scale)
+			forearm := -1
+			forearmName := []string{"radius", "tibia"}[pair] + "-" + sideName
 			for _, entry := range []struct {
 				name   string
 				offset float64
@@ -103,10 +104,28 @@ func makeMosasaurSkeleton() (*mosasaurSkeleton, error) {
 				{[]string{"radius", "tibia"}[pair], .10},
 				{[]string{"ulna", "fibula"}[pair], -.11},
 			} {
-				if _, err := add(entry.name+"-"+sideName, bone, joint,
-					wrist.origin.Add(wrist.ey.Scale(entry.offset*limb.scale)), .038*limb.scale); err != nil {
+				parent := bone
+				if forearm >= 0 {
+					parent = forearmName
+				}
+				index, err := add(entry.name+"-"+sideName, parent, joint,
+					wrist.origin.Add(wrist.ey.Scale(entry.offset*limb.scale)), .038*limb.scale)
+				if err != nil {
 					return nil, err
 				}
+				if forearm < 0 {
+					forearm = index
+				}
+			}
+			wristName := name + "-distal-joint"
+			distal, err := add(wristName, forearmName, wrist.origin,
+				wrist.origin.Add(wrist.ex.Scale(.17*limb.scale)), .046*limb.scale)
+			if err != nil {
+				return nil, err
+			}
+			rig.paddles[pair][sideIndex] = mosasaurPaddleRig{
+				root: paddle, forearm: forearm, wrist: distal,
+				space: skinLimbFrame(limb, side, 0), stalk: limb.stalk, span: limb.scale,
 			}
 			for digit := range 5 {
 				chord := float64(digit - 2)
@@ -115,7 +134,7 @@ func makeMosasaurSkeleton() (*mosasaurSkeleton, error) {
 					Add(wrist.ey.Scale((.113*chord - .10) * limb.scale))
 				mid := base.Add(tip.Sub(base).Scale(.49))
 				digitName := fmt.Sprintf("%s-digit-%d", name, digit+1)
-				if _, err := add(digitName, bone, base, mid, .027*limb.scale); err != nil {
+				if _, err := add(digitName, wristName, base, mid, .027*limb.scale); err != nil {
 					return nil, err
 				}
 				if _, err := add(digitName+"-distal", digitName, mid, tip, .020*limb.scale); err != nil {
@@ -176,17 +195,14 @@ func (rig *mosasaurSkeleton) posed(pose MosasaurSkinPose) []skeleton.Frame {
 	previous := 0.
 	for index, slot := range rig.axial {
 		angle := mosasaurus.SwimAngle(rig.centres[index], pose.Phase, pose.Amplitude)
+		if pose.Stroke == MosasaurPectoralStroke {
+			x := rig.centres[index]
+			angle = .38*angle + .06*pose.Steer*maths.Smooth(1, 6.4, -x)
+		}
 		joints = joints.With(rig.bones.Bone(slot).Name(), skeleton.NewTurn(maths.Up, angle-previous))
 		previous = angle
 	}
-	for pair, limbs := range rig.paddles {
-		amplitude := (pose.Amplitude / .4) * (.07 - .03*float64(pair))
-		for side, slot := range limbs {
-			angle := float64(2*side-1) * amplitude * math.Sin(pose.Phase-.85*float64(pair))
-			joints = joints.With(rig.bones.Bone(slot).Name(), skeleton.NewTurn(maths.XAxis, angle))
-		}
-	}
-	return rig.bones.Frames(joints)
+	return rig.bones.Frames(rig.swimPaddles(joints, pose))
 }
 
 // carryAxial binds a rest-space surface point to its two neighbouring

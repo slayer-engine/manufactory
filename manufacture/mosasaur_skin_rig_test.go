@@ -65,3 +65,51 @@ func TestMosasaurSeededPaintStaysOnRestSkin(t *testing.T) {
 		t.Fatalf("mottling painted the mouth lining: %v", lining)
 	}
 }
+
+func TestMosasaurPectoralsSweepFoldAndFeather(t *testing.T) {
+	rig, err := mosasaurRestRig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	paddle := rig.paddles[0][1]
+	tip := paddle.space.origin.Add(paddle.space.ex.Scale(1.42))
+	edge := tip.Add(paddle.space.ey.Scale(.18))
+	controls := MosasaurSkinPose{Amplitude: .4, Stroke: MosasaurPectoralStroke}
+	front := rig.posed(controls)
+	controls.Phase = math.Pi
+	back := rig.posed(controls)
+	if sweep := math.Abs(paddle.bindPaddle(tip, front).X - paddle.bindPaddle(tip, back).X); sweep < .7 {
+		t.Errorf("front paddle sweeps only %g m", sweep)
+	}
+	controls.Phase = 3 * math.Pi / 2
+	recovery := rig.posed(controls)
+	feathered := paddle.bindPaddle(edge, recovery).Sub(paddle.bindPaddle(tip, recovery)).Unit()
+	rootOnly := recovery[paddle.root].Direction(paddle.space.ey)
+	if angle := math.Acos(min(1, feathered.Dot(rootOnly))); angle < .35 {
+		t.Errorf("recovery failed to feather the paddle relative to the shoulder: %g rad", angle)
+	}
+
+	controls.Steer = -.7
+	turnLeft := rig.posed(controls)
+	controls.Steer = .7
+	turnRight := rig.posed(controls)
+	rear := rig.paddles[1][1]
+	rearTip := rear.space.origin.Add(rear.space.ex.Scale(rear.span))
+	if span := rear.bindPaddle(rearTip, turnLeft).Sub(rear.bindPaddle(rearTip, turnRight)).Len(); span < .30 {
+		t.Errorf("rear paddle failed to trim during a turn: %g m", span)
+	}
+}
+
+func TestMosasaurFinishFiltersRestSpaceScales(t *testing.T) {
+	finish := mosasaurFinish{seed: 41, base: skinSculptMaterial}
+	rest := maths.V(1.42, .20, -.47)
+	close, gloss := finish.FinishAt(rest, .001)
+	replay, replayGloss := finish.FinishAt(rest, .001)
+	if close == (maths.Vec{}) || close != replay || gloss != replayGloss {
+		t.Fatal("close relief must be present and deterministic")
+	}
+	far, _ := finish.FinishAt(rest, .12)
+	if far != (maths.Vec{}) {
+		t.Fatal("unresolvable relief should be filtered out")
+	}
+}

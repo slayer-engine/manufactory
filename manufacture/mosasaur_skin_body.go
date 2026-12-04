@@ -136,8 +136,16 @@ func skinBodyForm(sample skinSample) float64 {
 	total := ridge + crease
 	for _, limb := range skinLimbs {
 		for _, side := range []float64{-1, 1} {
-			gap := at.Sub(skinMirror(limb.skin, side)).Len()
-			total += limb.swell * math.Exp(-math.Pow(gap/limb.reach, 2))
+			root := skinMirror(limb.skin, side)
+			gap := at.Sub(root)
+			swell := maths.V(gap.X/(1.28*limb.reach),
+				(gap.Y-.11-.16*gap.X)/(.70*limb.reach), gap.Z/(.82*limb.reach))
+			total += limb.swell * math.Exp(-swell.Dot(swell))
+			// Taper the axillary fold into the flank. Leave the socket
+			// itself full so the fused body overlaps the paddle stalk.
+			fold := maths.V((gap.X+.16)/(.72*limb.reach),
+				(gap.Y+.105-.34*gap.X)/(.24*limb.reach), gap.Z/(.80*limb.reach))
+			total -= .018 * limb.scale * math.Exp(-fold.Dot(fold))
 		}
 	}
 	return total
@@ -282,6 +290,7 @@ func skinBodyPatch(window skinWindow) skinSolid {
 			inside := skinStep(0, skinPatchMargin, edge)
 			return skinBodyForm(sample) + skinBodyRelief(sample)*inside +
 				skinFolds(sample.point, roots)*inside -
-				skinDetailInset*(1-inside)}}
+				skinDetailInset*(1-inside)
+		}}
 	return loft.build()
 }

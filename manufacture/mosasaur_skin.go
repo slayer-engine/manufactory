@@ -80,6 +80,10 @@ type MosasaurSkinPose struct {
 	Amplitude float64
 	// Gape is the jaw's opening, in radians; zero is shut.
 	Gape float64
+	// Stroke uses the tail-led reference when empty.
+	Stroke MosasaurStroke
+	// Steer is the signed rear-paddle trim request in [-1, 1].
+	Steer float64
 }
 
 // MosasaurSkinOptions says what to make.
@@ -92,6 +96,8 @@ type MosasaurSkinOptions struct {
 	Skeleton bool
 	// PaintSeed identifies an individual. Zero uses the reference coat.
 	PaintSeed uint64
+	// SkinFinish adds footprint-filtered rest-space scale and grain relief.
+	SkinFinish bool
 	// VoxelSculpt selects the continuous sculpted exterior for a full animal.
 	VoxelSculpt bool
 }
@@ -157,9 +163,18 @@ func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker
 		maker.head = frames[rig.skull].Apply
 		maker.jaw = frames[rig.jaw].Apply
 		maker.rig = func(point maths.Vec) maths.Vec { return rig.carryAxial(point, frames) }
+		if pose.Stroke == MosasaurPectoralStroke {
+			maker.rig = func(point maths.Vec) maths.Vec { return rig.bindSwimmingBody(point, frames) }
+		}
 		for pair, paddles := range rig.paddles {
-			for side, slot := range paddles {
-				maker.paddle[pair][side] = frames[slot].Apply
+			for side, paddle := range paddles {
+				if pose.Stroke == MosasaurPectoralStroke {
+					maker.paddle[pair][side] = func(point maths.Vec) maths.Vec {
+						return paddle.bindPaddle(point, frames)
+					}
+				} else {
+					maker.paddle[pair][side] = frames[paddle.root].Apply
+				}
 			}
 		}
 		return maker, nil
@@ -353,7 +368,7 @@ const (
 
 // check refuses a pose that is not finite or is beyond the rig's range.
 func (pose MosasaurSkinPose) check() error {
-	for _, value := range []float64{pose.Phase, pose.Amplitude, pose.Gape} {
+	for _, value := range []float64{pose.Phase, pose.Amplitude, pose.Gape, pose.Steer} {
 		if math.IsNaN(value) || math.IsInf(value, 0) {
 			return fmt.Errorf("mosasaur skin: nonfinite pose")
 		}
@@ -365,6 +380,12 @@ func (pose MosasaurSkinPose) check() error {
 	if pose.Gape < 0 || pose.Gape > skinGapeLimit {
 		return fmt.Errorf("mosasaur skin: gape %g outside 0 to %g",
 			pose.Gape, skinGapeLimit)
+	}
+	if pose.Stroke != "" && pose.Stroke != MosasaurTailStroke && pose.Stroke != MosasaurPectoralStroke {
+		return fmt.Errorf("mosasaur skin: unknown stroke %q", pose.Stroke)
+	}
+	if math.Abs(pose.Steer) > 1 {
+		return fmt.Errorf("mosasaur skin: steering %g outside -1 to 1", pose.Steer)
 	}
 	return nil
 }
@@ -405,7 +426,7 @@ func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
 			return nil, fmt.Errorf("mosasaur skin: %w", err)
 		}
 		things = append(things, thing.Thing{Shape: skin,
-			Material: paintedMosasaurMaterial(piece.material, options.PaintSeed), Motion: thing.Still(at)})
+			Material: mosasaurSurfaceMaterial(piece.material, options), Motion: thing.Still(at)})
 	}
 	things = append(things, maker.eyes(at)...)
 	if len(things) == 0 {
