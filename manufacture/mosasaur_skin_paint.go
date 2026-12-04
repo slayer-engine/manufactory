@@ -1,8 +1,6 @@
 package manufacture
 
 import (
-	"math"
-
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/noise"
 	"github.com/janearc/slayer/scene/thing"
@@ -26,13 +24,14 @@ func (paint mosasaurPaint) At(point maths.Vec) maths.Light {
 	if base == skinLiningColour {
 		return base
 	}
-	field := noise.Gradient(paint.seed, .68*point.X, 2.4*point.Y, 2.1*point.Z)
-	drift := noise.Gradient(paint.seed+11, .36*point.X, 1.2*point.Y, 1.7*point.Z)
-	bands := math.Sin(6*(point.X+.7*point.Y) + 3*drift)
+	drift := noise.Gradient(paint.seed+11, .69*point.X, 1.4*point.Y, 1.8*point.Z)
+	cloud := noise.Gradient(paint.seed, 2.1*point.X+.68*drift, 4.4*point.Y, 3.7*point.Z)
+	breakup := noise.Gradient(paint.seed+29, 8.5*point.X, 10*point.Y, 11*point.Z)
+	spots := maths.Smooth(.02, .35, cloud+.45*breakup+.28*drift)
 	speckle := noise.Gradient(paint.seed+19, 36*point.X, 30*point.Y, 30*point.Z)
-	// Light belly and pale jaw tissue retain most of their base colour.
-	flank := 1 - maths.Smooth(.34, .69, (base.R+base.G+base.B)/3)
-	pattern := .49*field + .13*bands + .11*speckle
+	// Dark, broken markings fade into the belly and pale jaw tissue.
+	flank := 1 - maths.Smooth(.30, .68, (base.R+base.G+base.B)/3)
+	pattern := .13 + .32*drift - .50*spots + .08*speckle
 	return base.Times(paint.tint).Scale(1 + flank*pattern)
 }
 
