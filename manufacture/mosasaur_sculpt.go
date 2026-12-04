@@ -23,7 +23,13 @@ const (
 	skinSculptNormalSmoothing = .9
 )
 
-var skinSculptRest = sync.OnceValues(buildSkinSculpt)
+var skinSculptRest = sync.OnceValues(func() (skinSolid, error) {
+	return buildSkinSculpt(false)
+})
+
+var skinSwimSculptRest = sync.OnceValues(func() (skinSolid, error) {
+	return buildSkinSculpt(true)
+})
 
 func (maker skinMaker) exteriorPieces() ([]skinPiece, error) {
 	options := maker.options
@@ -33,7 +39,11 @@ func (maker skinMaker) exteriorPieces() ([]skinPiece, error) {
 	if (options.Part != "" && options.Part != MosasaurSkinAll) || maker.detailing() {
 		return nil, fmt.Errorf("mosasaur skin: voxel sculpt needs the full animal without a detail patch")
 	}
-	solid, err := skinSculptRest()
+	rest := skinSculptRest
+	if maker.fusedPaddles {
+		rest = skinSwimSculptRest
+	}
+	solid, err := rest()
 	if err != nil {
 		return nil, fmt.Errorf("mosasaur skin: contour voxel sculpt: %w", err)
 	}
@@ -43,8 +53,13 @@ func (maker skinMaker) exteriorPieces() ([]skinPiece, error) {
 		material: skinSculptMaterial}}, nil
 }
 
-func buildSkinSculpt() (skinSolid, error) {
+func buildSkinSculpt(fusePaddles bool) (skinSolid, error) {
 	low, high := maths.V(-5.90, -.70, -.64), maths.V(skinSkullTip+.10, .66, .64)
+	var paddles []sculptPaddle
+	if fusePaddles {
+		paddles = sculptPaddles()
+		low.Y, low.Z, high.Z = -1.20, -1.90, 1.90
+	}
 	centre := low.Add(high).Scale(.5)
 	span := high.Sub(low).Scale(1 / skinSculptPitch)
 	dims := maths.V(math.Ceil(span.X)+2, math.Ceil(span.Y)+2, math.Ceil(span.Z)+2)
@@ -55,7 +70,15 @@ func buildSkinSculpt() (skinSolid, error) {
 	body := skinBodyLoft(skinBodyFront, skinBodyBack, skinBodyStep, 0, [2]float64{.05, .08})
 	skull := skinSkullLoft()
 	parts, err := grid.FieldSurfaceWith(func(delta maths.Vec) (float64, voxel.Voxel) {
-		return sculptSkinDistance(delta.Add(centre), body, skull), 1
+		point := delta.Add(centre)
+		distance := max(math.Abs(point.Z)-.64, -.70-point.Y, point.Y-.66)
+		if distance < .08 {
+			distance = sculptSkinDistance(point, body, skull)
+		}
+		for _, paddle := range paddles {
+			distance = paddle.join(distance, point)
+		}
+		return distance, 1
 	}, voxel.FieldFinish{Tolerance: skinSculptTolerance, Smoothing: skinSculptNormalSmoothing})
 	if err != nil {
 		return skinSolid{}, err
@@ -179,7 +202,8 @@ func (skinSculptCoat) oralAt(point maths.Vec) bool {
 
 func (skinSculptCoat) At(point maths.Vec) maths.Light {
 	if point.X < skinBodyFront {
-		return (skinBodyCoat{}).At(point)
+		body := (skinBodyCoat{}).At(point)
+		return sculptPaddleCoat(point, body)
 	}
 	return (skinHeadCoat{}).At(point)
 }

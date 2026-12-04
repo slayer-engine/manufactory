@@ -85,10 +85,12 @@ func (paddle mosasaurPaddleRig) bindPaddle(point maths.Vec, frames []skeleton.Fr
 	return skeleton.Carry(point, frames, weights[:])
 }
 
+var mosasaurSocketLoft = skinBodyLoft(skinBodyFront, skinBodyBack, skinBodyStep, 0, [2]float64{.05, .08})
+
 // bindSwimmingBody shares some of the shoulder or hip rotation with nearby
 // skin. This carries the tissue at the paddle sockets while preserving most
 // of the vertebral motion of the surrounding neck and trunk.
-func (rig *mosasaurSkeleton) bindSwimmingBody(point maths.Vec, frames []skeleton.Frame) maths.Vec {
+func (rig *mosasaurSkeleton) bindSwimmingBody(point maths.Vec, frames []skeleton.Frame, fusedPaddles bool) maths.Vec {
 	posed := rig.carryAxial(point, frames)
 	for pair, limb := range skinLimbs {
 		side, index := -1., 0
@@ -99,7 +101,21 @@ func (rig *mosasaurSkeleton) bindSwimmingBody(point maths.Vec, frames []skeleton
 		delta := point.Sub(root)
 		profile := maths.V(delta.X/(.55*limb.scale), delta.Y/(.34*limb.scale), delta.Z/(.29*limb.scale))
 		weight := .74 * (1 - maths.Smooth(.16, 1, profile.Dot(profile)))
-		hinge := rig.paddles[pair][index].root
+		paddle := rig.paddles[pair][index]
+		if fusedPaddles && math.Abs(delta.X) < .95*limb.scale && point.Y < limb.root.Y+.11 {
+			span := point.Sub(paddle.space.origin).Dot(paddle.space.ex)
+			chord := point.Sub(paddle.space.origin).Dot(paddle.space.ey)
+			if span > .03 && math.Abs(chord) < .49*limb.scale {
+				distance := mosasaurSocketLoft.sculptDistance(point, sculptShoulder)
+				outside := maths.Smooth(-.018, .19*limb.scale, distance)
+				across := 1 - maths.Smooth(.36, .49, math.Abs(chord)/limb.scale)
+				reach := outside * across * maths.Smooth(.045, .28, span)
+				weight = weight + (1-weight)*reach
+				posed = posed.Scale(1 - weight).Add(paddle.bindPaddle(point, frames).Scale(weight))
+				continue
+			}
+		}
+		hinge := paddle.root
 		posed = posed.Scale(1 - weight).Add(frames[hinge].Apply(point).Scale(weight))
 	}
 	return posed

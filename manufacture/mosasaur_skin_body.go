@@ -211,6 +211,12 @@ func skinLimbFrame(limb skinLimb, side, along float64) skinFrame {
 // skinPaddle is a continuous surface from inside the girdle to the tip.
 // The outline's first coordinate is the chord and its second is the span.
 func skinPaddle(limb skinLimb, side float64) skinSolid {
+	frame := skinLimbFrame(limb, side, 0)
+	return skinPaddlePlan(limb).build().place(skinFrame{origin: frame.origin,
+		ex: frame.ey, ey: frame.ex, ez: frame.ey.Cross(frame.ex)})
+}
+
+func skinPaddlePlan(limb skinLimb) skinPlan {
 	scale := limb.scale
 	stalk := limb.stalk
 	outline := []skinPlanPoint{
@@ -222,15 +228,12 @@ func skinPaddle(limb skinLimb, side float64) skinSolid {
 		{-.31 * scale, stalk + .16*scale}, {-.19 * scale, .58 * stalk},
 		{-.08 * scale, 0},
 	}
-	plan := skinPlan{outline: outline,
+	return skinPlan{outline: outline,
 		centre: skinPlanPoint{-.045 * scale, stalk + .32*scale}, perControl: 7, layers: 18,
 		thick: .125 * scale,
 		taper: func(a, b float64) float64 {
 			return 1 - .75*maths.Smooth(stalk*.5, stalk+1.12*scale, b)
 		}}
-	frame := skinLimbFrame(limb, side, 0)
-	return plan.build().place(skinFrame{origin: frame.origin,
-		ex: frame.ey, ey: frame.ex, ez: frame.ey.Cross(frame.ex)})
 }
 
 // skinFlukeThick is the fluke's half-thickness at its centre: authored.

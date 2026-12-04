@@ -125,12 +125,13 @@ type skinPiece struct {
 
 // skinMaker holds what the pieces share.
 type skinMaker struct {
-	options MosasaurSkinOptions
-	gape    float64
-	rig     func(maths.Vec) maths.Vec
-	head    func(maths.Vec) maths.Vec
-	jaw     func(maths.Vec) maths.Vec
-	paddle  [2][2]func(maths.Vec) maths.Vec
+	options      MosasaurSkinOptions
+	gape         float64
+	fusedPaddles bool
+	rig          func(maths.Vec) maths.Vec
+	head         func(maths.Vec) maths.Vec
+	jaw          func(maths.Vec) maths.Vec
+	paddle       [2][2]func(maths.Vec) maths.Vec
 }
 
 // skinRigid is a rigid binding at a root: the rig's frame at the root
@@ -154,7 +155,7 @@ func skinRigid(pose MosasaurSkinPose, root maths.Vec) func(maths.Vec) maths.Vec 
 
 // newSkinMaker sets up the bindings for a pose.
 func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker, error) {
-	maker := skinMaker{options: options, gape: pose.Gape}
+	maker := skinMaker{options: options, gape: pose.Gape, fusedPaddles: options.Skeleton && options.VoxelSculpt && pose.Stroke == MosasaurPectoralStroke}
 	if options.Skeleton {
 		rig, err := mosasaurRestRig()
 		if err != nil {
@@ -165,7 +166,7 @@ func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker
 		maker.jaw = frames[rig.jaw].Apply
 		maker.rig = func(point maths.Vec) maths.Vec { return rig.carryAxial(point, frames) }
 		if pose.Stroke == MosasaurPectoralStroke {
-			maker.rig = func(point maths.Vec) maths.Vec { return rig.bindSwimmingBody(point, frames) }
+			maker.rig = func(point maths.Vec) maths.Vec { return rig.bindSwimmingBody(point, frames, maker.fusedPaddles) }
 		}
 		for pair, paddles := range rig.paddles {
 			for side, paddle := range paddles {
@@ -327,10 +328,10 @@ func (maker skinMaker) pieces() []skinPiece {
 		pieces = append(pieces, skinPiece{solid: skinFluke(), bind: maker.rig,
 			closed: true, material: skinFlukeMaterial})
 	}
-	if maker.wants(MosasaurSkinForePaddles) {
+	if !maker.fusedPaddles && maker.wants(MosasaurSkinForePaddles) {
 		pieces = append(pieces, maker.limbPieces(0)...)
 	}
-	if maker.wants(MosasaurSkinHindPaddles) {
+	if !maker.fusedPaddles && maker.wants(MosasaurSkinHindPaddles) {
 		pieces = append(pieces, maker.limbPieces(1)...)
 	}
 	return append(pieces, maker.headPieces()...)
