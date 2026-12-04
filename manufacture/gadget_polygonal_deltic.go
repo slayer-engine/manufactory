@@ -53,6 +53,7 @@ func PolygonalDeltic(count int) ([]byte, maths.Box, error) {
 	return raw, bounds, nil
 }
 
+// delticLibraryParts loads the shared authored parts for the polygonal engine displays.
 func delticLibraryParts() (delticParts, error) {
 	raw, err := propulsionProfiles.ReadFile(delticLibrary)
 	if err != nil {
@@ -74,6 +75,7 @@ func delticLibraryParts() (delticParts, error) {
 	return parts, nil
 }
 
+// makeDelticPolygon assembles the repeated corner and bank modules around a polygon.
 func makeDelticPolygon(count int, parts delticParts) mechanismSpec {
 	profile := mechanismSpec{
 		Version: mechanismVersion,
@@ -98,6 +100,7 @@ func makeDelticPolygon(count int, parts delticParts) mechanismSpec {
 	return profile
 }
 
+// delticCorner places one crank module at a polygon vertex.
 func delticCorner(index int, at maths.Vec) mechanismNode {
 	return mechanismNode{ID: fmt.Sprintf("vertex-%02d", index+1), At: delticXYZ(at), Parts: []mechanismNode{
 		{ID: "journal", Solid: &mechanismSolid{Kind: "cylinder", Finish: "steel", Radius: .0311, Length: .185}},
@@ -108,8 +111,10 @@ func delticCorner(index int, at maths.Vec) mechanismNode {
 	}}
 }
 
+// delticXYZ converts a local vector to the mechanism profile’s coordinate triple.
 func delticXYZ(v maths.Vec) [3]float64 { return [3]float64{v.X, v.Y, v.Z} }
 
+// delticBank connects two polygon vertices with an engine bank.
 func delticBank(index int, start, end maths.Vec, parts delticParts) mechanismNode {
 	chord := end.Sub(start)
 	yaw := math.Atan2(chord.Y, chord.X) / maths.Degree
@@ -122,6 +127,7 @@ func delticBank(index int, start, end maths.Vec, parts delticParts) mechanismNod
 	}}
 }
 
+// delticBankEnd places the rod and piston components at one end of a bank.
 func delticBankEnd(id string, vertex, direction maths.Vec, yaw float64, rod, piston []mechanismNode) mechanismNode {
 	align := [3]float64{0, 90, yaw}
 	wrist := vertex.Add(direction.Scale(delticWrist))
@@ -131,6 +137,7 @@ func delticBankEnd(id string, vertex, direction maths.Vec, yaw float64, rod, pis
 	}}
 }
 
+// checkDelticPolygon checks the full polygon assembly and returns its measured bounds.
 func checkDelticPolygon(kind Kind, count int) (maths.Box, error) {
 	provider, err := GadgetAssemblyProvider(kind)
 	if err != nil {
@@ -171,6 +178,7 @@ func checkDelticPolygon(kind Kind, count int) (maths.Box, error) {
 	return fit.Bounds, nil
 }
 
+// checkDelticBank checks the fit between one bank’s opposing endpoints.
 func checkDelticBank(leaves map[string]maths.Subspace, from, to int) error {
 	const tol = 1e-8
 	bank := fmt.Sprintf("bank-%02d/", from+1)

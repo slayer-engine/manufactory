@@ -7,6 +7,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// rotaryRadial returns a unit direction in the rotary display plane.
 func rotaryRadial(angle float64) maths.Vec {
 	sin, cos := math.Sincos(angle)
 	return maths.V(cos, sin, 0)
@@ -50,6 +51,7 @@ func (solid mechanismSolid) rotaryHousing(fine cut) surface {
 	})
 }
 
+// rotaryRing lofts the inner and outer profiles of a rotary housing through its depth.
 func rotaryRing(steps int, length float64, closed bool, edges func(int) (outside, inside maths.Vec)) surface {
 	front, back := maths.V(0, 0, -length/2), maths.V(0, 0, length/2)
 	corners := func(i int) [4]maths.Vec {

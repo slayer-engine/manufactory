@@ -20,6 +20,7 @@ var j58CoreSections = []struct {
 	{"nozzle", 1.75, j58Sizes.nozzle},
 }
 
+// compressor assembles the J58 compressor stages behind the spinner.
 func (size j58Sizes) compressor(build j58Build) {
 	size.spinner(build)
 	size.vanes(build)
@@ -81,10 +82,12 @@ type j58Component struct {
 	lit  bool
 }
 
+// made builds a standalone J58 component at the default detail.
 func (row j58Component) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt builds and finishes the selected J58 component at the requested detail.
 func (row j58Component) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood

@@ -38,6 +38,7 @@ func (p jetProfile) displayNozzle() (at maths.Subspace, width, height float64) {
 	return gadgetAt(0, p.length, 0).Within(frame), throat * .87, throat * .87
 }
 
+// exhaustForDisplay adds the exhaust field at the display nozzle’s position and dimensions.
 func (row jetDisplay) exhaustForDisplay(made *good) {
 	at, width, height := row.profile.displayNozzle()
 	made.volumes = displayExhaust(at, width, height, 14*math.Max(width, height), 0)

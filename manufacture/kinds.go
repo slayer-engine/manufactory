@@ -115,7 +115,10 @@ type kind struct {
 
 var _ object = kind{}
 
+// extent resolves the kind’s declared or measured bounds using the supplied seed.
 func (row kind) extent(from seed) (maths.Box, error) { return extentOf(row, from) }
+
+// seen chooses the kind’s view-dependent representation.
 func (row kind) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
 	return seenOf(row, from, at, by)
 }

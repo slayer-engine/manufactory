@@ -26,6 +26,7 @@ type workshopStock struct{ gear, shaft, ring, pulley, box mechanismSolid }
 
 var workshopPrototypes = sync.OnceValues(loadWorkshopStock)
 
+// loadWorkshopStock loads the embedded mechanism parts used by workshop studies.
 func loadWorkshopStock() (workshopStock, error) {
 	raw, err := propulsionProfiles.ReadFile(workshopLibrary)
 	if err != nil {
@@ -59,6 +60,7 @@ func loadWorkshopStock() (workshopStock, error) {
 	return stock, nil
 }
 
+// workshopStockLeaf walks an authored node path to its solid part definition.
 func workshopStockLeaf(nodes []mechanismNode, path []string) *mechanismSolid {
 	for _, node := range nodes {
 		if node.ID == path[0] {
@@ -108,6 +110,7 @@ func WorkshopStudy(title string, parts []WorkshopPart) ([]byte, maths.Box, error
 	return raw, bounds, nil
 }
 
+// checkWorkshopStudy loads the generated mechanism and measures the checked study bounds.
 func checkWorkshopStudy(raw []byte, parts []WorkshopPart) (maths.Box, error) {
 	kind, err := ReadGadgetAssembly("workshop-study", raw, "assembled")
 	if err != nil {

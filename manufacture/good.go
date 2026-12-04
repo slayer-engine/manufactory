@@ -305,6 +305,7 @@ func (made good) thingsStrict(at maths.Subspace) ([]thing.Thing, error) {
 	return made.thingsWithTouching(at, false)
 }
 
+// thingsWithTouching chooses the ordinary or separate-contact placement path for the constructed parts.
 func (made good) thingsWithTouching(at maths.Subspace, separate bool) ([]thing.Thing, error) {
 	if !shape.ValidPlacement(at) {
 		return nil, errors.New("manufacture: invalid placement")

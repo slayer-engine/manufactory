@@ -8,6 +8,7 @@ type workshopShape struct {
 	r, b, h float64
 }
 
+// component builds the requested workshop component from the authored dimensions and stock.
 func (stock workshopStock) component(part WorkshopPart) ([]mechanismNode, error) {
 	shape := workshopShape{stock, part, part.Size[0] / 2, part.Bore / 2, part.Size[2]}
 	if shape.b == 0 {
@@ -42,6 +43,7 @@ func (stock workshopStock) component(part WorkshopPart) ([]mechanismNode, error)
 	return nodes, nil
 }
 
+// toothedWheel scales the stock gear to the requested toothed-wheel dimensions.
 func (shape workshopShape) toothedWheel() mechanismNode {
 	solid := shape.gear
 	if shape.Teeth != 0 {
@@ -53,24 +55,28 @@ func (shape workshopShape) toothedWheel() mechanismNode {
 	return mechanismNode{ID: "teeth-and-web", Solid: &solid}
 }
 
+// round describes a cylindrical component with an optional bore.
 func (shape workshopShape) round(id string, z, radius, bore, length float64, finish string) mechanismNode {
 	solid := shape.ring
 	solid.Radius, solid.Bore, solid.Length, solid.Finish = radius, bore, length, finish
 	return mechanismNode{ID: id, At: [3]float64{0, 0, z}, Solid: &solid}
 }
 
+// cylinder places a solid cylinder at the requested workshop offset.
 func (shape workshopShape) cylinder(id string, x, z, radius, length float64) mechanismNode {
 	solid := shape.shaft
 	solid.Radius, solid.Length, solid.Finish = radius, length, shape.Finish
 	return mechanismNode{ID: id, At: [3]float64{x, 0, z}, Solid: &solid}
 }
 
+// block places a rectangular workshop part with its selected finish.
 func (shape workshopShape) block(id string, x float64, size [3]float64, finish string) mechanismNode {
 	solid := shape.box
 	solid.Size, solid.Finish = size, finish
 	return mechanismNode{ID: id, At: [3]float64{x, 0, 0}, Solid: &solid}
 }
 
+// flywheel builds the rim, hub and connecting sections of a flywheel.
 func (shape workshopShape) flywheel() []mechanismNode {
 	hub := max(.30*shape.r, 1.15*shape.b)
 	rim := shape.round("rim", 0, shape.r, .80*shape.r, shape.h, shape.Finish)
@@ -81,6 +87,7 @@ func (shape workshopShape) flywheel() []mechanismNode {
 	return []mechanismNode{rim, center, spoke}
 }
 
+// transportWheel builds the workshop transport wheel and its hub.
 func (shape workshopShape) transportWheel() []mechanismNode {
 	return []mechanismNode{
 		shape.round("tread", 0, shape.r, .76*shape.r, shape.h, "dark"),
@@ -88,6 +95,7 @@ func (shape workshopShape) transportWheel() []mechanismNode {
 	}
 }
 
+// spool assembles a barrel with flanges using the supplied proportions.
 func (shape workshopShape) spool(barrelRatio, flangeRatio float64) []mechanismNode {
 	rim := shape.h * flangeRatio
 	return []mechanismNode{
@@ -97,6 +105,7 @@ func (shape workshopShape) spool(barrelRatio, flangeRatio float64) []mechanismNo
 	}
 }
 
+// bearing builds the bearing races around the specified shaft opening.
 func (shape workshopShape) bearing() []mechanismNode {
 	inner := max(.47*shape.r, 1.15*shape.b)
 	const outer = .80
@@ -109,6 +118,7 @@ func (shape workshopShape) bearing() []mechanismNode {
 	}
 }
 
+// crank lays out the crank arms, journals and offset pin.
 func (shape workshopShape) crank() []mechanismNode {
 	return []mechanismNode{
 		shape.cylinder("main-journal", 0, -.18*shape.h, .28*shape.r, .64*shape.h),
