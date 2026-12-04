@@ -20,8 +20,9 @@ func (job *houseJob) roofed() {
 	shape := massShape{width: lot.width(), depth: lot.depth()}
 	roof, err := drawing.roof(job.at, shape, house.wall).parts()
 	drawing.fail(err)
-	job.add(tiers(within(roof, standingAt(maths.V(lot.X0, house.Height,
-		lot.Z0))), hullLevel))
+	roofOrigin := maths.V(lot.X0, house.Height, lot.Z0)
+	mountedRoof := within(roof, standingAt(roofOrigin))
+	job.add(tiers(mountedRoof, hullLevel))
 	margin := drawing.fixed("parapet-wall") + drawing.fixed("roof-margin")
 	area := roofArea{x0: lot.X0 + margin, z0: lot.Z0 + margin,
 		x1: lot.X1 - margin, z1: lot.Z1 - margin,
@@ -80,10 +81,11 @@ func (job *houseJob) planters(area roofArea) []placedElement {
 	var parts []placedElement
 	for _, left := range lefts {
 		corner := maths.V(left, area.y, area.z0)
-		parts = append(parts, put("planter", box, earth, corner),
-			put("foliage", leaves, paint("foliage", foliage),
-				corner.Add(maths.V(drawing.fixed("leaf-inset"), box.Height,
-					drawing.fixed("leaf-inset")))))
+		inset := drawing.fixed("leaf-inset")
+		leafOrigin := corner.Add(maths.V(inset, box.Height, inset))
+		planter := put("planter", box, earth, corner)
+		plant := put("foliage", leaves, paint("foliage", foliage), leafOrigin)
+		parts = append(parts, planter, plant)
 	}
 	return parts
 }

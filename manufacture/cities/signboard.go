@@ -375,8 +375,10 @@ func (job signJob) bulbSpots(plan facePlan) []maths.Vec {
 // among them. One may be out.
 func (job signJob) arms(plan facePlan) []placedElement {
 	drawing := job.drawing
-	count := max(2, min(int(math.Ceil(plan.wide/
-		drawing.fixed("sign-arm-spacing"))), int(drawing.fixed("sign-arm-most"))))
+	spacing := drawing.fixed("sign-arm-spacing")
+	needed := int(math.Ceil(plan.wide / spacing))
+	limit := int(drawing.fixed("sign-arm-most"))
+	count := max(2, min(needed, limit))
 	rise, reach := drawing.fixed("sign-arm-rise"), drawing.fixed("sign-arm-reach")
 	side, head := drawing.fixed("sign-arm-side"), drawing.fixed("sign-lamp-head")
 	warm := drawing.pick("sign-lamp-warm", drawing.options("sign-lamp-warm"),

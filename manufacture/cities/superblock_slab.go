@@ -130,11 +130,12 @@ func (growing *accretion) fascia(at place, frame maths.Subspace,
 		Glow: colourOf(lamp).Scale(drawing.fixed("sign-glow"))}
 	canopy := paint("canopy", drawing.pick("box-colour",
 		drawing.options("box-colour"), at))
-	growing.parts = append(growing.parts, within([]placedElement{
+	signOrigin := corner.Add(maths.V(0, thick, 0))
+	local := []placedElement{
 		put("canopy", Box{wide, thick, size.Depth}, canopy, corner),
-		put("sign", Box{wide, drawing.fixed("fascia-height"),
-			drawing.fixed("fascia-proud")}, sign,
-			corner.Add(maths.V(0, thick, 0)))}, frame)...)
+		put("sign", Box{wide, drawing.fixed("fascia-height"), drawing.fixed("fascia-proud")}, sign, signOrigin),
+	}
+	growing.parts = append(growing.parts, within(local, frame)...)
 }
 
 // ramp is the car ramp: a slab rising along the podium's back, in the

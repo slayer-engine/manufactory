@@ -170,15 +170,15 @@ func (job *houseJob) airconDetail(at place, size Box,
 		Name: "grille", Material: grille, Form: prism{Bottom: outlineCircle{radius},
 			Top: outlineCircle{radius}, Height: bracket}}})}
 	for _, along := range []float64{bracket, size.Width - 2*bracket} {
-		parts = append(parts, fine(put("bracket", Box{bracket, bracket,
-			size.Depth}, job.steel, corner.Add(maths.V(along, -bracket,
-			0)))))
+		origin := corner.Add(maths.V(along, -bracket, 0))
+		mount := put("bracket", Box{bracket, bracket, size.Depth}, job.steel, origin)
+		parts = append(parts, fine(mount))
 	}
 	step, pipe := drawing.fixed("drip-step"), drawing.fixed("drip-size")
 	drop := max(roundTo(drawing.number("drip-length", at), step), step)
-	return append(parts, fine(put("drip pipe", Box{pipe, drop, pipe},
-		job.steel, corner.Add(maths.V(size.Width-2*bracket-pipe,
-			-drop, size.Depth/half)))))
+	pipeOrigin := corner.Add(maths.V(size.Width-2*bracket-pipe, -drop, size.Depth/half))
+	drain := put("drip pipe", Box{pipe, drop, pipe}, job.steel, pipeOrigin)
+	return append(parts, fine(drain))
 }
 
 // grilleAlong is how far along an air conditioner's front its fan's

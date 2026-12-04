@@ -68,9 +68,9 @@ func (growing *accretion) washing(index int, roof rect, top float64,
 		drop := min(drawing.number("cloth-drop", here), high-bar)
 		look := paint("cloth", drawing.pick("cloth-colour",
 			drawing.options("cloth-colour"), here))
-		growing.parts = append(growing.parts, put("cloth", Box{pitch / half,
-			drop, bar}, look, from.Add(maths.V(float64(cloth)*pitch+
-			pitch/(2*half), high-bar-drop, 0))))
+		along := float64(cloth)*pitch + pitch/(2*half)
+		origin := from.Add(maths.V(along, high-bar-drop, 0))
+		growing.parts = append(growing.parts, put("cloth", Box{pitch / half, drop, bar}, look, origin))
 	}
 }
 

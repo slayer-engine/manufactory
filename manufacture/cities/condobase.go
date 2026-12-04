@@ -141,8 +141,9 @@ func (shared court) planting(drawing *drawer, thick float64) []placedElement {
 			parts = append(parts, put("bed", Box{bed, drawing.fixed(
 				"bed-height"), bed}, soil, corner.Sub(maths.V(bed/half,
 				0, bed/half))))
-			parts = append(parts, shared.tree(drawing, corner.Add(
-				maths.V(0, drawing.fixed("bed-height"), 0)))...)
+			bedHeight := drawing.fixed("bed-height")
+			treeOrigin := corner.Add(maths.V(0, bedHeight, 0))
+			parts = append(parts, shared.tree(drawing, treeOrigin)...)
 		}
 	}
 	return parts
