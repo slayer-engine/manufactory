@@ -547,6 +547,11 @@ func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 	if detail == "hull" {
 		cells, width = 13, 5.4
 	}
+	// Use the authored tile width for camera framing so changing blade
+	// density does not shift the crop. Leave room for the blades' lean.
+	half := width/2 + .20
+	framing := basinBox(-half, meadowBox.Min.Y, -half, half, meadowBox.Max.Y, half)
+	plant.framing = &framing
 	spacing := width / float64(cells)
 	var sides [7]surface
 	for x := range cells {
