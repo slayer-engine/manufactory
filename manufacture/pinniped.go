@@ -136,11 +136,3 @@ func (book *PinnipedProfiles) NewWalrus() (Kind, error) {
 }
 
 var defaultPinnipedProfiles = &PinnipedProfiles{book: pinnipeds.Default()}
-
-func defaultPinniped(name string) pinnipedProfile {
-	p, err := defaultPinnipedProfiles.profile(name)
-	if err != nil {
-		panic(err)
-	}
-	return p
-}

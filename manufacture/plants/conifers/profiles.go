@@ -203,7 +203,7 @@ func (l LimbProfile) make() (Limb, error) {
 	if l.Pieces < 1 || l.Pieces > 8 || !finite(l.Droop) || l.Droop < 0 || l.Droop > 10 || !finite(l.Wander) || l.Wander < 0 || l.Wander > 10 {
 		return Limb{}, fmt.Errorf("invalid limb")
 	}
-	return Limb{Pieces: l.Pieces, Droop: l.Droop, Wander: l.Wander}, nil
+	return Limb(l), nil
 }
 
 func coniferSpan(pair [2]float64, high float64, whole bool) (rangeValue, error) {
