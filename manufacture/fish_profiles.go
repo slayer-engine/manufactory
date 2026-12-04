@@ -20,6 +20,7 @@ func ReadFishProfiles(file string, raw []byte) (*FishProfiles, error) {
 	return &FishProfiles{book: book}, nil
 }
 
+// NewFish checks the named species and options and returns its recipe.
 func (book *FishProfiles) NewFish(name string, options FishOptions) (Kind, error) {
 	if book == nil {
 		return Kind{}, fmt.Errorf("manufacture: no fish profile book")

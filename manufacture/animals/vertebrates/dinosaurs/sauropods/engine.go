@@ -79,6 +79,7 @@ func centreY(stations []Station, i int, t float64) (float64, float64) {
 	return y, dy
 }
 
+// sections interpolates the rings between successive authored body stations.
 func sections(stations []Station) []section {
 	out := make([]section, 0, (len(stations)-1)*steps+1)
 	for i := 0; i < len(stations)-1; i++ {

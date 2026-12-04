@@ -33,6 +33,7 @@ type walrusRig struct {
 	outlineFault  error
 }
 
+// newWalrusRig builds the walrus skeleton and the surface frame data for this profile.
 func newWalrusRig(profile Profile) (*walrusRig, error) {
 	body := newWalrusBones(profile)
 	frame := walrusSkullOf(body)
@@ -46,6 +47,7 @@ func newWalrusRig(profile Profile) (*walrusRig, error) {
 	return rig, nil
 }
 
+// defaultWalrusRig assembles the cached reference skeleton, frame and sampling directions.
 func defaultWalrusRig() *walrusRig {
 	return &walrusRig{body: walrusRest, frame: walrusFrame, rays: walrusRayLines}
 }
@@ -231,6 +233,7 @@ func walrusSkeleton() *walrusBones {
 	return newWalrusBones(defaultPinniped("walrus"))
 }
 
+// newWalrusBones builds the hierarchy and rest frames from the checked walrus profile.
 func newWalrusBones(profile Profile) *walrusBones {
 	body := &walrusBones{profile: profile, tree: skeleton.New(),
 		forms: map[string]skeleton.BoneForm{}}
@@ -419,6 +422,7 @@ func WalrusSkeleton() ([]thing.Thing, error) {
 	return walrusSkeletonThings(walrusSkeleton())
 }
 
+// walrusSkeletonThings turns the checked walrus skeleton into visible display parts.
 func walrusSkeletonThings(body *walrusBones) ([]thing.Thing, error) {
 	if body.fault != nil {
 		return nil, body.fault
