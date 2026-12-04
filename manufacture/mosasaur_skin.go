@@ -87,6 +87,12 @@ type MosasaurSkinPose struct {
 	Speech MosasaurSpeechPose
 	// Stroke uses the tail-led reference when empty.
 	Stroke MosasaurStroke
+	// TailRearTrim enables rear-paddle steering and weighted paddle sockets
+	// for a tail-led anatomical rig. Keep it set throughout a blended take.
+	TailRearTrim bool
+	// PectoralBlend shifts an opted-in tail stroke toward pectoral drive
+	// in [0, 1], using the same phase and socket binding throughout.
+	PectoralBlend float64
 	// Steer is the signed rear-paddle trim request in [-1, 1].
 	Steer float64
 	// HeadPitch and HeadYaw turn the skull at the neck, in radians.
@@ -172,10 +178,11 @@ func skinRigid(pose MosasaurSkinPose, root maths.Vec) func(maths.Vec) maths.Vec 
 
 // newSkinMaker sets up the bindings for a pose.
 func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker, error) {
+	articulated := pose.Stroke == MosasaurPectoralStroke || pose.TailRearTrim
 	maker := skinMaker{
 		options: options, gape: pose.Gape, fixedLipMargins: pose.FixedLipMargins, speech: pose.Speech.withOpening(pose.Gape),
 		gazeForward: pose.GazeForward, gazeLift: pose.GazeLift, eyeBlink: pose.EyeBlink, eyeSquint: pose.EyeSquint,
-		fusedPaddles: options.Skeleton && options.VoxelSculpt && pose.Stroke == MosasaurPectoralStroke,
+		fusedPaddles: options.Skeleton && options.VoxelSculpt && articulated,
 	}
 	if options.Skeleton {
 		rig, err := mosasaurRestRig()
@@ -186,7 +193,7 @@ func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker
 		maker.head = frames[rig.skull].Apply
 		maker.jaw = frames[rig.jaw].Apply
 		maker.rig = func(point maths.Vec) maths.Vec { return rig.carryAxial(point, frames) }
-		if pose.Stroke == MosasaurPectoralStroke {
+		if articulated {
 			maker.rig = func(point maths.Vec) maths.Vec { return rig.bindSwimmingBody(point, frames, maker.fusedPaddles) }
 		}
 		if pose.HeadPitch != 0 || pose.HeadYaw != 0 {
@@ -198,7 +205,7 @@ func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker
 		}
 		for pair, paddles := range rig.paddles {
 			for side, paddle := range paddles {
-				if pose.Stroke == MosasaurPectoralStroke {
+				if articulated {
 					maker.paddle[pair][side] = func(point maths.Vec) maths.Vec {
 						return paddle.bindPaddle(point, frames)
 					}
@@ -406,6 +413,12 @@ func (pose MosasaurSkinPose) check() error {
 	if pose.Stroke != "" && pose.Stroke != MosasaurTailStroke && pose.Stroke != MosasaurPectoralStroke {
 		return fmt.Errorf("mosasaur skin: unknown stroke %q", pose.Stroke)
 	}
+	if !(pose.PectoralBlend >= 0 && pose.PectoralBlend <= 1) {
+		return fmt.Errorf("mosasaur skin: pectoral blend %g outside 0 to 1", pose.PectoralBlend)
+	}
+	if pose.PectoralBlend != 0 && !pose.TailRearTrim {
+		return fmt.Errorf("mosasaur skin: pectoral blend requires tail rear trim")
+	}
 	if math.Abs(pose.HeadPitch) > .24 || math.Abs(pose.HeadYaw) > .30 {
 		return fmt.Errorf("mosasaur skin: head turn exceeds the neck range")
 	}
@@ -440,6 +453,9 @@ func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
 	}
 	if (pose.HeadPitch != 0 || pose.HeadYaw != 0) && !options.Skeleton && options.Part != MosasaurSkinBones {
 		return nil, fmt.Errorf("mosasaur skin: turning the head requires the anatomical skeleton")
+	}
+	if pose.TailRearTrim && !options.Skeleton && options.Part != MosasaurSkinBones {
+		return nil, fmt.Errorf("mosasaur skin: tail rear trim requires the anatomical skeleton")
 	}
 	if options.Part == MosasaurSkinBones {
 		return mosasaurBones(pose, at)

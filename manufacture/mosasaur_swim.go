@@ -26,15 +26,27 @@ func setMosasaurTurn(pose skeleton.Pose, bone skeleton.Bone, rotation maths.Vec)
 	return pose.With(bone.Name(), skeleton.NewTurn(rotation, rotation.Len()))
 }
 
+func (pose MosasaurSkinPose) pectoralDrive() float64 {
+	if pose.Stroke == MosasaurPectoralStroke {
+		return 1
+	}
+	return pose.PectoralBlend
+}
+
 func (rig *mosasaurSkeleton) swimPaddles(joints skeleton.Pose, pose MosasaurSkinPose) skeleton.Pose {
+	drive := pose.pectoralDrive()
+	strength := pose.Amplitude / .4
+	power := strength * drive
 	for pair, limbs := range rig.paddles {
 		for side, paddle := range limbs {
 			sign := float64(2*side - 1)
 			root := rig.bones.Bone(paddle.root)
-			strength := pose.Amplitude / .4
-			if pose.Stroke != MosasaurPectoralStroke {
-				angle := strength * (.07 - .03*float64(pair)) * math.Sin(pose.Phase-.85*float64(pair))
-				joints = setMosasaurTurn(joints, root, maths.V(sign*angle, 0, 0))
+			var idle float64
+			if drive < 1 {
+				idle = strength * (.07 - .03*float64(pair)) * math.Sin(pose.Phase-.85*float64(pair))
+			}
+			if drive == 0 && (pair == 0 || !pose.TailRearTrim) {
+				joints = setMosasaurTurn(joints, root, maths.V(sign*idle, 0, 0))
 				continue
 			}
 			if pair == 0 {
@@ -44,26 +56,27 @@ func (rig *mosasaurSkeleton) swimPaddles(joints skeleton.Pose, pose MosasaurSkin
 				sweep, lift := math.Cos(phase), math.Sin(phase)
 				recover := maths.Smooth(-.52, .84, -lift)
 				steeringBias := 1 + .18*sign*pose.Steer
+				roll := .51*(lift+.10)*power + (1-drive)*idle
 				joints = setMosasaurTurn(joints, root,
-					maths.V(sign*.51*(lift+.10)*strength, sign*.53*sweep*strength*steeringBias, 0))
+					maths.V(sign*roll, sign*.53*sweep*power*steeringBias, 0))
 				elbow := rig.bones.Bone(paddle.forearm)
 				joints = setMosasaurTurn(joints, elbow,
-					maths.V(sign*.24*recover*strength, -sign*.24*recover*strength, 0).
-						Add(paddle.space.ex.Scale(sign*.17*recover*strength)))
+					maths.V(sign*.24*recover*power, -sign*.24*recover*power, 0).
+						Add(paddle.space.ex.Scale(sign*.17*recover*power)))
 				wrist := rig.bones.Bone(paddle.wrist)
 				joints = setMosasaurTurn(joints, wrist,
-					paddle.space.ex.Scale(sign*strength*(.62*recover-.12)))
+					paddle.space.ex.Scale(sign*power*(.62*recover-.12)))
 				continue
 			}
 			// The inside paddle digs and cups; the outside paddle lifts
 			// and feathers. Squared weights ease through a straight heading.
-			trim := .065 * strength * math.Sin(pose.Phase-.55)
+			trim := .065*power*math.Sin(pose.Phase-.55) + (1-drive)*idle
 			turn := sign * pose.Steer
 			inside, outside := max(0, turn), max(0, -turn)
 			inside, outside = inside*inside, outside*outside
 			joints = setMosasaurTurn(joints, root, maths.V(
 				sign*trim+.38*pose.Steer+sign*(.20*inside+.06*outside),
-				sign*.13*strength+.40*pose.Steer+sign*(.18*inside+.04*outside), 0))
+				sign*.13*power+.40*pose.Steer+sign*(.18*inside+.04*outside), 0))
 			joints = setMosasaurTurn(joints, rig.bones.Bone(paddle.wrist),
 				paddle.space.ex.Scale(.22*pose.Steer+sign*(.48*inside-.12*outside)))
 		}
@@ -134,12 +147,18 @@ func (paddle mosasaurPaddleRig) socketReach(point maths.Vec) float64 {
 }
 
 func mosasaurAxialSwimAngle(x float64, pose MosasaurSkinPose) float64 {
-	if pose.Stroke != MosasaurPectoralStroke {
+	drive := pose.pectoralDrive()
+	if drive == 0 {
 		return mosasaurus.SwimAngle(x, pose.Phase, pose.Amplitude)
 	}
 	// The chest keeps its line through the power stroke. A smaller
 	// delayed wave builds behind the hips and follows through the fluke.
 	tail := maths.Smooth(1.8, 6.4, -x)
 	angle := mosasaurus.SwimAngle(x, pose.Phase-.48*tail, pose.Amplitude)
-	return (.20+.30*tail)*angle + .06*pose.Steer*tail
+	pectoral := (.20+.30*tail)*angle + .06*pose.Steer*tail
+	if drive == 1 {
+		return pectoral
+	}
+	axial := mosasaurus.SwimAngle(x, pose.Phase, pose.Amplitude)
+	return (1-drive)*axial + drive*pectoral
 }
