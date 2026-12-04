@@ -64,14 +64,15 @@ that are entirely outside a habitat without changing their indices.
 The native [human hair profile](../../doc/model/bioform/human/hair.md)
 uses this path to keep regional placement across body proportions.
 
-A strand can use a local cubic `Guide` to lift, turn, and settle its
-shaft. Its control offsets are fractions of the configured length, so
-the actual arc need not equal that length. A layer can use seeded
-`Clumps` in its chart to cluster the free ends while the roots stay in
-place. Set `Layer.SkinGap` to check the nearest oriented face at each
-sampled shaft centre after posing. These are shape controls. Between
-samples and at concave joins, the geometry can still intersect the
-skin. Strand and garment collisions need separate treatment.
+A strand can use a local cubic `Guide` to lift, turn, and settle its shaft. Its control
+offsets are fractions of the configured length, so the actual arc need not equal that
+length. A layer can use seeded `Clumps` in its chart to cluster the free ends while the
+roots stay in place.
+
+Set `Layer.SkinGap` to check the nearest oriented face at each sampled shaft centre
+after posing. These are shape controls. Between samples and at concave joins, the
+geometry can still intersect the skin. Strand and garment collisions need separate
+treatment.
 
 Use `Site.ChartNormal` to build a flow in the authored tangent plane
 before carrying it to the measured rest surface with `ChartFlow`.
@@ -132,27 +133,26 @@ one lock where its guide clearly leads and ease back to the shared
 field as the two strongest weights approach one another. This gives
 the authored lock a continuous blend at a boundary between guides.
 
-`NewPinSurface` indexes a selected chart region. Use `Project` to get
-the nearest attachment and check the returned chart point against
-your habitat before assigning it to a strand's `GuidePins`. A pin
-blends a cubic handle toward its own face, carried through poses by
-barycentric weights and lifted in metres along the posed normal. The
-correction fades before the first cubic ends, conserving the join
-tangent and the free tail. A pin targets a control handle. The shaft
-need not pass through that point. Projection uses local Euclidean
-distance. Limit the indexed region and reject distant projections on
-folded or layered chart surfaces. Clearance still applies at sampled
-ring centres.
+`NewPinSurface` indexes a selected chart region. Use `Project` to get the nearest
+attachment and check the returned chart point against your habitat before assigning it
+to a strand's `GuidePins`. A pin blends a cubic handle toward its own face, carried
+through poses by barycentric weights and lifted in metres along the posed normal.
 
-`NewTangentField` smooths directional constraints on the indexed
-chart. The domain map excludes edges between domains, and the
-solver transports neighbouring directions between tangent planes
-before averaging. `WeakVertices` exposes near-zero directions for
-inspection. Each `SurfaceCourse` follows the field with small
-projected midpoint steps. The course stores a skin attachment for
-each contact ring and carries its free rings in the last attached
-face's frame. A weak heading, boundary, or requested contact
-length releases the path into a smoothly authored fall.
+The correction fades before the first cubic ends, conserving the join tangent and the
+free tail. A pin targets a control handle. The shaft need not pass through that point.
+Projection uses local Euclidean distance. Limit the indexed region and reject distant
+projections on folded or layered chart surfaces. Clearance still applies at sampled ring
+centres.
+
+`NewTangentField` smooths directional constraints on the indexed chart. The domain map
+excludes edges between domains, and the solver transports neighbouring directions
+between tangent planes before averaging. `WeakVertices` exposes near-zero directions for
+inspection.
+
+Each `SurfaceCourse` follows the field with small projected midpoint steps. The course
+stores a skin attachment for each contact ring and carries its free rings in the last
+attached face's frame. A weak heading, boundary, or requested contact length releases
+the path into a smoothly authored fall.
 
 Use the course's segment count for the layer. Each shaft keeps
 its own root. The field is piecewise interpolated and its paths
