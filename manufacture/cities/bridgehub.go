@@ -142,6 +142,7 @@ func hubBlocks() []hubBlock {
 // hubStoreys are one arm's storeys as rooms. Each block has its floor, a
 // core down its middle, and along each long face a room hubRoom deep
 // behind clear glass, between a spandrel under the glass and one over it.
+//
 // A share of each face's bays are lit: the core's wall behind the glass
 // glows warm and a light glows on the ceiling, as a tower's office does;
 // some bays have a desk. The faces are the arm's two long sides and,

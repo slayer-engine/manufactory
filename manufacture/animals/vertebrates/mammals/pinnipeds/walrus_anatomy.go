@@ -139,6 +139,7 @@ func (rig *walrusRig) walrusLimbShare(p maths.Vec) float64 {
 // space: x forward, y up, z to the right, the ground at y of minus .41.
 // Every count and length says where it is from; "chosen" means no source
 // was read for it and the number was picked to fit the others.
+//
 // Lengths along the backbone, in metres. Chosen, so that the hide over
 // skull and column comes to about the 315.2 cm asymptotic standard length
 // of bulls (Garlich-Miller and Stewart 1998, as quoted in the COSEWIC

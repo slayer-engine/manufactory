@@ -28,6 +28,7 @@ sampled centre. The centre count is divided by the group size, so
 metre. `Spread` bounds their rest-space offsets. Offsets shorten at
 triangle boundaries. The profile keeps or rejects each candidate
 separately, and each member retains individual barycentric weights.
+
 Use the zero value for independent roots.
 
 A scalp layer can vary coverage, shaft length, and flow at the front,
@@ -95,6 +96,7 @@ still operate on the sampled ring centres.
 `GuideTail` adds a cubic after the first guide segment. It joins with
 the same tangent and lets the free length change direction. Surface
 following eases after the join and the clearance floor remains.
+
 `Site.ChartVector` transfers a guide displacement from the authoring
 chart into the measured root frame. The whole path still deforms
 with the follicle frame. These controls can also shape a hanging
@@ -108,6 +110,7 @@ material or coverage.
 
 Set `Strand.GuideEnd` to stop along a cubic guide while keeping its
 follicle and initial course. The zero value uses the entire guide.
+
 The fraction is in curve parameter space. Taper is applied over the
 shaft that remains, and guide pins and clearance are evaluated along
 that portion of the original curve. A layer can feather its lengths
@@ -120,6 +123,7 @@ up to four per vertex. `Weights` blends those choices at a follicle
 using the triangle weights. Assign separate regions along a part or
 a species-specific skin boundary to prevent guide blending through it.
 The resulting weights can drive guide headings, lofts or control points.
+
 The edge graph approximates surface distance. Rendering still uses
 independently rooted strands.
 
@@ -162,6 +166,7 @@ reads nearby same-region contributors, transports their frames to
 each root and attenuates headings that disagree with the root flow.
 The blend supplies relative lift, shoulder and tip offsets. Each
 strand still follows its own course and keeps its own root.
+
 `SurfaceCourseSpec.Envelope` applies the free offsets in the
 release face's frame, easing in with zero slope at release.
 

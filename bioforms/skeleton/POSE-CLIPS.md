@@ -57,6 +57,7 @@ Repeatable sampling lets a caller evaluate the same clip at frame times or at mu
 bound skin. `Frame.Apply` carries a point in the skeleton's rest space.
 `Frame.Direction` carries a direction, such as an aim vector.
 `Frame.Place` carries a rigid object placement and preserves its scale.
+
 `Skeleton.NewSocket` attaches a placement to a named bone using an
 offset from its rest head. `Socket.Place` reads the resulting placement
 from a sample's named bone frames. For a landmark attached to a deformed

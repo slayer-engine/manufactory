@@ -20,6 +20,7 @@ still needs geometry.
 
 Apply the paint to an existing texture's colour using `Paint.At` and
 forward the footprint if the texture implements `texture.Footprinted`.
+
 `primates.Adult().WithPaint(paint)` connects the stack to the existing
 native torso material. `primates.AdultHuman().WithPaint(paint)` applies the
 same layers to the [native human exterior](../doc/model/bioform/human/README.md#skin-tone-and-marks)
@@ -49,6 +50,7 @@ and give it two local surface directions. `Along` orients the marks and `Across`
 them. Choose `Count`, `Length`, `Spacing` and `Radius` for the group. The
 seed varies each stroke's path, length and width within those dimensions.
 `Depth` limits the projection onto the surface and softens its edge.
+
 Choose it for the local curvature and distance to any nearby skin.
 
 Apply the mask in a `pigment.Scar` layer with the desired colour and
@@ -70,6 +72,7 @@ mesh uses the posed footprint as an estimate of chart width.
 The native adult uses separate seeded shifts for melanin and vascular
 absorption. The python profiles use the same field to vary their authored
 saddle or net palettes before adding the pale underside and facial marks.
+
 Snake books can set `pattern.mottle` with `seed`, `scale` in metres and
 `strength` from zero to one. `pattern.warp` accepts the same controls for
 irregular dorsal contours. Its field shifts the longitudinal and angular
@@ -179,6 +182,7 @@ The RGB Gaussian approach follows the irradiance filtering principle in
 
 The [finite-layer optics](../doc/model/bioform/tissue-layers.md) package
 computes diffuse reflectance and transmission through a material stack.
+
 `thing.Material.ThinTissue` opts a closed mesh into visible RGB CPU
 transmission along a normal chord. This response reserves a share of
 the existing local and lateral diffuse reflection and uses illumination
