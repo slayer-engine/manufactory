@@ -143,6 +143,7 @@ const (
 	mechanismPolishedCopper
 	mechanismDulledCopper
 	mechanismFloatGlass
+	mechanismOxideSteel
 )
 
 // mechanismFinishes are the finishes a solid may name, but the woods,
@@ -157,6 +158,7 @@ var mechanismFinishes = map[string]slot{
 	"polished-copper": mechanismPolishedCopper,
 	"dulled-copper":   mechanismDulledCopper,
 	"float-glass":     mechanismFloatGlass,
+	"oxide-steel":     mechanismOxideSteel,
 }
 
 // ReadGadgetAssembly compiles a versioned YAML mechanism into a maker for

@@ -67,3 +67,27 @@ woods:
       picked by eye, not measured: the old weathered oak's early and late
       wood, (0.26, 0.25, 0.23) and (0.12, 0.115, 0.105), written as the
       Lab of their mean
+  - name: cask-oak
+    says: seasoned white oak, dark at the growth rings and varied from cask to cask
+    lab: [54, 11, 23]
+    spread: [4.5, 1.1, 2.1]
+    late: [0.55, 0.48, 0.42]
+    gloss: 0.045
+    kind: picked
+    source: by eye for the distillery casks, using the unfinished and oiled oak entries as colour references
+  - name: cask-head-oak
+    says: paler oak head boards with a dry finish
+    lab: [61, 9, 22]
+    spread: [3.5, 0.9, 1.7]
+    late: [0.62, 0.56, 0.52]
+    gloss: 0.035
+    kind: picked
+    source: by eye for the distillery cask heads and handling marks
+  - name: scuffed-floor-oak
+    says: oak worn to a low sheen along the stillhouse working aisle
+    lab: [57, 9, 18]
+    spread: [3, 0.7, 1.8]
+    late: [0.64, 0.59, 0.54]
+    gloss: 0.035
+    kind: picked
+    source: by eye between the unfinished and oiled oak entries, with lighter grain contrast in the traffic lane
