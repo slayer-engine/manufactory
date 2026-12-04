@@ -52,6 +52,8 @@ type mechanismNode struct {
 	Repeat        *mechanismRepeat  `yaml:"repeat,omitempty"`
 	Solid         *mechanismSolid   `yaml:"solid,omitempty"`
 	Lamp          *mechanismLamp    `yaml:"lamp,omitempty"`
+	Vary          *mechanismVary    `yaml:"vary,omitempty"`
+	Settle        *mechanismSettle  `yaml:"settle,omitempty"`
 	Parts         []mechanismNode   `yaml:"parts,omitempty"`
 }
 
@@ -144,6 +146,8 @@ const (
 	mechanismDulledCopper
 	mechanismFloatGlass
 	mechanismOxideSteel
+	mechanismKraftPaper
+	mechanismWax
 )
 
 // mechanismFinishes are the finishes a solid may name, but the woods,
@@ -159,6 +163,8 @@ var mechanismFinishes = map[string]slot{
 	"dulled-copper":   mechanismDulledCopper,
 	"float-glass":     mechanismFloatGlass,
 	"oxide-steel":     mechanismOxideSteel,
+	"kraft-paper":     mechanismKraftPaper,
+	"wax":             mechanismWax,
 }
 
 // ReadGadgetAssembly compiles a versioned YAML mechanism into a maker for
@@ -313,6 +319,9 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 		if err := node.checkLamp(); err != nil {
 			return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
 		}
+		if err := node.checkStanding(); err != nil {
+			return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
+		}
 		for i := range repeat.Count {
 			id := node.ID
 			if node.Repeat != nil {
@@ -323,7 +332,17 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 			}
 			names[id] = true
 			path := prefix + id
-			frame.trans = node.placement(repeat, i, view)
+			frame.trans = node.Vary.varied(node.placement(repeat, i, view),
+				path)
+			if node.Settle != nil {
+				if animated || frame.joint != nil {
+					return fmt.Errorf("%s: %w", path, errMovingSettle)
+				}
+				if frame.trans, err = build.settled(*node.Settle, frames,
+					frame); err != nil {
+					return fmt.Errorf("%s: %w", path, err)
+				}
+			}
 			if view == "exploded" && node.Spread != [3]float64{} {
 				frame.displacement = frame.trans.Origin.Sub(node.placement(repeat, i, "assembled").Origin)
 			}

@@ -20,12 +20,19 @@ import (
 // A lamp's watts are its strength in the kit's relative light, not a
 // power: lampLuminance of luminance at a metre a watt, never scaled by a
 // picture's exposure, so that the glass and the light keep one ratio.
+//
+// A lamp may give its strength in candela instead, a luminous intensity
+// as a candle's is measured: then it is a light of watts a steradian,
+// scaled by the picture's exposure as the sun is, and its part is a
+// flame as bright as that light spread over it (lamp_candela.go).
 
 // mechanismLamp is a lamp a part carries: the heat of its black body, in
-// kelvin, and its strength, in watts of the kit's relative light.
+// kelvin, and its strength, in watts of the kit's relative light or in
+// candela, one of the two.
 type mechanismLamp struct {
-	Kelvin float64 `yaml:"kelvin"`
-	Watts  float64 `yaml:"watts"`
+	Kelvin  float64 `yaml:"kelvin"`
+	Watts   float64 `yaml:"watts,omitempty"`
+	Candela float64 `yaml:"candela,omitempty"`
 }
 
 // lampGlassKey is a lamp and how near its glass is to it, in metres:
@@ -98,6 +105,11 @@ func (node mechanismNode) checkPlaced(moves bool,
 	if moves {
 		return errMovingLamp
 	}
+	if node.Lamp.Candela > 0 {
+		// a flame glows its own light over its own size, so a thin one
+		// is no brighter than its candela make it
+		return nil
+	}
 	return node.Solid.checkThin(restStretch(mechanismMotion(chain)))
 }
 
@@ -124,6 +136,9 @@ func (lamp mechanismLamp) validate() error {
 		return fmt.Errorf("a lamp's kelvin must be from %d to %d",
 			lampColdest, lampHottest)
 	}
+	if lamp.Candela != 0 || lamp.Watts == 0 {
+		return lamp.validCandela()
+	}
 	if !(lamp.Watts > 0 && lamp.Watts <= lampMostWatts) {
 		return fmt.Errorf("a lamp's watts must be above 0 and at most %d",
 			lampMostWatts)
@@ -141,6 +156,9 @@ func (lamp mechanismLamp) luminance() float64 {
 // that its glass, whose glow is in that light too, keeps to it at any
 // exposure.
 func (lamp mechanismLamp) light() (light, error) {
+	if lamp.Candela > 0 {
+		return lamp.candleLight()
+	}
 	return newRelativeLight(measure.Kelvin(lamp.Kelvin), lamp.luminance())
 }
 
@@ -188,7 +206,9 @@ func (part mechanismPart) lighting(made good,
 	rest, stretch := part.motion.At(0), restStretch(part.motion)
 	key := lampGlassKey{lamp: *part.lamp, near: near * stretch}
 	if glasses[key] == nil {
-		glasses[key] = part.lamp.glass(key.near)
+		if glasses[key], err = part.lamp.worn(key.near); err != nil {
+			return good{}, nil, err
+		}
 	}
 	made = made.lit(shining, rest.Out(middle), maths.Up,
 		measure.Metres(far*stretch))
