@@ -88,6 +88,8 @@ type MosasaurSkinPose struct {
 	Steer float64
 	// HeadPitch and HeadYaw turn the skull at the neck, in radians.
 	HeadPitch, HeadYaw float64
+	// GazeForward and GazeLift turn the eyes in their sockets, in radians.
+	GazeForward, GazeLift float64
 }
 
 // MosasaurSkinOptions says what to make.
@@ -133,6 +135,8 @@ type skinMaker struct {
 	gape         float64
 	speech       MosasaurSpeechPose
 	fusedPaddles bool
+	gazeForward  float64
+	gazeLift     float64
 	rig          func(maths.Vec) maths.Vec
 	head         func(maths.Vec) maths.Vec
 	jaw          func(maths.Vec) maths.Vec
@@ -161,7 +165,7 @@ func skinRigid(pose MosasaurSkinPose, root maths.Vec) func(maths.Vec) maths.Vec 
 // newSkinMaker sets up the bindings for a pose.
 func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker, error) {
 	maker := skinMaker{
-		options: options, gape: pose.Gape, speech: pose.Speech.withOpening(pose.Gape),
+		options: options, gape: pose.Gape, gazeForward: pose.GazeForward, gazeLift: pose.GazeLift, speech: pose.Speech.withOpening(pose.Gape),
 		fusedPaddles: options.Skeleton && options.VoxelSculpt && pose.Stroke == MosasaurPectoralStroke,
 	}
 	if options.Skeleton {
@@ -361,7 +365,12 @@ func (maker skinMaker) eyes(at maths.Subspace) []thing.Thing {
 	for _, side := range []float64{-1, 1} {
 		rest := skinEyeCentre(side)
 		centre := maker.head(rest)
-		sight := maker.head(rest.Add(skinEyeOut(side)))
+		gaze := skinEyeOut(side)
+		if maker.gazeForward != 0 || maker.gazeLift != 0 {
+			gaze = maths.Rotation(maths.Up, side*maker.gazeForward).Out(gaze)
+			gaze = maths.Rotation(gaze.Cross(maths.Up), maker.gazeLift).Out(gaze)
+		}
+		sight := maker.head(rest.Add(gaze))
 		bearing := maths.LookAt(centre, sight)
 		place := maths.NewSubspace(at.Out(centre), at.Orientation.Then(bearing), at.Scale)
 		eyes = append(eyes, thing.Thing{Shape: shape.Sphere{Radius: skinEyeRadius},
@@ -372,7 +381,7 @@ func (maker skinMaker) eyes(at maths.Subspace) []thing.Thing {
 
 // check refuses a pose that is not finite or is beyond the rig's range.
 func (pose MosasaurSkinPose) check() error {
-	for _, value := range []float64{pose.Phase, pose.Amplitude, pose.Gape, pose.Steer, pose.HeadPitch, pose.HeadYaw} {
+	for _, value := range []float64{pose.Phase, pose.Amplitude, pose.Gape, pose.Steer, pose.HeadPitch, pose.HeadYaw, pose.GazeForward, pose.GazeLift} {
 		if math.IsNaN(value) || math.IsInf(value, 0) {
 			return fmt.Errorf("mosasaur skin: nonfinite pose")
 		}
@@ -390,6 +399,9 @@ func (pose MosasaurSkinPose) check() error {
 	}
 	if math.Abs(pose.HeadPitch) > .24 || math.Abs(pose.HeadYaw) > .30 {
 		return fmt.Errorf("mosasaur skin: head turn exceeds the neck range")
+	}
+	if math.Abs(pose.GazeForward) > .36 || math.Abs(pose.GazeLift) > .18 {
+		return fmt.Errorf("mosasaur skin: gaze exceeds the visible orbit")
 	}
 	if math.Abs(pose.Steer) > 1 {
 		return fmt.Errorf("mosasaur skin: steering %g outside -1 to 1", pose.Steer)
