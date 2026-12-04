@@ -208,28 +208,30 @@ func skinLimbFrame(limb skinLimb, side, along float64) skinFrame {
 		ex: aim, ey: chord, ez: aim.Cross(chord)}
 }
 
-// skinBlade is a limb's leaf blade on a side, in the rest frame. Its
-// plan is a leaf, wide a little past its middle and rounded at the tip.
-func skinBlade(limb skinLimb, side float64) skinSolid {
+// skinPaddle is a continuous surface from inside the girdle to the tip.
+// The outline's first coordinate is the chord and its second is the span.
+func skinPaddle(limb skinLimb, side float64) skinSolid {
 	scale := limb.scale
-	outline := []skinPlanPoint{{.20, 0}, {.28, .25}, {.30, .60}, {.20, 1.00},
-		{.02, 1.32}, {-.14, 1.46}, {-.26, 1.25}, {-.36, .90}, {-.40, .50},
-		{-.34, .15}, {-.22, 0}}
-	for i := range outline {
-		outline[i] = skinPlanPoint{outline[i].a * scale, outline[i].b * scale}
+	stalk := limb.stalk
+	outline := []skinPlanPoint{
+		{.09 * scale, 0}, {.18 * scale, .56 * stalk},
+		{.31 * scale, stalk + .18*scale}, {.32 * scale, stalk + .43*scale},
+		{.21 * scale, stalk + .86*scale}, {.035 * scale, stalk + 1.23*scale},
+		{-.12 * scale, stalk + 1.39*scale}, {-.25 * scale, stalk + 1.23*scale},
+		{-.36 * scale, stalk + .90*scale}, {-.41 * scale, stalk + .51*scale},
+		{-.31 * scale, stalk + .16*scale}, {-.19 * scale, .58 * stalk},
+		{-.08 * scale, 0},
 	}
 	plan := skinPlan{outline: outline,
-		centre: skinPlanPoint{0, .55 * scale}, perControl: 5, layers: 12,
-		thick: skinBladeThick * scale / .8,
+		centre: skinPlanPoint{-.045 * scale, stalk + .32*scale}, perControl: 7, layers: 18,
+		thick: .125 * scale,
 		taper: func(a, b float64) float64 {
-			return 1 - .45*b/(1.46*scale)
+			return 1 - .75*maths.Smooth(stalk*.5, stalk+1.12*scale, b)
 		}}
-	return plan.build().place(skinLimbFrame(limb, side, limb.stalk-.07))
+	frame := skinLimbFrame(limb, side, 0)
+	return plan.build().place(skinFrame{origin: frame.origin,
+		ex: frame.ey, ey: frame.ex, ez: frame.ey.Cross(frame.ex)})
 }
-
-// skinBladeThick is a forelimb blade's half-thickness at its centre,
-// authored: a thin hydrofoil, one tenth of its chord.
-const skinBladeThick = .05
 
 // skinFlukeThick is the fluke's half-thickness at its centre: authored.
 const skinFlukeThick = .055

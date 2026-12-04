@@ -274,11 +274,12 @@ func (maker skinMaker) limbPieces(index int) []skinPiece {
 		bind := maker.paddle[index][sideIndex]
 		scales := maker.options.Detail == MosasaurSkinPaddleRoot &&
 			index == skinDetailLimb && side > 0
-		pieces = append(pieces,
-			skinPiece{solid: skinStalk(limb, side, scales), bind: bind,
-				closed: true, faceted: scales, material: skinPaddleMaterial},
-			skinPiece{solid: skinBlade(limb, side), bind: bind, closed: true,
-				material: skinPaddleMaterial})
+		pieces = append(pieces, skinPiece{solid: skinPaddle(limb, side), bind: bind,
+			closed: true, material: skinPaddleMaterial})
+		if scales {
+			pieces = append(pieces, skinPiece{solid: skinStalk(limb, side, true), bind: bind,
+				closed: true, faceted: true, material: skinPaddleMaterial})
+		}
 	}
 	return pieces
 }

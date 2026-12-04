@@ -72,7 +72,17 @@ func TestMosasaurPectoralsSweepFoldAndFeather(t *testing.T) {
 		t.Fatal(err)
 	}
 	paddle := rig.paddles[0][1]
-	tip := paddle.space.origin.Add(paddle.space.ex.Scale(1.42))
+	view := skinPaddle(skinLimbs[0], 1)
+	tip := view.points[0]
+	reach := func(at maths.Vec) float64 { return at.Sub(paddle.space.origin).Dot(paddle.space.ex) }
+	for _, point := range view.points[1:] {
+		if reach(point) > reach(tip) {
+			tip = point
+		}
+	}
+	if reach(tip) < 1.60 {
+		t.Fatalf("pectoral skin reaches only %g m along the paddle rig", reach(tip))
+	}
 	edge := tip.Add(paddle.space.ey.Scale(.18))
 	controls := MosasaurSkinPose{Amplitude: .4, Stroke: MosasaurPectoralStroke}
 	front := rig.posed(controls)
