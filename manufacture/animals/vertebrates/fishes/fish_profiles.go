@@ -19,6 +19,9 @@ type FishOptions struct {
 	Glide  bool
 	Bones  bool
 	School int
+	// SchoolMotion adds formation travel, individual spacing and banking.
+	// The caller still places the whole school along its world route.
+	SchoolMotion bool
 }
 
 // ReadFishProfiles checks the entire authored book and retains its own data.
@@ -163,7 +166,7 @@ func (book *FishProfiles) NewFish(name string, options FishOptions) (*Recipe, er
 	if !found {
 		return nil, fmt.Errorf("manufacture: no fish profile %q", name)
 	}
-	if options.School < 0 || options.School > mostSchool || (options.Bones && options.Glide) || (options.School > 0 && (options.Bones || options.Glide)) {
+	if options.School < 0 || options.School > mostSchool || (options.SchoolMotion && options.School == 0) || (options.Bones && options.Glide) || (options.School > 0 && (options.Bones || options.Glide)) {
 		return nil, fmt.Errorf("manufacture: invalid fish options")
 	}
 	if options.School > 0 && len(profile.Schools) == 0 {

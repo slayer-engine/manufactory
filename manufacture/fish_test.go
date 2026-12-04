@@ -161,3 +161,52 @@ func TestFishSchoolStrokeKeepsPlacementsAndMovesTheFish(t *testing.T) {
 		t.Fatal("the fish did not change pose")
 	}
 }
+
+func TestFishSchoolMotionMovesSharedInstancesDeterministically(t *testing.T) {
+	book, err := ReadFishProfiles("fish.yaml", fishRaw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := book.NewPacificSardine(FishOptions{SchoolMotion: true}); err == nil {
+		t.Fatal("accepted formation motion for a solo fish")
+	}
+	sample := func(motion bool, at time.Duration) good {
+		t.Helper()
+		row, err := book.NewPacificSardine(FishOptions{School: 21, SchoolMotion: motion})
+		if err != nil {
+			t.Fatal(err)
+		}
+		made, err := MakeAtTime(row, Sow(530), "quick", at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return made
+	}
+	const at = 1270 * time.Millisecond
+	start := sample(false, 0)
+	zero := sample(true, 0)
+	fixed := sample(false, at)
+	later := sample(true, at)
+	replay := sample(true, at)
+	if later.faces() != fixed.faces() || len(later.groups) != len(fixed.groups) {
+		t.Fatal("formation motion changed the shared geometry budget")
+	}
+	for slot, group := range start.groups {
+		base, moving := group.Members(), later.groups[slot].Members()
+		if len(base) != len(moving) {
+			t.Fatal("formation motion changed the number of instances")
+		}
+		for index, instance := range moving {
+			if instance.Mesh != moving[0].Mesh || instance.Space == base[index].Space ||
+				instance.Space != replay.groups[slot].Member(index).Space ||
+				zero.groups[slot].Member(index).Space != base[index].Space {
+				t.Fatalf("member %d of mesh %d failed reuse, animation, replay, or neutral placement", index, slot)
+			}
+		}
+	}
+	fixedBody := fixed.groups[0].Member(0).Mesh.(*mesh.Mesh)
+	movingBody := later.groups[0].Member(0).Mesh.(*mesh.Mesh)
+	if !slices.Equal(fixedBody.Points(), movingBody.Points()) {
+		t.Fatal("formation motion changed the fish's own tail stroke")
+	}
+}
