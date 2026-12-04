@@ -73,10 +73,8 @@ func (row a12Display) madeAt(from seed, detail string) (good, error) {
 			a12DisplayMounts(&display, side, j58Display)
 		}
 		if row.afterburner {
-			outlet := a12Outlet(side, j58Display)
-			radius := j58Display.Nozzle.Exit
 			display.object.volumes = append(display.object.volumes,
-				displayExhaust(outlet, radius, radius, 15*radius, 1.3*side)...)
+				j58Display.displayFlame(a12EngineFrame(side), 1.3*side)...)
 		}
 	}
 
