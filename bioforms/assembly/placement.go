@@ -6,6 +6,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// finiteNumber checks a scalar before using it in an assembly transform.
 func finiteNumber(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
 // validPlacement accepts a finite uniform scale, with zero as the scene

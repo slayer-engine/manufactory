@@ -102,6 +102,7 @@ func (animation *Animation) At(sceneTime time.Duration) (*AnimationSample, error
 	return &AnimationSample{animation: animation, pose: pose, root: root}, nil
 }
 
+// elapsed converts scene time to animation time without running before the start.
 func (animation *Animation) elapsed(sceneTime time.Duration) time.Duration {
 	if sceneTime <= animation.start {
 		return 0

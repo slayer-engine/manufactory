@@ -53,6 +53,7 @@ func (skeleton *Skeleton) NewPoseClip(keys []PoseKey) (*PoseClip, error) {
 	return &PoseClip{bones: bones, keys: slices.Clone(keys)}, nil
 }
 
+// checkClipKey checks a pose key against this skeleton before it enters a clip.
 func (skeleton *Skeleton) checkClipKey(pose Pose) error {
 	if err := skeleton.Check(pose); err != nil {
 		return err
@@ -131,6 +132,7 @@ func (clip *PoseClip) Sample(elapsed time.Duration) (*PoseSample, error) {
 	return &PoseSample{byName: clip.bones.byName, frames: frames}, nil
 }
 
+// clipFrames verifies the frames produced from a sampled pose before use.
 func (skeleton *Skeleton) clipFrames(pose Pose) ([]Frame, error) {
 	frames := skeleton.Frames(pose)
 	for i, frame := range frames {

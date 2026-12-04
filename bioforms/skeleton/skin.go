@@ -64,6 +64,7 @@ func (skeleton *Skeleton) BindSkin(input SkinInput) (*Skin, error) {
 	return &Skin{bones: bones, points: points, blend: input.Blend}, nil
 }
 
+// checkSkinHold checks bone indices and the total weight of one vertex’s influences.
 func checkSkinHold(hold []Influence, count int) error {
 	total := 0.0
 	for _, each := range hold {
@@ -81,6 +82,7 @@ func checkSkinHold(hold []Influence, count int) error {
 	return nil
 }
 
+// skinNumber rejects infinities and NaN before a skin transform uses the value.
 func skinNumber(value float64) bool {
 	return !math.IsNaN(value) && !math.IsInf(value, 0)
 }
