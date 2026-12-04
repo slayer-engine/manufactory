@@ -101,6 +101,9 @@ func (body *fishBody) strokeAt(amplitude float64, at time.Duration) skeleton.Pos
 // that hold it, by how near it lies to each.
 func (body *fishBody) skin(frames []skeleton.Frame, rings,
 	around int) fishPart {
+	if body.voxelSkin != nil {
+		return body.voxelSkin.pose(frames)
+	}
 	rest, faces := body.outline.loft(rings, around)
 	holders := body.holders()
 	points := make([]maths.Vec, len(rest))

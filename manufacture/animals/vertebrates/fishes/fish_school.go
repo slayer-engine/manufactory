@@ -38,18 +38,32 @@ func (row *Recipe) buildSchool(from branching.Seed, at time.Duration) (Result, e
 		layoutTime = at
 	}
 	places := plan.schoolPlaces(row.options.School, layoutTime)
+	count := min(variants, len(places))
+	var cached []*fishBody
+	if row.options.VoxelSculpt {
+		var err error
+		cached, err = row.voxelBodies(from, count)
+		if err != nil {
+			return Result{}, err
+		}
+	}
 	made := Result{}
-	for v := 0; v < min(variants, len(places)); v++ {
+	for v := 0; v < count; v++ {
 		var mine []maths.Subspace
 		for i := v; i < len(places); i += variants {
 			mine = append(mine, places[i])
 		}
-		fish := fishPlan{name: row.name, species: row.profile, from: from.Sprout(growing, v)}
-		body, err := buildFish(fish)
-		if err != nil {
-			return Result{}, err
+		var body *fishBody
+		if cached != nil {
+			body = cached[v]
+		} else {
+			var err error
+			body, err = buildFish(fishPlan{name: row.name, species: row.profile, from: from.Sprout(growing, v)})
+			if err != nil {
+				return Result{}, err
+			}
 		}
-		parts, err := body.posed(body.strokeAt(fish.figure("amplitude"), at), false)
+		parts, err := body.posed(body.strokeAt(body.plan.figure("amplitude"), at), false)
 		if err != nil {
 			return Result{}, err
 		}

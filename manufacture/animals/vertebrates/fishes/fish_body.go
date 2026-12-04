@@ -406,6 +406,9 @@ func (body *fishBody) looks() map[string]*thing.Material {
 			pupil: fishColour(looks["pupil"]), iris: fishColour(looks["iris"])}}
 	skin := plain("belly")
 	skin.Name, skin.Texture = plan.name+" skin", plan.paint()
+	if body.voxelSkin != nil {
+		skin.Name, skin.Texture = plan.name+" painted voxel skin", body.voxelSkin.paint
+	}
 	return map[string]*thing.Material{"body": skin, "fin": plain("fin"),
 		"low-fin": plain("low-fin"), "tail": plain("tail"),
 		"finlet": plain("finlet"), "eye": eye,

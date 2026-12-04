@@ -2,6 +2,7 @@ package fishes
 
 import (
 	"math"
+	"sync"
 	"time"
 
 	"github.com/janearc/slayer/manufacture/branching"
@@ -26,9 +27,12 @@ type Result struct {
 
 // Recipe owns the checked species and its requested representation.
 type Recipe struct {
-	name    string
-	profile fishSpecies
-	options FishOptions
+	name      string
+	profile   fishSpecies
+	options   FishOptions
+	voxelLock sync.Mutex
+	voxelFrom branching.Seed
+	voxelFish []*fishBody
 }
 
 // Build constructs this fish from the caller's repeatable seed.
@@ -41,7 +45,17 @@ func (row *Recipe) BuildAt(from branching.Seed, at time.Duration) (Result, error
 	if row.options.School > 0 {
 		return row.buildSchool(from, at)
 	}
-	body, err := buildFish(fishPlan{name: row.name, species: row.profile, from: from})
+	var body *fishBody
+	var err error
+	if row.options.VoxelSculpt {
+		var fish []*fishBody
+		fish, err = row.voxelBodies(from, 1)
+		if err == nil {
+			body = fish[0]
+		}
+	} else {
+		body, err = buildFish(fishPlan{name: row.name, species: row.profile, from: from})
+	}
 	if err != nil {
 		return Result{}, err
 	}
