@@ -3,12 +3,11 @@
 rg search terms: mechanism, solved mechanism, rigid, attachment, pin,
 cylinder role, fit report, FitIssue, local frame, pose, assembly check
 
-**What it is.** Verifies solved mechanisms in their local frame. It
-holds the types for attachments, cylinders (with a role such as `Pin`),
-a `FitReport` made of `FitIssue`s, and `Rigid`, which tests that a frame
-is rigid. It checks fit; it does not make geometry. It also keeps
-`gadget-assembly.schema.json`, the schema of the profiles `manufacture`
-reads assemblies from and makes their parts by; the notes on lamps and
+**What it is.** Verifies solved mechanisms in their local frame. It holds the types for
+attachments, cylinders (with a role such as `Pin`), a `FitReport` made of `FitIssue`s,
+and `Rigid`, which tests that a frame is rigid. It checks fit; it does not make
+geometry. It also keeps `gadget-assembly.schema.json`, the schema of the profiles
+`manufacture` reads assemblies from and makes their parts by; the notes on lamps and
 bulbs below are that schema's, and `manufacture` makes what they say.
 
 **Where it sits.** Used by `manufacture` and `vaults/gadget`. It leans
