@@ -39,12 +39,12 @@ func (maker skinMaker) exteriorPieces() ([]skinPiece, error) {
 	}
 	// The retained rig is rigid forward of x=2.12. The same continuous
 	// binding carries the shoulder and aft skin without a mesh join.
-	return []skinPiece{{solid: solid, bind: maker.rig, closed: true,
+	return []skinPiece{{solid: solid, bind: maker.axialWithLip, closed: true,
 		material: skinSculptMaterial}}, nil
 }
 
 func buildSkinSculpt() (skinSolid, error) {
-	low, high := maths.V(-5.90, -.70, -.64), maths.V(4.80, .66, .64)
+	low, high := maths.V(-5.90, -.70, -.64), maths.V(skinSkullTip+.10, .66, .64)
 	centre := low.Add(high).Scale(.5)
 	span := high.Sub(low).Scale(1 / skinSculptPitch)
 	dims := maths.V(math.Ceil(span.X)+2, math.Ceil(span.Y)+2, math.Ceil(span.Z)+2)
@@ -92,7 +92,7 @@ func sculptSkinDistance(point maths.Vec, body, skull skinLoft) float64 {
 
 // sculptHeadNormals carries the filtered voxel normals through the rigid
 // skull rotation. The neck keeps normals recomputed from its posed skin.
-func (solid skinSolid) sculptHeadNormals(normals []maths.Vec, bind func(maths.Vec) maths.Vec) {
+func (solid skinSolid) sculptHeadNormals(posed, normals []maths.Vec, bind func(maths.Vec) maths.Vec) {
 	const fadeEnd = 4.10
 	const probe = .025
 	anchor := maths.V(skinSkullTip, 0, 0)
@@ -107,6 +107,10 @@ func (solid skinSolid) sculptHeadNormals(normals []maths.Vec, bind func(maths.Ve
 		rest := solid.normals[index]
 		filtered := forward.Scale(rest.X).Add(up.Scale(rest.Y)).Add(across.Scale(rest.Z))
 		blend := skinStep(skinOcciputEnd, fadeEnd, point.X)
+		offset := point.Sub(anchor)
+		rigid := origin.Add(forward.Scale(offset.X)).Add(up.Scale(offset.Y)).Add(across.Scale(offset.Z))
+		// Moving lips need the normals of their deformed triangles.
+		blend *= 1 - skinStep(.001, .012, posed[index].Sub(rigid).Len())
 		normals[index] = normals[index].Unit().Scale(1 - blend).Add(filtered.Scale(blend))
 	}
 }
@@ -156,9 +160,11 @@ func sculptShoulder(sample skinSample) float64 {
 // sculptCranium retains the socket and nostril landmarks and raises the brow.
 func sculptCranium(sample skinSample) float64 {
 	point := sample.point
-	brow := maths.V((point.X-skinEyeX)/.082, (point.Y-skinEyeY-.054)/.038,
-		(math.Abs(point.Z)-.132)/.06)
-	return skinSkullLandmarks(point) + .013*math.Exp(-brow.Dot(brow))
+	height := skinEyeY + .035
+	lateral := skinSurfaceLateral(skinSkullKeys, skinEyeX, height)
+	brow := maths.V((point.X-skinEyeX)/.080, (point.Y-height)/.027,
+		(math.Abs(point.Z)-lateral)/.052)
+	return skinSkullLandmarks(point) + .019*math.Exp(-brow.Dot(brow))
 }
 
 var skinSculptMaterial = &thing.Material{Name: "mosasaur sculpted exterior",

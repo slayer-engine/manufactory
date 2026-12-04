@@ -8,27 +8,21 @@ import (
 
 // The head of the mosasaur skin, in parts: the skull with its upper jaw,
 // the mandible that opens on a hinge, the teeth of each jaw, a tongue,
-// the eye socket and the nostril. All are in the rest frame of the older
-// rig, the snout at about x = 4.7.
+// the eye socket and the nostril. All are in the existing rig's rest frame.
 //
-// Sources. The skull is 0.84 m long and 0.35 m wide: the maximum
-// preserved length and width in Table 1 of Harrell and Martin (2015),
-// Mosasaurus hoffmannii, TLAM NH.HR.2009.032.0001 (doi:10.1017/njg.
-// 2014.27, as the earlier plans cite it). That is bone only; no soft
-// tissue allowance is added, which makes the head a little small. The
-// blunt snout, long jaw, posterior orbit and the tooth row are what the
-// earlier plans read from its figures. Every other head dimension is
-// authored, and says so below. The nostril lies far forward on the
-// snout, as the fleshy nostril of Platecarpus LACM 128319 does
-// (Lindgren et al. 2010, a relative).
+// These proportions are authored. Harrell and Martin (2015,
+// doi:10.1017/njg.2014.27) inform the blunt rostrum, posterior orbit and
+// recurved marginal teeth, with the largest crowns near the middle.
+// The forward nostril follows Platecarpus LACM 128319, a relative
+// (Lindgren et al. 2010).
 
 // The skull, from the snout to the back, in metres.
 const (
-	// skinSkullBack and skinSkullTip are the ends of the skull: 4.70
-	// less 3.86 is the 0.84 m of Harrell and Martin's Table 1.
-	skinSkullBack, skinSkullTip = 3.86, 4.70
-	// skinSkullWidth is the full width at the back, 0.35 m, Table 1.
-	skinSkullWidth = .35
+	// The sculpt extends the skull forward from its existing hinge.
+	skinSkullBack, skinSkullTip = 3.86, 5.12
+	skinMandibleTip             = 5.105
+	// The head is widest immediately ahead of the hinge.
+	skinSkullWidth = .468
 	// skinHingeAt is the jaw hinge: the quadrate, a little in front of
 	// the back of the skull and below its middle: authored.
 	skinHingeX, skinHingeY = 3.95, -.07
@@ -38,61 +32,60 @@ const (
 	// skinHeadSides is how many points go round a head ring.
 	skinHeadSides = 220
 	// skinSnoutScaleFrom is where the snout-tip scales begin.
-	skinSnoutScaleFrom = 4.62
+	skinSnoutScaleFrom = 4.99
 	// skinSnoutRound is how far the snout rounds off: authored, the
 	// blunt snout of the earlier plans.
-	skinSnoutRound = .07
+	skinSnoutRound = .084
 	// skinOcciputRound is how far the back of the skull rounds off, so
 	// no flat face of it shows above the neck: authored.
 	skinOcciputRound = .06
 )
 
-// skinSkullKeys are the skull sections, from the tip's neighbour to the
-// back. The half-width at the back is half of Table 1's 0.35 m; the rest
-// are authored to give a long, low, tapering skull.
+// skinSkullKeys give the skull a deep maxilla that tapers toward the snout.
 var skinSkullKeys = []skinKey{
-	{3.84, [skinFields]float64{.020, .130, .060, skinSkullWidth / 2 * .98, 2.4}},
-	{3.90, [skinFields]float64{.020, .130, .060, skinSkullWidth / 2, 2.4}},
-	{4.05, [skinFields]float64{.020, .120, .055, .160, 2.4}},
-	{4.25, [skinFields]float64{.015, .105, .048, .125, 2.4}},
-	{4.45, [skinFields]float64{.010, .085, .040, .090, 2.4}},
-	{4.62, [skinFields]float64{.005, .060, .035, .060, 2.4}},
-	{4.70, [skinFields]float64{.000, .040, .030, .035, 2.4}},
+	{3.84, [skinFields]float64{.032, .151, .090, .195, 2.3}},
+	{4.04, [skinFields]float64{.038, .156, .095, skinSkullWidth / 2, 2.4}},
+	{4.23, [skinFields]float64{.033, .132, .088, .215, 2.55}},
+	{4.49, [skinFields]float64{.027, .108, .078, .178, 2.65}},
+	{4.74, [skinFields]float64{.017, .084, .061, .144, 2.65}},
+	{4.98, [skinFields]float64{.007, .059, .049, .110, 2.5}},
+	{skinSkullTip, [skinFields]float64{.000, .045, .037, .069, 2.3}},
 }
 
 // skinJawKeys are the mandible sections: authored, a long straight
 // lower jaw that meets the upper jaw along its length.
 var skinJawKeys = []skinKey{
-	{3.90, [skinFields]float64{-.060, .055, .060, .130, 2.4}},
-	{3.98, [skinFields]float64{-.070, .045, .062, .140, 2.4}},
-	{4.10, [skinFields]float64{-.070, .036, .058, .110, 2.4}},
-	{4.30, [skinFields]float64{-.065, .030, .048, .078, 2.4}},
-	{4.50, [skinFields]float64{-.058, .026, .036, .050, 2.4}},
-	{4.64, [skinFields]float64{-.050, .022, .028, .030, 2.4}},
+	{3.90, [skinFields]float64{-.076, .055, .070, .147, 2.4}},
+	{4.01, [skinFields]float64{-.093, .065, .085, .174, 2.45}},
+	{4.21, [skinFields]float64{-.093, .057, .078, .166, 2.55}},
+	{4.47, [skinFields]float64{-.086, .049, .067, .138, 2.55}},
+	{4.73, [skinFields]float64{-.076, .043, .056, .107, 2.55}},
+	{4.96, [skinFields]float64{-.064, .034, .046, .080, 2.45}},
+	{skinMandibleTip, [skinFields]float64{-.052, .029, .034, .063, 2.3}},
 }
 
 // The eye and nostril, authored: the orbit is placed far back, as the
 // earlier plans read it from the skull photograph.
 const (
 	// skinEyeX and skinEyeY are where the eye sits on the skull's side.
-	skinEyeX, skinEyeY = 4.02, .075
+	skinEyeX, skinEyeY = 4.09, .096
 	// skinEyeRadius is the eyeball's radius.
-	skinEyeRadius = .034
+	skinEyeRadius = .038
 	// skinEyeSink is how far the eyeball's centre lies inside the
 	// skull's surface.
-	// Seat the iris apex at the nominal skin, leaving the pupil exposed.
+	// Seat the corneal apex at the nominal skin inside the raised lid.
 	skinEyeSink = skinEyeRadius
 	// skinSocketDepth and skinSocketReach are how deep and how wide the
 	// socket is pressed into the skin.
-	skinSocketDepth, skinSocketReach = .012, .045
+	skinSocketDepth, skinSocketReach = .016, .052
 	// skinRimHeight and skinRimRadius are the raised lid rim round the
 	// socket and its distance from the eye's centre.
-	skinRimHeight, skinRimRadius = .007, .062
+	skinRimHeight, skinRimRadius = .010, .050
 	// skinRimWidth is how thick the rim is.
-	skinRimWidth = .014
+	skinRimWidth = .010
 	// skinNostrilX and skinNostrilZ are the nostril's place on the
 	// snout, far forward, and off the midline.
-	skinNostrilX, skinNostrilZ = 4.52, .030
+	skinNostrilX, skinNostrilZ = 4.86, .060
 	// skinNostrilLength and skinNostrilWidth are the half-sizes of the
 	// slit pressed into the snout.
 	skinNostrilLength, skinNostrilWidth = .032, .011
@@ -133,7 +126,7 @@ func skinEyeCentre(side float64) maths.Vec {
 
 // skinEyeOut is the way the eye looks: out and a little up, authored.
 func skinEyeOut(side float64) maths.Vec {
-	return maths.V(0, .35, side*.94).Unit()
+	return maths.V(.24, .19, side*.95).Unit()
 }
 
 // skinNostrilAt is the nostril's place on the snout's surface.
@@ -153,11 +146,13 @@ func skinSkullForm(sample skinSample) float64 {
 func skinSkullLandmarks(point maths.Vec) float64 {
 	total := 0.
 	for _, side := range []float64{-1, 1} {
-		gap := point.Sub(skinEyeCentre(side).
-			Add(skinEyeOut(side).Scale(skinEyeSink))).Len()
+		orbit := point.Sub(skinEyeCentre(side).Add(skinEyeOut(side).Scale(skinEyeSink)))
+		// The aperture is longer front to back than it is high.
+		gap := maths.V(orbit.X, orbit.Y*2.35, orbit.Z).Len()
 		total -= skinSocketDepth * math.Exp(-math.Pow(gap/skinSocketReach, 2))
 		rim := (gap - skinRimRadius) / skinRimWidth
-		total += skinRimHeight * math.Exp(-rim*rim)
+		upper := .55 + .45*skinStep(-.020, .025, orbit.Y)
+		total += upper * skinRimHeight * math.Exp(-rim*rim)
 		pit := point.Sub(skinNostrilAt(side))
 		slit := math.Pow(pit.X/skinNostrilLength, 2) +
 			math.Pow(pit.Z/skinNostrilWidth, 2)
@@ -181,63 +176,69 @@ func skinJawLoft() skinLoft {
 	from, to := skinJawKeys[0].at, skinJawKeys[last].at
 	return skinLoft{keys: skinJawKeys,
 		stops: skinStops(from, to, skinHeadStep), sides: skinHeadSides,
-		ends: [2]float64{from, to}, round: [2]float64{.02, skinSnoutRound},
+		ends: [2]float64{from, to}, round: [2]float64{.02, .067},
 		displace: func(sample skinSample) float64 {
-			return skinHeadRelief(sample, 99, false)
+			// The lip margins carry shallower scales than the lower jaw.
+			margin := skinStep(-.12, .65, sample.out.Y)
+			return skinHeadRelief(sample, 99, false) * (1 - .65*margin)
 		}}
 }
 
-// The teeth, authored: the cited papers give no tooth count or size
-// that this pass could read, so these are marked illustrative.
+// The marginal rows use authored dimensions for this model.
 const (
 	// skinUpperTeeth and skinLowerTeeth are the teeth in a row on one
 	// side of each jaw.
 	skinUpperTeeth, skinLowerTeeth = 14, 15
-	// skinToothHeight is a crown's height above the gum.
-	skinToothHeight = .040
-	// skinToothRadius is a crown's radius at the gum.
-	skinToothRadius = .0125
 	// skinToothSink is how far a tooth's root lies inside the jaw.
-	skinToothSink = .012
+	skinToothSink = .016
 	// skinToothSides is how many sides a tooth has.
-	skinToothSides = 8
+	skinToothSides = 12
 	// skinToothLean is how far the tip lies behind the base, as a share
 	// of the height: the recurved crown.
-	skinToothLean = .38
+	skinToothLean = .40
 	// skinToothRow is where along the jaw a tooth row runs: the first
 	// tooth's place and the gap between teeth.
-	skinUpperFirst, skinUpperGap = 4.66, .042
-	skinLowerFirst, skinLowerGap = 4.60, .040
+	skinUpperFirst, skinUpperGap = 5.009, .069
+	skinLowerFirst, skinLowerGap = 4.980, .063
 	// skinToothLateral is how far out on the jaw a row lies, as a share
 	// of the jaw's half-width at the place; the upper row lies outside
 	// the lower, so the lower teeth shut inside the upper.
-	skinUpperLateral, skinLowerLateral = .78, .70
+	skinUpperLateral, skinLowerLateral = .75, .59
 )
 
-// skinTooth is one conical, rearward-curved tooth with its base at a
-// point, pointing along the given direction, y up or down.
-func skinTooth(base maths.Vec, direction float64) skinSolid {
-	radius := skinToothRadius
+type skinCrown struct {
+	base                    maths.Vec
+	direction, height, half float64
+}
+
+// skinTooth makes a stout marginal crown that curves aft and inward.
+func skinTooth(crown skinCrown) skinSolid {
+	height, radius := crown.height, crown.half
 	keys := []skinKey{
-		{0, [skinFields]float64{0, radius, radius, radius * .85, 2}},
-		{skinToothHeight * .5, [skinFields]float64{
-			skinToothHeight * skinToothLean * .25, radius * .70,
-			radius * .70, radius * .60, 2}},
-		{skinToothHeight * .85, [skinFields]float64{
-			skinToothHeight * skinToothLean * .72, radius * .32,
-			radius * .32, radius * .28, 2}},
-		{skinToothHeight, [skinFields]float64{
-			skinToothHeight * skinToothLean, radius * .06, radius * .06,
-			radius * .05, 2}},
+		{0, [skinFields]float64{0, radius, radius * .88, radius * .74, 2.45}},
+		{height * .44, [skinFields]float64{
+			height * skinToothLean * .20, radius * .78,
+			radius * .69, radius * .53, 2.35}},
+		{height * .80, [skinFields]float64{
+			height * skinToothLean * .65, radius * .37,
+			radius * .30, radius * .26, 2.2}},
+		{height, [skinFields]float64{
+			height * skinToothLean, radius * .045, radius * .045,
+			radius * .04, 2}},
 	}
 	loft := skinLoft{keys: keys, sides: skinToothSides,
-		ends: [2]float64{-skinToothSink, skinToothHeight},
-		stops: skinStops(-skinToothSink, skinToothHeight,
-			skinToothHeight/5)}
-	axis := maths.V(0, direction, 0)
+		ends:  [2]float64{-skinToothSink, height},
+		stops: skinStops(-skinToothSink, height, height/9)}
+	axis := maths.V(0, crown.direction, 0)
 	rear := maths.V(-1, 0, 0)
-	return loft.build().place(skinFrame{origin: base, ex: axis, ey: rear,
+	solid := loft.build().place(skinFrame{origin: crown.base, ex: axis, ey: rear,
 		ez: axis.Cross(rear)})
+	for index, point := range solid.points {
+		share := max(0, (point.Y-crown.base.Y)*crown.direction/height)
+		point.Z -= math.Copysign(height*.12*share*share, crown.base.Z)
+		solid.points[index] = point
+	}
+	return solid
 }
 
 // skinTeeth is every tooth of one jaw, as one surface of separate
@@ -253,8 +254,9 @@ func skinTeeth(upper bool) skinSolid {
 	}
 	var teeth []skinSolid
 	for _, side := range []float64{-1, 1} {
-		for i := 0; i < count; i++ {
-			at := first - float64(i)*gap
+		for i := range count {
+			row := float64(i) / float64(count-1)
+			at := first - float64(i)*gap + .004*math.Sin(float64(i)*2.2)
 			offset := lateral * skinBlend(keys, at)[skinKeyHalf]
 			// the edge a tooth stands on: the skull's lower edge, or
 			// the mandible's upper edge
@@ -263,7 +265,14 @@ func skinTeeth(upper bool) skinSolid {
 				height = skinLowerEdge(keys, at, offset)
 			}
 			base := maths.V(at, height, side*offset)
-			teeth = append(teeth, skinTooth(base, direction))
+			size := (.058*(1-row) + .033*row + .052*math.Sin(math.Pi*row)) *
+				(1 + .075*math.Sin(5*row+float64(i)*1.4))
+			if !upper {
+				size *= .84
+			}
+			teeth = append(teeth, skinTooth(skinCrown{
+				base: base, direction: direction, height: size, half: .010 + .17*size,
+			}))
 		}
 	}
 	return skinMerge(teeth...)

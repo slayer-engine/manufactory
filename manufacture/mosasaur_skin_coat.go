@@ -21,7 +21,7 @@ var (
 	// skinBellyColour is the belly.
 	skinBellyColour = maths.RGB(.74, .70, .60)
 	// skinLiningColour is the inside of the mouth.
-	skinLiningColour = maths.RGB(.50, .27, .26)
+	skinLiningColour = maths.RGB(.35, .17, .144)
 )
 
 // The two ends of the countershading, as shares of a section's height
@@ -123,14 +123,32 @@ var (
 	skinFlukeMaterial = &thing.Material{Name: "mosasaur fluke skin",
 		Colour: maths.RGB(.20, .21, .19), Gloss: .13, Satin: .5}
 	skinToothMaterial = &thing.Material{Name: "mosasaur tooth enamel",
-		Colour: maths.RGB(.78, .74, .62), Gloss: .30, Satin: .4}
+		Colour: maths.RGB(.72, .66, .54), Gloss: .30, Satin: .4}
 	skinTongueMaterial = &thing.Material{Name: "mosasaur tongue",
 		Colour: skinLiningColour, Gloss: .25, Satin: .4}
 	skinPitMaterial = &thing.Material{Name: "mosasaur nostril pit",
 		Colour: maths.RGB(.03, .028, .026), Gloss: .05, Satin: .5}
-	skinEyeMaterial = &thing.Material{Name: "mosasaur eyeball",
-		// Authored dark amber for the submerged close view.
-		Colour: maths.RGB(.22, .16, .08), Gloss: .45, Satin: .3}
-	skinPupilMaterial = &thing.Material{Name: "mosasaur pupil",
-		Colour: maths.RGB(.012, .010, .009), Gloss: .5, Satin: .25}
+	skinEyeMaterial = &thing.Material{Name: "mosasaur cornea",
+		Texture: skinIris{}, Colour: maths.RGB(.13, .086, .039), Gloss: .36, Satin: .21}
 )
+
+// skinIris gives the eye a dark outer ring and a broad vertical oval
+// pupil. The colouring is an authored soft-tissue choice.
+type skinIris struct{}
+
+func (skinIris) At(point maths.Vec) maths.Light {
+	outside := maths.RGB(.023, .018, .013)
+	point = point.Unit()
+	if point.Z >= 0 {
+		return outside
+	}
+	radius := math.Hypot(point.X, point.Y)
+	angle := math.Atan2(point.Y, point.X)
+	striae := 1 + .09*math.Sin(23*angle+3*radius)*math.Sin(13*angle)
+	iris := maths.RGB(.165, .103, .046).Scale(striae)
+	rim := skinStep(.61, .81, radius)
+	iris = iris.Scale(1 - rim).Add(outside.Scale(rim))
+	pupil := math.Hypot(point.X/.29, point.Y/.41)
+	colour := skinStep(.91, 1.04, pupil)
+	return iris.Scale(colour).Add(maths.RGB(.006, .005, .004).Scale(1 - colour))
+}

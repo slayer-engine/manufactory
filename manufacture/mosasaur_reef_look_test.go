@@ -13,12 +13,8 @@ func TestMosasaurReefLookKeepsIrisAtTheSocket(t *testing.T) {
 		out := skinEyeOut(side)
 		centre := skinEyeCentre(side)
 		iris := centre.Add(out.Scale(skinEyeRadius))
-		pupil := centre.Add(out.Scale(skinPupilReach + skinPupilRadius))
 		if offset := iris.Sub(surface).Dot(out); math.Abs(offset) > 1e-6 {
 			t.Errorf("side %g iris apex is %g m from the nominal skin", side, offset)
-		}
-		if offset := pupil.Sub(surface).Dot(out); offset <= 0 || offset > .007 {
-			t.Errorf("side %g pupil apex is %g m from the nominal skin", side, offset)
 		}
 	}
 }

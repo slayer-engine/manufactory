@@ -336,7 +336,7 @@ func (solid skinSolid) mesh(bind func(maths.Vec) maths.Vec,
 	}
 	normals := geometry.SmoothNormals(posed, faces)
 	if solid.normals != nil {
-		solid.sculptHeadNormals(normals, bind)
+		solid.sculptHeadNormals(posed, normals, bind)
 	}
 	return mesh.NewWithRestPoints(posed, solid.points, faces, normals, true)
 }

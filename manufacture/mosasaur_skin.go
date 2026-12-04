@@ -126,6 +126,7 @@ type skinPiece struct {
 // skinMaker holds what the pieces share.
 type skinMaker struct {
 	options MosasaurSkinOptions
+	gape    float64
 	rig     func(maths.Vec) maths.Vec
 	head    func(maths.Vec) maths.Vec
 	jaw     func(maths.Vec) maths.Vec
@@ -153,7 +154,7 @@ func skinRigid(pose MosasaurSkinPose, root maths.Vec) func(maths.Vec) maths.Vec 
 
 // newSkinMaker sets up the bindings for a pose.
 func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker, error) {
-	maker := skinMaker{options: options}
+	maker := skinMaker{options: options, gape: pose.Gape}
 	if options.Skeleton {
 		rig, err := mosasaurRestRig()
 		if err != nil {
@@ -290,11 +291,11 @@ func (maker skinMaker) headPieces() []skinPiece {
 	var pieces []skinPiece
 	if !maker.options.VoxelSculpt && maker.wants(MosasaurSkinSkull, MosasaurSkinHead) {
 		pieces = append(pieces, skinPiece{solid: skinSkullLoft().build(),
-			bind: maker.head, closed: true, material: skinSkullMaterial})
+			bind: maker.headWithLip, closed: true, material: skinSkullMaterial})
 	}
 	if maker.wants(MosasaurSkinJaw, MosasaurSkinHead) {
 		pieces = append(pieces,
-			skinPiece{solid: skinJawLoft().build(), bind: maker.jaw,
+			skinPiece{solid: skinJawLoft().build(), bind: maker.jawWithLip,
 				closed: true, material: skinJawMaterial},
 			skinPiece{solid: skinTongue(), bind: maker.jaw, closed: true,
 				material: skinTongueMaterial})
@@ -335,37 +336,23 @@ func (maker skinMaker) pieces() []skinPiece {
 	return append(pieces, maker.headPieces()...)
 }
 
-// eyes are the eyeballs and their pupils, as round shapes set in the
-// sockets, posed with the head.
+// eyes seats one textured corneal surface in each orbit.
 func (maker skinMaker) eyes(at maths.Subspace) []thing.Thing {
 	if !maker.wants(MosasaurSkinEyes, MosasaurSkinHead) {
 		return nil
 	}
 	var eyes []thing.Thing
-	place := func(point maths.Vec) maths.Subspace {
-		return maths.NewSubspace(at.Out(maker.head(point)), at.Orientation,
-			at.Scale)
-	}
 	for _, side := range []float64{-1, 1} {
-		centre := skinEyeCentre(side)
-		pupil := centre.Add(skinEyeOut(side).Scale(skinPupilReach))
-		eyes = append(eyes,
-			thing.Thing{Shape: shape.Sphere{Radius: skinEyeRadius},
-				Material: skinEyeMaterial, Motion: thing.Still(place(centre))},
-			thing.Thing{Shape: shape.Sphere{Radius: skinPupilRadius},
-				Material: skinPupilMaterial, Motion: thing.Still(place(pupil))})
+		rest := skinEyeCentre(side)
+		centre := maker.head(rest)
+		sight := maker.head(rest.Add(skinEyeOut(side)))
+		bearing := maths.LookAt(centre, sight)
+		place := maths.NewSubspace(at.Out(centre), at.Orientation.Then(bearing), at.Scale)
+		eyes = append(eyes, thing.Thing{Shape: shape.Sphere{Radius: skinEyeRadius},
+			Material: skinEyeMaterial, Motion: thing.Still(place)})
 	}
 	return eyes
 }
-
-// The pupil, authored: a dark dome standing a little proud of the eyeball.
-const (
-	// skinPupilRadius is the dome's radius.
-	skinPupilRadius = .014
-	// skinPupilReach is how far from the eyeball's centre the dome's
-	// centre lies: its top stands 6 mm beyond the eyeball.
-	skinPupilReach = .026
-)
 
 // check refuses a pose that is not finite or is beyond the rig's range.
 func (pose MosasaurSkinPose) check() error {
