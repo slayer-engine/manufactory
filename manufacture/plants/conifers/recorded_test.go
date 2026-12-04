@@ -2,10 +2,17 @@ package conifers_test
 
 import (
 	"fmt"
+	"runtime"
 	"testing"
 
 	"github.com/janearc/slayer/manufacture"
 )
+
+// init sizes this test binary before testing sets its parallelism default.
+// An explicit -parallel still limits the number of concurrent mesh builds.
+func init() {
+	runtime.SetDefaultGOMAXPROCS()
+}
 
 // A conifer is the one grown as a mesh: whorls of branches, each with its
 // sleeve of needles, which the GPU traces with its own ray queries. The
@@ -91,10 +98,12 @@ func lineOf(t *testing.T, species string, shoot bool, seed uint64) string {
 }
 
 func TestAuthoredConifersMatchTheirRecord(t *testing.T) {
+	t.Parallel()
 	for _, one := range recorded {
 		name := fmt.Sprintf("%s shoot %v seed %d", one.species, one.shoot,
 			one.seed)
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			got := lineOf(t, one.species, one.shoot, one.seed)
 			if got != one.line {
 				t.Fatalf("made %q, recorded %q", got, one.line)
@@ -106,6 +115,7 @@ func TestAuthoredConifersMatchTheirRecord(t *testing.T) {
 // anti-test of TestAuthoredConifersMatchTheirRecord: a line that ignored the
 // seed would match the record at every seed.
 func TestAConiferAtAnotherSeedIsNotTheOneRecorded(t *testing.T) {
+	t.Parallel()
 	for _, one := range recorded {
 		if one.shoot || one.species != "spruce" || one.seed != 1 {
 			continue

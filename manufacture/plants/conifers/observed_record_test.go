@@ -16,17 +16,25 @@ var observedRecord string
 // TestObservedConifersMatchRecordedHulls checks the new rows through the
 // conifer constructor, including crown envelope and coarse material colours.
 func TestObservedConifersMatchRecordedHulls(t *testing.T) {
+	t.Parallel()
 	book := bookOf(t)
 	authored := authoredNames()
-	var out strings.Builder
-	for _, name := range book.Species() {
-		if authored[name] {
-			continue
+	names := book.Species()
+	rows := make([]string, len(names))
+	// Wait for the cases before comparing rows in catalogue order.
+	t.Run("species", func(t *testing.T) {
+		for index, name := range names {
+			if authored[name] {
+				continue
+			}
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+				rows[index] = fmt.Sprintf("%s\t%s\n", name, observedHull(t, book, name))
+			})
 		}
-		fmt.Fprintf(&out, "%s\t%s\n", name, observedHull(t, book, name))
-	}
-	if out.String() != observedRecord {
-		t.Fatalf("observed conifer catalogue differs:\n%s", out.String())
+	})
+	if got := strings.Join(rows, ""); got != observedRecord {
+		t.Fatalf("observed conifer catalogue differs:\n%s", got)
 	}
 }
 
