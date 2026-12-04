@@ -35,7 +35,7 @@ func (skeleton *Skeleton) NewPoseClip(keys []PoseKey) (*PoseClip, error) {
 	}
 	for _, bone := range skeleton.bones {
 		length := bone.Length()
-		if !skinPointFinite(bone.head) || !skinPointFinite(bone.tail) ||
+		if !bone.head.Finite() || !bone.tail.Finite() ||
 			!skinNumber(length) || length <= 0 {
 			return nil, fmt.Errorf("skeleton: invalid rest bone %q", bone.name)
 		}
@@ -134,7 +134,7 @@ func (clip *PoseClip) Sample(elapsed time.Duration) (*PoseSample, error) {
 func (skeleton *Skeleton) clipFrames(pose Pose) ([]Frame, error) {
 	frames := skeleton.Frames(pose)
 	for i, frame := range frames {
-		if !skinPointFinite(frame.shift) {
+		if !frame.shift.Finite() {
 			return nil, fmt.Errorf("non-finite bone position for %q", skeleton.bones[i].name)
 		}
 	}

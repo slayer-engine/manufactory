@@ -52,7 +52,7 @@ func (skeleton *Skeleton) BindSkin(input SkinInput) (*Skin, error) {
 	bones := skeleton.snapshot()
 	points := make([]skinPoint, len(input.Points))
 	for i, rest := range input.Points {
-		if !skinPointFinite(rest) {
+		if !rest.Finite() {
 			return nil, fmt.Errorf("skeleton: skin point %d is not finite", i)
 		}
 		hold := input.Weigh(i, rest)
@@ -83,10 +83,6 @@ func checkSkinHold(hold []Influence, count int) error {
 
 func skinNumber(value float64) bool {
 	return !math.IsNaN(value) && !math.IsInf(value, 0)
-}
-
-func skinPointFinite(point maths.Vec) bool {
-	return skinNumber(point.X) && skinNumber(point.Y) && skinNumber(point.Z)
 }
 
 // RestSkeleton returns an independent copy of the skeleton used to bind
@@ -124,7 +120,7 @@ func (skin *Skin) Pose(pose Pose) (*SkinPose, error) {
 	}
 	frames := skin.bones.Frames(pose)
 	for i, frame := range frames {
-		if !skinPointFinite(frame.shift) {
+		if !frame.shift.Finite() {
 			return nil, fmt.Errorf("skeleton: non-finite position for %q", skin.bones.Bone(i).Name())
 		}
 	}
@@ -134,7 +130,7 @@ func (skin *Skin) Pose(pose Pose) (*SkinPose, error) {
 // rigidSkinFrame checks that a caller-supplied root is a right-handed
 // rotation with a finite translation. Zero Orientation denotes identity.
 func rigidSkinFrame(frame Frame) bool {
-	if !skinPointFinite(frame.shift) {
+	if !frame.shift.Finite() {
 		return false
 	}
 	if frame.turn == (maths.Orientation{}) {

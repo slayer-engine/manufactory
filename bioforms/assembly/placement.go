@@ -8,14 +8,10 @@ import (
 
 func finiteNumber(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
-func finitePoint(p maths.Vec) bool {
-	return finiteNumber(p.X) && finiteNumber(p.Y) && finiteNumber(p.Z)
-}
-
 // validPlacement accepts a finite uniform scale, with zero as the scene
 // convention for unit scale. Tolerance leaves room for composed rotations.
 func validPlacement(placement maths.Subspace) bool {
-	if !finitePoint(placement.Origin) || !finiteNumber(placement.Scale) {
+	if !placement.Origin.Finite() || !finiteNumber(placement.Scale) {
 		return false
 	}
 	basis := placement.Orientation

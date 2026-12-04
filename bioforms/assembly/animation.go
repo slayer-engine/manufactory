@@ -61,7 +61,7 @@ func NewAnimation(input AnimationInput) (*Animation, error) {
 			return nil, fmt.Errorf("assembly: %d paint points for %d bound points", len(input.Paint), len(rest))
 		}
 		for i, point := range input.Paint {
-			if !finitePoint(point) {
+			if !point.Finite() {
 				return nil, fmt.Errorf("assembly: paint point %d is not finite", i)
 			}
 		}
