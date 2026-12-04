@@ -15,11 +15,17 @@ func (maker skinMaker) axialWithLip(point maths.Vec) maths.Vec {
 }
 
 func (maker skinMaker) jawWithLip(point maths.Vec) maths.Vec {
+	if maker.fixedLipMargins {
+		return maker.jaw(skinLowerLip(point, 0))
+	}
 	shaped := skinLowerLip(point, maker.gape)
 	return maker.jaw(maker.speech.lip(shaped, skinJawKeys, 1))
 }
 
 func (maker skinMaker) upperLip(point maths.Vec) maths.Vec {
+	if maker.fixedLipMargins {
+		return skinUpperLip(point, 0)
+	}
 	shaped := skinUpperLip(point, maker.gape)
 	return maker.speech.lip(shaped, skinSkullKeys, -1)
 }

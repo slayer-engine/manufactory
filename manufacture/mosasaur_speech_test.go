@@ -149,3 +149,43 @@ func TestMosasaurSpeechExaggerationKeepsTongueClearOfCrowns(t *testing.T) {
 		t.Logf("gape %.2f: minimum sampled tongue-to-enamel clearance %.1f mm", gape, 1000*minimum)
 	}
 }
+
+func TestMosasaurSpeechCanCarryFixedMarginsOnTheHinge(t *testing.T) {
+	options := MosasaurSkinOptions{Part: MosasaurSkinHead, Skeleton: true}
+	neutral := MosasaurSkinPose{HeadPitch: .08, HeadYaw: -.11}
+	rest, err := newSkinMaker(neutral, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cue := MosasaurSpeechPose{LipRound: .7, LipSpread: .2, TongueReach: .35, TongueLift: .40, Exaggeration: 1}
+	hinge := maths.V(skinHingeX, skinHingeY, 0)
+	for _, gape := range []float64{0, .06, .15, .30, .56, .85} {
+		pose := neutral
+		pose.Gape, pose.FixedLipMargins, pose.Speech = gape, true, cue
+		maker, err := newSkinMaker(pose, options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, x := range []float64{4.12, 4.29, 4.56, 4.83, 5.07} {
+			for _, z := range []float64{-.19, -.07, .07, .19} {
+				upper, lower := maths.V(x, -.042, z), maths.V(x, -.071, z)
+				if maker.headWithLip(upper) != rest.headWithLip(upper) ||
+					maker.axialWithLip(upper) != rest.axialWithLip(upper) {
+					t.Fatalf("gape %.2f changed upper lip surface at %v", gape, upper)
+				}
+				if maker.jawWithLip(lower) != maker.jaw(skinLowerLip(lower, 0)) ||
+					gape == 0 && maker.jawWithLip(lower) != rest.jawWithLip(lower) {
+					t.Fatalf("gape %.2f changed lower lip apart from the rigid hinge at %v", gape, lower)
+				}
+			}
+		}
+		if maker.head(hinge).Sub(maker.jaw(hinge)).Len() > 1e-9 {
+			t.Fatalf("gape %.2f lost its hinge", gape)
+		}
+		tip := maths.V(4.48, -.032, 0)
+		tongueTravel := maker.tongueWithSpeech(tip).Sub(maker.jaw(tip)).Len()
+		if gape == 0 && tongueTravel != 0 || gape >= .30 && tongueTravel < .08 {
+			t.Fatalf("gape %.2f produced %.3f m of independent tongue travel", gape, tongueTravel)
+		}
+	}
+}

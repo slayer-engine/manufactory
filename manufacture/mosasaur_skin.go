@@ -80,6 +80,9 @@ type MosasaurSkinPose struct {
 	Amplitude float64
 	// Gape is the jaw's opening, in radians; zero is shut.
 	Gape float64
+	// FixedLipMargins carries the seated lip shapes rigidly with each
+	// jaw. Speech can still move the tongue.
+	FixedLipMargins bool
 	// Speech is the soft-tissue pose. Zero retains the normal swim pose.
 	Speech MosasaurSpeechPose
 	// Stroke uses the tail-led reference when empty.
@@ -133,18 +136,19 @@ type skinPiece struct {
 
 // skinMaker holds what the pieces share.
 type skinMaker struct {
-	options      MosasaurSkinOptions
-	gape         float64
-	speech       MosasaurSpeechPose
-	fusedPaddles bool
-	gazeForward  float64
-	gazeLift     float64
-	eyeBlink     float64
-	eyeSquint    float64
-	rig          func(maths.Vec) maths.Vec
-	head         func(maths.Vec) maths.Vec
-	jaw          func(maths.Vec) maths.Vec
-	paddle       [2][2]func(maths.Vec) maths.Vec
+	options         MosasaurSkinOptions
+	gape            float64
+	fixedLipMargins bool
+	speech          MosasaurSpeechPose
+	fusedPaddles    bool
+	gazeForward     float64
+	gazeLift        float64
+	eyeBlink        float64
+	eyeSquint       float64
+	rig             func(maths.Vec) maths.Vec
+	head            func(maths.Vec) maths.Vec
+	jaw             func(maths.Vec) maths.Vec
+	paddle          [2][2]func(maths.Vec) maths.Vec
 }
 
 // skinRigid is a rigid binding at a root: the rig's frame at the root
@@ -169,7 +173,7 @@ func skinRigid(pose MosasaurSkinPose, root maths.Vec) func(maths.Vec) maths.Vec 
 // newSkinMaker sets up the bindings for a pose.
 func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker, error) {
 	maker := skinMaker{
-		options: options, gape: pose.Gape, speech: pose.Speech.withOpening(pose.Gape),
+		options: options, gape: pose.Gape, fixedLipMargins: pose.FixedLipMargins, speech: pose.Speech.withOpening(pose.Gape),
 		gazeForward: pose.GazeForward, gazeLift: pose.GazeLift, eyeBlink: pose.EyeBlink, eyeSquint: pose.EyeSquint,
 		fusedPaddles: options.Skeleton && options.VoxelSculpt && pose.Stroke == MosasaurPectoralStroke,
 	}
