@@ -110,3 +110,15 @@ func TestMosasaurVoxelSculptCarriesJoinedPaddles(t *testing.T) {
 		t.Fatalf("joined skin does not carry both pectoral tips: %+v", box)
 	}
 }
+
+func TestMosasaurLipNormalFollowsTheWarp(t *testing.T) {
+	point := maths.V(4.64, -.041, .12)
+	shear := func(p maths.Vec) maths.Vec {
+		return maths.V(p.X, p.Y+.35*(p.X-point.X), p.Z)
+	}
+	got := skinLipNormal(point, maths.Up, shear)
+	want := maths.V(-.35, 1, 0).Unit()
+	if got.Sub(want).Len() > 1e-9 {
+		t.Errorf("normal on the sheared lip = %+v, want %+v", got, want)
+	}
+}

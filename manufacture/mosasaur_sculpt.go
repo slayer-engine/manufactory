@@ -113,8 +113,8 @@ func sculptSkinDistance(point maths.Vec, body, skull skinLoft) float64 {
 	return neck + (head-neck)*blend
 }
 
-// sculptHeadNormals carries the filtered voxel normals through the rigid
-// skull rotation. The neck keeps normals recomputed from its posed skin.
+// sculptHeadNormals carries the filtered voxel normals through the skull
+// rotation and the lip deformation. The neck uses its posed triangle normals.
 func (solid skinSolid) sculptHeadNormals(posed, normals []maths.Vec, bind func(maths.Vec) maths.Vec) {
 	const fadeEnd = 4.10
 	const probe = .025
@@ -132,10 +132,31 @@ func (solid skinSolid) sculptHeadNormals(posed, normals []maths.Vec, bind func(m
 		blend := skinStep(skinOcciputEnd, fadeEnd, point.X)
 		offset := point.Sub(anchor)
 		rigid := origin.Add(forward.Scale(offset.X)).Add(up.Scale(offset.Y)).Add(across.Scale(offset.Z))
-		// Moving lips need the normals of their deformed triangles.
-		blend *= 1 - skinStep(.001, .012, posed[index].Sub(rigid).Len())
+		motion := skinStep(.001, .008, posed[index].Sub(rigid).Len())
+		if motion > 0 {
+			warped := skinLipNormal(point, rest, bind)
+			if warped != (maths.Vec{}) {
+				filtered = filtered.Scale(1 - motion).Add(warped.Scale(motion))
+			}
+		}
 		normals[index] = normals[index].Unit().Scale(1 - blend).Add(filtered.Scale(blend))
 	}
+}
+
+// skinLipNormal warps two small in-surface tangents and finds their
+// perpendicular. The symmetric probes preserve the direction under shear.
+func skinLipNormal(point, normal maths.Vec, bind func(maths.Vec) maths.Vec) maths.Vec {
+	const probe = .002
+	axis := maths.Up
+	if math.Abs(normal.Dot(axis)) > .94 {
+		axis = maths.XAxis
+	}
+	first := axis.Cross(normal).Unit()
+	second := normal.Cross(first).Unit()
+	first, second = first.Scale(probe), second.Scale(probe)
+	across := bind(point.Add(first)).Sub(bind(point.Sub(first)))
+	along := bind(point.Add(second)).Sub(bind(point.Sub(second)))
+	return across.Cross(along).Unit()
 }
 
 // sculptDistance samples the same key sections as the parametric loft.
