@@ -203,6 +203,12 @@ func (rig *mosasaurSkeleton) posed(pose MosasaurSkinPose) []skeleton.Frame {
 		joints = joints.With(rig.bones.Bone(slot).Name(), skeleton.NewTurn(maths.Up, angle-previous))
 		previous = angle
 	}
+	neck := maths.V(0, pose.HeadYaw, pose.HeadPitch)
+	if angle := neck.Len(); angle > 0 {
+		joints = joints.With(rig.bones.Bone(rig.skull).Name(), skeleton.NewTurn(neck, angle))
+		cervical := rig.bones.Bone(rig.axial[0])
+		joints = joints.Compose(cervical.Name(), skeleton.NewTurn(neck, -angle))
+	}
 	return rig.bones.Frames(rig.swimPaddles(joints, pose))
 }
 

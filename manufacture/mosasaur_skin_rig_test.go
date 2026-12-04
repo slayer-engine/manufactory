@@ -124,3 +124,32 @@ func TestMosasaurFinishFiltersRestSpaceScales(t *testing.T) {
 		t.Fatal("unresolvable relief should be filtered out")
 	}
 }
+
+func TestMosasaurHeadTurnsAtTheNeckAndCarriesTheHinge(t *testing.T) {
+	options := MosasaurSkinOptions{Skeleton: true, VoxelSculpt: true}
+	pose := MosasaurSkinPose{Phase: .35, Amplitude: .4, Gape: .22}
+	rest, err := newSkinMaker(pose, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pose.HeadPitch, pose.HeadYaw = .09, -.13
+	turned, err := newSkinMaker(pose, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nose := maths.V(skinSkullTip, 0, 0)
+	if turned.head(nose).Sub(rest.head(nose)).Len() < .12 {
+		t.Fatal("the skull did not turn at the neck")
+	}
+	if turned.rig(nose).Sub(turned.head(nose)).Len() > 1e-8 {
+		t.Fatal("the sculpted skull separates from the head rig")
+	}
+	hinge := maths.V(skinHingeX, skinHingeY, 0)
+	if turned.head(hinge).Sub(turned.jaw(hinge)).Len() > 1e-8 {
+		t.Fatal("the mandible lost the skull hinge")
+	}
+	back := maths.V(-2, 0, 0)
+	if turned.rig(back).Sub(rest.rig(back)).Len() > .045 {
+		t.Fatal("the head turn pulled the entire torso")
+	}
+}

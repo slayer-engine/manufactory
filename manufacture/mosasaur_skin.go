@@ -84,6 +84,8 @@ type MosasaurSkinPose struct {
 	Stroke MosasaurStroke
 	// Steer is the signed rear-paddle trim request in [-1, 1].
 	Steer float64
+	// HeadPitch and HeadYaw turn the skull at the neck, in radians.
+	HeadPitch, HeadYaw float64
 }
 
 // MosasaurSkinOptions says what to make.
@@ -167,6 +169,13 @@ func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker
 		maker.rig = func(point maths.Vec) maths.Vec { return rig.carryAxial(point, frames) }
 		if pose.Stroke == MosasaurPectoralStroke {
 			maker.rig = func(point maths.Vec) maths.Vec { return rig.bindSwimmingBody(point, frames, maker.fusedPaddles) }
+		}
+		if pose.HeadPitch != 0 || pose.HeadYaw != 0 {
+			axial, head := maker.rig, maker.head
+			maker.rig = func(point maths.Vec) maths.Vec {
+				weight := maths.Smooth(skinOcciputStart-.36, skinOcciputEnd, point.X)
+				return axial(point).Scale(1 - weight).Add(head(point).Scale(weight))
+			}
 		}
 		for pair, paddles := range rig.paddles {
 			for side, paddle := range paddles {
@@ -357,7 +366,7 @@ func (maker skinMaker) eyes(at maths.Subspace) []thing.Thing {
 
 // check refuses a pose that is not finite or is beyond the rig's range.
 func (pose MosasaurSkinPose) check() error {
-	for _, value := range []float64{pose.Phase, pose.Amplitude, pose.Gape, pose.Steer} {
+	for _, value := range []float64{pose.Phase, pose.Amplitude, pose.Gape, pose.Steer, pose.HeadPitch, pose.HeadYaw} {
 		if math.IsNaN(value) || math.IsInf(value, 0) {
 			return fmt.Errorf("mosasaur skin: nonfinite pose")
 		}
@@ -372,6 +381,9 @@ func (pose MosasaurSkinPose) check() error {
 	}
 	if pose.Stroke != "" && pose.Stroke != MosasaurTailStroke && pose.Stroke != MosasaurPectoralStroke {
 		return fmt.Errorf("mosasaur skin: unknown stroke %q", pose.Stroke)
+	}
+	if math.Abs(pose.HeadPitch) > .24 || math.Abs(pose.HeadYaw) > .30 {
+		return fmt.Errorf("mosasaur skin: head turn exceeds the neck range")
 	}
 	if math.Abs(pose.Steer) > 1 {
 		return fmt.Errorf("mosasaur skin: steering %g outside -1 to 1", pose.Steer)
@@ -395,6 +407,9 @@ func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
 	at maths.Subspace) ([]thing.Thing, error) {
 	if err := pose.check(); err != nil {
 		return nil, err
+	}
+	if (pose.HeadPitch != 0 || pose.HeadYaw != 0) && !options.Skeleton && options.Part != MosasaurSkinBones {
+		return nil, fmt.Errorf("mosasaur skin: turning the head requires the anatomical skeleton")
 	}
 	if options.Part == MosasaurSkinBones {
 		return mosasaurBones(pose, at)
