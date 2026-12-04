@@ -110,6 +110,7 @@ func (text Text) Extent() (maths.Box, error) {
 	return transformed(local, space), nil
 }
 
+// localTextBounds measures the line before applying its position or bearing.
 func (text Text) localTextBounds() (maths.Box, error) {
 	deep := text.Depth / 2
 	if text.Font == typography.SystemEmojiFace {
@@ -184,6 +185,7 @@ func (text Text) Staged(world *thing.World) (TextTally, error) {
 	return tallied(made), nil
 }
 
+// emoji loads the single glyph permitted for a voxel emoji stamp.
 func (text Text) emoji() (image.Image, error) {
 	r, width := utf8.DecodeRuneInString(text.Words)
 	if r == utf8.RuneError || width != len(text.Words) || text.VoxelPitch <= 0 || text.Bevel != 0 {
@@ -192,6 +194,7 @@ func (text Text) emoji() (image.Image, error) {
 	return typography.Emoji(typography.SystemEmojiFont, r)
 }
 
+// standVoxels places a painted grid relative to the moving text baseline.
 func (text Text) standVoxels(world *thing.World, grid *voxel.Grid, at maths.Vec) {
 	paint := &thing.Material{Name: text.Name, Texture: grid.Paint(), Gloss: text.Gloss}
 	world.Add(thing.Thing{Shape: grid, Material: paint, Motion: thing.Nested{
