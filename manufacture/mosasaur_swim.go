@@ -148,8 +148,19 @@ func (paddle mosasaurPaddleRig) socketReach(point maths.Vec) float64 {
 
 func mosasaurAxialSwimAngle(x float64, pose MosasaurSkinPose) float64 {
 	drive := pose.pectoralDrive()
+	axial := mosasaurus.SwimAngle(x, pose.Phase, pose.Amplitude)
+	if pose.BodyWave > 0 && drive < 1 {
+		// Move the bend down the vertebral chain with a smooth onset at the
+		// first dorsal station. These are absolute headings, so successive
+		// bones share the turn rather than accumulating it at the fluke.
+		const caudalEnd = -6.58
+		station := max(0., min(1., (skinNeckEdge2-x)/(skinNeckEdge2-caudalEnd)))
+		envelope := station * station * (3 - 2*station)
+		wave := pose.Amplitude * envelope * math.Sin(pose.Phase-5.6*station)
+		axial += pose.BodyWave * (wave - axial)
+	}
 	if drive == 0 {
-		return mosasaurus.SwimAngle(x, pose.Phase, pose.Amplitude)
+		return axial
 	}
 	// The chest keeps its line through the power stroke. A smaller
 	// delayed wave builds behind the hips and follows through the fluke.
@@ -159,6 +170,5 @@ func mosasaurAxialSwimAngle(x float64, pose MosasaurSkinPose) float64 {
 	if drive == 1 {
 		return pectoral
 	}
-	axial := mosasaurus.SwimAngle(x, pose.Phase, pose.Amplitude)
 	return (1-drive)*axial + drive*pectoral
 }
