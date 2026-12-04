@@ -50,7 +50,7 @@ func (rig *mosasaurSkeleton) swimPaddles(joints skeleton.Pose, pose MosasaurSkin
 					maths.V(sign*.32*recover*strength, -sign*.29*recover*strength, 0))
 				wrist := rig.bones.Bone(paddle.wrist)
 				joints = setMosasaurTurn(joints, wrist,
-					paddle.space.ex.Scale(sign*strength*(.94*recover-.12)))
+					paddle.space.ex.Scale(sign*strength*(.88*recover-.12)))
 				continue
 			}
 			// The rear pair holds a trim angle and changes pitch and
@@ -109,7 +109,7 @@ func (rig *mosasaurSkeleton) bindSwimmingBody(point maths.Vec, frames []skeleton
 				distance := mosasaurSocketLoft.sculptDistance(point, sculptShoulder)
 				outside := maths.Smooth(-.018, .19*limb.scale, distance)
 				across := 1 - maths.Smooth(.36, .49, math.Abs(chord)/limb.scale)
-				reach := outside * across * maths.Smooth(.045, .28, span)
+				reach := outside * (across + (1-across)*outside) * maths.Smooth(.045, .28, span)
 				weight = weight + (1-weight)*reach
 				posed = posed.Scale(1 - weight).Add(paddle.bindPaddle(point, frames).Scale(weight))
 				continue
