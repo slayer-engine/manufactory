@@ -6,7 +6,6 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/janearc/slayer/bioforms/mosasaurus"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
@@ -195,11 +194,7 @@ func (rig *mosasaurSkeleton) posed(pose MosasaurSkinPose) []skeleton.Frame {
 	joints := (skeleton.Pose{}).With(jaws.Name(), skeleton.NewTurn(maths.ZAxis, -pose.Gape))
 	previous := 0.
 	for index, slot := range rig.axial {
-		angle := mosasaurus.SwimAngle(rig.centres[index], pose.Phase, pose.Amplitude)
-		if pose.Stroke == MosasaurPectoralStroke {
-			x := rig.centres[index]
-			angle = .38*angle + .06*pose.Steer*maths.Smooth(1, 6.4, -x)
-		}
+		angle := mosasaurAxialSwimAngle(rig.centres[index], pose)
 		joints = joints.With(rig.bones.Bone(slot).Name(), skeleton.NewTurn(maths.Up, angle-previous))
 		previous = angle
 	}

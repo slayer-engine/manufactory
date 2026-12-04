@@ -3,6 +3,7 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/bioforms/mosasaurus"
 	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/maths"
 )
@@ -41,26 +42,30 @@ func (rig *mosasaurSkeleton) swimPaddles(joints skeleton.Pose, pose MosasaurSkin
 				// forward recovery the elbow folds and the blade feathers.
 				phase := pose.Phase + .22*sign*pose.Steer
 				sweep, lift := math.Cos(phase), math.Sin(phase)
-				recover := maths.Smooth(-.30, .55, -lift)
+				recover := maths.Smooth(-.52, .84, -lift)
 				steeringBias := 1 + .18*sign*pose.Steer
 				joints = setMosasaurTurn(joints, root,
 					maths.V(sign*.51*(lift+.10)*strength, sign*.53*sweep*strength*steeringBias, 0))
 				elbow := rig.bones.Bone(paddle.forearm)
 				joints = setMosasaurTurn(joints, elbow,
-					maths.V(sign*.32*recover*strength, -sign*.29*recover*strength, 0))
+					maths.V(sign*.24*recover*strength, -sign*.24*recover*strength, 0).
+						Add(paddle.space.ex.Scale(sign*.17*recover*strength)))
 				wrist := rig.bones.Bone(paddle.wrist)
 				joints = setMosasaurTurn(joints, wrist,
-					paddle.space.ex.Scale(sign*strength*(.88*recover-.12)))
+					paddle.space.ex.Scale(sign*strength*(.62*recover-.12)))
 				continue
 			}
-			// The rear pair holds a trim angle and changes pitch and
-			// incidence on opposite sides during a bank. Its small
-			// alternating correction is independent of the power sweep.
+			// The inside paddle digs and cups; the outside paddle lifts
+			// and feathers. Squared weights ease through a straight heading.
 			trim := .065 * strength * math.Sin(pose.Phase-.55)
-			joints = setMosasaurTurn(joints, root,
-				maths.V(sign*trim+.34*pose.Steer, sign*.13*strength+.40*pose.Steer, 0))
+			turn := sign * pose.Steer
+			inside, outside := max(0, turn), max(0, -turn)
+			inside, outside = inside*inside, outside*outside
+			joints = setMosasaurTurn(joints, root, maths.V(
+				sign*trim+.38*pose.Steer+sign*(.20*inside+.06*outside),
+				sign*.13*strength+.40*pose.Steer+sign*(.18*inside+.04*outside), 0))
 			joints = setMosasaurTurn(joints, rig.bones.Bone(paddle.wrist),
-				paddle.space.ex.Scale(sign*.25*pose.Steer))
+				paddle.space.ex.Scale(.22*pose.Steer+sign*(.48*inside-.12*outside)))
 		}
 	}
 	return joints
@@ -72,15 +77,13 @@ func (rig *mosasaurSkeleton) swimPaddles(joints skeleton.Pose, pose MosasaurSkin
 func (paddle mosasaurPaddleRig) bindPaddle(point maths.Vec, frames []skeleton.Frame) maths.Vec {
 	span := point.Sub(paddle.space.origin).Dot(paddle.space.ex)
 	elbow := maths.Smooth(.34*paddle.stalk, .79*paddle.stalk, span)
-	wrist := maths.Smooth(paddle.stalk+.04*paddle.span, paddle.stalk+.26*paddle.span, span)
-	if wrist > 0 {
-		weights := [...]skeleton.Influence{
-			skeleton.NewInfluence(paddle.forearm, 1-wrist), skeleton.NewInfluence(paddle.wrist, wrist),
-		}
-		return skeleton.Carry(point, frames, weights[:])
-	}
+	// Start the feather across the broad blade, so the trailing edge
+	// changes incidence over distance instead of hinging at the wrist.
+	wrist := maths.Smooth(paddle.stalk-.04*paddle.span, paddle.stalk+.72*paddle.span, span)
 	weights := [...]skeleton.Influence{
-		skeleton.NewInfluence(paddle.root, 1-elbow), skeleton.NewInfluence(paddle.forearm, elbow),
+		skeleton.NewInfluence(paddle.root, (1-elbow)*(1-wrist)),
+		skeleton.NewInfluence(paddle.forearm, elbow*(1-wrist)),
+		skeleton.NewInfluence(paddle.wrist, wrist),
 	}
 	return skeleton.Carry(point, frames, weights[:])
 }
@@ -102,21 +105,41 @@ func (rig *mosasaurSkeleton) bindSwimmingBody(point maths.Vec, frames []skeleton
 		profile := maths.V(delta.X/(.55*limb.scale), delta.Y/(.34*limb.scale), delta.Z/(.29*limb.scale))
 		weight := .74 * (1 - maths.Smooth(.16, 1, profile.Dot(profile)))
 		paddle := rig.paddles[pair][index]
-		if fusedPaddles && math.Abs(delta.X) < .95*limb.scale && point.Y < limb.root.Y+.11 {
-			span := point.Sub(paddle.space.origin).Dot(paddle.space.ex)
-			chord := point.Sub(paddle.space.origin).Dot(paddle.space.ey)
-			if span > .03 && math.Abs(chord) < .49*limb.scale {
-				distance := mosasaurSocketLoft.sculptDistance(point, sculptShoulder)
-				outside := maths.Smooth(-.018, .19*limb.scale, distance)
-				across := 1 - maths.Smooth(.36, .49, math.Abs(chord)/limb.scale)
-				reach := outside * (across + (1-across)*outside) * maths.Smooth(.045, .28, span)
-				weight = weight + (1-weight)*reach
-				posed = posed.Scale(1 - weight).Add(paddle.bindPaddle(point, frames).Scale(weight))
-				continue
+		if weight > 0 {
+			posed = posed.Scale(1 - weight).Add(frames[paddle.root].Apply(point).Scale(weight))
+		}
+		if fusedPaddles {
+			if reach := paddle.socketReach(point); reach > 0 {
+				posed = posed.Scale(1 - reach).Add(paddle.bindPaddle(point, frames).Scale(reach))
 			}
 		}
-		hinge := paddle.root
-		posed = posed.Scale(1 - weight).Add(frames[hinge].Apply(point).Scale(weight))
 	}
 	return posed
+}
+
+func (paddle mosasaurPaddleRig) socketReach(point maths.Vec) float64 {
+	fromRoot := point.Sub(paddle.space.origin)
+	span := fromRoot.Dot(paddle.space.ex)
+	chord := math.Abs(fromRoot.Dot(paddle.space.ey))
+	thickness := math.Abs(fromRoot.Dot(paddle.space.ez))
+	scale := paddle.span
+	along := maths.Smooth(.045, .28, span) * (1 - maths.Smooth(1.88*scale, 2.05*scale, span))
+	across := (1 - maths.Smooth(.45*scale, .55*scale, chord)) *
+		(1 - maths.Smooth(.16*scale, .26*scale, thickness))
+	if along == 0 || across == 0 {
+		return 0
+	}
+	distance := mosasaurSocketLoft.sculptDistance(point, sculptShoulder)
+	return along * across * maths.Smooth(-.018, .19*scale, distance)
+}
+
+func mosasaurAxialSwimAngle(x float64, pose MosasaurSkinPose) float64 {
+	if pose.Stroke != MosasaurPectoralStroke {
+		return mosasaurus.SwimAngle(x, pose.Phase, pose.Amplitude)
+	}
+	// The chest keeps its line through the power stroke. A smaller
+	// delayed wave builds behind the hips and follows through the fluke.
+	tail := maths.Smooth(1.8, 6.4, -x)
+	angle := mosasaurus.SwimAngle(x, pose.Phase-.48*tail, pose.Amplitude)
+	return (.20+.30*tail)*angle + .06*pose.Steer*tail
 }
