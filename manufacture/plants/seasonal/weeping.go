@@ -370,9 +370,7 @@ func shootLeafSides(profile Profile, detail string) int {
 
 // surfaceBox is the box that holds every face of the surfaces.
 func surfaceBox(surfaces ...surface) maths.Box {
-	box := maths.Box{Min: maths.V(math.Inf(spaceOne), math.Inf(spaceOne),
-		math.Inf(spaceOne)), Max: maths.V(math.Inf(-spaceOne),
-		math.Inf(-spaceOne), math.Inf(-spaceOne))}
+	box := maths.EmptyBounds()
 	for _, each := range surfaces {
 		for _, tri := range each {
 			box = geometry.GrowBox(box, tri[:])
