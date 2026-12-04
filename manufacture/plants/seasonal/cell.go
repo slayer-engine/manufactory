@@ -198,7 +198,7 @@ func (profile Profile) rosetteBlade(plan *plantCellPlan,
 
 // physical encloses every blade and twig, without building a finer leaf mesh.
 func (plan *plantCellPlan) physical() {
-	plan.extent = maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)), Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	plan.extent = maths.EmptyBounds()
 	for _, tri := range plan.wood {
 		plan.extent = geometry.GrowBox(plan.extent, tri[:])
 	}

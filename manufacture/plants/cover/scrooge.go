@@ -180,8 +180,7 @@ func (made patch) Aggregate() scrooge.Aggregate {
 // sum is the box the patch's plants fill, how much they block together,
 // square metres, and their colours summed weighted by it.
 func (made patch) sum() (maths.Box, float64, maths.Light) {
-	box := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	box := maths.EmptyBounds()
 	blocked, albedo := 0.0, maths.Light{}
 	for _, index := range made.plants {
 		plant := plantNode{made.tree, index}
@@ -322,8 +321,7 @@ func measured(look Look) measure {
 
 // lookBox is the box a look's parts fill, as made.
 func lookBox(look Look) maths.Box {
-	box := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	box := maths.EmptyBounds()
 	for _, parts := range look.Parts {
 		for _, part := range parts {
 			box = enclosing(box, placedBox(part.Mesh.Bounds(), part.Space))

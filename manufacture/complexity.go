@@ -70,8 +70,7 @@ func (made good) FramingBounds() (maths.Box, bool) {
 
 // partBounds encloses parts in the specimen's own space.
 func partBounds(parts []part) maths.Box {
-	box := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	box := maths.EmptyBounds()
 	for _, piece := range parts {
 		for _, triangle := range piece.skin() {
 			for _, point := range triangle {

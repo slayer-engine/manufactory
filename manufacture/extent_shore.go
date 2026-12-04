@@ -67,8 +67,7 @@ func (row scaleHuman) extent(from seed) (maths.Box, error) {
 		&recipe); err != nil {
 		return maths.Box{}, err
 	}
-	box := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	box := maths.EmptyBounds()
 	for _, oval := range recipe.Ovals {
 		reach := maths.V(oval.Size.X/2, oval.Size.Y, oval.Size.Z/2)
 		for _, across := range []float64{oval.At.X, -oval.At.X} {
