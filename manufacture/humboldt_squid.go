@@ -11,3 +11,9 @@ func NewHumboldtSquid(phase float64) ([]thing.Thing, error) {
 func NewSquid(species string, phase float64) ([]thing.Thing, error) {
 	return defaultSquidProfiles.NewSquid(species, phase)
 }
+
+// NewHumboldtSquidWithOptions builds a reusable posed Humboldt specimen.
+func NewHumboldtSquidWithOptions(phase float64, options SquidOptions) ([]thing.Thing, error) {
+	profile, _ := defaultSquidProfiles.book.Get("humboldt-squid")
+	return profile.BuildWithOptions(phase, options)
+}

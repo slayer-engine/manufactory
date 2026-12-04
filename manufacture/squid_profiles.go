@@ -11,6 +11,9 @@ import (
 //go:embed animals/molluscs/squid/squid-profiles.yaml
 var squidProfilesRaw []byte
 
+// SquidOptions controls the render representation and seeded paint.
+type SquidOptions = squid.Options
+
 // SquidProfiles is an immutable, checked book of illustrative squid profiles.
 type SquidProfiles struct{ book *squid.Book }
 

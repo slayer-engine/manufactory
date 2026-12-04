@@ -54,7 +54,11 @@ func Read(file string, raw []byte) (*Book, error) {
 				return nil, fmt.Errorf("%s: invalid squid coat for %q", file, profile.Kind)
 			}
 		}
-		book.profiles[profile.Kind] = Recipe{spec: Spec{Mantle: profile.Mantle, Coat: profile.Coat, Mottle: profile.Mottle, Anatomy: a, Rest: sync.OnceValues(func() (*shape.Mesh, error) { return BuildRest(a) })}}
+		book.profiles[profile.Kind] = Recipe{
+			spec: Spec{Mantle: profile.Mantle, Coat: profile.Coat, Mottle: profile.Mottle, Anatomy: a,
+				Rest: sync.OnceValues(func() (*shape.Mesh, error) { return BuildRest(a) })},
+			voxelRest: sync.OnceValues(func() (*shape.Mesh, error) { return buildVoxelRest(a) }),
+		}
 	}
 	return book, nil
 }
@@ -71,11 +75,31 @@ func validSquidLength(length float64) bool {
 }
 
 // Recipe keeps a checked profile and its cached rest surface private.
-type Recipe struct{ spec Spec }
+type Recipe struct {
+	spec      Spec
+	voxelRest func() (*shape.Mesh, error)
+}
+
+// Options chooses the squid's exterior and the scale of visible details.
+type Options struct {
+	VoxelSculpt bool
+	PaintSeed   uint64
+	// School omits subpixel sucker beads from shared background prototypes.
+	School bool
+}
 
 // Build constructs the specimen at the requested illustrative phase.
 func (recipe Recipe) Build(phase float64) ([]thing.Thing, error) {
 	return NewSquid(recipe.spec, phase)
+}
+
+// BuildWithOptions reposes the shared loft or voxel surface.
+func (recipe Recipe) BuildWithOptions(phase float64, options Options) ([]thing.Thing, error) {
+	spec := recipe.spec
+	if options.VoxelSculpt {
+		spec.Rest = recipe.voxelRest
+	}
+	return newSquid(spec, phase, options)
 }
 
 // maxPhase is the largest phase, in radians, a recipe takes. It is a

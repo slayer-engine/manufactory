@@ -254,3 +254,35 @@ func TestHumboldtSquidKeepsOriginalSkinPose(t *testing.T) {
 		}
 	}
 }
+
+func TestHumboldtSquidVoxelSchoolKeepsItsPaintAndPose(t *testing.T) {
+	options := SquidOptions{VoxelSculpt: true, PaintSeed: 41, School: true}
+	first, err := NewHumboldtSquidWithOptions(0, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next, err := NewHumboldtSquidWithOptions(1.4, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(first) != 4 || len(next) != 4 {
+		t.Fatalf("school representation has %d/%d parts, want skin, eyes and funnel", len(first), len(next))
+	}
+	a, b := first[0].Shape.(*mesh.Mesh), next[0].Shape.(*mesh.Mesh)
+	if !a.Closed() || !b.Closed() || a.FaceCount() != b.FaceCount() || a.Bounds() == b.Bounds() {
+		t.Fatal("voxel body failed to retain closed topology while swimming")
+	}
+	point := maths.V(-.43, .08, .04)
+	coat := first[0].Material.Texture.At(point)
+	if coat != next[0].Material.Texture.At(point) {
+		t.Fatal("paint shifted with swim phase")
+	}
+	options.PaintSeed++
+	other, err := NewHumboldtSquidWithOptions(0, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if coat == other[0].Material.Texture.At(point) || a.Bounds() != other[0].Shape.Bounds() {
+		t.Fatal("individual paint failed to vary independently of the scaffold")
+	}
+}
