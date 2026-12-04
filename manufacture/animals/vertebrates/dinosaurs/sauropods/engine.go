@@ -98,7 +98,7 @@ func sections(stations []Station) []section {
 	return append(out, section{maths.V(s.X, s.Y, 0), maths.V(-v.Y, v.X, 0), s.Width, s.Height})
 }
 
-// crossingSections refuses a concrete class of folded neck or tail profiles.
+// crossingSections refuses folded neck or tail profiles whose sections cross.
 // It checks the sampled upper and lower axial contours; this is not a proof
 // that every possible three-dimensional surface is intersection-free.
 func crossingSections(ss []section) bool {

@@ -15,12 +15,14 @@ import (
 )
 
 // A candle is measured in candela: a candela is one 683rd of a watt a
-// steradian of light at 540 THz, about 555 nm (the SI's definition). The
-// kit weighs light by the 1931 observer (package observer), as the eye
-// does, so a lamp of so many candela is the watts a steradian of its black
-// body's light that the observer weighs as heavy as that many 683rds of a
-// watt a steradian at 555 nm. That is its strength, which a picture scales
-// by its exposure as it scales the sun.
+// steradian of light at 540 THz, about 555 nm (the SI's definition).
+// The kit weighs light by the 1931 observer (package observer), as the
+// eye does, so a lamp of so many candela is the watts a steradian of
+// its black body's light that the observer weighs as heavy as that many
+// 683rds of a watt a steradian at 555 nm.
+//
+// That is its strength, which a picture scales by its exposure as it
+// scales the sun.
 
 const (
 	// lumensPerWatt is how many lumens a watt of light at 540 THz is: 683,

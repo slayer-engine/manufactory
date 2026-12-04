@@ -14,13 +14,15 @@ type Feature struct {
 	Points []maths.Vec
 }
 
-// FeatureSettings opts into geometric feature checks. Width and Height are
-// the rendered raster dimensions. MinSpan is a caller-chosen lower bound in
-// pixels on the larger axis of each feature's projected extent. MaxAngle is
-// the largest angle in radians away from the posed root's +z. These checks
-// measure projection and facing. MinVisibleFraction additionally requires
-// that fraction of each feature's samples to pass Pose.SurfaceSight and
-// applies MinSpan to those samples. Zero disables the surface check.
+// FeatureSettings opts into geometric feature checks. Width and Height
+// are the rendered raster dimensions. MinSpan is a caller-chosen lower
+// bound in pixels on the larger axis of each feature's projected
+// extent. MaxAngle is the largest angle in radians away from the posed
+// root's +z. These checks measure projection and facing.
+//
+// MinVisibleFraction additionally requires that fraction of each
+// feature's samples to pass Pose.SurfaceSight and applies MinSpan to
+// those samples. Zero disables the surface check.
 type FeatureSettings struct {
 	Width, Height      int
 	MinSpan, MaxAngle  float64

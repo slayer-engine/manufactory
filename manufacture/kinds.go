@@ -96,7 +96,7 @@ type object interface {
 	seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error)
 }
 
-// maker is the concrete recipe. A kind supplies object behaviour around it;
+// maker builds the recipe's object. A kind supplies object behaviour around it;
 // recipes declare a bound or an explicitly greedy planning strategy.
 type maker interface {
 	made(from seed) (good, error)
