@@ -53,8 +53,9 @@ type skinSample struct {
 
 // skinSolid is a surface in rest space, before any pose.
 type skinSolid struct {
-	points []maths.Vec
-	faces  [][3]int
+	points  []maths.Vec
+	faces   [][3]int
+	normals []maths.Vec
 }
 
 // skinFrame places a part built in its own coordinates: a local point
@@ -333,6 +334,9 @@ func (solid skinSolid) mesh(bind func(maths.Vec) maths.Vec,
 	if !smooth {
 		return mesh.NewWithRestPoints(posed, solid.points, faces, nil, false)
 	}
-	return mesh.NewWithRestPoints(posed, solid.points, faces,
-		geometry.SmoothNormals(posed, faces), true)
+	normals := geometry.SmoothNormals(posed, faces)
+	if solid.normals != nil {
+		solid.sculptHeadNormals(normals, bind)
+	}
+	return mesh.NewWithRestPoints(posed, solid.points, faces, normals, true)
 }

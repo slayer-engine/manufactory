@@ -5,7 +5,6 @@ import (
 	"math"
 	"sync"
 
-	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
@@ -17,8 +16,11 @@ import (
 const (
 	skinSculptPitch     = .020
 	skinSculptTolerance = .003
-	// The authored blend span is 65 mm where the rear skull and neck overlap.
-	skinOcciputBlend = .065
+	// The profiles overlap along this authored span behind the eye.
+	skinOcciputStart = 3.60
+	skinOcciputEnd   = 3.96
+	// The contour filter softens the lighting on the rigid upper jaw.
+	skinSculptNormalSmoothing = .9
 )
 
 var skinSculptRest = sync.OnceValues(buildSkinSculpt)
@@ -52,9 +54,9 @@ func buildSkinSculpt() (skinSolid, error) {
 	}
 	body := skinBodyLoft(skinBodyFront, skinBodyBack, skinBodyStep, 0, [2]float64{.05, .08})
 	skull := skinSkullLoft()
-	parts, err := grid.FieldSurface(func(delta maths.Vec) (float64, voxel.Voxel) {
+	parts, err := grid.FieldSurfaceWith(func(delta maths.Vec) (float64, voxel.Voxel) {
 		return sculptSkinDistance(delta.Add(centre), body, skull), 1
-	}, skinSculptTolerance)
+	}, voxel.FieldFinish{Tolerance: skinSculptTolerance, Smoothing: skinSculptNormalSmoothing})
 	if err != nil {
 		return skinSolid{}, err
 	}
@@ -69,18 +71,44 @@ func buildSkinSculpt() (skinSolid, error) {
 	for index, point := range contour.Vertices {
 		points[index] = point.Add(centre)
 	}
-	return skinSolid{points: points, faces: contour.Faces}, nil
+	return skinSolid{points: points, faces: contour.Faces, normals: contour.Normals}, nil
 }
 
 func sculptSkinDistance(point maths.Vec, body, skull skinLoft) float64 {
-	if point.X < skinSkullBack-skinOcciputBlend {
+	if point.X <= skinOcciputStart {
 		return body.sculptDistance(point, sculptShoulder)
 	}
-	if point.X > skinBodyFront+skinOcciputBlend {
+	if point.X >= skinOcciputEnd {
 		return skull.sculptDistance(point, sculptCranium)
 	}
-	return geometry.SmoothMin(body.sculptDistance(point, sculptShoulder),
-		skull.sculptDistance(point, sculptCranium), skinOcciputBlend)
+	// Continue the skull profile through the transition. Its old closed
+	// rear cap would pull the profile flat behind the eye.
+	skull.ends[0], skull.round[0] = skinOcciputStart, 0
+	blend := skinStep(skinOcciputStart, skinOcciputEnd, point.X)
+	neck := body.sculptDistance(point, sculptShoulder)
+	head := skull.sculptDistance(point, sculptCranium)
+	return neck + (head-neck)*blend
+}
+
+// sculptHeadNormals carries the filtered voxel normals through the rigid
+// skull rotation. The neck keeps normals recomputed from its posed skin.
+func (solid skinSolid) sculptHeadNormals(normals []maths.Vec, bind func(maths.Vec) maths.Vec) {
+	const fadeEnd = 4.10
+	const probe = .025
+	anchor := maths.V(skinSkullTip, 0, 0)
+	origin := bind(anchor)
+	forward := bind(anchor.Add(maths.XAxis.Scale(probe))).Sub(origin).Unit()
+	up := bind(anchor.Add(maths.YAxis.Scale(probe))).Sub(origin).Unit()
+	across := bind(anchor.Add(maths.ZAxis.Scale(probe))).Sub(origin).Unit()
+	for index, point := range solid.points {
+		if point.X <= skinOcciputEnd {
+			continue
+		}
+		rest := solid.normals[index]
+		filtered := forward.Scale(rest.X).Add(up.Scale(rest.Y)).Add(across.Scale(rest.Z))
+		blend := skinStep(skinOcciputEnd, fadeEnd, point.X)
+		normals[index] = normals[index].Unit().Scale(1 - blend).Add(filtered.Scale(blend))
+	}
 }
 
 // sculptDistance samples the same key sections as the parametric loft.

@@ -12,11 +12,11 @@ import (
 func TestMosasaurVoxelSculptJoinsTheHeadAndBody(t *testing.T) {
 	pose := MosasaurSkinPose{Phase: 1, Amplitude: .4, Gape: .41}
 	at := maths.NewSubspace(maths.V(0, 0, 0), maths.About(maths.Up, 0), 1)
-	stock, err := MosasaurSkin(pose, MosasaurSkinOptions{}, at)
+	stock, err := MosasaurSkin(pose, MosasaurSkinOptions{Skeleton: true}, at)
 	if err != nil {
 		t.Fatal(err)
 	}
-	sculpt, err := MosasaurSkin(pose, MosasaurSkinOptions{VoxelSculpt: true}, at)
+	sculpt, err := MosasaurSkin(pose, MosasaurSkinOptions{Skeleton: true, VoxelSculpt: true}, at)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,5 +70,20 @@ func TestMosasaurVoxelSculptRefusesAnIsolatedPart(t *testing.T) {
 	options := MosasaurSkinOptions{Part: MosasaurSkinHead, VoxelSculpt: true}
 	if _, err := MosasaurSkin(MosasaurSkinPose{}, options, maths.Subspace{}); err == nil {
 		t.Fatal("expected a refusal when asking for a part of the fused exterior")
+	}
+}
+
+func TestMosasaurVoxelSculptDoesNotBuildACollar(t *testing.T) {
+	body := skinBodyLoft(skinBodyFront, skinBodyBack, skinBodyStep, 0, [2]float64{.05, .08})
+	skull := skinSkullLoft()
+	for _, lateral := range []float64{.15, -.15} {
+		point := maths.V(3.94, .065, lateral)
+		neck := body.sculptDistance(point, sculptShoulder)
+		head := skull.sculptDistance(point, sculptCranium)
+		joined := sculptSkinDistance(point, body, skull)
+		if joined < min(neck, head) || joined > max(neck, head) {
+			t.Errorf("join moved outside the two profiles at %v: %g is outside [%g, %g]",
+				point, joined, min(neck, head), max(neck, head))
+		}
 	}
 }
