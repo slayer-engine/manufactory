@@ -80,6 +80,8 @@ type MosasaurSkinPose struct {
 	Amplitude float64
 	// Gape is the jaw's opening, in radians; zero is shut.
 	Gape float64
+	// Speech is the soft-tissue pose. Zero retains the normal swim pose.
+	Speech MosasaurSpeechPose
 	// Stroke uses the tail-led reference when empty.
 	Stroke MosasaurStroke
 	// Steer is the signed rear-paddle trim request in [-1, 1].
@@ -129,6 +131,7 @@ type skinPiece struct {
 type skinMaker struct {
 	options      MosasaurSkinOptions
 	gape         float64
+	speech       MosasaurSpeechPose
 	fusedPaddles bool
 	rig          func(maths.Vec) maths.Vec
 	head         func(maths.Vec) maths.Vec
@@ -157,7 +160,10 @@ func skinRigid(pose MosasaurSkinPose, root maths.Vec) func(maths.Vec) maths.Vec 
 
 // newSkinMaker sets up the bindings for a pose.
 func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker, error) {
-	maker := skinMaker{options: options, gape: pose.Gape, fusedPaddles: options.Skeleton && options.VoxelSculpt && pose.Stroke == MosasaurPectoralStroke}
+	maker := skinMaker{
+		options: options, gape: pose.Gape, speech: pose.Speech.withOpening(pose.Gape),
+		fusedPaddles: options.Skeleton && options.VoxelSculpt && pose.Stroke == MosasaurPectoralStroke,
+	}
 	if options.Skeleton {
 		rig, err := mosasaurRestRig()
 		if err != nil {
@@ -307,7 +313,7 @@ func (maker skinMaker) headPieces() []skinPiece {
 		pieces = append(pieces,
 			skinPiece{solid: skinJawLoft().build(), bind: maker.jawWithLip,
 				closed: true, material: skinJawMaterial},
-			skinPiece{solid: skinTongue(), bind: maker.jaw, closed: true,
+			skinPiece{solid: skinTongue(), bind: maker.tongueWithSpeech, closed: true,
 				material: skinTongueMaterial})
 	}
 	if maker.wants(MosasaurSkinTeeth, MosasaurSkinHead) {
@@ -388,7 +394,7 @@ func (pose MosasaurSkinPose) check() error {
 	if math.Abs(pose.Steer) > 1 {
 		return fmt.Errorf("mosasaur skin: steering %g outside -1 to 1", pose.Steer)
 	}
-	return nil
+	return pose.Speech.check()
 }
 
 // The limits on a pose.

@@ -7,15 +7,21 @@ import (
 )
 
 func (maker skinMaker) headWithLip(point maths.Vec) maths.Vec {
-	return maker.head(skinUpperLip(point, maker.gape))
+	return maker.head(maker.upperLip(point))
 }
 
 func (maker skinMaker) axialWithLip(point maths.Vec) maths.Vec {
-	return maker.rig(skinUpperLip(point, maker.gape))
+	return maker.rig(maker.upperLip(point))
 }
 
 func (maker skinMaker) jawWithLip(point maths.Vec) maths.Vec {
-	return maker.jaw(skinLowerLip(point, maker.gape))
+	shaped := skinLowerLip(point, maker.gape)
+	return maker.jaw(maker.speech.lip(shaped, skinJawKeys, 1))
+}
+
+func (maker skinMaker) upperLip(point maths.Vec) maths.Vec {
+	shaped := skinUpperLip(point, maker.gape)
+	return maker.speech.lip(shaped, skinSkullKeys, -1)
 }
 
 const (

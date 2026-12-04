@@ -301,9 +301,14 @@ func skinEllipsoid(centre, radii maths.Vec) skinSolid {
 	return loft.build()
 }
 
+const (
+	skinTongueCentre     = 4.26
+	skinTongueHalfLength = .22
+)
+
 // skinTongue is the tongue lying on the floor of the mouth: authored.
 func skinTongue() skinSolid {
-	return skinEllipsoid(maths.V(4.26, -.032, 0), maths.V(.22, .016, .040))
+	return skinEllipsoid(maths.V(skinTongueCentre, -.032, 0), maths.V(skinTongueHalfLength, .016, .040))
 }
 
 // skinNostril is the dark pit of one nostril, set into the slit.
