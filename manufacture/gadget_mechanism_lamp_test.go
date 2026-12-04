@@ -107,9 +107,12 @@ func TestAssemblyLampRefusals(t *testing.T) {
 		{"kelvin: 2200", "kelvin: 999", "kelvin must be"},
 		{"kelvin: 2200", "kelvin: 10001", "kelvin must be"},
 		{"kelvin: 2200", "kelvin: .nan", "kelvin must be"},
-		{"watts: 40", "watts: 0", "watts must be"},
+		{"watts: 40", "watts: 0", "one of the two"},
 		{"watts: 40", "watts: -5", "watts must be"},
 		{"watts: 40", "watts: 5001", "watts must be"},
+		{", watts: 40", "", "one of the two"},
+		{"watts: 40", "watts: 40, candela: 1", "one of the two"},
+		{"watts: 40", "candela: 100001", "one of the two"},
 		{"watts: 40}", "watts: 40, lumens: 400}", "field lumens not found"},
 	} {
 		changed := strings.Replace(lampAssembly, no.old, no.new, 1)
@@ -122,7 +125,7 @@ func TestAssemblyLampRefusals(t *testing.T) {
 		}
 	}
 	for _, edge := range []string{"kelvin: 1000, watts: 5000",
-		"kelvin: 10000, watts: 0.001"} {
+		"kelvin: 10000, watts: 0.001", "kelvin: 2200, candela: 100000"} {
 		changed := strings.Replace(lampAssembly, "kelvin: 2200, watts: 40",
 			edge, 1)
 		if _, err := ReadGadgetAssembly("lamp.yaml", []byte(changed),
