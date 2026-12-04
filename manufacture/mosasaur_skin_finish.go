@@ -18,7 +18,7 @@ type mosasaurFinish struct {
 }
 
 func (finish mosasaurFinish) FinishAt(point maths.Vec, footprint float64) (maths.Vec, float64) {
-	if finish.base.Texture != nil && finish.base.Texture.At(point) == skinLiningColour {
+	if skinOralAt(finish.base.Texture, point) {
 		return maths.Vec{}, .22
 	}
 	head := 0.
