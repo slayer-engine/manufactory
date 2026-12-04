@@ -50,7 +50,7 @@ func TestMosasaurSpeechTongueReachesAndLiftsInTheJaw(t *testing.T) {
 func TestMosasaurSpeechPreservesShutCoverageAndRejectsInvalidWeights(t *testing.T) {
 	neutral := speechMaker(t, 0, MosasaurSpeechPose{})
 	spoken := speechMaker(t, 0, MosasaurSpeechPose{
-		LipRound: .9, LipSpread: .9, TongueReach: 1, TongueLift: 1,
+		LipRound: .9, LipSpread: .9, TongueReach: 1, TongueLift: 1, Exaggeration: 1,
 	})
 	lip := maths.V(4.24, -.04, .194)
 	tip := maths.V(4.48, -.032, 0)
@@ -60,7 +60,7 @@ func TestMosasaurSpeechPreservesShutCoverageAndRejectsInvalidWeights(t *testing.
 		t.Fatal("speech broke the fully closed lip or tongue pose")
 	}
 	for _, bad := range []MosasaurSpeechPose{
-		{LipRound: math.NaN()}, {LipSpread: -.1}, {TongueReach: 1.01}, {TongueLift: math.Inf(1)},
+		{LipRound: math.NaN()}, {LipSpread: -.1}, {TongueReach: 1.01}, {TongueLift: math.Inf(1)}, {Exaggeration: 1.01},
 	} {
 		pose := MosasaurSkinPose{Gape: .32, Speech: bad}
 		if pose.check() == nil {
@@ -88,4 +88,64 @@ func speechTonguePoint(t *testing.T, maker skinMaker, point maths.Vec) maths.Vec
 	}
 	t.Fatal("head contains no tongue")
 	return maths.Vec{}
+}
+
+func TestMosasaurSpeechExaggerationOpensTheRim(t *testing.T) {
+	const gape = .58
+	corner := maths.V(4.22, -.018, -.211)
+	tip := maths.V(4.48, -.032, 0)
+	for _, cue := range []MosasaurSpeechPose{
+		{LipRound: 1, TongueReach: 1, TongueLift: 1},
+		{LipSpread: 1, TongueReach: 1, TongueLift: 1},
+	} {
+		ordinary := speechMaker(t, gape, cue)
+		cue.Exaggeration = 1
+		sung := speechMaker(t, gape, cue)
+		before, after := ordinary.headWithLip(corner), sung.headWithLip(corner)
+		sideTravel := after.Z - before.Z
+		if cue.LipSpread == 1 {
+			sideTravel = -sideTravel
+		}
+		if after.Y-before.Y < .065 || sideTravel < .025 {
+			t.Errorf("exaggerated corner %v barely moves from %v for %+v", after, before, cue)
+		}
+		ordinaryTip := speechTonguePoint(t, ordinary, tip)
+		sungTip := speechTonguePoint(t, sung, tip)
+		if sungTip.Sub(ordinaryTip).Len() < .22 || sungTip.Y-ordinaryTip.Y < .07 {
+			t.Errorf("exaggerated tongue tip %v barely rises from %v", sungTip, ordinaryTip)
+		}
+	}
+}
+
+func TestMosasaurSpeechExaggerationKeepsTongueClearOfCrowns(t *testing.T) {
+	upper, lower := skinTeeth(true), skinTeeth(false)
+	tongue := skinTongue()
+	for _, gape := range []float64{.08, .14, .20, .26, .32, .38, .44, .52, .65, .80, .90} {
+		reference := speechMaker(t, gape, MosasaurSpeechPose{})
+		crownUpper, err := upper.mesh(reference.head, true, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		crownLower, err := lower.mesh(reference.jaw, true, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		minimum := math.Inf(1)
+		for _, reach := range []float64{0, .5, 1} {
+			for _, lift := range []float64{0, .5, 1} {
+				maker := speechMaker(t, gape, MosasaurSpeechPose{
+					TongueReach: reach, TongueLift: lift, Exaggeration: 1,
+				})
+				for _, rest := range tongue.points {
+					point := maker.tongueWithSpeech(rest)
+					clearance := min(crownUpper.Distance(point), crownLower.Distance(point))
+					minimum = min(minimum, clearance)
+					if clearance < .001 {
+						t.Fatalf("gape %.2f, reach %.2f, lift %.2f: tongue clearance %.1f mm at %v", gape, reach, lift, 1000*clearance, rest)
+					}
+				}
+			}
+		}
+		t.Logf("gape %.2f: minimum sampled tongue-to-enamel clearance %.1f mm", gape, 1000*minimum)
+	}
 }

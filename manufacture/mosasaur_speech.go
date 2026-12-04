@@ -18,6 +18,9 @@ type MosasaurSpeechPose struct {
 	TongueReach float64
 	// TongueLift raises the front of the tongue within the open mouth.
 	TongueLift float64
+	// Exaggeration widens the lip opening and amplifies the current cues.
+	// Zero keeps the original speech motion.
+	Exaggeration float64
 }
 
 func (speech MosasaurSpeechPose) check() error {
@@ -27,6 +30,7 @@ func (speech MosasaurSpeechPose) check() error {
 	}{
 		{"lip round", speech.LipRound}, {"lip spread", speech.LipSpread},
 		{"tongue reach", speech.TongueReach}, {"tongue lift", speech.TongueLift},
+		{"exaggeration", speech.Exaggeration},
 	} {
 		if !(field.value >= 0 && field.value <= 1) {
 			return fmt.Errorf("mosasaur skin: %s %g outside 0 to 1", field.name, field.value)
@@ -43,11 +47,14 @@ func (speech MosasaurSpeechPose) withOpening(gape float64) MosasaurSpeechPose {
 	return MosasaurSpeechPose{
 		LipRound: speech.LipRound * lip, LipSpread: speech.LipSpread * lip,
 		TongueReach: speech.TongueReach * tongue, TongueLift: speech.TongueLift * tongue,
+		Exaggeration: speech.Exaggeration * skinStep(.075, .34, gape),
 	}
 }
 
 func (speech MosasaurSpeechPose) lip(point maths.Vec, keys []skinKey, intoMouth float64) maths.Vec {
-	if (speech.LipRound == 0 && speech.LipSpread == 0) || point.X <= skinLipStart || point.X >= 4.62 {
+	x := point.X
+	if (speech.LipRound == 0 && speech.LipSpread == 0 && speech.Exaggeration == 0) ||
+		x <= skinLipStart || x >= 4.95 || (x >= 4.62 && speech.Exaggeration == 0) {
 		return point
 	}
 	section := skinBlend(keys, point.X)
@@ -58,6 +65,15 @@ func (speech MosasaurSpeechPose) lip(point maths.Vec, keys []skinKey, intoMouth 
 	point.X += weight * (.021*speech.LipRound - .018*speech.LipSpread)
 	point.Y += weight * intoMouth * (.013*speech.LipRound - .006*speech.LipSpread)
 	point.Z += math.Copysign(weight, point.Z) * (.024*speech.LipSpread - .023*speech.LipRound)
+	if speech.Exaggeration != 0 {
+		// Carry the wider opening farther along the rim while keeping
+		// the hinge, snout tip and inner lining out of the warp.
+		show := speech.Exaggeration * lateral * edge *
+			skinStep(skinLipStart, 4.19, x) * (1 - skinStep(4.38, 4.95, x))
+		point.X += show * (.057*speech.LipRound - .045*speech.LipSpread)
+		point.Y -= show * intoMouth * (.083 + .024*speech.LipSpread)
+		point.Z += math.Copysign(show, point.Z) * (.045*speech.LipSpread - .036*speech.LipRound)
+	}
 	return point
 }
 
@@ -67,8 +83,11 @@ func (maker skinMaker) tongueWithSpeech(point maths.Vec) maths.Vec {
 		return maker.jaw(point)
 	}
 	front := skinStep(skinTongueCentre-skinTongueHalfLength, skinTongueCentre+skinTongueHalfLength, point.X)
-	point.X += .43 * speech.TongueReach * front
-	point.Y += .101 * speech.TongueLift * front * front
+	// The extra lift needs room under the upper dentition before it
+	// ramps in. The central tongue stays inside the lower tooth rows.
+	style := speech.Exaggeration * skinStep(.19, .47, maker.gape)
+	point.X += (.43 + .145*style) * speech.TongueReach * front
+	point.Y += (.101 + .195*style) * speech.TongueLift * front * front
 	point.Z *= 1 - .20*speech.TongueReach*front
 	return maker.jaw(point)
 }
