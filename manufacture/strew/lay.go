@@ -40,12 +40,13 @@ type placed struct {
 
 // Lay lays a strew on its ground about an eye: in each class, a stone in
 // each cell within the class's reach the eye sees, kept by a draw as often
-// as the ground's slope asks, none in a clearing; then its walls, whole.
-// The same strew, shapes, ground and eye lay the same stones every time.
+// as the ground's slope asks, none in a clearing; then its walls, whole,
+// clearings or none. The same strew, shapes, ground and eye lay the same
+// stones every time.
 func Lay(strew Strew, shapes []*mesh.Mesh, ground Ground,
 	eye maths.Vec) (Laid, error) {
-	if !strew.sayable(len(shapes)) {
-		return Laid{}, ErrStrew
+	if err := strew.refusal(len(shapes)); err != nil {
+		return Laid{}, err
 	}
 	heights := heightsOf(shapes)
 	laid := Laid{}

@@ -298,6 +298,17 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	finishes[mechanismAsphalt] = &thing.Material{Name: "asphalt", Texture: texture.DimensionStone{Pale: maths.RGB(.18, .18, .17), Dark: maths.RGB(.07, .075, .075), Grain: .035, Seed: 31}, Gloss: .02}
 	finishes[mechanismSand] = &thing.Material{Name: "dry sand", Texture: texture.DimensionStone{Pale: maths.RGB(.64, .54, .38), Dark: maths.RGB(.37, .31, .21), Grain: .06, Seed: 39}, Gloss: .01}
 	finishes[mechanismSea] = &thing.Material{Name: "sea colour proxy", Colour: maths.RGB(.035, .19, .20), Gloss: .25}
+	// A dark, granular shop finish. Exposed edges and bearing patches
+	// take a separate bright steel finish in the assembly.
+	finishes[mechanismOxideSteel] = &thing.Material{
+		Name: "oxide-darkened steel", Source: "authored shop finish, linear RGB and grain scale picked by eye",
+		Colour: maths.RGB(.082, .075, .067),
+		Texture: texture.DimensionStone{
+			Pale: maths.RGB(.083, .080, .075), Dark: maths.RGB(.106, .047, .024),
+			Grain: .012, Seed: 417,
+		},
+		Gloss: .12, Bumps: .21,
+	}
 	prototypes := map[string]shape.Shape{}
 	glasses := map[lampGlassKey]*thing.Material{}
 	made := good{extent: &view.bounds, native: make([]thing.Thing, 0, len(view.parts))}

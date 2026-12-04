@@ -86,6 +86,11 @@ type Field struct {
 	Near, Far float64
 	// Seed is the number every plant and every place is drawn from.
 	Seed uint64
+	// Lines, where the field has them, are its rows instead of rows
+	// straight across its outline: each a line of corners [x, z] its
+	// places are laid along, Spacing apart, as rows that follow a contour
+	// are. Its places are still only those inside its outline.
+	Lines [][][2]float64
 }
 
 // Laid is a field stood on its ground: for each slot, every plant's faces
@@ -123,22 +128,73 @@ func Lay(field Field, ground Ground, eye maths.Vec) (Laid, error) {
 		return Laid{}, ErrField
 	}
 	laid := Laid{made: map[variantKey]plant{}}
-	if field.Growth.Stage != Bare {
-		frame := frameOf(field.Corners, field.Along)
-		first, last := spanOf(frame.acrossLow, frame.acrossHigh, field.Rows)
-		start, end := spanOf(frame.alongLow, frame.alongHigh, field.Spacing)
-		for row := first; row <= last; row++ {
-			for place := start; place <= end; place++ {
-				if spot, kept := field.stand(ground, eye, frame, row,
-					place); kept {
-					laid.placed = append(laid.placed, spot)
-				}
-			}
-		}
+	switch {
+	case field.Growth.Stage == Bare:
+	case len(field.Lines) > 0:
+		laid.placed = field.alongLines(ground, eye)
+	default:
+		laid.placed = field.across(ground, eye)
 	}
 	var err error
 	laid.Groups, err = laid.grouped(field)
 	return laid, err
+}
+
+// across is the plants of a field's rows straight across its outline.
+func (field Field) across(ground Ground, eye maths.Vec) []placed {
+	var stood []placed
+	frame := frameOf(field.Corners, field.Along)
+	first, last := spanOf(frame.acrossLow, frame.acrossHigh, field.Rows)
+	start, end := spanOf(frame.alongLow, frame.alongHigh, field.Spacing)
+	for row := first; row <= last; row++ {
+		for place := start; place <= end; place++ {
+			if spot, kept := field.stand(ground, eye, frame, row,
+				place); kept {
+				stood = append(stood, spot)
+			}
+		}
+	}
+	return stood
+}
+
+// alongLines is the plants of a field's rows along its lines: a place
+// every Spacing along each line from its first corner, each run of the
+// line a frame of its own, so its plants stray along and across that run
+// and stand square to it.
+func (field Field) alongLines(ground Ground, eye maths.Vec) []placed {
+	var stood []placed
+	for row, line := range field.Lines {
+		walked := 0.0
+		for at := 1; at < len(line); at++ {
+			frame, length := runFrame(line[at-1], line[at], walked,
+				field.Rows*float64(row))
+			first := int(math.Ceil(walked / field.Spacing))
+			last := int(math.Ceil((walked+length)/field.Spacing)) - 1
+			for place := first; place <= last; place++ {
+				if spot, kept := field.stand(ground, eye, frame, row,
+					place); kept {
+					stood = append(stood, spot)
+				}
+			}
+			walked += length
+		}
+	}
+	return stood
+}
+
+// runFrame is a run of a row's line as the frame its places are laid in,
+// and how long the run is: the frame's origin set back along the run by
+// how far the line was walked before it, and across it by the row's own
+// offset, so that a place's number and the row's say where it is.
+func runFrame(from, to [2]float64, walked, offset float64) (rowFrame,
+	float64) {
+	length := math.Hypot(to[0]-from[0], to[1]-from[1])
+	along := [2]float64{(to[0] - from[0]) / length,
+		(to[1] - from[1]) / length}
+	across := [2]float64{-along[1], along[0]}
+	return rowFrame{along: along, across: across, origin: [2]float64{
+		from[0] - along[0]*walked - across[0]*offset,
+		from[1] - along[1]*walked - across[1]*offset}}, length
 }
 
 // Places is how many places a field's rows walk: the rows across the box
@@ -201,8 +257,27 @@ func (laid Laid) Levels() [levels]int {
 // sayable is whether the field can be laid.
 func (field Field) sayable() bool {
 	return field.Near >= 0 && field.Far >= field.Near &&
-		Places(field.Corners, field.Along, field.Rows,
-			field.Spacing) <= MostPlants
+		field.walks() <= MostPlants
+}
+
+// walks is how many places the field's rows walk: its lines' places,
+// where it has lines, and otherwise what Places says of its outline. A
+// line's place every Spacing along it, its first corner's among them.
+func (field Field) walks() float64 {
+	if len(field.Lines) == 0 {
+		return Places(field.Corners, field.Along, field.Rows, field.Spacing)
+	}
+	if !(field.Spacing > 0) || len(field.Corners) < leastCorners {
+		return math.Inf(1)
+	}
+	total := 0.0
+	for _, line := range field.Lines {
+		for at := 1; at < len(line); at++ {
+			total += math.Hypot(line[at][0]-line[at-1][0],
+				line[at][1]-line[at-1][1])
+		}
+	}
+	return math.Floor(total/field.Spacing) + float64(len(field.Lines))
 }
 
 // seedOf is the field's seed for one realm of its draws.
@@ -252,7 +327,7 @@ func (field Field) stand(ground Ground, eye maths.Vec, frame rowFrame,
 		stand.StrayAcross*(twice*draw(placeAcross)-whole))
 	x := frame.origin[0] + frame.along[0]*on + frame.across[0]*off
 	z := frame.origin[1] + frame.along[1]*on + frame.across[1]*off
-	if !inside(field.Corners, x, z) || draw(placeKept) >= stand.Kept {
+	if !Inside(field.Corners, x, z) || draw(placeKept) >= stand.Kept {
 		return placed{}, false
 	}
 	point, _, found := ground.Under(x, z)
@@ -291,9 +366,9 @@ func (field Field) levelAt(far float64) int {
 	return Hull
 }
 
-// inside is whether a place is inside an outline: whether a line from it
+// Inside is whether a place is inside an outline: whether a line from it
 // crosses the outline's sides an odd number of times.
-func inside(corners [][2]float64, x, z float64) bool {
+func Inside(corners [][2]float64, x, z float64) bool {
 	in := false
 	for at, one := range corners {
 		other := corners[(at+len(corners)-1)%len(corners)]

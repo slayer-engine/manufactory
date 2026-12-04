@@ -1325,6 +1325,158 @@ profiles:
     radius: 0.003
   kind: salix-sepulcralis
   species: Salix × sepulcralis
+# fuchsia magellanica, hardy fuchsia. A shrub of many arching stems from
+# the ground, one to three metres where frost does not cut it back, grown
+# as hedges in the Faroes, Ireland and western Scotland, and run wild on
+# their coasts; leaves opposite or in threes, ovate to lance-shaped,
+# toothed, 2.5 to 5 cm long; flowers hanging, red and purple, from summer
+# into October. Recalled, not read this session; that it is a hedge plant
+# in Faroese gardens is recalled too. Its flowers are not drawn: a plant
+# from a profile draws none.
+- status: picked
+  by: hill cover study; height, habit, leaf and its use as a hedge
+    recalled as the comment above says; the rest picked
+  date: '2026-12-03'
+  form: twig
+  # scale: a hedge kept at one and a half to two and a half metres,
+  # within "one to three"
+  scale:
+    minimum: 1.5
+    maximum: 2.5
+  # stems: twelve from a crowded base (the most whose three orders keep
+  # under the scaffold's 512 axes), about a centimetre across at the
+  # foot (a radius of 0.0025 of the scale, 6 mm at the most), tapering to
+  # under half, leaning out and arching over (picked, after the first
+  # profile's eight stems eight centimetres across drew as a candelabra)
+  slenderness: 0.0025
+  trunk: 0.12
+  reach: 0.45
+  contraction: 0.7
+  radius-power: 1.6
+  taper: 0.4
+  fork: 35
+  twist: 150
+  upward: 0.15
+  leader-gain: 1.1
+  stem-spread: 0.1
+  orders: 3
+  children: 3
+  stems: 12
+  leader: false
+  deciduous: true
+  # bark: a pale brown, peeling on old stems; picked by eye
+  bark:
+    r: 0.38
+    g: 0.3
+    b: 0.22
+  # green: a dark, dull green, picked by eye; it holds its leaves into
+  # October, so 23 September draws it in leaf
+  green:
+    r: 0.06
+    g: 0.12
+    b: 0.05
+  autumn:
+    r: 0.3
+    g: 0.25
+    b: 0.08
+  dry:
+    r: 0.25
+    g: 0.18
+    b: 0.1
+  leaf-shape: oval
+  # leaf: ovate, three and a half centimetres by two, within "2.5 to 5
+  # cm"; dense along every shoot: a cell every 15 cm of 16 twigs of 14
+  # pairs, about 3,000 leaves a metre of shoot (picked)
+  leaf-length: 0.035
+  leaf-width: 0.02
+  leaf-thickness: 0.0005
+  lobes: 0
+  lobe-depth: 0
+  cell-length: 0.25
+  cell-spacing: 0.15
+  twig-count: 16
+  twig-length: 0.15
+  twig-radius: 0.0015
+  leaf-pairs: 14
+  rosette-leaves: 0
+  rosette-angle: 70
+  kind: fuchsia-magellanica
+  species: Fuchsia magellanica
+# rosa rugosa, the Japanese or beach rose. A dense, suckering shrub of
+# prickly upright stems, one to two metres, planted for hedges and run wild
+# on sandy and rocky coasts round the North Sea and the North Atlantic,
+# Faroese gardens among them; leaves pinnate, 8 to 15 cm, of five to nine
+# leaflets, wrinkled, dark green; red hips in September, the leaves
+# turning yellow in October. Recalled, not read this session. Its hips are
+# not drawn: a plant from a profile draws no flowers or fruit, and a
+# leaflet is drawn as a leaf of its own.
+- status: picked
+  by: hill cover study; height, habit and leaf recalled as the comment
+    above says; the rest picked
+  date: '2026-12-03'
+  form: twig
+  # scale: one to one and a half metres, within "one to two"
+  scale:
+    minimum: 1
+    maximum: 1.5
+  # stems: twelve upright from a suckering base, about a centimetre
+  # across at the foot (a radius of 6 mm at the most scale), tapering to
+  # under half (picked, after the first profile's ten of over five
+  # centimetres); their prickles are not drawn
+  slenderness: 0.004
+  trunk: 0.15
+  reach: 0.35
+  contraction: 0.68
+  radius-power: 1.6
+  taper: 0.45
+  fork: 30
+  twist: 150
+  upward: 0.6
+  leader-gain: 1.1
+  stem-spread: 0.15
+  orders: 3
+  children: 3
+  stems: 12
+  leader: false
+  deciduous: true
+  # bark: a pale grey-brown, picked by eye
+  bark:
+    r: 0.32
+    g: 0.25
+    b: 0.18
+  # green: a deep green, picked by eye; in leaf on 23 September
+  green:
+    r: 0.07
+    g: 0.14
+    b: 0.05
+  autumn:
+    r: 0.4
+    g: 0.33
+    b: 0.07
+  dry:
+    r: 0.25
+    g: 0.18
+    b: 0.1
+  leaf-shape: oval
+  # leaf: a leaflet, three centimetres by two, within "8 to 15 cm" for
+  # the whole leaf of five to nine
+  leaf-length: 0.03
+  leaf-width: 0.02
+  leaf-thickness: 0.0005
+  lobes: 0
+  lobe-depth: 0
+  # cells: dense, a cell every 15 cm of 14 twigs of 16 pairs, about
+  # 3,000 leaflets a metre of shoot (picked)
+  cell-length: 0.2
+  cell-spacing: 0.15
+  twig-count: 14
+  twig-length: 0.12
+  twig-radius: 0.0015
+  leaf-pairs: 16
+  rosette-leaves: 0
+  rosette-angle: 70
+  kind: rosa-rugosa
+  species: Rosa rugosa
 
 # Tree allometry extension
 # Source pins, selection and profile derivation: ../../../doc/model/vegetation/tree-allometry.md.

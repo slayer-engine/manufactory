@@ -8,7 +8,9 @@ package strew
 
 import (
 	"errors"
+	"fmt"
 	"math"
+	"slices"
 
 	"github.com/janearc/slayer/maths/noise"
 )
@@ -32,6 +34,9 @@ const (
 	// edgeCells is how many cells past its span a reach may take in along
 	// an axis: one at each end, as the span falls across the cells.
 	edgeCells = 2 // defined
+	// leastCorners is the fewest corners a wall's line has. Defined: its
+	// two ends.
+	leastCorners = 2
 )
 
 // the numbers a wall is stacked by
@@ -73,7 +78,9 @@ const (
 	wallRealm  = 1 << 16 // defined: past any count of classes
 )
 
-// ErrStrew is the refusal of a strew that cannot be laid.
+// ErrStrew is the refusal of a strew that cannot be laid. A wall that
+// cannot be stacked, or a strew past MostStones, is refused with it and
+// says which wall and why, or how many stones it may lay.
 var ErrStrew = errors.New("strew: a strew needs a density, a smallest " +
 	"stone under its largest, a power, a flat share, a steep from under " +
 	"its until, an uphill, a reach, sinks that are shares, a colour, a " +
@@ -103,7 +110,8 @@ type Strew struct {
 	SinkLeast, SinkMost float64
 	// Colours is how many colours stones are, each as often as the rest.
 	Colours int
-	// Clear are outlines no stone lies in, each its corners round it.
+	// Clear are outlines no strewn stone lies in, each its corners round
+	// it. A wall is laid where it is said, and stands through them.
 	Clear [][][2]float64
 	// Walls are stones stacked in courses along lines.
 	Walls []Wall
@@ -113,10 +121,26 @@ type Strew struct {
 
 // Wall is stones stacked dry along a line, in courses up to a height.
 type Wall struct {
-	// Line is the wall's corners, each [x, z], in order along it.
+	// Name is what a refusal calls the wall; without one it is called by
+	// its number among the strew's walls.
+	Name string
+	// Line is the wall's foot, its corners each [x, z], in order along it.
 	Line [][2]float64
 	// Height is how high it stands, and Stone how long its stones are.
 	Height, Stone float64
+	// Batter is how far the wall leans to the right of its line as it
+	// runs, run over rise: each course stands that share of its lift
+	// further right, founded on the ground under the line. Nought stands
+	// it upright.
+	Batter float64
+	// Cope is how long the stones of the course that caps it are, its
+	// courses under the cope standing as much lower; nought caps it with
+	// none.
+	Cope float64
+	// Heights, where said, is how high the wall stands at each corner of
+	// its line, straight between them, Height the most of them: each stone
+	// is laid only where its course stands under the wall there.
+	Heights []float64
 }
 
 // class is the stones of one span of lengths: which class it is, its
@@ -128,43 +152,109 @@ type class struct {
 	cell, reach float64
 }
 
-// sayable is whether the strew can be laid with so many shapes.
-func (strew Strew) sayable(shapes int) bool {
+// refusal is why the strew cannot be laid with so many shapes, or nil:
+// ErrStrew, and for a wall that cannot be stacked or a strew past the
+// most, which wall and why or how many stones it may lay.
+func (strew Strew) refusal(shapes int) error {
 	sound := strew.Density > 0 && strew.Smallest > 0 &&
 		strew.Largest > strew.Smallest && strew.Power > 0 &&
 		share(strew.Flat) && strew.SteepFrom < strew.SteepUntil &&
 		strew.Uphill > 0 && strew.Reach > 0 && share(strew.SinkLeast) &&
 		share(strew.SinkMost) && strew.Colours > 0 && shapes > 0
-	return sound && strew.walled() && strew.Stones() <= MostStones
+	if !sound {
+		return ErrStrew
+	}
+	for number, wall := range strew.Walls {
+		if fault := wall.fault(); fault != "" {
+			return fmt.Errorf("%w: %s %s", ErrStrew, wall.called(number),
+				fault)
+		}
+	}
+	if stones := strew.Stones(); stones > MostStones {
+		return fmt.Errorf("%w: it may lay %.0f stones, %d of them in "+
+			"walls, past the most, %d", ErrStrew, stones, strew.walledStones(),
+			MostStones)
+	}
+	return nil
 }
 
 // share is whether a number is a share, nought to one.
 func share(number float64) bool { return number >= 0 && number <= 1 }
 
-// walled is whether every wall can be stacked: two corners or more, a
-// height and a stone.
-func (strew Strew) walled() bool {
-	for _, wall := range strew.Walls {
-		if len(wall.Line) < 2 || wall.Height <= 0 || wall.Stone <= 0 {
-			return false
+// called is what a refusal calls a wall: its name, or its number among
+// the strew's walls, counted from one.
+func (wall Wall) called(number int) string {
+	if wall.Name != "" {
+		return fmt.Sprintf("the wall %q", wall.Name)
+	}
+	return fmt.Sprintf("wall %d", number+1)
+}
+
+// fault is why a wall cannot be stacked, or nothing: fewer than two
+// corners, a corner that is no place, no height or no stone, a batter or
+// a cope below nought, or heights said that are not one a corner, each
+// from nought to its height.
+func (wall Wall) fault() string {
+	switch {
+	case len(wall.Line) < leastCorners:
+		return fmt.Sprintf("has %d corners, not two or more", len(wall.Line))
+	case slices.ContainsFunc(wall.Line, notPlace):
+		return "has a corner that is no place"
+	case !(wall.Height > 0) || !(wall.Stone > 0):
+		return fmt.Sprintf("stands %g m high of stones %g m long",
+			wall.Height, wall.Stone)
+	case !(wall.Batter >= 0) || !(wall.Cope >= 0):
+		return fmt.Sprintf("has a batter of %g and a cope of %g m",
+			wall.Batter, wall.Cope)
+	}
+	return wall.heightsFault()
+}
+
+// heightsFault is why a wall's heights cannot be stacked, or nothing: not
+// one a corner, or one that is below nought or past its height.
+func (wall Wall) heightsFault() string {
+	if wall.Heights == nil {
+		return ""
+	}
+	if len(wall.Heights) != len(wall.Line) {
+		return fmt.Sprintf("says %d heights for %d corners",
+			len(wall.Heights), len(wall.Line))
+	}
+	for corner, height := range wall.Heights {
+		if !(height >= 0 && height <= wall.Height) {
+			return fmt.Sprintf("stands %g m high at corner %d, past "+
+				"nought to its %g m", height, corner+1, wall.Height)
 		}
 	}
-	return true
+	return ""
+}
+
+// notPlace is whether a corner is no place: either of its numbers is not
+// a finite number.
+func notPlace(corner [2]float64) bool {
+	sum := corner[0] + corner[1]
+	return math.IsNaN(sum) || math.IsInf(sum, 0)
 }
 
 // Stones is the most stones the strew may lay: each class's square of
 // cells about its reach, each cell a stone, and each wall's stones. It is
 // what MostStones bounds, and no eye lays more.
 func (strew Strew) Stones() float64 {
-	total := 0.0
+	total := float64(strew.walledStones())
 	for _, each := range strew.classes() {
 		side := 2*each.reach/each.cell + edgeCells
 		total += side * side
 	}
-	for _, wall := range strew.Walls {
-		total += float64(wall.stones())
-	}
 	return total
+}
+
+// walledStones is the most stones the strew's walls lay, every wall's.
+func (strew Strew) walledStones() int {
+	count := 0
+	for _, wall := range strew.Walls {
+		count += wall.stones()
+	}
+	return count
 }
 
 // classes is the strew's spans of length, each twice the last, from the
@@ -218,28 +308,56 @@ func (strew Strew) drawer(realm uint64, first, second int) func(int) float64 {
 	}
 }
 
-// courses is how many courses the wall stands in: its height over a
-// course's, and one at least.
+// courses is how many courses the wall stands in under its cope: its
+// height, less its cope's course, over a course's, and one at least.
 func (wall Wall) courses() int {
-	return max(1, int(math.Round(wall.Height/(wall.Stone*courseShare))))
+	under := wall.Height - wall.Cope*courseShare
+	return max(1, int(math.Round(under/(wall.Stone*courseShare))))
+}
+
+// laid is how many courses the wall stands in, its cope's among them.
+func (wall Wall) laid() int {
+	if wall.Cope > 0 {
+		return wall.courses() + 1
+	}
+	return wall.courses()
+}
+
+// length is how long a course's stones are: the cope's for the course
+// over the rest, and the wall's for any other.
+func (wall Wall) length(course int) float64 {
+	if course >= wall.courses() {
+		return wall.Cope
+	}
+	return wall.Stone
+}
+
+// lift is how high a course's foot stands over the wall's: on top of the
+// courses under it.
+func (wall Wall) lift(course int) float64 {
+	return float64(course) * wall.Stone * courseShare
 }
 
 // step is how far apart a course's stones are along the wall.
-func (wall Wall) step() float64 { return wall.Stone * stepShare }
+func (wall Wall) step(course int) float64 {
+	return wall.length(course) * stepShare
+}
 
 // along is how many stones a course of the wall lays along its run that
 // ends at a corner.
-func (wall Wall) along(corner int) int {
+func (wall Wall) along(corner, course int) int {
 	from, to := wall.Line[corner-1], wall.Line[corner]
 	run := math.Hypot(to[0]-from[0], to[1]-from[1])
-	return int(math.Ceil(run / wall.step()))
+	return int(math.Ceil(run / wall.step(course)))
 }
 
 // stones is the most stones the wall lays: each run's in every course.
 func (wall Wall) stones() int {
 	count := 0
 	for corner := 1; corner < len(wall.Line); corner++ {
-		count += wall.along(corner)
+		for course := range wall.laid() {
+			count += wall.along(corner, course)
+		}
 	}
-	return count * wall.courses()
+	return count
 }
