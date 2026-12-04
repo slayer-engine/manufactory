@@ -32,11 +32,13 @@ func (finish mosasaurFinish) FinishAt(point maths.Vec, footprint float64) (maths
 	length, width := skinBodyScale(point.X)
 	length = length*(1-head) + .013*head
 	width = width*(1-head) + .009*head
-	scaleCover := leather * (1 - maths.Smooth(.40*width, 1.10*width, footprint))
+	scaleCover := leather * (1 - maths.Smooth(.26*width, .78*width, footprint))
 	grainCover := 1 - maths.Smooth(.017, .060, footprint)
+	foldCover := leather * (1 - maths.Smooth(.012, .037, footprint))
 	pattern := func(p maths.Vec) float64 {
 		grain := noise.Gradient(finish.seed+6703, p.X*24, p.Y*44, p.Z*44)
-		relief := (.00095 + .00065*head) * leather * grainCover * grain
+		relief := (.00095+.00065*head)*leather*grainCover*grain +
+			foldCover*finish.socketFurrows(p)
 		if scaleCover == 0 {
 			return relief
 		}
@@ -54,7 +56,7 @@ func (finish mosasaurFinish) FinishAt(point maths.Vec, footprint float64) (maths
 	}
 	satin := .41 + .12*head + .13*noise.Gradient(finish.seed+7919, 5*point.X, 11*point.Y, 11*point.Z)
 	const step = .00065
-	if scaleCover == 0 && grainCover == 0 {
+	if scaleCover == 0 && grainCover == 0 && foldCover == 0 {
 		return maths.Vec{}, satin
 	}
 	gradient := func(axis maths.Vec) float64 {
@@ -66,6 +68,26 @@ func (finish mosasaurFinish) FinishAt(point maths.Vec, footprint float64) (maths
 		slope = slope.Scale(.42 / span)
 	}
 	return slope, satin
+}
+
+// socketFurrows adds asymmetric folds on either side of the paddle sockets.
+// They taper off into the smooth flank and move with the same binding.
+func (finish mosasaurFinish) socketFurrows(point maths.Vec) float64 {
+	fold := 0.
+	for _, limb := range skinLimbs {
+		gap := maths.V(point.X-limb.skin.X, point.Y-limb.skin.Y, math.Abs(point.Z)-limb.skin.Z)
+		if gap.Len() > .66*limb.scale {
+			continue
+		}
+		radius := math.Hypot(.73*(gap.X+.085), gap.Y-.15*gap.X) / limb.scale
+		near := maths.Smooth(.07, .15, radius) * (1 - maths.Smooth(.31, .47, radius))
+		flank := 1 - maths.Smooth(.12, .25, math.Abs(gap.Z)/limb.scale)
+		bias := maths.Smooth(-.24, .08, -.30*gap.X-gap.Y)
+		wear := noise.Gradient(finish.seed+9067, 9*point.X, 10*point.Y, 11*point.Z)
+		ripple := math.Pow(.5+.5*math.Sin(2*math.Pi*(radius/.039+.28*wear)), 4)
+		fold -= .0024 * flank * near * bias * ripple
+	}
+	return fold
 }
 
 // skinScaleCrown is a rounded imbricated plate with a softened free edge.
