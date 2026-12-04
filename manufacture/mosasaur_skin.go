@@ -90,6 +90,8 @@ type MosasaurSkinPose struct {
 	HeadPitch, HeadYaw float64
 	// GazeForward and GazeLift turn the eyes in their sockets, in radians.
 	GazeForward, GazeLift float64
+	// EyeBlink seats the lids and EyeSquint narrows the open aperture, in [0, 1].
+	EyeBlink, EyeSquint float64
 }
 
 // MosasaurSkinOptions says what to make.
@@ -137,6 +139,8 @@ type skinMaker struct {
 	fusedPaddles bool
 	gazeForward  float64
 	gazeLift     float64
+	eyeBlink     float64
+	eyeSquint    float64
 	rig          func(maths.Vec) maths.Vec
 	head         func(maths.Vec) maths.Vec
 	jaw          func(maths.Vec) maths.Vec
@@ -165,7 +169,8 @@ func skinRigid(pose MosasaurSkinPose, root maths.Vec) func(maths.Vec) maths.Vec 
 // newSkinMaker sets up the bindings for a pose.
 func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker, error) {
 	maker := skinMaker{
-		options: options, gape: pose.Gape, gazeForward: pose.GazeForward, gazeLift: pose.GazeLift, speech: pose.Speech.withOpening(pose.Gape),
+		options: options, gape: pose.Gape, speech: pose.Speech.withOpening(pose.Gape),
+		gazeForward: pose.GazeForward, gazeLift: pose.GazeLift, eyeBlink: pose.EyeBlink, eyeSquint: pose.EyeSquint,
 		fusedPaddles: options.Skeleton && options.VoxelSculpt && pose.Stroke == MosasaurPectoralStroke,
 	}
 	if options.Skeleton {
@@ -333,7 +338,7 @@ func (maker skinMaker) headPieces() []skinPiece {
 				bind: maker.head, closed: true, material: skinPitMaterial})
 		}
 	}
-	return pieces
+	return append(pieces, maker.eyelids()...)
 }
 
 // pieces are every surface wanted.
@@ -405,6 +410,9 @@ func (pose MosasaurSkinPose) check() error {
 	}
 	if math.Abs(pose.Steer) > 1 {
 		return fmt.Errorf("mosasaur skin: steering %g outside -1 to 1", pose.Steer)
+	}
+	if !(pose.EyeBlink >= 0 && pose.EyeBlink <= 1 && pose.EyeSquint >= 0 && pose.EyeSquint <= 1) {
+		return fmt.Errorf("mosasaur skin: blink and squint must be in 0 to 1")
 	}
 	return pose.Speech.check()
 }
