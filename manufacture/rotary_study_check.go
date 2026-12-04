@@ -48,6 +48,7 @@ func RotaryStudyBounds(raw []byte, count int) (maths.Box, error) {
 	return view.bounds, nil
 }
 
+// checkRotaryConnections checks the assembled station connections against the sampled common shaft.
 func checkRotaryConnections(parts map[string]mechanismPart, shaft mechanismPart, count int, at time.Duration) error {
 	const tol = 1e-8
 	axis := shaft.motion.At(at)
@@ -71,6 +72,7 @@ func checkRotaryConnections(parts map[string]mechanismPart, shaft mechanismPart,
 	return nil
 }
 
+// rotaryOnShaft checks whether the part lies on the referenced shaft axis.
 func rotaryOnShaft(part, shaft mechanismPart, axis maths.Subspace, at time.Duration) bool {
 	const tol = 1e-8
 	pose := part.motion.At(at)
@@ -78,6 +80,7 @@ func rotaryOnShaft(part, shaft mechanismPart, axis maths.Subspace, at time.Durat
 		math.Abs(axis.In(pose.Origin).Z)+part.solid.Length/2 <= shaft.solid.Length/2+tol
 }
 
+// checkRotaryStation verifies the parts and alignment of one sampled rotary station.
 func checkRotaryStation(parts map[string]mechanismPart, shaft mechanismPart, axis maths.Subspace,
 	index, count int, at time.Duration) error {
 	const tol = 1e-8

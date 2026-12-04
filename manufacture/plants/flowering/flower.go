@@ -91,6 +91,7 @@ func corolla[F geometry.Triangle](dst []F, f Frame, radius float64, lobes, segme
 	return lens(dst, border, f.Centre, f.Axis.Scale(.034*radius))
 }
 
+// lens closes a petal border with a shallow inner and outer surface.
 func lens[F geometry.Triangle](dst []F, border []maths.Vec, middle, half maths.Vec) []F {
 	top, bottom := middle.Add(half), middle.Sub(half)
 	for i, p := range border {

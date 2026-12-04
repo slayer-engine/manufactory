@@ -51,14 +51,17 @@ func BuildRotaryStudy(count int) ([]byte, error) {
 	})
 }
 
+// rotaryStation centres the array of rotary modules on the display axis.
 func rotaryStation(i, count int) float64 {
 	return (float64(i) - float64(count-1)/2) * rotaryStudyPitch
 }
 
+// rotaryStudyBox encodes a placed display box using the named finish.
 func rotaryStudyBox(id, finish string, at, size [3]float64) mechanismNode {
 	return mechanismNode{ID: id, At: at, Solid: &mechanismSolid{Kind: "box", Finish: finish, Size: size}}
 }
 
+// rotaryStudyEnd places the stand end at its axial position.
 func rotaryStudyEnd(id string, z float64) mechanismNode {
 	return mechanismNode{ID: id, At: [3]float64{0, 0, z}, Parts: []mechanismNode{
 		{ID: "bearing", Solid: &mechanismSolid{Kind: "ring", Finish: "brass", Radius: .052, Bore: .020, Length: rotaryEndBearing}},
@@ -66,6 +69,7 @@ func rotaryStudyEnd(id string, z float64) mechanismNode {
 	}}
 }
 
+// rotaryStudyModule builds one station of the repeated rotary mechanism.
 func rotaryStudyModule(index, count int) mechanismNode {
 	const (
 		rotorRadius, eccentric = .105, .015

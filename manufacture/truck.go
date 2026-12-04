@@ -349,6 +349,7 @@ func (at rig) wheels(assembly *instrumentAssembly) {
 	at.wheelsWith(assembly, tyre)
 }
 
+// wheelsWith places the running gear using the supplied tyre construction function.
 func (at rig) wheelsWith(assembly *instrumentAssembly,
 	addTyre func(*instrumentAssembly, float64, float64, float64, float64, float64),
 ) {

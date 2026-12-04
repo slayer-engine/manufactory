@@ -23,6 +23,7 @@ func Rows[T any](file string, raw []byte, bookName, profileName string, optional
 	return rows[T](file, raw, bookName, profileName, optional, profileLimit)
 }
 
+// rows decodes a typed profile book and checks each row before returning it.
 func rows[T any](file string, raw []byte, bookName, profileName string,
 	optional func(*yaml.Node, string) bool, limit int) ([]T, error) {
 	if len(raw) == 0 || len(raw) > 1<<20 {

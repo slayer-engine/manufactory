@@ -64,6 +64,7 @@ func (d TurbineExhibit) Mechanism() ([]byte, error) {
 	return raw, err
 }
 
+// turbineExhibitRow constructs a repeated blade row using its authored pitch, root and span.
 func turbineExhibitRow(id string, count int, finish string, pitch, root, span float64) mechanismNode {
 	return mechanismNode{ID: id, At: [3]float64{0, root, 0}, Rotate: [3]float64{0, pitch, 0},
 		Repeat: &mechanismRepeat{Count: count, TurnDeg: 360 / float64(count)},
