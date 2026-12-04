@@ -81,8 +81,9 @@ func (job *houseJob) planters(area roofArea) []placedElement {
 	var parts []placedElement
 	for _, left := range lefts {
 		corner := maths.V(left, area.y, area.z0)
-		inset := drawing.fixed("leaf-inset")
-		leafOrigin := corner.Add(maths.V(inset, box.Height, inset))
+		xInset := drawing.fixed("leaf-inset")
+		zInset := drawing.fixed("leaf-inset")
+		leafOrigin := corner.Add(maths.V(xInset, box.Height, zInset))
 		planter := put("planter", box, earth, corner)
 		plant := put("foliage", leaves, paint("foliage", foliage), leafOrigin)
 		parts = append(parts, planter, plant)
