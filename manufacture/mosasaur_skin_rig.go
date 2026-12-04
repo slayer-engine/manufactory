@@ -1,0 +1,222 @@
+package manufacture
+
+import (
+	"fmt"
+	"math"
+	"sort"
+	"sync"
+
+	"github.com/janearc/slayer/bioforms/mosasaurus"
+	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/scene/thing"
+)
+
+// The rig's axial segmentation and appendage lengths are controls for the
+// authored skin. The long vertebral column, ribs, four paddles and downturned
+// caudal axis follow mosasaur anatomy. The joint count is for animation.
+type mosasaurSkeleton struct {
+	bones   *skeleton.Skeleton
+	axial   []int
+	centres []float64
+	forms   map[string]skeleton.BoneForm
+	paddles [2][2]int
+	skull   int
+	jaw     int
+}
+
+var mosasaurRestRig = sync.OnceValues(makeMosasaurSkeleton)
+
+func makeMosasaurSkeleton() (*mosasaurSkeleton, error) {
+	rig := &mosasaurSkeleton{bones: skeleton.New(), forms: map[string]skeleton.BoneForm{}}
+	hinge := maths.V(skinHingeX, skinHingeY, 0)
+	add := func(name, parent string, head, end maths.Vec, width float64) (int, error) {
+		index := rig.bones.Len()
+		return index, rig.bones.Add(name, parent, head, end, width, width*.8)
+	}
+	var err error
+	rig.skull, err = add("skull", "", maths.V(skinSkullBack, .025, 0),
+		maths.V(skinSkullTip, .015, 0), .105)
+	if err != nil {
+		return nil, err
+	}
+	rig.jaw, err = add("mandible", "skull", hinge, maths.V(4.62, -.07, 0), .045)
+	if err != nil {
+		return nil, err
+	}
+	regions := []struct {
+		name  string
+		end   float64
+		count int
+	}{
+		{"cervical", skinNeckEdge2, 7}, {"dorsal", skinHipEdge, 20},
+		{"caudal", -6.58, 24},
+	}
+	parent := "skull"
+	start := skinSkullBack
+	for _, region := range regions {
+		for n := range region.count {
+			x := start + (region.end-start)*float64(n)/float64(region.count)
+			next := start + (region.end-start)*float64(n+1)/float64(region.count)
+			name := fmt.Sprintf("%s-%02d", region.name, n+1)
+			head, end := mosasaurColumnAt(x), mosasaurColumnAt(next)
+			radius := .25 * skinBlend(skinBodyKeys, x)[skinKeyHalf]
+			index, err := add(name, parent, head, end, radius)
+			if err != nil {
+				return nil, err
+			}
+			rig.axial = append(rig.axial, index)
+			rig.centres = append(rig.centres, (x+next)*.5)
+			rig.forms[name] = skeleton.NewCentrum(head, end, radius, .62*radius, .45*radius)
+			if region.name == "dorsal" {
+				if err := rig.addRibs(name, head); err != nil {
+					return nil, err
+				}
+			}
+			parent = name
+		}
+		start = region.end
+	}
+	for pair, limb := range skinLimbs {
+		for sideIndex, side := range []float64{-1, 1} {
+			sideName := []string{"left", "right"}[sideIndex]
+			name := []string{"pectoral", "pelvic"}[pair] + "-" + sideName
+			root := skinMirror(limb.root, side)
+			axis := rig.bones.Bone(rig.axial[rig.nearestStation(root.X)])
+			girdle := axis.Head()
+			if _, err := add(name+"-girdle", axis.Name(), girdle, root, .075*limb.scale); err != nil {
+				return nil, err
+			}
+			joint := skinLimbFrame(limb, side, .56*limb.stalk).origin
+			bone := []string{"humerus", "femur"}[pair] + "-" + sideName
+			paddle, err := add(bone, name+"-girdle", root, joint, .090*limb.scale)
+			if err != nil {
+				return nil, err
+			}
+			rig.paddles[pair][sideIndex] = paddle
+			wrist := skinLimbFrame(limb, side, limb.stalk+.18*limb.scale)
+			for _, entry := range []struct {
+				name   string
+				offset float64
+			}{
+				{[]string{"radius", "tibia"}[pair], .10},
+				{[]string{"ulna", "fibula"}[pair], -.11},
+			} {
+				if _, err := add(entry.name+"-"+sideName, bone, joint,
+					wrist.origin.Add(wrist.ey.Scale(entry.offset*limb.scale)), .038*limb.scale); err != nil {
+					return nil, err
+				}
+			}
+			for digit := range 5 {
+				chord := float64(digit - 2)
+				base := wrist.origin.Add(wrist.ey.Scale(.082 * chord * limb.scale))
+				tip := wrist.origin.Add(wrist.ex.Scale((.96 - .16*math.Abs(chord)) * limb.scale)).
+					Add(wrist.ey.Scale((.113*chord - .10) * limb.scale))
+				mid := base.Add(tip.Sub(base).Scale(.49))
+				digitName := fmt.Sprintf("%s-digit-%d", name, digit+1)
+				if _, err := add(digitName, bone, base, mid, .027*limb.scale); err != nil {
+					return nil, err
+				}
+				if _, err := add(digitName+"-distal", digitName, mid, tip, .020*limb.scale); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	return rig, nil
+}
+
+func mosasaurColumnAt(x float64) maths.Vec {
+	section := skinBlend(skinBodyKeys, x)
+	y := section[skinKeyCentre] + .18*section[skinKeyUp]
+	y -= .92 * maths.Smooth(5.8, 6.58, -x)
+	return maths.V(x, y, 0)
+}
+
+func (rig *mosasaurSkeleton) addRibs(parent string, head maths.Vec) error {
+	section := skinBlend(skinBodyKeys, head.X)
+	half, below := section[skinKeyHalf], section[skinKeyDown]
+	for index, side := range []float64{-1, 1} {
+		base := head.Add(maths.V(0, -.03, .09*half*side))
+		elbow := head.Add(maths.V(-.07, -.12*below, .90*half*side))
+		curl := head.Add(maths.V(-.16, -.54*below, .92*half*side))
+		tip := head.Add(maths.V(-.19, -1.03*below, .34*half*side))
+		name := parent + []string{"-left-rib", "-right-rib"}[index]
+		width := .041 * half
+		if err := rig.bones.Add(name, parent, base, tip, width, width*.7); err != nil {
+			return err
+		}
+		rig.forms[name] = skeleton.NewArc([4]maths.Vec{base, elbow, curl, tip}, width, width*.75, maths.Up)
+	}
+	return nil
+}
+
+func (rig *mosasaurSkeleton) stationAfter(x float64) int {
+	return sort.Search(len(rig.centres), func(index int) bool { return rig.centres[index] <= x })
+}
+
+func (rig *mosasaurSkeleton) nearestStation(x float64) int {
+	after := rig.stationAfter(x)
+	switch {
+	case after == 0:
+		return 0
+	case after == len(rig.centres):
+		return after - 1
+	case rig.centres[after-1]-x < x-rig.centres[after]:
+		return after - 1
+	default:
+		return after
+	}
+}
+
+func (rig *mosasaurSkeleton) posed(pose MosasaurSkinPose) []skeleton.Frame {
+	jaws := rig.bones.Bone(rig.jaw)
+	joints := (skeleton.Pose{}).With(jaws.Name(), skeleton.NewTurn(maths.ZAxis, -pose.Gape))
+	previous := 0.
+	for index, slot := range rig.axial {
+		angle := mosasaurus.SwimAngle(rig.centres[index], pose.Phase, pose.Amplitude)
+		joints = joints.With(rig.bones.Bone(slot).Name(), skeleton.NewTurn(maths.Up, angle-previous))
+		previous = angle
+	}
+	for pair, limbs := range rig.paddles {
+		amplitude := (pose.Amplitude / .4) * (.07 - .03*float64(pair))
+		for side, slot := range limbs {
+			angle := float64(2*side-1) * amplitude * math.Sin(pose.Phase-.85*float64(pair))
+			joints = joints.With(rig.bones.Bone(slot).Name(), skeleton.NewTurn(maths.XAxis, angle))
+		}
+	}
+	return rig.bones.Frames(joints)
+}
+
+// carryAxial binds a rest-space surface point to its two neighbouring
+// vertebral frames. End vertices have one owner. Skull, jaw and paddle meshes
+// use their named limb frames explicitly to keep opposing surfaces separate.
+func (rig *mosasaurSkeleton) carryAxial(point maths.Vec, frames []skeleton.Frame) maths.Vec {
+	after := rig.stationAfter(point.X)
+	if after == 0 || after == len(rig.axial) {
+		slot := rig.axial[rig.nearestStation(point.X)]
+		return frames[slot].Apply(point)
+	}
+	weight := maths.Smooth(-rig.centres[after-1], -rig.centres[after], -point.X)
+	influences := [...]skeleton.Influence{
+		skeleton.NewInfluence(rig.axial[after-1], 1-weight),
+		skeleton.NewInfluence(rig.axial[after], weight),
+	}
+	return skeleton.Carry(point, frames, influences[:])
+}
+
+func mosasaurBones(pose MosasaurSkinPose, at maths.Subspace) ([]thing.Thing, error) {
+	rig, err := mosasaurRestRig()
+	if err != nil {
+		return nil, err
+	}
+	points, faces := rig.bones.Draw(rig.posed(pose), rig.forms)
+	bones, err := mesh.New(points, faces, nil, false)
+	if err != nil {
+		return nil, err
+	}
+	return []thing.Thing{{Shape: bones, Material: &thing.Material{
+		Name: "mosasaur skeletal rig", Colour: maths.RGB(.76, .62, .45)},
+		Motion: thing.Still(at)}}, nil
+}

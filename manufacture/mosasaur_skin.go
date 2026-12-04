@@ -31,6 +31,8 @@ import (
 const (
 	// MosasaurSkinAll is every part, joined.
 	MosasaurSkinAll = "all"
+	// MosasaurSkinBones shows the anatomical rig in the same pose as the skin.
+	MosasaurSkinBones = "bones"
 	// MosasaurSkinBody is the neck, trunk and tail as one skin.
 	MosasaurSkinBody = "body"
 	// MosasaurSkinHead is the skull, jaw, teeth, tongue, eyes and nostrils.
@@ -86,6 +88,10 @@ type MosasaurSkinOptions struct {
 	Part string
 	// Detail is one of the Detail names; empty is none.
 	Detail string
+	// Skeleton binds the skin to the anatomical joint hierarchy.
+	Skeleton bool
+	// PaintSeed identifies an individual. Zero uses the reference coat.
+	PaintSeed uint64
 }
 
 // skinDetailLimb is the limb the paddle-root close view is of: the hind
@@ -111,11 +117,11 @@ type skinPiece struct {
 
 // skinMaker holds what the pieces share.
 type skinMaker struct {
-	pose    MosasaurSkinPose
 	options MosasaurSkinOptions
 	rig     func(maths.Vec) maths.Vec
 	head    func(maths.Vec) maths.Vec
 	jaw     func(maths.Vec) maths.Vec
+	paddle  [2][2]func(maths.Vec) maths.Vec
 }
 
 // skinRigid is a rigid binding at a root: the rig's frame at the root
@@ -138,20 +144,42 @@ func skinRigid(pose MosasaurSkinPose, root maths.Vec) func(maths.Vec) maths.Vec 
 }
 
 // newSkinMaker sets up the bindings for a pose.
-func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) skinMaker {
+func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) (skinMaker, error) {
+	maker := skinMaker{options: options}
+	if options.Skeleton {
+		rig, err := mosasaurRestRig()
+		if err != nil {
+			return skinMaker{}, err
+		}
+		frames := rig.posed(pose)
+		maker.head = frames[rig.skull].Apply
+		maker.jaw = frames[rig.jaw].Apply
+		maker.rig = func(point maths.Vec) maths.Vec { return rig.carryAxial(point, frames) }
+		for pair, paddles := range rig.paddles {
+			for side, slot := range paddles {
+				maker.paddle[pair][side] = frames[slot].Apply
+			}
+		}
+		return maker, nil
+	}
 	hinge := maths.V(skinHingeX, skinHingeY, 0)
-	head := skinRigid(pose, hinge)
+	maker.head = skinRigid(pose, hinge)
 	sine, cosine := math.Sin(pose.Gape), math.Cos(pose.Gape)
-	return skinMaker{pose: pose, options: options, head: head,
-		rig: func(point maths.Vec) maths.Vec {
-			return mosasaurus.FifthLandmark(point, pose.Phase, pose.Amplitude)
-		},
-		jaw: func(point maths.Vec) maths.Vec {
-			offset := point.Sub(hinge)
-			opened := maths.V(offset.X*cosine+offset.Y*sine,
-				-offset.X*sine+offset.Y*cosine, offset.Z)
-			return head(hinge.Add(opened))
-		}}
+	maker.rig = func(point maths.Vec) maths.Vec {
+		return mosasaurus.FifthLandmark(point, pose.Phase, pose.Amplitude)
+	}
+	maker.jaw = func(point maths.Vec) maths.Vec {
+		offset := point.Sub(hinge)
+		opened := maths.V(offset.X*cosine+offset.Y*sine,
+			-offset.X*sine+offset.Y*cosine, offset.Z)
+		return maker.head(hinge.Add(opened))
+	}
+	for pair, limb := range skinLimbs {
+		for index, side := range []float64{-1, 1} {
+			maker.paddle[pair][index] = skinRigid(pose, skinMirror(limb.root, side))
+		}
+	}
+	return maker, nil
 }
 
 // wants is whether a part is to be made: it is the chosen part, or the
@@ -225,8 +253,8 @@ func (maker skinMaker) patchPieces(coat *thing.Material) []skinPiece {
 func (maker skinMaker) limbPieces(index int) []skinPiece {
 	limb := skinLimbs[index]
 	var pieces []skinPiece
-	for _, side := range []float64{-1, 1} {
-		bind := skinRigid(maker.pose, skinMirror(limb.root, side))
+	for sideIndex, side := range []float64{-1, 1} {
+		bind := maker.paddle[index][sideIndex]
 		scales := maker.options.Detail == MosasaurSkinPaddleRoot &&
 			index == skinDetailLimb && side > 0
 		pieces = append(pieces,
@@ -356,7 +384,13 @@ func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
 	if err := pose.check(); err != nil {
 		return nil, err
 	}
-	maker := newSkinMaker(pose, options)
+	if options.Part == MosasaurSkinBones {
+		return mosasaurBones(pose, at)
+	}
+	maker, err := newSkinMaker(pose, options)
+	if err != nil {
+		return nil, err
+	}
 	var things []thing.Thing
 	for _, piece := range maker.pieces() {
 		skin, err := piece.solid.mesh(piece.bind, piece.closed, !piece.faceted)
@@ -364,7 +398,7 @@ func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
 			return nil, fmt.Errorf("mosasaur skin: %w", err)
 		}
 		things = append(things, thing.Thing{Shape: skin,
-			Material: piece.material, Motion: thing.Still(at)})
+			Material: paintedMosasaurMaterial(piece.material, options.PaintSeed), Motion: thing.Still(at)})
 	}
 	things = append(things, maker.eyes(at)...)
 	if len(things) == 0 {
