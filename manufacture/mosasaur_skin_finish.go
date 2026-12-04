@@ -32,15 +32,23 @@ func (finish mosasaurFinish) FinishAt(point maths.Vec, footprint float64) (maths
 	length, width := skinBodyScale(point.X)
 	length = length*(1-head) + .013*head
 	width = width*(1-head) + .009*head
-	scaleCover := leather * (1 - maths.Smooth(.26*width, .78*width, footprint))
+	scaleCover := leather * (1 - maths.Smooth(.23*width, .63*width, footprint))
 	grainCover := 1 - maths.Smooth(.017, .060, footprint)
 	foldCover := leather * (1 - maths.Smooth(.012, .037, footprint))
 	pattern := func(p maths.Vec) float64 {
 		grain := noise.Gradient(finish.seed+6703, p.X*24, p.Y*44, p.Z*44)
-		relief := (.00095+.00065*head)*leather*grainCover*grain +
+		relief := (.00060+.00015*head)*leather*grainCover*grain +
 			foldCover*finish.socketFurrows(p)
 		if scaleCover == 0 {
 			return relief
+		}
+		if head > 0 {
+			cell := noise.Cellular(finish.seed+8821, p.X/.012, p.Y/.010, p.Z/.010)
+			plate := maths.Smooth(.012, .16, cell.Border) * (.72 + .28*cell.Identity)
+			relief += .00027 * head * plate * scaleCover
+			if head == 1 {
+				return relief
+			}
 		}
 		section := skinBlend(skinBodyKeys, p.X)
 		y := p.Y - section[skinKeyCentre]
@@ -52,7 +60,7 @@ func (finish mosasaurFinish) FinishAt(point maths.Vec, footprint float64) (maths
 		sJitter := width * 1.45 * noise.Gradient(finish.seed+8173, 38*p.X, 32*p.Y, 32*p.Z)
 		patch := .67 + .54*noise.Gradient(finish.seed+8539, 5*p.X, 9*p.Y, 9*p.Z)
 		scale := skinScaleCrown(p.X+xJitter, arc+sJitter, length, width)
-		return relief + ventral*scaleCover*patch*scale*(.00044+.00068*head)
+		return relief + .00038*(1-head)*ventral*scaleCover*patch*scale
 	}
 	satin := .41 + .12*head + .13*noise.Gradient(finish.seed+7919, 5*point.X, 11*point.Y, 11*point.Z)
 	const step = .00065
@@ -64,8 +72,8 @@ func (finish mosasaurFinish) FinishAt(point maths.Vec, footprint float64) (maths
 		return (pattern(point.Add(d)) - pattern(point.Sub(d))) / (2 * step)
 	}
 	slope := maths.V(gradient(maths.XAxis), gradient(maths.YAxis), gradient(maths.ZAxis))
-	if span := slope.Len(); span > .42 {
-		slope = slope.Scale(.42 / span)
+	if span := slope.Len(); span > .29 {
+		slope = slope.Scale(.29 / span)
 	}
 	return slope, satin
 }
