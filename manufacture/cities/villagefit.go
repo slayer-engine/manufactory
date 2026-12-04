@@ -95,21 +95,21 @@ func (job *houseJob) cage(opening facadeOpening, floor float64) []tiered {
 	plate := Box{wide, bar, deep}
 	upright := Box{bar, high - 2*bar, bar}
 	parts := []tiered{
-		quick(put("cage", plate, steel, maths.V(left, foot, 0))),
-		quick(put("cage", plate, steel, maths.V(left, foot+high-bar, 0)))}
+		quick(putAt("cage", plate, steel, left, foot, 0)),
+		quick(putAt("cage", plate, steel, left, foot+high-bar, 0))}
 	for _, along := range evenly(wide-bar, drawing.fixed("cage-pitch")) {
-		parts = append(parts, quick(put("cage bar", upright, steel,
-			maths.V(left+along, foot+bar, deep-bar))))
+		parts = append(parts, quick(putAt("cage bar", upright, steel,
+			left+along, foot+bar, deep-bar)))
 	}
 	for _, back := range evenly(deep-bar, drawing.fixed("cage-pitch")) {
 		parts = append(parts,
-			fine(put("cage bar", upright, steel, maths.V(left, foot+bar,
-				back))),
-			fine(put("cage bar", upright, steel, maths.V(left+wide-bar,
-				foot+bar, back))))
+			fine(putAt("cage bar", upright, steel, left, foot+bar,
+				back)),
+			fine(putAt("cage bar", upright, steel, left+wide-bar,
+				foot+bar, back)))
 	}
-	return append(parts, fine(put("cage rail", Box{wide, bar, bar}, steel,
-		maths.V(left, foot+high/half, deep-bar))))
+	return append(parts, fine(putAt("cage rail", Box{wide, bar, bar}, steel,
+		left, foot+high/half, deep-bar)))
 }
 
 // evenly are the places from nought to a length, both ends included, at
@@ -198,8 +198,8 @@ func (job *houseJob) poles(at place, opening facadeOpening,
 	var parts []tiered
 	for index, along := range []float64{opening.Left + inset,
 		opening.Left + opening.Width - inset - size} {
-		parts = append(parts, quick(put("clothes pole", Box{size, size,
-			reach}, job.steel, maths.V(along, high, 0))))
+		parts = append(parts, quick(putAt("clothes pole", Box{size, size,
+			reach}, job.steel, along, high, 0)))
 		hung := at
 		hung.Dwelling = index
 		parts = append(parts, job.washing(hung, along+size/half, high,
@@ -222,9 +222,9 @@ func (job *houseJob) washing(at place, middle, high,
 		along := reach * float64(index+1) / float64(count+1)
 		cloth := drawing.choose("cloth-colour", scopeDwelling,
 			fmt.Sprint(index), cloths, at, nil)
-		parts = append(parts, quick(put("washing", Box{wide, drop, thin},
-			paint("cloth", cloth), maths.V(middle-wide/half, high-drop,
-				along))))
+		parts = append(parts, quick(putAt("washing", Box{wide, drop, thin},
+			paint("cloth", cloth), middle-wide/half, high-drop,
+			along)))
 	}
 	return parts
 }

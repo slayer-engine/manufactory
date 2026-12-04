@@ -22,9 +22,9 @@ func Pier(seed Seed) (Design, error) {
 	length, width := drawing.number("length", at), drawing.number("width", at)
 	height := drawing.fixed("deck-height")
 	deck := paint("deck", drawing.optionAt("deck-colour", at))
-	parts := []placedElement{put("deck", Box{width, drawing.fixed("deck-thickness"),
-		length}, deck, maths.V(-width/half, height-
-		drawing.fixed("deck-thickness"), 0))}
+	parts := []placedElement{putAt("deck", Box{width, drawing.fixed("deck-thickness"),
+		length}, deck, -width/half, height-
+		drawing.fixed("deck-thickness"), 0)}
 	parts = append(parts, pierPiles(drawing, length, width, height)...)
 	parts = append(parts, pierShed(drawing, length, width, height)...)
 	if drawing.trouble != nil {
@@ -48,9 +48,9 @@ func pierPiles(drawing *drawer, length, width, height float64) []placedElement {
 			across += float64(row) * (width - pile) / float64(rows-1)
 		}
 		for along := pitch / half; along < length; along += pitch {
-			piles = append(piles, put("pile", Box{pile, depth + height -
+			piles = append(piles, putAt("pile", Box{pile, depth + height -
 				drawing.fixed("deck-thickness"), pile}, look,
-				maths.V(across-pile/half, -depth, along-pile/half)))
+				across-pile/half, -depth, along-pile/half))
 		}
 	}
 	return piles

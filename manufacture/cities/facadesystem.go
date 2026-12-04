@@ -66,8 +66,8 @@ func (facade facade) joints(openings []facadeOpening, storey float64) []placedEl
 		facade.System.Joint, maths.Vec{})}
 	for left := panel; left+seam < facade.Width; left += panel {
 		if !crosses(openings, left, left+seam) {
-			parts = append(parts, put("joint", Box{seam, storey, proud},
-				facade.System.Joint, maths.V(left, 0, 0)))
+			parts = append(parts, putAt("joint", Box{seam, storey, proud},
+				facade.System.Joint, left, 0, 0))
 		}
 	}
 	return parts
@@ -96,13 +96,13 @@ func (facade facade) curtainWall(openings []facadeOpening, storey float64) []pla
 		if opening.Door {
 			continue
 		}
-		parts = append(parts, put("spandrel", Box{opening.Width, opening.Sill,
-			proud}, facade.System.Spandrel, maths.V(opening.Left, 0, 0)))
+		parts = append(parts, putAt("spandrel", Box{opening.Width, opening.Sill,
+			proud}, facade.System.Spandrel, opening.Left, 0, 0))
 		head := opening.Sill + opening.Height
 		if above := storey - head; above > 0 {
-			parts = append(parts, put("spandrel", Box{opening.Width, above,
-				proud}, facade.System.Spandrel, maths.V(opening.Left, head,
-				0)))
+			parts = append(parts, putAt("spandrel", Box{opening.Width, above,
+				proud}, facade.System.Spandrel, opening.Left, head,
+				0))
 		}
 		parts = append(parts, facade.mullions(opening, storey, bar, lean)...)
 	}
@@ -114,9 +114,9 @@ func (facade facade) curtainWall(openings []facadeOpening, storey float64) []pla
 func (facade facade) mullions(opening facadeOpening, storey, bar,
 	lean float64) []placedElement {
 	return []placedElement{
-		put("mullion", Box{bar, storey, lean}, facade.System.Mullion,
-			maths.V(opening.Left-bar, 0, 0)),
-		put("mullion", Box{bar, storey, lean}, facade.System.Mullion,
-			maths.V(opening.Left+opening.Width, 0, 0)),
+		putAt("mullion", Box{bar, storey, lean}, facade.System.Mullion,
+			opening.Left-bar, 0, 0),
+		putAt("mullion", Box{bar, storey, lean}, facade.System.Mullion,
+			opening.Left+opening.Width, 0, 0),
 	}
 }

@@ -26,12 +26,12 @@ func (growing *accretion) podium() {
 	concrete := paint("podium", drawing.optionAt("podium-colour", place{}))
 	recess := drawing.fixed("recess")
 	body := out.Podium.inset(recess)
-	growing.parts = append(growing.parts, put("podium", Box{body.width(),
-		out.Deck, body.depth()}, concrete, maths.V(body.X0, 0, body.Z0)))
+	growing.parts = append(growing.parts, putAt("podium", Box{body.width(),
+		out.Deck, body.depth()}, concrete, body.X0, 0, body.Z0))
 	paving := paint("paving", drawing.optionAt("court-paving", place{}))
-	growing.parts = append(growing.parts, put("court", Box{out.Court.width(),
+	growing.parts = append(growing.parts, putAt("court", Box{out.Court.width(),
 		drawing.fixed("paving-thickness"), out.Court.depth()}, paving,
-		maths.V(out.Court.X0, out.Deck, out.Court.Z0)))
+		out.Court.X0, out.Deck, out.Court.Z0))
 	growing.ramp(concrete)
 	for side := range sidesAround {
 		growing.shops(side, concrete)
@@ -173,9 +173,9 @@ func (growing *accretion) slab(index int) {
 	}
 	body := plot.Lot.trimmed(plot.Out, shells[plot.Out]).trimmed(court,
 		shells[court])
-	growing.parts = append(growing.parts, put("wall", Box{body.width(),
+	growing.parts = append(growing.parts, putAt("wall", Box{body.width(),
 		plot.Height - plot.Base, body.depth()}, growing.walls[index],
-		maths.V(body.X0, plot.Base, body.Z0)))
+		body.X0, plot.Base, body.Z0))
 	growing.roofed(index)
 	growing.decks(index)
 }
@@ -299,10 +299,10 @@ func (growing *accretion) decks(index int) {
 			continue
 		}
 		growing.parts = append(growing.parts,
-			put("deck", Box{strip.width(), thick, strip.depth()}, concrete,
-				maths.V(strip.X0, floor-thick, strip.Z0)),
-			put("rail", Box{edge.width(), rail, edge.depth()}, steel,
-				maths.V(edge.X0, floor, edge.Z0)))
+			putAt("deck", Box{strip.width(), thick, strip.depth()}, concrete,
+				strip.X0, floor-thick, strip.Z0),
+			putAt("rail", Box{edge.width(), rail, edge.depth()}, steel,
+				edge.X0, floor, edge.Z0))
 	}
 }
 
@@ -319,9 +319,9 @@ func (growing *accretion) core(index int) {
 			body = body.trimmed(side, recess)
 		}
 	}
-	growing.parts = append(growing.parts, put("wall", Box{body.width(),
+	growing.parts = append(growing.parts, putAt("wall", Box{body.width(),
 		plot.Height - plot.Base, body.depth()}, growing.walls[index],
-		maths.V(body.X0, plot.Base, body.Z0)))
+		body.X0, plot.Base, body.Z0))
 	for side := range sidesAround {
 		if growing.open(index, side) {
 			growing.landings(index, side)

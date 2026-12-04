@@ -29,9 +29,9 @@ func (growing *accretion) yard(index int) {
 		if growing.settle(Volume{Kind: "rail", Plot: index,
 			Low:  [3]float64{edge.X0, top, edge.Z0},
 			High: [3]float64{edge.X1, top + rail, edge.Z1}}) {
-			growing.parts = append(growing.parts, put("rail", Box{
+			growing.parts = append(growing.parts, putAt("rail", Box{
 				edge.width(), rail, edge.depth()}, steel,
-				maths.V(edge.X0, top, edge.Z0)))
+				edge.X0, top, edge.Z0))
 		}
 	}
 	growing.washing(index, roof.inset(bar), top, steel)

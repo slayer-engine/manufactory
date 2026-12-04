@@ -463,7 +463,7 @@ func (c Composition) DesignSeed(seed Seed) (Design, error) {
 	d := Design{Name: c.Name}
 	for _, p := range c.Parts {
 		if p.Type == "helix" {
-			d.Elements = append(d.Elements, put(p.ID, helixForm{p}, look, maths.V(0, 0, 0)))
+			d.Elements = append(d.Elements, putAt(p.ID, helixForm{p}, look, 0, 0, 0))
 			continue
 		}
 		if p.Type == "ramp" {
@@ -505,19 +505,19 @@ func (c Composition) DesignSeed(seed Seed) (Design, error) {
 				if float64(x>>11)/float64(uint64(1)<<53) < p.LitShare {
 					look = &lit
 				}
-				d.Elements = append(d.Elements, put(p.ID, Box{size[0], size[1], size[2]}, look, maths.V(at[0], at[1], at[2])))
+				d.Elements = append(d.Elements, putAt(p.ID, Box{size[0], size[1], size[2]}, look, at[0], at[1], at[2]))
 			}
 			continue
 		}
 		if p.Type == "storey-band" {
 			height := p.Size[1] / float64(p.Count)
 			for floor := range p.Count {
-				d.Elements = append(d.Elements, put(p.ID, Box{p.Size[0], height, p.Size[2]}, look, maths.V(p.At[0], p.At[1]+float64(floor)*height, p.At[2])))
+				d.Elements = append(d.Elements, putAt(p.ID, Box{p.Size[0], height, p.Size[2]}, look, p.At[0], p.At[1]+float64(floor)*height, p.At[2]))
 			}
 			continue
 		}
 		if isBox(p) {
-			d.Elements = append(d.Elements, put(p.ID, Box{p.Size[0], p.Size[1], p.Size[2]}, look, maths.V(p.At[0], p.At[1], p.At[2])))
+			d.Elements = append(d.Elements, putAt(p.ID, Box{p.Size[0], p.Size[1], p.Size[2]}, look, p.At[0], p.At[1], p.At[2]))
 			continue
 		}
 		for i := 0; i < p.Count; i++ {

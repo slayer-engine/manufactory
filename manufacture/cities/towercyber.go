@@ -293,8 +293,8 @@ func (tower *Tower) searchlights(index int, looks towerLooks) []placedElement {
 		share := drawing.fixed("cyber-searchlight-inset") / away
 		x := corner.X + (middle.X-corner.X)*share
 		z := corner.Z + (middle.Z-corner.Z)*share
-		parts = append(parts, put("searchlight", Box{size, size, size},
-			looks.plant, maths.V(x-size/2, roof, z-size/2)),
+		parts = append(parts, putAt("searchlight", Box{size, size, size},
+			looks.plant, x-size/2, roof, z-size/2),
 			placedElement{Element: solid{Name: "searchlight lens", Form: Box{lens,
 				lens, lens}, Material: glass, Lamp: lamp},
 				Place: standingAt(maths.V(x-lens/2, roof+size, z-lens/2))})
