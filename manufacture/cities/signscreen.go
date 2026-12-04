@@ -53,8 +53,7 @@ func (job signJob) screenRows(mount signMount) []textLine {
 		at := job.at
 		at.Storey = row
 		lines = append(lines, textLine{words: job.word("screen-line", at),
-			neon: drawing.pick("sign-neon", drawing.options("sign-neon"),
-				at)})
+			neon: drawing.optionAt("sign-neon", at)})
 	}
 	for row := range lines {
 		span, err := setter.width(lines[row].words)

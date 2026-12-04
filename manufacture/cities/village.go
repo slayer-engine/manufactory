@@ -164,8 +164,7 @@ func (drawing *drawer) setBack(index int, plot rect) rect {
 // lanes, the alleys and the houses, wet.
 func (village *Village) paving(drawing *drawer) placedElement {
 	ask := village.Ask
-	look := paint("paving", drawing.pick("paving-colour",
-		drawing.options("paving-colour"), place{}))
+	look := paint("paving", drawing.optionAt("paving-colour", place{}))
 	return put("paving", Box{ask.Width, drawing.fixed("paving-thickness"),
 		ask.Depth}, look, maths.V(-ask.Width/half, 0, -ask.Depth/half))
 }

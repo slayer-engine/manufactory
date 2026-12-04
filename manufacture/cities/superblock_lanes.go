@@ -66,8 +66,7 @@ func (growing *accretion) washing(index int, roof rect, top float64,
 	for cloth := range int(length / pitch) {
 		here := place{Bay: index, Opening: cloth}
 		drop := min(drawing.number("cloth-drop", here), high-bar)
-		look := paint("cloth", drawing.pick("cloth-colour",
-			drawing.options("cloth-colour"), here))
+		look := paint("cloth", drawing.optionAt("cloth-colour", here))
 		along := float64(cloth)*pitch + pitch/(2*half)
 		origin := from.Add(maths.V(along, high-bar-drop, 0))
 		growing.parts = append(growing.parts, put("cloth", Box{pitch / half, drop, bar}, look, origin))
@@ -88,8 +87,7 @@ func (growing *accretion) lane(index int, alley rect) {
 	axis := alley.gapAxis()
 	start, end := alley.edgeOf(1 - axis)
 	thick := drawing.fixed("cable-thickness")
-	black := paint("cable", drawing.pick("cable-colour",
-		drawing.options("cable-colour"), place{}))
+	black := paint("cable", drawing.optionAt("cable-colour", place{}))
 	for cable := range drawing.reach("cable-count", at, growing.grown) {
 		here := place{Row: laneRow, Bay: index, Opening: cable}
 		height := floor + drawing.number("cable-high", here)
@@ -167,7 +165,6 @@ func (growing *accretion) pipe(at place, alley rect, axis int, floor,
 		corner)) {
 		return
 	}
-	look := paint("pipe", drawing.pick("pipe-colour",
-		drawing.options("pipe-colour"), at))
+	look := paint("pipe", drawing.optionAt("pipe-colour", at))
 	growing.parts = append(growing.parts, put("pipe", form, look, corner))
 }

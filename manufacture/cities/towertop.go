@@ -170,8 +170,7 @@ func (tower *Tower) glow(panel *thing.Material, share float64) *thing.Material {
 	held := math.Round(share*steps) / steps
 	lit := *panel
 	lit.Name = fmt.Sprintf("cities lit crown %.2f", held)
-	colour := drawing.pick("crown-glow-colour",
-		drawing.options("crown-glow-colour"), place{})
+	colour := drawing.optionAt("crown-glow-colour", place{})
 	lit.Glow = colourOf(colour).Scale(held * drawing.fixed("crown-glow"))
 	return &lit
 }

@@ -198,8 +198,8 @@ func (growing *accretion) raise() {
 func (growing *accretion) add(plot plot, at place) {
 	drawing := growing.drawing
 	growing.walls = append(growing.walls, wall(
-		drawing.pick("palette", drawing.options("palette"), at),
-		drawing.pick("cladding", drawing.options("cladding"), at)))
+		drawing.optionAt("palette", at),
+		drawing.optionAt("cladding", at)))
 	growing.solids = append(growing.solids, plot.volume(len(
 		growing.out.Plots)))
 	growing.out.Plots = append(growing.out.Plots, plot)

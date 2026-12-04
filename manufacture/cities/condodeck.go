@@ -12,15 +12,11 @@ type deckKit struct{ boards, rail, planter, leaf, furniture *thing.Material }
 // deckKitOf draws the materials of a deck.
 func (drawing *drawer) deckKitOf(at place) deckKit {
 	return deckKit{
-		boards: paint("decking", drawing.pick("deck-colour",
-			drawing.options("deck-colour"), at)),
-		rail: paint("deck rail", drawing.pick("iron-colour",
-			drawing.options("iron-colour"), at)),
-		planter: paint("planter", drawing.pick("planter-colour",
-			drawing.options("planter-colour"), at)),
-		leaf: paint("foliage", foliage),
-		furniture: paint("deck furniture", drawing.pick("chair-colour",
-			drawing.options("chair-colour"), at))}
+		boards:    paint("decking", drawing.optionAt("deck-colour", at)),
+		rail:      paint("deck rail", drawing.optionAt("iron-colour", at)),
+		planter:   paint("planter", drawing.optionAt("planter-colour", at)),
+		leaf:      paint("foliage", foliage),
+		furniture: paint("deck furniture", drawing.optionAt("chair-colour", at))}
 }
 
 // deck is the roof a tier above leaves bare, made a place to be: boards

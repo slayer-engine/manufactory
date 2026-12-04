@@ -17,8 +17,7 @@ func (drawing *drawer) canopy(front, left float64) []placedElement {
 		"canopy-thickness")
 	post := drawing.fixed("canopy-post")
 	wide := drawing.fixed("core-width") + 2*side
-	steel := paint("canopy", drawing.pick("iron-colour",
-		drawing.options("iron-colour"), place{}))
+	steel := paint("canopy", drawing.optionAt("iron-colour", place{}))
 	parts := []placedElement{put("canopy", Box{wide, thick, deep}, steel,
 		maths.V(left-side, rise, front))}
 	for _, across := range []float64{left - side, left + wide - side - post} {
@@ -78,14 +77,12 @@ func (shared court) furnish(drawing *drawer) []placedElement {
 func (shared court) plaza(drawing *drawer, thick float64) []placedElement {
 	wide, deep := drawing.fixed("plaza-width"), drawing.fixed("plaza-depth")
 	rise := drawing.fixed("plaza-rise")
-	stone := paint("plaza", drawing.pick("plaza-colour",
-		drawing.options("plaza-colour"), place{}))
+	stone := paint("plaza", drawing.optionAt("plaza-colour", place{}))
 	parts := []placedElement{put("plaza", Box{wide, rise, deep}, stone,
 		maths.V(-wide/half, thick, -deep/half))}
 	parts = append(parts, shared.ramp(drawing, stone, thick, wide/half)...)
 	bench := drawing.fixed("bench-length")
-	wood := paint("bench", drawing.pick("bench-colour",
-		drawing.options("bench-colour"), place{}))
+	wood := paint("bench", drawing.optionAt("bench-colour", place{}))
 	for _, side := range []float64{-1, 1} {
 		parts = append(parts, put("bench", Box{bench, drawing.fixed(
 			"bench-height"), drawing.fixed("bench-width")}, wood,
@@ -115,8 +112,7 @@ func (shared court) ramp(drawing *drawer, stone *thing.Material, thick,
 // lighter than the paving, as wide as the culture says.
 func (shared court) paths(drawing *drawer, thick float64) []placedElement {
 	wide := drawing.fixed("path-width")
-	laid := paint("path", drawing.pick("path-colour",
-		drawing.options("path-colour"), place{}))
+	laid := paint("path", drawing.optionAt("path-colour", place{}))
 	height := drawing.fixed("path-height")
 	return []placedElement{
 		put("path", Box{shared.width, height, wide}, laid,
@@ -131,8 +127,7 @@ func (shared court) paths(drawing *drawer, thick float64) []placedElement {
 func (shared court) planting(drawing *drawer, thick float64) []placedElement {
 	wide, deep := drawing.fixed("plaza-width"), drawing.fixed("plaza-depth")
 	rise, bed := drawing.fixed("plaza-rise"), drawing.fixed("bed-size")
-	soil := paint("bed", drawing.pick("bed-colour",
-		drawing.options("bed-colour"), place{}))
+	soil := paint("bed", drawing.optionAt("bed-colour", place{}))
 	var parts []placedElement
 	for _, across := range []float64{-1, 1} {
 		for _, along := range []float64{-1, 1} {
@@ -153,10 +148,8 @@ func (shared court) planting(drawing *drawer, thick float64) []placedElement {
 func (shared court) tree(drawing *drawer, foot maths.Vec) []placedElement {
 	trunk, high := drawing.fixed("trunk-width"), drawing.fixed("trunk-height")
 	radius := drawing.fixed("crown-width") / half
-	leaves := paint("crown", drawing.pick("crown-colour",
-		drawing.options("crown-colour"), place{}))
-	wood := paint("trunk", drawing.pick("trunk-colour",
-		drawing.options("trunk-colour"), place{}))
+	leaves := paint("crown", drawing.optionAt("crown-colour", place{}))
+	wood := paint("trunk", drawing.optionAt("trunk-colour", place{}))
 	return []placedElement{
 		put("trunk", Box{trunk, high, trunk}, wood,
 			foot.Sub(maths.V(trunk/half, 0, trunk/half))),
@@ -204,8 +197,7 @@ func (shared court) car(drawing *drawer, index int, at maths.Vec) []placedElemen
 	lift := drawing.fixed("car-lift")
 	paintwork := paint("car", drawing.choose("car-colour", scopeDistrict,
 		fmt.Sprint(index), drawing.options("car-colour"), place{}, nil))
-	tyre := paint("tyre", drawing.pick("tyre-colour",
-		drawing.options("tyre-colour"), place{}))
+	tyre := paint("tyre", drawing.optionAt("tyre-colour", place{}))
 	cabin := drawing.fixed("cabin-length")
 	parts := []placedElement{
 		put("car body", Box{long, body, wide}, paintwork,

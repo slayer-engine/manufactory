@@ -21,8 +21,7 @@ func Pier(seed Seed) (Design, error) {
 	at := place{}
 	length, width := drawing.number("length", at), drawing.number("width", at)
 	height := drawing.fixed("deck-height")
-	deck := paint("deck", drawing.pick("deck-colour",
-		drawing.options("deck-colour"), at))
+	deck := paint("deck", drawing.optionAt("deck-colour", at))
 	parts := []placedElement{put("deck", Box{width, drawing.fixed("deck-thickness"),
 		length}, deck, maths.V(-width/half, height-
 		drawing.fixed("deck-thickness"), 0))}
@@ -39,8 +38,7 @@ func Pier(seed Seed) (Design, error) {
 // every pitch along each.
 func pierPiles(drawing *drawer, length, width, height float64) []placedElement {
 	pile, depth := drawing.fixed("pile-width"), drawing.fixed("pile-depth")
-	look := paint("pile", drawing.pick("pile-colour",
-		drawing.options("pile-colour"), place{}))
+	look := paint("pile", drawing.optionAt("pile-colour", place{}))
 	rows := drawing.count("pile-rows", place{})
 	pitch := drawing.fixed("pile-pitch")
 	var piles []placedElement
@@ -67,8 +65,8 @@ func pierShed(drawing *drawer, length, width, height float64) []placedElement {
 	run := length * drawing.number("shed-share", at)
 	start := length * drawing.number("shed-start", at)
 	shape := massShape{width: width - 2*apron, depth: run}
-	wall := wall(drawing.pick("palette", drawing.options("palette"), at),
-		drawing.pick("cladding", drawing.options("cladding"), at))
+	wall := wall(drawing.optionAt("palette", at),
+		drawing.optionAt("cladding", at))
 	body := drawing.number("shed-height", at)
 	roof, err := drawing.roof(at, shape, wall).parts()
 	drawing.fail(err)

@@ -55,8 +55,7 @@ func (drawing *drawer) roofBoard(at place, area roofArea) []placedElement {
 		return nil
 	}
 	left := area.x1 - wide
-	steel := paint("board post", drawing.pick("roof-steel-colour",
-		drawing.options("roof-steel-colour"), at))
+	steel := paint("board post", drawing.optionAt("roof-steel-colour", at))
 	return []placedElement{
 		put("board post", Box{post, lift, post}, steel,
 			maths.V(left+post, area.y, area.z0)),

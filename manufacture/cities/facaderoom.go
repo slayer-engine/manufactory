@@ -13,10 +13,8 @@ type rooms struct{ Wall, Floor *thing.Material }
 func (drawing *drawer) rooms() rooms {
 	at := place{}
 	return rooms{
-		Wall: paint("room wall", drawing.pick("room-wall-colour",
-			drawing.options("room-wall-colour"), at)),
-		Floor: drawing.timbered(paint("room floor", drawing.pick(
-			"room-floor-colour", drawing.options("room-floor-colour"), at)))}
+		Wall:  paint("room wall", drawing.optionAt("room-wall-colour", at)),
+		Floor: drawing.timbered(paint("room floor", drawing.optionAt("room-floor-colour", at)))}
 }
 
 // glazing is clear glass at the demo level: it mirrors the sky and lets
@@ -40,8 +38,7 @@ func (drawing *drawer) furnish(opening *facadeOpening, at place) {
 	}
 	opening.Pane = drawing.glazing()
 	if drawing.chance("curtain", at) {
-		opening.Curtain = paint("curtain", drawing.pick("curtain-colour",
-			drawing.options("curtain-colour"), at))
+		opening.Curtain = paint("curtain", drawing.optionAt("curtain-colour", at))
 		opening.Cover = drawing.number("curtain-cover", at)
 	}
 }

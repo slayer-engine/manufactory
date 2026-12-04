@@ -23,14 +23,12 @@ func faceKey(index, side int) int {
 func (growing *accretion) podium() {
 	drawing := growing.drawing
 	out := growing.out
-	concrete := paint("podium", drawing.pick("podium-colour",
-		drawing.options("podium-colour"), place{}))
+	concrete := paint("podium", drawing.optionAt("podium-colour", place{}))
 	recess := drawing.fixed("recess")
 	body := out.Podium.inset(recess)
 	growing.parts = append(growing.parts, put("podium", Box{body.width(),
 		out.Deck, body.depth()}, concrete, maths.V(body.X0, 0, body.Z0)))
-	paving := paint("paving", drawing.pick("court-paving",
-		drawing.options("court-paving"), place{}))
+	paving := paint("paving", drawing.optionAt("court-paving", place{}))
 	growing.parts = append(growing.parts, put("court", Box{out.Court.width(),
 		drawing.fixed("paving-thickness"), out.Court.depth()}, paving,
 		maths.V(out.Court.X0, out.Deck, out.Court.Z0)))
@@ -86,8 +84,7 @@ func (growing *accretion) shopRow(side, count int, length float64) []facadeOpeni
 // each shop, dark.
 func (growing *accretion) parking(count int, length float64) []facadeOpening {
 	drawing := growing.drawing
-	dark := paint("parking", drawing.pick("carpark-dark",
-		drawing.options("carpark-dark"), place{}))
+	dark := paint("parking", drawing.optionAt("carpark-dark", place{}))
 	slots := make([]facadeOpening, count)
 	widths := make([]float64, count)
 	for slot := range slots {
@@ -124,12 +121,11 @@ func (growing *accretion) fascia(at place, frame maths.Subspace,
 	if !growing.settle(volumeOf("canopy", -1, frame, size, corner)) {
 		return
 	}
-	lamp := drawing.pick("sign-colour", drawing.options("sign-colour"), at)
+	lamp := drawing.optionAt("sign-colour", at)
 	sign := &thing.Material{Name: "cities sign " + lamp.Name,
 		Colour: colourOf(lamp), Gloss: lamp.Gloss,
 		Glow: colourOf(lamp).Scale(drawing.fixed("sign-glow"))}
-	canopy := paint("canopy", drawing.pick("box-colour",
-		drawing.options("box-colour"), at))
+	canopy := paint("canopy", drawing.optionAt("box-colour", at))
 	signOrigin := corner.Add(maths.V(0, thick, 0))
 	local := []placedElement{
 		put("canopy", Box{wide, thick, size.Depth}, canopy, corner),
@@ -290,8 +286,7 @@ func (growing *accretion) decks(index int) {
 	court := opposite(plot.Out)
 	thick, rail := drawing.fixed("deck-thickness"), drawing.fixed("rail-height")
 	bar := drawing.fixed("rail-bar")
-	concrete := paint("deck", drawing.pick("podium-colour",
-		drawing.options("podium-colour"), place{}))
+	concrete := paint("deck", drawing.optionAt("podium-colour", place{}))
 	steel := paint("rail", drawing.pick("cage-colour",
 		drawing.options("cage-colour"), place{Bay: index}))
 	strip := plot.Lot.beyond(court, drawing.fixed("deck-depth"))

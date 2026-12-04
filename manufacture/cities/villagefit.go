@@ -140,15 +140,13 @@ func (job *houseJob) aircon(at place, opening facadeOpening, floor float64,
 	}
 	beside := opening.Left + opening.Width + side +
 		drawing.fixed("aircon-beside")
-	if drawing.pick("aircon-place", drawing.options("aircon-place"),
-		at).Name == "beside" && beside+size.Width+side <= right {
+	if drawing.optionAt("aircon-place", at).Name == "beside" && beside+size.Width+side <= right {
 		corner = maths.V(beside, floor+opening.Sill, 0)
 	}
 	if corner.Y < drawing.fixed("aircon-lowest") {
 		return nil
 	}
-	unit := paint("air conditioner", drawing.pick("unit-colour",
-		drawing.options("unit-colour"), at))
+	unit := paint("air conditioner", drawing.optionAt("unit-colour", at))
 	parts := []tiered{quick(put("air conditioner", size, unit, corner))}
 	return append(parts, job.airconDetail(at, size, corner)...)
 }
@@ -161,8 +159,7 @@ func (job *houseJob) airconDetail(at place, size Box,
 	drawing := job.drawing
 	radius, bracket := drawing.fixed("grille-radius"),
 		drawing.fixed("bracket-size")
-	grille := paint("grille", drawing.pick("grille-colour",
-		drawing.options("grille-colour"), at))
+	grille := paint("grille", drawing.optionAt("grille-colour", at))
 	face := maths.NewSubspace(corner.Add(maths.V(size.Width*grilleAlong,
 		size.Height/half, size.Depth)), maths.Rotation(maths.XAxis,
 		quarterTurn), 0)

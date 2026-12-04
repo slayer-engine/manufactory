@@ -117,8 +117,7 @@ func (job faceJob) greebles() []placedElement {
 		if !ok {
 			continue
 		}
-		look := paint("greeble", drawing.pick("cyber-greeble-colour",
-			drawing.options("cyber-greeble-colour"), at))
+		look := paint("greeble", drawing.optionAt("cyber-greeble-colour", at))
 		kind := drawing.pick("cyber-greeble", drawing.options(
 			"cyber-greeble"), at).Name
 		parts = append(parts, job.greeble(kind, at, along, up, look)...)
@@ -202,8 +201,7 @@ func (job faceJob) signs() []placedElement {
 	for index := range drawing.count("cyber-sign-count", face) {
 		at := face
 		at.Opening += index
-		kind := drawing.pick("cyber-sign-kind",
-			drawing.options("cyber-sign-kind"), at).Name
+		kind := drawing.optionAt("cyber-sign-kind", at).Name
 		wide, tall := drawing.number("cyber-"+kind+"-width", at),
 			drawing.number("cyber-"+kind+"-height", at)
 		along := (drawing.spot(spotAlong, face) - 0.5) *
@@ -225,8 +223,7 @@ func (job faceJob) signs() []placedElement {
 func (job faceJob) sign(at place, kind string, along, up, wide,
 	tall float64) []placedElement {
 	drawing, frame := job.drawing, job.frame
-	board := paint("cyber board", drawing.pick("cyber-board-colour",
-		drawing.options("cyber-board-colour"), at))
+	board := paint("cyber board", drawing.optionAt("cyber-board-colour", at))
 	lamp := &Lamp{Heat: drawing.fixed("cyber-sign-heat"),
 		Luminance: drawing.fixed("cyber-sign-luminance")}
 	depth := drawing.fixed("cyber-board-depth")

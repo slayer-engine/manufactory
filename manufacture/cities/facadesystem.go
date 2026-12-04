@@ -31,18 +31,14 @@ type system struct {
 // materials its data gives. A building whose cladding is brick shows
 // its courses and is drawn in no system.
 func (drawing *drawer) system(at place, base *thing.Material) system {
-	pick := drawing.pick("facade-system", drawing.options("facade-system"),
-		at)
+	pick := drawing.optionAt("facade-system", at)
 	if claddingOf(base) != renderCladding || pick.Name == systemRender {
 		return system{Kind: systemRender}
 	}
 	return system{Kind: pick.Name,
-		Joint: paint("joint", drawing.pick("joint-colour",
-			drawing.options("joint-colour"), at)),
-		Spandrel: paint("spandrel", drawing.pick("spandrel-colour",
-			drawing.options("spandrel-colour"), at)),
-		Mullion: paint("mullion", drawing.pick("mullion-colour",
-			drawing.options("mullion-colour"), at))}
+		Joint:    paint("joint", drawing.optionAt("joint-colour", at)),
+		Spandrel: paint("spandrel", drawing.optionAt("spandrel-colour", at)),
+		Mullion:  paint("mullion", drawing.optionAt("mullion-colour", at))}
 }
 
 // system is the face's method of building, drawn in one storey's frame,
