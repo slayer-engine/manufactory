@@ -243,20 +243,23 @@ const skinFlukeThick = .055
 // ventral longer, with a notch between, swept back, lying in the
 // vertical plane. Authored outline.
 func skinFluke() skinSolid {
+	return skinFlukePlan().build().place(skinFrame{ex: maths.V(1, 0, 0),
+		ey: maths.V(0, 1, 0), ez: maths.V(0, 0, 1)})
+}
+
+func skinFlukePlan() skinPlan {
 	centre := skinPlanPoint{-5.45, -.20}
 	outline := []skinPlanPoint{{-4.80, -.12}, {-5.00, .32}, {-5.28, .75},
 		{-5.62, 1.08}, {-5.92, 1.22}, {-6.00, .95}, {-5.93, .55},
 		{-5.86, .18}, {-5.90, -.15}, {-6.15, -.55}, {-6.45, -1.05},
 		{-6.62, -1.62}, {-6.55, -1.98}, {-6.15, -1.75}, {-5.75, -1.25},
 		{-5.35, -.72}, {-5.00, -.35}}
-	plan := skinPlan{outline: outline, centre: centre, perControl: 6,
+	return skinPlan{outline: outline, centre: centre, perControl: 6,
 		layers: 14, thick: skinFlukeThick,
 		taper: func(a, b float64) float64 {
 			reach := math.Hypot(a-centre.a, b-centre.b)
 			return 1 - .35*skinStep(0, 1.6, reach)
 		}}
-	return plan.build().place(skinFrame{ex: maths.V(1, 0, 0),
-		ey: maths.V(0, 1, 0), ez: maths.V(0, 0, 1)})
 }
 
 // skinWindow is a patch of the body skin to be drawn at the true size of
