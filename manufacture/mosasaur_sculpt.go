@@ -1,0 +1,147 @@
+package manufacture
+
+import (
+	"fmt"
+	"math"
+	"sync"
+
+	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/scene/voxel"
+)
+
+// The sculpt uses a 20 mm voxel lattice with a 3 mm contour
+// refinement tolerance across the connected exterior.
+const (
+	skinSculptPitch     = .020
+	skinSculptTolerance = .003
+	// The authored blend span is 65 mm where the rear skull and neck overlap.
+	skinOcciputBlend = .065
+)
+
+var skinSculptRest = sync.OnceValues(buildSkinSculpt)
+
+func (maker skinMaker) exteriorPieces() ([]skinPiece, error) {
+	options := maker.options
+	if !options.VoxelSculpt {
+		return nil, nil
+	}
+	if (options.Part != "" && options.Part != MosasaurSkinAll) || maker.detailing() {
+		return nil, fmt.Errorf("mosasaur skin: voxel sculpt needs the full animal without a detail patch")
+	}
+	solid, err := skinSculptRest()
+	if err != nil {
+		return nil, fmt.Errorf("mosasaur skin: contour voxel sculpt: %w", err)
+	}
+	// The retained rig is rigid forward of x=2.12. The same continuous
+	// binding carries the shoulder and aft skin without a mesh join.
+	return []skinPiece{{solid: solid, bind: maker.rig, closed: true,
+		material: skinSculptMaterial}}, nil
+}
+
+func buildSkinSculpt() (skinSolid, error) {
+	low, high := maths.V(-5.90, -.70, -.64), maths.V(4.80, .66, .64)
+	centre := low.Add(high).Scale(.5)
+	span := high.Sub(low).Scale(1 / skinSculptPitch)
+	dims := maths.V(math.Ceil(span.X)+2, math.Ceil(span.Y)+2, math.Ceil(span.Z)+2)
+	grid, err := voxel.New(dims, skinSculptPitch)
+	if err != nil {
+		return skinSolid{}, err
+	}
+	body := skinBodyLoft(skinBodyFront, skinBodyBack, skinBodyStep, 0, [2]float64{.05, .08})
+	skull := skinSkullLoft()
+	parts, err := grid.FieldSurface(func(delta maths.Vec) (float64, voxel.Voxel) {
+		return sculptSkinDistance(delta.Add(centre), body, skull), 1
+	}, skinSculptTolerance)
+	if err != nil {
+		return skinSolid{}, err
+	}
+	if len(parts) != 1 {
+		return skinSolid{}, fmt.Errorf("expected one exterior contour, got %d", len(parts))
+	}
+	contour, ok := parts[0].Mesh.(*shape.Mesh)
+	if !ok {
+		return skinSolid{}, fmt.Errorf("expected a triangle mesh, got %T", parts[0].Mesh)
+	}
+	points := make([]maths.Vec, len(contour.Vertices))
+	for index, point := range contour.Vertices {
+		points[index] = point.Add(centre)
+	}
+	return skinSolid{points: points, faces: contour.Faces}, nil
+}
+
+func sculptSkinDistance(point maths.Vec, body, skull skinLoft) float64 {
+	if point.X < skinSkullBack-skinOcciputBlend {
+		return body.sculptDistance(point, sculptShoulder)
+	}
+	if point.X > skinBodyFront+skinOcciputBlend {
+		return skull.sculptDistance(point, sculptCranium)
+	}
+	return geometry.SmoothMin(body.sculptDistance(point, sculptShoulder),
+		skull.sculptDistance(point, sculptCranium), skinOcciputBlend)
+}
+
+// sculptDistance samples the same key sections as the parametric loft.
+// It measures along the radial line to the superellipse, then moves the
+// boundary by the sculpt's local displacement before closing the ends.
+func (loft skinLoft) sculptDistance(point maths.Vec, relief func(skinSample) float64) float64 {
+	low, high := min(loft.ends[0], loft.ends[1]), max(loft.ends[0], loft.ends[1])
+	along := max(low, min(high, point.X))
+	section := skinBlend(loft.keys, along)
+	share := loft.shrink(along)
+	radius := point.Sub(maths.V(point.X, section[skinKeyCentre], 0))
+	vertical := section[skinKeyUp]
+	if radius.Y < 0 {
+		vertical = section[skinKeyDown]
+	}
+	power := section[skinKeyPower]
+	up := math.Pow(math.Abs(radius.Y)/vertical, power)
+	side := math.Pow(math.Abs(radius.Z)/section[skinKeyHalf], power)
+	scaledRadius := math.Pow(up+side, 1/power)
+	axial := max(low-point.X, point.X-high)
+	if scaledRadius == 0 {
+		return max(axial, -share*min(vertical, section[skinKeyHalf]))
+	}
+	reach := radius.Len()
+	baseRadius := radius.Scale(share / scaledRadius)
+	distance := reach - baseRadius.Len()
+	// Relief has no effect on the zero set beyond this band.
+	if math.Abs(distance) < .12 {
+		base := baseRadius.Add(maths.V(along, section[skinKeyCentre], 0))
+		distance -= share * relief(skinSample{point: base, out: radius.Scale(1 / reach), along: along})
+	}
+	return max(axial, distance)
+}
+
+// sculptShoulder adds authored soft tissue in metres. The neck tapers
+// under the jaw hinge and the pectoral mass rises into the paddle root.
+func sculptShoulder(sample skinSample) float64 {
+	point := sample.point
+	shoulder := maths.V((point.X-1.42)/.46, (point.Y+.14)/.24, (math.Abs(point.Z)-.40)/.20)
+	neck := (point.X - 3.78) / .26
+	return skinBodyForm(sample) + .034*math.Exp(-shoulder.Dot(shoulder)) -
+		.033*math.Exp(-neck*neck)*skinStep(-.25, -.9, sample.out.Y)
+}
+
+// sculptCranium retains the socket and nostril landmarks and raises the brow.
+func sculptCranium(sample skinSample) float64 {
+	point := sample.point
+	brow := maths.V((point.X-skinEyeX)/.082, (point.Y-skinEyeY-.054)/.038,
+		(math.Abs(point.Z)-.132)/.06)
+	return skinSkullLandmarks(point) + .013*math.Exp(-brow.Dot(brow))
+}
+
+var skinSculptMaterial = &thing.Material{Name: "mosasaur sculpted exterior",
+	Texture: skinSculptCoat{}, Colour: skinFlankColour, Gloss: skinExteriorGloss, Satin: .5}
+
+// skinSculptCoat retains the existing material lookup in rest space.
+type skinSculptCoat struct{}
+
+func (skinSculptCoat) At(point maths.Vec) maths.Light {
+	if point.X < skinBodyFront {
+		return (skinBodyCoat{}).At(point)
+	}
+	return (skinHeadCoat{}).At(point)
+}

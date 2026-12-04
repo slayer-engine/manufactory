@@ -41,7 +41,7 @@ func paintedMosasaurMaterial(base *thing.Material, seed uint64) *thing.Material 
 		return base
 	}
 	switch base {
-	case skinBodyMaterial, skinSkullMaterial, skinJawMaterial, skinPaddleMaterial, skinFlukeMaterial:
+	case skinBodyMaterial, skinSkullMaterial, skinJawMaterial, skinPaddleMaterial, skinFlukeMaterial, skinSculptMaterial:
 		individual := func(offset uint64) float64 { return .90 + .18*noise.Stirred(seed+offset) }
 		result := *base
 		result.Texture = mosasaurPaint{

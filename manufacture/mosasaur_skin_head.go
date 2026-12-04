@@ -146,14 +146,19 @@ func skinNostrilAt(side float64) maths.Vec {
 // eye sockets with their raised rims, the nostril slits, and the head
 // scales.
 func skinSkullForm(sample skinSample) float64 {
-	total := skinHeadRelief(sample, skinSnoutScaleFrom, true)
+	return skinHeadRelief(sample, skinSnoutScaleFrom, true) + skinSkullLandmarks(sample.point)
+}
+
+// skinSkullLandmarks cuts the eye and nostril recesses into the skull.
+func skinSkullLandmarks(point maths.Vec) float64 {
+	total := 0.
 	for _, side := range []float64{-1, 1} {
-		gap := sample.point.Sub(skinEyeCentre(side).
+		gap := point.Sub(skinEyeCentre(side).
 			Add(skinEyeOut(side).Scale(skinEyeSink))).Len()
 		total -= skinSocketDepth * math.Exp(-math.Pow(gap/skinSocketReach, 2))
 		rim := (gap - skinRimRadius) / skinRimWidth
 		total += skinRimHeight * math.Exp(-rim*rim)
-		pit := sample.point.Sub(skinNostrilAt(side))
+		pit := point.Sub(skinNostrilAt(side))
 		slit := math.Pow(pit.X/skinNostrilLength, 2) +
 			math.Pow(pit.Z/skinNostrilWidth, 2)
 		total -= skinNostrilDepth * math.Exp(-slit)
@@ -166,7 +171,7 @@ func skinSkullLoft() skinLoft {
 	return skinLoft{keys: skinSkullKeys,
 		stops: skinStops(skinSkullBack, skinSkullTip, skinHeadStep),
 		sides: skinHeadSides, ends: [2]float64{skinSkullBack, skinSkullTip},
-		round: [2]float64{skinOcciputRound, skinSnoutRound},
+		round:    [2]float64{skinOcciputRound, skinSnoutRound},
 		displace: skinSkullForm}
 }
 

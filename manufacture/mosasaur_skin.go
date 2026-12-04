@@ -92,6 +92,8 @@ type MosasaurSkinOptions struct {
 	Skeleton bool
 	// PaintSeed identifies an individual. Zero uses the reference coat.
 	PaintSeed uint64
+	// VoxelSculpt selects the continuous sculpted exterior for a full animal.
+	VoxelSculpt bool
 }
 
 // skinDetailLimb is the limb the paddle-root close view is of: the hind
@@ -270,7 +272,7 @@ func (maker skinMaker) limbPieces(index int) []skinPiece {
 // nostril pits.
 func (maker skinMaker) headPieces() []skinPiece {
 	var pieces []skinPiece
-	if maker.wants(MosasaurSkinSkull, MosasaurSkinHead) {
+	if !maker.options.VoxelSculpt && maker.wants(MosasaurSkinSkull, MosasaurSkinHead) {
 		pieces = append(pieces, skinPiece{solid: skinSkullLoft().build(),
 			bind: maker.head, closed: true, material: skinSkullMaterial})
 	}
@@ -300,7 +302,7 @@ func (maker skinMaker) headPieces() []skinPiece {
 // pieces are every surface wanted.
 func (maker skinMaker) pieces() []skinPiece {
 	var pieces []skinPiece
-	if maker.wants(MosasaurSkinBody, MosasaurSkinNeck, MosasaurSkinTrunk,
+	if !maker.options.VoxelSculpt && maker.wants(MosasaurSkinBody, MosasaurSkinNeck, MosasaurSkinTrunk,
 		MosasaurSkinTail) {
 		pieces = append(pieces, maker.bodyPieces()...)
 	}
@@ -391,8 +393,13 @@ func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
 	if err != nil {
 		return nil, err
 	}
+	pieces, err := maker.exteriorPieces()
+	if err != nil {
+		return nil, err
+	}
+	pieces = append(pieces, maker.pieces()...)
 	var things []thing.Thing
-	for _, piece := range maker.pieces() {
+	for _, piece := range pieces {
 		skin, err := piece.solid.mesh(piece.bind, piece.closed, !piece.faceted)
 		if err != nil {
 			return nil, fmt.Errorf("mosasaur skin: %w", err)
