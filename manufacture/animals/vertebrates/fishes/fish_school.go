@@ -3,6 +3,7 @@ package fishes
 import (
 	"math"
 	"sort"
+	"time"
 
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
@@ -28,7 +29,7 @@ const (
 )
 
 // buildSchool makes one ordered set of shared mesh groups per variant.
-func (row *Recipe) buildSchool(from branching.Seed) (Result, error) {
+func (row *Recipe) buildSchool(from branching.Seed, at time.Duration) (Result, error) {
 	plan := fishPlan{name: row.name, species: row.profile, from: from}
 	variants := plan.whole("school-variants")
 	places := plan.schoolPlaces(row.options.School)
@@ -43,7 +44,7 @@ func (row *Recipe) buildSchool(from branching.Seed) (Result, error) {
 		if err != nil {
 			return Result{}, err
 		}
-		parts, err := body.posed(body.stroke(fish.figure("amplitude")), false)
+		parts, err := body.posed(body.strokeAt(fish.figure("amplitude"), at), false)
 		if err != nil {
 			return Result{}, err
 		}

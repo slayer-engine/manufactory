@@ -2,6 +2,7 @@ package fishes
 
 import (
 	"math"
+	"time"
 
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
@@ -32,8 +33,13 @@ type Recipe struct {
 
 // Build constructs this fish from the caller's repeatable seed.
 func (row *Recipe) Build(from branching.Seed) (Result, error) {
+	return row.BuildAt(from, 0)
+}
+
+// BuildAt constructs a new pose from the same seed at scene time at.
+func (row *Recipe) BuildAt(from branching.Seed, at time.Duration) (Result, error) {
 	if row.options.School > 0 {
-		return row.buildSchool(from)
+		return row.buildSchool(from, at)
 	}
 	body, err := buildFish(fishPlan{name: row.name, species: row.profile, from: from})
 	if err != nil {
@@ -42,7 +48,7 @@ func (row *Recipe) Build(from branching.Seed) (Result, error) {
 	if row.options.Bones {
 		return body.bonesGood()
 	}
-	pose := body.stroke(body.plan.figure("amplitude"))
+	pose := body.strokeAt(body.plan.figure("amplitude"), at)
 	if row.options.Glide {
 		pose = body.stroke(body.plan.figure("glide"))
 	}
