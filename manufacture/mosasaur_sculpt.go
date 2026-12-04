@@ -173,6 +173,10 @@ var skinSculptMaterial = &thing.Material{Name: "mosasaur sculpted exterior",
 // skinSculptCoat retains the existing material lookup in rest space.
 type skinSculptCoat struct{}
 
+func (skinSculptCoat) oralAt(point maths.Vec) bool {
+	return point.X >= skinBodyFront && (skinHeadCoat{}).oralAt(point)
+}
+
 func (skinSculptCoat) At(point maths.Vec) maths.Light {
 	if point.X < skinBodyFront {
 		return (skinBodyCoat{}).At(point)

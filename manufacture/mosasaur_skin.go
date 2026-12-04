@@ -305,7 +305,7 @@ func (maker skinMaker) headPieces() []skinPiece {
 			skinPiece{solid: skinTeeth(true), bind: maker.head, closed: true,
 				material: skinToothMaterial},
 			skinPiece{solid: skinTeeth(false), bind: maker.jaw, closed: true,
-				material: skinToothMaterial})
+				material: skinLowerToothMaterial})
 	}
 	if maker.wants(MosasaurSkinSkull, MosasaurSkinHead) {
 		for _, side := range []float64{-1, 1} {

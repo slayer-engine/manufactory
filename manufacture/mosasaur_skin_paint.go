@@ -21,7 +21,7 @@ func (paint mosasaurPaint) At(point maths.Vec) maths.Light {
 	if paint.base.Texture != nil {
 		base = paint.base.Texture.At(point)
 	}
-	if base == skinLiningColour {
+	if skinOralAt(paint.base.Texture, point) {
 		return base
 	}
 	drift := noise.Gradient(paint.seed+11, .69*point.X, 1.4*point.Y, 1.8*point.Z)

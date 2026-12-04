@@ -21,7 +21,7 @@ var (
 	// skinBellyColour is the belly.
 	skinBellyColour = maths.RGB(.74, .70, .60)
 	// skinLiningColour is the inside of the mouth.
-	skinLiningColour = maths.RGB(.35, .17, .144)
+	skinLiningColour = maths.RGB(.22, .082, .075)
 )
 
 // The two ends of the countershading, as shares of a section's height
@@ -82,18 +82,10 @@ const (
 
 // At is the tone at a rest point of the head.
 func (coat skinHeadCoat) At(point maths.Vec) maths.Light {
-	keys := skinSkullKeys
-	if coat.jaw {
-		keys = skinJawKeys
-	}
-	section := skinBlend(keys, point.X)
+	section := coat.section(point.X)
 	rise := point.Y - section[skinKeyCentre]
-	inside := math.Abs(point.Z) < skinLiningWidth*section[skinKeyHalf]
-	if inside && !coat.jaw && rise < -skinLiningDepth*section[skinKeyDown] {
-		return skinLiningColour
-	}
-	if inside && coat.jaw && rise > skinLiningDepth*section[skinKeyUp] {
-		return skinLiningColour
+	if coat.lines(point, section) {
+		return skinOralTint(point, math.Abs(point.Z)/section[skinKeyHalf])
 	}
 	reach := section[skinKeyUp]
 	if rise < 0 {
@@ -106,6 +98,28 @@ func (coat skinHeadCoat) At(point maths.Vec) maths.Light {
 		return neck.Scale(1 - head).Add(shade.Scale(head))
 	}
 	return shade
+}
+
+func (coat skinHeadCoat) section(x float64) [skinFields]float64 {
+	if coat.jaw {
+		return skinBlend(skinJawKeys, x)
+	}
+	return skinBlend(skinSkullKeys, x)
+}
+
+func (coat skinHeadCoat) lines(point maths.Vec, section [skinFields]float64) bool {
+	if math.Abs(point.Z) >= skinLiningWidth*section[skinKeyHalf] {
+		return false
+	}
+	rise := point.Y - section[skinKeyCentre]
+	if coat.jaw {
+		return rise > skinLiningDepth*section[skinKeyUp]
+	}
+	return rise < -skinLiningDepth*section[skinKeyDown]
+}
+
+func (coat skinHeadCoat) oralAt(point maths.Vec) bool {
+	return coat.lines(point, coat.section(point.X))
 }
 
 // The materials.
@@ -123,9 +137,11 @@ var (
 	skinFlukeMaterial = &thing.Material{Name: "mosasaur fluke skin",
 		Colour: maths.RGB(.20, .21, .19), Gloss: .13, Satin: .5}
 	skinToothMaterial = &thing.Material{Name: "mosasaur tooth enamel",
-		Colour: maths.RGB(.72, .66, .54), Gloss: .30, Satin: .4}
+		Texture: skinEnamel{}, Colour: skinEnamelIvory, Gloss: .28, Satin: .4}
+	skinLowerToothMaterial = &thing.Material{Name: "mosasaur lower tooth enamel",
+		Texture: skinEnamel{jaw: true}, Colour: skinEnamelIvory, Gloss: .28, Satin: .4}
 	skinTongueMaterial = &thing.Material{Name: "mosasaur tongue",
-		Colour: skinLiningColour, Gloss: .25, Satin: .4}
+		Texture: skinTongueCoat{}, Colour: skinLiningColour, Gloss: .25, Satin: .4}
 	skinPitMaterial = &thing.Material{Name: "mosasaur nostril pit",
 		Colour: maths.RGB(.03, .028, .026), Gloss: .05, Satin: .5}
 	skinEyeMaterial = &thing.Material{Name: "mosasaur cornea",

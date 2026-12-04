@@ -60,9 +60,10 @@ func TestMosasaurSeededPaintStaysOnRestSkin(t *testing.T) {
 	if body.Texture.At(p) != again.Texture.At(p) {
 		t.Fatal("same seed did not reproduce the coat")
 	}
-	lining := head.Texture.At(maths.V(4.35, -.03, 0))
-	if lining != skinLiningColour {
-		t.Fatalf("mottling painted the mouth lining: %v", lining)
+	oralPoint := maths.V(4.35, -.03, 0)
+	lining := head.Texture.At(oralPoint)
+	if want := skinSkullMaterial.Texture.At(oralPoint); lining != want {
+		t.Fatalf("mottling painted the mouth lining: %v want %v", lining, want)
 	}
 }
 

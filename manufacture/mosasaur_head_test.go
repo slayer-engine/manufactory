@@ -101,7 +101,8 @@ func visibleMosasaurCrowns(t *testing.T, gape float64) int {
 					continue
 				}
 				if along, hit := hitter.Hit(ray, 0, near); hit {
-					near, tooth = along, part.Material == skinToothMaterial
+					near = along
+					tooth = part.Material == skinToothMaterial || part.Material == skinLowerToothMaterial
 				}
 			}
 			if tooth {

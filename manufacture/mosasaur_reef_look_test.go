@@ -25,8 +25,9 @@ func TestMosasaurReefLookMatchesTheCoatInTheOverlap(t *testing.T) {
 	if head != neck {
 		t.Errorf("skull and neck meet with different colours: %v and %v", head, neck)
 	}
-	mouth := (skinHeadCoat{}).At(maths.V(4.35, -.03, 0))
-	if mouth != skinLiningColour {
-		t.Errorf("upper jaw lining colour = %v, want %v", mouth, skinLiningColour)
+	point = maths.V(4.35, -.03, 0)
+	mouth := (skinHeadCoat{}).At(point)
+	if want := skinOralTint(point, 0); mouth != want {
+		t.Errorf("upper jaw lining colour = %v, want %v", mouth, want)
 	}
 }
