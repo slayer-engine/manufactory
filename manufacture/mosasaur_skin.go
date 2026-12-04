@@ -1,0 +1,374 @@
+package manufacture
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/janearc/slayer/bioforms/mosasaurus"
+	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/scene/thing"
+)
+
+// MosasaurSkin is a new skin for the older mosasaur's skeleton and rig.
+//
+// Kept unchanged: the older model's axis and pose law, called through
+// mosasaurus.FifthLandmark, and so the stroke Jane approved: a joint
+// angle of amplitude * q^2 * sin(phase - 2.6 q) down the body, 0.4 rad
+// at the tail, a two second cycle. The older model's files are not
+// touched. Replaced: the skin. Its parts are made here, from new code,
+// and posed through that rig.
+//
+// How the skin is bound. Every vertex of the body, the tail and the
+// fluke goes through the rig, so each ring stays a planar ring with its
+// spacing along the axis kept, and the inside of a bend compresses by
+// the curvature times the ring's half-width only. A paddle is a rigid
+// piece, moved by the rig's frame at its root, so the rig's different
+// angles along its length do not shear it. The head is rigid; the rig
+// does not move anything forward of x = 2.12.
+
+// Part names a part of the animal that can be drawn alone.
+const (
+	// MosasaurSkinAll is every part, joined.
+	MosasaurSkinAll = "all"
+	// MosasaurSkinBody is the neck, trunk and tail as one skin.
+	MosasaurSkinBody = "body"
+	// MosasaurSkinHead is the skull, jaw, teeth, tongue, eyes and nostrils.
+	MosasaurSkinHead = "head"
+	// MosasaurSkinSkull is the skull and upper jaw with its sockets.
+	MosasaurSkinSkull = "skull"
+	// MosasaurSkinJaw is the mandible.
+	MosasaurSkinJaw = "jaw"
+	// MosasaurSkinTeeth is the teeth of both jaws.
+	MosasaurSkinTeeth = "teeth"
+	// MosasaurSkinEyes is the eyeballs.
+	MosasaurSkinEyes = "eyes"
+	// MosasaurSkinNeck is the neck alone.
+	MosasaurSkinNeck = "neck"
+	// MosasaurSkinTrunk is the trunk alone.
+	MosasaurSkinTrunk = "trunk"
+	// MosasaurSkinTail is the tail alone.
+	MosasaurSkinTail = "tail"
+	// MosasaurSkinFluke is the tail fin alone.
+	MosasaurSkinFluke = "fluke"
+	// MosasaurSkinForePaddles is the two forelimbs alone.
+	MosasaurSkinForePaddles = "foreflippers"
+	// MosasaurSkinHindPaddles is the two hind limbs alone.
+	MosasaurSkinHindPaddles = "hindflippers"
+)
+
+// Detail names a close view that builds skin at the true size of its
+// scales.
+const (
+	// MosasaurSkinNoDetail is the whole-animal skin, scales left out.
+	MosasaurSkinNoDetail = "none"
+	// MosasaurSkinPaddleRoot is the skin at the right hind limb's root.
+	MosasaurSkinPaddleRoot = "paddle-root"
+	// MosasaurSkinTailBase is the skin on the right flank of the tail base.
+	MosasaurSkinTailBase = "tail-base"
+)
+
+// MosasaurSkinPose is how the skin stands.
+type MosasaurSkinPose struct {
+	// Phase is the stroke phase of the older rig, pi per second in the
+	// older scene.
+	Phase float64
+	// Amplitude is the older rig's amplitude, 0.4 in the stroke Jane
+	// approved.
+	Amplitude float64
+	// Gape is the jaw's opening, in radians; zero is shut.
+	Gape float64
+}
+
+// MosasaurSkinOptions says what to make.
+type MosasaurSkinOptions struct {
+	// Part is one of the Part names; empty is all.
+	Part string
+	// Detail is one of the Detail names; empty is none.
+	Detail string
+}
+
+// skinDetailLimb is the limb the paddle-root close view is of: the hind
+// limb, which the rig moves, where the forelimb's root hardly moves.
+const skinDetailLimb = 1
+
+// The windows of the two close views, in the rest frame.
+var (
+	skinPaddleRootWindow = skinWindow{from: -3.0, to: -2.5,
+		turns: [2]float64{-1.1, -.25}}
+	skinTailBaseWindow = skinWindow{from: -3.85, to: -3.35,
+		turns: [2]float64{-.6, .6}}
+)
+
+// skinPiece is one surface to be traced, with how it is posed.
+type skinPiece struct {
+	solid    skinSolid
+	bind     func(maths.Vec) maths.Vec
+	closed   bool
+	faceted  bool
+	material *thing.Material
+}
+
+// skinMaker holds what the pieces share.
+type skinMaker struct {
+	pose    MosasaurSkinPose
+	options MosasaurSkinOptions
+	rig     func(maths.Vec) maths.Vec
+	head    func(maths.Vec) maths.Vec
+	jaw     func(maths.Vec) maths.Vec
+}
+
+// skinRigid is a rigid binding at a root: the rig's frame at the root
+// point carries the whole piece, turned about the vertical by the rig's
+// angle there, and every height kept.
+func skinRigid(pose MosasaurSkinPose, root maths.Vec) func(maths.Vec) maths.Vec {
+	const probe = .05
+	moved := mosasaurus.FifthLandmark(root, pose.Phase, pose.Amplitude)
+	ahead := mosasaurus.FifthLandmark(root.Add(maths.V(probe, 0, 0)),
+		pose.Phase, pose.Amplitude)
+	behind := mosasaurus.FifthLandmark(root.Sub(maths.V(probe, 0, 0)),
+		pose.Phase, pose.Amplitude)
+	forward := ahead.Sub(behind).Unit()
+	across := maths.V(-forward.Z, 0, forward.X)
+	return func(point maths.Vec) maths.Vec {
+		offset := point.Sub(root)
+		return moved.Add(forward.Scale(offset.X)).
+			Add(maths.V(0, offset.Y, 0)).Add(across.Scale(offset.Z))
+	}
+}
+
+// newSkinMaker sets up the bindings for a pose.
+func newSkinMaker(pose MosasaurSkinPose, options MosasaurSkinOptions) skinMaker {
+	hinge := maths.V(skinHingeX, skinHingeY, 0)
+	head := skinRigid(pose, hinge)
+	sine, cosine := math.Sin(pose.Gape), math.Cos(pose.Gape)
+	return skinMaker{pose: pose, options: options, head: head,
+		rig: func(point maths.Vec) maths.Vec {
+			return mosasaurus.FifthLandmark(point, pose.Phase, pose.Amplitude)
+		},
+		jaw: func(point maths.Vec) maths.Vec {
+			offset := point.Sub(hinge)
+			opened := maths.V(offset.X*cosine+offset.Y*sine,
+				-offset.X*sine+offset.Y*cosine, offset.Z)
+			return head(hinge.Add(opened))
+		}}
+}
+
+// wants is whether a part is to be made: it is the chosen part, or the
+// part is a member of a chosen group, or everything is chosen.
+func (maker skinMaker) wants(name string, groups ...string) bool {
+	chosen := maker.options.Part
+	if chosen == "" || chosen == MosasaurSkinAll || chosen == name {
+		return true
+	}
+	for _, group := range groups {
+		if chosen == group {
+			return true
+		}
+	}
+	return false
+}
+
+// detailing is whether a close view is on.
+func (maker skinMaker) detailing() bool {
+	return maker.options.Detail != "" &&
+		maker.options.Detail != MosasaurSkinNoDetail
+}
+
+// bodyPieces are the neck, trunk and tail, as one skin or cut apart,
+// and the detail patch of a close view.
+func (maker skinMaker) bodyPieces() []skinPiece {
+	inset := 0.
+	if maker.detailing() {
+		inset = skinDetailInset
+	}
+	coat := skinBodyMaterial
+	var cuts [][2]float64
+	switch maker.options.Part {
+	case MosasaurSkinNeck:
+		cuts = [][2]float64{{skinBodyFront, skinNeckEdge2}}
+	case MosasaurSkinTrunk:
+		cuts = [][2]float64{{skinNeckEdge2, skinHipEdge}}
+	case MosasaurSkinTail:
+		cuts = [][2]float64{{skinHipEdge, skinBodyBack}}
+	default:
+		cuts = [][2]float64{{skinBodyFront, skinBodyBack}}
+	}
+	var pieces []skinPiece
+	for _, cut := range cuts {
+		round := [2]float64{}
+		if cut == [2]float64{skinBodyFront, skinBodyBack} {
+			round = [2]float64{.05, .08}
+		}
+		loft := skinBodyLoft(cut[0], cut[1], skinBodyStep, inset, round)
+		pieces = append(pieces, skinPiece{solid: loft.build(),
+			bind: maker.rig, closed: true, material: coat})
+	}
+	return append(pieces, maker.patchPieces(coat)...)
+}
+
+// patchPieces are the detailed skin of a close view: the sheet over the
+// window, and for the paddle root the stalk at its true scale.
+func (maker skinMaker) patchPieces(coat *thing.Material) []skinPiece {
+	switch maker.options.Detail {
+	case MosasaurSkinPaddleRoot:
+		return []skinPiece{{solid: skinBodyPatch(skinPaddleRootWindow),
+			bind: maker.rig, faceted: true, material: coat}}
+	case MosasaurSkinTailBase:
+		return []skinPiece{{solid: skinBodyPatch(skinTailBaseWindow),
+			bind: maker.rig, faceted: true, material: coat}}
+	}
+	return nil
+}
+
+// limbPieces are the stalks and blades of the limbs at one index.
+func (maker skinMaker) limbPieces(index int) []skinPiece {
+	limb := skinLimbs[index]
+	var pieces []skinPiece
+	for _, side := range []float64{-1, 1} {
+		bind := skinRigid(maker.pose, skinMirror(limb.root, side))
+		scales := maker.options.Detail == MosasaurSkinPaddleRoot &&
+			index == skinDetailLimb && side > 0
+		pieces = append(pieces,
+			skinPiece{solid: skinStalk(limb, side, scales), bind: bind,
+				closed: true, faceted: scales, material: skinPaddleMaterial},
+			skinPiece{solid: skinBlade(limb, side), bind: bind, closed: true,
+				material: skinPaddleMaterial})
+	}
+	return pieces
+}
+
+// headPieces are the skull, the jaw, the teeth, the tongue and the
+// nostril pits.
+func (maker skinMaker) headPieces() []skinPiece {
+	var pieces []skinPiece
+	if maker.wants(MosasaurSkinSkull, MosasaurSkinHead) {
+		pieces = append(pieces, skinPiece{solid: skinSkullLoft().build(),
+			bind: maker.head, closed: true, material: skinSkullMaterial})
+	}
+	if maker.wants(MosasaurSkinJaw, MosasaurSkinHead) {
+		pieces = append(pieces,
+			skinPiece{solid: skinJawLoft().build(), bind: maker.jaw,
+				closed: true, material: skinJawMaterial},
+			skinPiece{solid: skinTongue(), bind: maker.jaw, closed: true,
+				material: skinTongueMaterial})
+	}
+	if maker.wants(MosasaurSkinTeeth, MosasaurSkinHead) {
+		pieces = append(pieces,
+			skinPiece{solid: skinTeeth(true), bind: maker.head, closed: true,
+				material: skinToothMaterial},
+			skinPiece{solid: skinTeeth(false), bind: maker.jaw, closed: true,
+				material: skinToothMaterial})
+	}
+	if maker.wants(MosasaurSkinSkull, MosasaurSkinHead) {
+		for _, side := range []float64{-1, 1} {
+			pieces = append(pieces, skinPiece{solid: skinNostril(side),
+				bind: maker.head, closed: true, material: skinPitMaterial})
+		}
+	}
+	return pieces
+}
+
+// pieces are every surface wanted.
+func (maker skinMaker) pieces() []skinPiece {
+	var pieces []skinPiece
+	if maker.wants(MosasaurSkinBody, MosasaurSkinNeck, MosasaurSkinTrunk,
+		MosasaurSkinTail) {
+		pieces = append(pieces, maker.bodyPieces()...)
+	}
+	if maker.wants(MosasaurSkinFluke) {
+		pieces = append(pieces, skinPiece{solid: skinFluke(), bind: maker.rig,
+			closed: true, material: skinFlukeMaterial})
+	}
+	if maker.wants(MosasaurSkinForePaddles) {
+		pieces = append(pieces, maker.limbPieces(0)...)
+	}
+	if maker.wants(MosasaurSkinHindPaddles) {
+		pieces = append(pieces, maker.limbPieces(1)...)
+	}
+	return append(pieces, maker.headPieces()...)
+}
+
+// eyes are the eyeballs and their pupils, as round shapes set in the
+// sockets, posed with the head.
+func (maker skinMaker) eyes(at maths.Subspace) []thing.Thing {
+	if !maker.wants(MosasaurSkinEyes, MosasaurSkinHead) {
+		return nil
+	}
+	var eyes []thing.Thing
+	place := func(point maths.Vec) maths.Subspace {
+		return maths.NewSubspace(at.Out(maker.head(point)), at.Orientation,
+			at.Scale)
+	}
+	for _, side := range []float64{-1, 1} {
+		centre := skinEyeCentre(side)
+		pupil := centre.Add(skinEyeOut(side).Scale(skinPupilReach))
+		eyes = append(eyes,
+			thing.Thing{Shape: shape.Sphere{Radius: skinEyeRadius},
+				Material: skinEyeMaterial, Motion: thing.Still(place(centre))},
+			thing.Thing{Shape: shape.Sphere{Radius: skinPupilRadius},
+				Material: skinPupilMaterial, Motion: thing.Still(place(pupil))})
+	}
+	return eyes
+}
+
+// The pupil, authored: a dark dome standing a little proud of the eyeball.
+const (
+	// skinPupilRadius is the dome's radius.
+	skinPupilRadius = .014
+	// skinPupilReach is how far from the eyeball's centre the dome's
+	// centre lies: its top stands 6 mm beyond the eyeball.
+	skinPupilReach = .026
+)
+
+// check refuses a pose that is not finite or is beyond the rig's range.
+func (pose MosasaurSkinPose) check() error {
+	for _, value := range []float64{pose.Phase, pose.Amplitude, pose.Gape} {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return fmt.Errorf("mosasaur skin: nonfinite pose")
+		}
+	}
+	if math.Abs(pose.Amplitude) > skinAmplitudeLimit {
+		return fmt.Errorf("mosasaur skin: amplitude %g beyond the rig's %g",
+			pose.Amplitude, skinAmplitudeLimit)
+	}
+	if pose.Gape < 0 || pose.Gape > skinGapeLimit {
+		return fmt.Errorf("mosasaur skin: gape %g outside 0 to %g",
+			pose.Gape, skinGapeLimit)
+	}
+	return nil
+}
+
+// The limits on a pose.
+const (
+	// skinAmplitudeLimit is the older rig's own limit on amplitude.
+	skinAmplitudeLimit = .7
+	// skinGapeLimit is the widest jaw opening: about 52 degrees,
+	// authored.
+	skinGapeLimit = .9
+)
+
+// MosasaurSkin makes the skin's things for a pose, placed by at. Every
+// piece is a closed mesh with rest points, so surface paint follows the
+// pose, except a detail sheet, which is open.
+func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
+	at maths.Subspace) ([]thing.Thing, error) {
+	if err := pose.check(); err != nil {
+		return nil, err
+	}
+	maker := newSkinMaker(pose, options)
+	var things []thing.Thing
+	for _, piece := range maker.pieces() {
+		skin, err := piece.solid.mesh(piece.bind, piece.closed, !piece.faceted)
+		if err != nil {
+			return nil, fmt.Errorf("mosasaur skin: %w", err)
+		}
+		things = append(things, thing.Thing{Shape: skin,
+			Material: piece.material, Motion: thing.Still(at)})
+	}
+	things = append(things, maker.eyes(at)...)
+	if len(things) == 0 {
+		return nil, fmt.Errorf("mosasaur skin: no part %q", options.Part)
+	}
+	return things, nil
+}
