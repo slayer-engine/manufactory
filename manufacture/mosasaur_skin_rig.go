@@ -41,7 +41,8 @@ func makeMosasaurSkeleton() (*mosasaurSkeleton, error) {
 	if err != nil {
 		return nil, err
 	}
-	rig.jaw, err = add("mandible", "skull", hinge, maths.V(4.62, -.07, 0), .045)
+	jawTip := skinJawKeys[len(skinJawKeys)-1]
+	rig.jaw, err = add("mandible", "skull", hinge, maths.V(jawTip.at, jawTip.values[skinKeyCentre], 0), .045)
 	if err != nil {
 		return nil, err
 	}
