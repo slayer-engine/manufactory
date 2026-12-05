@@ -121,6 +121,8 @@ type MosasaurSkinOptions struct {
 	PaintSeed uint64
 	// SkinFinish adds footprint-filtered rest-space scale and grain relief.
 	SkinFinish bool
+	// BattleSkin adds healed marks, a cheek wound and coarser portrait scales.
+	BattleSkin bool
 	// VoxelSculpt selects the continuous sculpted exterior for a full animal.
 	VoxelSculpt bool
 }
