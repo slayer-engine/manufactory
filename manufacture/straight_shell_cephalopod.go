@@ -24,6 +24,15 @@ var straightCrownRest = sync.OnceValues(buildStraightCrown)
 // Length is tip to arm tip in metres. The shell tapers toward -X and
 // the voxel-contoured arm crown faces +X. Phase is in radians.
 func NewStraightShellCephalopod(length, phase float64, paintSeed uint64) ([]thing.Thing, error) {
+	return NewSingingStraightShell(length, phase, paintSeed, 0)
+}
+
+// NewSingingStraightShell poses the cached arm crown around its moving rest
+// stroke. Negative articulation gathers the distal arms; positive opens them.
+func NewSingingStraightShell(length, phase float64, paintSeed uint64, articulation float64) ([]thing.Thing, error) {
+	if !(articulation >= -1 && articulation <= 1) {
+		return nil, fmt.Errorf("straight-shell cephalopod: articulation outside [-1,1]")
+	}
 	if !(length >= .10 && length <= 100) || !maths.V(phase, 0, 0).Finite() || math.Abs(phase) > 1e5 {
 		return nil, fmt.Errorf("straight-shell cephalopod: invalid length or phase")
 	}
@@ -41,7 +50,15 @@ func NewStraightShellCephalopod(length, phase float64, paintSeed uint64) ([]thin
 		Colour: maths.RGB(.24, .10, .065), Texture: straightCrownCoat{seed: paintSeed, length: length},
 		Gloss: .12, Satin: .48}
 	body, err := molluscs.NewMollusc(molluscs.Spec{Rest: crown, Scale: length, Skin: fleshLook,
-		Pose: func(point maths.Vec) maths.Vec { return straightCrownPose(point, phase).Scale(length) }})
+		Pose: func(point maths.Vec) maths.Vec {
+			posed := straightCrownPose(point, phase)
+			if articulation != 0 {
+				stretch := 1 + .22*articulation*maths.Smooth(.405, .495, point.X)
+				posed.Y *= stretch
+				posed.Z *= stretch
+			}
+			return posed.Scale(length)
+		}})
 	if err != nil {
 		return nil, err
 	}
