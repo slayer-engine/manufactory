@@ -403,12 +403,8 @@ func (maker skinMaker) eyes(at maths.Subspace) []thing.Thing {
 	}
 	var eyes []thing.Thing
 	for _, side := range []float64{-1, 1} {
-		rest := skinEyeCentre(side)
-		radius := skinEyeRadius
-		if scale := maker.options.EyeScale; scale > 1 {
-			rest = rest.Sub(skinEyeOut(side).Scale(skinEyeSink * (scale - 1)))
-			radius *= scale
-		}
+		rest := skinScaledEyeCentre(side, maker.options.EyeScale)
+		radius := skinEyeRadius * max(1, maker.options.EyeScale)
 		centre := maker.head(rest)
 		if scale := maker.options.HeadScale; scale != 0 && scale != 1 {
 			hinge := maker.head(maths.V(skinHingeX, skinHingeY, 0))

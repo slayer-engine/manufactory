@@ -125,6 +125,10 @@ func skinEyeCentre(side float64) maths.Vec {
 	return surface.Add(skinEyeOut(side).Scale(-skinEyeSink))
 }
 
+func skinScaledEyeCentre(side, scale float64) maths.Vec {
+	return skinEyeCentre(side).Sub(skinEyeOut(side).Scale(skinEyeSink * max(0, scale-1)))
+}
+
 // skinEyeOut is the way the eye looks: out and a little up, authored.
 func skinEyeOut(side float64) maths.Vec {
 	return maths.V(.24, .19, side*.95).Unit()
