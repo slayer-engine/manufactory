@@ -123,6 +123,9 @@ type MosasaurSkinOptions struct {
 	SkinFinish bool
 	// BattleSkin adds healed marks, a cheek wound and coarser portrait scales.
 	BattleSkin bool
+	// GularAttachment connects the posterior mandibular floor and cheeks
+	// to the neck through the hinge's full opening.
+	GularAttachment bool
 	// HeadScale enlarges the posed skull about the jaw hinge. Zero preserves
 	// the authored size; the portrait uses 1.15.
 	HeadScale float64
@@ -341,6 +344,10 @@ func (maker skinMaker) headPieces() []skinPiece {
 			bind: maker.headWithLip, closed: true, material: skinSkullMaterial})
 	}
 	if maker.wants(MosasaurSkinJaw, MosasaurSkinHead) {
+		if maker.options.GularAttachment {
+			pieces = append(pieces, skinPiece{solid: skinGularSling(), bind: maker.gularBind,
+				closed: true, material: skinGularMaterial})
+		}
 		pieces = append(pieces,
 			skinPiece{solid: skinJawLoft().build(), bind: maker.jawWithLip,
 				closed: true, material: skinJawMaterial},
