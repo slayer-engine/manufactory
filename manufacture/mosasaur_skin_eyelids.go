@@ -14,10 +14,30 @@ func (maker skinMaker) eyelids() []skinPiece {
 	for _, side := range []float64{-1, 1} {
 		for _, lid := range []float64{-1, 1} {
 			pieces = append(pieces, skinPiece{solid: skinEyelid(side, lid, maker.eyeBlink, maker.eyeSquint),
-				bind: maker.head, closed: true, material: skinSkullMaterial})
+				bind: maker.orbitalBind(maker.head), closed: true, material: skinSkullMaterial})
 		}
 	}
 	return pieces
+}
+
+// orbitalBind enlarges the lid and socket in rest space before head motion.
+// The seated apex stays fixed. Beyond the bony rim the displacement tapers
+// into the surrounding skull.
+func (maker skinMaker) orbitalBind(bind func(maths.Vec) maths.Vec) func(maths.Vec) maths.Vec {
+	scale := maker.options.EyeScale
+	if scale <= 1 {
+		return bind
+	}
+	apex := skinEyeCentre(1).Add(skinEyeOut(1).Scale(skinEyeSink))
+	return func(p maths.Vec) maths.Vec {
+		if math.Abs(p.X-apex.X) >= .12 {
+			return bind(p)
+		}
+		pivot := maths.V(apex.X, apex.Y, math.Copysign(apex.Z, p.Z))
+		offset := p.Sub(pivot)
+		weight := 1 - maths.Smooth(.080, .120, offset.Len())
+		return bind(p.Add(offset.Scale((scale - 1) * weight)))
+	}
 }
 
 // skinEyelid follows the cornea as a thin shell. Each outer edge sits

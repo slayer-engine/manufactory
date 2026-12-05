@@ -53,7 +53,7 @@ func (maker skinMaker) exteriorPieces() ([]skinPiece, error) {
 	if options.GularAttachment && maker.gape > .035 {
 		bind = maker.gularExteriorBind
 	}
-	return []skinPiece{{solid: solid, bind: bind, closed: true,
+	return []skinPiece{{solid: solid, bind: maker.orbitalBind(bind), closed: true,
 		material: skinSculptMaterial}}, nil
 }
 

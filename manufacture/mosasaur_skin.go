@@ -132,6 +132,9 @@ type MosasaurSkinOptions struct {
 	// HeadScale enlarges the posed skull about the jaw hinge. Zero preserves
 	// the authored size; the portrait uses 1.15.
 	HeadScale float64
+	// EyeScale enlarges the seated globe, socket and lids about the corneal apex.
+	// Zero or one preserves the authored eye.
+	EyeScale float64
 	// VoxelSculpt selects the continuous sculpted exterior for a full animal.
 	VoxelSculpt bool
 }
@@ -344,7 +347,7 @@ func (maker skinMaker) headPieces() []skinPiece {
 	var pieces []skinPiece
 	if !maker.options.VoxelSculpt && maker.wants(MosasaurSkinSkull, MosasaurSkinHead) {
 		pieces = append(pieces, skinPiece{solid: skinSkullLoft().build(),
-			bind: maker.headWithLip, closed: true, material: skinSkullMaterial})
+			bind: maker.orbitalBind(maker.headWithLip), closed: true, material: skinSkullMaterial})
 	}
 	if maker.wants(MosasaurSkinJaw, MosasaurSkinHead) {
 		if maker.options.GularAttachment {
@@ -401,8 +404,12 @@ func (maker skinMaker) eyes(at maths.Subspace) []thing.Thing {
 	var eyes []thing.Thing
 	for _, side := range []float64{-1, 1} {
 		rest := skinEyeCentre(side)
-		centre := maker.head(rest)
 		radius := skinEyeRadius
+		if scale := maker.options.EyeScale; scale > 1 {
+			rest = rest.Sub(skinEyeOut(side).Scale(skinEyeSink * (scale - 1)))
+			radius *= scale
+		}
+		centre := maker.head(rest)
 		if scale := maker.options.HeadScale; scale != 0 && scale != 1 {
 			hinge := maker.head(maths.V(skinHingeX, skinHingeY, 0))
 			centre = hinge.Add(centre.Sub(hinge).Scale(scale))
@@ -486,6 +493,9 @@ func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
 	at maths.Subspace) ([]thing.Thing, error) {
 	if err := pose.check(); err != nil {
 		return nil, err
+	}
+	if options.EyeScale != 0 && !(options.EyeScale >= 1 && options.EyeScale <= 1.15) {
+		return nil, fmt.Errorf("mosasaur skin: eye scale %g outside 1 to 1.15", options.EyeScale)
 	}
 	if options.HeadScale != 0 && !(options.HeadScale >= 1 && options.HeadScale <= 1.15) {
 		return nil, fmt.Errorf("mosasaur skin: head scale %g outside 1 to 1.15", options.HeadScale)
