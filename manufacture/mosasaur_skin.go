@@ -349,9 +349,9 @@ func (maker skinMaker) headPieces() []skinPiece {
 	}
 	if maker.wants(MosasaurSkinTeeth, MosasaurSkinHead) {
 		pieces = append(pieces,
-			skinPiece{solid: skinTeeth(true), bind: maker.head, closed: true,
+			skinPiece{solid: skinTeethWithWear(true, maker.options.BattleSkin, maker.options.PaintSeed), bind: maker.head, closed: true,
 				material: skinToothMaterial},
-			skinPiece{solid: skinTeeth(false), bind: maker.jaw, closed: true,
+			skinPiece{solid: skinTeethWithWear(false, maker.options.BattleSkin, maker.options.PaintSeed), bind: maker.jaw, closed: true,
 				material: skinLowerToothMaterial})
 	}
 	if maker.wants(MosasaurSkinSkull, MosasaurSkinHead) {

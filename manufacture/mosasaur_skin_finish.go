@@ -114,6 +114,12 @@ func skinScaleCrown(along, arc, length, width float64) float64 {
 
 func mosasaurSurfaceMaterial(base *thing.Material, options MosasaurSkinOptions) *thing.Material {
 	painted := paintedMosasaurMaterial(base, options.PaintSeed)
+	if options.BattleSkin && (base == skinToothMaterial || base == skinLowerToothMaterial) {
+		look := *base
+		look.Texture = battleEnamel{jaw: base == skinLowerToothMaterial, seed: options.PaintSeed}
+		look.Gloss = .19
+		return &look
+	}
 	if !options.SkinFinish && !options.BattleSkin {
 		return painted
 	}

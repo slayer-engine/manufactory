@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/noise"
 )
 
 // The head of the mosasaur skin, in parts: the skull with its upper jaw,
@@ -244,6 +245,10 @@ func skinTooth(crown skinCrown) skinSolid {
 // skinTeeth is every tooth of one jaw, as one surface of separate
 // pieces: the upper jaw's point down, the lower jaw's point up.
 func skinTeeth(upper bool) skinSolid {
+	return skinTeethWithWear(upper, false, 0)
+}
+
+func skinTeethWithWear(upper, worn bool, seed uint64) skinSolid {
 	keys, count := skinJawKeys, skinLowerTeeth
 	first, gap, lateral := skinLowerFirst, skinLowerGap, skinLowerLateral
 	direction := 1.
@@ -270,9 +275,22 @@ func skinTeeth(upper bool) skinSolid {
 			if !upper {
 				size *= .84
 			}
-			teeth = append(teeth, skinTooth(skinCrown{
+			tooth := skinTooth(skinCrown{
 				base: base, direction: direction, height: size, half: .010 + .17*size,
-			}))
+			})
+			if worn {
+				id := battleToothID(upper, side, i)
+				// Remove existing distal rings, leaving the retained crown and
+				// its socket in their original positions.
+				missing := int(noise.Stirred(seed+id) * 2)
+				if (id+3)%11 == 0 || (id+1)%17 == 0 {
+					missing = 3 + int(noise.Stirred(seed+id+17)*2)
+				}
+				if missing > 0 {
+					tooth = bluntBattleTooth(tooth, missing)
+				}
+			}
+			teeth = append(teeth, tooth)
 		}
 	}
 	return skinMerge(teeth...)

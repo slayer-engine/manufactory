@@ -93,3 +93,55 @@ func (b battleSkin) FinishAt(p maths.Vec, fp float64) (maths.Vec, float64) {
 	}
 	return slope.Add(extra), satin
 }
+
+func battleToothID(upper bool, side float64, i int) uint64 {
+	id := uint64(i)
+	if upper {
+		id += 32
+	}
+	if side > 0 {
+		id += 64
+	}
+	return id
+}
+
+// Retain the original root cap, rings and connecting triangles. The new
+// flat fan closes the cut on the last retained polygon, inside the crown.
+func bluntBattleTooth(tooth skinSolid, missing int) skinSolid {
+	rings := (len(tooth.points) - 2) / skinToothSides
+	keep := (rings - missing) * skinToothSides
+	points := append([]maths.Vec(nil), tooth.points[:keep]...)
+	var centre maths.Vec
+	for _, p := range points[keep-skinToothSides:] {
+		centre = centre.Add(p)
+	}
+	points = append(points, tooth.points[len(tooth.points)-2], centre.Scale(1./skinToothSides))
+	faces := append([][3]int(nil), tooth.faces[:2*(keep-skinToothSides)]...)
+	for i := range skinToothSides {
+		j := (i + 1) % skinToothSides
+		faces = append(faces, [3]int{keep, i, j}, [3]int{keep + 1, keep - skinToothSides + i, keep - skinToothSides + j})
+	}
+	return skinSolid{points: points, faces: faces}
+}
+
+type battleEnamel struct {
+	jaw  bool
+	seed uint64
+}
+
+func (e battleEnamel) At(p maths.Vec) maths.Light {
+	base := skinEnamel{jaw: e.jaw}.At(p)
+	first, gap, count := skinUpperFirst, skinUpperGap, skinUpperTeeth
+	section := skinBlend(skinSkullKeys, p.X)
+	height := skinLowerEdge(skinSkullKeys, p.X, skinUpperLateral*section[skinKeyHalf]) - p.Y
+	if e.jaw {
+		first, gap, count = skinLowerFirst, skinLowerGap, skinLowerTeeth
+		section = skinBlend(skinJawKeys, p.X)
+		height = p.Y - skinSurfaceHeight(skinJawKeys, p.X, skinLowerLateral*section[skinKeyHalf])
+	}
+	// Correct for the rearward crown sweep before assigning the tooth's tint.
+	i := max(0, min(count-1, int(math.Round((first-p.X-skinToothLean*max(0, height))/gap))))
+	wear := noise.Stirred(e.seed + battleToothID(!e.jaw, p.Z, i))
+	stain := (.12 + .22*wear) * (1 - maths.Smooth(.004, .045, height))
+	return base.Times(maths.RGB(.84+.16*wear, .78+.21*wear, .71+.26*wear)).Scale(1 - stain)
+}
