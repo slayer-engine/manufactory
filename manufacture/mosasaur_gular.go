@@ -77,8 +77,8 @@ var skinGularMaterial = &thing.Material{Name: "mosasaur gular sling and cheek li
 // binding. Rest points and topology are shared exactly with the stock coat.
 func (maker skinMaker) gularExteriorBind(p maths.Vec) maths.Vec {
 	posed := maker.axialWithLip(p)
-	const back = 3.26
-	if p.X <= back || p.X >= skinBodyFront || p.Y >= .015 {
+	const back = 3.12
+	if p.X <= back || p.X >= skinBodyFront {
 		return posed
 	}
 	neck := skinBlend(skinBodyKeys, p.X)
@@ -86,25 +86,32 @@ func (maker skinMaker) gularExteriorBind(p maths.Vec) maths.Vec {
 	occiput := maths.Smooth(skinOcciputStart, skinOcciputEnd, p.X)
 	centre := neck[skinKeyCentre] + occiput*(head[skinKeyCentre]-neck[skinKeyCentre])
 	depth := neck[skinKeyDown] + occiput*(head[skinKeyDown]-neck[skinKeyDown])
-	low := maths.Smooth(.16, .68, (centre-p.Y)/depth)
-	along := maths.Smooth(back, 3.81, p.X) * (1 - maths.Smooth(3.84, skinBodyFront, p.X))
+	width := neck[skinKeyHalf] + occiput*(head[skinKeyHalf]-neck[skinKeyHalf])
+	span := max(-1., min(1., p.Z/width))
+	lateral := maths.Smooth(.40, .91, math.Abs(span))
+	// Recruit the visible side of the neck down to the belly. Across
+	// the dorsal midline only the low original ventral mask applies.
+	low := maths.Smooth(.16-.47*lateral, .68-.53*lateral, (centre-p.Y)/depth)
+	along := maths.Smooth(back, 3.77, p.X) * (1 - maths.Smooth(3.88, skinBodyFront, p.X))
 	weight := low * along
 	if weight == 0 {
 		return posed
 	}
-	// A band centred on the caudoventral occiput reaches the low inner
-	// side of the rear mandible, rather than swinging around the hinge
-	// from the neck's own (posterior) lever arm.
-	// Retain the band's ordering and thickness as its fibres enter the
-	// seat; adjacent points must not converge on a single attachment.
-	seatX := 4.37 + .55*(p.X-3.825)
-	seatZ := .122 * math.Tanh(p.Z/.15)
-	seat := maths.V(seatX, skinLowerEdge(skinJawKeys, seatX, seatZ)+.027+.32*(p.Y-centre+depth), seatZ)
+	// Carry lateral fibres to the actual outside jaw contour. The small
+	// inset puts their endpoint inside the mandibular skin. A rolling
+	// fold between the embedded seat and the fixed neck remains visible
+	// from the side even at full gape.
+	seatX := 4.50 + .58*(p.X-3.825)
+	jawWidth := skinBlend(skinJawKeys, seatX)[skinKeyHalf]
+	seatZ := .995 * jawWidth * span
+	seat := maths.V(seatX, skinLowerEdge(skinJawKeys, seatX, seatZ)+.006+.05*(p.Y-centre+depth), seatZ)
 	neutralSeat := maker.head(seat)
 	hingeDelta := maker.jaw(seat).Sub(neutralSeat)
 	open := maths.Smooth(.035, .61, maker.gape)
 	// Progressively unfold the slack between the neck and its forward
 	// seat. The lower edge remains buried at the centre of the band.
 	stretch := neutralSeat.Sub(posed).Scale(open)
-	return posed.Add(hingeDelta.Add(stretch).Scale(weight * maths.Smooth(.035, .14, maker.gape)))
+	fold := maths.V(0, -.042, .058*span).Scale(open * 4 * weight * (1 - weight) * lateral)
+	rolled := maker.head(p.Add(fold)).Sub(maker.head(p))
+	return posed.Add(hingeDelta.Add(stretch).Scale(weight * maths.Smooth(.035, .14, maker.gape))).Add(rolled)
 }
