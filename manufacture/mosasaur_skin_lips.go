@@ -15,6 +15,9 @@ func (maker skinMaker) axialWithLip(point maths.Vec) maths.Vec {
 }
 
 func (maker skinMaker) jawWithLip(point maths.Vec) maths.Vec {
+	if maker.options.ExposedDentition {
+		return maker.jaw(skinTightMargin(point, true))
+	}
 	if maker.fixedLipMargins {
 		return maker.jaw(skinLowerLip(point, 0))
 	}
@@ -23,6 +26,9 @@ func (maker skinMaker) jawWithLip(point maths.Vec) maths.Vec {
 }
 
 func (maker skinMaker) upperLip(point maths.Vec) maths.Vec {
+	if maker.options.ExposedDentition {
+		return skinTightMargin(point, false)
+	}
 	if maker.fixedLipMargins {
 		return skinUpperLip(point, 0)
 	}

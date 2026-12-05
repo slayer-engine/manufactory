@@ -123,6 +123,9 @@ type MosasaurSkinOptions struct {
 	SkinFinish bool
 	// BattleSkin adds healed marks, a cheek wound and coarser portrait scales.
 	BattleSkin bool
+	// ExposedDentition fits a fixed, thin oral margin around the existing
+	// staggered tooth rows. The Salt portrait uses this at every gape.
+	ExposedDentition bool
 	// GularAttachment connects the posterior mandibular floor and cheeks
 	// to the neck through the hinge's full opening.
 	GularAttachment bool

@@ -120,7 +120,7 @@ func mosasaurSurfaceMaterial(base *thing.Material, options MosasaurSkinOptions) 
 		look.Gloss = .19
 		return &look
 	}
-	if !options.SkinFinish && !options.BattleSkin {
+	if !options.SkinFinish && !options.BattleSkin && !options.ExposedDentition {
 		return painted
 	}
 	switch base {
@@ -134,6 +134,9 @@ func mosasaurSurfaceMaterial(base *thing.Material, options MosasaurSkinOptions) 
 			undercoat := look
 			battle := battleSkin{base: base, painted: &undercoat, seed: options.PaintSeed}
 			look.Texture, look.Finish = battle, battle
+		}
+		if options.ExposedDentition && (base == skinSculptMaterial || base == skinSkullMaterial || base == skinJawMaterial) {
+			look.Texture = exposedMarginCoat{base: look.Texture, jaw: base == skinJawMaterial}
 		}
 		return &look
 	default:
