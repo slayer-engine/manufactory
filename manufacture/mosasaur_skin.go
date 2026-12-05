@@ -96,6 +96,9 @@ type MosasaurSkinPose struct {
 	// BodyWave blends the tail-led pose into a traveling dorsal and caudal
 	// bend. It runs from zero to one and uses the articulated tail rig.
 	BodyWave float64
+	// CaudalKick draws the posterior wave toward one side at its current
+	// amplitude. A signed weight in [-1, 1], zero follows the swim cycle.
+	CaudalKick float64
 	// Steer is the signed rear-paddle trim request in [-1, 1].
 	Steer float64
 	// HeadPitch and HeadYaw turn the skull at the neck, in radians.
@@ -421,6 +424,12 @@ func (pose MosasaurSkinPose) check() error {
 	}
 	if !(pose.BodyWave >= 0 && pose.BodyWave <= 1) || (pose.BodyWave != 0 && !pose.TailRearTrim) {
 		return fmt.Errorf("mosasaur skin: body wave requires a weight in [0,1] and tail rear trim when active")
+	}
+	if !(pose.CaudalKick >= -1 && pose.CaudalKick <= 1) {
+		return fmt.Errorf("mosasaur skin: caudal kick %g outside -1 to 1", pose.CaudalKick)
+	}
+	if pose.CaudalKick != 0 && (pose.BodyWave == 0 || pose.pectoralDrive() == 1) {
+		return fmt.Errorf("mosasaur skin: caudal kick requires an active tail-driven body wave")
 	}
 	if pose.PectoralBlend != 0 && !pose.TailRearTrim {
 		return fmt.Errorf("mosasaur skin: pectoral blend requires tail rear trim")

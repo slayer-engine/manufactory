@@ -157,6 +157,11 @@ func mosasaurAxialSwimAngle(x float64, pose MosasaurSkinPose) float64 {
 		station := max(0., min(1., (skinNeckEdge2-x)/(skinNeckEdge2-caudalEnd)))
 		envelope := station * station * (3 - 2*station)
 		wave := pose.Amplitude * envelope * math.Sin(pose.Phase-5.6*station)
+		if pose.CaudalKick != 0 {
+			weight := math.Abs(pose.CaudalKick) * maths.Smooth(.56, .92, station)
+			target := math.Copysign(pose.Amplitude*envelope, pose.CaudalKick)
+			wave += weight * (target - wave)
+		}
 		axial += pose.BodyWave * (wave - axial)
 	}
 	if drive == 0 {
