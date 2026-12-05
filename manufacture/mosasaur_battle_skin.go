@@ -17,11 +17,11 @@ type battleTrack struct{ x0, z0, x1, z1, width, bow float64 }
 var healedTracks = [...]battleTrack{
 	{4.73, -.120, 4.85, .051, .012, .009},
 	{4.64, -.126, 4.73, -.013, .008, .006},
-	{4.27, .15, 4.49, .07, .014, -.012},
+	{4.28, .170, 4.83, .046, .017, -.012},
 	{1.52, -.35, 1.92, -.09, .029, .023},
 	{1.48, -.27, 1.75, -.10, .015, .012},
 }
-var cheekNick = battleTrack{4.51, -.14, 4.70, -.055, .024, -.012}
+var cheekNick = battleTrack{4.43, .148, 4.66, .118, .024, -.009}
 
 func (s battleTrack) mask(p maths.Vec, fp float64) float64 {
 	dx, dz := s.x1-s.x0, s.z1-s.z0

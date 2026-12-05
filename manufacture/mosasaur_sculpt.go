@@ -120,7 +120,9 @@ func (solid skinSolid) sculptHeadNormals(posed, normals []maths.Vec, bind func(m
 	const probe = .025
 	anchor := maths.V(skinSkullTip, 0, 0)
 	origin := bind(anchor)
-	forward := bind(anchor.Add(maths.XAxis.Scale(probe))).Sub(origin).Unit()
+	forward := bind(anchor.Add(maths.XAxis.Scale(probe))).Sub(origin)
+	scale := forward.Len() / probe
+	forward = forward.Unit()
 	up := bind(anchor.Add(maths.YAxis.Scale(probe))).Sub(origin).Unit()
 	across := bind(anchor.Add(maths.ZAxis.Scale(probe))).Sub(origin).Unit()
 	for index, point := range solid.points {
@@ -130,7 +132,7 @@ func (solid skinSolid) sculptHeadNormals(posed, normals []maths.Vec, bind func(m
 		rest := solid.normals[index]
 		filtered := forward.Scale(rest.X).Add(up.Scale(rest.Y)).Add(across.Scale(rest.Z))
 		blend := skinStep(skinOcciputEnd, fadeEnd, point.X)
-		offset := point.Sub(anchor)
+		offset := point.Sub(anchor).Scale(scale)
 		rigid := origin.Add(forward.Scale(offset.X)).Add(up.Scale(offset.Y)).Add(across.Scale(offset.Z))
 		motion := skinStep(.001, .008, posed[index].Sub(rigid).Len())
 		if motion > 0 {

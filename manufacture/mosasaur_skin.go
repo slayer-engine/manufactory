@@ -123,6 +123,9 @@ type MosasaurSkinOptions struct {
 	SkinFinish bool
 	// BattleSkin adds healed marks, a cheek wound and coarser portrait scales.
 	BattleSkin bool
+	// HeadScale enlarges the posed skull about the jaw hinge. Zero preserves
+	// the authored size; the portrait uses 1.15.
+	HeadScale float64
 	// VoxelSculpt selects the continuous sculpted exterior for a full animal.
 	VoxelSculpt bool
 }
@@ -389,15 +392,21 @@ func (maker skinMaker) eyes(at maths.Subspace) []thing.Thing {
 	for _, side := range []float64{-1, 1} {
 		rest := skinEyeCentre(side)
 		centre := maker.head(rest)
+		radius := skinEyeRadius
+		if scale := maker.options.HeadScale; scale != 0 && scale != 1 {
+			hinge := maker.head(maths.V(skinHingeX, skinHingeY, 0))
+			centre = hinge.Add(centre.Sub(hinge).Scale(scale))
+			radius *= scale
+		}
 		gaze := skinEyeOut(side)
 		if maker.gazeForward != 0 || maker.gazeLift != 0 {
 			gaze = maths.Rotation(maths.Up, side*maker.gazeForward).Out(gaze)
 			gaze = maths.Rotation(gaze.Cross(maths.Up), maker.gazeLift).Out(gaze)
 		}
 		sight := maker.head(rest.Add(gaze))
-		bearing := maths.LookAt(centre, sight)
+		bearing := maths.LookAt(maker.head(rest), sight)
 		place := maths.NewSubspace(at.Out(centre), at.Orientation.Then(bearing), at.Scale)
-		eyes = append(eyes, thing.Thing{Shape: shape.Sphere{Radius: skinEyeRadius},
+		eyes = append(eyes, thing.Thing{Shape: shape.Sphere{Radius: radius},
 			Material: skinEyeMaterial, Motion: thing.Still(place)})
 	}
 	return eyes
@@ -468,6 +477,9 @@ func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
 	if err := pose.check(); err != nil {
 		return nil, err
 	}
+	if options.HeadScale != 0 && !(options.HeadScale >= 1 && options.HeadScale <= 1.15) {
+		return nil, fmt.Errorf("mosasaur skin: head scale %g outside 1 to 1.15", options.HeadScale)
+	}
 	if (pose.HeadPitch != 0 || pose.HeadYaw != 0) && !options.Skeleton && options.Part != MosasaurSkinBones {
 		return nil, fmt.Errorf("mosasaur skin: turning the head requires the anatomical skeleton")
 	}
@@ -488,7 +500,16 @@ func MosasaurSkin(pose MosasaurSkinPose, options MosasaurSkinOptions,
 	pieces = append(pieces, maker.pieces()...)
 	var things []thing.Thing
 	for _, piece := range pieces {
-		skin, err := piece.solid.mesh(piece.bind, piece.closed, !piece.faceted)
+		bind := piece.bind
+		if scale := options.HeadScale; scale != 0 && scale != 1 {
+			hinge := maker.head(maths.V(skinHingeX, skinHingeY, 0))
+			bind = func(rest maths.Vec) maths.Vec {
+				p := piece.bind(rest)
+				w := maths.Smooth(skinNeckEdge2, skinOcciputStart, rest.X)
+				return p.Add(p.Sub(hinge).Scale((scale - 1) * w))
+			}
+		}
+		skin, err := piece.solid.mesh(bind, piece.closed, !piece.faceted)
 		if err != nil {
 			return nil, fmt.Errorf("mosasaur skin: %w", err)
 		}
