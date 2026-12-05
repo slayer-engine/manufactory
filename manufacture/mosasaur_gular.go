@@ -72,72 +72,39 @@ func (skinGularCoat) At(rest maths.Vec) maths.Light {
 
 var skinGularMaterial = &thing.Material{Name: "mosasaur gular sling and cheek lining", Texture: skinGularCoat{}, Colour: skinGumShade, Gloss: .10, Satin: .30}
 
-// The exterior throat is a separate, closed pad underneath the oral sling.
-// Its rear ring is buried in the ventral neck, its forward ring in the low
-// mandibular side. Cross-sections are taken from the same lower contours
-// as those two surfaces, so the neutral pad sits inside their profiles.
-const gularRear, gularSeat = 3.36, 4.51
-
-func gularSection(x float64) (halfWidth, thickness float64) {
-	w := maths.Smooth(3.85, 4.01, x)
-	neck, jaw := skinBlend(skinBodyKeys, x), skinBlend(skinJawKeys, x)
-	halfWidth = .91 * ((1-w)*neck[skinKeyHalf] + w*jaw[skinKeyHalf])
-	thickness = .70 * ((1-w)*neck[skinKeyDown] + w*jaw[skinKeyDown])
-	return
-}
-
-func gularUnderside(x, z float64) float64 {
-	w := maths.Smooth(3.85, 4.01, x)
-	return (1-w)*skinLowerEdge(skinBodyKeys, x, z) + w*skinLowerEdge(skinJawKeys, x, z)
-}
-
-func skinGularCushion() skinSolid {
-	const stations, sides = 32, 32
-	var solid skinSolid
-	for i := 0; i <= stations; i++ {
-		x := gularRear + (gularSeat-gularRear)*float64(i)/stations
-		width, thickness := gularSection(x)
-		for j := range sides {
-			angle := 2 * math.Pi * float64(j) / sides
-			z := width * math.Cos(angle)
-			y := gularUnderside(x, z) + .005 + .5*thickness*(1+math.Sin(angle))
-			solid.points = append(solid.points, maths.V(x, y, z))
-		}
-		if i > 0 {
-			for j := range sides {
-				a := (i-1)*sides + j
-				b := (i-1)*sides + (j+1)%sides
-				solid.faces = append(solid.faces, [3]int{a, b, a + sides}, [3]int{b, b + sides, a + sides})
-			}
-		}
+// gularExteriorBind stretches the existing low neck surface to a seat inside
+// the opened jaw. Dorsal skin, oral lining and the upper lip keep their own
+// binding. Rest points and topology are shared exactly with the stock coat.
+func (maker skinMaker) gularExteriorBind(p maths.Vec) maths.Vec {
+	posed := maker.axialWithLip(p)
+	const back = 3.26
+	if p.X <= back || p.X >= skinBodyFront || p.Y >= .015 {
+		return posed
 	}
-	for _, i := range []int{0, stations} {
-		var centre maths.Vec
-		for _, p := range solid.points[i*sides : (i+1)*sides] {
-			centre = centre.Add(p)
-		}
-		index := len(solid.points)
-		solid.points = append(solid.points, centre.Scale(1./sides))
-		for j := range sides {
-			solid.faces = append(solid.faces, [3]int{index, i*sides + j, i*sides + (j+1)%sides})
-		}
+	neck := skinBlend(skinBodyKeys, p.X)
+	head := skinBlend(skinSkullKeys, p.X)
+	occiput := maths.Smooth(skinOcciputStart, skinOcciputEnd, p.X)
+	centre := neck[skinKeyCentre] + occiput*(head[skinKeyCentre]-neck[skinKeyCentre])
+	depth := neck[skinKeyDown] + occiput*(head[skinKeyDown]-neck[skinKeyDown])
+	low := maths.Smooth(.16, .68, (centre-p.Y)/depth)
+	along := maths.Smooth(back, 3.81, p.X) * (1 - maths.Smooth(3.84, skinBodyFront, p.X))
+	weight := low * along
+	if weight == 0 {
+		return posed
 	}
-	return solid
-}
-
-// Outer fibres span the translating mandibular seat and fixed neck like a
-// hammock. Inner fibres stay closer to the local jaw and fill the space
-// above the belly of the fold. Both layers meet inside the same two cuffs.
-func (maker skinMaker) gularCushionBind(p maths.Vec) maths.Vec {
-	u := maths.Smooth(gularRear, gularSeat, p.X)
-	width, h := gularSection(p.X)
-	layer := max(0, min(1, (p.Y-gularUnderside(p.X, p.Z)-.005)/h))
-	local := maths.Smooth(3.77, 4.00, p.X)
-	neck := maker.rig(p)
-	inner := neck.Add(maker.jaw(p).Sub(neck).Scale(local))
-	z, _ := gularSection(gularSeat)
-	seat := maths.V(gularSeat, 0, z*p.Z/width)
-	seat.Y = gularUnderside(seat.X, seat.Z) + .005 + layer*h
-	outer := neck.Add(maker.jaw(seat).Sub(maker.rig(seat)).Scale(u))
-	return outer.Add(inner.Sub(outer).Scale(maths.Smooth(.10, .94, layer)))
+	// A band centred on the caudoventral occiput reaches the low inner
+	// side of the rear mandible, rather than swinging around the hinge
+	// from the neck's own (posterior) lever arm.
+	// Retain the band's ordering and thickness as its fibres enter the
+	// seat; adjacent points must not converge on a single attachment.
+	seatX := 4.37 + .55*(p.X-3.825)
+	seatZ := .122 * math.Tanh(p.Z/.15)
+	seat := maths.V(seatX, skinLowerEdge(skinJawKeys, seatX, seatZ)+.027+.32*(p.Y-centre+depth), seatZ)
+	neutralSeat := maker.head(seat)
+	hingeDelta := maker.jaw(seat).Sub(neutralSeat)
+	open := maths.Smooth(.035, .61, maker.gape)
+	// Progressively unfold the slack between the neck and its forward
+	// seat. The lower edge remains buried at the centre of the band.
+	stretch := neutralSeat.Sub(posed).Scale(open)
+	return posed.Add(hingeDelta.Add(stretch).Scale(weight * maths.Smooth(.035, .14, maker.gape)))
 }

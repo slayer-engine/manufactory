@@ -346,9 +346,7 @@ func (maker skinMaker) headPieces() []skinPiece {
 	if maker.wants(MosasaurSkinJaw, MosasaurSkinHead) {
 		if maker.options.GularAttachment {
 			pieces = append(pieces, skinPiece{solid: skinGularSling(), bind: maker.gularBind,
-				closed: true, material: skinGularMaterial},
-				skinPiece{solid: skinGularCushion(), bind: maker.gularCushionBind,
-					closed: true, material: skinBodyMaterial})
+				closed: true, material: skinGularMaterial})
 		}
 		pieces = append(pieces,
 			skinPiece{solid: skinJawLoft().build(), bind: maker.jawWithLip,

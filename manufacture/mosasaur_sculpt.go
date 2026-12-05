@@ -49,7 +49,11 @@ func (maker skinMaker) exteriorPieces() ([]skinPiece, error) {
 	}
 	// The retained rig is rigid forward of x=2.12. The same continuous
 	// binding carries the shoulder and aft skin without a mesh join.
-	return []skinPiece{{solid: solid, bind: maker.axialWithLip, closed: true,
+	bind := maker.axialWithLip
+	if options.GularAttachment && maker.gape > .035 {
+		bind = maker.gularExteriorBind
+	}
+	return []skinPiece{{solid: solid, bind: bind, closed: true,
 		material: skinSculptMaterial}}, nil
 }
 
