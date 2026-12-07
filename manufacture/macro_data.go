@@ -23,34 +23,34 @@ func readMacroChoices(raw []byte) (map[string]*numbers.Number, error) {
 	indexed := map[string]*numbers.Number{}
 	for i := range book {
 		number := &book[i]
-		if !positive(number.Value) || (number.Unit != "" && number.Unit != "m" && number.Unit != "deg") ||
-			(strings.HasSuffix(number.Name, "-share") && number.Value >= 1) {
-			return nil, fmt.Errorf("manufacture: invalid macro choice %s", number.Name)
+		if !positive(number.Value()) || (number.Unit() != "" && number.Unit() != "m" && number.Unit() != "deg") ||
+			(strings.HasSuffix(number.Name(), "-share") && number.Value() >= 1) {
+			return nil, fmt.Errorf("manufacture: invalid macro choice %s", number.Name())
 		}
-		dimensional := strings.HasSuffix(number.Name, "-width") ||
-			strings.HasSuffix(number.Name, "-height") ||
-			strings.HasSuffix(number.Name, "-depth") ||
-			strings.HasSuffix(number.Name, "-radius") || number.Name == "maximum-length"
-		if (dimensional && number.Unit != "m") ||
-			(strings.HasSuffix(number.Name, "-degrees") && number.Unit != "deg") ||
-			(strings.HasSuffix(number.Name, "-share") && number.Unit != "") {
-			return nil, fmt.Errorf("manufacture: wrong units for macro choice %s", number.Name)
+		dimensional := strings.HasSuffix(number.Name(), "-width") ||
+			strings.HasSuffix(number.Name(), "-height") ||
+			strings.HasSuffix(number.Name(), "-depth") ||
+			strings.HasSuffix(number.Name(), "-radius") || number.Name() == "maximum-length"
+		if (dimensional && number.Unit() != "m") ||
+			(strings.HasSuffix(number.Name(), "-degrees") && number.Unit() != "deg") ||
+			(strings.HasSuffix(number.Name(), "-share") && number.Unit() != "") {
+			return nil, fmt.Errorf("manufacture: wrong units for macro choice %s", number.Name())
 		}
-		if strings.HasPrefix(number.Name,
-			"segments-") || number.Name == "face-budget" || number.Name == "arcology-tiers" {
-			if number.Unit != "" || number.Value != math.Trunc(number.Value) || number.Value > mostFaces {
-				return nil, fmt.Errorf("manufacture: invalid macro count %s", number.Name)
+		if strings.HasPrefix(number.Name(),
+			"segments-") || number.Name() == "face-budget" || number.Name() == "arcology-tiers" {
+			if number.Unit() != "" || number.Value() != math.Trunc(number.Value()) || number.Value() > mostFaces {
+				return nil, fmt.Errorf("manufacture: invalid macro count %s", number.Name())
 			}
 		}
-		indexed[number.Name] = number
+		indexed[number.Name()] = number
 	}
 	for _, name := range []string{"segments-hull", "segments-quick", "segments-demo",
 		"arcology-tiers"} {
-		if indexed[name] == nil || indexed[name].Value < 2 || indexed[name].Value > 64 {
+		if indexed[name] == nil || indexed[name].Value() < 2 || indexed[name].Value() > 64 {
 			return nil, fmt.Errorf("manufacture: missing or excessive macro subdivisions %s", name)
 		}
 	}
-	if indexed["face-budget"] == nil || indexed["face-budget"].Value > mostFaces {
+	if indexed["face-budget"] == nil || indexed["face-budget"].Value() > mostFaces {
 		return nil, fmt.Errorf("manufacture: invalid macro face budget")
 	}
 	required := []string{"arcology-taper-share", "courtyard-share", "occupied-height-share",
@@ -62,7 +62,7 @@ func readMacroChoices(raw []byte) (map[string]*numbers.Number, error) {
 				fmt.Errorf("manufacture: missing macro proportion %s", name)
 		}
 	}
-	value := func(name string) float64 { return indexed[name].Value }
+	value := func(name string) float64 { return indexed[name].Value() }
 	if 1-value("arcology-taper-share") <= value("courtyard-share")*1.1 ||
 		value("park-thickness-share") >= (1-value("occupied-height-share"))/value("arcology-tiers") ||
 		value("foundation-height-share") < 2*value("rib-radius-share") ||
@@ -84,5 +84,5 @@ func macroValue(name string) float64 {
 		panic("manufacture: missing macro choice " + name)
 	}
 	noted(number)
-	return number.Value
+	return number.Value()
 }

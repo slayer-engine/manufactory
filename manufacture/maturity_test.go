@@ -172,13 +172,13 @@ func TestMaturitySortsNumbersByWhereTheyCameFrom(t *testing.T) {
 	for _, one := range rows {
 		for _, name := range one.Measured {
 			number, err := measured.Get(name)
-			if err != nil || number.Kind != numbers.Measured || number.From == nil {
+			if err != nil || number.Kind() != numbers.Measured || number.From() == nil {
 				t.Errorf("%s: %s is listed as measured: %v", one.Name, name, err)
 			}
 		}
 		for _, name := range one.Picked {
 			picked++
-			if number, err := measured.Get(name); err == nil && number.Kind == numbers.Measured {
+			if number, err := measured.Get(name); err == nil && number.Kind() == numbers.Measured {
 				t.Errorf("%s: %s is listed as picked and research measures it", one.Name, name)
 			}
 		}
@@ -377,19 +377,16 @@ func TestMaturityRefusesUnknownSelectionsBeforeMakingAnyKind(t *testing.T) {
 // named, and an inner scope gives way to the outer one again.
 func TestLedgerCountsOnlyWhatIsInScope(t *testing.T) {
 	book := &ledger{read: map[string]map[string]numbers.Kind{}}
-	number := func(name string, from numbers.Kind) numbers.Number {
-		return numbers.Number{Name: name, Kind: from}
-	}
-	book.add(number("stray", numbers.Measured))
+	book.add("stray", numbers.Measured)
 	outer := book.scope([]string{"a", "b"})
-	book.add(number("zeta", numbers.Measured))
-	book.add(number("alpha", numbers.Measured))
+	book.add("zeta", numbers.Measured)
+	book.add("alpha", numbers.Measured)
 	inner := book.scope([]string{"c"})
-	book.add(number("only-c", numbers.Picked))
+	book.add("only-c", numbers.Picked)
 	book.scope(inner)
-	book.add(number("shared", numbers.Picked))
+	book.add("shared", numbers.Picked)
 	book.scope(outer)
-	book.add(number("late", numbers.Measured))
+	book.add("late", numbers.Measured)
 	if outer != nil || !slices.Equal(inner, []string{"a", "b"}) {
 		t.Errorf("scopes before were %v and %v", outer, inner)
 	}

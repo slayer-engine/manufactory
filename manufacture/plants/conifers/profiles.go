@@ -370,18 +370,18 @@ func (n NeedleProfile) verifiedReferences() ([]numbers.Number, error) {
 		if err != nil {
 			return nil, fmt.Errorf("unknown foliage reference %q", name)
 		}
-		if value.Kind != numbers.Measured || value.From == nil || value.From.Key != n.LengthSource {
+		if value.Kind() != numbers.Measured || value.From() == nil || value.From().Key() != n.LengthSource {
 			return nil, fmt.Errorf("foliage reference %q has a different source", name)
 		}
-		metres := value.Value
-		switch value.Unit {
+		metres := value.Value()
+		switch value.Unit() {
 		case "m":
 		case "cm":
 			metres /= 100
 		case "mm":
 			metres /= 1000
 		default:
-			return nil, fmt.Errorf("foliage reference %q has unsupported unit %q", name, value.Unit)
+			return nil, fmt.Errorf("foliage reference %q has unsupported unit %q", name, value.Unit())
 		}
 		if metres != n.Length[i] {
 			return nil, fmt.Errorf("foliage reference %q has a different value", name)
@@ -391,26 +391,27 @@ func (n NeedleProfile) verifiedReferences() ([]numbers.Number, error) {
 	return result, nil
 }
 
+// PickedNumber records a number authored directly in a conifer profile.
+type PickedNumber struct {
+	Name  string
+	Value float64
+	By    string
+}
+
 // Notes returns independent lists of measured and picked profile numbers.
-func (p Profile) Notes() (measured, picked []numbers.Number) {
+func (p Profile) Notes() (measured []numbers.Number, picked []PickedNumber) {
 	measured = append([]numbers.Number(nil), p.Needle.references...)
-	for i := range measured {
-		if measured[i].From != nil {
-			source := *measured[i].From
-			measured[i].From = &source
-		}
-	}
 	if p.Status == "picked" {
 		for name, value := range map[string]float64{"width": p.Needle.Width, "thickness": p.Needle.Thickness,
 			"spacing": p.Needle.Spacing, "angle": p.Needle.Angle, "rows": float64(p.Needle.Rows), "wood-sides": float64(p.Needle.WoodSides)} {
-			picked = append(picked, numbers.Number{Name: p.Kind + ".needle." + name, Value: value,
-				Kind: numbers.Picked, By: p.By + ", " + p.Date})
+			picked = append(picked, PickedNumber{Name: p.Kind + ".needle." + name, Value: value,
+				By: p.By + ", " + p.Date})
 		}
 	}
 	if p.Needle.LengthStatus == "picked" {
 		for i, suffix := range []string{"minimum", "maximum"} {
-			picked = append(picked, numbers.Number{Name: p.Kind + ".needle." + suffix, Value: p.Needle.Length[i],
-				Kind: numbers.Picked, By: p.By + ", " + p.Date})
+			picked = append(picked, PickedNumber{Name: p.Kind + ".needle." + suffix, Value: p.Needle.Length[i],
+				By: p.By + ", " + p.Date})
 		}
 	}
 	return measured, picked

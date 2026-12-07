@@ -38,7 +38,7 @@ func plantValue(name string) float64 {
 	if err != nil {
 		panic(err)
 	}
-	return value.Value
+	return value.Value()
 }
 
 var testPolicy = &Policy{Value: plantValue, Sow: sow}

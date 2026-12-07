@@ -22,13 +22,13 @@ func districtValue(name string) float64 {
 	if err != nil {
 		panic(err)
 	}
-	if !positive(number.Value) || (strings.HasSuffix(name, "-share") && number.Value >= 1) {
+	if !positive(number.Value()) || (strings.HasSuffix(name, "-share") && number.Value() >= 1) {
 		panic("manufacture: invalid district choice " + name)
 	}
 	count := name == "blocks-across" || name == "building-count" || name == "tree-prototypes"
-	if count && number.Value != math.Trunc(number.Value) {
+	if count && number.Value() != math.Trunc(number.Value()) {
 		panic("manufacture: fractional district count " + name)
 	}
 	noted(number)
-	return number.Value
+	return number.Value()
 }

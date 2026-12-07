@@ -22,7 +22,7 @@ func spacecraftValue(name string) float64 {
 		panic(err)
 	}
 	noted(value)
-	return value.Value
+	return value.Value()
 }
 
 // primaValue reads the authored dimensions of the PRIMA visual concept.

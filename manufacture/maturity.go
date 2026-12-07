@@ -85,7 +85,7 @@ func maturityOf(build func() map[string]maker, family string, kinds []string) ([
 	book := &ledger{read: map[string]map[string]numbers.Kind{}}
 	watching.Store(book)
 	defer watching.Store(nil)
-	defer research.Observe(func(number numbers.Number) { book.add(number) })()
+	defer research.Observe(func(number numbers.Number) { book.add(number.Name(), number.Kind()) })()
 	rows := build()
 	names := make([]string, 0, len(rows))
 	for name := range rows {
@@ -194,14 +194,14 @@ func (book *ledger) scope(kinds []string) (before []string) {
 }
 
 // add records one number against every kind now in scope.
-func (book *ledger) add(number numbers.Number) {
+func (book *ledger) add(number string, kind numbers.Kind) {
 	book.lock.Lock()
 	defer book.lock.Unlock()
 	for _, name := range book.whose {
 		if book.read[name] == nil {
 			book.read[name] = map[string]numbers.Kind{}
 		}
-		book.read[name][number.Name] = number.Kind
+		book.read[name][number] = kind
 	}
 }
 
@@ -224,7 +224,7 @@ func (book *ledger) names(name string) (measured, picked []string) {
 // noted tells a running report that a book of choices gave out a number.
 func noted(number *numbers.Number) {
 	if book := watching.Load(); book != nil {
-		book.add(*number)
+		book.add(number.Name(), number.Kind())
 	}
 }
 

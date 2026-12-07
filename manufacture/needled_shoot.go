@@ -29,7 +29,7 @@ func shootValue(name string) float64 {
 		panic(err)
 	}
 	noted(value)
-	return value.Value
+	return value.Value()
 }
 
 type shootPlan = conifers.Plan
@@ -91,9 +91,10 @@ func (store *shootStore) prototype(style, bin, variant int, detail string, folia
 }
 
 type shootConfig struct {
-	profile          shootProfile
-	store            *shootStore
-	measured, picked []numbers.Number
+	profile  shootProfile
+	store    *shootStore
+	measured []numbers.Number
+	picked   []conifers.PickedNumber
 }
 
 // NewConiferShoot constructs a loose shoot from the checked species profile.
