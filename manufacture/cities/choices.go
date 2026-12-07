@@ -103,14 +103,14 @@ func readChoices(file string, raw []byte) (map[string]numbers.Number, error) {
 	}
 	named := map[string]numbers.Number{}
 	for _, number := range book {
-		sides := strings.HasPrefix(number.Name, sidesPrefix)
-		if sides && (number.Value != math.Trunc(number.Value) ||
-			number.Value < leastSides) {
+		sides := strings.HasPrefix(number.Name(), sidesPrefix)
+		if sides && (number.Value() != math.Trunc(number.Value()) ||
+			number.Value() < leastSides) {
 			return nil, fmt.Errorf("cities: %s is %v, and a ring has a "+
-				"whole number of sides, at least %d", number.Name,
-				number.Value, leastSides)
+				"whole number of sides, at least %d", number.Name(),
+				number.Value(), leastSides)
 		}
-		named[number.Name] = number
+		named[number.Name()] = number
 	}
 	return named, nil
 }
@@ -125,7 +125,7 @@ func choice(name string) (float64, error) {
 	if !known {
 		return 0, fmt.Errorf("cities: no choice named %q", name)
 	}
-	return number.Value, nil
+	return number.Value(), nil
 }
 
 // sidesAt is how many flat sides a circle is cut into at a level.
@@ -188,12 +188,12 @@ func (reader *shareReader) of(name string) float64 {
 	if reader.trouble != nil {
 		return 0
 	}
-	if !known || !(number.Value >= 0 && number.Value <= 1) {
+	if !known || !(number.Value() >= 0 && number.Value() <= 1) {
 		reader.trouble = fmt.Errorf("cities: %s is missing, or not a share "+
 			"of the light from zero to one", name)
 		return 0
 	}
-	return number.Value
+	return number.Value()
 }
 
 // material is what a role is made of, as the data says, or why there is

@@ -35,7 +35,7 @@ func saucerValue(name string) float64 {
 		panic(err)
 	}
 	noted(value)
-	return value.Value
+	return value.Value()
 }
 
 // The saucer's slots beyond body, its hull.

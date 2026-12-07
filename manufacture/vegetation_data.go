@@ -132,5 +132,5 @@ func plantValue(name string) float64 {
 		panic(err)
 	}
 	noted(value)
-	return value.Value
+	return value.Value()
 }

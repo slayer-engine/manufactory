@@ -27,5 +27,5 @@ func groundValue(name string) float64 {
 		panic(err)
 	}
 	noted(number)
-	return number.Value
+	return number.Value()
 }

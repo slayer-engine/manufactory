@@ -35,7 +35,7 @@ func TestMaturityReportCoversTheWholeTable(t *testing.T) {
 		}
 		for _, name := range one.Measured {
 			number, err := measured.Get(name)
-			if err != nil || number.Kind != numbers.Measured || number.From == nil {
+			if err != nil || number.Kind() != numbers.Measured || number.From() == nil {
 				t.Errorf("%s: %s is listed as measured: %v", one.Name, name, err)
 			}
 		}

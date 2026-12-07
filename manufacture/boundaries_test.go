@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"errors"
-	"slices"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -78,13 +78,20 @@ func TestShootChoiceFailuresRetainTheirActualParserOrNameCause(t *testing.T) {
 func changedShootChoice(t *testing.T, name string, value float64) {
 	t.Helper()
 	previous := shootNumbers
-	shootNumbers = slices.Clone(shootNumbers)
 	t.Cleanup(func() { shootNumbers = previous })
-	number, err := shootNumbers.Get(name)
+	text := string(shootChoices)
+	marker := "- name: " + name + "\n    value: "
+	before, tail, found := strings.Cut(text, marker)
+	if !found {
+		t.Fatalf("missing shoot choice %s", name)
+	}
+	_, after, _ := strings.Cut(tail, "\n")
+	changed := fmt.Sprintf("%s%s%g\n%s", before, marker, value, after)
+	book, err := numbers.Read("shoot-test.yml", []byte(changed))
 	if err != nil {
 		t.Fatal(err)
 	}
-	number.Value = value
+	shootNumbers = book
 	previousCache := map[any]any{}
 	shootPrototypes.Range(func(key, value any) bool {
 		previousCache[key] = value

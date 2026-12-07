@@ -1,6 +1,9 @@
 package conifers
 
-import "testing"
+import (
+	"github.com/janearc/puzzlemouth/numbers"
+	"testing"
+)
 
 func TestSelectedProfilesAndSourcesAreIndependent(t *testing.T) {
 	book, err := Read("conifers.yaml", Embedded(), func(string) float64 { return .4 }, 1e6)
@@ -17,19 +20,19 @@ func TestSelectedProfilesAndSourcesAreIndependent(t *testing.T) {
 	}
 	shootJoint := first.Shoots.Wear.Joints[0]
 	measured, _ := first.Notes()
-	if len(measured) == 0 || measured[0].From == nil {
+	if len(measured) == 0 || measured[0].From() == nil {
 		t.Fatal("missing measured source")
 	}
-	source := measured[0].From.Key
+	source := measured[0].From().Key()
 	first.Trunk.Joints[0][0]++
 	first.Shoots.Wear.Joints[0][1]++
-	measured[0].From.Key = "changed"
+	measured[0] = numbers.Number{}
 	again, _, err := book.Select("coast-redwood")
 	if err != nil {
 		t.Fatal(err)
 	}
 	more, _ := again.Notes()
-	if again.Trunk.Joints[0] != joint || again.Shoots.Wear.Joints[0] != shootJoint || more[0].From.Key != source {
+	if again.Trunk.Joints[0] != joint || again.Shoots.Wear.Joints[0] != shootJoint || more[0].From().Key() != source {
 		t.Fatal("caller changed the checked family book")
 	}
 }

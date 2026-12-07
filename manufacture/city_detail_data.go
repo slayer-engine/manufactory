@@ -40,8 +40,8 @@ func checkCityDetailChoices(book map[string]*numbers.Number) error {
 		if strings.Contains(cityDetailCounts, name) {
 			unit = ""
 		}
-		if number == nil || number.Unit != unit || (unit == "" &&
-			number.Value != math.Trunc(number.Value)) {
+		if number == nil || number.Unit() != unit || (unit == "" &&
+			number.Value() != math.Trunc(number.Value())) {
 			return fmt.Errorf("manufacture: city choice %s has missing "+
 				"or invalid units/count", name)
 		}
@@ -49,7 +49,7 @@ func checkCityDetailChoices(book map[string]*numbers.Number) error {
 	if book["sill-share"] == nil {
 		return fmt.Errorf("manufacture: missing city share sill")
 	}
-	value := func(name string) float64 { return book[name].Value }
+	value := func(name string) float64 { return book[name].Value() }
 	for _, fits := range cityDetailFits(value) {
 		if !fits {
 			return fmt.Errorf("manufacture: street-level city parts do " +

@@ -28,7 +28,7 @@ func voyagerTestNumber(t *testing.T, name string) float64 {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return number.Value
+	return number.Value()
 }
 
 // voyagerSeed is the seed the Voyager tests sow.

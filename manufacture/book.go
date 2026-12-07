@@ -128,11 +128,11 @@ func readScalars(file string, raw []byte, units bookUnitsByName,
 	read, err := numbers.Read(file, raw)
 	named := map[string]numbers.Number{}
 	for _, number := range read {
-		if refusal := units.judge(number.Unit, number.Value); refusal != nil {
+		if refusal := units.judge(number.Unit(), number.Value()); refusal != nil {
 			err = errors.Join(err, fmt.Errorf("%s: %s %w", file,
-				number.Name, refusal))
+				number.Name(), refusal))
 		}
-		named[number.Name] = number
+		named[number.Name()] = number
 	}
 	return named, err
 }
@@ -258,7 +258,7 @@ func (ask *asking) number(name string) float64 {
 	if !held {
 		ask.missing = append(ask.missing, name)
 	}
-	return number.Value
+	return number.Value()
 }
 
 // count is a number that is whole, which the book has checked it is.

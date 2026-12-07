@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"fmt"
+	"github.com/janearc/puzzlemouth/numbers"
 	"github.com/janearc/slayer/manufacture/plants/conifers"
 )
 
@@ -87,7 +88,9 @@ func noteConiferFoliage(config *shootConfig) {
 	for i := range config.measured {
 		noted(&config.measured[i])
 	}
-	for i := range config.picked {
-		noted(&config.picked[i])
+	if book := watching.Load(); book != nil {
+		for _, picked := range config.picked {
+			book.add(picked.Name, numbers.Picked)
+		}
 	}
 }

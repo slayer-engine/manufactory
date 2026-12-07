@@ -25,11 +25,11 @@ func readCityChoices(raw []byte) (map[string]*numbers.Number, error) {
 	indexed := map[string]*numbers.Number{}
 	for i := range book {
 		number := &book[i]
-		if !positive(number.Value) || (number.Unit != "" && number.Unit != "m") ||
-			(strings.HasSuffix(number.Name, "-share") && number.Value >= 1) {
-			return nil, fmt.Errorf("manufacture: invalid city choice %s", number.Name)
+		if !positive(number.Value()) || (number.Unit() != "" && number.Unit() != "m") ||
+			(strings.HasSuffix(number.Name(), "-share") && number.Value() >= 1) {
+			return nil, fmt.Errorf("manufacture: invalid city choice %s", number.Name())
 		}
-		indexed[number.Name] = number
+		indexed[number.Name()] = number
 	}
 	if err := checkCityChoices(indexed); err != nil {
 		return nil, err
@@ -47,7 +47,7 @@ func cityValue(name string) float64 {
 		panic("manufacture: missing city choice " + name)
 	}
 	noted(number)
-	return number.Value
+	return number.Value()
 }
 
 // cityRange picks between two authored dimensional endpoints.
@@ -77,34 +77,34 @@ func checkCityChoices(book map[string]*numbers.Number) error {
 		if strings.Contains(" "+dimensional+" ", " "+name+" ") {
 			unit = "m"
 		}
-		if number == nil || number.Unit != unit ||
-			(unit == "" && number.Value != math.Trunc(number.Value)) {
+		if number == nil || number.Unit() != unit ||
+			(unit == "" && number.Value() != math.Trunc(number.Value())) {
 			return fmt.Errorf("manufacture: city choice %s has missing or invalid units/count", name)
 		}
 	}
 	shares := "podium-height shaft-width shaft-height crown-width crown-base " +
 		"crown-height crown-roof glazing-width glazing-depth island-radius"
 	for _, name := range strings.Fields(shares) {
-		if book[name+"-share"] == nil || book[name+"-share"].Unit != "" {
+		if book[name+"-share"] == nil || book[name+"-share"].Unit() != "" {
 			return fmt.Errorf("manufacture: missing city share %s", name)
 		}
 	}
-	projection := book["glazing-offset"].Value +
-		book["glazing-thickness"].Value/2
-	width := math.Max(book["width-max"].Value, book["depth-max"].Value)
-	if width+2*projection > book["minimum-lot"].Value ||
-		book["roof-seat"].Value >= book["roof-thickness"].Value ||
-		book["roof-seat"].Value >= book["gable-rise"].Value {
+	projection := book["glazing-offset"].Value() +
+		book["glazing-thickness"].Value()/2
+	width := math.Max(book["width-max"].Value(), book["depth-max"].Value())
+	if width+2*projection > book["minimum-lot"].Value() ||
+		book["roof-seat"].Value() >= book["roof-thickness"].Value() ||
+		book["roof-seat"].Value() >= book["gable-rise"].Value() {
 		return fmt.Errorf("manufacture: city building envelope exceeds its lot or roof")
 	}
 	for _, name := range []string{"width", "depth", "storey", "house-floors",
 		"apartment-floors", "tower-floors"} {
-		if book[name+"-min"].Value > book[name+"-max"].Value {
+		if book[name+"-min"].Value() > book[name+"-max"].Value() {
 			return fmt.Errorf("manufacture: reversed city range %s", name)
 		}
 	}
-	if book["chunk-faces"].Value > mostFaces || book["chunk-faces"].Value < 256 ||
-		book["population-limit"].Value > 100_000 || book["tower-floors-max"].Value > 64 {
+	if book["chunk-faces"].Value() > mostFaces || book["chunk-faces"].Value() < 256 ||
+		book["population-limit"].Value() > 100_000 || book["tower-floors-max"].Value() > 64 {
 		return fmt.Errorf("manufacture: city recipe exceeds construction budgets")
 	}
 	return checkCityDetailChoices(book)
