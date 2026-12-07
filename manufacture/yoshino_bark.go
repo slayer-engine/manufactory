@@ -22,7 +22,11 @@ func (b yoshinoBark) Within(p maths.Vec, footprint float64) maths.Light {
 	lenticel := b.lenticel(p, footprint)
 	grain := noise.Gradient(b.seed+7, p.X*53, p.Y*89, p.Z*53) * texture.Detail(footprint, .011)
 	skin := noise.Gradient(b.seed+11, p.X*30, p.Y*49, p.Z*30) * texture.Detail(footprint, .023)
-	return colour.Scale(.85 * (1 + .28*skin + .35*grain - .62*lenticel))
+	// a deep lenticel over dark grain and skin darkens the bark to black
+	// and no further: with all the detail shown, at a fine footprint, the
+	// sum alone fell a tenth below nought, and the seawall's cherries at 4
+	// rays a pixel were painted over a colour below black (2026-12-07)
+	return colour.Scale(.85 * max(0, 1+.28*skin+.35*grain-.62*lenticel))
 }
 
 // lenticel combines the bark’s large and fine lenticel textures.
