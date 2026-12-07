@@ -95,7 +95,7 @@ func zappyValue(read numbers.Numbers, name string) float64 {
 	if err != nil {
 		panic(err)
 	}
-	return number.Value
+	return number.Value()
 }
 
 // Lantern is the lantern that draws the beamed one: its star and glass
