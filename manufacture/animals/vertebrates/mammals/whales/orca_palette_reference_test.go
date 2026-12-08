@@ -14,6 +14,8 @@ import (
 
 // Captured on Darwin/arm64 with Go 1.27.3 from the unchanged 51aa4df1
 // material and texture, before the palette moved into the whale profile.
+// Taken again 2026-12-08 at 33fc88797: the mouth closed over its teeth
+// (ddf12ab99) and the lips became a black seam (38c3f5fc3), by design.
 func TestOrcaPaletteKeepsHistoricalMaterialAndTexture(t *testing.T) {
 	profile, ok := Default().Get("orca")
 	if !ok {
@@ -46,7 +48,7 @@ func TestOrcaPaletteKeepsHistoricalMaterialAndTexture(t *testing.T) {
 	for i := 0; i < len(points); i += max(1, len(points)/512) {
 		sample(points[i])
 	}
-	const want = "e2ff3dbea34fd745fa9a39a0d3909e3c499548866d9a29a91bffac7e923e5d59"
+	const want = "b45b5229d0dc5ba9a16ae36e8de8ff2ee9d8374eac368468c690bc19da99aa16"
 	if got := fmt.Sprintf("%x", h.Sum(nil)); got != want {
 		t.Fatalf("material and texture %s, want %s", got, want)
 	}
