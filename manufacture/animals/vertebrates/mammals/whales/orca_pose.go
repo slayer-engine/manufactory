@@ -129,11 +129,16 @@ func orcaStroke(bones *skeleton.Skeleton, phase, beat float64) skeleton.Pose {
 		if region != "L" && region != "Ca" || share == 0 {
 			continue
 		}
-		angle := beat * share *
-			math.Sin(phase+orcaSwimLag*(orcaSwimFrom-x))
+		angle := beat * share * orcaWaveAt(phase, x)
 		pose = pose.With(bone.Name(), skeleton.NewTurn(orcaAcross, angle))
 	}
 	return pose
+}
+
+// orcaWaveAt is the wave's height, from -1 to 1, at phase for a joint at
+// x. A joint behind trails one in front, so the crest runs to the tail.
+func orcaWaveAt(phase, x float64) float64 {
+	return math.Sin(phase - orcaSwimLag*(orcaSwimFrom-x))
 }
 
 // The spy-hop: the animal upright in the water with its head raised
