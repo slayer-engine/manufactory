@@ -103,7 +103,7 @@ func (v *Voxels) Performing(m Move) (voxel.Set, error) {
 	motion := func(home voxel.Home, at time.Duration) voxel.Pose {
 		return v.posesAt(m, act, at)[v.index[[3]int{home.X, home.Y, home.Z}]]
 	}
-	return voxel.Set{Grid: v.grid, Motion: motion}, nil
+	return voxel.NewSet(v.grid, motion), nil
 }
 
 // posesAt is every voxel's pose a moment into a move, worked out once for
