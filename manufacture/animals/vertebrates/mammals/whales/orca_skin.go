@@ -18,7 +18,7 @@ const (
 	orcaMouthLow    = .33  // how far below the head's centre the line runs
 	orcaMouthLift   = .05  // how far the line turns up at the corner
 	orcaMouthWidth  = .02  // half width of the lip groove
-	orcaMouthDepth  = .03  // depth of the lip groove
+	orcaMouthDepth  = .01  // depth of the seam where the closed lips meet
 	orcaTeethFirst  = 2.22 // x of the rearmost tooth
 	orcaTeethStep   = .065 // spacing of teeth along the jaw
 	orcaTeethCount  = 12   // teeth a side, upper and lower in turn: 6 a jaw
@@ -512,7 +512,8 @@ func (paint orca05Paint) At(p maths.Vec) maths.Light {
 	}
 	marks := math.Max(model.orcaRakeMark(p), model.orcaScarMark(p))
 	colour = orcaMix(colour, palette.Pale, orcaMarkPigment*marks)
-	colour = orcaMix(colour, palette.Gum, orcaStep(.01, .02, model.orcaMouth(p)))
+	// the closed lips meet in a black seam; no gum shows
+	colour = orcaMix(colour, palette.Black, orcaStep(orcaMouthDepth/3, 2*orcaMouthDepth/3, model.orcaMouth(p)))
 	colour = orcaMix(colour, palette.Pupil, orcaStep(.01, .025, model.orcaBlowhole(p)))
 	colour = orcaMix(colour, palette.Ivory, 1-orcaStep(.002, orcaToothShows, model.orcaTeeth(p)))
 	return model.orcaEyeColour(p, colour, palette)

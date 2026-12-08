@@ -145,6 +145,22 @@ func TestAClosedMouthHidesItsTeeth(t *testing.T) {
 	}
 }
 
+// TestAClosedMouthIsABlackSeam checks that the closed lips meet in a
+// black seam, as a living orca's do, and show no gum: the paint at the
+// floor of the lip line, midway along the mouth, is the black.
+func TestAClosedMouthIsABlackSeam(t *testing.T) {
+	profile, _ := Default().Get("orca")
+	paint := orca05Paint{model: defaultOrcaModel(), palette: profile.Palette}
+	const midway = 2.6
+	line := orcaMouthLine(midway)
+	s := orcaTrunkProfile().at(midway)
+	floor := s.wide*math.Sqrt(1-(line-s.centre)*(line-s.centre)/(s.high*s.high)) - orcaMouthDepth
+	got, black := paint.At(maths.V(midway, line, floor)), profile.Palette.Black
+	if math.Abs(got.R-black.R)+math.Abs(got.G-black.G)+math.Abs(got.B-black.B) > 1e-9 {
+		t.Errorf("the lip line midway is %v, want the black %v", got, black)
+	}
+}
+
 // Anti-test: there is no tooth past the last one along a side.
 
 func TestOrcaHasNoToothPastTheLast(t *testing.T) {
