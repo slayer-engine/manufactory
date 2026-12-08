@@ -126,6 +126,25 @@ func TestOrcaTeethAreCones(t *testing.T) {
 	}
 }
 
+// TestAClosedMouthHidesItsTeeth checks that the lips cover every tooth:
+// walking out from a tooth across the mouth line to the skin, the skin
+// there lies further from the tooth than its ivory paint reaches, so no
+// tooth shows or shapes the closed mouth.
+func TestAClosedMouthHidesItsTeeth(t *testing.T) {
+	for index := range orcaTeethCount {
+		across := orcaTeethFirst + float64(index)*orcaTeethStep
+		line := orcaMouthLine(across)
+		s := orcaTrunkProfile().at(across)
+		z := s.wide*math.Sqrt(1-(line-s.centre)*(line-s.centre)/(s.high*s.high)) - orcaToothSink
+		for orcaField(maths.V(across, line, z)) < 0 {
+			z += .001
+		}
+		if gap := orcaTeeth(maths.V(across, line, z)); gap <= orcaToothShows {
+			t.Errorf("tooth %d: the skin over it is %.4f from it, within the %.3f its paint shows at", index, gap, orcaToothShows)
+		}
+	}
+}
+
 // Anti-test: there is no tooth past the last one along a side.
 
 func TestOrcaHasNoToothPastTheLast(t *testing.T) {

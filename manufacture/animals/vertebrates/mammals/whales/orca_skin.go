@@ -25,7 +25,12 @@ const (
 	orcaToothRadius = .014 // radius of a tooth at its base
 	orcaToothHeight = .034 // height of a tooth
 	orcaToothRoot   = .018 // distance of a tooth's base from the mouth line
-	orcaToothSink   = .012 // how far a tooth stands inside the skin surface
+	orcaToothShows  = .006 // how near a tooth the skin is painted ivory
+	orcaLipCover    = .02  // how much closed lip lies over a tooth's outer side
+	// how far a tooth's axis stands inside the uncut skin: under the lip
+	// groove, its radius, and the lip over it, so a closed mouth shows no
+	// tooth
+	orcaToothSink = orcaMouthDepth + orcaToothRadius + orcaLipCover
 )
 
 // orcaMouthLine is the height of the mouth line at x.
@@ -61,15 +66,17 @@ func (model *orcaModel) orcaTeeth(p maths.Vec) float64 {
 		return orcaFar
 	}
 	s := model.orcaTrunkProfile().at(p.X)
-	if math.Abs(p.Z)/s.wide < .6 {
-		return orcaFar
-	}
 	index := math.Round((p.X - orcaTeethFirst) / orcaTeethStep)
 	index = math.Min(math.Max(index, 0), orcaTeethCount-1)
 	across := orcaTeethFirst + index*orcaTeethStep
 	line := model.orcaMouthLine(across)
 	sideways := math.Sqrt(math.Max(0, 1-(line-s.centre)*(line-s.centre)/
 		(s.high*s.high))) * s.wide
+	// nearer the midline than a tooth's inner side by a tooth's height,
+	// no tooth is near
+	if math.Abs(p.Z) < sideways-orcaToothSink-orcaToothRadius-orcaToothHeight {
+		return orcaFar
+	}
 	direction := 1.
 	if int(index)%2 == 0 {
 		direction = -1
@@ -507,7 +514,7 @@ func (paint orca05Paint) At(p maths.Vec) maths.Light {
 	colour = orcaMix(colour, palette.Pale, orcaMarkPigment*marks)
 	colour = orcaMix(colour, palette.Gum, orcaStep(.01, .02, model.orcaMouth(p)))
 	colour = orcaMix(colour, palette.Pupil, orcaStep(.01, .025, model.orcaBlowhole(p)))
-	colour = orcaMix(colour, palette.Ivory, 1-orcaStep(.002, .006, model.orcaTeeth(p)))
+	colour = orcaMix(colour, palette.Ivory, 1-orcaStep(.002, orcaToothShows, model.orcaTeeth(p)))
 	return model.orcaEyeColour(p, colour, palette)
 }
 
