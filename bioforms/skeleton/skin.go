@@ -26,6 +26,13 @@ type SkinInput struct {
 	Blend  SkinBlend
 }
 
+// WeighByRest is a weighing that goes by where a point rests alone, such
+// as Nearness over a set of holders, as the Weigh of a SkinInput, which
+// is also given the point's index and does without it here.
+func WeighByRest(weigh func(rest maths.Vec) []Influence) func(index int, rest maths.Vec) []Influence {
+	return func(_ int, rest maths.Vec) []Influence { return weigh(rest) }
+}
+
 type skinPoint struct {
 	rest maths.Vec
 	hold []Influence

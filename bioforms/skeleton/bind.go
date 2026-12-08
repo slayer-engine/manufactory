@@ -23,7 +23,7 @@ func (skeleton *Skeleton) Holders(names []string,
 	for _, name := range names {
 		at, found := skeleton.Find(name)
 		if !found {
-			return nil, fmt.Errorf("%w: %s", errNoBone, name)
+			return nil, fmt.Errorf("%w: %s", ErrNoBone, name)
 		}
 		bone := skeleton.bones[at]
 		line := []maths.Vec{bone.head, bone.tail}

@@ -61,12 +61,12 @@ func TestATurnPastItsJointIsRefused(t *testing.T) {
 	made, joints := jointedArm(t)
 	for _, angle := range [...]float64{-.1, 1.1, math.NaN()} {
 		_, err := joints.Turned(made, Pose{}, "lower", angle, 0, 0)
-		if !errors.Is(err, errPastJoint) {
+		if !errors.Is(err, ErrPastJoint) {
 			t.Fatalf("flex %v gave %v", angle, err)
 		}
 	}
 	if _, err := joints.Turned(made, Pose{}, "lower", 0, .1,
-		0); !errors.Is(err, errPastJoint) {
+		0); !errors.Is(err, ErrPastJoint) {
 		t.Fatalf("a hinge bent sideways: %v", err)
 	}
 }
@@ -74,11 +74,11 @@ func TestATurnPastItsJointIsRefused(t *testing.T) {
 func TestATurnOfABoneWithNoRangeOrNotHereIsRefused(t *testing.T) {
 	made, _ := jointedArm(t)
 	if _, err := (Joints{}).Turned(made, Pose{}, "upper", 0, 0,
-		0); !errors.Is(err, errUnjointed) {
+		0); !errors.Is(err, ErrUnjointed) {
 		t.Fatalf("a bone with no range gave %v", err)
 	}
 	if _, err := (Joints{}).Turned(made, Pose{}, "wing", 0, 0,
-		0); !errors.Is(err, errNoBone) {
+		0); !errors.Is(err, ErrNoBone) {
 		t.Fatalf("a bone not here gave %v", err)
 	}
 }
@@ -110,7 +110,7 @@ func TestHoldersFollowTheirBonesAndRefuseStrangers(t *testing.T) {
 		t.Fatalf("the elbow's turn left the skin at %v", moved)
 	}
 	if _, err := made.Holders([]string{"wing"}, nil,
-		.1); !errors.Is(err, errNoBone) {
+		.1); !errors.Is(err, ErrNoBone) {
 		t.Fatalf("a bone not here gave %v", err)
 	}
 	if _, err := made.Holders([]string{"upper"}, nil,

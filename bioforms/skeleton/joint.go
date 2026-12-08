@@ -23,10 +23,16 @@ const (
 // cosine, before its axes are measured from the world's x instead.
 const alongUp = .95
 
+// The skeleton's refusals of a turn, and of a bone it has not, as values
+// to match with errors.Is; each error returned wraps one, whose message
+// it keeps.
 var (
-	errUnjointed = errors.New("skeleton: a bone has no joint range")
-	errPastJoint = errors.New("skeleton: a turn is past its joint")
-	errNoBone    = errors.New("skeleton: no such bone")
+	// ErrUnjointed is a turn of a bone that has no joint range.
+	ErrUnjointed = errors.New("skeleton: a bone has no joint range")
+	// ErrPastJoint is a turn past its joint's range.
+	ErrPastJoint = errors.New("skeleton: a turn is past its joint")
+	// ErrNoBone is a bone the skeleton does not have.
+	ErrNoBone = errors.New("skeleton: no such bone")
 )
 
 // Joint is how far a bone may turn at its head from rest, in radians,
@@ -57,7 +63,7 @@ func (joint Joint) allows(turn [jointAxes]float64) error {
 		low, high := joint.low[axis], joint.high[axis]
 		if math.IsNaN(angle) || angle < low || angle > high {
 			return fmt.Errorf("%w: axis %d turn %.3g outside [%.3g, %.3g]",
-				errPastJoint, axis, angle, low, high)
+				ErrPastJoint, axis, angle, low, high)
 		}
 	}
 	return nil
@@ -97,11 +103,11 @@ func (joints Joints) Turned(skeleton *Skeleton, pose Pose, name string,
 ) (Pose, error) {
 	at, found := skeleton.Find(name)
 	if !found {
-		return pose, fmt.Errorf("%w: %s", errNoBone, name)
+		return pose, fmt.Errorf("%w: %s", ErrNoBone, name)
 	}
 	joint, jointed := joints.ranges[name]
 	if !jointed {
-		return pose, fmt.Errorf("%w: %s", errUnjointed, name)
+		return pose, fmt.Errorf("%w: %s", ErrUnjointed, name)
 	}
 	if err := joint.allows([jointAxes]float64{flex, bend,
 		twist}); err != nil {

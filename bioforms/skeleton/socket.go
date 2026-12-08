@@ -24,7 +24,7 @@ type Socket struct {
 func (skeleton *Skeleton) NewSocket(bone string, offset maths.Subspace) (Socket, error) {
 	index, found := skeleton.Find(bone)
 	if !found {
-		return Socket{}, fmt.Errorf("%w: %s", errNoBone, bone)
+		return Socket{}, fmt.Errorf("%w: %s", ErrNoBone, bone)
 	}
 	offset.Origin = skeleton.Bone(index).Head().Add(offset.Origin)
 	if !rigidSkinFrame(NewFrame(offset.Orientation, offset.Origin)) ||
@@ -39,7 +39,7 @@ func (skeleton *Skeleton) NewSocket(bone string, offset maths.Subspace) (Socket,
 func (socket Socket) Place(frames BoneFrames) (maths.Subspace, error) {
 	frame, found := frames.Frame(socket.bone)
 	if !found {
-		return maths.Subspace{}, fmt.Errorf("%w: %s", errNoBone, socket.bone)
+		return maths.Subspace{}, fmt.Errorf("%w: %s", ErrNoBone, socket.bone)
 	}
 	placement := frame.Place(socket.rest)
 	if !placement.Origin.Finite() {
