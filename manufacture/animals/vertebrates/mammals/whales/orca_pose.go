@@ -114,6 +114,12 @@ const (
 // orcaSwimPose is the skeleton at phase of the swim: each lumbar and
 // caudal turned about the across axis at its head.
 func orcaSwimPose(bones *skeleton.Skeleton, phase float64) skeleton.Pose {
+	return orcaStroke(bones, phase, orcaSwimTurn)
+}
+
+// orcaStroke is the swim's wave of bending at phase with largest turn
+// beat: a harder stroke than the swim's is the same wave, turned further.
+func orcaStroke(bones *skeleton.Skeleton, phase, beat float64) skeleton.Pose {
 	pose := skeleton.Pose{}
 	for i := 0; i < bones.Len(); i++ {
 		bone := bones.Bone(i)
@@ -123,7 +129,7 @@ func orcaSwimPose(bones *skeleton.Skeleton, phase float64) skeleton.Pose {
 		if region != "L" && region != "Ca" || share == 0 {
 			continue
 		}
-		angle := orcaSwimTurn * share *
+		angle := beat * share *
 			math.Sin(phase+orcaSwimLag*(orcaSwimFrom-x))
 		pose = pose.With(bone.Name(), skeleton.NewTurn(orcaAcross, angle))
 	}

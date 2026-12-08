@@ -221,8 +221,15 @@ func (model *orcaModel) orcaBones(at maths.Subspace) ([]thing.Thing, error) {
 	if err != nil {
 		return nil, err
 	}
-	points, faces := bones.Draw(bones.Frames(skeleton.Pose{}),
-		model.orcaForms(bones))
+	return model.orcaBonesPosed(bones, skeleton.Pose{}, at)
+}
+
+// orcaBonesPosed is the skeleton drawn in pose, placed at at, so the
+// bones can be shown beside the skin they carry.
+func (model *orcaModel) orcaBonesPosed(bones *skeleton.Skeleton, pose skeleton.Pose,
+	at maths.Subspace,
+) ([]thing.Thing, error) {
+	points, faces := bones.Draw(bones.Frames(pose), model.orcaForms(bones))
 	normals := geometry.UnitNormals(points, faces)
 	drawn, err := mesh.New(points, faces, normals, true)
 	if err != nil {
