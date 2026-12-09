@@ -13,6 +13,9 @@ import (
 
 // These digests were captured from the three registered orca recipes before
 // their profile migration, on Darwin/ARM64 at the committed checkout.
+// Swim and spy-hop taken again 2026-12-08: the mouth closed over its
+// teeth (ddf12ab99) and the swim wave runs to the tail (a4be43eff), both
+// by design; the bones are unchanged.
 func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
 		t.Skip("geometry witnesses were captured on Darwin/ARM64")
@@ -25,8 +28,8 @@ func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 		pose, representation, digest string
 		timed                        bool
 	}{
-		{"swim", "", "540dc692bbb6430cbfe0b45de2abd7f78dc325cd3f2c1cad64820d718fc1ce55", true},
-		{"spy-hop", "", "e061c88a810be524982a0476ebd28b74fd0b34bb0dacf5bf5b6dd27980b747de", false},
+		{"swim", "", "cdb17733522fe23313409f93a09adedb23272883b311cef11c12ffb311f41a74", true},
+		{"spy-hop", "", "e6d0f5106c28b33a9d6f14b183ec7117d3f7b84e0074b68c7c35dcd2c7f5d9e7", false},
 		{"", "bones", "eb7a0757e679eaa12d9f068ff6a0bfde81db4a274b5c886e7839e4817653173e", false},
 	} {
 		row, err := book.NewWhale("orca", tc.pose, tc.representation)
@@ -48,7 +51,7 @@ func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := referenceDigest(t, later); got != "4c30ca1ee5759b67dac76d96efb67f9f225b00411dda328a16e3ba7dd1ddb5cc" {
+			if got := referenceDigest(t, later); got != "a2a791b3949ffb512bcb36a82c26bb30331c36dc4206afbbf806e39c2ccde3d2" {
 				t.Errorf("swim at 750 ms: %s", got)
 			}
 		}
@@ -128,7 +131,7 @@ func TestWhaleProfileControlsSwimAndSheen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := referenceDigest(t, made); got != "4c30ca1ee5759b67dac76d96efb67f9f225b00411dda328a16e3ba7dd1ddb5cc" {
+	if got := referenceDigest(t, made); got != "a2a791b3949ffb512bcb36a82c26bb30331c36dc4206afbbf806e39c2ccde3d2" {
 		t.Errorf("longer cycle did not change phase: %s", got)
 	}
 	if len(made.native) != 1 || made.native[0].Material.Satin != .4 {
