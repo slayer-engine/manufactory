@@ -5,10 +5,10 @@ import (
 
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/crocodylians"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pliosaurs"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pterosaurs"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/crocodylians"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/pliosaurs"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/pterosaurs"
 )
 
 // ReptileProfiles selects the separate authored pliosaur, crocodylian and

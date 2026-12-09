@@ -1,12 +1,12 @@
 package whales
 
 import (
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 	"math"
 	"sync"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals"
 )
 
 // The mouth, the teeth, the blowhole, the eyes and the belly slits.

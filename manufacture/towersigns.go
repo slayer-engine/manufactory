@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufacture/cities"
+import "github.com/janearc/slayer/manufactory/manufacture/cities"
 
 // signSalt is mixed into the seed of the signs a tower carries, so that
 // what they say is another draw than the tower's own.

@@ -1,10 +1,10 @@
 package whales
 
 import (
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals"
 )
 
 // Existing anatomical witnesses use the embedded orca, while profile tests

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/profilecheck"
+	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
 )
 
 func TestExternalPlantProfilesConstructSpeciesWithoutRegistry(t *testing.T) {

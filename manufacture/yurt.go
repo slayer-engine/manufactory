@@ -5,7 +5,7 @@ import (
 
 	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // yurtRow is the kind yurt: a Mongolian ger, drawn by package cities from

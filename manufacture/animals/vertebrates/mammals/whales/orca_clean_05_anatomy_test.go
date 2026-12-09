@@ -1,13 +1,13 @@
 package whales
 
 import (
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // TestOrcaFieldHoldsTheNamedParts checks that the field is solid where

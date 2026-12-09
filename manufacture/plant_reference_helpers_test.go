@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufacture/plants/conifers"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
 )
 
 // defaultShootProfile reads the same species data as the default kinds.

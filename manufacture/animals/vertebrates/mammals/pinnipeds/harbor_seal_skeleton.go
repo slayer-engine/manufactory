@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // Rest stations of the column on the rig's X axis, in metres, and the

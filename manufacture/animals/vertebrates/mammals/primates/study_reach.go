@@ -3,8 +3,8 @@ package primates
 import (
 	"time"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // The times of the studio reach, from the start of the clip.

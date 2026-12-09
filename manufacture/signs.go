@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufacture/cities"
+import "github.com/janearc/slayer/manufactory/manufacture/cities"
 
 // signRow is a kind that is one sign, on its own: a roof sign standing on
 // its posts, a screen, or a blade sign hanging from a bracket at its

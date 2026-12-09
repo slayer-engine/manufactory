@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/janearc/slayer/bioforms/ocular"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/bioforms/ocular"
 )
 
 // TestStudyMakesSkinEyesAndGroom checks that the neutral study is a skin,

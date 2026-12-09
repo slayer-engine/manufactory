@@ -8,7 +8,7 @@ import (
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 func TestHatzGargoyleStandsInAnActualRoofBerth(t *testing.T) {

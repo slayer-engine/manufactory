@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/plants/cereals"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/cereals"
 )
 
 // maize is the kind of the carried book's maize.

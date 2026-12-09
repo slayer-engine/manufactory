@@ -8,8 +8,8 @@ import (
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/manufacture/branching"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // plantBlade attaches a physical blade to a twig or rosette.

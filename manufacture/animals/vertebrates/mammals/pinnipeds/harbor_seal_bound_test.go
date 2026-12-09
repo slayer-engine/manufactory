@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 func sealRigOnBonesForTest(t *testing.T) *SealRig {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 func sealBonesForTest(t *testing.T) *sealBones {

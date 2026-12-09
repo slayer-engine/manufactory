@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // madeAtDetail is a kind made at a detail level by a kind that makes it

@@ -6,7 +6,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
 )
 
 // The fish: one maker for every bony fish the data gives, each species a

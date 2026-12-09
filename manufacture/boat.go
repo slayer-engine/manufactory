@@ -9,7 +9,7 @@ import (
 	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/profilecheck"
+	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
 )
 
 // The boats of a bay: a sampan, a steel inshore fishing boat and a

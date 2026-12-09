@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/dinosaurs/sauropods"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/dinosaurs/sauropods"
 )
 
 func TestSauropodAnimalBookSelectsEachProfileAndRejectsOptions(t *testing.T) {

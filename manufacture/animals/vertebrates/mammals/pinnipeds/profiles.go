@@ -3,8 +3,8 @@ package pinnipeds
 import (
 	_ "embed"
 	"fmt"
-	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/manufacture/profilecheck"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
 	"gopkg.in/yaml.v3"
 	"maps"
 	"math"

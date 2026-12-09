@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/bioforms/mosasaurus"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/janearc/slayer/manufactory/bioforms/mosasaurus"
 )
 
 // MosasaurSkin is a new skin for the older mosasaur's skeleton and rig.

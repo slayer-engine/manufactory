@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals/pinnipeds"
 )
 
 var pinnipedProfilesRaw = pinnipeds.Embedded()

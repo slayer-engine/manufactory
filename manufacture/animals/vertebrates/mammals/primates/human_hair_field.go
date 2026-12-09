@@ -3,8 +3,8 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/bioforms/hair"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/bioforms/hair"
 )
 
 // mediumTangentField builds the medium groom’s scalp tangent field and optional part barrier.

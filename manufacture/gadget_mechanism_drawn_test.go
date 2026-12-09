@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // drawnSides is how many sides round the tests cut a drawn solid into: the
@@ -85,8 +85,9 @@ func TestTubeFollowsItsPath(t *testing.T) {
 // each pot's profile: the wash still's holds from five to twenty thousand
 // litres, and the spirit still's less than the wash still's.
 func TestStillPotsHoldTheirCharge(t *testing.T) {
-	wash := stillPotHolds(t, "../testdata/distillery/wash-still.yaml")
-	spirit := stillPotHolds(t, "../testdata/distillery/spirit-still.yaml")
+	wash := stillPotHolds(t, "../../testdata/distillery/wash-still.yaml")
+	spirit := stillPotHolds(t,
+		"../../testdata/distillery/spirit-still.yaml")
 	t.Logf("the wash still's pot holds %.2f cubic metres, the spirit "+
 		"still's %.2f", wash, spirit)
 	if !(wash >= 5 && wash <= 20) {

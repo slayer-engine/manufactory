@@ -3,8 +3,8 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals"
 )
 
 func TestMammalAxialHoldPreservesOrderAndEmptyResults(t *testing.T) {

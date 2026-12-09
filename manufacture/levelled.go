@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // Levelled is the complexity a set gives a thing or a stand to say it is

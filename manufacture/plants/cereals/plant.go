@@ -5,7 +5,7 @@ import (
 
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/maths/noise"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // A plant is made in its own space: up is y, the ground the plane y = 0,

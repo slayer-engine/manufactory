@@ -7,7 +7,7 @@ import (
 
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
 )
 
 // A school: many fish of one species, packed as the row says schools

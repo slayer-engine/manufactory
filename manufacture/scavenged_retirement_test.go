@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // Population captured from 9fabd006, before any animal or plant kind

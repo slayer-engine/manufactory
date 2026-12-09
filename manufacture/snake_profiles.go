@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/snakes"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/snakes"
 )
 
 // SnakeProfiles owns a checked book of snake profiles.

@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/janearc/slayer/manufacture/profilecheck"
+	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
 )
 
 //go:embed profiles.yaml

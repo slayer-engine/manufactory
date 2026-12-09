@@ -13,7 +13,7 @@ import (
 	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/profilecheck"
+	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
 )
 
 // BubblesKind is a stream of air bubbles rising through water.

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/manufacture/plants/cereals"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/cereals"
 )
 
 // the days of the calendar tests

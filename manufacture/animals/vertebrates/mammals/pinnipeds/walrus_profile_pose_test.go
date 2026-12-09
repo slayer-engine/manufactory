@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 func TestWalrusProfilePoseTurnsItsOwnNeckRoot(t *testing.T) {

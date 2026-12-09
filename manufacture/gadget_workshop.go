@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/janearc/slayer/gadgets/assembly"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/gadgets/assembly"
 	yaml "gopkg.in/yaml.v3"
 )
 

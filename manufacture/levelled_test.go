@@ -5,7 +5,7 @@ import (
 
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/maths/strategies"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 func TestEachKindIsLevelledByItsLadder(t *testing.T) {

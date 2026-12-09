@@ -9,7 +9,7 @@ import (
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // ClusterKind is the name of the kind scavenged-cluster. A cluster is never

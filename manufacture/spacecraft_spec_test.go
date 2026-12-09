@@ -7,7 +7,7 @@ import (
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture"
+	"github.com/janearc/slayer/manufactory/manufacture"
 )
 
 func TestComponentSpacecraftComposesAtEveryDetail(test *testing.T) {

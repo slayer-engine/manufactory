@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufacture/cities"
+import "github.com/janearc/slayer/manufactory/manufacture/cities"
 
 // pierKind is the name of the kind pier: a wharf pier, a deck on rows of
 // piles with a shed on it, drawn by package cities and made a good here.

@@ -4,7 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/plants/flowering"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/flowering"
 )
 
 // The flower parts past the three petal tints: the calyx and pedicels,

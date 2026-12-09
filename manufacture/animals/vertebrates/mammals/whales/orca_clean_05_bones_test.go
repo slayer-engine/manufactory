@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // orcaTestSkeleton is the rest skeleton, or the test stops.

@@ -10,8 +10,8 @@ import (
 
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/manufacture/plants/grasses"
-	"github.com/janearc/slayer/manufacture/plants/grasses/mocks"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/grasses"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/grasses/mocks"
 )
 
 // the numbers the sward tests are drawn with

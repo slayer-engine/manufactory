@@ -47,8 +47,9 @@ parts:
 // standing taller than it is wide, east of the pot, and the manway door
 // on the pot's south side.
 func TestStillsStandAsStillsDo(t *testing.T) {
-	for _, file := range []string{"../testdata/distillery/wash-still.yaml",
-		"../testdata/distillery/spirit-still.yaml"} {
+	for _, file := range []string{
+		"../../testdata/distillery/wash-still.yaml",
+		"../../testdata/distillery/spirit-still.yaml"} {
 		boxes := stillBoxes(t, file)
 		pot, neck, arm := boxes["still/pot"], boxes["still/neck"],
 			boxes["still/lyne-arm"]

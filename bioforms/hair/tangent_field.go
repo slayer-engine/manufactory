@@ -5,7 +5,7 @@ import (
 	"slices"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // TangentFieldSpec supplies rest-chart domains and directional

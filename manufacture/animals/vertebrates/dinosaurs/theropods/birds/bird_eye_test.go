@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // The ring of bare skin round each eye. In the head's pieces each eye is

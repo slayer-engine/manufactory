@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/bioforms/framing"
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/janearc/slayer/manufactory/bioforms/framing"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 	"github.com/janearc/slayer/trace"
 )
 

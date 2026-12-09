@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/manufacture/cities"
-	"github.com/janearc/slayer/manufacture/plants/seasonal"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/seasonal"
 )
 
 // SlopeAware is whether a kind of building can be stood on a slope: it is

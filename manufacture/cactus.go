@@ -6,7 +6,7 @@ import (
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/manufacture/plants/cacti"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/cacti"
 )
 
 // columnarCactus is authored desert scenery, not an age or water-storage model.

@@ -8,7 +8,7 @@ import (
 
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/manufacture"
+	"github.com/janearc/slayer/manufactory/manufacture"
 )
 
 // These reference values were captured from named.Get("seal-bay-study") at

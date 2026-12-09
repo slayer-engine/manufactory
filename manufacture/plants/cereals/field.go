@@ -8,7 +8,7 @@ import (
 	"github.com/janearc/slayer/kernel/maths/noise"
 	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // A field is laid in rows: from its outline's first corner, a row every

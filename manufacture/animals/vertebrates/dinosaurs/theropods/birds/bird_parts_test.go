@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // Helpers for the tests of the parts a bird gains: its lesser coverts,

@@ -6,10 +6,10 @@ import (
 	"math"
 	"sync"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // walrusDigitCount is the number of digits on every flipper.

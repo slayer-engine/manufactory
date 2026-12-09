@@ -3,7 +3,7 @@ package manufacture
 import (
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals/primates"
 	"testing"
 )
 

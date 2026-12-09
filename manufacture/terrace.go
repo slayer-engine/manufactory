@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // terraceRow is a kind of row of houses: a terrace drawn by package

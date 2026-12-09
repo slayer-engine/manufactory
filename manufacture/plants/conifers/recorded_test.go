@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture"
+	"github.com/janearc/slayer/manufactory/manufacture"
 )
 
 // init sizes this test binary before testing sets its parallelism default.

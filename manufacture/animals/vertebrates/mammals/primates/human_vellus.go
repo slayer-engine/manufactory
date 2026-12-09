@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/bioforms/hair"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/maths/noise"
 	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/janearc/slayer/manufactory/bioforms/hair"
 )
 
 // VellusHair grows fine fibres independently of the coarser body groom.

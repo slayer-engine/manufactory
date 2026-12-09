@@ -5,9 +5,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/voxel"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // Voxels is the orca cast at rest into a voxset whose voxels are bound to

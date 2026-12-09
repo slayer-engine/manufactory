@@ -3,7 +3,7 @@ package manufacture
 import (
 	"fmt"
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/manufacture/plants/conifers"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
 )
 
 var defaultConiferProfilesRaw = conifers.Embedded()

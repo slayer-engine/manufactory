@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // gargoyleCorniceRow is the kind of a cornice wall of a stone, with a row

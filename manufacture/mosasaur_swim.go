@@ -3,9 +3,9 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/bioforms/mosasaurus"
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/bioforms/mosasaurus"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // MosasaurStroke selects the drive for the anatomical rig.

@@ -7,8 +7,8 @@ import (
 
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/manufacture/profilecheck"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
 )
 
 //go:embed allosaurus-profiles.yaml

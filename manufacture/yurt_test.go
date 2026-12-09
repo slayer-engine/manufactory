@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // drawnBox is a box as package cities draws one, with a material.

@@ -5,8 +5,8 @@ import (
 	"fmt"
 
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/manufacture/branching"
-	"github.com/janearc/slayer/manufacture/plants/seasonal"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/seasonal"
 )
 
 var plantProfilesRaw = seasonal.Embedded()

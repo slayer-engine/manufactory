@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // A duct section describes two rounded rectangles in a raked plane. Stations

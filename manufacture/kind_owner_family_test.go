@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/crocodylians"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pliosaurs"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals/primates"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/crocodylians"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/pliosaurs"
 )
 
 // TestKindOwnerNamesTheFamilyPackage checks that every adult human kind

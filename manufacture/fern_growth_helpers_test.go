@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufacture/plants/ferns"
+import "github.com/janearc/slayer/manufactory/manufacture/plants/ferns"
 
 func fernGrowth(fronds, leaflets int) (growth, error) {
 	book, err := ferns.Read("fern-profiles.yaml", fernProfilesRaw)

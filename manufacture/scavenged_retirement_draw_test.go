@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // Captured from unmodified 9fabd006 on Darwin/arm64, using the actual

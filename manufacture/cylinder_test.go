@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/geom"
+	"github.com/janearc/slayer/manufactory/geom"
 )
 
 func TestCylinderTriangleCount(t *testing.T) {

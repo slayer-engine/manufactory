@@ -3,7 +3,7 @@ package kelp
 import (
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
 )
 
 type fixedSeed struct{}

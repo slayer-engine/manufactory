@@ -4,7 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // rotaryRadial returns a unit direction in the rotary display plane.

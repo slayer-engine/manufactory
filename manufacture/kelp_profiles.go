@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 
-	kelp "github.com/janearc/slayer/manufacture/algae/kelp"
-	"github.com/janearc/slayer/manufacture/branching"
+	kelp "github.com/janearc/slayer/manufactory/manufacture/algae/kelp"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
 )
 
 // KelpOptions selects one checked alga, water condition and optional forest.

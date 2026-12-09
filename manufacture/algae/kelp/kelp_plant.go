@@ -5,7 +5,7 @@ import (
 
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
 )
 
 // kelpPlant is one plant being grown: the shared meshes, its seed, where

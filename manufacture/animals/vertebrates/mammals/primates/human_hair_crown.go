@@ -3,9 +3,9 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/bioforms/hair"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/maths/noise"
+	"github.com/janearc/slayer/manufactory/bioforms/hair"
 )
 
 // mediumCrownPin bends a subset of the crown fibres above the existing

@@ -11,7 +11,7 @@ import (
 	"github.com/janearc/slayer/kernel/maths/noise"
 	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // Surface is an outward-oriented triangular skin in the bioform's local

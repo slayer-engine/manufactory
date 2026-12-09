@@ -1,9 +1,9 @@
 package primates
 
 import (
-	"github.com/janearc/slayer/bioforms/hair"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/maths/noise"
+	"github.com/janearc/slayer/manufactory/bioforms/hair"
 )
 
 // defaults fills omitted wisp spacing and shape controls.

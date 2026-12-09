@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/celestial/measure"

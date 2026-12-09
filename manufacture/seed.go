@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/kernel/maths/noise"
-	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
 )
 
 // seed is what a thing grows from: the number that makes one spruce

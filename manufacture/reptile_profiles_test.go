@@ -8,7 +8,7 @@ import (
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pterosaurs"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/pterosaurs"
 )
 
 func TestReptileProfilesSelectDistinctStudies(t *testing.T) {

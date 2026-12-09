@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufacture/plants/conifers"
+import "github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
 
 type round = conifers.Round
 type limbing = conifers.Limb

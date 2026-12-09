@@ -3,12 +3,12 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/bioforms/hair"
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/materials/tissue"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/bioforms/hair"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // Study is one authored studio study of the reference adult: the pose, the

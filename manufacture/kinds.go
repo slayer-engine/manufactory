@@ -14,8 +14,8 @@ import (
 	"github.com/janearc/slayer/kernel/maths/strategies"
 	"github.com/janearc/slayer/kernel/scene/texture"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/plants/conifers"
-	"github.com/janearc/slayer/manufacture/plants/ferns"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/ferns"
 )
 
 // the kinds: what the manufactory makes, each a row of numbers. a

@@ -13,7 +13,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/manufacture/profilecheck"
+	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
 )
 
 // raw is the book of cereals slayer carries.

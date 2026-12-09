@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals/pinnipeds"
 )
 
 // WalrusStudy builds the default walrus in an animated lying pose.

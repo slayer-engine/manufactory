@@ -3,7 +3,7 @@ package pinnipeds
 import (
 	"errors"
 
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // ErrNoParts is what Built says when the walrus came out as no things.

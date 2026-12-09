@@ -5,7 +5,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // orcaModel owns one immutable set of authored trunk stations and the

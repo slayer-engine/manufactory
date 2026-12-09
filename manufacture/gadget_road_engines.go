@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 )
 
 // A closed plate with an open centre, extruded along +Z. Both outlines

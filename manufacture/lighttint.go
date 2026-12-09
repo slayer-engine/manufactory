@@ -7,7 +7,7 @@ import (
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/observer"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 var errTint = errors.New("manufacture: a tinted light needs a luminance " +

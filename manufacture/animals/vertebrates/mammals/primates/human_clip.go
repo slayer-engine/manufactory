@@ -3,7 +3,7 @@ package primates
 import (
 	"time"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // RestSkeleton gives an independent copy of the bound human's rest bones.

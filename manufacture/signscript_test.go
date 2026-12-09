@@ -89,7 +89,7 @@ func TestTheFacesOfAScriptAreSourcesThatSourcesYamlPins(t *testing.T) {
 	if err != nil || len(keys) == 0 {
 		t.Fatalf("the simplified script has faces %v: %v", keys, err)
 	}
-	list, err := sources.Read(filepath.Join("..", "sources.yaml"))
+	list, err := sources.Read(filepath.Join("..", "..", "sources.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}

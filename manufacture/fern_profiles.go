@@ -4,7 +4,7 @@ import (
 	_ "embed"
 	"fmt"
 
-	"github.com/janearc/slayer/manufacture/plants/ferns"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/ferns"
 )
 
 //go:embed plants/ferns/fern-profiles.yaml

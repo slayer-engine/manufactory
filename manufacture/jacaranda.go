@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/plants/flowering"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/flowering"
 )
 
 // The jacaranda's sizes, in metres. Jacaranda mimosifolia grows 5 to

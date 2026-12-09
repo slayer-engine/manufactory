@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // telescopeName is the kind a telescope on a roof is.

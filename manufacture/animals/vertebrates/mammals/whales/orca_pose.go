@@ -3,9 +3,9 @@ package whales
 import (
 	"math"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals"
 )
 
 // How the skin is bound to the bones. Each point of the trunk follows

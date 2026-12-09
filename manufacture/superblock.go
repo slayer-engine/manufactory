@@ -6,7 +6,7 @@ import (
 	"math/rand/v2"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // SuperblockKind is the name of the kind superblock. A superblock is

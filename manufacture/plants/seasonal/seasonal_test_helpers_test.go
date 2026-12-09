@@ -3,7 +3,7 @@ package seasonal
 import (
 	"github.com/janearc/puzzlemouth/numbers"
 	"github.com/janearc/slayer/kernel/maths/noise"
-	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
 	"os"
 )
 

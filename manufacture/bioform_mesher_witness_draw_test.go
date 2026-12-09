@@ -5,7 +5,7 @@ package manufacture
 import (
 	"crypto/sha256"
 	"fmt"
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 	"testing"
 
 	"github.com/janearc/slayer/kernel/maths"

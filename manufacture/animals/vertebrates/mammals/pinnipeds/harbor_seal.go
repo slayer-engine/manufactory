@@ -1,7 +1,7 @@
 package pinnipeds
 
 import (
-	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/slayer/kernel/maths"

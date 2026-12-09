@@ -3,8 +3,8 @@ package birds
 import (
 	"strings"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // The parts round the outline, each a closed form carried by one bone:

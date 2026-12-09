@@ -7,7 +7,7 @@ import (
 	"slices"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
 )
 
 // plantAxis is a seeded woody scaffold, shared by every surface detail.

@@ -5,9 +5,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/janearc/slayer/bioforms/skeleton"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 )
 
 // BioformClipSpec describes complete pose keys and optional rigid props.

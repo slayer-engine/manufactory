@@ -5,7 +5,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals/pinnipeds"
 )
 
 // This records actual geometry and material samples before removal of the

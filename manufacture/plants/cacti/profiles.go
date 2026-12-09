@@ -8,8 +8,8 @@ import (
 	"slices"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/branching"
-	"github.com/janearc/slayer/manufacture/profilecheck"
+	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
 )
 
 //go:embed cactus-profiles.yaml

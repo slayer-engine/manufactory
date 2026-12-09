@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 // TowerSpec is what a set says of a tower recipe: how irregular its

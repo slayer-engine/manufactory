@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/fishes"
+	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/fishes"
 )
 
 var fishRaw = fishes.Embedded()

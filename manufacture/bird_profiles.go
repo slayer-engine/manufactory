@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"fmt"
-	birds "github.com/janearc/slayer/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
+	birds "github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
 )
 
 var birdRaw = birds.Embedded()

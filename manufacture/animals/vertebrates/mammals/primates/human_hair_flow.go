@@ -3,8 +3,8 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/bioforms/hair"
 	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/manufactory/bioforms/hair"
 )
 
 // flow turns a rearward course in the scalp's tangent plane. On the

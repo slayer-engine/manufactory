@@ -6,7 +6,7 @@ import (
 
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/manufacture"
+	"github.com/janearc/slayer/manufactory/manufacture"
 )
 
 func TestScaleHumanStandsExactlyTwoMetresTall(t *testing.T) {

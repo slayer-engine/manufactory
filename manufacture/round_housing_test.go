@@ -7,7 +7,7 @@ import (
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/manufacture"
+	"github.com/janearc/slayer/manufactory/manufacture"
 )
 
 // The witness for the black sawtooth inside the Hubble and Spitzer tubes

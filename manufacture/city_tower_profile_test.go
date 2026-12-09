@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufactory/manufacture/cities"
 )
 
 func checkedTreeBook(t *testing.T, raw []byte) *PlantProfiles {

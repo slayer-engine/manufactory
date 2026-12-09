@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/plants/cacti"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/cacti"
 	"gopkg.in/yaml.v3"
 )
 

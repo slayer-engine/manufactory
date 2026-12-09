@@ -3,7 +3,7 @@ package manufacture
 import (
 	"sync"
 
-	"github.com/janearc/slayer/manufacture/plants/cacti"
+	"github.com/janearc/slayer/manufactory/manufacture/plants/cacti"
 )
 
 var cactusProfilesRaw = cacti.Embedded()
