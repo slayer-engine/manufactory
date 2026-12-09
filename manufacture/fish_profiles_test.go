@@ -41,7 +41,9 @@ func TestExternalFishProfilesUseTheirOwnSpeciesAndOptions(t *testing.T) {
 		if _, err := row.how.made(seed{}); !errors.Is(err, errGood) {
 			t.Errorf("%s accepted an unsown seed: %v", tc.name, err)
 		}
-		if rungs := RungsOf(row); Deforms(row) || len(rungs) != 1 || rungs[0] != "quick" {
+		// A fish kind is sampled at a scene time since the shelf fish swim,
+		// so it deforms by type; it still makes one rung, quick.
+		if rungs := RungsOf(row); !Deforms(row) || len(rungs) != 1 || rungs[0] != "quick" {
 			t.Errorf("%s acquired an unsupported capability", tc.name)
 		}
 		if _, err := MakeWithComplexity(row, Sow(5), "hull"); err == nil {
