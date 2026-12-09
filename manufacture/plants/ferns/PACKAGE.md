@@ -8,7 +8,7 @@ frond length, stalk radius and counts); `Growth` turns counts and an
 `Anatomy` into a `branching.Growth`.
 
 **Where it sits.** Imported by `manufacture` (`kinds.go` and
-`fern_profiles.go`). It leans on `manufacture/branching`, `profilecheck` and
+`fern_profiles.go`). It leans on `manufactory/manufacture/branching`, `profilecheck` and
 `maths`; it does not import `geometry`. Not to be confused with
 `fern_profiles.go` in `manufacture`, the kind side.
 

@@ -8,7 +8,7 @@ turning joints. It knows no species; a maker lays out its bones and
 binds its skin to them. It also holds bone forms (rod, blade, arc,
 centrum, hand), skin binding (`Influence`, `Carry`) and pose clips.
 
-**Where it sits.** Imported by `bioforms/assembly`, `set`, `vaults/human`,
+**Where it sits.** Imported by `manufactory/bioforms/assembly`, `set`, `vaults/human`,
 `manufacture` and the birds, fishes, mammals,
 pinnipeds, primates and whales packages. It leans on `maths` alone.
 

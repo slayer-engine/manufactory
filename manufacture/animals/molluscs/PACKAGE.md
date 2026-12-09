@@ -6,9 +6,9 @@ rg search terms: mollusc, mollusk, cephalopod body plan, Mollusc, NewMollusc, Sp
 into a `Mollusc` made of meshes and `thing.Thing` parts. The squid
 package builds on it.
 
-**Where it sits.** Imported by `manufacture/animals/molluscs/squid`
-only. It leans on `manufacture/geometry`, `maths`, `mesh`,
-`scene/shape` and `scene/thing`. Not to be confused with `squid`, which
+**Where it sits.** Imported by `manufactory/manufacture/animals/molluscs/squid`
+only. It leans on `manufactory/manufacture/geometry`, `maths`, `mesh`,
+`kernel/scene/shape` and `kernel/scene/thing`. Not to be confused with `squid`, which
 adds the species profiles and the rest mesh.
 
 **Start reading at.** `mollusc.go`, the whole package.

@@ -9,8 +9,8 @@ in local metres. The embedded `profiles.yaml` has nine rows, from
 along the body, head, `Pattern`) into a `Result`; `Extent` boxes it.
 
 **Where it sits.** Imported by `manufacture`, `set`, `job` and `gpu`.
-It leans on `bioforms/pigment`, `manufacture/geometry`, `profilecheck`,
-`maths`, `maths/noise`, `mesh`, `scene/shape` and `scene/thing`. Its
+It leans on `manufactory/bioforms/pigment`, `manufactory/manufacture/geometry`, `profilecheck`,
+`maths`, `kernel/maths/noise`, `mesh`, `kernel/scene/shape` and `kernel/scene/thing`. Its
 sibling `dinosaurs/sauropods` has the same API shape.
 
 **Start reading at.** `engine.go` for `Build`; `face.go` for the head;

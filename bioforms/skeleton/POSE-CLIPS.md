@@ -70,6 +70,6 @@ material deformation beyond skin weights, and loose attachments require
 their own models. The clip is a Go API. Each animal maker supplies the
 appropriate bones, keys and skin before a scene can play it.
 
-The Slayer set reader accepts [authored pose clips](../../doc/model/bioform/pose-clips.md)
+The Slayer set reader accepts [authored pose clips](../../../doc/model/bioform/pose-clips.md)
 for the native human and orca. The Go clip and socket APIs work with any
 maker that supplies a rest skeleton and sampled frames.

@@ -7,7 +7,7 @@ cereals test mock, generated mock, field ground
 `cereals.Ground` (`ground.go`), made by `generate.sh`. It is for tests of
 code that lays a field on ground.
 
-**Where it sits.** Imported by `manufacture/plants/cereals`'s tests only.
+**Where it sits.** Imported by `manufactory/manufacture/plants/cereals`'s tests only.
 It imports `maths`.
 
 **Start reading at.** `generate.sh` for how the mock is produced.

@@ -11,8 +11,8 @@ features for a face camera. `AdultAnatomy` picks the anatomy.
 **Where it sits.** Imported by `manufacture` (`adult_human_kinds.go`,
 `adult_torso.go`, `good.go`), `session` and `vaults/human`. It leans on
 six `bioforms` packages (framing, hair, ocular, pigment, relief,
-skeleton), `materials/fibre`, `materials/tissue`, `manufacture/geometry`,
-`maths`, `mesh` and `scene/thing`. It does not use `mammals`.
+skeleton), `kernel/materials/fibre`, `kernel/materials/tissue`, `manufactory/manufacture/geometry`,
+`maths`, `mesh` and `kernel/scene/thing`. It does not use `mammals`.
 
 **Start reading at.** `human.go` and `human_body.go` for the figure;
 `human_rig.go` for bones; `human_skin.go` for the finish;
@@ -24,4 +24,4 @@ files, four of them tests. The `study*.go` files hold `Study`, one
 authored study of the reference adult, `Frame`, a posed adult as things,
 `ChestStudy`, the bare skin of an adult whose chest differs, and
 `ReachClip`, the studio reach over time. It is the only importer of
-`bioforms/relief`.
+`manufactory/bioforms/relief`.

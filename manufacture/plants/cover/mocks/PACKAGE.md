@@ -7,7 +7,7 @@ cover test mock, generated mock, plant cover ground
 `cover.Ground` (`ground.go`), made by `generate.sh`. It is for tests of
 code that lays plants on ground.
 
-**Where it sits.** Imported by `manufacture/plants/cover`'s tests only.
+**Where it sits.** Imported by `manufactory/manufacture/plants/cover`'s tests only.
 It imports `maths`.
 
 **Start reading at.** `generate.sh` for how the mock is produced.

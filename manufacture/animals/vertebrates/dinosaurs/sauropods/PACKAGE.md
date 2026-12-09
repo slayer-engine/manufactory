@@ -10,8 +10,8 @@ that builds them. The embedded book (`profiles.yaml`) has four rows:
 `Extent` boxes it without building.
 
 **Where it sits.** Imported by `manufacture`, `set`, `job` and `gpu`.
-It leans on `manufacture/geometry`, `profilecheck`, `maths`, `mesh`,
-`scene/shape` and `scene/thing`. Its sibling `reptiles/snakes` has the
+It leans on `manufactory/manufacture/geometry`, `profilecheck`, `maths`, `mesh`,
+`kernel/scene/shape` and `kernel/scene/thing`. Its sibling `reptiles/snakes` has the
 same file layout and the same API shape (`Book`, `Profile`, `Build`,
 `Extent`).
 

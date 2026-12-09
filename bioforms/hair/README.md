@@ -52,7 +52,7 @@ collisions, gravity and interpolation across guide locks are outside this
 geometry implementation. Long hair can cross the skin or clothing under large
 changes in pose. Dense grooms add triangles and can be costly to draw.
 
-For visible CPU fibre shading, put a [single-fibre model](../../materials/fibre)
+For visible CPU fibre shading, put a [single-fibre model](../../../kernel/materials/fibre)
 in the layer material’s `Fibre` field. The groom retains the shaft frame for
 scattering and strand-aware shadows. Use ordinary surface materials when
 drawing a groom on Metal.
@@ -61,7 +61,7 @@ drawing a groom on Metal.
 `Site.Chart` gives the authored point, and `Site.ChartFlow` carries the
 heading to the physical rest skin. Use `Layer.FaceFilter` to skip faces
 that are entirely outside a habitat without changing their indices.
-The native [human hair profile](../../doc/model/bioform/human/hair.md)
+The native [human hair profile](../../../doc/model/bioform/human/hair.md)
 uses this path to keep regional placement across body proportions.
 
 A strand can use a local cubic `Guide` to lift, turn, and settle its shaft. Its control

@@ -14,8 +14,8 @@ studies. The studies take their numbers from `reptiles.Profile`.
 
 **Where it sits.** Imported by `manufacture` (`reptile_profiles.go`,
 `hatz_density_study.go`). It leans on `reptiles`,
-`manufacture/geometry`, `maths`, `mesh`, `scene/shape`,
-`scene/texture` and `scene/thing`.
+`manufactory/manufacture/geometry`, `maths`, `mesh`, `kernel/scene/shape`,
+`kernel/scene/texture` and `kernel/scene/thing`.
 
 **Start reading at.** `kind.go` for `Lofted`; `wing.go` and
 `membrane.go` for the wing; `cage.go` for the studies' rig.

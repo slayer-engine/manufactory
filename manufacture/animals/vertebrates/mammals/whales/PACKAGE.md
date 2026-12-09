@@ -8,8 +8,8 @@ bound to it, the black and white `Palette`, and swim poses and clips
 (`OrcaPose`).
 
 **Where it sits.** Imported by `manufacture` (`whale_profiles.go`). It
-leans on `bioforms/skeleton`, `mammals`, `manufacture/geometry`,
-`profilecheck`, `maths`, `mesh` and `scene/thing`. Not to be confused
+leans on `manufactory/bioforms/skeleton`, `mammals`, `manufactory/manufacture/geometry`,
+`profilecheck`, `maths`, `mesh` and `kernel/scene/thing`. Not to be confused
 with `pinnipeds`, the seals and walrus.
 
 **Start reading at.** `orca.go` for the maker; `profiles.go` for

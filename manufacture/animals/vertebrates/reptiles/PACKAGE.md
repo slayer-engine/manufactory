@@ -9,7 +9,7 @@ a tooth mesh. The makers are in the three child packages.
 
 **Where it sits.** Imported by `manufacture` and by the child packages
 `crocodylians`, `pliosaurs` and `pterosaurs`. It leans on
-`manufacture/profilecheck`, `maths` and `scene/shape`. Not to be
+`manufactory/manufacture/profilecheck`, `maths` and `kernel/scene/shape`. Not to be
 confused with `reptiles/snakes`, which keeps its own book.
 
 **Start reading at.** `profiles.go` for `Book` and `Profile`;

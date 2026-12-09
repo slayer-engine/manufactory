@@ -4,12 +4,12 @@ rg search terms: coral, branching coral colony, cnidarian, Branch, Spec, Placed,
 
 **What it is.** Builds authored branching coral colonies. A `Spec`
 (`Default` gives one) describes a colony; the package grows it with
-`manufacture/branching` and returns the skin triangles (`Skin`) and
+`manufactory/manufacture/branching` and returns the skin triangles (`Skin`) and
 normals for a `Branch`. Generic over `geometry.Triangle`.
 
 **Where it sits.** Imported by `manufacture` only (`coral.go` there).
-It leans on `manufacture/branching`, `geometry`, `maths` and
-`maths/noise`.
+It leans on `manufactory/manufacture/branching`, `geometry`, `maths` and
+`kernel/maths/noise`.
 
 **Start reading at.** `coral.go`, the whole package (about 150 lines of
 code, with tests in `coral_test.go`).

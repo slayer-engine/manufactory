@@ -7,7 +7,7 @@ grasses test mock, generated mock, sward ground
 `grasses.Ground` (`ground.go`), made by `generate.sh`. It is for tests of
 code that stands a sward on ground.
 
-**Where it sits.** Imported by `manufacture/plants/grasses`'s tests only.
+**Where it sits.** Imported by `manufactory/manufacture/plants/grasses`'s tests only.
 It imports `maths`.
 
 **Start reading at.** `generate.sh` for how the mock is produced.

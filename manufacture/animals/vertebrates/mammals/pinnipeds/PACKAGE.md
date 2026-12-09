@@ -9,9 +9,9 @@ skeleton, a lofted skin bound to it, the coat texture
 from a `Profile`; `WalrusStudy` returns a posed walrus.
 
 **Where it sits.** Imported by `manufacture` (`pinniped.go`,
-`seal_kind.go`). It leans on `bioforms/skeleton`,
-`mammals`, `manufacture/geometry`, `profilecheck`, `maths`,
-`maths/noise`, `mesh` and `scene/shape`, `texture` and `thing`.
+`seal_kind.go`). It leans on `manufactory/bioforms/skeleton`,
+`mammals`, `manufactory/manufacture/geometry`, `profilecheck`, `maths`,
+`kernel/maths/noise`, `mesh` and `kernel/scene/shape`, `texture` and `thing`.
 
 **Start reading at.** `profiles.go` for `Book`; `harbor_seal.go` and
 `walrus.go` for the two makers.

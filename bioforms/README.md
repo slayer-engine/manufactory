@@ -23,7 +23,7 @@ forward the footprint if the texture implements `texture.Footprinted`.
 
 `primates.Adult().WithPaint(paint)` connects the stack to the existing
 native torso material. `primates.AdultHuman().WithPaint(paint)` applies the
-same layers to the [native human exterior](../doc/model/bioform/human/README.md#skin-tone-and-marks)
+same layers to the [native human exterior](../../doc/model/bioform/human/README.md#skin-tone-and-marks)
 through the constructor's default posed material. An empty stack
 preserves the unmarked texture. Strokes and patches soften under a wider
 footprint.
@@ -178,7 +178,7 @@ The RGB Gaussian approach follows the irradiance filtering principle in
 
 ## Finite layers and thin regions
 
-The [finite-layer optics](../doc/model/bioform/tissue-layers.md) package
+The [finite-layer optics](../../doc/model/bioform/tissue-layers.md) package
 computes diffuse reflectance and transmission through a material stack.
 
 `thing.Material.ThinTissue` opts a closed mesh into visible RGB CPU

@@ -8,8 +8,8 @@ filtering by footprint stops fine detail from aliasing at a distance.
 One file, about 90 lines.
 
 **Where it sits.** Imported by one file,
-`manufacture/animals/vertebrates/mammals/primates/human_skin.go`. It
-leans on `maths`, `maths/noise` and `scene/texture`.
+`manufactory/manufacture/animals/vertebrates/mammals/primates/human_skin.go`. It
+leans on `maths`, `kernel/maths/noise` and `kernel/scene/texture`.
 
 **Start reading at.** `relief.go`, the whole package.
 

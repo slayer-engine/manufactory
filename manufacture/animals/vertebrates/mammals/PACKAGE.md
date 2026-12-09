@@ -8,8 +8,8 @@ shares (from a list of `Span`), and `Hermite`, a cubic Hermite
 interpolation. About 45 lines in two files.
 
 **Where it sits.** Imported by `manufacture`, `mammals/pinnipeds` and
-`mammals/whales`. It leans on `bioforms/skeleton`. Not to be confused
-with `bioforms/skeleton`, which owns the bones; this only reads
+`mammals/whales`. It leans on `manufactory/bioforms/skeleton`. Not to be confused
+with `manufactory/bioforms/skeleton`, which owns the bones; this only reads
 `skeleton.Influence`.
 
 **Start reading at.** `binding.go` for `AxialHold`; `hermite.go`.

@@ -5,12 +5,12 @@ rg search terms: kelp, giant kelp, macrocystis pyrifera, stipe, blade, bladder, 
 **What it is.** Builds a checked kelp plant or a forest of plants for
 moving water. It reads a profile book (`kelp.yaml`, embedded, one
 species: `macrocystis-pyrifera`), grows the stipes and fronds through
-`manufacture/branching`, and returns shared-geometry groups with the
+`manufactory/manufacture/branching`, and returns shared-geometry groups with the
 profile colours (`Members`).
 
 **Where it sits.** Imported by `manufacture` only. It leans on
-`manufacture/branching`, `geometry` and `profilecheck`, `maths`, `mesh`
-and `scene/shape`. Not to be confused with `manufacture/animals/...`;
+`manufactory/manufacture/branching`, `geometry` and `profilecheck`, `maths`, `mesh`
+and `kernel/scene/shape`. Not to be confused with `manufactory/manufacture/animals/...`;
 kelp is an alga, so it sits under `algae/`.
 
 **Start reading at.** `kelp.go` for `Specimen` and `Options`;

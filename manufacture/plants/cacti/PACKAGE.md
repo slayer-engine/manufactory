@@ -8,8 +8,8 @@ with ribs, built into skin triangles by `Skin`. The embedded
 under a `Policy` of limits.
 
 **Where it sits.** Imported by `manufacture` (`cactus.go`,
-`cactus_profiles.go`). It leans on `manufacture/branching`,
-`geometry`, `profilecheck`, `maths` and `scene/shape`.
+`cactus_profiles.go`). It leans on `manufactory/manufacture/branching`,
+`geometry`, `profilecheck`, `maths` and `kernel/scene/shape`.
 
 **Start reading at.** `stem.go` for `Stem` and `Skin`; `profiles.go`
 for `Read`.

@@ -10,11 +10,11 @@ styles are here too.
 
 **Where it sits.** Imported by `manufacture`, the primates package
 and the snakes package. It leans on `maths` and
-`maths/noise`. Not to be confused with `bioforms/ocular` (eyes) or
-`scene/texture` (image textures).
+`kernel/maths/noise`. Not to be confused with `manufactory/bioforms/ocular` (eyes) or
+`kernel/scene/texture` (image textures).
 
 **Start reading at.** `layers.go` for `Paint` and `Layer`; `masks.go`
 for the mask kinds; `scatter.go` for freckles and spots.
 
-**Notes.** Only `spots_test.go` imports `bioforms/skeleton`; no
+**Notes.** Only `spots_test.go` imports `manufactory/bioforms/skeleton`; no
 production file here does.

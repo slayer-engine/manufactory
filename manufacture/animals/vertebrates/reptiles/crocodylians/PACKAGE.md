@@ -7,8 +7,8 @@ rg search terms: crocodylian, crocodile, purussaurus, NewCrocodylian, caiman, gi
 `thing.Thing` parts. One file, `purussaurus.go`, about 140 lines.
 
 **Where it sits.** Imported by `manufacture` (`purussaurus_study.go`).
-It leans on `reptiles`, `manufacture/geometry`, `maths`, `scene/shape`
-and `scene/thing`.
+It leans on `reptiles`, `manufactory/manufacture/geometry`, `maths`, `kernel/scene/shape`
+and `kernel/scene/thing`.
 
 **Start reading at.** `purussaurus.go`.
 

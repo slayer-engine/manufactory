@@ -10,9 +10,9 @@ is built from a row and a pose (`Standing` and others), with body,
 limbs, outline and feathers each in their own file.
 
 **Where it sits.** Imported by `manufacture` (`bird_kind.go`,
-`bird_profiles.go`). It leans on `bioforms/skeleton`,
-`manufacture/branching`, `geometry`, `profilecheck`, `maths`, `mesh`
-and `scene/thing`.
+`bird_profiles.go`). It leans on `manufactory/bioforms/skeleton`,
+`manufactory/manufacture/branching`, `geometry`, `profilecheck`, `maths`, `mesh`
+and `kernel/scene/thing`.
 
 **Start reading at.** `bird_kind.go` for `Specimen`; `bird_profiles.go`
 for `Book`; `bird_bones.go` for the skeleton.
