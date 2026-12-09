@@ -125,6 +125,7 @@ func skinEyeCentre(side float64) maths.Vec {
 	return surface.Add(skinEyeOut(side).Scale(-skinEyeSink))
 }
 
+// skinScaledEyeCentre returns the eyeball centre offset inward as the eye scales up.
 func skinScaledEyeCentre(side, scale float64) maths.Vec {
 	return skinEyeCentre(side).Sub(skinEyeOut(side).Scale(skinEyeSink * max(0, scale-1)))
 }
@@ -252,6 +253,7 @@ func skinTeeth(upper bool) skinSolid {
 	return skinTeethWithWear(upper, false, 0)
 }
 
+// skinTeethWithWear builds one jaw's marginal tooth row with optional wear and blunting.
 func skinTeethWithWear(upper, worn bool, seed uint64) skinSolid {
 	keys, count := skinJawKeys, skinLowerTeeth
 	first, gap, lateral := skinLowerFirst, skinLowerGap, skinLowerLateral

@@ -16,6 +16,7 @@ type mosasaurPaint struct {
 	tint maths.Light
 }
 
+// At returns the individual painted coat colour at rest point.
 func (paint mosasaurPaint) At(point maths.Vec) maths.Light {
 	base := paint.base.Colour
 	if paint.base.Texture != nil {
@@ -35,6 +36,7 @@ func (paint mosasaurPaint) At(point maths.Vec) maths.Light {
 	return base.Times(paint.tint).Scale(1 + flank*pattern)
 }
 
+// paintedMosasaurMaterial wraps exterior skin materials with seeded individual coat variation.
 func paintedMosasaurMaterial(base *thing.Material, seed uint64) *thing.Material {
 	if seed == 0 {
 		return base

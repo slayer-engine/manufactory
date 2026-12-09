@@ -36,6 +36,7 @@ func BuildRest(anatomy Anatomy) (*shape.Mesh, error) {
 	return geometry.FieldMeshFine(restField(anatomy), func(p maths.Vec) maths.Vec { return p })
 }
 
+// restField returns the signed distance field of the rest-pose squid body.
 func restField(anatomy Anatomy) func(maths.Vec) float64 {
 	return func(p maths.Vec) float64 {
 		x := p.X
@@ -126,6 +127,7 @@ func NewSquid(profile Spec, phase float64) ([]thing.Thing, error) {
 	return newSquid(profile, phase, Options{})
 }
 
+// newSquid builds a posed squid from profile, phase in radians, and options.
 func newSquid(profile Spec, phase float64, options Options) ([]thing.Thing, error) {
 	scale := profile.Mantle / 1.6
 	detailScale := profile.Mantle / .8

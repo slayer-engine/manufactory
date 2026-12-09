@@ -23,6 +23,7 @@ type MosasaurSpeechPose struct {
 	Exaggeration float64
 }
 
+// check validates that all speech pose weights lie within 0 to 1.
 func (speech MosasaurSpeechPose) check() error {
 	for _, field := range []struct {
 		name  string
@@ -51,6 +52,7 @@ func (speech MosasaurSpeechPose) withOpening(gape float64) MosasaurSpeechPose {
 	}
 }
 
+// lip deforms the upper or lower lip rim in rest space for rounding, spread and exaggeration.
 func (speech MosasaurSpeechPose) lip(point maths.Vec, keys []skinKey, intoMouth float64) maths.Vec {
 	x := point.X
 	if (speech.LipRound == 0 && speech.LipSpread == 0 && speech.Exaggeration == 0) ||
@@ -77,6 +79,7 @@ func (speech MosasaurSpeechPose) lip(point maths.Vec, keys []skinKey, intoMouth 
 	return point
 }
 
+// tongueWithSpeech extends and lifts the tongue in rest space before applying the jaw transform.
 func (maker skinMaker) tongueWithSpeech(point maths.Vec) maths.Vec {
 	speech := maker.speech
 	if speech.TongueReach == 0 && speech.TongueLift == 0 {

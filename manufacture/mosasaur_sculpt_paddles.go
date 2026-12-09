@@ -20,6 +20,7 @@ type sculptPaddle struct {
 	scale  float64
 }
 
+// sculptPaddles tabulates all four limb paddles for voxel sculpting.
 func sculptPaddles() []sculptPaddle {
 	leaves := make([]sculptPaddle, 0, 4)
 	for _, limb := range skinLimbs {
@@ -32,6 +33,7 @@ func sculptPaddles() []sculptPaddle {
 	return leaves
 }
 
+// paddleOutlineRadii samples the radial edge distance of plan around its interior centre.
 func paddleOutlineRadii(plan skinPlan) [paddleOutlineSamples]float64 {
 	outline := plan.curve()
 	var radius [paddleOutlineSamples]float64
@@ -57,6 +59,7 @@ func paddleOutlineRadii(plan skinPlan) [paddleOutlineSamples]float64 {
 	return radius
 }
 
+// join smoothly blends the paddle implicit surface into distance at point.
 func (paddle sculptPaddle) join(distance float64, point maths.Vec) float64 {
 	offset := point.Sub(paddle.frame.origin)
 	if math.Abs(offset.X) >= .95*paddle.scale || point.Z*paddle.frame.origin.Z <= 0 {

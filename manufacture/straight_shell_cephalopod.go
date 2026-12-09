@@ -75,6 +75,7 @@ func NewSingingStraightShell(length, phase float64, paintSeed uint64, articulati
 	return parts, nil
 }
 
+// straightShellRadius returns the ribbed cone radius at normalized shell station share.
 func straightShellRadius(share float64) float64 {
 	return (.003 + .078*math.Pow(share, .91)) * (1 + .016*math.Sin(28*math.Pi*share))
 }
@@ -114,6 +115,7 @@ func buildStraightShell() (*mesh.Mesh, error) {
 
 type straightShellCoat struct{ seed uint64 }
 
+// At returns the striped shell coat colour at rest-space point.
 func (coat straightShellCoat) At(point maths.Vec) maths.Light {
 	run := max(0, min(1, (point.X+.50)/(straightShellMouth+.50)))
 	radius := math.Hypot(point.Y, point.Z)
@@ -129,6 +131,7 @@ func (coat straightShellCoat) At(point maths.Vec) maths.Light {
 	return chalk.Scale((1 - stripe) * tone).Add(umber.Scale(stripe * tone))
 }
 
+// buildStraightCrown contours the soft head and eight-arm crown voxel surface into a mesh.
 func buildStraightCrown() (*shape.Mesh, error) {
 	const pitch = .0055
 	const arms = 8
@@ -171,6 +174,7 @@ func buildStraightCrown() (*shape.Mesh, error) {
 	return shape.NewMesh(points, crown.Faces, crown.Normals, true)
 }
 
+// straightCrownPose animates the soft crown arms with a travelling wave at phase.
 func straightCrownPose(point maths.Vec, phase float64) maths.Vec {
 	tip := maths.Smooth(.375, .497, point.X)
 	bearing := math.Atan2(point.Z, point.Y)
@@ -186,6 +190,7 @@ type straightCrownCoat struct {
 	length float64
 }
 
+// At returns the mottled soft-crown colour at rest-space point.
 func (coat straightCrownCoat) At(point maths.Vec) maths.Light {
 	rest := point.Scale(1 / coat.length)
 	n := noise.Gradient(coat.seed+57, 43*rest.X, 64*rest.Y, 64*rest.Z)

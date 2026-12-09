@@ -100,6 +100,7 @@ func (coat skinHeadCoat) At(point maths.Vec) maths.Light {
 	return shade
 }
 
+// section returns the interpolated skull or jaw cross-section at x.
 func (coat skinHeadCoat) section(x float64) [skinFields]float64 {
 	if coat.jaw {
 		return skinBlend(skinJawKeys, x)
@@ -107,6 +108,7 @@ func (coat skinHeadCoat) section(x float64) [skinFields]float64 {
 	return skinBlend(skinSkullKeys, x)
 }
 
+// lines reports whether point falls inside the oral lining region of section.
 func (coat skinHeadCoat) lines(point maths.Vec, section [skinFields]float64) bool {
 	if math.Abs(point.Z) >= skinLiningWidth*section[skinKeyHalf] {
 		return false
@@ -118,6 +120,7 @@ func (coat skinHeadCoat) lines(point maths.Vec, section [skinFields]float64) boo
 	return rise < -skinLiningDepth*section[skinKeyDown]
 }
 
+// oralAt reports whether point lies inside the skull or jaw mouth lining.
 func (coat skinHeadCoat) oralAt(point maths.Vec) bool {
 	return coat.lines(point, coat.section(point.X))
 }
@@ -152,6 +155,7 @@ var (
 // pupil. The colouring is an authored soft-tissue choice.
 type skinIris struct{}
 
+// At returns the iris, rim or pupil colour on the cornea at point.
 func (skinIris) At(point maths.Vec) maths.Light {
 	outside := maths.RGB(.023, .018, .013)
 	point = point.Unit()

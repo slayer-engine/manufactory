@@ -24,6 +24,7 @@ func skinOralAt(coat texture.Texture, point maths.Vec) bool {
 	return ok && oral.oralAt(point)
 }
 
+// skinOralTint computes the mucosal palate-to-gum gradient colour at rest point.
 func skinOralTint(point maths.Vec, side float64) maths.Light {
 	edge := skinStep(.13, .83, side)
 	far := skinStep(4.02, 4.78, point.X)
@@ -36,6 +37,7 @@ func skinOralTint(point maths.Vec, side float64) maths.Light {
 
 type skinTongueCoat struct{}
 
+// At returns the tongue mucosa colour at rest point.
 func (skinTongueCoat) At(point maths.Vec) maths.Light {
 	return skinOralTint(point, .30+math.Abs(point.Z)*11)
 }
@@ -44,6 +46,7 @@ func (skinTongueCoat) At(point maths.Vec) maths.Light {
 // contrast warm variation along each row.
 type skinEnamel struct{ jaw bool }
 
+// At returns the root-to-crown enamel colour at rest point.
 func (coat skinEnamel) At(point maths.Vec) maths.Light {
 	section := skinBlend(skinSkullKeys, point.X)
 	root := skinLowerEdge(skinSkullKeys, point.X, skinUpperLateral*section[skinKeyHalf])

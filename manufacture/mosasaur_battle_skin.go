@@ -23,6 +23,7 @@ var healedTracks = [...]battleTrack{
 }
 var cheekNick = battleTrack{4.43, .148, 4.66, .118, .024, -.009}
 
+// mask returns the normalized scar or nick intensity at rest point p for footprint fp.
 func (s battleTrack) mask(p maths.Vec, fp float64) float64 {
 	dx, dz := s.x1-s.x0, s.z1-s.z0
 	u := ((p.X-s.x0)*dx + (p.Z-s.z0)*dz) / (dx*dx + dz*dz)
@@ -42,6 +43,7 @@ type battleSkin struct {
 	seed          uint64
 }
 
+// detail returns the scale plate, healed scar and cheek nick weights at rest point p.
 func (b battleSkin) detail(p maths.Vec, fp float64) (scale, seam, wound float64) {
 	if p.X < 1.3 || p.Y <= .012 || skinOralAt(b.base.Texture, p) {
 		return
@@ -61,7 +63,10 @@ func (b battleSkin) detail(p maths.Vec, fp float64) (scale, seam, wound float64)
 	return
 }
 
+// At returns the scarred battle coat colour at rest point p.
 func (b battleSkin) At(p maths.Vec) maths.Light { return b.Within(p, 0) }
+
+// Within returns the scarred battle coat colour filtered over footprint fp.
 func (b battleSkin) Within(p maths.Vec, fp float64) maths.Light {
 	coat := texture.Sample(b.painted.Texture, p, fp)
 	plate, scar, nick := b.detail(p, fp)
@@ -72,6 +77,7 @@ func (b battleSkin) Within(p maths.Vec, fp float64) maths.Light {
 	return coat.Scale(1 - .77*nick).Add(maths.RGB(.16, .058, .046).Scale(.77 * nick))
 }
 
+// FinishAt adds scale, scar and nick surface slopes to the painted finish at p.
 func (b battleSkin) FinishAt(p maths.Vec, fp float64) (maths.Vec, float64) {
 	var slope maths.Vec
 	satin := b.painted.Satin
@@ -94,6 +100,7 @@ func (b battleSkin) FinishAt(p maths.Vec, fp float64) (maths.Vec, float64) {
 	return slope.Add(extra), satin
 }
 
+// battleToothID returns a stable per-tooth hash offset for upper or lower row i.
 func battleToothID(upper bool, side float64, i int) uint64 {
 	id := uint64(i)
 	if upper {
@@ -129,6 +136,7 @@ type battleEnamel struct {
 	seed uint64
 }
 
+// At returns the stained and worn enamel colour at rest point p.
 func (e battleEnamel) At(p maths.Vec) maths.Light {
 	base := skinEnamel{jaw: e.jaw}.At(p)
 	first, gap, count := skinUpperFirst, skinUpperGap, skinUpperTeeth

@@ -22,10 +22,11 @@ import (
 // How the skin is bound. Every vertex of the body, the tail and the
 // fluke goes through the rig, so each ring stays a planar ring with its
 // spacing along the axis kept, and the inside of a bend compresses by
-// the curvature times the ring's half-width only. A paddle is a rigid
-// piece, moved by the rig's frame at its root, so the rig's different
-// angles along its length do not shear it. The head is rigid; the rig
-// does not move anything forward of x = 2.12.
+// the curvature times the ring's half-width only.
+//
+// A paddle is a rigid piece, moved by the rig's frame at its root, so
+// the rig's different angles along its length do not shear it. The head
+// is rigid; the rig does not move anything forward of x = 2.12.
 
 // Part names a part of the animal that can be drawn alone.
 const (

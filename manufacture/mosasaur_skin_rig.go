@@ -27,6 +27,7 @@ type mosasaurSkeleton struct {
 
 var mosasaurRestRig = sync.OnceValues(makeMosasaurSkeleton)
 
+// makeMosasaurSkeleton constructs the rest-pose skull, jaw, vertebral column, ribs and paddle bones.
 func makeMosasaurSkeleton() (*mosasaurSkeleton, error) {
 	rig := &mosasaurSkeleton{bones: skeleton.New(), forms: map[string]skeleton.BoneForm{}}
 	hinge := maths.V(skinHingeX, skinHingeY, 0)
@@ -146,6 +147,7 @@ func makeMosasaurSkeleton() (*mosasaurSkeleton, error) {
 	return rig, nil
 }
 
+// mosasaurColumnAt returns the rest-space vertebral column centre at axial coordinate x.
 func mosasaurColumnAt(x float64) maths.Vec {
 	section := skinBlend(skinBodyKeys, x)
 	y := section[skinKeyCentre] + .18*section[skinKeyUp]
@@ -153,6 +155,7 @@ func mosasaurColumnAt(x float64) maths.Vec {
 	return maths.V(x, y, 0)
 }
 
+// addRibs attaches paired curved dorsal rib bones to parent at head.
 func (rig *mosasaurSkeleton) addRibs(parent string, head maths.Vec) error {
 	section := skinBlend(skinBodyKeys, head.X)
 	half, below := section[skinKeyHalf], section[skinKeyDown]
@@ -171,10 +174,12 @@ func (rig *mosasaurSkeleton) addRibs(parent string, head maths.Vec) error {
 	return nil
 }
 
+// stationAfter returns the first axial station index at or aft of x.
 func (rig *mosasaurSkeleton) stationAfter(x float64) int {
 	return sort.Search(len(rig.centres), func(index int) bool { return rig.centres[index] <= x })
 }
 
+// nearestStation returns the axial station index closest to x.
 func (rig *mosasaurSkeleton) nearestStation(x float64) int {
 	after := rig.stationAfter(x)
 	switch {
@@ -189,6 +194,7 @@ func (rig *mosasaurSkeleton) nearestStation(x float64) int {
 	}
 }
 
+// posed evaluates the skeleton bone frames for the given pose.
 func (rig *mosasaurSkeleton) posed(pose MosasaurSkinPose) []skeleton.Frame {
 	jaws := rig.bones.Bone(rig.jaw)
 	joints := (skeleton.Pose{}).With(jaws.Name(), skeleton.NewTurn(maths.ZAxis, -pose.Gape))
@@ -224,6 +230,7 @@ func (rig *mosasaurSkeleton) carryAxial(point maths.Vec, frames []skeleton.Frame
 	return skeleton.Carry(point, frames, influences[:])
 }
 
+// mosasaurBones renders the posed anatomical skeleton rig as a mesh thing.
 func mosasaurBones(pose MosasaurSkinPose, at maths.Subspace) ([]thing.Thing, error) {
 	rig, err := mosasaurRestRig()
 	if err != nil {
