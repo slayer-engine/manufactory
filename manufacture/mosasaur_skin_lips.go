@@ -6,14 +6,17 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// headWithLip applies upper-lip and speech deformation before transforming by the head frame.
 func (maker skinMaker) headWithLip(point maths.Vec) maths.Vec {
 	return maker.head(maker.upperLip(point))
 }
 
+// axialWithLip applies upper-lip and speech deformation before transforming by the axial rig.
 func (maker skinMaker) axialWithLip(point maths.Vec) maths.Vec {
 	return maker.rig(maker.upperLip(point))
 }
 
+// jawWithLip applies lower-lip and speech deformation before transforming by the jaw hinge.
 func (maker skinMaker) jawWithLip(point maths.Vec) maths.Vec {
 	if maker.options.ExposedDentition {
 		return maker.jaw(skinTightMargin(point, true))
@@ -25,6 +28,7 @@ func (maker skinMaker) jawWithLip(point maths.Vec) maths.Vec {
 	return maker.jaw(maker.speech.lip(shaped, skinJawKeys, 1))
 }
 
+// upperLip shapes the upper-jaw margin for exposed dentition, fixed cuffs or speech.
 func (maker skinMaker) upperLip(point maths.Vec) maths.Vec {
 	if maker.options.ExposedDentition {
 		return skinTightMargin(point, false)

@@ -53,6 +53,7 @@ func (row *Recipe) voxelBodies(from branching.Seed, count int) ([]*fishBody, err
 	return bodies, nil
 }
 
+// contourSkin extracts a voxel-contoured body mesh and binds it to the fish skeleton.
 func (body *fishBody) contourSkin(school bool) (*fishVoxelSkin, error) {
 	outline := body.outline
 	pitch := outline.length / 64
@@ -112,6 +113,7 @@ func (outline fishOutline) voxelDistance(point maths.Vec, front, back float64) f
 	return max(point.X-front, back-point.X, (profile-1)*min(depth, width))
 }
 
+// pose deforms the rest-pose voxel skin vertices through the posed skeleton frames.
 func (skin *fishVoxelSkin) pose(frames []skeleton.Frame) fishPart {
 	moved := make([]maths.Vec, len(skin.points))
 	for index, rest := range skin.points {
@@ -127,6 +129,7 @@ type fishVoxelPaint struct {
 	seed uint64
 }
 
+// At returns the individually varied countershaded colour at rest-space point.
 func (paint fishVoxelPaint) At(point maths.Vec) maths.Light {
 	local := point.Scale(1 / paint.base.outline.length)
 	tint := .94 + .12*noise.Stirred(paint.seed)

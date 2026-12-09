@@ -22,10 +22,12 @@ type mosasaurPaddleRig struct {
 	stalk, span          float64
 }
 
+// setMosasaurTurn records an axis-angle joint rotation on bone in pose.
 func setMosasaurTurn(pose skeleton.Pose, bone skeleton.Bone, rotation maths.Vec) skeleton.Pose {
 	return pose.With(bone.Name(), skeleton.NewTurn(rotation, rotation.Len()))
 }
 
+// pectoralDrive returns the blend weight between tail-led and pectoral-led swimming.
 func (pose MosasaurSkinPose) pectoralDrive() float64 {
 	if pose.Stroke == MosasaurPectoralStroke {
 		return 1
@@ -33,6 +35,7 @@ func (pose MosasaurSkinPose) pectoralDrive() float64 {
 	return pose.PectoralBlend
 }
 
+// swimPaddles applies pectoral stroke, recovery fold and rear steering trim to the limb joints.
 func (rig *mosasaurSkeleton) swimPaddles(joints skeleton.Pose, pose MosasaurSkinPose) skeleton.Pose {
 	drive := pose.pectoralDrive()
 	strength := pose.Amplitude / .4
@@ -130,6 +133,7 @@ func (rig *mosasaurSkeleton) bindSwimmingBody(point maths.Vec, frames []skeleton
 	return posed
 }
 
+// socketReach returns the blend weight for fusing a sculpted paddle vertex into the paddle rig.
 func (paddle mosasaurPaddleRig) socketReach(point maths.Vec) float64 {
 	fromRoot := point.Sub(paddle.space.origin)
 	span := fromRoot.Dot(paddle.space.ex)
@@ -146,6 +150,7 @@ func (paddle mosasaurPaddleRig) socketReach(point maths.Vec) float64 {
 	return along * across * maths.Smooth(-.018, .19*scale, distance)
 }
 
+// mosasaurAxialSwimAngle returns the vertebral swim bend angle at rest coordinate x.
 func mosasaurAxialSwimAngle(x float64, pose MosasaurSkinPose) float64 {
 	drive := pose.pectoralDrive()
 	axial := mosasaurus.SwimAngle(x, pose.Phase, pose.Amplitude)

@@ -31,6 +31,7 @@ var skinSwimSculptRest = sync.OnceValues(func() (skinSolid, error) {
 	return buildSkinSculpt(true)
 })
 
+// exteriorPieces builds the voxel-sculpted continuous exterior skin piece when requested.
 func (maker skinMaker) exteriorPieces() ([]skinPiece, error) {
 	options := maker.options
 	if !options.VoxelSculpt {
@@ -57,6 +58,7 @@ func (maker skinMaker) exteriorPieces() ([]skinPiece, error) {
 		material: skinSculptMaterial}}, nil
 }
 
+// buildSkinSculpt contours the combined body, skull and optional fused paddles into a mesh.
 func buildSkinSculpt(fusePaddles bool) (skinSolid, error) {
 	low, high := maths.V(-5.90, -.70, -.64), maths.V(skinSkullTip+.10, .66, .64)
 	var paddles []sculptPaddle
@@ -101,6 +103,7 @@ func buildSkinSculpt(fusePaddles bool) (skinSolid, error) {
 	return skinSolid{points: points, faces: contour.Faces, normals: contour.Normals}, nil
 }
 
+// sculptSkinDistance blends the body and skull distance fields across the occiput transition.
 func sculptSkinDistance(point maths.Vec, body, skull skinLoft) float64 {
 	if point.X <= skinOcciputStart {
 		return body.sculptDistance(point, sculptShoulder)
@@ -223,10 +226,12 @@ var skinSculptMaterial = &thing.Material{Name: "mosasaur sculpted exterior",
 // skinSculptCoat retains the existing material lookup in rest space.
 type skinSculptCoat struct{}
 
+// oralAt reports whether rest-space point lies on the mouth lining.
 func (skinSculptCoat) oralAt(point maths.Vec) bool {
 	return point.X >= skinBodyFront && (skinHeadCoat{}).oralAt(point)
 }
 
+// At returns the sculpted exterior coat colour at rest-space point.
 func (skinSculptCoat) At(point maths.Vec) maths.Light {
 	if point.X < skinBodyFront {
 		body := (skinBodyCoat{}).At(point)

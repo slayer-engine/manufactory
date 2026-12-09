@@ -24,6 +24,7 @@ func skinLowerSocket(p maths.Vec) float64 {
 	return pocket
 }
 
+// skinTightMargin pulls the skull and jaw margins inward and scallops sockets for lower crowns.
 func skinTightMargin(p maths.Vec, jaw bool) maths.Vec {
 	if p.X <= skinLipStart || p.X >= skinSkullTip {
 		return p
@@ -55,7 +56,10 @@ type exposedMarginCoat struct {
 	jaw  bool
 }
 
+// At returns the exposed gum and flank coat colour at rest point p.
 func (coat exposedMarginCoat) At(p maths.Vec) maths.Light { return coat.Within(p, 0) }
+
+// Within returns the exposed gum and flank coat colour filtered over footprint fp.
 func (coat exposedMarginCoat) Within(p maths.Vec, fp float64) maths.Light {
 	base := texture.Sample(coat.base, p, fp)
 	if p.X <= skinLipStart || p.X >= skinSkullTip {

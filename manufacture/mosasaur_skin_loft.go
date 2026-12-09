@@ -12,10 +12,12 @@ import (
 // The mosasaur skin is built in parts. A lofted part is a stack of rings
 // laid along an axis, each ring a superellipse with its own dorsal
 // height, ventral depth and half-width. A planform part is a thin solid
-// grown from a flat outline. Neither copies an earlier animal's skin: the
-// older implicit field, the feedback skins and their section tables are
-// not read by this file. The rig that poses the skin is the older
-// model's, called through its exported landmark function.
+// grown from a flat outline.
+//
+// Neither copies an earlier animal's skin: the older implicit field,
+// the feedback skins and their section tables are not read by this
+// file. The rig that poses the skin is the older model's, called
+// through its exported landmark function.
 
 // The numbers a cross-section key carries, in order.
 const (

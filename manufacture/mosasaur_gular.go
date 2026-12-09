@@ -13,6 +13,7 @@ import (
 // Their leading edges reach further along the jaw than the central throat.
 const gularTop, gularFloor = -.012, -.134
 
+// skinGularSling builds the closed mesh for the gular throat sling and cheek lining.
 func skinGularSling() skinSolid {
 	const sides, layers = 48, 12
 	var solid skinSolid
@@ -51,6 +52,7 @@ func skinGularSling() skinSolid {
 	return solid
 }
 
+// gularBind blends a rest point on the gular sling between the neck, skull and jaw frames.
 func (maker skinMaker) gularBind(rest maths.Vec) maths.Vec {
 	depth := max(0, min(1, (gularTop-rest.Y)/(gularTop-gularFloor)))
 	front := maths.Smooth(3.73, skinHingeX+.035, rest.X)
@@ -61,6 +63,7 @@ func (maker skinMaker) gularBind(rest maths.Vec) maths.Vec {
 
 type skinGularCoat struct{}
 
+// At returns the throat-to-neck gradient colour at rest point rest.
 func (skinGularCoat) At(rest maths.Vec) maths.Light {
 	inside := skinOralTint(rest, .36+3.2*math.Abs(rest.Z))
 	// Recessed central throat is dark; outer folds approach the adjacent

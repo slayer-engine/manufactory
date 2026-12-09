@@ -19,6 +19,7 @@ func (row fishRow) made(from seed) (good, error) {
 	return row.madeAtTime(from, "", 0)
 }
 
+// madeAtTime builds the selected fish form from seed at scene time at.
 func (row fishRow) madeAtTime(from seed, _ string, at time.Duration) (good, error) {
 	if !from.made() {
 		return good{}, errGood

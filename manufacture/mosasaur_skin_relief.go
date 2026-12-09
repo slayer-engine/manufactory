@@ -13,16 +13,19 @@ import (
 // 128319: rhomboidal, well imbricated, rows diagonally offset, no keels,
 // 3.6 x 3.3 to 4.4 x 4.4 mm (width x length) on the neck, 4.3 x 3.9 to
 // 4.8 x 3.1 mm on the trunk, 4.4 x 4.6 to 5.5 x 4.0 mm at the tail base,
-// with no marked size gradient. The head scales are from the same paper:
-// up to 20 mm long and rhomboidal along the jaws, about 10 mm and not
-// overlapping at the snout tip, shallow hexagonal depressions of about
-// 7 mm on the top of the skull. The gently vaulted shape of a scale is
-// from Lindgren et al. (2011), PLoS ONE 6(11): e27343, an Ectenosaurus,
-// specimen FHSM VP-401; its central keel is not used, since the
-// Platecarpus body scales have none. Both animals are relatives of the
-// one modelled, not the same species: the figures are applied by
-// relation. The relief depths and the fold depths are authored; neither
-// paper gives one.
+// with no marked size gradient.
+//
+// The head scales are from the same paper: up to 20 mm long and
+// rhomboidal along the jaws, about 10 mm and not overlapping at the
+// snout tip, shallow hexagonal depressions of about 7 mm on the top of
+// the skull.
+//
+// The gently vaulted shape of a scale is from Lindgren et al. (2011),
+// PLoS ONE 6(11): e27343, an Ectenosaurus, specimen FHSM VP-401; its
+// central keel is not used, since the Platecarpus body scales have none.
+// Both animals are relatives of the one modelled, not the same species:
+// the figures are applied by relation. The relief depths and the fold
+// depths are authored; neither paper gives one.
 
 // The relief of the scales, in metres unless said otherwise.
 const (

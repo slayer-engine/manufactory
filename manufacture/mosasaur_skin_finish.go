@@ -17,6 +17,7 @@ type mosasaurFinish struct {
 	base *thing.Material
 }
 
+// FinishAt returns the scale, grain and socket-fold surface normal perturbation and satin at point.
 func (finish mosasaurFinish) FinishAt(point maths.Vec, footprint float64) (maths.Vec, float64) {
 	if skinOralAt(finish.base.Texture, point) {
 		return maths.Vec{}, .22
@@ -112,6 +113,7 @@ func skinScaleCrown(along, arc, length, width float64) float64 {
 	return crown * crown * ramp * (.72 + .28*skinHash(row, column))
 }
 
+// mosasaurSurfaceMaterial layers paint, scale finish, battle marks and exposed margin onto base.
 func mosasaurSurfaceMaterial(base *thing.Material, options MosasaurSkinOptions) *thing.Material {
 	painted := paintedMosasaurMaterial(base, options.PaintSeed)
 	if options.BattleSkin && (base == skinToothMaterial || base == skinLowerToothMaterial) {

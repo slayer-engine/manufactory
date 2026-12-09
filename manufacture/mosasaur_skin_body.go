@@ -19,6 +19,7 @@ import (
 // axis turned downward, a two-lobed fin with the longer lobe below, and
 // a hydrofoil paddle, is from Lindgren et al. (2010), Platecarpus LACM
 // 128319, a relative, and Lindgren et al. (2013), Prognathodon sp.
+//
 // ERMNH HFV 197, a relative, as the earlier plans cite them. No cited
 // text this pass could read gives a body section or a paddle outline in
 // metres: every section, outline and length below is authored, and the
@@ -216,6 +217,7 @@ func skinPaddle(limb skinLimb, side float64) skinSolid {
 		ex: frame.ey, ey: frame.ex, ez: frame.ey.Cross(frame.ex)})
 }
 
+// skinPaddlePlan defines the planform outline, thickness and taper of one paddle.
 func skinPaddlePlan(limb skinLimb) skinPlan {
 	scale := limb.scale
 	stalk := limb.stalk
@@ -247,6 +249,7 @@ func skinFluke() skinSolid {
 		ey: maths.V(0, 1, 0), ez: maths.V(0, 0, 1)})
 }
 
+// skinFlukePlan defines the two-lobed tail fin outline and thickness taper.
 func skinFlukePlan() skinPlan {
 	centre := skinPlanPoint{-5.45, -.20}
 	outline := []skinPlanPoint{{-4.80, -.12}, {-5.00, .32}, {-5.28, .75},

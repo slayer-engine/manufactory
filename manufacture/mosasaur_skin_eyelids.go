@@ -6,6 +6,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// eyelids builds the upper and lower eyelid pieces when blinking or squinting.
 func (maker skinMaker) eyelids() []skinPiece {
 	if (maker.eyeBlink == 0 && maker.eyeSquint == 0) || !maker.wants(MosasaurSkinEyes, MosasaurSkinHead) {
 		return nil
@@ -102,6 +103,7 @@ func skinEyelid(side, lid, blink, squint float64) skinSolid {
 	return solid
 }
 
+// skinEyelidEdge returns the lid margin elevation angle across the eye for blink and squint.
 func skinEyelidEdge(lid, across, blink, squint float64) float64 {
 	corner := across * across
 	seam := -.24 + .18*corner
