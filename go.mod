@@ -7,7 +7,7 @@ tool go.uber.org/mock/mockgen
 require (
 	github.com/janearc/celestial v0.0.13
 	github.com/janearc/libtheme-css v0.4.6
-	github.com/janearc/puzzlemouth v0.1.5
+	github.com/janearc/puzzlemouth v0.1.7
 	github.com/janearc/slayer/elements v0.0.0
 	github.com/janearc/slayer/kernel v0.0.0
 	go.uber.org/mock v0.6.0

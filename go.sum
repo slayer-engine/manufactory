@@ -8,8 +8,8 @@ github.com/janearc/celestial v0.0.13 h1:EUd9JM/ddrxXlQWxUMC2KUEswGHowlRBZx5FsX3T
 github.com/janearc/celestial v0.0.13/go.mod h1:qyBQocKkcjyELTH2R5xqtVv54MkeRKf5NaEuwCoF/BE=
 github.com/janearc/libtheme-css v0.4.6 h1:GMAbFlTWD3nwt7Kiho+TgVH6eZHr/cWqQLimqg08M7c=
 github.com/janearc/libtheme-css v0.4.6/go.mod h1:SuCNBt7UJIAWf2ieOfm/tYrIv5OpGZZM9nhrsHrPIuk=
-github.com/janearc/puzzlemouth v0.1.5 h1:LM+sw+8bTseinKF4e/ShPwUDirA+nlZdl6kXoWXEPKQ=
-github.com/janearc/puzzlemouth v0.1.5/go.mod h1:gfD7e+clod3DSCYbA9aPLbnlwKP/zPRluaJ+l8Gy2hg=
+github.com/janearc/puzzlemouth v0.1.7 h1:pW4wCPm5mO2iZmXPKWeHpbYYVq6FrqEaJufnox//+OY=
+github.com/janearc/puzzlemouth v0.1.7/go.mod h1:gfD7e+clod3DSCYbA9aPLbnlwKP/zPRluaJ+l8Gy2hg=
 github.com/kr/pretty v0.3.1 h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=
 github.com/kr/pretty v0.3.1/go.mod h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk=
 github.com/kr/text v0.2.0 h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=
