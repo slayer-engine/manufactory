@@ -4,11 +4,11 @@ import (
 	"math"
 	"testing"
 
+	"github.com/janearc/slayer/elements/earth/weathering"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/kernel/scene/texture"
-	"github.com/janearc/slayer/weathering"
 )
 
 func TestTheSpoutMarkerIsNamedAsTheWeatheringLooksForIt(t *testing.T) {

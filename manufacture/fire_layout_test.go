@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/flame"
+	"github.com/janearc/slayer/elements/fire/flame"
 	"github.com/janearc/slayer/kernel/maths"
 )
 

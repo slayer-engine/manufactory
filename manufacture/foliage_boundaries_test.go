@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/elements/fire/plume"
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/plume"
 )
 
 func TestLegacyBladesKeepTheirRanksAndUnrelatedParts(t *testing.T) {

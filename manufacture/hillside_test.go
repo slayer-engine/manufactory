@@ -5,7 +5,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/forest"
+	"github.com/janearc/slayer/elements/earth/forest"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/sky"
 	"github.com/janearc/slayer/kernel/scene/thing"

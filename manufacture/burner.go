@@ -5,11 +5,11 @@ import (
 	"math"
 	"time"
 
-	"github.com/janearc/slayer/embers"
-	"github.com/janearc/slayer/flame"
+	"github.com/janearc/slayer/elements/fire/embers"
+	"github.com/janearc/slayer/elements/fire/flame"
+	"github.com/janearc/slayer/elements/fire/plume"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/plume"
 )
 
 // BurnSpec describes a volumetric fire independently of any fuel geometry.

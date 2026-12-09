@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/janearc/slayer/forest"
+	"github.com/janearc/slayer/elements/earth/forest"
 	"github.com/janearc/slayer/interfaces/file"
 	"github.com/janearc/slayer/kernel/film"
 	"github.com/janearc/slayer/kernel/maths"

@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/flame"
+	"github.com/janearc/slayer/elements/fire/flame"
+	"github.com/janearc/slayer/elements/fire/plume"
 	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/plume"
 )
 
 func burnerFixture() BurnSpec {
