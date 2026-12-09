@@ -3,6 +3,7 @@ package fishes
 import (
 	"math"
 	"sort"
+	"time"
 
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
@@ -20,30 +21,49 @@ import (
 // meshes are shared, so the made geometry does not grow with the count;
 // what grows is one placement a fish in each shared group.
 
-// How the school is laid out. Picked.
+// How the school is laid out and swims. Picked.
 const (
-	fishPlacing    = 6   // defined: the seed's place for the school
-	fishSchoolSize = .08 // picked: a fish's size, of its made one
-	fishSchoolGrow = 1.1 // picked: the school's growth, to fit all
+	fishSchoolSwimming = 7   // defined: separate seeded draws for motion
+	fishPlacing        = 6   // defined: the seed's place for the school
+	fishSchoolSize     = .08 // picked: a fish's size, of its made one
+	fishSchoolGrow     = 1.1 // picked: the school's growth, to fit all
 )
 
 // buildSchool makes one ordered set of shared mesh groups per variant.
-func (row *Recipe) buildSchool(from branching.Seed) (Result, error) {
+func (row *Recipe) buildSchool(from branching.Seed, at time.Duration) (Result, error) {
 	plan := fishPlan{name: row.name, species: row.profile, from: from}
 	variants := plan.whole("school-variants")
-	places := plan.schoolPlaces(row.options.School)
+	layoutTime := time.Duration(0)
+	if row.options.SchoolMotion {
+		layoutTime = at
+	}
+	places := plan.schoolPlaces(row.options.School, layoutTime)
+	count := min(variants, len(places))
+	var cached []*fishBody
+	if row.options.VoxelSculpt {
+		var err error
+		cached, err = row.voxelBodies(from, count)
+		if err != nil {
+			return Result{}, err
+		}
+	}
 	made := Result{}
-	for v := 0; v < min(variants, len(places)); v++ {
+	for v := 0; v < count; v++ {
 		var mine []maths.Subspace
 		for i := v; i < len(places); i += variants {
 			mine = append(mine, places[i])
 		}
-		fish := fishPlan{name: row.name, species: row.profile, from: from.Sprout(growing, v)}
-		body, err := buildFish(fish)
-		if err != nil {
-			return Result{}, err
+		var body *fishBody
+		if cached != nil {
+			body = cached[v]
+		} else {
+			var err error
+			body, err = buildFish(fishPlan{name: row.name, species: row.profile, from: from.Sprout(growing, v)})
+			if err != nil {
+				return Result{}, err
+			}
 		}
-		parts, err := body.posed(body.stroke(fish.figure("amplitude")), false)
+		parts, err := body.posed(body.strokeAt(body.plan.figure("amplitude"), at), false)
 		if err != nil {
 			return Result{}, err
 		}
@@ -71,13 +91,21 @@ func (row *Recipe) buildSchool(from branching.Seed) (Result, error) {
 // which way it heads: the cells of a lattice a body length and a spacing
 // apart that lie nearest the middle of the school's rounded body, each
 // fish strayed in its cell and turned a little from the school's heading.
-func (plan fishPlan) schoolPlaces(count int) []maths.Subspace {
+// A nonzero clock also samples the moving formation.
+func (plan fishPlan) schoolPlaces(count int, at time.Duration) []maths.Subspace {
 	row := plan.species.Figures["length"]
 	cell := plan.figure("school-spacing") * (row.Least + row.Most) / 2
 	cells := plan.schoolCells(count, cell)
 	places := make([]maths.Subspace, count)
+	seconds := at.Seconds()
+	gain := maths.Smooth(0, .65, math.Abs(seconds))
+	phase := 1.45*seconds + fishTurn*plan.from.Draw(fishSchoolSwimming, 0, 0)
 	for i := range places {
-		places[i] = plan.schoolPlace(i, cells[i], cell)
+		place := plan.schoolPlace(i, cells[i], cell)
+		if gain > 0 {
+			place = plan.swimSchoolPlace(i, place, cells[i], cell, seconds, phase, gain)
+		}
+		places[i] = place
 	}
 	return places
 }
@@ -142,4 +170,41 @@ func (plan fishPlan) schoolPlace(i int, middle maths.Vec,
 	turn := maths.About(maths.YAxis, yaw).Then(maths.About(maths.ZAxis, pitch))
 	size := 1 + fishSchoolSize*from.Swing(fishPlacing, i, 5)
 	return maths.NewSubspace(at, turn, size)
+}
+
+// swimSchoolPlace bends the formation from front to rear. The wave is
+// measured relative to the centre so it does not replace the world route.
+// Each fish also weaves within a small fraction of the school spacing.
+func (plan fishPlan) swimSchoolPlace(index int, place maths.Subspace, middle maths.Vec,
+	cell, seconds, phase, gain float64) maths.Subspace {
+	rest := place.Origin
+	turn, turnCos := math.Sincos(phase + .64*rest.X/cell)
+	centreTurn, centreCos := math.Sincos(phase)
+	swell, swellCos := math.Sincos(.57 * phase)
+	rate := .95 + .50*plan.from.Draw(fishSchoolSwimming, index, 2)
+	wander, wanderCos := math.Sincos(rate*seconds + fishTurn*plan.from.Draw(fishSchoolSwimming, index, 1))
+
+	// Fish already close to a cell edge have less room for extra weave.
+	scattered := rest.Sub(middle)
+	room := func(axis, travel float64) float64 {
+		return min(travel*cell, max(0, .34*cell-math.Abs(axis)))
+	}
+	weave := maths.V(room(scattered.X, .08), room(scattered.Y, .06), room(scattered.Z, .08))
+	bend := turn - centreTurn
+	offset := maths.V(.045*rest.X*swell+weave.X*wanderCos,
+		.055*rest.Y*swell+weave.Y*wander,
+		.07*rest.Z*swell+.38*cell*bend+weave.Z*wander)
+	place.Origin = rest.Add(offset.Scale(gain))
+
+	// Aim into the formation's local travel, allowing forward cruise
+	// to dominate individual weave. Bank around the fish's long axis.
+	swellSpeed := .57 * 1.45 * swellCos
+	forward := max(1.2*cell, 2.65*cell+.045*rest.X*swellSpeed-weave.X*rate*wander)
+	rise := .055*rest.Y*swellSpeed + weave.Y*rate*wanderCos
+	across := .07*rest.Z*swellSpeed + .38*cell*1.45*(turnCos-centreCos) + weave.Z*rate*wanderCos
+	yaw := maths.About(maths.YAxis, -gain*math.Atan2(across, forward))
+	pitch := maths.About(maths.ZAxis, gain*math.Atan2(rise, math.Hypot(forward, across)))
+	bank := maths.About(maths.XAxis, gain*(-.18*bend-.055*wander))
+	place.Orientation = yaw.Then(pitch).Then(bank).Then(place.Orientation)
+	return place
 }

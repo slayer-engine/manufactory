@@ -1,10 +1,11 @@
 package fishes
 
 import (
-	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
+	"time"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
@@ -73,7 +74,14 @@ func (body *fishBody) slope(s, amplitude, phase float64) float64 {
 // at the skull's joint by the head's recoil, and each vertebra turned at
 // its head by the change of slope from the one before.
 func (body *fishBody) stroke(amplitude float64) skeleton.Pose {
-	phase := fishTurn * body.plan.share("phase")
+	return body.strokeAt(amplitude, 0)
+}
+
+// strokeAt advances each seeded stroke at an authored size-dependent rate.
+// The smaller fish beat their tails faster, with differing phase and cadence.
+func (body *fishBody) strokeAt(amplitude float64, at time.Duration) skeleton.Pose {
+	rate := min(4, max(1.15, 2.1*math.Pow(body.outline.length, -.24)))
+	phase := fishTurn * (body.plan.share("phase") + at.Seconds()*rate)
 	skull, _ := body.bones.Find("neurocranium")
 	condyle := body.bones.Bone(skull).Head()
 	previous := body.slope(body.outline.shareAt(condyle.X), amplitude, phase)
@@ -93,6 +101,9 @@ func (body *fishBody) stroke(amplitude float64) skeleton.Pose {
 // that hold it, by how near it lies to each.
 func (body *fishBody) skin(frames []skeleton.Frame, rings,
 	around int) fishPart {
+	if body.voxelSkin != nil {
+		return body.voxelSkin.pose(frames)
+	}
 	rest, faces := body.outline.loft(rings, around)
 	holders := body.holders()
 	points := make([]maths.Vec, len(rest))

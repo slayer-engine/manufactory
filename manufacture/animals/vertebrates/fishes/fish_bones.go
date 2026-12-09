@@ -116,12 +116,13 @@ type fishFin struct {
 // proportions, its skeleton and each bone's form, its column's vertebrae
 // in order, and its fins.
 type fishBody struct {
-	plan    fishPlan
-	outline fishOutline
-	bones   *skeleton.Skeleton
-	forms   map[string]skeleton.BoneForm
-	column  []string
-	fins    []fishFin
+	plan      fishPlan
+	outline   fishOutline
+	bones     *skeleton.Skeleton
+	forms     map[string]skeleton.BoneForm
+	column    []string
+	fins      []fishFin
+	voxelSkin *fishVoxelSkin
 }
 
 // fishSides are the fish's left and right, as the sign of z.

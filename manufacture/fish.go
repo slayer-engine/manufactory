@@ -1,6 +1,8 @@
 package manufacture
 
 import (
+	"time"
+
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/fishes"
 	"github.com/janearc/slayer/scene/shape"
 )
@@ -14,13 +16,17 @@ func (fishRow) owner() string { return packagePath[fishes.Recipe]() }
 
 // made builds the selected fish form from the validated seed.
 func (row fishRow) made(from seed) (good, error) {
+	return row.madeAtTime(from, "", 0)
+}
+
+func (row fishRow) madeAtTime(from seed, _ string, at time.Duration) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
 	if row.recipe == nil {
 		return good{}, errKind
 	}
-	result, err := row.recipe.Build(from)
+	result, err := row.recipe.BuildAt(from, at)
 	if err != nil {
 		return good{}, err
 	}

@@ -33,7 +33,11 @@ type Spec struct {
 // Each checked anatomy owns its
 // mesh, so one profile cannot change the shape cached by another.
 func BuildRest(anatomy Anatomy) (*shape.Mesh, error) {
-	field := func(p maths.Vec) float64 {
+	return geometry.FieldMeshFine(restField(anatomy), func(p maths.Vec) maths.Vec { return p })
+}
+
+func restField(anatomy Anatomy) func(maths.Vec) float64 {
+	return func(p maths.Vec) float64 {
 		x := p.X
 		rad := math.Hypot(p.Y, p.Z)
 		u := math.Max(0, math.Min(1, (x+1.6)/1.6))
@@ -79,14 +83,16 @@ func BuildRest(anatomy Anatomy) (*shape.Mesh, error) {
 		}
 		return d
 	}
-	return geometry.FieldMeshFine(field, func(p maths.Vec) maths.Vec { return p })
 }
 
-type squidCoat struct{ base, mottle maths.Light }
+type squidCoat struct {
+	base, mottle maths.Light
+	seed         uint64
+}
 
 // At is the coat's reddish-brown colour at a point, mottled by noise.
 func (coat squidCoat) At(p maths.Vec) maths.Light {
-	n := noise.Fractal(1711, p.X*35, p.Y*35, p.Z*35, 4)
+	n := noise.Fractal(1711+coat.seed, p.X*35, p.Y*35, p.Z*35, 4)
 	return maths.RGB(coat.base.R+coat.mottle.R*n, coat.base.G+coat.mottle.G*n, coat.base.B+coat.mottle.B*n)
 }
 
@@ -117,6 +123,10 @@ func humboldtSquidPose(p maths.Vec, phase, scale float64) maths.Vec {
 
 // NewSquid constructs a posed squid from checked anatomy and a cached rest surface.
 func NewSquid(profile Spec, phase float64) ([]thing.Thing, error) {
+	return newSquid(profile, phase, Options{})
+}
+
+func newSquid(profile Spec, phase float64, options Options) ([]thing.Thing, error) {
 	scale := profile.Mantle / 1.6
 	detailScale := profile.Mantle / .8
 	if math.IsNaN(phase) || math.IsInf(phase, 0) {
@@ -129,7 +139,7 @@ func NewSquid(profile Spec, phase float64) ([]thing.Thing, error) {
 	if err != nil {
 		return nil, err
 	}
-	hide := &thing.Material{Name: "squid 05 illustrated skin", Texture: squidCoat{base: profile.Coat, mottle: profile.Mottle}, Colour: profile.Coat, Satin: .47, Gloss: .12}
+	hide := &thing.Material{Name: "squid 05 illustrated skin", Texture: squidCoat{base: profile.Coat, mottle: profile.Mottle, seed: options.PaintSeed}, Colour: profile.Coat, Satin: .47, Gloss: .12}
 	soft, err := molluscs.NewMollusc(molluscs.Spec{Rest: raw, Scale: scale, Skin: hide,
 		Pose: func(p maths.Vec) maths.Vec { return humboldtSquidPose(p, phase, scale) }})
 	if err != nil {
@@ -146,6 +156,9 @@ func NewSquid(profile Spec, phase float64) ([]thing.Thing, error) {
 	// A visible hollow tube suggests a funnel opening; it is separate from the
 	// surface and is not an anatomical canal or a jet simulation.
 	out = append(out, thing.Thing{Shape: shape.Tube{Radius: .020 * detailScale, Thick: .008 * detailScale, Height: .05 * detailScale}, Material: hide, Motion: thing.Still(maths.NewSubspace(maths.V(.035, -.105, 0).Scale(detailScale), maths.Identity, 1))})
+	if options.School {
+		return out, nil
+	}
 	// Decorative two-row samples on each arm and four on club sectors. These
 	// coarse beads do not reproduce true counts, toothed rings or suction.
 	for k := 0; k < 10; k++ {

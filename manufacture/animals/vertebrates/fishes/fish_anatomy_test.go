@@ -7,6 +7,7 @@ import (
 	"maps"
 	"math"
 	"testing"
+	"time"
 )
 
 type testSeed uint64
@@ -139,7 +140,7 @@ func TestFishTunaBendsOnlyItsTail(t *testing.T) {
 // within a few body lengths of one another, not on top of one another.
 func TestFishSchoolPacksByBodyLength(t *testing.T) {
 	plan := planFish("pacific-sardine", sow(4))
-	places := plan.schoolPlaces(200)
+	places := plan.schoolPlaces(200, 0)
 	row := plan.species.Figures["length"]
 	length := (row.Least + row.Most) / 2
 	for i, place := range places {
@@ -202,5 +203,35 @@ func TestFishSkinFollowsTheBones(t *testing.T) {
 	last := len(posed.points) - 1
 	if posed.points[last].Near(posed.rest[last], 1e-6) {
 		t.Fatal("the tail's last point did not move in the stroke")
+	}
+}
+
+func TestFishSchoolMotionPreservesSpacingWhileIndividualsWeave(t *testing.T) {
+	for _, species := range []string{"pacific-sardine", "mediterranean-chromis"} {
+		t.Run(species, func(t *testing.T) {
+			plan := planFish(species, sow(410))
+			rest := plan.schoolPlaces(60, 0)
+			leastDistance, greatestRelativeTravel := math.Inf(1), 0.
+			length := plan.species.Figures["length"]
+			cell := plan.figure("school-spacing") * (length.Least + length.Most) / 2
+			for sample := 1; sample <= 48; sample++ {
+				places := plan.schoolPlaces(len(rest), time.Duration(sample)*125*time.Millisecond)
+				for i, place := range places {
+					if place.Scale != rest[i].Scale || place.Orientation == rest[i].Orientation {
+						t.Fatalf("member %d did not turn without changing size", i)
+					}
+					for j := range i {
+						separation := place.Origin.Sub(places[j].Origin)
+						baseline := rest[i].Origin.Sub(rest[j].Origin)
+						leastDistance = min(leastDistance, separation.Len()/cell)
+						greatestRelativeTravel = max(greatestRelativeTravel, separation.Sub(baseline).Len()/cell)
+					}
+				}
+			}
+			t.Logf("minimum centre spacing %.2f cell; peak relative travel %.2f cells", leastDistance, greatestRelativeTravel)
+			if leastDistance < .36 || greatestRelativeTravel < .30 {
+				t.Fatal("formation collapses or moves like a rigid group")
+			}
+		})
 	}
 }
