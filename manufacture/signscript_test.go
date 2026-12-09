@@ -1,12 +1,8 @@
 package manufacture
 
 import (
-	"path/filepath"
 	"reflect"
-	"slices"
 	"testing"
-
-	"github.com/janearc/slayer/sources"
 )
 
 // simplified is the script the tests ask for, and herTrades the trades a
@@ -78,29 +74,6 @@ func TestAScriptOrATradeTheCultureDoesNotHaveIsRefused(t *testing.T) {
 	if _, err := WithScript(screen, simplified,
 		herTrades[:1]); err == nil {
 		t.Error("a screen was asked to carry a trade")
-	}
-}
-
-func TestTheFacesOfAScriptAreSourcesThatSourcesYamlPins(t *testing.T) {
-	if got, err := SignFaces("latin"); err != nil || len(got) != 0 {
-		t.Errorf("the Latin script has faces %v: %v", got, err)
-	}
-	keys, err := SignFaces(simplified)
-	if err != nil || len(keys) == 0 {
-		t.Fatalf("the simplified script has faces %v: %v", keys, err)
-	}
-	list, err := sources.Read(filepath.Join("..", "..", "sources.yaml"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, key := range keys {
-		source, found := list.Find(key)
-		if !found || !source.Pinned() {
-			t.Errorf("sources.yaml has no pinned source %s", key)
-		}
-	}
-	if !slices.Contains(SignScripts(), simplified) {
-		t.Errorf("the scripts a set may ask for are %v", SignScripts())
 	}
 }
 

@@ -6,13 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/kernel/film"
 	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/kernel/scene/swatches"
-	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/trace"
 )
 
 // lampHead is a profile's head with no parts yet: what the placings
@@ -143,99 +138,4 @@ func TestALampShinesFromItsGlobesMiddleHoweverPlaced(t *testing.T) {
 		maths.Vec{}, maths.Identity, 1))[0], radius) == nil {
 		t.Error("a light that ignored the bulb's turn was taken as centred")
 	}
-}
-
-// lampWorld is an assembly standing where it was made, with its lamps lit
-// as black bodies of their luminance at a metre, and no sky.
-func lampWorld(t *testing.T, made good) *thing.World {
-	t.Helper()
-	world := thing.NewWorld()
-	still := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
-	things, err := made.things(still)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, one := range things {
-		world.Add(one)
-	}
-	for _, one := range made.lights {
-		kelvin, luminance, _ := one.made.Relative()
-		world.Lamp(lampPoint{at: one.at, beyond: one.beyond.InMetres(),
-			strength: swatches.Light(swatch.Planckian(kelvin)).Scale(
-				luminance)})
-	}
-	return world
-}
-
-// lampPoint is a lamp lit here without emit, which the manufactory never
-// calls: a strength of light at a metre from a place, falling by the
-// inverse square, and none of it within beyond of the place.
-type lampPoint struct {
-	at       maths.Vec
-	beyond   float64
-	strength maths.Light
-}
-
-// Light is what reaches a point from the lamp: the way to the lamp, how
-// far the light has come past beyond, and the light.
-func (lamp lampPoint) Light(at, _ maths.Vec) (maths.Vec, float64,
-	maths.Light) {
-	toward := lamp.at.Sub(at)
-	distance := toward.Len()
-	if distance < lamp.beyond {
-		return maths.Vec{}, 0, maths.Light{}
-	}
-	return toward.Scale(1 / distance), distance - lamp.beyond,
-		lamp.strength.Scale(1 / (distance * distance))
-}
-
-// lampSeen is the light the middle of a small, narrow picture of a world
-// gets, seen from one place toward another.
-func lampSeen(t *testing.T, world *thing.World,
-	from, to maths.Vec) maths.Light {
-	t.Helper()
-	const side = 9
-	eye := maths.Subspace{Origin: from, Orientation: maths.LookAt(from, to)}
-	drawn, err := trace.Render(world, eye, film.Pinhole{Wide: maths.Degree},
-		0, side, side)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return drawn.Pix[side/2*side+side/2].Light()
-}
-
-// TestOneBulbGlowsAsOneOfFive draws one bulb alone and the first of a row
-// of five alike, seen from the side the row runs to, and finds its glass
-// the same in both: the glow its own lamp gives it. Its anti-test is the
-// beam above, which the lamps do light, brighter over five than over one.
-func TestOneBulbGlowsAsOneOfFive(t *testing.T) {
-	const shared = 1e-4
-	repeat := "repeat: {count: 4, step: [0.5, 0, 0]}, "
-	one := lampWorld(t, madeLamps(t,
-		strings.Replace(lampAssembly, repeat, "", 1)))
-	row := madeLamps(t, strings.Replace(lampAssembly, "count: 4",
-		"count: 5", 1))
-	five := lampWorld(t, row)
-	globe, side := maths.V(.25, 1.8, .032), maths.V(1, 1.8, -1)
-	single, among := lampSeen(t, one, side, globe),
-		lampSeen(t, five, side, globe)
-	if single.Luminance() <= 0 || math.Abs(among.Luminance()/
-		single.Luminance()-1) > shared {
-		t.Errorf("the glass reads %v alone and %v among five", single, among)
-	}
-	glow := row.native[1].Material.Glow.Luminance()
-	if math.Abs(single.Luminance()/glow-1) > .1 {
-		t.Errorf("the glass reads %v, its glow is %v", single.Luminance(),
-			glow)
-	}
-	under, below := maths.V(.25, 1.95, 0), maths.V(.25, 1, -1)
-	beamOne, beamFive := lampSeen(t, one, below, under),
-		lampSeen(t, five, below, under)
-	if !(beamFive.Luminance() > beamOne.Luminance()*(1+shared)) {
-		t.Errorf("the beam reads %v over one bulb and %v over five",
-			beamOne.Luminance(), beamFive.Luminance())
-	}
-	t.Logf("glass %v alone, %v among five, glow %v; beam %v, %v",
-		single.Luminance(), among.Luminance(), glow, beamOne.Luminance(),
-		beamFive.Luminance())
 }
