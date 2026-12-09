@@ -1,8 +1,8 @@
 package lantern
 
 import (
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // cells is how many cells a worn panel is cut into along each side

@@ -8,8 +8,8 @@ import (
 
 	"github.com/janearc/puzzlemouth/numbers"
 	"github.com/janearc/slayer/emit"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // Zappy is the lantern grown up, by its own name: a star of 9,000

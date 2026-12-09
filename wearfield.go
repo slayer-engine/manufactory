@@ -1,6 +1,6 @@
 package lantern
 
-import "github.com/janearc/slayer/maths/noise"
+import "github.com/janearc/slayer/kernel/maths/noise"
 
 // metal is how much metal is left at a place on the panel: above zero where
 // there is some, below where it has gone. it is the least of four bites, one

@@ -4,9 +4,9 @@ import (
 	"github.com/janearc/celestial/bands"
 	"github.com/janearc/libtheme-css/primitives/swatch"
 	"github.com/janearc/slayer/emit"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // Star is one star by itself, at a place and a size: a glowing ball and
