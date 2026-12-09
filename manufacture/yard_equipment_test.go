@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture"
-	"github.com/janearc/slayer/maths"
 )
 
 //go:embed testdata/yard-equipment.yaml

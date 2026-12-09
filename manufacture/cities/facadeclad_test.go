@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // walled is the number of wall parts drawn at the demo level that have a

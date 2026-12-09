@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // deformingMaker constructs a fresh local skin for the requested absolute

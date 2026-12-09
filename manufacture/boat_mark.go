@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/typography"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/typography"
 )
 
 // The painted letters of a boat: a number on each bow and a name on the

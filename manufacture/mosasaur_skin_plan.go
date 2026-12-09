@@ -3,7 +3,7 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // skinPlanPoint is a point of a flat outline: a is across the chord, b

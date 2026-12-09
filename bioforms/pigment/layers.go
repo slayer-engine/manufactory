@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Mask gives the coverage of a mark in the bioform's rest space. Footprint

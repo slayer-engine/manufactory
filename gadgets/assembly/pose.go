@@ -3,7 +3,7 @@ package assembly
 import (
 	"time"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 type PosedPart struct {

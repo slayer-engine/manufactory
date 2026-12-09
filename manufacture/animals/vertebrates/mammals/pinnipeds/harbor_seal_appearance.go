@@ -3,11 +3,11 @@ package pinnipeds
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
-	"github.com/janearc/slayer/scene/shape"
-	"github.com/janearc/slayer/scene/texture"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
+	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/janearc/slayer/kernel/scene/texture"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // sealPelt is a seal's coat as data: the colours of its back, its

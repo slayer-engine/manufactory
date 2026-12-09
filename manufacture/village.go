@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/cities"
-	"github.com/janearc/slayer/maths"
 )
 
 // The housing of an urban village, drawn by package cities and made a

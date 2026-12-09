@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Draws supplies stable choices for an arrangement without owning a seed.

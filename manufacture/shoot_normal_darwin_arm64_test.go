@@ -6,7 +6,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // The existing spruce normal's rounding order is part of its recorded mesh.

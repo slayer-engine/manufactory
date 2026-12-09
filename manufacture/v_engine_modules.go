@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // component selects a standalone display module and supplies its local and installed reference frames.

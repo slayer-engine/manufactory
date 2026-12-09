@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 type ringDraws struct{ calls []int }

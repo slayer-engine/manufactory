@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Forking is how a tree's branches divide, an optional block of a

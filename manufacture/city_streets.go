@@ -3,7 +3,7 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // paving builds one connected street fabric. Straight road sections stop at

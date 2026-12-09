@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 // forkFrame is one closed U-shaped extrusion, without internal box caps.
 type forkFrame struct {

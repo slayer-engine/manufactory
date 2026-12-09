@@ -6,11 +6,11 @@ import (
 	"time"
 
 	"github.com/janearc/slayer/gadgets/assembly"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/janearc/slayer/kernel/scene/texture"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
-	"github.com/janearc/slayer/scene/texture"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // validate is why a solid cannot be made: an unknown finish, a field its

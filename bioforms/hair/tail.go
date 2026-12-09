@@ -1,6 +1,6 @@
 package hair
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 // GuideTail extends a guide with a second cubic beyond its Tip.
 // At gives the fraction of the whole parameter at the join. Bend and

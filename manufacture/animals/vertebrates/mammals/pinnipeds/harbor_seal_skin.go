@@ -5,8 +5,8 @@ import (
 	"math"
 	"strings"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
 )
 
 // An opening replaces a rectangle in the body grid with a flipper

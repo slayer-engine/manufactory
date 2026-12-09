@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // testText is a few words in the font the typography package carries by the

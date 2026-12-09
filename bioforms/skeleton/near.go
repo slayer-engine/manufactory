@@ -3,7 +3,7 @@ package skeleton
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Skin weighed by nearness: a point of the hide is held by every bone in

@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // Mariner 10 represents the deployed Venus/Mercury spacecraft. The 1.39 m

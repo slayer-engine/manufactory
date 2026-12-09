@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/profilecheck"
-	"github.com/janearc/slayer/maths"
 )
 
 // Station is a cross-section in metres, from tail to head. X and Y are

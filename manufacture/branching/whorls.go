@@ -6,7 +6,7 @@ import (
 
 	"github.com/janearc/celestial/measure"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // ErrWhorls marks an invalid row or branch count.

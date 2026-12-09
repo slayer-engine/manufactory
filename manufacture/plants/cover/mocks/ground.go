@@ -12,7 +12,7 @@ package mocks
 import (
 	reflect "reflect"
 
-	maths "github.com/janearc/slayer/maths"
+	maths "github.com/janearc/slayer/kernel/maths"
 	gomock "go.uber.org/mock/gomock"
 )
 

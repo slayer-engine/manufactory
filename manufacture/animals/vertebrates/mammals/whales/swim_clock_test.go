@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // orcaProfile is the default book's orca.

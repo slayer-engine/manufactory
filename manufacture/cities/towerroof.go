@@ -1,8 +1,8 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // What stands on a tower's roof at the demo level, said once. A slab

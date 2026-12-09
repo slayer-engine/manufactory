@@ -3,8 +3,8 @@ package manufacture
 import (
 	"sync"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies"
 )
 
 // A mount is a part a thing carries at a place on it, such as a gargoyle

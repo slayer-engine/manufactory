@@ -7,8 +7,8 @@ import (
 
 	"github.com/janearc/celestial/bands"
 	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/swatches"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/swatches"
 )
 
 // stairWithBags is a flight of ten treads, each 0.4 m deep and 0.15 m

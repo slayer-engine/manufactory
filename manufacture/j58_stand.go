@@ -6,9 +6,9 @@ import (
 	"math"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/materials"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/materials"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // An engine test stand for the J58, as its own kind: a cradle on

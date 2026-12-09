@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // buildShvetsov assembles the Shvetsov radial display around its authored centreline.

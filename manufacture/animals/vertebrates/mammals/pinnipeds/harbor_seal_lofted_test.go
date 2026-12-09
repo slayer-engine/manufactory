@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
 )
 
 // sealFormsForTest is every species the lofted maker draws, by name.

@@ -7,9 +7,9 @@ import (
 	"sync"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/shape"
 )
 
 // A building with shops at its foot. The kind retail-block is a building

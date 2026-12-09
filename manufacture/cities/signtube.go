@@ -3,8 +3,8 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // gapLimit is the most of a straight step that the gap in a tube may take,

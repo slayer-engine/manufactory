@@ -6,7 +6,7 @@ import (
 	"slices"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // ClusterPattern selects offspring displacement in a Neyman–Scott process.

@@ -6,7 +6,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Part is a posed part's local bound and its placement within the root.

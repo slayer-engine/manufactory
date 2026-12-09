@@ -1,6 +1,6 @@
 package ocular
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 // Colour selects an illustrative adult human iris palette.
 type Colour uint8

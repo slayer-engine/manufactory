@@ -6,10 +6,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/shape"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // testWalrusMesh is a part's points and faces and whether it is closed,

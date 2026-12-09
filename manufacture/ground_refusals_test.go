@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 //go:embed testdata/ground-refusals.yaml

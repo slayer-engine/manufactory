@@ -6,8 +6,8 @@ import (
 
 	"github.com/janearc/slayer/bioforms/ocular"
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
-	"github.com/janearc/slayer/maths"
 )
 
 // The adult human is built by the primates package. This file holds what

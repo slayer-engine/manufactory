@@ -3,8 +3,8 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // faceStride is how many columns of windows a face may have, so that a

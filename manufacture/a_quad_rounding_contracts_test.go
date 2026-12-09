@@ -4,7 +4,7 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // exactTriangleCrossSquared interprets the supplied binary64 coordinates as

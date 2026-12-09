@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/shape"
 )
 
 // The main catalogue uses segmented mirrors. Hold the authored monolithic

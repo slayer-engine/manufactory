@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // A feather is a bone of the skeleton in all but name: it is jointed at

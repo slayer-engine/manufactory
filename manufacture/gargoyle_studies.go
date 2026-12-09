@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // gargoyleStudies are the studies of the creatures a gargoyle may be

@@ -3,7 +3,7 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Each section is drawn in the complete engine's frame. The axial offsets

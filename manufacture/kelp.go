@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/janearc/slayer/kernel/scene/shape"
 	kelp "github.com/janearc/slayer/manufacture/algae/kelp"
-	"github.com/janearc/slayer/scene/shape"
 )
 
 const defaultKelpWater = "moderate"

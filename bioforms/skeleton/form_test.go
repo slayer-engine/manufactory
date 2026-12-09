@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/shape"
 )
 
 // testForms is a form for each bone of testArm: a rod, and a vertebra.

@@ -4,9 +4,9 @@ import (
 	"errors"
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
-	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
+	"github.com/janearc/slayer/kernel/mesh"
 )
 
 // A clump is many blades or shoots from one foot, a metre tall as made: a

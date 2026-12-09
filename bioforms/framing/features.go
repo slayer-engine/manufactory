@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Feature groups model-authored surface samples in the pose's root space.

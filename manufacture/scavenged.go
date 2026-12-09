@@ -6,10 +6,10 @@ import (
 	"math/rand/v2"
 	"slices"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufacture/cities"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/shape"
 )
 
 // ClusterKind is the name of the kind scavenged-cluster. A cluster is never

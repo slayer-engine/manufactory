@@ -3,7 +3,7 @@ package pterosaurs
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // pterosaurSides are the two wings' signs along the span: left, then right.

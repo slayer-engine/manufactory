@@ -3,7 +3,7 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // keyScale turns a place on a face into a whole number of millimetres, so

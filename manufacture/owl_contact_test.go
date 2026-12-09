@@ -3,7 +3,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // These contact witnesses inspect the emitted closed pieces, not just a

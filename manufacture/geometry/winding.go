@@ -1,6 +1,6 @@
 package geometry
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 // SignedVolume6 is six times the signed volume enclosed by triangular faces.
 // The sign identifies the winding of a closed surface.

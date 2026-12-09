@@ -3,7 +3,7 @@ package cities
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // The kinds of balcony a household may have before its windows.

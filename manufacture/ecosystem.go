@@ -4,9 +4,9 @@ import (
 	"errors"
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
-	"github.com/janearc/slayer/scene/biome"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies"
+	"github.com/janearc/slayer/kernel/scene/biome"
 )
 
 // errEcosystem is the refusal of an ecosystem whose footprint, as far as

@@ -1,8 +1,8 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // floatGlassSource is where the float glass finish's numbers come from.

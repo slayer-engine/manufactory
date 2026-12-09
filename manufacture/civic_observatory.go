@@ -4,8 +4,8 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/research"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/research"
 )
 
 // civicObservatory suggests Griffith: a public building, not a big reflector.

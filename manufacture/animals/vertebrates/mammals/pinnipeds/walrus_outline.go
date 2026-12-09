@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
-	"github.com/janearc/slayer/maths"
 )
 
 // The walrus's outline is a table of stations from the nose to the tail.

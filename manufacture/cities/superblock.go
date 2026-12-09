@@ -5,7 +5,7 @@ import (
 	"math"
 	"math/rand/v2"
 
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // A superblock is one parcel of a city built as one mass, planned at one

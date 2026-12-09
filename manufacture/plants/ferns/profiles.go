@@ -8,9 +8,9 @@ import (
 	"slices"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/manufacture/profilecheck"
-	"github.com/janearc/slayer/maths"
 )
 
 // FloatRange bounds a seeded physical measurement in metres.

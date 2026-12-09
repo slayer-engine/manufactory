@@ -8,8 +8,8 @@ import (
 	"github.com/janearc/celestial/bands"
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // a light here is a description: what its light is made of, how much of it

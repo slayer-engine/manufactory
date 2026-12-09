@@ -3,9 +3,9 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/texture"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/texture"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // how a street looks as it gets wet. a wet surface is a dry one with a thin

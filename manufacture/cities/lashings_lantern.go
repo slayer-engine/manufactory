@@ -3,7 +3,7 @@ package cities
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // ringsPerRib is how many bands of latitude a lantern's rib is cut into:

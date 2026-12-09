@@ -3,7 +3,7 @@ package hair
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // GuideWave adds a bounded oscillation to the free part of a guide.

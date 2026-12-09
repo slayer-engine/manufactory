@@ -3,7 +3,7 @@ package cities
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Rendered is the mass drawn: its form meshed at the level, where it

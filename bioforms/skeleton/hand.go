@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 var errNoDigit = errors.New("skeleton: a digit needs a metacarpal")

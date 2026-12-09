@@ -3,7 +3,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 func TestA12DisplaySharesJ58OutletFrames(t *testing.T) {

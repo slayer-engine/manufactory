@@ -3,7 +3,7 @@ package skeleton
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // BoneFrames is the named rigid part of a sampled pose. A surface can

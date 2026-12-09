@@ -4,7 +4,7 @@ import (
 	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // sealEase is a share clamped to nought to one and eased, so that it has

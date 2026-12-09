@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // weather applies one continuous orientation-preserving warp to all connected

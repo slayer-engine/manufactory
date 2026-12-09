@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // TestTheSkeletonsErrorsMatchTheirSentinels holds that each refusal

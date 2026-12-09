@@ -5,7 +5,7 @@ import (
 	"errors"
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Arrangement locates the things a limb carries in rows.

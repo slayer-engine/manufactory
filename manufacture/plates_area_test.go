@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // harnessSine is the cutoff of shape.Mesh's check, written again here so

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/scene/texture"
+	"github.com/janearc/slayer/kernel/scene/texture"
 )
 
 func TestAtTheDemoLevelWallsArePlasterAndShuttersAndDoorsAreTimber(t *testing.T) {

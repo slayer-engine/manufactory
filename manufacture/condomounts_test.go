@@ -3,8 +3,8 @@ package manufacture
 import (
 	"testing"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/cities"
-	"github.com/janearc/slayer/maths"
 )
 
 // telescopeName is the kind a telescope on a roof is.

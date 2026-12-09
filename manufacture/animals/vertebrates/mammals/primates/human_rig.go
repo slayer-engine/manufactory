@@ -4,7 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 type humanSide struct {

@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/texture"
 	"github.com/janearc/slayer/manufacture/cities"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/texture"
 )
 
 // gargoyleSeeds is how many seeds the gargoyle tests look at.

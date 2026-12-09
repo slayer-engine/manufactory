@@ -3,9 +3,9 @@ package seasonal
 import (
 	_ "embed"
 	"fmt"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/manufacture/profilecheck"
-	"github.com/janearc/slayer/maths"
 	"gopkg.in/yaml.v3"
 	"maps"
 	"slices"

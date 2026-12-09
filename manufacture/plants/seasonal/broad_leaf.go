@@ -3,7 +3,7 @@ package seasonal
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // broadLeaf is a thin closed blade with a picked outline and raised midrib.

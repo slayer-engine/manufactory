@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/gadgets/assembly"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Stations, dimensions, skins and hardware here are authored for display.

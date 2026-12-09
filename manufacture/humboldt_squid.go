@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/scene/thing"
+import "github.com/janearc/slayer/kernel/scene/thing"
 
 // NewHumboldtSquid selects the authored Humboldt profile.
 func NewHumboldtSquid(phase float64) ([]thing.Thing, error) {

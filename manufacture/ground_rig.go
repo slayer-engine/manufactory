@@ -2,8 +2,8 @@ package manufacture
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // GroundRig keeps the established factory geometry in mechanical groups.

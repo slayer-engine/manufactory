@@ -5,7 +5,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Drive is an absolute scene-time clock. Hertz is signed and display rates

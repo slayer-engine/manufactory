@@ -1,9 +1,9 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
-	"github.com/janearc/slayer/scene/texture"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
+	"github.com/janearc/slayer/kernel/scene/texture"
 )
 
 // Yoshino bark has reddish and silver-grey patches, with small, mostly

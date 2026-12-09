@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // Pupil gives the half axes as fractions of the iris radius. Rotation is

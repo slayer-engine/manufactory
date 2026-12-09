@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 // enclosure keeps one physical envelope across all surface details.
 func (row groundObservatory) enclosure(assembly *instrumentAssembly) {

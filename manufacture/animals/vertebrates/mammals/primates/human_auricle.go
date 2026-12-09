@@ -5,7 +5,7 @@ import (
 	"math"
 	"sort"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // AuricleForm shapes the external ears of the reference before stature scaling.

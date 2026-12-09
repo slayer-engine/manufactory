@@ -3,8 +3,8 @@ package pterosaurs
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // The limbs are made of the skeleton's own joints: every bone is a loft

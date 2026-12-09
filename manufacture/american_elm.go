@@ -1,7 +1,7 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // americanElm is the open-grown American elm in summer leaf, in autumn

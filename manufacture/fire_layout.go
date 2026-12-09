@@ -7,9 +7,9 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/flame"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/medium"
-	"github.com/janearc/slayer/scene/texture"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/medium"
+	"github.com/janearc/slayer/kernel/scene/texture"
 )
 
 // FireLayout arranges source centres in a disk or along a line. Radius is

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 func mustMake(t *testing.T, name string, number uint64) good {

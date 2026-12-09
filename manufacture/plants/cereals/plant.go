@@ -3,9 +3,9 @@ package cereals
 import (
 	"math"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
 )
 
 // A plant is made in its own space: up is y, the ground the plane y = 0,

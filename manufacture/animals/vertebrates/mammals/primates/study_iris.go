@@ -2,7 +2,7 @@ package primates
 
 import (
 	"github.com/janearc/slayer/bioforms/ocular"
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // IrisGaze is the pair of eyes of an iris study: both of one colour. The

@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // A solar array is built from boxes and tubes: a substrate panel with a

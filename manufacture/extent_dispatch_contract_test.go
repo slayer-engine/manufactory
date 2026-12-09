@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
 )
 
 var errDispatchExtent = errors.New("specialized extent refusal")

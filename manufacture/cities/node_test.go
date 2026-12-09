@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // countedNode is a node of a metre box that counts how often it is drawn

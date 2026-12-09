@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
 )
 
 func icosahedron() surface { return surface(geometry.Icosahedron[face]()) }

@@ -7,11 +7,11 @@ import (
 	"testing"
 
 	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/film"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/swatches"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/film"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/swatches"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/trace"
 )
 

@@ -1,8 +1,8 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // tier is a run of storeys of a building that stand one over another on

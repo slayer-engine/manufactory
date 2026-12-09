@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 func TestPolygonalDelticBuildsTheRequestedRing(t *testing.T) {

@@ -8,10 +8,10 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // Captured from the pre-building-vocabulary Griffith maker at seed 5, quick

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
 )
 
 // lampAssembly is a beam with four bulbs hung under it from one repeat

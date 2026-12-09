@@ -5,9 +5,9 @@ import (
 
 	"github.com/janearc/slayer/bioforms/pigment"
 	"github.com/janearc/slayer/bioforms/relief"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // SkinTone controls illustrative linear RGB skin reflectance. Melanin and

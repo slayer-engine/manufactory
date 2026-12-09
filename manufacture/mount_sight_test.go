@@ -3,9 +3,9 @@ package manufacture
 import (
 	"testing"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies/scrooge"
 	"github.com/janearc/slayer/manufacture/cities"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies/scrooge"
 )
 
 // Distances, in metres straight ahead of the eye of lookingDown, at which

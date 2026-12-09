@@ -1,9 +1,9 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/texture"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/texture"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // surfaced gives every material of the demo level's tower the surface its

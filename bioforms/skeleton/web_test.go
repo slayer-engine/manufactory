@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // webRays are five rays of a fin standing up from a line, each a little

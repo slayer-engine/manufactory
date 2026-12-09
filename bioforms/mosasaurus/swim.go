@@ -4,7 +4,7 @@ package mosasaurus
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // fifthMap maps rest-space point p along the integrated axial swim curve.

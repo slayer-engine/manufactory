@@ -3,8 +3,8 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // testPlume is a hot plume from the origin, carried down a light wind for

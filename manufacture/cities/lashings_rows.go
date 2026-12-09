@@ -3,7 +3,7 @@ package cities
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // PlainRows are two rows of plain blocks facing each other across a

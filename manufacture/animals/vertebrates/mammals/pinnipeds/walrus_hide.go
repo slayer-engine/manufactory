@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
 )
 
 // The colours of the hide. "Most walruses are yellowish brown"; out of the

@@ -5,9 +5,9 @@ import (
 	"sort"
 	"time"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufacture/branching"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
 )
 
 // A school: many fish of one species, packed as the row says schools

@@ -4,7 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/hair"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // mediumTangentField builds the medium groom’s scalp tangent field and optional part barrier.

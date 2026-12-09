@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 type largeRelay struct {
 	name                           string

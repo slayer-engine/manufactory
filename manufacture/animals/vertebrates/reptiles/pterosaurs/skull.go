@@ -3,7 +3,7 @@ package pterosaurs
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // The head is drawn in its own frame, x forward from the occiput, y up,

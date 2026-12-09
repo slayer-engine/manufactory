@@ -5,8 +5,8 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies"
 )
 
 // A part of a design that can be drawn coarse or fine is a node. A pass

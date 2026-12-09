@@ -1,9 +1,9 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pliosaurs"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // PliosaurContinuousSkin constructs the named study from its embedded profile.

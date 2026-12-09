@@ -1,7 +1,7 @@
 package coral
 
 import (
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 	"math"
 	"reflect"
 	"testing"

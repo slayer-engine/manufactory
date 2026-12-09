@@ -1,9 +1,9 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/texture"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/texture"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // crinkleSeedMask keeps a stucco seed below 2^24, as thing.Crinkle needs

@@ -7,7 +7,7 @@ import (
 	"sort"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // CityPark reserves a continuous rectangular landscape, in metre city space.

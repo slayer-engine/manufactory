@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/research"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/research"
 )
 
 // These relay roles are defined after the existing survey instrument slots.

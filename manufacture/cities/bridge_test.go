@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // shortSpan is the span, in metres, the bridge tests draw, short enough

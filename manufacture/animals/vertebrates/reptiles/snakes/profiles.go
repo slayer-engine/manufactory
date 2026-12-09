@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/janearc/slayer/bioforms/pigment"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/profilecheck"
-	"github.com/janearc/slayer/maths"
 	"gopkg.in/yaml.v3"
 )
 

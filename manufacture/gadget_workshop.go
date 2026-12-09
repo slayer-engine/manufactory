@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"github.com/janearc/slayer/gadgets/assembly"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 	yaml "gopkg.in/yaml.v3"
 )
 

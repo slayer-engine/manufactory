@@ -4,9 +4,9 @@ import (
 	"math"
 	"testing"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufacture/plants/conifers"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
 )
 
 func TestRecursiveShootHasAttachedContractingAxes(t *testing.T) {

@@ -8,10 +8,10 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/cities"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // overlapTolerance is how far two parts' boxes may sink into each other,

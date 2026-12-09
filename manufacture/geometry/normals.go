@@ -1,7 +1,7 @@
 // Package geometry holds construction shared by unrelated model families.
 package geometry
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 // AreaNormals sums the oriented triangle areas at each vertex.
 func AreaNormals(points []maths.Vec, faces [][3]int) []maths.Vec {

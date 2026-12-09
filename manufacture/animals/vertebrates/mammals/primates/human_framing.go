@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/framing"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 type headVertices struct {

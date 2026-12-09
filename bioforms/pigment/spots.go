@@ -4,7 +4,7 @@ package pigment
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Spots scatters softened spherical pigment deposits in a jittered lattice.

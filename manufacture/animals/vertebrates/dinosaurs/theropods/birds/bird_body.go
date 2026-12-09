@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // The parts round the outline, each a closed form carried by one bone:

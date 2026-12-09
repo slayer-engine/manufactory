@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 // cityItem is one plant module, its footprint and its material.
 type cityItem struct {

@@ -5,7 +5,7 @@ import (
 	"crypto/sha256"
 	"testing"
 
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/scene/shape"
 )
 
 func TestSphereRecordKeepsRadius(t *testing.T) {

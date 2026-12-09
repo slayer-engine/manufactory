@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // A bird's poses, each made by turning its joints from the rest pose:

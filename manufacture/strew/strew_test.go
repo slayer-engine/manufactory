@@ -8,10 +8,10 @@ import (
 
 	"go.uber.org/mock/gomock"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/manufacture"
 	"github.com/janearc/slayer/manufacture/strew/mocks"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
 )
 
 // the numbers the strew tests are drawn with

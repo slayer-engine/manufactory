@@ -9,9 +9,9 @@ import (
 	"testing"
 
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/research"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/research"
+	"github.com/janearc/slayer/kernel/scene/shape"
 )
 
 // quickTable is the kinds the plain tests report on: a can, a log, the spacecraft, the

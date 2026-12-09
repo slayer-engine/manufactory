@@ -3,7 +3,7 @@ package hair
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // ChartFlow carries a heading from the authored chart into the rest

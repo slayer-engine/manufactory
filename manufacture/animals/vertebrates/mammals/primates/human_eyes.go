@@ -7,10 +7,10 @@ import (
 
 	"github.com/janearc/slayer/bioforms/ocular"
 	"github.com/janearc/slayer/bioforms/skeleton"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 const (

@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/arid"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/oceantex"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // testSea is a sheet of a fresh breeze's sea, a hundred metres a side on

@@ -2,7 +2,7 @@ package pinnipeds
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // Walrus retains the checked anatomy and representation of one authored profile.

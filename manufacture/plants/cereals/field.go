@@ -4,11 +4,11 @@ import (
 	"errors"
 	"math"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/shape"
 )
 
 // A field is laid in rows: from its outline's first corner, a row every

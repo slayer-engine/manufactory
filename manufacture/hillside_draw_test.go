@@ -6,13 +6,13 @@ import (
 	"os"
 	"testing"
 
-	"github.com/janearc/slayer/film"
 	"github.com/janearc/slayer/forest"
 	"github.com/janearc/slayer/interfaces/file"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/film"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/render/frame"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/render/colour"
-	"github.com/janearc/slayer/render/frame"
-	"github.com/janearc/slayer/scene/thing"
 	"github.com/janearc/slayer/trace"
 )
 

@@ -3,7 +3,7 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // skinBoundary gives the shared root vertices and the cross-boundary

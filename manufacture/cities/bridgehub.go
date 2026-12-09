@@ -2,9 +2,9 @@ package cities
 
 import (
 	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/swatches"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/swatches"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // The measures of a hub bridge, in metres, for its first look. They move

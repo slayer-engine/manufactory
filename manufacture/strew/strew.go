@@ -12,7 +12,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // the numbers a strew is laid by

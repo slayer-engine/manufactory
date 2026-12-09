@@ -2,7 +2,7 @@ package branching
 
 import (
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Size is a part's length and the radius at its foot.

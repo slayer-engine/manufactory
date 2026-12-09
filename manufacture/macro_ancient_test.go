@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
 	"math"
 	"testing"
 )

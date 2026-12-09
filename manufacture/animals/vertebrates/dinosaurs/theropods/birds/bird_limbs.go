@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Shares of the skull's bones, of the head's length; picked.

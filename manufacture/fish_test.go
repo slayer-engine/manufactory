@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/shape"
 	"gopkg.in/yaml.v3"
 )
 

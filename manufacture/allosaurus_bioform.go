@@ -1,9 +1,9 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/dinosaurs/theropods"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // AllosaurusStudy makes the embedded walking reconstruction.

@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/profilecheck"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 //go:embed profiles.yaml

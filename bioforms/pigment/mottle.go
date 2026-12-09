@@ -3,8 +3,8 @@ package pigment
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // Mottle varies pigment in rest space without a wrapped coordinate seam.

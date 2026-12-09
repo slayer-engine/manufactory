@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // The times of the studio reach, from the start of the clip.

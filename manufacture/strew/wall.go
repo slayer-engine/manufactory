@@ -1,6 +1,6 @@
 package strew
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 // tailShare is the least a tapering wall stands, as a share of a course,
 // where a stone is laid: under it the wall ends, so its last stone stands

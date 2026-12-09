@@ -3,7 +3,7 @@ package assembly
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // finiteNumber checks a scalar before using it in an assembly transform.

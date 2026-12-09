@@ -3,9 +3,9 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/medium"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/medium"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // flatFloor is a ground ten metres up everywhere.

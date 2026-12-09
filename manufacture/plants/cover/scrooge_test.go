@@ -5,8 +5,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies/scrooge"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies/scrooge"
 )
 
 // the numbers the cover's hierarchy is tested by

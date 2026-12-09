@@ -1,7 +1,7 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // glowing is a light's material made to glow as much as a gain says of what

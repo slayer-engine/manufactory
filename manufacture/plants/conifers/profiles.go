@@ -9,9 +9,9 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/numbers"
+	"github.com/janearc/slayer/kernel/research"
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/manufacture/profilecheck"
-	"github.com/janearc/slayer/research"
 )
 
 type Profile struct {

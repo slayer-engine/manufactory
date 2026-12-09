@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // The folded wing of a standing bird against its toes. The frigatebird's

@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/shape"
 )
 
 // Hash real geometry: sphere/tube primitives remain analytic and meshes keep

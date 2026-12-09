@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // hatzGargoyleKind is a small, static stone ornament made from the final

@@ -3,7 +3,7 @@ package hair
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // FollicleUnits places nearby roots around a shared candidate. Spread

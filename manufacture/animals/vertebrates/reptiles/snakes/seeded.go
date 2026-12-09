@@ -1,6 +1,6 @@
 package snakes
 
-import "github.com/janearc/slayer/maths/noise"
+import "github.com/janearc/slayer/kernel/maths/noise"
 
 // Seeded is the profile with its two pattern seeds, the mottle and the
 // warp, mixed with a scene seed, so that one species makes a different

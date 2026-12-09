@@ -3,7 +3,7 @@ package skeleton
 import (
 	"maps"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Frame is a rigid motion: a turn, then a shift. The zero Frame moves

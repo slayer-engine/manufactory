@@ -5,8 +5,8 @@ import (
 
 	"github.com/janearc/slayer/manufacture/geometry"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
 )
 
 // The mosasaur skin is built in parts. A lofted part is a stack of rings

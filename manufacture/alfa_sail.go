@@ -5,7 +5,7 @@ import (
 	"github.com/janearc/slayer/manufacture/geometry"
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // The Alfa's sail, the rescue sphere inside it, and the lofted solid

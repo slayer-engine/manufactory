@@ -1,6 +1,6 @@
 package birds
 
-import "github.com/janearc/slayer/maths/noise"
+import "github.com/janearc/slayer/kernel/maths/noise"
 
 // This test seed reproduces the maker's deterministic seed stream without
 // making the family package depend on the root manufacture package.

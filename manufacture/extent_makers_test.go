@@ -1,8 +1,8 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies"
 )
 
 // the makers the tests stand in for kinds with. Each says its box by making

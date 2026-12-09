@@ -5,7 +5,7 @@ import (
 
 	"github.com/janearc/slayer/bioforms/mosasaurus"
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // MosasaurStroke selects the drive for the anatomical rig.

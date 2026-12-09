@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // unit is one thing a run repeats: given which one it is, counting from

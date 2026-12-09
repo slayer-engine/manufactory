@@ -3,8 +3,8 @@ package cities
 import (
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 func TestADesignsReachHoldsEveryPartPlacedWhereItStands(t *testing.T) {

@@ -2,8 +2,8 @@ package manufacture
 
 import (
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/branching"
-	"github.com/janearc/slayer/maths"
 )
 
 // slot is which of a thing's matters a part is made of. body is what

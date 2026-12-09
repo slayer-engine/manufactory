@@ -3,7 +3,7 @@ package pterosaurs
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Pycnofibres are the hair-like filaments that covered the bodies of

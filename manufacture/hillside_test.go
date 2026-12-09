@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/forest"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/sky"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/sky"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // the smoke test: everything the manufactory makes so far, stood on a

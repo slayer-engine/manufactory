@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // A segment of a tower levelled is a node: whole, its body and, above

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/whales"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 var whaleProfilesRaw = whales.Embedded()

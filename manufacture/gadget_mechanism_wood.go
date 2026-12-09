@@ -5,10 +5,10 @@ import (
 	"fmt"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/swatches"
-	"github.com/janearc/slayer/scene/texture"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/swatches"
+	"github.com/janearc/slayer/kernel/scene/texture"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // woodsRaw is woods.yaml, the book of wooden finishes: each wood's

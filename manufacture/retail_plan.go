@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // The ways a part, a light or a module moves when its unit is wider than

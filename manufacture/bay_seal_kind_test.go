@@ -4,9 +4,9 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
 )
 
 func TestBaySealKindOriginalSkinAndPlacement(t *testing.T) {

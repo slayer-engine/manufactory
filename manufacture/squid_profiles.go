@@ -4,8 +4,8 @@ import (
 	_ "embed"
 	"fmt"
 
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/animals/molluscs/squid"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 //go:embed animals/molluscs/squid/squid-profiles.yaml

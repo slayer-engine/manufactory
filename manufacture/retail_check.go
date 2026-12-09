@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // retailMostStreams is the most props, groups of stickers or palettes a

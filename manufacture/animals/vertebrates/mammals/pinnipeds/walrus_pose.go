@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // walrusPose is a posture of the living animal, made by turning joints of

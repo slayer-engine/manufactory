@@ -3,12 +3,12 @@ package manufacture
 import (
 	"fmt"
 
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/crocodylians"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pliosaurs"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pterosaurs"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // ReptileProfiles selects the separate authored pliosaur, crocodylian and

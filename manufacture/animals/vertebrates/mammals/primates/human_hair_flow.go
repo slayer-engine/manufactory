@@ -4,7 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/hair"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // flow turns a rearward course in the scalp's tangent plane. On the

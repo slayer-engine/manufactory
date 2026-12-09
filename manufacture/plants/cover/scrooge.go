@@ -5,10 +5,10 @@ import (
 	"math"
 	"sync"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies/scrooge"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies/scrooge"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/shape"
 )
 
 // A laid cover as scrooge asks it: a patch of the ground is a node, its

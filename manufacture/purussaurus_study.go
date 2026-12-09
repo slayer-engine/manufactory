@@ -1,9 +1,9 @@
 package manufacture
 
 import (
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/crocodylians"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // PurussaurusStudy constructs the named study from its embedded profile.

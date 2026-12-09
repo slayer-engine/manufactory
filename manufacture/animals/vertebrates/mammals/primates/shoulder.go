@@ -1,7 +1,7 @@
 package primates
 
 import (
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 	"math"
 )
 

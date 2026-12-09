@@ -3,7 +3,7 @@ package cities
 import (
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // bandedSegment is the first segment of a straight sixty storey tower

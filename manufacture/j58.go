@@ -6,7 +6,7 @@ import (
 	"math"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // The Pratt & Whitney J58, the A-12's engine, as its own kind, so that

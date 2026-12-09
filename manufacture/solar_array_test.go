@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 const solarTolerance = 1e-9

@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // orcaTestCarry is rest point p carried in pose by the bones it is

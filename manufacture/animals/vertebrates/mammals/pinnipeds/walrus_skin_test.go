@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // walrusStrandFaces is the faces in one bristle: two for each flat side of

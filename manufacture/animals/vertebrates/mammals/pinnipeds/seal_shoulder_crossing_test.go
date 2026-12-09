@@ -5,8 +5,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
 )
 
 // sealCrossings counts strict triangle penetrations in the two forelimbs

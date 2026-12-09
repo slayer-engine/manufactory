@@ -3,7 +3,7 @@ package skeleton
 import (
 	"errors"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // A fin's web: the thin skin stretched between a fin's rays. Each ray is a

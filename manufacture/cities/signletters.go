@@ -3,10 +3,10 @@ package cities
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
-	"github.com/janearc/slayer/scene/thing"
-	"github.com/janearc/slayer/typography"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/janearc/slayer/kernel/typography"
 )
 
 // The two looks a sign's letters take. Tube neon is thin and pillowed and

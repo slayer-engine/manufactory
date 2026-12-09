@@ -23,8 +23,8 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // The leaf stages a staged tree is drawn at, in the order of the year.

@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/branching"
-	"github.com/janearc/slayer/maths"
 )
 
 // standing is a place at the middle of the world, upright, of a size.

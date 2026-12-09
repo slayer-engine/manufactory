@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // An instrumentAssembly owns its parts and the first construction error.

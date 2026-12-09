@@ -6,8 +6,8 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/plants/flowering"
-	"github.com/janearc/slayer/maths"
 )
 
 // A wisteria canopy is the kind japanese-wisteria grown over a span, the

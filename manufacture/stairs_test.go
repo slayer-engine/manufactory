@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // bookedStairs finds a design's booked flight, read only.

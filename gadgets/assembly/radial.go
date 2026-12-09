@@ -5,7 +5,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // RadialLinkage solves a master rod or an articulated rod and its piston.

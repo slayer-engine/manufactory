@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/flame"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture"
-	"github.com/janearc/slayer/maths"
 )
 
 func main() {

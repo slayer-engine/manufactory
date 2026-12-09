@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/research"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/research"
 )
 
 // owlObservatory is a scenery interpretation of the 2005 OWL concept.

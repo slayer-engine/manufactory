@@ -2,7 +2,7 @@ package primates
 
 import (
 	"github.com/janearc/slayer/bioforms/hair"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // eyeRadii are the radii, in metres, of the narrow diffuse response of the

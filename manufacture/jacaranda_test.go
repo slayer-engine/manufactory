@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // jacarandaSeeds is how many seeds the jacaranda's tests grow it from,

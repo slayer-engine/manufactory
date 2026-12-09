@@ -10,8 +10,8 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/typography"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/typography"
 )
 
 // shelfFile is the ending of a font file on the source shelf.

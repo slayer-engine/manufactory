@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/shape"
 )
 
 // Count actual native plant representations before choosing city preparation.

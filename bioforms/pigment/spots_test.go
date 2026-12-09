@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
 )
 
 func TestSpotsFollowRestCoordinatesAndSeed(t *testing.T) {

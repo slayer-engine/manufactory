@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/geometry"
-	"github.com/janearc/slayer/maths"
 )
 
 type vehiclePanels struct {

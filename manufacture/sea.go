@@ -6,11 +6,11 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/arid"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies"
+	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/oceantex"
-	"github.com/janearc/slayer/scene/shape"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // crestOverSignificant is how many significant wave heights the highest

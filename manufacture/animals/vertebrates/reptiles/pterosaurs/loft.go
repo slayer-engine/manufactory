@@ -3,8 +3,8 @@ package pterosaurs
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/mesh"
 )
 
 // A lofted tube is the one way this animal's solid parts are made: a

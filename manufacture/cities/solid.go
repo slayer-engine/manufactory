@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // errNoMaterial is the refusal of a solid that has no material.

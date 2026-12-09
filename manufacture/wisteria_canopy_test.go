@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // arborCanopy is a canopy over a walk like a pergola's: 30 m long, 3.2 m

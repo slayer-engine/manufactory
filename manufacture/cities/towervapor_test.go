@@ -3,7 +3,7 @@ package cities
 import (
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // testBlock is a glass block of a pale glass in white joints, the tests'

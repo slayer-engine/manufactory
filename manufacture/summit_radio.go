@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/research"
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/research"
+	"github.com/janearc/slayer/kernel/scene/shape"
 )
 
 // parabolaDiameterFactor is defined by z=r*r/(4*f) with diameter D=2*r.

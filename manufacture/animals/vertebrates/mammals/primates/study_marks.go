@@ -4,8 +4,8 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/pigment"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // markScatter is one scatter of marks over a region of the native adult

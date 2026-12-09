@@ -2,7 +2,7 @@ package pinnipeds
 
 import (
 	"bytes"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 	"testing"
 )
 

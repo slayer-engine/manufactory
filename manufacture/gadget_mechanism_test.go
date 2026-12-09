@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/texture"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/texture"
 )
 
 // The reasons a display assembly sits below the Webb floor. Each is what

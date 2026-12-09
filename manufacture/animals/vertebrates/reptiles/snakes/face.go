@@ -3,7 +3,7 @@ package snakes
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // facePaint adds illustrative paired nostrils and a fine closed mouth to the

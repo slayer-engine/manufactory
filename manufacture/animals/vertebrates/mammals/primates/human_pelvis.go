@@ -3,7 +3,7 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // The opening wraps across the trunk chart's anterior midline. Its low edge

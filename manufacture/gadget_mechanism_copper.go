@@ -1,8 +1,8 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/materials"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/materials"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // copperSource is where an assembly's copper finishes come from: the

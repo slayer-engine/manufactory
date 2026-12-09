@@ -6,8 +6,8 @@ import (
 
 	"go.uber.org/mock/gomock"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/plants/grasses/mocks"
-	"github.com/janearc/slayer/maths"
 )
 
 // the numbers the key tests are drawn with

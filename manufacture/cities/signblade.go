@@ -4,7 +4,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // blade is a blade sign: a cabinet that stands out of a wall on a bracket

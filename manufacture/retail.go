@@ -6,7 +6,7 @@ import (
 	"sort"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Street-level retail: the shopfronts at the foot of a city street, a

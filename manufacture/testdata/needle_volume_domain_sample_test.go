@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/plants/conifers"
-	"github.com/janearc/slayer/maths"
 )
 
 // This producer exhausts the same twenty compiled prototype plans. It checks

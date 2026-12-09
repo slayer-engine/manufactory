@@ -3,7 +3,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/mesh"
+	"github.com/janearc/slayer/kernel/mesh"
 )
 
 func TestMariner10RegisteredDetailedAndBounded(t *testing.T) {

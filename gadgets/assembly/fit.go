@@ -4,7 +4,7 @@ package assembly
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 type CylinderRole uint8

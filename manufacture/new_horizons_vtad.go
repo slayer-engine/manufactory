@@ -3,8 +3,8 @@ package manufacture
 import (
 	"embed"
 	"encoding/binary"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
 	"math"
 	"strings"
 )

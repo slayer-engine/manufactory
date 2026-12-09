@@ -1,7 +1,7 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/scene/shape"
+	"github.com/janearc/slayer/kernel/scene/shape"
 	"math"
 	"sort"
 	"testing"

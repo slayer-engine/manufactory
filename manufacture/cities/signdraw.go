@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
-	"github.com/janearc/slayer/typography"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/janearc/slayer/kernel/typography"
 )
 
 // signCulture is the culture the words, colours and sizes of signs are

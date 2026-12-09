@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // walrusRestOnGround turns the bone named about the side axis through its

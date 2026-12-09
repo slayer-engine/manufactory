@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/strategies"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/strategies"
 	yaml "gopkg.in/yaml.v3"
 )
 

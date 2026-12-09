@@ -5,8 +5,8 @@ import (
 	"math"
 	"sync"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals"
-	"github.com/janearc/slayer/maths"
 )
 
 // The mouth, the teeth, the blowhole, the eyes and the belly slits.

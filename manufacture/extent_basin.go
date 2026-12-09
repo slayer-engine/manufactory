@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/maths"
+import "github.com/janearc/slayer/kernel/maths"
 
 // The kinds of the Tidal Basin say their box without making the thing.
 // A tree, shrub or ground cover says the box measured over its seeds and

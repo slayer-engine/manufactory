@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/skeleton"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Rest stations of the column on the rig's X axis, in metres, and the

@@ -4,8 +4,8 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/cities"
-	"github.com/janearc/slayer/maths"
 )
 
 // lampBeyond is how far out from a lamp's middle its light starts, in

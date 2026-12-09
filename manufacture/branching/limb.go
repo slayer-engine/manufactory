@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 // Limb is a run of pieces wearing sleeves, each joint drooping and wandering.

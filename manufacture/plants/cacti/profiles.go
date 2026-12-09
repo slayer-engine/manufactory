@@ -7,9 +7,9 @@ import (
 	"math"
 	"slices"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/manufacture/profilecheck"
-	"github.com/janearc/slayer/maths"
 )
 
 //go:embed cactus-profiles.yaml

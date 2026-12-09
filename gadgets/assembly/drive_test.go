@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 func TestGadgetMechanismDriveUsesEpochAndSignedRatios(t *testing.T) {

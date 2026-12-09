@@ -7,9 +7,9 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/swatches"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/swatches"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // A part of an assembly may carry a lamp: a black body at a heat, shining

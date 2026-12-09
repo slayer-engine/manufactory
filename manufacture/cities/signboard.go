@@ -3,9 +3,9 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
-	"github.com/janearc/slayer/typography"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/janearc/slayer/kernel/typography"
 )
 
 // The ways a sign's face is made, which is the make of the sign. A

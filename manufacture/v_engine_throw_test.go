@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 )
 
 func TestRotatingThrowKinematicClosureAndBounds(t *testing.T) {

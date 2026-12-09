@@ -5,8 +5,8 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/bioforms/hair"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/maths/noise"
 )
 
 // mediumLayers prepares the medium groom layers with their root density and guides.

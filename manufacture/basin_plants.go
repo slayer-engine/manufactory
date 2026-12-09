@@ -3,9 +3,9 @@ package manufacture
 import (
 	"math"
 
+	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufacture/geometry"
 	"github.com/janearc/slayer/manufacture/plants/grasses"
-	"github.com/janearc/slayer/maths"
 )
 
 // A gardenSkin batches closed botanical surfaces that share a material.

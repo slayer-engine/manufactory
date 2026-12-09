@@ -3,8 +3,8 @@ package manufacture
 import (
 	"time"
 
+	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/fishes"
-	"github.com/janearc/slayer/scene/shape"
 )
 
 var fishRaw = fishes.Embedded()

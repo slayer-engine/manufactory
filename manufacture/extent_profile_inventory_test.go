@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/kernel/maths"
 	"gopkg.in/yaml.v3"
 )
 

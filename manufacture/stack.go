@@ -6,10 +6,10 @@ import (
 	"math"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/materials"
-	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/swatches"
-	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/kernel/materials"
+	"github.com/janearc/slayer/kernel/maths"
+	"github.com/janearc/slayer/kernel/scene/swatches"
+	"github.com/janearc/slayer/kernel/scene/thing"
 )
 
 // A stack is a craft that is a body of revolution: a capsule, a service
