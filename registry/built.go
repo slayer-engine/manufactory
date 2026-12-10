@@ -59,7 +59,7 @@ func builtThings() map[string]builtThing {
 		"J58": {attributes: machine(engineOfA12), maker: makeJ58},
 		"A12": {attributes: machine(NotApplicableAnswer[[]string]()),
 			maker: makeA12},
-		"V12":            {attributes: machine(unpowered), maker: makeV12},
+		"V12": {attributes: machine(unpowered), maker: makeV12},
 		"TurbineExhibit": {attributes: machine(unpowered),
 			maker: makeTurbineExhibit},
 	}
@@ -90,8 +90,8 @@ func makeV12(Options) (manufacture.Kind, error) {
 // gadget mechanism file, to a kind: the mechanism is read as an assembly.
 func makeTurbineExhibit(Options) (manufacture.Kind, error) {
 	raw, err := manufacture.TurbineExhibit{
-		RotorBlades: slices.Clone(exhibitRotorBlades),
-		StatorVanes: slices.Clone(exhibitStatorVanes),
+		RotorBlades:  slices.Clone(exhibitRotorBlades),
+		StatorVanes:  slices.Clone(exhibitStatorVanes),
 		RowSpacingMM: exhibitRowSpacing, Finish: exhibitFinish}.Mechanism()
 	if err != nil {
 		return manufacture.Kind{}, err
