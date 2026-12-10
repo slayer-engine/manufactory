@@ -1,0 +1,3 @@
+# no need to check this; slayer excludes these same files.
+manufacture/offered_test.go
+manufacture/rows_test.go
