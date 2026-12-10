@@ -9,36 +9,70 @@ import (
 
 	"github.com/janearc/gophernology"
 	"github.com/slayer-engine/manufactory/manufacture"
+	"github.com/slayer-engine/manufactory/registry/mocks"
+	"go.uber.org/mock/gomock"
 )
 
 // tidalBasin is a place with a latitude, so gophernology will answer.
 var tidalBasin = Place{Latitude: 38.88, Longitude: -77.04}
 
-// aprilFirst is a date the stub phenology answers for.
+// aprilFirst is the date the mock phenology is asked about.
 var aprilFirst = Date{Year: 2026, Month: time.April, Day: 1}
 
-// stubPhenology says one species is in full leaf, one dormant, and has
-// no species for any other, as gophernology says of one it lacks.
-func stubPhenology(species string, _ Place, _ Date) (gophernology.State,
-	error) {
-	switch species {
-	case "Abies alba":
-		return gophernology.State{Species: species, Cites: []string{"stub"},
-			Foliage: gophernology.Foliage{Stage: gophernology.FullLeaf}}, nil
-	case "Picea glauca":
-		return gophernology.State{Species: species,
-			Foliage: gophernology.Foliage{Stage: gophernology.Dormant}}, nil
-	}
-	return gophernology.State{}, fmt.Errorf("%w: %q",
-		gophernology.ErrUnknownSpecies, species)
+// newPhenology is a mock phenology with no expectations: any question
+// put to it fails the test.
+func newPhenology(t *testing.T) *mocks.MockPhenology {
+	t.Helper()
+	return mocks.NewMockPhenology(gomock.NewController(t))
 }
 
-// defaultRegistry is the registry of the real entries, with the stub.
+// defaultRegistry is the registry of the real entries, with a mock
+// phenology that expects to be asked nothing.
 func defaultRegistry(t *testing.T) *Registry {
 	t.Helper()
-	found, err := Default(stubPhenology)
+	found, err := Default(newPhenology(t))
 	if err != nil {
 		t.Fatal(err)
+	}
+	return found
+}
+
+// timesInSeasonAsks is how often the InSeason filter asks the phenology
+// of one entry: once for its stage and once to tell a machine from a
+// plant that cannot say.
+const timesInSeasonAsks = 2
+
+// seasonRegistry is the registry of the real entries, with a mock
+// phenology that expects each conifer's science name, where it has one,
+// timesInSeasonAsks times, at the tidal basin on April the first. It answers one in full leaf, one dormant,
+// and no species for any other, as gophernology says of one it lacks.
+func seasonRegistry(t *testing.T) *Registry {
+	t.Helper()
+	phenology := newPhenology(t)
+	found, err := Default(phenology)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range Select(found.Under("plants/conifers")).Kept {
+		species := entry.Names().Science
+		if species == "" {
+			continue
+		}
+		ask := phenology.EXPECT().State(species, tidalBasin, aprilFirst).
+			Times(timesInSeasonAsks)
+		switch species {
+		case "Abies alba":
+			ask.Return(gophernology.State{Species: species,
+				Cites: []string{"test"}, Foliage: gophernology.Foliage{
+					Stage: gophernology.FullLeaf}}, nil)
+		case "Picea glauca":
+			ask.Return(gophernology.State{Species: species,
+				Foliage: gophernology.Foliage{
+					Stage: gophernology.Dormant}}, nil)
+		default:
+			ask.Return(gophernology.State{}, fmt.Errorf("%w: %q",
+				gophernology.ErrUnknownSpecies, species))
+		}
 	}
 	return found
 }
@@ -75,7 +109,7 @@ func TestPowerplantsOfFixedWingAircraft(t *testing.T) {
 }
 
 func TestConifersInSeasonAtAPlaceAndDate(t *testing.T) {
-	found := defaultRegistry(t)
+	found := seasonRegistry(t)
 	conifers := Select(found.Under("plants/conifers"))
 	got := Select(found.Under("plants/conifers"),
 		InSeason(tidalBasin, aprilFirst))
@@ -201,7 +235,7 @@ func TestNothingIsBuiltUntilTheConstructorIsCalled(t *testing.T) {
 		made++
 		return manufacture.Kind{}, nil
 	}
-	found := assemble(stubPhenology, []*Entry{newEntry(row, Attributes{},
+	found := assemble(newPhenology(t), []*Entry{newEntry(row, Attributes{},
 		maker)})
 	entry, _ := found.Named("thing")
 	Select(found.Under(""), LivesAt(tidalBasin, Present),

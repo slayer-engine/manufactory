@@ -10,20 +10,35 @@ import (
 
 // Phenology answers what a plant's foliage is doing on a date at a
 // place. gophernology is the one that does, through
-// GophernologyPhenology; a test gives its own.
-type Phenology func(species string, place Place, date Date) (
-	gophernology.State, error)
+// GophernologyPhenology; a test gives the mock in registry/mocks.
+type Phenology interface {
+	// State is the foliage of one species on a date at a place.
+	// It names gophernology's types, not the registry's aliases of
+	// them, so the mock need not import the registry.
+	State(species string, place gophernology.Place,
+		date gophernology.Date) (gophernology.State, error)
+}
+
+//go:generate sh mocks/generate.sh
+
+// gophernologyAnswer is the Phenology that asks gophernology.
+type gophernologyAnswer struct {
+	options []gophernology.Option
+}
+
+// State asks gophernology, with the options the answer holds.
+func (answer gophernologyAnswer) State(species string, place Place,
+	date Date) (gophernology.State, error) {
+	return gophernology.What(context.Background(), species, place, date,
+		answer.options...)
+}
 
 // GophernologyPhenology asks gophernology, with the options it is
 // given (a climate, species of its own). The answer's weather comes
 // from the climate in the options, so one without a climate is unknown
 // for every species gophernology does know.
 func GophernologyPhenology(options ...gophernology.Option) Phenology {
-	return func(species string, place Place, date Date) (
-		gophernology.State, error) {
-		return gophernology.What(context.Background(), species, place,
-			date, options...)
-	}
+	return gophernologyAnswer{options: options}
 }
 
 // Reasons an entry cannot say its season.
@@ -59,7 +74,7 @@ func (entry *Entry) plantSeason(place Place, date Date) Answer[Foliage] {
 	case species == "":
 		return UnknownAnswer[Foliage](reasonNoScience)
 	}
-	state, err := entry.phenology(species, place, date)
+	state, err := entry.phenology.State(species, place, date)
 	if errors.Is(err, gophernology.ErrUnknownSpecies) {
 		return UnknownAnswer[Foliage](fmt.Sprintf(reasonNoSpecies, species))
 	}

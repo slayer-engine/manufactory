@@ -28,7 +28,7 @@ func TestAnUnsureEntryIsNeverKept(t *testing.T) {
 }
 
 func TestADroppedEntryIsNotCountedAsSetAside(t *testing.T) {
-	found := defaultRegistry(t)
+	found := seasonRegistry(t)
 	got := Select(found.Under("plants/conifers"),
 		LivesAt(tidalBasin, Present), InSeason(tidalBasin, aprilFirst))
 	every := Select(found.Under("plants/conifers"))
