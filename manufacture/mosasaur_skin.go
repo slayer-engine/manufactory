@@ -13,7 +13,7 @@ import (
 // MosasaurSkin is a new skin for the older mosasaur's skeleton and rig.
 //
 // Kept unchanged: the older model's axis and pose law, called through
-// mosasaurus.FifthLandmark, and so the stroke Jane approved: a joint
+// mosasaurus.FifthLandmark, and so the approved stroke: a joint
 // angle of amplitude * q^2 * sin(phase - 2.6 q) down the body, 0.4 rad
 // at the tail, a two second cycle. The older model's files are not
 // touched. Replaced: the skin. Its parts are made here, from new code,
@@ -76,8 +76,8 @@ type MosasaurSkinPose struct {
 	// Phase is the stroke phase of the older rig, pi per second in the
 	// older scene.
 	Phase float64
-	// Amplitude is the older rig's amplitude, 0.4 in the stroke Jane
-	// approved.
+	// Amplitude is the older rig's amplitude, 0.4 in the approved
+	// stroke.
 	Amplitude float64
 	// Gape is the jaw's opening, in radians; zero is shut.
 	Gape float64
