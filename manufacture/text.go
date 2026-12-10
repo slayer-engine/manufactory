@@ -13,7 +13,7 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/scene/thing"
 	"github.com/slayer-engine/scrith/scene/voxel"
-	"github.com/slayer-engine/scrith/typography"
+	"github.com/slayer-engine/typography"
 )
 
 // textAbove is how many ems a line's letters are allowed to stand over

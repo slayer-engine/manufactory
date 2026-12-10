@@ -7,7 +7,7 @@ import (
 
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
-	"github.com/slayer-engine/scrith/typography"
+	"github.com/slayer-engine/typography"
 )
 
 // tolerance is how far a length in these tests may be from what it should

@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/slayer-engine/scrith/typography"
+	"github.com/slayer-engine/typography"
 )
 
 // Script is the writing the words of a building's signs are in.

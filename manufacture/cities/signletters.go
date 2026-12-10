@@ -6,7 +6,7 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/scene/thing"
-	"github.com/slayer-engine/scrith/typography"
+	"github.com/slayer-engine/typography"
 )
 
 // The two looks a sign's letters take. Tube neon is thin and pillowed and

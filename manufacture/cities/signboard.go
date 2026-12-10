@@ -5,7 +5,7 @@ import (
 
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
-	"github.com/slayer-engine/scrith/typography"
+	"github.com/slayer-engine/typography"
 )
 
 // The ways a sign's face is made, which is the make of the sign. A

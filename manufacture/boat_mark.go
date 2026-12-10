@@ -6,7 +6,7 @@ import (
 
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
-	"github.com/slayer-engine/scrith/typography"
+	"github.com/slayer-engine/typography"
 )
 
 // The painted letters of a boat: a number on each bow and a name on the

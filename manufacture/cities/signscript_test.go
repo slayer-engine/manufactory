@@ -11,7 +11,7 @@ import (
 	"unicode"
 
 	"github.com/slayer-engine/scrith/maths"
-	"github.com/slayer-engine/scrith/typography"
+	"github.com/slayer-engine/typography"
 )
 
 // shelfFile is the ending of a font file on the source shelf.

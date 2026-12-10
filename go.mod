@@ -10,6 +10,7 @@ require (
 	github.com/janearc/puzzlemouth v0.1.7
 	github.com/slayer-engine/ninjafilm v0.0.0
 	github.com/slayer-engine/scrith v0.0.0
+	github.com/slayer-engine/typography v0.0.0
 	go.uber.org/mock v0.6.0
 	gopkg.in/yaml.v3 v3.0.1
 	pgregory.net/rapid v1.3.0
@@ -25,5 +26,7 @@ require (
 )
 
 replace github.com/slayer-engine/scrith => ../scrith
+
+replace github.com/slayer-engine/typography => ../typography
 
 replace github.com/slayer-engine/ninjafilm => ../ninjafilm
