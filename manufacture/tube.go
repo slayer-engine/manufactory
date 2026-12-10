@@ -4,8 +4,8 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
-	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
 )
 

@@ -5,7 +5,7 @@ import (
 
 	"github.com/janearc/celestial/bands"
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/manufactory/manufacture/cities"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/observer"
 )

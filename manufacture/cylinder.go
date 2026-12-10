@@ -3,7 +3,7 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/manufactory/geom"
+	"github.com/slayer-engine/manufactory/geom"
 )
 
 // Cylinder is the wall of a tube of sides standing on base, a radius at the

@@ -6,7 +6,7 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	"github.com/janearc/slayer/manufactory/manufacture/plants/grasses/mocks"
+	"github.com/slayer-engine/manufactory/manufacture/plants/grasses/mocks"
 	"github.com/slayer-engine/scrith/maths"
 )
 

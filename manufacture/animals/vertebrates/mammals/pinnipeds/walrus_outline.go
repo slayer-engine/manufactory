@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals"
 	"github.com/slayer-engine/scrith/maths"
 )
 

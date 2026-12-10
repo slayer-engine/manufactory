@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/janearc/slayer/manufactory/gadgets/assembly"
+	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	yaml "gopkg.in/yaml.v3"
 )
 

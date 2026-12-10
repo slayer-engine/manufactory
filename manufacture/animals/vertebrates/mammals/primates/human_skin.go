@@ -3,8 +3,8 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/manufactory/bioforms/pigment"
-	"github.com/janearc/slayer/manufactory/bioforms/relief"
+	"github.com/slayer-engine/manufactory/bioforms/pigment"
+	"github.com/slayer-engine/manufactory/bioforms/relief"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/maths/noise"
 	"github.com/slayer-engine/scrith/scene/thing"

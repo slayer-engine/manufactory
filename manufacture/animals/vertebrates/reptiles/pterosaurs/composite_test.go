@@ -1,7 +1,7 @@
 package pterosaurs
 
 import (
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
 	"math"

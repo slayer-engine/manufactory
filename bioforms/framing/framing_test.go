@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/manufactory/bioforms/framing"
+	"github.com/slayer-engine/manufactory/bioforms/framing"
 	"github.com/slayer-engine/scrith/maths"
 )
 

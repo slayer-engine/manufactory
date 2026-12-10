@@ -4,7 +4,7 @@ import (
 	_ "embed"
 	"fmt"
 
-	"github.com/janearc/slayer/manufactory/manufacture/animals/molluscs/squid"
+	"github.com/slayer-engine/manufactory/manufacture/animals/molluscs/squid"
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 

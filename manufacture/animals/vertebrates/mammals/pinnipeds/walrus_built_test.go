@@ -3,7 +3,7 @@ package pinnipeds
 import (
 	"testing"
 
-	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/manufactory/manufacture/geometry"
 )
 
 // builtWalrus is the default book's walrus at rest in a representation.

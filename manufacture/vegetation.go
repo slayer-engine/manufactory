@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture/plants/seasonal"
+	"github.com/slayer-engine/manufactory/manufacture/plants/seasonal"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/scene/shape"

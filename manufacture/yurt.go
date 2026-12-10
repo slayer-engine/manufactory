@@ -3,7 +3,7 @@ package manufacture
 import (
 	"slices"
 
-	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/manufactory/manufacture/cities"
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/scene/shape"
 )

@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufactory/bioforms/skeleton"
+import "github.com/slayer-engine/manufactory/bioforms/skeleton"
 
 // poseRig provides the reference whale rig and its bound pose constructor.
 func (row whaleSwim) poseRig(seed) (poseRig, error) {

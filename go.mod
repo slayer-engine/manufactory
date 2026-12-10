@@ -1,4 +1,4 @@
-module github.com/janearc/slayer/manufactory
+module github.com/slayer-engine/manufactory
 
 go 1.27.4
 

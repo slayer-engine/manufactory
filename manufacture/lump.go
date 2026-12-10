@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"errors"
-	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"math"
 
 	"github.com/janearc/celestial/measure"

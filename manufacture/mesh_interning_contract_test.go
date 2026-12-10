@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/manufactory/manufacture/cities"
 )
 
 func TestMeshInterningPreservesEqualityAndCollisions(t *testing.T) {

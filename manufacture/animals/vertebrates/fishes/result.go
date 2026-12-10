@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/shape"
 	"github.com/slayer-engine/scrith/scene/thing"

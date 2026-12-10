@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
+	"github.com/slayer-engine/manufactory/manufacture/plants/conifers"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/shape"
 )

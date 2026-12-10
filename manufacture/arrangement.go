@@ -4,7 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
 )
 
 // Growth geometry is shared with the branching engine.

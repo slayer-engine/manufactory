@@ -3,7 +3,7 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/manufactory/manufacture/cities"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/shape"
 	"github.com/slayer-engine/scrith/scene/texture"

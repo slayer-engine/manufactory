@@ -1,7 +1,7 @@
 package manufacture_test
 
 import (
-	"github.com/janearc/slayer/manufactory/manufacture"
+	"github.com/slayer-engine/manufactory/manufacture"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/scene/thing"

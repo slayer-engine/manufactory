@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
+	"github.com/slayer-engine/manufactory/manufacture/profilecheck"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/scene/shape"

@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
 )
 
 // Growth makes a fern crown carrying fronds, each bearing paired leaflets.

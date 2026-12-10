@@ -6,7 +6,7 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/manufactory/manufacture"
+	"github.com/slayer-engine/manufactory/manufacture"
 	"github.com/slayer-engine/scrith/maths"
 )
 

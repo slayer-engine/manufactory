@@ -3,7 +3,7 @@ package manufacture
 import (
 	"errors"
 
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals/pinnipeds"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals/pinnipeds"
 )
 
 const (

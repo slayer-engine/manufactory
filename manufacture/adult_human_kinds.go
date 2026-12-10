@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/janearc/slayer/manufactory/bioforms/ocular"
-	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals/primates"
+	"github.com/slayer-engine/manufactory/bioforms/ocular"
+	"github.com/slayer-engine/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/slayer-engine/scrith/maths"
 )
 

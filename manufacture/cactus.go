@@ -4,7 +4,7 @@ import (
 	"sync"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture/plants/cacti"
+	"github.com/slayer-engine/manufactory/manufacture/plants/cacti"
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/scene/shape"
 )

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/maths/noise"
 	"github.com/slayer-engine/scrith/mesh"

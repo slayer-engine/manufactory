@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufactory/manufacture/cities"
+import "github.com/slayer-engine/manufactory/manufacture/cities"
 
 // BridgeSpec is what a set says of a bridge recipe: how irregular its
 // bridges are, or that each draws its own, the span in metres, and how

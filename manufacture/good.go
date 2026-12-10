@@ -6,7 +6,7 @@ import (
 	"sort"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals/primates"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/shape"
 	"github.com/slayer-engine/scrith/scene/thing"

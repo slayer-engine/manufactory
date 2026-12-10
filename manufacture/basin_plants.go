@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/manufactory/manufacture/geometry"
-	"github.com/janearc/slayer/manufactory/manufacture/plants/grasses"
+	"github.com/slayer-engine/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/manufactory/manufacture/plants/grasses"
 	"github.com/slayer-engine/scrith/maths"
 )
 

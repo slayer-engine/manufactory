@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/dinosaurs/sauropods"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/snakes"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/dinosaurs/sauropods"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles/snakes"
 )
 
 // AnimalOptions identifies one animal within a checked family book. Pointer

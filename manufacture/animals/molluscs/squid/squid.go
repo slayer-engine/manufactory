@@ -3,8 +3,8 @@ package squid
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/molluscs"
-	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/manufactory/manufacture/animals/molluscs"
+	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/maths/noise"
 	"github.com/slayer-engine/scrith/scene/shape"

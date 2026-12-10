@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/fishes"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/fishes"
 )
 
 // FishOptions chooses a single fish, a glide, its bones, or a school.

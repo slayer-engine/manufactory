@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
 )
 
 func TestGrowthMakesFernAnatomyAndPreservesRefusals(t *testing.T) {

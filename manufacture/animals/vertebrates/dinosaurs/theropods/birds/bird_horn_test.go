@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/bioforms/skeleton"
 )
 
 // The claws and the scutes of the tarsus: the horny parts a bird gains on

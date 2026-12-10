@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	kelp "github.com/janearc/slayer/manufactory/manufacture/algae/kelp"
+	kelp "github.com/slayer-engine/manufactory/manufacture/algae/kelp"
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 

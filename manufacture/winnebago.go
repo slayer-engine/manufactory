@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufactory/manufacture/cities"
+import "github.com/slayer-engine/manufactory/manufacture/cities"
 
 // winnebagoRow is the kind winnebago: a motorhome, drawn by package
 // cities from its design and made a good here, which is where a material

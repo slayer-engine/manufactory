@@ -3,7 +3,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/manufactory/manufacture/cities"
 	"github.com/slayer-engine/scrith/maths"
 )
 

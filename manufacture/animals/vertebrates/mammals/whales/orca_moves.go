@@ -6,7 +6,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/bioforms/skeleton"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
 )

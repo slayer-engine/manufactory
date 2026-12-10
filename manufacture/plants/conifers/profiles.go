@@ -9,8 +9,8 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
-	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/manufacture/profilecheck"
 	"github.com/slayer-engine/scrith/research"
 )
 

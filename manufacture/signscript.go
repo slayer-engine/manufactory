@@ -5,7 +5,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/manufactory/manufacture/cities"
 )
 
 // SignScripts are the scripts a recipe may ask the words of its signs to

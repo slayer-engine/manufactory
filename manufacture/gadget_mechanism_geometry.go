@@ -5,8 +5,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/janearc/slayer/manufactory/gadgets/assembly"
-	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/manufactory/gadgets/assembly"
+	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/shape"
 	"github.com/slayer-engine/scrith/scene/texture"

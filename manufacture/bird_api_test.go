@@ -1,7 +1,7 @@
 package manufacture
 
 import (
-	birds "github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
+	birds "github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
 	"testing"

@@ -6,7 +6,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
 	"github.com/slayer-engine/scrith/maths"
 )
 

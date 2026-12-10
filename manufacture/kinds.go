@@ -10,8 +10,8 @@ import (
 	"strings"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
-	"github.com/janearc/slayer/manufactory/manufacture/plants/ferns"
+	"github.com/slayer-engine/manufactory/manufacture/plants/conifers"
+	"github.com/slayer-engine/manufactory/manufacture/plants/ferns"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/maths/strategies"
 	"github.com/slayer-engine/scrith/scene/texture"

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/manufactory/bioforms/hair"
+	"github.com/slayer-engine/manufactory/bioforms/hair"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/maths/noise"
 	"github.com/slayer-engine/scrith/scene/thing"

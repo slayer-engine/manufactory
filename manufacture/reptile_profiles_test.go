@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/pterosaurs"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles/pterosaurs"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/scene/shape"

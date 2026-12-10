@@ -3,7 +3,7 @@ package manufacture
 import (
 	"time"
 
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/fishes"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/fishes"
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 

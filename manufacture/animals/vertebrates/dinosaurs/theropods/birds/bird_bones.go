@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
 	"github.com/slayer-engine/scrith/maths"
 )
 

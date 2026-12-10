@@ -1,7 +1,7 @@
 package primates
 
 import (
-	"github.com/janearc/slayer/manufactory/bioforms/hair"
+	"github.com/slayer-engine/manufactory/bioforms/hair"
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 

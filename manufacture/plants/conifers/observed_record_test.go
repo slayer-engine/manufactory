@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/manufactory/manufacture"
+	"github.com/slayer-engine/manufactory/manufacture"
 	"github.com/slayer-engine/scrith/maths"
 )
 

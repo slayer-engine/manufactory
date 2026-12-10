@@ -1,8 +1,8 @@
 package conifers
 
 import (
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
-	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/manufacture/geometry"
 )
 
 // Round describes a sleeve before selecting a material role.

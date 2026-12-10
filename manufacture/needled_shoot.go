@@ -8,7 +8,7 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
+	"github.com/slayer-engine/manufactory/manufacture/plants/conifers"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/scene/shape"

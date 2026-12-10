@@ -4,7 +4,7 @@ package mammals
 import (
 	"math"
 
-	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/bioforms/skeleton"
 )
 
 // Span is an axial bone as the skin is bound to it: its index,

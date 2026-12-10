@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/bioforms/skeleton"
 	"github.com/slayer-engine/scrith/maths"
 )
 

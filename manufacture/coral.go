@@ -1,7 +1,7 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/manufactory/manufacture/animals/cnidarians/coral"
+	"github.com/slayer-engine/manufactory/manufacture/animals/cnidarians/coral"
 	"github.com/slayer-engine/scrith/maths"
 )
 

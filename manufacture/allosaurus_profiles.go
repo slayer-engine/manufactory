@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/dinosaurs/theropods"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/dinosaurs/theropods"
 	"github.com/slayer-engine/scrith/maths"
 )
 

@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
+	"github.com/slayer-engine/manufactory/manufacture/plants/conifers"
 	"github.com/slayer-engine/scrith/maths"
 )
 

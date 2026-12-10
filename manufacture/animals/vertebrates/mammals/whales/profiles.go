@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
+	"github.com/slayer-engine/manufactory/manufacture/profilecheck"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
 )

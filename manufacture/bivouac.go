@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufactory/manufacture/cities"
+import "github.com/slayer-engine/manufactory/manufacture/cities"
 
 // bivouacRow is the kind bivouac: a one-person bivy sack with its guy
 // lines, a pack and boots, drawn by package cities from its design and

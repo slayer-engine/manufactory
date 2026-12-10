@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
 )
 

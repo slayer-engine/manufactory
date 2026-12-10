@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	avian "github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
+	avian "github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
 )
 
 // The default cluster and superblock draw by index from the sorted kinds

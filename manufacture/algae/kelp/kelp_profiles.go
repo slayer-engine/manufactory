@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/manufactory/manufacture/branching"
 )
 
 // KelpOptions selects one checked alga, water condition and optional forest.

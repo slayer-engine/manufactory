@@ -3,10 +3,10 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/crocodylians"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/pliosaurs"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/pterosaurs"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles/crocodylians"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles/pliosaurs"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles/pterosaurs"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
 )

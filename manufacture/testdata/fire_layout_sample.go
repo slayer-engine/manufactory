@@ -4,7 +4,7 @@ package main
 import (
 	"fmt"
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/manufacture"
+	"github.com/slayer-engine/manufactory/manufacture"
 	"github.com/slayer-engine/scrith/elements/fire/flame"
 	"github.com/slayer-engine/scrith/maths"
 )

@@ -3,7 +3,7 @@ package pterosaurs
 import (
 	"testing"
 
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles"
 )
 
 // TestBankedWithoutABankIsTheLoftedAnimal checks that no bank leaves every

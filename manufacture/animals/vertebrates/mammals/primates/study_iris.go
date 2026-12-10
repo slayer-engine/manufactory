@@ -1,7 +1,7 @@
 package primates
 
 import (
-	"github.com/janearc/slayer/manufactory/bioforms/ocular"
+	"github.com/slayer-engine/manufactory/bioforms/ocular"
 	"github.com/slayer-engine/scrith/maths/noise"
 )
 

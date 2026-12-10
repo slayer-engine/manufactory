@@ -7,7 +7,7 @@ import (
 	"slices"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
+	"github.com/slayer-engine/manufactory/manufacture/profilecheck"
 )
 
 // FishProfiles is a checked, immutable book of fish species.

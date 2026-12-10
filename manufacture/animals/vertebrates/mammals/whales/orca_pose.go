@@ -3,8 +3,8 @@ package whales
 import (
 	"math"
 
-	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
-	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals"
+	"github.com/slayer-engine/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals"
 	"github.com/slayer-engine/scrith/maths"
 )
 

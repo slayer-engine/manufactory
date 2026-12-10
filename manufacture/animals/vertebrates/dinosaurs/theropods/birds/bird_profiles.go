@@ -11,7 +11,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
+	"github.com/slayer-engine/manufactory/manufacture/profilecheck"
 	yaml "gopkg.in/yaml.v3"
 )
 

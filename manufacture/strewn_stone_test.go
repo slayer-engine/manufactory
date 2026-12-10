@@ -7,7 +7,7 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	"github.com/janearc/slayer/manufactory/manufacture"
+	"github.com/slayer-engine/manufactory/manufacture"
 	"github.com/slayer-engine/scrith/elements/earth/strew"
 	"github.com/slayer-engine/scrith/elements/earth/strew/mocks"
 	"github.com/slayer-engine/scrith/maths"

@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
+import "github.com/slayer-engine/manufactory/manufacture/plants/conifers"
 
 // physicalSpruce keeps the legacy whorled architecture as a reference while
 // named factory specimens use fixed-size, recursively branched needle shoots.

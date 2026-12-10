@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/janearc/slayer/manufactory/gadgets/assembly"
+	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
 	yaml "gopkg.in/yaml.v3"

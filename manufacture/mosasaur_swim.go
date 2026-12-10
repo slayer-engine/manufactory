@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/manufactory/bioforms/mosasaurus"
-	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/bioforms/mosasaurus"
+	"github.com/slayer-engine/manufactory/bioforms/skeleton"
 	"github.com/slayer-engine/scrith/maths"
 )
 

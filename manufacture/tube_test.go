@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/manufactory/geom"
+	"github.com/slayer-engine/manufactory/geom"
 	"github.com/slayer-engine/scrith/maths"
 )
 

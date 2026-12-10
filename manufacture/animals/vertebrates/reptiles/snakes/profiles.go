@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/janearc/slayer/manufactory/bioforms/pigment"
-	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
+	"github.com/slayer-engine/manufactory/bioforms/pigment"
+	"github.com/slayer-engine/manufactory/manufacture/profilecheck"
 	"github.com/slayer-engine/scrith/maths"
 	"gopkg.in/yaml.v3"
 )

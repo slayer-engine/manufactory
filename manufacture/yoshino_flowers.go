@@ -3,7 +3,7 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/manufactory/manufacture/plants/flowering"
+	"github.com/slayer-engine/manufactory/manufacture/plants/flowering"
 	"github.com/slayer-engine/scrith/maths"
 )
 
