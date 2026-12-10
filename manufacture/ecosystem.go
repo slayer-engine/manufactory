@@ -6,7 +6,7 @@ import (
 
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/maths/strategies"
-	"github.com/slayer-engine/scrith/scene/biome"
+	"github.com/slayer-engine/scrith/scene/autopopulate"
 )
 
 // errEcosystem is the refusal of an ecosystem whose footprint, as far as
@@ -30,11 +30,11 @@ type Ecosystem struct {
 	Name string
 	// Population is the bounded generator of roots, which enumerates none
 	// until it is asked.
-	Population *biome.Region
+	Population *autopopulate.Region
 	// Window is the ground's window in the map's east and south metres. A
 	// scene place is the map's less the window's corner: x is the east less
 	// its east, z the south less its south.
-	Window biome.Rect
+	Window autopopulate.Rect
 	// Within is the box of the ground in the scene's frame, its lowest and
 	// highest heights the window's.
 	Within maths.Box
@@ -55,7 +55,7 @@ var _ object = Ecosystem{}
 // Roots is the roots the population chooses over the window, within what a
 // budget allows. Each stands at a map's east and south, and is of a recipe
 // and a seed. It makes no member and does not read the ground.
-func (ecosystem Ecosystem) Roots(budget biome.Budget) (biome.Selection,
+func (ecosystem Ecosystem) Roots(budget autopopulate.Budget) (autopopulate.Selection,
 	error) {
 	return ecosystem.Population.SelectWithUsage(ecosystem.Window, budget)
 }

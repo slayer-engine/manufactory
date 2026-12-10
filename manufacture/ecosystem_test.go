@@ -6,7 +6,7 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/slayer-engine/scrith/maths"
-	"github.com/slayer-engine/scrith/scene/biome"
+	"github.com/slayer-engine/scrith/scene/autopopulate"
 )
 
 // testEcosystem is a population of one recipe over a footprint that runs
@@ -15,16 +15,16 @@ import (
 // of 10 metres above the sea.
 func testEcosystem(t *testing.T) Ecosystem {
 	t.Helper()
-	population, err := biome.New(biome.Definition{Name: "grove", Seed: 1,
-		Bounds: biome.Rect{MinEast: 1100, MaxEast: 1500, MinSouth: 400,
+	population, err := autopopulate.New(autopopulate.Definition{Name: "grove", Seed: 1,
+		Bounds: autopopulate.Rect{MinEast: 1100, MaxEast: 1500, MinSouth: 400,
 			MaxSouth: 700},
 		Cell: measure.Metres(50), PerHectare: 10,
-		Species: []biome.Species{{Recipe: "spruce", Weight: 1}}})
+		Species: []autopopulate.Species{{Recipe: "spruce", Weight: 1}}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	return Ecosystem{Name: "grove", Population: population,
-		Window: biome.Rect{MinEast: 1000, MaxEast: 1200, MinSouth: 500,
+		Window: autopopulate.Rect{MinEast: 1000, MaxEast: 1200, MinSouth: 500,
 			MaxSouth: 600},
 		Within: maths.Box{Max: maths.V(200, 40, 100)}, Lowest: 10,
 		Above: math.Inf(-1), Below: math.Inf(1), Canopy: 0}
@@ -63,7 +63,7 @@ func TestAnEcosystemWithNoGroundInItsBandHasNoBox(t *testing.T) {
 		t.Error("a band over all the ground was given a box")
 	}
 	apart := testEcosystem(t)
-	apart.Window = biome.Rect{MinEast: 0, MaxEast: 100, MinSouth: 0,
+	apart.Window = autopopulate.Rect{MinEast: 0, MaxEast: 100, MinSouth: 0,
 		MaxSouth: 100}
 	if _, err := apart.Extent(); err == nil {
 		t.Error("a footprint apart from the window was given a box")
@@ -71,7 +71,7 @@ func TestAnEcosystemWithNoGroundInItsBandHasNoBox(t *testing.T) {
 }
 
 func TestAnEcosystemChoosesItsRootsOverTheWindowWithinABudget(t *testing.T) {
-	selected, err := testEcosystem(t).Roots(biome.Budget{Cells: 1000,
+	selected, err := testEcosystem(t).Roots(autopopulate.Budget{Cells: 1000,
 		Candidates: 1000})
 	if err != nil {
 		t.Fatal(err)
@@ -82,7 +82,7 @@ func TestAnEcosystemChoosesItsRootsOverTheWindowWithinABudget(t *testing.T) {
 				root.East)
 		}
 	}
-	if _, err := testEcosystem(t).Roots(biome.Budget{}); err == nil {
+	if _, err := testEcosystem(t).Roots(autopopulate.Budget{}); err == nil {
 		t.Error("a budget of no cells was enough to choose roots")
 	}
 }
