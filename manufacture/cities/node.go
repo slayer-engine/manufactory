@@ -101,12 +101,15 @@ type levelled struct {
 // sees, nil for everything, and the finest level, which the design is
 // built at and its parts with no bounds of their own above any node are
 // drawn at. Eye is the camera itself, for a part that judges its own
-// size in pixels; nil when the pass has no camera to give.
+// size in pixels; nil when the pass has no camera to give. Scrooge is
+// whether scrooge is asked: parts are then made no finer than the
+// picture can show.
 type Pass struct {
 	Leveller Leveller
 	Sees     func(maths.Box) bool
 	Finest   Detail
 	Eye      *strategies.Eye
+	Scrooge  bool
 }
 
 // errPass is the refusal of a pass with no leveller.

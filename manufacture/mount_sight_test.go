@@ -5,7 +5,6 @@ import (
 
 	"github.com/slayer-engine/manufactory/manufacture/cities"
 	"github.com/slayer-engine/scrith/maths"
-	"github.com/slayer-engine/scrith/maths/strategies/scrooge"
 )
 
 // Distances, in metres straight ahead of the eye of lookingDown, at which
@@ -141,7 +140,6 @@ func TestAGargoyleKindsBoxIsMeasuredOnceAndKept(t *testing.T) {
 }
 
 func TestATowerOutOfViewMakesNoMountsAndOneInViewMakesThem(t *testing.T) {
-	t.Setenv(scrooge.Variable, "1")
 	yes := true
 	row := towerRow{spec: TowerSpec{Gargoyles: &yes}}
 	tower, err := row.drawn(sow(3))
@@ -154,7 +152,7 @@ func TestATowerOutOfViewMakesNoMountsAndOneInViewMakesThem(t *testing.T) {
 	}
 	eye := lookingDown()
 	pass := cities.Pass{Leveller: cities.Constant("quick"), Finest: "quick",
-		Eye: &eye}
+		Eye: &eye, Scrooge: true}
 	behind := maths.Local()
 	behind.Origin = maths.V(0, 0, 500)
 	none, err := row.gargoyled(made, tower, sow(3), pass, behind)
@@ -177,7 +175,6 @@ func TestATowerOutOfViewMakesNoMountsAndOneInViewMakesThem(t *testing.T) {
 }
 
 func TestWithScroogeNotAskedEveryMountIsWholeWhateverTheEye(t *testing.T) {
-	t.Setenv(scrooge.Variable, "")
 	yes := true
 	row := towerRow{spec: TowerSpec{Gargoyles: &yes}}
 	tower, err := row.drawn(sow(3))

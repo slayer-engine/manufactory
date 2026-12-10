@@ -3,7 +3,6 @@ package manufacture
 import (
 	"github.com/slayer-engine/manufactory/manufacture/cities"
 	"github.com/slayer-engine/scrith/maths"
-	"github.com/slayer-engine/scrith/maths/strategies/scrooge"
 )
 
 // concreteSkin is the name of the tower skin that is cast concrete; the
@@ -35,7 +34,7 @@ func (row towerRow) gargoyled(made good, tower *cities.Tower, from seed,
 		return made, nil
 	}
 	var sight *mountSight
-	if scrooge.Asked() && pass.Eye != nil {
+	if pass.Scrooge && pass.Eye != nil {
 		sight = &mountSight{eye: *pass.Eye, place: place}
 		if !sight.eye.Sees(transformed(made.Bounds(), place)) {
 			return made, nil
