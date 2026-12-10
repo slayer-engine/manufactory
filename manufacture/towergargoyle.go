@@ -1,9 +1,9 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/strategies/scrooge"
 	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/strategies/scrooge"
 )
 
 // concreteSkin is the name of the tower skin that is cast concrete; the

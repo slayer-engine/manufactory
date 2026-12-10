@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/biome"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/biome"
 )
 
 // testEcosystem is a population of one recipe over a footprint that runs

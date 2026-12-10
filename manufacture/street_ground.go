@@ -3,7 +3,7 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // the places a street's picks are drawn from in its seed.

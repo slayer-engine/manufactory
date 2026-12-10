@@ -3,9 +3,9 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
 	"github.com/janearc/slayer/manufactory/bioforms/pigment"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
 )
 
 // markScatter is one scatter of marks over a region of the native adult

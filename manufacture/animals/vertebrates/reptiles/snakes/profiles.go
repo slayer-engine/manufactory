@@ -8,9 +8,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/bioforms/pigment"
 	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
+	"github.com/slayer-engine/scrith/maths"
 	"gopkg.in/yaml.v3"
 )
 

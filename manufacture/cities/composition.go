@@ -6,8 +6,8 @@ import (
 	"math"
 
 	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/swatches"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/swatches"
 )
 
 // Composition is a structure assembled from named, connected parts.

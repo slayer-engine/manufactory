@@ -3,8 +3,8 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // The salts of the draws a face's cyberpunk layer makes from one uniform

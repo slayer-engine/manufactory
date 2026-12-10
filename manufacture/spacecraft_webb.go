@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/research"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/research"
 )
 
 // triangleCorners and hexagonCorners are defined polygon vertex counts.

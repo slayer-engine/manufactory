@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // homeSeeds are how many seeds the dwelling tests draw.

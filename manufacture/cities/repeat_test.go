@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // unitBox is a unit of one box a metre wide, standing a fifth of a

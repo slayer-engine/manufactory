@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 func TestComplexityKeepsTheSpecimenExtentAndQuickGeometry(t *testing.T) {

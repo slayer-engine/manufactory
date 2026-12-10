@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The folded wing of a standing bird against its toes. The frigatebird's

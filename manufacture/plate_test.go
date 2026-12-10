@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/texture"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/texture"
 )
 
 // the numbers the plate tests hold the rows to

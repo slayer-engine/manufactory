@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The lunar module's sizes, as lunar-module.yaml gives them and where it

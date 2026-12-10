@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // at is the design stood at a place in a bigger design: every mass and

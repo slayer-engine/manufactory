@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // retailQuarter is a quarter: the middle of a quad is its four corners
 // divided by four.

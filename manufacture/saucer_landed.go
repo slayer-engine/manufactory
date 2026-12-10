@@ -7,8 +7,8 @@ import (
 	"math"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // The MCRN Larson landed is the same saucer with its gear down and its

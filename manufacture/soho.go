@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // SOHO's 4.3 m sun-axis length and 9.5 m array span are from ESA:

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // These are the picked linear reflectances used before the profile change.

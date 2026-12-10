@@ -1,9 +1,9 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 // retailTowerSalt is mixed into the seed of the shops a tower carries, so

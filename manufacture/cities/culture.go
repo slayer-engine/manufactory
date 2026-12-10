@@ -12,9 +12,9 @@ import (
 	"sync"
 
 	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/swatches"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/swatches"
+	"github.com/slayer-engine/scrith/scene/thing"
 	yaml "gopkg.in/yaml.v3"
 )
 

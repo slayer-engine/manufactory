@@ -2,8 +2,8 @@ package fishes
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/scrith/maths"
 	"math"
 )
 

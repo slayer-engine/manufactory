@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/kernel/research"
+	"github.com/slayer-engine/scrith/research"
 )
 
 // TestMaturityReportCoversTheWholeTable makes every kind at every detail,

@@ -5,10 +5,10 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/elements/earth/forest"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/sky"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/elements/earth/forest"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/sky"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // the smoke test: everything the manufactory makes so far, stood on a

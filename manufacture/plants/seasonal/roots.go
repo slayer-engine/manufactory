@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Roots is the root system a plant shows above the ground, an

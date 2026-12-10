@@ -9,7 +9,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Captured on Darwin/arm64 with Go 1.27.3 from the unchanged 51aa4df1

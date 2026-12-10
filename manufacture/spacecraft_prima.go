@@ -4,7 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // prima builds a dark layered canopy, a faceted equipment hull, side

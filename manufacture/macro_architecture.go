@@ -3,7 +3,7 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // arcology stacks inhabited rings and sky parks around a through courtyard.

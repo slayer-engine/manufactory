@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // SwimAtTime constructs the swimming model a scene time into the swim: the

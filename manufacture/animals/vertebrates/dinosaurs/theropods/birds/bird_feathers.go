@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // A feather is a bone of the skeleton in all but name: it is jointed at

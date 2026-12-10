@@ -3,7 +3,7 @@ package skeleton
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // skinMotion pairs the unit rotation with twice its dual part. A factor

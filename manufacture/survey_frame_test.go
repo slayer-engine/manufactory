@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // TestSurveyCameraSitsBetweenMirrors rejects the former camera-through-M2

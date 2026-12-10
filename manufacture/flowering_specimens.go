@@ -3,11 +3,11 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/flowering"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 type floweringSpecimen uint8

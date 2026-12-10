@@ -3,8 +3,8 @@ package hair
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // PinSurface projects guide handles onto a region of the skin chart.

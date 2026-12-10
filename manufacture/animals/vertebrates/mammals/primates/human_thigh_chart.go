@@ -3,7 +3,7 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // thighColumn keeps one meridian on a fixed ray of the transverse section

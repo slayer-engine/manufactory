@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // TestTurnsAtParentAndChildCompose turns the parent a quarter about z

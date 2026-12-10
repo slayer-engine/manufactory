@@ -3,8 +3,8 @@ package reptiles
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 // Tooth makes a capped pointed tooth; lean offsets its tip sideways.

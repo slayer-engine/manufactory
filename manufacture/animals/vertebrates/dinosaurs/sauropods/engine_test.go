@@ -8,10 +8,10 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 // A deliberately picked fixture, not a claim about a fossil animal.

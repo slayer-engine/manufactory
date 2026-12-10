@@ -10,7 +10,7 @@ a `Pose` from sampled `thing.Thing` bounds.
 
 **Where it sits.** Imported by `set` and `session` (each has a
 `face_camera.go`), `vaults/human` and the primates package. It leans on
-`camera`, `maths` and `kernel/scene/thing`. Not to be confused with `camera`,
+`camera`, `maths` and `scrith/scene/thing`. Not to be confused with `camera`,
 which holds checked moves and holds, not subject-aware framing.
 
 **Start reading at.** `framing.go` for `New` and `Request`;

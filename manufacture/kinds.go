@@ -10,12 +10,12 @@ import (
 	"strings"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/strategies"
-	"github.com/janearc/slayer/kernel/scene/texture"
-	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/conifers"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/ferns"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/strategies"
+	"github.com/slayer-engine/scrith/scene/texture"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // the kinds: what the manufactory makes, each a row of numbers. a

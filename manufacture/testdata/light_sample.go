@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 type lightRecord struct {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // boatNamesAll is every boat kind, under way and at anchor.

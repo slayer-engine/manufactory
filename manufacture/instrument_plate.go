@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // instrumentPlate closes a convex XZ outline with a finite thickness.
 // The outline runs from north through east; its centre is inside it.

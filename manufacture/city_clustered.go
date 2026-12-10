@@ -3,7 +3,7 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 type clusteredCityMaker struct{ spec ClusteredCitySpec }

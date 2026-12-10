@@ -10,7 +10,7 @@ a phase of the swim.
 
 **Where it sits.** Imported by `manufacture` (`humboldt_squid.go`). It
 leans on `manufactory/manufacture/animals/molluscs`, `geometry`, `profilecheck`,
-`maths`, `kernel/maths/noise`, `kernel/scene/shape` and `kernel/scene/thing`.
+`maths`, `scrith/maths/noise`, `scrith/scene/shape` and `scrith/scene/thing`.
 
 **Start reading at.** `squid.go` for `NewSquid` and `BuildRest`;
 `profiles.go` for `Book` and `Read`.

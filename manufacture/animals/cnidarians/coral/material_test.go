@@ -3,7 +3,7 @@ package coral
 import (
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // TestMaterialIsNamedAndMottledBySeed checks the look: its name, a texture,

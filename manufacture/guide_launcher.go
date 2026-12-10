@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // guideLauncher is an authored launch tube, open at its positive-y exit.
 // Its base is y=0; the adapter places its exit at the beam origin.

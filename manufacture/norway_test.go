@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // A Norway spruce's needles are on branchlets its branches carry, many

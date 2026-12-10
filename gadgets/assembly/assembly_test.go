@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 func TestRotatingThrowFitFailures(t *testing.T) {

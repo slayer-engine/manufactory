@@ -9,8 +9,8 @@ allosaurus study at a time `seconds`.
 
 **Where it sits.** Imported by `manufacture` only
 (`allosaurus_bioform.go`, `allosaurus_profiles.go`). It leans on
-`manufactory/manufacture/geometry`, `profilecheck`, `maths`, `mesh`, `kernel/scene/shape`
-and `kernel/scene/thing`. Birds are a child directory, `theropods/birds`; this
+`manufactory/manufacture/geometry`, `profilecheck`, `maths`, `mesh`, `scrith/scene/shape`
+and `scrith/scene/thing`. Birds are a child directory, `theropods/birds`; this
 package does not import it.
 
 **Start reading at.** `allosaurus.go` for the maker; `profiles.go` for

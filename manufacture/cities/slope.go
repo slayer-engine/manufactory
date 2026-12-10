@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // A building drawn for flat ground stands with its floor at height nought.

@@ -1,6 +1,6 @@
 package manufacture
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // backplane gives Webb's rear a braced frame around the retained instrument
 // module. NASA's backplane description establishes its location and role;

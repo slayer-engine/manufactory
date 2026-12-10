@@ -2,8 +2,8 @@ package manufacture
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/strategies"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/strategies"
 )
 
 // A set's plan asks how big each kind is and whether a camera sees it,

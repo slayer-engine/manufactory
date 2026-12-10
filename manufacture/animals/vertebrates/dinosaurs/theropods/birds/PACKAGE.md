@@ -12,7 +12,7 @@ limbs, outline and feathers each in their own file.
 **Where it sits.** Imported by `manufacture` (`bird_kind.go`,
 `bird_profiles.go`). It leans on `manufactory/bioforms/skeleton`,
 `manufactory/manufacture/branching`, `geometry`, `profilecheck`, `maths`, `mesh`
-and `kernel/scene/thing`.
+and `scrith/scene/thing`.
 
 **Start reading at.** `bird_kind.go` for `Specimen`; `bird_profiles.go`
 for `Book`; `bird_bones.go` for the skeleton.

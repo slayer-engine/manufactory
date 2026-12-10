@@ -16,7 +16,7 @@ the basin meadow's tiles are made of it.
 
 **Where it sits.** Imported by `session` (`ground_sward.go`, a terrain
 cover's sward) and `manufacture` (`basin_plants.go`). It leans on
-`manufactory/manufacture/geometry`, `maths`, `kernel/maths/noise`, `mesh` and `kernel/scene/shape`.
+`manufactory/manufacture/geometry`, `maths`, `scrith/maths/noise`, `mesh` and `scrith/scene/shape`.
 It knows no place and no species: the set says what the grass is.
 
 **Start reading at.** `sward.go` for `Sward` and the tufts; `lay.go` for

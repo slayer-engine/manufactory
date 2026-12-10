@@ -1,10 +1,10 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
+	"github.com/slayer-engine/scrith/scene/shape"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // clipDepth is how far behind the face of a gargoyle's panel, in metres, a

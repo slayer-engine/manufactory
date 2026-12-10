@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/gadgets/assembly"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Stations, dimensions, skins and hardware here are authored for display.

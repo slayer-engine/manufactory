@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 var errReach = errors.New("skeleton: a holder's reach is not positive")

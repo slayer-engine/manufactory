@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Exercise the complete external construction, including the field mesh,

@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The lights of a boat. Under way it shows a red light on its port side,

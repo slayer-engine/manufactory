@@ -3,9 +3,9 @@ package kelp
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 // kelpPlant is one plant being grown: the shared meshes, its seed, where

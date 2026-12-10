@@ -4,8 +4,8 @@ import (
 	"math"
 	"strings"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // lap is boards laid in courses, each lapping the one below: across a

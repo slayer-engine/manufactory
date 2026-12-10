@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 func TestSquidAnimalRecipeKeepsGeometryAndBounds(t *testing.T) {

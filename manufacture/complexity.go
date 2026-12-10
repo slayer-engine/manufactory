@@ -5,8 +5,8 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Complexities names the representations, from a silhouette to foliage.

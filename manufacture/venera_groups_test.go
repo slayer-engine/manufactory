@@ -3,7 +3,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // veneraDetails is every detail the catalogue's menu gives the lander.

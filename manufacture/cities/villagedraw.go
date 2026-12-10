@@ -3,7 +3,7 @@ package cities
 import (
 	"slices"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // A village house is a node: drawn whole at the level a pass gives the

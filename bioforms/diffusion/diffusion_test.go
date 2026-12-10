@@ -3,7 +3,7 @@ package diffusion
 import (
 	"testing"
 
-	"github.com/janearc/slayer/kernel/render/frame"
+	"github.com/slayer-engine/scrith/render/frame"
 )
 
 func TestLightSpreadsAcrossSkinOnly(t *testing.T) {

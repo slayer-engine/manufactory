@@ -3,7 +3,7 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // The kinds of ground floor a face of the first segment of a shaft has,

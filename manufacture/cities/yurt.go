@@ -3,7 +3,7 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The roles of a yurt's parts. What each is made of is in data.

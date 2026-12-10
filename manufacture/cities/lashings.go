@@ -6,8 +6,8 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // Lashings are cables strung across a street between two walls that face

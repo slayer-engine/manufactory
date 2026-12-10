@@ -6,8 +6,8 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // unsown uses the public return type without naming its private Go type.

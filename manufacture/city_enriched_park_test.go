@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 func TestParkEnrichmentKeepsBaselinePlantingAndAddsWalkableDiverseGrove(t *testing.T) {

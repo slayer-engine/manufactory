@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Distinct books must retain their own anatomy after the caller changes its

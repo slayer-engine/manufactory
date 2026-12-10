@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // plainStoreys is how many storeys the plain towers of the skin tests

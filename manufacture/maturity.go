@@ -10,10 +10,10 @@ import (
 	"sync/atomic"
 
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/research"
-	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/research"
+	"github.com/slayer-engine/scrith/scene/shape"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // Maturity is what can be counted about one kind without judging it: how

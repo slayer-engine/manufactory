@@ -3,7 +3,7 @@ package geometry
 import (
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Fish, birds and orcas normalize the area-weighted sum and retain unused

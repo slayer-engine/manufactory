@@ -6,7 +6,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Recorded from the original root builder at befd86b1, before moving coral.

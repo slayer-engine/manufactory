@@ -5,8 +5,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/strategies"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/strategies"
 )
 
 // shoreKinds are the kinds a shore's set asks for that say how big they

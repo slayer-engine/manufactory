@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // performed is the orca's skin and bones a moment into a move, in the

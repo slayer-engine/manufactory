@@ -3,8 +3,8 @@ package cities
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // facadeOpening is a window or a door in one face of a mass, as one storey of

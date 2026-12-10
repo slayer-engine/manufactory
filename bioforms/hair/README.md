@@ -52,7 +52,7 @@ collisions, gravity and interpolation across guide locks are outside this
 geometry implementation. Long hair can cross the skin or clothing under large
 changes in pose. Dense grooms add triangles and can be costly to draw.
 
-For visible CPU fibre shading, put a [single-fibre model](../../../kernel/materials/fibre)
+For visible CPU fibre shading, put a [single-fibre model](../../../scrith/materials/fibre)
 in the layer material’s `Fibre` field. The groom retains the shaft frame for
 scattering and strand-aware shadows. Use ordinary surface materials when
 drawing a groom on Metal.

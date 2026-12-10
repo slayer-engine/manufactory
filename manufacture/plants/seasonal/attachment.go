@@ -4,8 +4,8 @@ import (
 	"errors"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // errEndlessCells is a branch whose cells along it cannot be counted: a

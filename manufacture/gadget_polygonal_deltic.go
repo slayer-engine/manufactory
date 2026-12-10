@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/gadgets/assembly"
+	"github.com/slayer-engine/scrith/maths"
 	yaml "gopkg.in/yaml.v3"
 )
 

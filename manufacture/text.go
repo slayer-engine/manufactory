@@ -8,12 +8,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/strategies"
-	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/kernel/scene/thing"
-	"github.com/janearc/slayer/kernel/scene/voxel"
-	"github.com/janearc/slayer/kernel/typography"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/strategies"
+	"github.com/slayer-engine/scrith/mesh"
+	"github.com/slayer-engine/scrith/scene/thing"
+	"github.com/slayer-engine/scrith/scene/voxel"
+	"github.com/slayer-engine/scrith/typography"
 )
 
 // textAbove is how many ems a line's letters are allowed to stand over

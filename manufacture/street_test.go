@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // floodTolerance is how far the flood's level may be from streetFloodUp:

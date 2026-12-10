@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // taper is how much thinner each bone of a ray is than the one before

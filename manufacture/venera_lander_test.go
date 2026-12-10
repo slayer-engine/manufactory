@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The lander's sizes, as venera-lander.yaml gives them and where it says

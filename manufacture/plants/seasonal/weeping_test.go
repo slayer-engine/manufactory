@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // willowKind is the weeping willow's row in the book.

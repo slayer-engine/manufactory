@@ -6,10 +6,10 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
 	"github.com/janearc/slayer/manufactory/manufacture/branching"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
 )
 
 // Spec controls an authored branching colony in metres. Levels counts

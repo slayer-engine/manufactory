@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Levelled is the complexity a set gives a thing or a stand to say it is

@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
+	"github.com/slayer-engine/scrith/scene/shape"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // Result holds a static reconstruction in local metres and its conservative extent.

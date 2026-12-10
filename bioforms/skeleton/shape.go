@@ -1,6 +1,6 @@
 package skeleton
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // loftRings is the rings along a lofted bone; chosen, enough for a
 // skull's outline to read at a close camera.

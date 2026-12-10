@@ -7,9 +7,9 @@ import (
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/libtheme-css/primitives/swatch"
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/swatches"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/swatches"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // The MCRN Larson is a flying saucer patterned on the plain saucers Gary

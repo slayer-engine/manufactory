@@ -7,9 +7,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // Anatomy belongs to the selected species, not a global cached Humboldt mesh.

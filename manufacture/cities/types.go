@@ -1,8 +1,8 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // Detail is how much of an element is drawn: a hull from far away, the

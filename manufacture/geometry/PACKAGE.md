@@ -11,7 +11,7 @@ an optional warp). Most functions are generic over a `Triangle` type.
 **Where it sits.** Imported by `manufactory/bioforms/assembly`, `manufactory/bioforms/hair`,
 `manufacture` and every animal and plant subpackage that builds a
 skin. It leans on `maths`, `mesh`,
-`kernel/scene/shape` and `kernel/scene/thing`. Not to be confused with `geom`, which
+`scrith/scene/shape` and `scrith/scene/thing`. Not to be confused with `geom`, which
 holds the `Vec3` and `Triangle` used by older kinds in `manufacture`.
 
 **Start reading at.** `loft.go`; `normals.go`; `field.go`.

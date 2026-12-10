@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/materials"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/materials"
+	"github.com/slayer-engine/scrith/maths"
 	"pgregory.net/rapid"
 )
 

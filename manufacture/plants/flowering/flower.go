@@ -4,8 +4,8 @@ package flowering
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Frame places a flower with its opening along Axis.

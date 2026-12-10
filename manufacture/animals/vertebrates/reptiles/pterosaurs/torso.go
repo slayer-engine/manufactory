@@ -3,7 +3,7 @@ package pterosaurs
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The trunk and the neck are one lofted skin, so there is no seam between

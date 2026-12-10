@@ -3,7 +3,7 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // J58BypassSpec controls the external display ducts and their enclosing

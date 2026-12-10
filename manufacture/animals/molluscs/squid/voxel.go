@@ -3,9 +3,9 @@ package squid
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/kernel/scene/voxel"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/shape"
+	"github.com/slayer-engine/scrith/scene/voxel"
 )
 
 // buildVoxelRest samples the same mantle, fins and arms into one contour.

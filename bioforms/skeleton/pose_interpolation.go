@@ -3,7 +3,7 @@ package skeleton
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // betweenPoses interpolates the union of bone turns present at either end of the interval.

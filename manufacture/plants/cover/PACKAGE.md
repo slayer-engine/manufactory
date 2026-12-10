@@ -28,8 +28,8 @@ a count about a clump's middle; nothing else places them. No plant
 stands in a clearing.
 
 **Where it sits.** Imported by `session` (`ground_plants.go`) and `set`
-(`terrain_plants.go`, for the cap). It leans on `maths`, `kernel/maths/noise`,
-`mesh` and `kernel/scene/shape`. It knows no plant and no place: the set says
+(`terrain_plants.go`, for the cap). It leans on `maths`, `scrith/maths/noise`,
+`mesh` and `scrith/scene/shape`. It knows no plant and no place: the set says
 what grows where, and the looks are made by the plant families
 (`grasses.Clump`, and any recipe's plant).
 

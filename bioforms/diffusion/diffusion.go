@@ -6,7 +6,7 @@ import (
 	"errors"
 	"math"
 
-	"github.com/janearc/slayer/kernel/render/frame"
+	"github.com/slayer-engine/scrith/render/frame"
 )
 
 // Profile gives the Gaussian standard deviations in scene metres for each

@@ -3,7 +3,7 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // screen is a Times Square style screen on a wall: a dark housing held off

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Bole is how a tree's trunk stands, an optional block of a profile: how

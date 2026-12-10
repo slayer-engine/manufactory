@@ -1,8 +1,8 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 // cityFoliagePart carries existing immutable meshes in one material role.

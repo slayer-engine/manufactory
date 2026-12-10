@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // TowerSpec is what a set says of a tower recipe: how irregular its

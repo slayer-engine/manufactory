@@ -5,8 +5,8 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // pelvicChart measures one midsagittal line through the indexed skin.

@@ -3,7 +3,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The splitmix constants the session uses to mix a scene's seed and a thing's

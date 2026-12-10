@@ -3,8 +3,8 @@ package snakes
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
 )
 
 // snakePaint reads spatial markings in the static animal's local coordinates.

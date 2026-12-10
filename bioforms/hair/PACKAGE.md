@@ -10,8 +10,8 @@ rest-space landmarks to feather a hairline). Guides, waves, tails,
 clumps and wisps shape the strands.
 
 **Where it sits.** Imported by `manufacture` and the primates package.
-It leans on `manufactory/manufacture/geometry`, `maths`, `kernel/maths/noise`, `mesh` and
-`kernel/scene/thing`. Not to be confused with `kernel/materials/fibre`, which is the
+It leans on `manufactory/manufacture/geometry`, `maths`, `scrith/maths/noise`, `mesh` and
+`scrith/scene/thing`. Not to be confused with `scrith/materials/fibre`, which is the
 light scattering of one shaft; this package makes the geometry.
 
 **Start reading at.** `README.md` beside it for use; `groom.go` for

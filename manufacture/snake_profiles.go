@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/reptiles/snakes"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // SnakeProfiles owns a checked book of snake profiles.

@@ -3,7 +3,7 @@ package skeleton
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // How a bone is drawn: a closed spindle from its head to its tail, round

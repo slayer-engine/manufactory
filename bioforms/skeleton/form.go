@@ -3,7 +3,7 @@ package skeleton
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // A bone's form is its shape at rest, finer than the spindle Mesh draws:

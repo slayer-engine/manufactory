@@ -8,7 +8,7 @@ package builds on it.
 
 **Where it sits.** Imported by `manufactory/manufacture/animals/molluscs/squid`
 only. It leans on `manufactory/manufacture/geometry`, `maths`, `mesh`,
-`kernel/scene/shape` and `kernel/scene/thing`. Not to be confused with `squid`, which
+`scrith/scene/shape` and `scrith/scene/thing`. Not to be confused with `squid`, which
 adds the species profiles and the rest mesh.
 
 **Start reading at.** `mollusc.go`, the whole package.

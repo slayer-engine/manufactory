@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/janearc/slayer/kernel/camera"
+	"github.com/slayer-engine/scrith/camera"
 )
 
 // Path fits the subject at two or more strictly increasing scene times and

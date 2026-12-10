@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // A book is one model's dimensions, counts and placements, read from files

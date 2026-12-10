@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Patch describes a soft, oriented ellipsoid for a local blemish. Axes need

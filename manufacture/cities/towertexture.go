@@ -1,8 +1,8 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/texture"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/texture"
 )
 
 // uniform is one colour at every point: the surface a material has before

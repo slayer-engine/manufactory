@@ -6,8 +6,8 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // GuideFieldSpec lays sparse guides on an indexed skin. Spacing is the

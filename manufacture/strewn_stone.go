@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // unitStone is the length, metres, of a stone made to be laid at many

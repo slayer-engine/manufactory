@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // hillRun is how far a hill runs for each metre it rises: the

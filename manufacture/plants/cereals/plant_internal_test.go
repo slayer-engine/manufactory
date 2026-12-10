@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // the numbers the plant tests are made with

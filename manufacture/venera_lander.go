@@ -7,9 +7,9 @@ import (
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/kernel/materials"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/materials"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // The lander of Venera 9 to 14, which Vega 1 and 2 flew again: a flat

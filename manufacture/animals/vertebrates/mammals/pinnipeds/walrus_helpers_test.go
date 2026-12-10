@@ -3,8 +3,8 @@ package pinnipeds
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // walrusRestOnGround turns the bone named about the side axis through its

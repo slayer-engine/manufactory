@@ -1,8 +1,8 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/mammals/primates"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // AdultTorso constructs a native anatomical study extending from pelvis

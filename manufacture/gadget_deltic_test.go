@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 func TestGadgetMechanismNapierDelticClosesAndKeepsItsPhasing(t *testing.T) {

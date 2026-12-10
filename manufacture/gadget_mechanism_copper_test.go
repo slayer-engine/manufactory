@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // TestStillsWearMeasuredCopper makes the wash still and finds its pot and

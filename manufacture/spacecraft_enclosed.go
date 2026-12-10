@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Enclosed spacecraft keep an open optical baffle and a separate bus.

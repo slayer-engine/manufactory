@@ -7,12 +7,12 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	"github.com/janearc/slayer/elements/earth/strew"
-	"github.com/janearc/slayer/elements/earth/strew/mocks"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufactory/manufacture"
+	"github.com/slayer-engine/scrith/elements/earth/strew"
+	"github.com/slayer-engine/scrith/elements/earth/strew/mocks"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 // the numbers the strewn stones are made and laid with

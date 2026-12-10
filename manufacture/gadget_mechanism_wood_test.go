@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/swatches"
-	"github.com/janearc/slayer/kernel/scene/texture"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/swatches"
+	"github.com/slayer-engine/scrith/scene/texture"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // woodNear is how near two worked colours must agree: picked, far under

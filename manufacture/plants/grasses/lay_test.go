@@ -8,10 +8,10 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/grasses"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/grasses/mocks"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // the numbers the sward tests are drawn with

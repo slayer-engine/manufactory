@@ -46,7 +46,7 @@ func TestPublicFunctionsHaveDocumentation(t *testing.T) {
 // TestDirectSceneConstructorsHaveDocumentation covers the public functions
 // used when a scene builds its own geometry and media.
 func TestDirectSceneConstructorsHaveDocumentation(t *testing.T) {
-	for _, directory := range []string{"../../kernel/mesh", "../../kernel/scene/shape", "../../kernel/scene/medium", "../../kernel/scene/thing"} {
+	for _, directory := range []string{"../../scrith/mesh", "../../scrith/scene/shape", "../../scrith/scene/medium", "../../scrith/scene/thing"} {
 		t.Run(directory, func(t *testing.T) {
 			entries, err := os.ReadDir(directory)
 			if err != nil {

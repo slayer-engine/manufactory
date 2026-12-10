@@ -5,9 +5,9 @@ import (
 	"math"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // LandformStyle selects a radial authored terrain construction rule.

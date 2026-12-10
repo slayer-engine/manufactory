@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 //go:embed testdata/instrument-refusal.yaml

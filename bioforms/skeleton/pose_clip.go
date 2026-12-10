@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // PoseKey is a complete pose at an elapsed time. A joint omitted from a

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // leastLit and mostLit bound the share of windows alight that a drawing

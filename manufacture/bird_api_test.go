@@ -1,9 +1,9 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
 	birds "github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 	"testing"
 )
 

@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // TestTurnedSolidsStandUpWhenTurnedUp turns a tall thin profile, its

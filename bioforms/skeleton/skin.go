@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // SkinBlend chooses how a point shared by several bones is moved.

@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/elements/fire/flame"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/elements/fire/flame"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 func TestFireLayoutsKeepDistinctSeededSourcesInOneVolume(t *testing.T) {

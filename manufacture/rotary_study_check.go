@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // RotaryStudyBounds checks the counted axial assembly using the same native

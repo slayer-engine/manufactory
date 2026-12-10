@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The street the tests hang cables over: two blocks 12 m apart, along z

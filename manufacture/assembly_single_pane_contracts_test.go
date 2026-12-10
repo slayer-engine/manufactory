@@ -3,8 +3,8 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // Seed 22 has one lit pane and five dark panes in the authored house recipe.

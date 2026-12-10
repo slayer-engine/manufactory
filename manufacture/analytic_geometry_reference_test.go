@@ -5,7 +5,7 @@ import (
 	"crypto/sha256"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 func TestGeometryReferenceRecordsSphereRadius(t *testing.T) {

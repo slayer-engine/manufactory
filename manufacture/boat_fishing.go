@@ -1,7 +1,7 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The fishing boat: a steel inshore boat with its wheelhouse aft of the

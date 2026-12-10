@@ -11,7 +11,7 @@ toward plus x.
 **Where it sits.** Imported by `manufacture` (`fish.go`,
 `fish_profiles.go`). It leans on `manufactory/bioforms/skeleton`,
 `manufactory/manufacture/branching`, `geometry`, `profilecheck`, `maths`, `mesh`,
-`kernel/scene/shape` and `kernel/scene/thing`.
+`scrith/scene/shape` and `scrith/scene/thing`.
 
 **Start reading at.** `fish.go` for the maker; `fish_profiles.go` for
 `ReadFishProfiles`; `fish.yaml` for the header on the coordinate frame.

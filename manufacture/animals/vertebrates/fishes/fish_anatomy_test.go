@@ -1,9 +1,9 @@
 package fishes
 
 import (
-	"github.com/janearc/slayer/kernel/maths/noise"
 	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/scrith/maths/noise"
 	"maps"
 	"math"
 	"testing"

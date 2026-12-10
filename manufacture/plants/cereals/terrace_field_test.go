@@ -7,10 +7,10 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	"github.com/janearc/slayer/elements/earth/titan/terrace"
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/cereals"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/cereals/mocks"
+	"github.com/slayer-engine/scrith/elements/earth/titan/terrace"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // the numbers the field over a flight of terraces is tested with, as

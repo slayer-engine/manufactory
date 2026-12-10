@@ -3,7 +3,7 @@ package pterosaurs
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // hatzSourceBones are the four bone lengths of the wing chain. The motions

@@ -1,8 +1,8 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // laneRow is the row the cables and pipes of a lane are drawn at, by the

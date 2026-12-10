@@ -13,9 +13,9 @@ those come from named YAML data (`levels.yaml`, `slope.yaml`, `scavenged.yaml`,
 `winnebago.yaml` and others, with `cultures/`).
 
 **Where it sits.** Imported by `manufacture`, `set`, `session` and
-`improv/cmd/caprica-place`. It leans on `maths`, `kernel/maths/noise`,
-`kernel/maths/strategies`, `mesh`, `kernel/scene/swatches`, `kernel/scene/texture`,
-`kernel/scene/thing` and `typography`; it does not import `manufacture`.
+`improv/cmd/caprica-place`. It leans on `maths`, `scrith/maths/noise`,
+`scrith/maths/strategies`, `mesh`, `scrith/scene/swatches`, `scrith/scene/texture`,
+`scrith/scene/thing` and `typography`; it does not import `manufacture`.
 Not to be confused with the `city_*.go` files in `manufacture`, which
 wrap this into kinds.
 

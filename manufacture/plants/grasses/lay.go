@@ -3,9 +3,9 @@ package grasses
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
-	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 // the numbers a sward is stood on its ground by

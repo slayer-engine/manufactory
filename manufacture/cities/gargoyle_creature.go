@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 	yaml "gopkg.in/yaml.v3"
 )
 

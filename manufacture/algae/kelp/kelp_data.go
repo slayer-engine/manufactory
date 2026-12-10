@@ -8,9 +8,9 @@ import (
 	"strings"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/branching"
 	"github.com/janearc/slayer/manufactory/manufacture/profilecheck"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The figures of giant kelp are data: kelp.yaml. Each carries a basis

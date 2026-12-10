@@ -3,7 +3,7 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // What the cyberpunk layer adds at the demo level, said once: air

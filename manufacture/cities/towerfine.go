@@ -1,7 +1,7 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // fineLooks are the materials the demo level of a tower draws its small

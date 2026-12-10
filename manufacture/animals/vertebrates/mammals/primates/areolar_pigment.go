@@ -1,6 +1,6 @@
 package primates
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // PigmentShift adjusts regional epidermal absorption, vascular colour and
 // chroma around the reference response. Each control runs from -1 to 1.

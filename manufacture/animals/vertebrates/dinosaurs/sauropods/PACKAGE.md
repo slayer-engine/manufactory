@@ -11,7 +11,7 @@ that builds them. The embedded book (`profiles.yaml`) has four rows:
 
 **Where it sits.** Imported by `manufacture`, `set`, `job` and `gpu`.
 It leans on `manufactory/manufacture/geometry`, `profilecheck`, `maths`, `mesh`,
-`kernel/scene/shape` and `kernel/scene/thing`. Its sibling `reptiles/snakes` has the
+`scrith/scene/shape` and `scrith/scene/thing`. Its sibling `reptiles/snakes` has the
 same file layout and the same API shape (`Book`, `Profile`, `Build`,
 `Extent`).
 

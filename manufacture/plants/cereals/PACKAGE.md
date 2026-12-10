@@ -24,8 +24,8 @@ meshes a colour.
 **Where it sits.** Imported by `set` (`field.go`, a set's fields and the
 cap on their places) and `session` (`ground_field.go`, a field laid on the
 drawn ground). It leans on `manufactory/manufacture/geometry`,
-`manufactory/manufacture/profilecheck`, `maths`, `kernel/maths/noise`, `mesh` and
-`kernel/scene/shape`. It knows no place: the set says where a field is, and the
+`manufactory/manufacture/profilecheck`, `maths`, `scrith/maths/noise`, `mesh` and
+`scrith/scene/shape`. It knows no place: the set says where a field is, and the
 book what the crop is.
 
 **Start reading at.** `profile.go` for `Profile` and `Read`;

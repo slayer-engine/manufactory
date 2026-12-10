@@ -2,9 +2,9 @@ package manufacture
 
 import (
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/materials/tissue"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/materials/tissue"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 type tissueStudy struct {

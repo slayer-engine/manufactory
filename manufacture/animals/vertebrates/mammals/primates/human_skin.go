@@ -3,11 +3,11 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
-	"github.com/janearc/slayer/kernel/scene/thing"
 	"github.com/janearc/slayer/manufactory/bioforms/pigment"
 	"github.com/janearc/slayer/manufactory/bioforms/relief"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // SkinTone controls illustrative linear RGB skin reflectance. Melanin and

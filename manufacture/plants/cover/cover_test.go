@@ -8,9 +8,9 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/cover/mocks"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/grasses"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // the numbers the cover tests are drawn with

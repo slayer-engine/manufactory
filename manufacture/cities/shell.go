@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // shell is a closed convex solid of two rings of corners, one above the

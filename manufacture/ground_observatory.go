@@ -3,9 +3,9 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/research"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/research"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 type groundObservatory struct {

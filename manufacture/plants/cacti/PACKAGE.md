@@ -9,7 +9,7 @@ under a `Policy` of limits.
 
 **Where it sits.** Imported by `manufacture` (`cactus.go`,
 `cactus_profiles.go`). It leans on `manufactory/manufacture/branching`,
-`geometry`, `profilecheck`, `maths` and `kernel/scene/shape`.
+`geometry`, `profilecheck`, `maths` and `scrith/scene/shape`.
 
 **Start reading at.** `stem.go` for `Stem` and `Skin`; `profiles.go`
 for `Read`.

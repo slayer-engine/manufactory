@@ -1,10 +1,10 @@
 package primates
 
 import (
-	"github.com/janearc/slayer/kernel/materials/fibre"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/materials/fibre"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // hairStyle gives the study populations independent materials and draws.

@@ -4,8 +4,8 @@ import (
 	"math"
 	"strings"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // cityModule names one mesh the street-level city models once and places

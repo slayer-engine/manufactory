@@ -11,7 +11,7 @@ from a `Profile`; `WalrusStudy` returns a posed walrus.
 **Where it sits.** Imported by `manufacture` (`pinniped.go`,
 `seal_kind.go`). It leans on `manufactory/bioforms/skeleton`,
 `mammals`, `manufactory/manufacture/geometry`, `profilecheck`, `maths`,
-`kernel/maths/noise`, `mesh` and `kernel/scene/shape`, `texture` and `thing`.
+`scrith/maths/noise`, `mesh` and `scrith/scene/shape`, `texture` and `thing`.
 
 **Start reading at.** `profiles.go` for `Book`; `harbor_seal.go` and
 `walrus.go` for the two makers.

@@ -5,8 +5,8 @@ import (
 	"fmt"
 
 	"github.com/janearc/puzzlemouth/yamlfile"
-	"github.com/janearc/slayer/kernel/materials"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/materials"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // Webb's outside surfaces are data: webb-surfaces.yaml names, for each,

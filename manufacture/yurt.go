@@ -3,9 +3,9 @@ package manufacture
 import (
 	"slices"
 
-	"github.com/janearc/slayer/kernel/mesh"
-	"github.com/janearc/slayer/kernel/scene/shape"
 	"github.com/janearc/slayer/manufactory/manufacture/cities"
+	"github.com/slayer-engine/scrith/mesh"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 // yurtRow is the kind yurt: a Mongolian ger, drawn by package cities from

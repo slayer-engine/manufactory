@@ -3,7 +3,7 @@ package seasonal
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Ground is the height of the ground under a plant at a point of its own

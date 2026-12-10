@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // terracePrefix begins the name of a lot that is a terrace: the rest of

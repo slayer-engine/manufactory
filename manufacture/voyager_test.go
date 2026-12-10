@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/kernel/research"
+	"github.com/slayer-engine/scrith/research"
 )
 
 // voyagerTestNumbersRaw is the numbers the Voyager tests chose.

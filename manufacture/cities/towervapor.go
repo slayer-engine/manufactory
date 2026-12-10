@@ -3,10 +3,10 @@ package cities
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
-	"github.com/janearc/slayer/kernel/scene/texture"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
+	"github.com/slayer-engine/scrith/scene/texture"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // What a vaporwave tower is made of up close, said once. Its marble is

@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 type nasalStation struct {

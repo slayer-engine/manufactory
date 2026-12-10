@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // Orient triangles by edge adjacency, then orient each closed component by

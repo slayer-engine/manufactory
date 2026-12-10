@@ -3,7 +3,7 @@ package geometry
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // GrowBox expands a box to include each point.

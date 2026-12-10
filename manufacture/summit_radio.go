@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/research"
-	"github.com/janearc/slayer/kernel/scene/shape"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/research"
+	"github.com/slayer-engine/scrith/scene/shape"
 )
 
 // parabolaDiameterFactor is defined by z=r*r/(4*f) with diameter D=2*r.

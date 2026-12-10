@@ -5,7 +5,7 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // shootNormal retains the original arm64 squared-length rounding order when

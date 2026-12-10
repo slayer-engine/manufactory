@@ -3,10 +3,10 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/strategies"
-	"github.com/janearc/slayer/kernel/scene/medium"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/strategies"
+	"github.com/slayer-engine/scrith/scene/medium"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // standardGravity is the standard acceleration of gravity, m s^-2, as the

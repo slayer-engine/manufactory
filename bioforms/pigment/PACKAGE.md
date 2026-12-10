@@ -10,8 +10,8 @@ styles are here too.
 
 **Where it sits.** Imported by `manufacture`, the primates package
 and the snakes package. It leans on `maths` and
-`kernel/maths/noise`. Not to be confused with `manufactory/bioforms/ocular` (eyes) or
-`kernel/scene/texture` (image textures).
+`scrith/maths/noise`. Not to be confused with `manufactory/bioforms/ocular` (eyes) or
+`scrith/scene/texture` (image textures).
 
 **Start reading at.** `layers.go` for `Paint` and `Layer`; `masks.go`
 for the mask kinds; `scatter.go` for freckles and spots.

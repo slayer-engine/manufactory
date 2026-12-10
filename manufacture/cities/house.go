@@ -3,8 +3,8 @@ package cities
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // house is one mass with its face and its roof: a house in a row, one

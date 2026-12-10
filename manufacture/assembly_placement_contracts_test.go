@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 func TestFireLightQuadratureAcceptsBothDocumentedEndpoints(t *testing.T) {

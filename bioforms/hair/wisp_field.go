@@ -3,7 +3,7 @@ package hair
 import (
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // WispGuide authors relative shape at one sparse chart anchor. Vector

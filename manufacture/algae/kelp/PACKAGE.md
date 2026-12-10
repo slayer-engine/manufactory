@@ -10,7 +10,7 @@ profile colours (`Members`).
 
 **Where it sits.** Imported by `manufacture` only. It leans on
 `manufactory/manufacture/branching`, `geometry` and `profilecheck`, `maths`, `mesh`
-and `kernel/scene/shape`. Not to be confused with `manufactory/manufacture/animals/...`;
+and `scrith/scene/shape`. Not to be confused with `manufactory/manufacture/animals/...`;
 kelp is an alga, so it sits under `algae/`.
 
 **Start reading at.** `kelp.go` for `Specimen` and `Options`;

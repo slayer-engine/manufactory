@@ -2,8 +2,8 @@ package manufacture
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/kernel/maths"
 	birds "github.com/janearc/slayer/manufactory/manufacture/animals/vertebrates/dinosaurs/theropods/birds"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 type birdKind struct {

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 //go:embed testdata/observed-hulls.tsv

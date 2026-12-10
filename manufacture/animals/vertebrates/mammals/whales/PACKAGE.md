@@ -9,7 +9,7 @@ bound to it, the black and white `Palette`, and swim poses and clips
 
 **Where it sits.** Imported by `manufacture` (`whale_profiles.go`). It
 leans on `manufactory/bioforms/skeleton`, `mammals`, `manufactory/manufacture/geometry`,
-`profilecheck`, `maths`, `mesh` and `kernel/scene/thing`. Not to be confused
+`profilecheck`, `maths`, `mesh` and `scrith/scene/thing`. Not to be confused
 with `pinnipeds`, the seals and walrus.
 
 **Start reading at.** `orca.go` for the maker; `profiles.go` for

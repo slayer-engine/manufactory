@@ -2,7 +2,7 @@
 
 package manufacture
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // shootNormal normalizes the foliage direction on platforms using the standard calculation.
 func shootNormal(v maths.Vec) maths.Vec { return v.Unit() }

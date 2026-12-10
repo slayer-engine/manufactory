@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/geometry"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // TangentFieldSpec supplies rest-chart domains and directional

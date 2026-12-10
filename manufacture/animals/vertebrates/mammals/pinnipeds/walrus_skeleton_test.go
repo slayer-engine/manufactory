@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 func TestWalrusColumnHasItsCounts(t *testing.T) {

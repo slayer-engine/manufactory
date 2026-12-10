@@ -1,6 +1,6 @@
 package cities
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // measured is one of the culture's sizes for what is added to a face, by
 // the name its data gives it.

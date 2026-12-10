@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/bioforms/framing"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 type headVertices struct {

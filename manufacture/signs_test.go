@@ -9,8 +9,8 @@ import (
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/libtheme-css/primitives/swatch"
 	"github.com/janearc/libtheme-css/spaces/srgb"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/observer"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/observer"
 )
 
 // signNames are the four kinds that are one sign.

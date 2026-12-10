@@ -2,8 +2,8 @@ package manufacture
 
 import (
 	"fmt"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // MakeRadioRig separates the existing dish before material flattening.

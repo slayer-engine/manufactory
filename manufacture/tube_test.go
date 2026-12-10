@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/geom"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // turned is a point of the reference tube's space, where up is z, in the

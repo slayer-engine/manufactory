@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // SkinClip applies a pose clip to a skin bound to the same rest skeleton.

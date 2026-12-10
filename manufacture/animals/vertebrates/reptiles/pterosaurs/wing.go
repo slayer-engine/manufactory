@@ -1,7 +1,7 @@
 package pterosaurs
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The wing's skin is two panels per side. The main panel (the

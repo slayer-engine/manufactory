@@ -9,7 +9,7 @@ normals for a `Branch`. Generic over `geometry.Triangle`.
 
 **Where it sits.** Imported by `manufacture` only (`coral.go` there).
 It leans on `manufactory/manufacture/branching`, `geometry`, `maths` and
-`kernel/maths/noise`.
+`scrith/maths/noise`.
 
 **Start reading at.** `coral.go`, the whole package (about 150 lines of
 code, with tests in `coral_test.go`).

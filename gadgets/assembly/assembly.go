@@ -4,7 +4,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 type AttachmentRef struct {

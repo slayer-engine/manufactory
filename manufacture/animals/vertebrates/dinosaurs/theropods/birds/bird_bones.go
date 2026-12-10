@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/bioforms/skeleton"
 	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // A bird's skeleton at rest: the trunk level with its spine on y

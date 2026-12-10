@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 func TestFullWideV12FitsAcrossTheCycle(t *testing.T) {

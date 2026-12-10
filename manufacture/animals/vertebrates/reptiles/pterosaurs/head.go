@@ -1,7 +1,7 @@
 package pterosaurs
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The numbers the head's pieces use.

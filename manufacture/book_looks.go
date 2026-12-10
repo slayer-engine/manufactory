@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // bookMetals are the metals a looks file may name, by the word it writes.

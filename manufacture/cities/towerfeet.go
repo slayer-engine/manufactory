@@ -1,6 +1,6 @@
 package cities
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // footSquare is how nearly square two walls of a plan must meet, as the
 // largest dot of their outward directions, for the plan to be a rectangle.

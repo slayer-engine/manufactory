@@ -2,8 +2,8 @@ package seasonal
 
 import (
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/kernel/maths/noise"
 	"github.com/janearc/slayer/manufactory/manufacture/branching"
+	"github.com/slayer-engine/scrith/maths/noise"
 	"os"
 )
 

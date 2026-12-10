@@ -9,7 +9,7 @@ a composite of parts placed at a `maths.Subspace`. Both return posed
 
 **Where it sits.** Imported by `manufacture` (`PliosaurStudy`,
 `PliosaurContinuousSkin`). It leans on `reptiles`,
-`manufactory/manufacture/geometry`, `maths`, `kernel/scene/shape` and `kernel/scene/thing`.
+`manufactory/manufacture/geometry`, `maths`, `scrith/scene/shape` and `scrith/scene/thing`.
 
 **Start reading at.** `continuous.go` for the skin; `baseline.go` for
 the composite.

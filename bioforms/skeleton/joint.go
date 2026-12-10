@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // jointAxes is how many ways a joint turns: flex about the bone's own

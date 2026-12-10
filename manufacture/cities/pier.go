@@ -1,7 +1,7 @@
 package cities
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // pierCulture is the culture a pier is drawn from.

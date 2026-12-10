@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // A small segmented enclosure catches a broken panel walk before detailed

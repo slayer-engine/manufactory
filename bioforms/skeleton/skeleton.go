@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // noParent is the parent of a root bone, one jointed to nothing.

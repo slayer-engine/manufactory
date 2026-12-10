@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/bioforms/framing"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 func TestSuggestionsFitLongPartsInAPortraitFrame(t *testing.T) {

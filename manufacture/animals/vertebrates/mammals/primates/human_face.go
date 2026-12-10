@@ -3,7 +3,7 @@ package primates
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // orbitalRelief shapes the eye socket, orbital ridge and adjacent cheek in the face chart.

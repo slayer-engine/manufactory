@@ -3,7 +3,7 @@ package cities
 import (
 	"testing"
 
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // systemMaterial is a material for a facade system's parts in a test.

@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/elements/fire/embers"
-	"github.com/janearc/slayer/elements/fire/flame"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/elements/fire/embers"
+	"github.com/slayer-engine/scrith/elements/fire/flame"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 func TestAssemblyPreservesLimbAndFormRefusals(t *testing.T) {

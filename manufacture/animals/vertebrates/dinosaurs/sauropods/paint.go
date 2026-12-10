@@ -3,7 +3,7 @@ package sauropods
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // coat is defined in the unposed body's local coordinates and owns its profile.

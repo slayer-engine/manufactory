@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // fastenerParts are the parts fasteners are, by the names they are drawn

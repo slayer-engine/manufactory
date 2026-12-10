@@ -1,6 +1,6 @@
 package hair
 
-import "github.com/janearc/slayer/kernel/maths"
+import "github.com/slayer-engine/scrith/maths"
 
 // ShaftTaper controls where a strand begins to narrow and the share
 // of its radius the profile tends towards at the tip. A zero value

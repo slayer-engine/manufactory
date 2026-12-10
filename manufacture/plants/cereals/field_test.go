@@ -9,9 +9,9 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/cereals"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/cereals/mocks"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // the numbers the field tests are laid with

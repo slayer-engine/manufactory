@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The Larson's lights, each by a name a scene can address it by:

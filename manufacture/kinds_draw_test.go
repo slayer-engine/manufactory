@@ -5,7 +5,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/janearc/slayer/kernel/maths"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // one number in, a whole thing out: every kind, from forty seeds,

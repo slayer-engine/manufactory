@@ -1,8 +1,8 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/animals/cnidarians/coral"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // CoralSpec controls an authored branching colony in metres.

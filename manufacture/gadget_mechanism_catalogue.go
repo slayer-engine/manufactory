@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/gadgets/assembly"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // GadgetAssemblyKind is the set recipe type for YAML-authored assemblies.

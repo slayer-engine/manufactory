@@ -8,7 +8,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/janearc/slayer/kernel/mesh"
+	"github.com/slayer-engine/scrith/mesh"
 )
 
 // Two independent profile snapshots must never share a surface. Concurrent

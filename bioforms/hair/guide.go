@@ -3,8 +3,8 @@ package hair
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/maths/noise"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/maths/noise"
 )
 
 // Guide shapes a rooted cubic curve. Lead, Bend and Tip are measured

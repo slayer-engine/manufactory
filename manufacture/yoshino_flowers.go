@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/janearc/slayer/kernel/maths"
 	"github.com/janearc/slayer/manufactory/manufacture/plants/flowering"
+	"github.com/slayer-engine/scrith/maths"
 )
 
 // The flower parts past the three petal tints: the calyx and pedicels,

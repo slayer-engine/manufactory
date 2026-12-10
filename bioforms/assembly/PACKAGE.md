@@ -10,7 +10,7 @@ it over time. `Build` does the same for a still.
 
 **Where it sits.** Nothing imports it. Its only user was
 `studies/portrait`, which has been removed. It leans on `manufactory/bioforms/skeleton`, `manufactory/manufacture/geometry`, `maths`, `mesh`
-and `kernel/scene/thing`. Not to be confused with `manufacture`, which makes
+and `scrith/scene/thing`. Not to be confused with `manufacture`, which makes
 the species, or `manufactory/bioforms/skeleton`, which owns bones and poses.
 
 **Start reading at.** `assembly.go` for `Build` and `Part`;
