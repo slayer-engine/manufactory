@@ -12,7 +12,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/janearc/slayer/emit"
+	"github.com/slayer-engine/ninjafilm/emit"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
 )

@@ -3,7 +3,7 @@ package lantern
 import (
 	"github.com/janearc/celestial/bands"
 	"github.com/janearc/libtheme-css/primitives/swatch"
-	"github.com/janearc/slayer/emit"
+	"github.com/slayer-engine/ninjafilm/emit"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/shape"
 	"github.com/slayer-engine/scrith/scene/thing"

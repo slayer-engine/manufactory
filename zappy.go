@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/janearc/puzzlemouth/numbers"
-	"github.com/janearc/slayer/emit"
+	"github.com/slayer-engine/ninjafilm/emit"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
 )
