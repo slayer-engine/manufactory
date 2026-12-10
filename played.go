@@ -10,9 +10,9 @@ import (
 
 	yaml "gopkg.in/yaml.v3"
 
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/shape"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/shape"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // A played lantern is a beamed one whose parts answer to channels: the

@@ -11,8 +11,8 @@ star. Sizes are relative to the star and scaled by its radius when placed.
 them; `wear.go` and `wearfield.go` age the panels.
 
 **Where it sits.** Imported by `scene/named`, `gpu` and `improv/searching`.
-It leans on `emit`, `maths`, `kernel/maths/noise`, `mesh`, `kernel/scene/shape` and
-`kernel/scene/thing`.
+It leans on `emit`, `maths`, `scrith/maths/noise`, `mesh`, `scrith/scene/shape` and
+`scrith/scene/thing`.
 
 **Start reading at.** `lantern.go` for the arrangement; `panels.go` for the
 panels; `zappy.go` for `Zappy`.

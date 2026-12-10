@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/janearc/slayer/emit"
-	"github.com/janearc/slayer/kernel/maths"
-	"github.com/janearc/slayer/kernel/scene/thing"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // Lantern is one star and its swarm, at a place and a size.
