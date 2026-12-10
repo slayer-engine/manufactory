@@ -1,0 +1,62 @@
+# The names the registry knows, one thing to a line:
+#
+#   Id | short name | science name | kind path
+#
+# A dash for the science name says the thing has none. `go generate`
+# turns this list into names_gen.go, where every name is a constant
+# and a map is keyed by them, so a name claimed twice does not compile.
+# The kind path is the whole path, the thing's own folder last.
+
+# Built things: the kind tree of machines.
+J58           | j58             | - | machines/engines/gas-turbine/turbojet/j58
+A12           | a-12            | - | machines/aircraft/fixed-wing/a-12
+V12           | v12             | - | machines/engines/piston/v12
+TurbineExhibit | turbine-exhibit | - | machines/turbines/axial/turbine-exhibit
+
+# Conifers the profile book authors by hand. The profiles and their
+# doc give no science name for these four.
+Spruce        | spruce        | - | plants/conifers/spruce
+Norway        | norway        | - | plants/conifers/norway
+CoastRedwood  | coast-redwood | - | plants/conifers/coast-redwood
+GiantSequoia  | giant-sequoia | - | plants/conifers/giant-sequoia
+
+# Conifers of the tree allometry extension. The profile names the
+# species as genus and epithet, so that is its short name and, set
+# with a capital and a space, its science name.
+AbiesAlba            | abies-alba            | Abies alba            | plants/conifers/abies-alba
+AbiesBalsamea        | abies-balsamea        | Abies balsamea        | plants/conifers/abies-balsamea
+AbiesConcolor        | abies-concolor        | Abies concolor        | plants/conifers/abies-concolor
+AbiesGrandis         | abies-grandis         | Abies grandis         | plants/conifers/abies-grandis
+AbiesLasiocarpa      | abies-lasiocarpa      | Abies lasiocarpa      | plants/conifers/abies-lasiocarpa
+AbiesSibirica        | abies-sibirica        | Abies sibirica        | plants/conifers/abies-sibirica
+PiceaEngelmannii     | picea-engelmannii     | Picea engelmannii     | plants/conifers/picea-engelmannii
+PiceaGlauca          | picea-glauca          | Picea glauca          | plants/conifers/picea-glauca
+PiceaMariana         | picea-mariana         | Picea mariana         | plants/conifers/picea-mariana
+PiceaObovata         | picea-obovata         | Picea obovata         | plants/conifers/picea-obovata
+PiceaRubens          | picea-rubens          | Picea rubens          | plants/conifers/picea-rubens
+PinusBanksiana       | pinus-banksiana       | Pinus banksiana       | plants/conifers/pinus-banksiana
+PinusCaribaea        | pinus-caribaea        | Pinus caribaea        | plants/conifers/pinus-caribaea
+PinusCembra          | pinus-cembra          | Pinus cembra          | plants/conifers/pinus-cembra
+PinusContorta        | pinus-contorta        | Pinus contorta        | plants/conifers/pinus-contorta
+PinusEchinata        | pinus-echinata        | Pinus echinata        | plants/conifers/pinus-echinata
+PinusElliottii       | pinus-elliottii       | Pinus elliottii       | plants/conifers/pinus-elliottii
+PinusFlexilis        | pinus-flexilis        | Pinus flexilis        | plants/conifers/pinus-flexilis
+PinusHalepensis      | pinus-halepensis      | Pinus halepensis      | plants/conifers/pinus-halepensis
+PinusMassoniana      | pinus-massoniana      | Pinus massoniana      | plants/conifers/pinus-massoniana
+PinusNigra           | pinus-nigra           | Pinus nigra           | plants/conifers/pinus-nigra
+PinusPalustris       | pinus-palustris       | Pinus palustris       | plants/conifers/pinus-palustris
+PinusPinaster        | pinus-pinaster        | Pinus pinaster        | plants/conifers/pinus-pinaster
+PinusPinea           | pinus-pinea           | Pinus pinea           | plants/conifers/pinus-pinea
+PinusPonderosa       | pinus-ponderosa       | Pinus ponderosa       | plants/conifers/pinus-ponderosa
+PinusRadiata         | pinus-radiata         | Pinus radiata         | plants/conifers/pinus-radiata
+PinusResinosa        | pinus-resinosa        | Pinus resinosa        | plants/conifers/pinus-resinosa
+PinusSabiniana       | pinus-sabiniana       | Pinus sabiniana       | plants/conifers/pinus-sabiniana
+PinusSibirica        | pinus-sibirica        | Pinus sibirica        | plants/conifers/pinus-sibirica
+PinusStrobus         | pinus-strobus         | Pinus strobus         | plants/conifers/pinus-strobus
+PinusSylvestris      | pinus-sylvestris      | Pinus sylvestris      | plants/conifers/pinus-sylvestris
+PinusTaeda           | pinus-taeda           | Pinus taeda           | plants/conifers/pinus-taeda
+PinusUncinata        | pinus-uncinata        | Pinus uncinata        | plants/conifers/pinus-uncinata
+PinusVirginiana      | pinus-virginiana      | Pinus virginiana      | plants/conifers/pinus-virginiana
+PseudotsugaMenziesii | pseudotsuga-menziesii | Pseudotsuga menziesii | plants/conifers/pseudotsuga-menziesii
+TsugaCanadensis      | tsuga-canadensis      | Tsuga canadensis      | plants/conifers/tsuga-canadensis
+TsugaHeterophylla    | tsuga-heterophylla    | Tsuga heterophylla    | plants/conifers/tsuga-heterophylla

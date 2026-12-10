@@ -17,6 +17,7 @@ require (
 )
 
 require (
+	github.com/janearc/gophernology v0.0.2 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.2 // indirect
 	golang.org/x/image v0.46.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect

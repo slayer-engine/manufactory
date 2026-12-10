@@ -1,0 +1,113 @@
+// Package registry is manufactory's index of everything it can make.
+// Ask it for one thing by name, walk a family by kind path, and filter
+// what you walk by what the things are. Nothing is built while you ask:
+// an entry makes nothing until its constructor is called.
+//
+// An attribute is never just a value. Each answers known (the value and
+// where it came from), unknown (and why) or not applicable. A filter
+// keeps the known matches and says how many it set aside as unknown.
+//
+// The names are in names.list; go generate turns them into names_gen.go,
+// where a name claimed twice does not compile.
+package registry
+
+import (
+	"errors"
+
+	"github.com/slayer-engine/manufactory/manufacture"
+)
+
+//go:generate go run ./gen
+
+// Names are the two names that find an entry: a short one (orca,
+// spruce) and the science name (Orcinus orca), which a built thing or a
+// profile that gives none leaves empty.
+type Names struct {
+	Short, Science string
+}
+
+// Options say which one of a thing we want. Only those a constructor
+// reads have any effect: View selects a view of a display (cutaway),
+// Afterburner fits a display's plume.
+type Options struct {
+	View        string
+	Afterburner bool
+}
+
+// Maker is an entry's constructor: it builds the thing from options.
+type Maker func(Options) (manufacture.Kind, error)
+
+// SeasonRule says how an entry answers what it is doing in a season.
+type SeasonRule int
+
+// The ways a season is answered.
+const (
+	// SeasonNotApplicable is for built things: a machine has no season.
+	SeasonNotApplicable SeasonRule = iota
+	// SeasonFromPlants asks gophernology, by the science name.
+	SeasonFromPlants
+	// SeasonUnsourced is for animals, whose seasons (breeding,
+	// migration, moult) have no source yet.
+	SeasonUnsourced
+)
+
+// Attributes are what an entry says of itself. An answer left out is
+// unknown, with no reason given.
+type Attributes struct {
+	Range  Answer[Range]
+	Era    Answer[Era]
+	Size   Answer[Size]
+	Season SeasonRule
+	// Powers names, by short name, the things this thing powers.
+	Powers Answer[[]string]
+}
+
+// Entry is one thing manufactory can make: its names, its place in the
+// kind tree, its attributes and its constructor. It is a promise and
+// makes nothing until New is called.
+type Entry struct {
+	names      Names
+	kind       string
+	attributes Attributes
+	maker      Maker
+	phenology  Phenology
+}
+
+// newEntry is an entry of a row of the name table.
+func newEntry(row nameRow, attributes Attributes, maker Maker) *Entry {
+	return &Entry{names: Names{Short: row.Short, Science: row.Science},
+		kind: row.Kind, attributes: attributes, maker: maker}
+}
+
+// Names are the entry's short and science names.
+func (entry *Entry) Names() Names { return entry.names }
+
+// Kind is the entry's path in the kind tree: taxa for a living thing,
+// machines and the like for a built one. Its own folder is last.
+func (entry *Entry) Kind() string { return entry.kind }
+
+// Range is where the thing lives.
+func (entry *Entry) Range() Answer[Range] { return entry.attributes.Range }
+
+// Era is when the thing lived.
+func (entry *Entry) Era() Answer[Era] { return entry.attributes.Era }
+
+// Size is how big the thing grows.
+func (entry *Entry) Size() Answer[Size] { return entry.attributes.Size }
+
+// Powers is the relation: the short names of what this thing powers.
+func (entry *Entry) Powers() Answer[[]string] {
+	return entry.attributes.Powers
+}
+
+// errNoMaker is the refusal of an entry with no constructor.
+var errNoMaker = errors.New("registry: entry has no constructor")
+
+// New builds the thing the entry stands for, as the constructor the
+// entry wraps builds it. It is the only call that makes anything.
+func (entry *Entry) New(options Options) (manufacture.Kind, error) {
+	if entry.maker == nil {
+		return manufacture.Kind{}, errNoMaker
+	}
+	return entry.maker(options)
+}
