@@ -35,6 +35,9 @@ func coniferProfiles() (map[string]coniferRow, error) {
 
 // coniferEntries are the entry makers of the conifers.
 func coniferEntries() (map[string]entryMaker, error) {
+	if err := checkBook("conifer", coniferBook); err != nil {
+		return nil, err
+	}
 	profiles, err := coniferProfiles()
 	if err != nil {
 		return nil, err
@@ -43,7 +46,7 @@ func coniferEntries() (map[string]entryMaker, error) {
 }
 
 // coniferBook is the constructor's own checked profile book, read once
-// when the first conifer is built and not before.
+// when the registry is made and kept for New.
 var coniferBook = sync.OnceValues(func() (*manufacture.ConiferProfiles,
 	error) {
 	return manufacture.ReadConiferProfiles(coniferFile, conifers.Embedded())

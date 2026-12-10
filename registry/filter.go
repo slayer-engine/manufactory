@@ -104,22 +104,41 @@ func eraVerdict(answer Answer[Era], era Era) Verdict {
 	}
 }
 
-// InSeason keeps what is in its growing season on a date at a place.
-// What has no season, a machine, is dropped; what cannot say is unsure.
-func InSeason(place Place, date Date) Filter {
+// Flowering keeps what is in bloom on a date at a place, by
+// gophernology's bloom status. What does not flower, a machine, is
+// dropped; what cannot say is unsure. It asks the phenology once.
+func Flowering(place Place, date Date) Filter {
 	return func(entry *Entry) Verdict {
 		season := entry.Season(place, date)
-		inSeason, known := seasonal(season)
-		switch {
-		case season.State == NotApplicable:
-			return Drop
-		case !known:
-			return Unsure
-		case inSeason:
-			return Keep
-		default:
-			return Drop
-		}
+		blooming, known := bloomingIn(season)
+		return foliageVerdict(season, blooming, known)
+	}
+}
+
+// Leafing keeps what is in a leaf stage on a date at a place, by
+// gophernology's leaf stage. What has no leaves, a machine, is dropped;
+// what cannot say is unsure. It asks the phenology once.
+func Leafing(place Place, date Date, stage LeafStage) Filter {
+	return func(entry *Entry) Verdict {
+		season := entry.Season(place, date)
+		leafing, known := leafingIn(season, stage)
+		return foliageVerdict(season, leafing, known)
+	}
+}
+
+// foliageVerdict is the verdict of a question put to a season already
+// asked for: what the question does not apply to is dropped, what
+// cannot say is unsure, and the rest is kept when it matches.
+func foliageVerdict(season Answer[Foliage], matches, known bool) Verdict {
+	switch {
+	case season.State == NotApplicable:
+		return Drop
+	case !known:
+		return Unsure
+	case matches:
+		return Keep
+	default:
+		return Drop
 	}
 }
 

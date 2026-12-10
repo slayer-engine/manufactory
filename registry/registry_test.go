@@ -37,15 +37,15 @@ func defaultRegistry(t *testing.T) *Registry {
 	return found
 }
 
-// timesInSeasonAsks is how often the InSeason filter asks the phenology
-// of one entry: once.
-const timesInSeasonAsks = 1
+// timesFilterAsks is how often a filter asks the phenology of one
+// entry: once.
+const timesFilterAsks = 1
 
 // seasonRegistry is the registry of the real entries, with a mock
 // phenology that expects each conifer's science name, where it has one,
-// timesInSeasonAsks times, at the tidal basin on April the first. It
-// answers one in full leaf, one dormant, and no species for any other, as
-// gophernology says of one it lacks.
+// timesFilterAsks times, at the tidal basin on April the first. It
+// answers one in full leaf and in bloom, one dormant and past bloom, and
+// no species for any other, as gophernology says of one it lacks.
 func seasonRegistry(t *testing.T) *Registry {
 	t.Helper()
 	phenology := newPhenology(t)
@@ -59,16 +59,20 @@ func seasonRegistry(t *testing.T) *Registry {
 			continue
 		}
 		ask := phenology.EXPECT().State(species, tidalBasin, aprilFirst).
-			Times(timesInSeasonAsks)
+			Times(timesFilterAsks)
 		switch species {
 		case "Abies alba":
 			ask.Return(gophernology.State{Species: species,
 				Cites: []string{"test"}, Foliage: gophernology.Foliage{
-					Stage: gophernology.FullLeaf}}, nil)
+					Stage: gophernology.FullLeaf},
+				Flowering: gophernology.Flowering{
+					Status: gophernology.InBloom}}, nil)
 		case "Picea glauca":
 			ask.Return(gophernology.State{Species: species,
 				Foliage: gophernology.Foliage{
-					Stage: gophernology.Dormant}}, nil)
+					Stage: gophernology.Dormant},
+				Flowering: gophernology.Flowering{
+					Status: gophernology.PostBloom}}, nil)
 		default:
 			ask.Return(gophernology.State{}, fmt.Errorf("%w: %q",
 				gophernology.ErrUnknownSpecies, species))
@@ -108,18 +112,33 @@ func TestPowerplantsOfFixedWingAircraft(t *testing.T) {
 	}
 }
 
-func TestConifersInSeasonAtAPlaceAndDate(t *testing.T) {
+func TestConifersFloweringAtAPlaceAndDate(t *testing.T) {
 	found := seasonRegistry(t)
 	conifers := Select(found.Under("plants/conifers"))
 	got := Select(found.Under("plants/conifers"),
-		InSeason(tidalBasin, aprilFirst))
+		Flowering(tidalBasin, aprilFirst))
 	if want := []string{"abies-alba"}; !slices.Equal(shortNames(got.Kept),
 		want) {
-		t.Fatalf("in season = %v, want %v", shortNames(got.Kept), want)
+		t.Fatalf("flowering = %v, want %v", shortNames(got.Kept), want)
 	}
 	if want := len(conifers.Kept) - 2; got.SetAside != want {
-		t.Fatalf("set aside = %d, want %d: all but the one in leaf and the "+
-			"one dormant", got.SetAside, want)
+		t.Fatalf("set aside = %d, want %d: all but the one in bloom and "+
+			"the one past it", got.SetAside, want)
+	}
+}
+
+func TestConifersLeafingInAStageAtAPlaceAndDate(t *testing.T) {
+	found := seasonRegistry(t)
+	got := Select(found.Under("plants/conifers"),
+		Leafing(tidalBasin, aprilFirst, gophernology.Dormant))
+	if want := []string{"picea-glauca"}; !slices.Equal(shortNames(got.Kept),
+		want) {
+		t.Fatalf("dormant = %v, want %v", shortNames(got.Kept), want)
+	}
+	conifers := Select(found.Under("plants/conifers"))
+	if want := len(conifers.Kept) - 2; got.SetAside != want {
+		t.Fatalf("set aside = %d, want %d: all but the two that said",
+			got.SetAside, want)
 	}
 }
 
@@ -144,10 +163,17 @@ func TestBuiltThingsHaveNoSeason(t *testing.T) {
 		NotApplicable {
 		t.Fatalf("a J58's season is %v, want not applicable", state)
 	}
-	got := Select(found.Under("machines"), InSeason(tidalBasin, aprilFirst))
-	if len(got.Kept) != 0 || got.SetAside != 0 {
-		t.Fatalf("machines in season: kept %d, set aside %d; a machine has "+
-			"no season to be unsure of", len(got.Kept), got.SetAside)
+	for _, filter := range []Filter{Flowering(tidalBasin, aprilFirst),
+		Leafing(tidalBasin, aprilFirst, gophernology.FullLeaf)} {
+		got := Select(found.Under("machines"), filter)
+		if len(got.Kept) != 0 || got.SetAside != 0 {
+			t.Fatalf("machines: kept %d, set aside %d; a machine has no "+
+				"season to be unsure of", len(got.Kept), got.SetAside)
+		}
+	}
+	if got := engine.Estimate(tidalBasin, aprilFirst.Year,
+		gophernology.EventPeakBloom); got.State != NotApplicable {
+		t.Fatalf("a J58's peak bloom = %+v, want not applicable", got)
 	}
 }
 
@@ -240,7 +266,7 @@ func TestNothingIsBuiltUntilTheConstructorIsCalled(t *testing.T) {
 		maker)})
 	entry, _ := found.Named("thing")
 	Select(found.Under(""), LivesAt(tidalBasin, Present),
-		InSeason(tidalBasin, aprilFirst), found.Powers("machines"))
+		Flowering(tidalBasin, aprilFirst), found.Powers("machines"))
 	if made != 0 {
 		t.Fatalf("asking built %d things", made)
 	}

@@ -2,6 +2,7 @@ package registry
 
 import (
 	"errors"
+	"fmt"
 	"sync"
 
 	"github.com/slayer-engine/manufactory/manufacture"
@@ -50,7 +51,7 @@ type (
 )
 
 // plantBook is the constructor's own checked book of a plant family,
-// read once when the first plant of the family is built and not before.
+// read once when the registry is made and kept for New.
 func plantBook(family string) func() (*manufacture.PlantBook, error) {
 	return sync.OnceValues(func() (*manufacture.PlantBook, error) {
 		file, raw, err := manufacture.EmbeddedPlantBook(family)
@@ -61,7 +62,7 @@ func plantBook(family string) func() (*manufacture.PlantBook, error) {
 	})
 }
 
-// The books of the plants, each read when first asked.
+// The books of the plants, each read when the registry is made.
 var (
 	seasonalBook = plantBook(familySeasonal)
 	cactusBook   = plantBook(familyCactus)
@@ -102,6 +103,9 @@ var seasonalRows = sync.OnceValues(func() (map[string]plantRow, error) {
 
 // seasonalEntries are the entry makers of the seasonal plants.
 func seasonalEntries() (map[string]entryMaker, error) {
+	if err := checkBook(familySeasonal, seasonalBook); err != nil {
+		return nil, err
+	}
 	rows, err := seasonalRows()
 	if err != nil {
 		return nil, err
@@ -142,6 +146,9 @@ var cactusRows = sync.OnceValues(func() (map[string]cactusRow, error) {
 
 // cactusEntries are the entry makers of the cacti.
 func cactusEntries() (map[string]entryMaker, error) {
+	if err := checkBook(familyCactus, cactusBook); err != nil {
+		return nil, err
+	}
 	rows, err := cactusRows()
 	if err != nil {
 		return nil, err
@@ -194,7 +201,8 @@ var errCerealIsACrop = errors.New("registry: a cereal is a crop a field " +
 func cerealEntries() (map[string]entryMaker, error) {
 	profiles, err := cerealProfiles()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("registry: the cereal book is broken: %w",
+			err)
 	}
 	return makersOf(profiles, cerealEntry), nil
 }

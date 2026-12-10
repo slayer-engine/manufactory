@@ -51,11 +51,22 @@ func mergeMakers(parts ...map[string]entryMaker) (map[string]entryMaker,
 	return joined, nil
 }
 
+// checkBook reads a family's book with its constructor's own strict
+// reader, so a broken book is refused when the registry is made and
+// not at the first thing built from it. The reader keeps what it
+// parsed, so New does not parse the book again. The refusal names the
+// book.
+func checkBook[Book any](name string, book func() (Book, error)) error {
+	if _, err := book(); err != nil {
+		return fmt.Errorf("registry: the %s book is broken: %w", name, err)
+	}
+	return nil
+}
+
 // readBook decodes the part of an embedded book the registry reads: the
-// kinds, binomials, figures and sources. It does not check the book; the
-// constructor's own reader does that, when the first thing of the family
-// is built. It is not strict about fields it does not read, as the
-// constructors' readers are.
+// kinds, binomials, figures and sources. It does not check the book;
+// checkBook does, with the constructor's own reader. It is not strict
+// about fields it does not read, as the constructors' readers are.
 func readBook[Book any](file string, raw []byte) (Book, error) {
 	var book Book
 	if err := yaml.Unmarshal(raw, &book); err != nil {

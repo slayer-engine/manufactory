@@ -40,6 +40,21 @@ func (m *MockPhenology) EXPECT() *MockPhenologyMockRecorder {
 	return m.recorder
 }
 
+// Season mocks base method.
+func (m *MockPhenology) Season(species string, place gophernology.Place, year int) (gophernology.Season, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Season", species, place, year)
+	ret0, _ := ret[0].(gophernology.Season)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Season indicates an expected call of Season.
+func (mr *MockPhenologyMockRecorder) Season(species, place, year any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Season", reflect.TypeOf((*MockPhenology)(nil).Season), species, place, year)
+}
+
 // State mocks base method.
 func (m *MockPhenology) State(species string, place gophernology.Place, date gophernology.Date) (gophernology.State, error) {
 	m.ctrl.T.Helper()

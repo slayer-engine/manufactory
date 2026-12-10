@@ -49,6 +49,19 @@ type Size struct {
 	Least, Most float64
 }
 
+// Event is a dated event of a plant's year, gophernology's: first bloom,
+// peak bloom, bud break. Its constants are gophernology's EventPeakBloom
+// and the others.
+type Event = gophernology.Event
+
+// Estimate is when an event falls, with its early and late bounds, as
+// gophernology says it.
+type Estimate = gophernology.Estimate
+
+// LeafStage is a stage of a plant's leaf year, gophernology's: dormant,
+// leaf out, full leaf, and so on.
+type LeafStage = gophernology.LeafStage
+
 // Foliage is what a plant's leaves and flowers are doing on a date, as
 // gophernology says it, with its sureness.
 type Foliage = gophernology.State

@@ -57,7 +57,7 @@ type pinnipedRow struct {
 type pinnipedFile struct{ Profiles []pinnipedRow }
 
 // animalBook is the constructor's own checked book of an animal family,
-// read once when the first animal of the family is built and not before.
+// read once when the registry is made and kept for New.
 func animalBook(family string) func() (*manufacture.AnimalBook, error) {
 	return sync.OnceValues(func() (*manufacture.AnimalBook, error) {
 		file, raw, err := manufacture.EmbeddedAnimalBook(family)
@@ -68,7 +68,7 @@ func animalBook(family string) func() (*manufacture.AnimalBook, error) {
 	})
 }
 
-// The books of the animals, each read when first asked.
+// The books of the animals, each read when the registry is made.
 var (
 	fishBook     = animalBook(familyFish)
 	birdBook     = animalBook(familyBird)
@@ -140,6 +140,9 @@ func animalEntry(row nameRow, where Answer[Range], size Answer[Size],
 
 // fishEntries are the entry makers of the fishes.
 func fishEntries() (map[string]entryMaker, error) {
+	if err := checkBook(familyFish, fishBook); err != nil {
+		return nil, err
+	}
 	rows, err := fishRows()
 	if err != nil {
 		return nil, err
@@ -152,6 +155,9 @@ func fishEntries() (map[string]entryMaker, error) {
 
 // birdEntries are the entry makers of the birds.
 func birdEntries() (map[string]entryMaker, error) {
+	if err := checkBook(familyBird, birdBook); err != nil {
+		return nil, err
+	}
 	rows, err := birdRows()
 	if err != nil {
 		return nil, err
@@ -181,6 +187,9 @@ var pinnipedRows = sync.OnceValues(func() (map[string]pinnipedRow, error) {
 
 // pinnipedEntries are the entry makers of the pinnipeds.
 func pinnipedEntries() (map[string]entryMaker, error) {
+	if err := checkBook(familyPinniped, pinnipedBook); err != nil {
+		return nil, err
+	}
 	rows, err := pinnipedRows()
 	if err != nil {
 		return nil, err

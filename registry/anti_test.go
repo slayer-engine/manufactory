@@ -30,7 +30,7 @@ func TestAnUnsureEntryIsNeverKept(t *testing.T) {
 func TestADroppedEntryIsNotCountedAsSetAside(t *testing.T) {
 	found := seasonRegistry(t)
 	got := Select(found.Under("plants/conifers"),
-		LivesAt(tidalBasin, Present), InSeason(tidalBasin, aprilFirst))
+		LivesAt(tidalBasin, Present), Flowering(tidalBasin, aprilFirst))
 	every := Select(found.Under("plants/conifers"))
 	dormant, _ := found.Named("picea-glauca")
 	if dormant == nil || got.SetAside != len(every.Kept)-1 {

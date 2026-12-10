@@ -130,9 +130,9 @@ func TestSeasonalPlantsAskGophernologyByBinomial(t *testing.T) {
 		Return(gophernology.State{Foliage: gophernology.Foliage{
 			Stage: gophernology.FullLeaf}}, nil)
 	oak, _ := found.Named("valley-oak")
-	if inSeason, known := oak.InSeason(tidalBasin, aprilFirst); !inSeason ||
-		!known {
-		t.Fatalf("valley oak in season = %v, known %v", inSeason, known)
+	if leafing, known := oak.Leafing(tidalBasin, aprilFirst,
+		gophernology.FullLeaf); !leafing || !known {
+		t.Fatalf("valley oak in full leaf = %v, known %v", leafing, known)
 	}
 	for _, name := range []string{"alder", "saguaro"} {
 		plant, _ := found.Named(name)

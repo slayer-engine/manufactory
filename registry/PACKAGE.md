@@ -1,7 +1,7 @@
 # registry
 
 rg search terms: registry, entry, Named, Under, kind path, taxon, Answer, known, unknown,
-not applicable, LivesAt, InSeason, Powers, names.list, names_gen.go, go:generate
+not applicable, LivesAt, Flowering, Leafing, Estimate, peak bloom, Powers, names.list, names_gen.go, go:generate
 
 **What it is.** manufactory's index of everything it can make. Ask it for one
 thing by name (`Named("j58")`, `Named("Abies alba")`), walk a family
@@ -22,6 +22,17 @@ nothing for the thing: a machine has no season). The zero `Answer` is unknown.
 **Filters** are plain functions of an entry that say `Keep`, `Drop` or `Unsure`.
 `Select` keeps the known matches and reports how many it set aside as unsure, so a
 question never quietly loses half its answer.
+
+**Plants answer in gophernology's terms.** `Flowering(place, date)` (in bloom
+between first and end bloom), `Leafing(place, date, stage)` (a given leaf stage) are
+filters and entry methods; `Estimate(place, year, event)` reads an event's date and
+bounds for a year, such as `gophernology.EventPeakBloom`. Each is known, unknown (with
+gophernology's reason) or not applicable (a machine). A filter asks the phenology once
+per entry.
+
+**A broken book fails early.** `Default` reads each family's book once with its
+constructor's own strict reader and keeps it for `New`; a broken one is refused by
+name when the registry is made.
 
 **Names claimed twice fail at build.** `names.list` is the source list;
 `go generate` writes `names_gen.go`, where each name is a constant and a map is
