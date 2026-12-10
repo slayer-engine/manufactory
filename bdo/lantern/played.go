@@ -1,14 +1,11 @@
 package lantern
 
 import (
-	_ "embed"
 	"fmt"
 	"math"
 	"sort"
 	"strings"
 	"time"
-
-	yaml "gopkg.in/yaml.v3"
 
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/shape"
@@ -18,7 +15,7 @@ import (
 // A played lantern is a beamed one whose parts answer to channels: the
 // star's brightness, colour and breath; the beams' brightness, width,
 // cone, spin and precession; the glare; and each shell's tumble, breath,
-// band and opening. The channels are data, in zappy-channels.yaml.
+// band and opening. The channels are data, given in the Design.
 //
 // It is placed once; Hold sets every channel for the moment about to be
 // drawn and changes only the parts whose channels changed, so a frame
@@ -26,9 +23,6 @@ import (
 //
 // With every channel at rest the world holds exactly what Place put in
 // it, so the picture is the beamed lantern's own.
-
-//go:embed zappy-channels.yaml
-var channelsRaw []byte
 
 // refusal is a refusal of this package, held as a constant so that no one
 // can assign it.
@@ -47,17 +41,6 @@ const ErrChannel refusal = "lantern: no such channel value"
 type Channel struct {
 	Name, Says, Unit  string
 	Least, Most, Rest float64
-}
-
-// written is a channel as zappy-channels.yaml writes it.
-type written struct {
-	Name  string  `yaml:"name"`
-	Says  string  `yaml:"says"`
-	Unit  string  `yaml:"unit"`
-	Least float64 `yaml:"least"`
-	Most  float64 `yaml:"most"`
-	Rest  string  `yaml:"rest"`
-	Shell bool    `yaml:"shell"`
 }
 
 // the channels a played lantern has, by name
@@ -114,11 +97,16 @@ type playedShell struct {
 	out, side, radius float64
 }
 
-// Play places the beamed lantern in the world as Place does, its beams
-// read at whatever time clock holds, and gives it its channels, at rest.
-func (beamed Beamed) Play(world *thing.World,
+// Play places the lantern in the world as Place does, its beams read at
+// whatever time clock holds, and gives it its channels, at rest. A
+// design New would refuse is refused.
+func (design Design) Play(world *thing.World,
 	clock *time.Duration) (*Played, error) {
-	made, err := beamed.Lantern(clock)
+	design, err := New(design)
+	if err != nil {
+		return nil, err
+	}
+	made, err := design.Beamed.Lantern(clock)
 	if err != nil {
 		return nil, err
 	}
@@ -129,7 +117,7 @@ func (beamed Beamed) Play(world *thing.World,
 	played := &Played{made: made, clock: clock, world: world,
 		star: things, starRest: world.Things[things], lamps: lamps,
 		lampRest: append([]thing.Lamp(nil), world.Lamps[lamps:]...)}
-	played.channels, played.rest = channelsOf(beamed)
+	played.channels, played.rest, _ = channelsOf(design)
 	played.held = played.restingValues()
 	played.shells = played.shellsOf(things + 1)
 	return played, nil
@@ -161,40 +149,78 @@ func (played *Played) shellsOf(first int) []playedShell {
 	return shells
 }
 
-// channelsOf is a beamed lantern's channels, from zappy-channels.yaml,
-// each shell's once for all and once for each, and their rests.
-func channelsOf(beamed Beamed) ([]Channel, map[string]float64) {
-	var file struct {
-		Channels []written `yaml:"channels"`
-	}
-	if err := yaml.Unmarshal(channelsRaw, &file); err != nil {
-		panic(err)
-	}
-	own := map[string]float64{"kelvin": beamed.Kelvin,
-		"beam-width": beamed.Beams.Width, "beam-cone": beamed.Beams.Cone,
-		"glare": beamed.Glare}
+// channelsOf is a design's channels, each shell's once for all and once
+// for each, and their rests; or why the design's channels will not do:
+// a rest that is not a value or is out of range, a name twice, or a
+// channel a played lantern cannot do without left out.
+func channelsOf(design Design) ([]Channel, map[string]float64, error) {
+	own := map[string]float64{"kelvin": design.Kelvin,
+		"beam-width": design.Beams.Width, "beam-cone": design.Beams.Cone,
+		"glare": design.Glare}
 	var channels []Channel
 	rest := map[string]float64{}
-	add := func(one written, name string) {
-		value, err := restOf(one.Rest, own)
+	for _, spec := range design.Channels {
+		value, err := spec.restWithin(own)
 		if err != nil {
-			panic(err)
+			return nil, nil, err
 		}
-		channels = append(channels, Channel{Name: name, Says: one.Says,
-			Unit: one.Unit, Least: one.Least, Most: one.Most, Rest: value})
-		rest[name] = value
-	}
-	for _, one := range file.Channels {
-		if !one.Shell {
-			add(one, one.Name)
-			continue
-		}
-		add(one, allShells+one.Name)
-		for number := range beamed.Orbits {
-			add(one, fmt.Sprintf(oneShell, number+1)+one.Name)
+		for _, name := range spec.played(design.Orbits) {
+			if _, twice := rest[name]; twice {
+				return nil, nil, fmt.Errorf("lantern: channel %q is "+
+					"declared twice", name)
+			}
+			channels = append(channels, Channel{Name: name,
+				Says: spec.Says, Unit: spec.Unit, Least: spec.Least,
+				Most: spec.Most, Rest: value})
+			rest[name] = value
 		}
 	}
-	return channels, rest
+	return channels, rest, required(rest)
+}
+
+// the channels a played lantern cannot do without
+var requiredChannels = []string{starBrightness, starKelvin, starBreath,
+	beamBrightness, beamWidth, beamCone, beamSpin, beamPrecess, glare,
+	allShells + tumble, allShells + breath, allShells + band,
+	allShells + open}
+
+// required is nothing when the rests hold every required channel, else
+// the first that is missing.
+func required(rest map[string]float64) error {
+	for _, name := range requiredChannels {
+		if _, found := rest[name]; !found {
+			return fmt.Errorf("lantern: a played lantern needs the "+
+				"channel %q, and its channels do not have it", name)
+		}
+	}
+	return nil
+}
+
+// played are the names the channel goes by in a played lantern: its own,
+// or for a shell channel the all-shells name then one for each shell.
+func (spec ChannelSpec) played(orbits int) []string {
+	if !spec.Shell {
+		return []string{spec.Name}
+	}
+	names := []string{allShells + spec.Name}
+	for number := range orbits {
+		names = append(names, fmt.Sprintf(oneShell, number+1)+spec.Name)
+	}
+	return names
+}
+
+// restWithin is the channel's rest, which must lie in its range.
+func (spec ChannelSpec) restWithin(own map[string]float64) (float64,
+	error) {
+	value, err := restOf(spec.Rest, own)
+	if err != nil {
+		return 0, fmt.Errorf("%w (channel %q)", err, spec.Name)
+	}
+	if value < spec.Least || value > spec.Most {
+		return 0, fmt.Errorf("lantern: channel %q rests at %v, outside "+
+			"%v to %v", spec.Name, value, spec.Least, spec.Most)
+	}
+	return value, nil
 }
 
 // restOf is a written rest: a number, or the name of one of the lantern's
@@ -206,7 +232,7 @@ func restOf(said string, own map[string]float64) (float64, error) {
 	var value float64
 	if _, err := fmt.Sscanf(said, "%g", &value); err != nil {
 		return 0, fmt.Errorf("lantern: a channel rests at %q, which is "+
-			"neither a number nor one of zappy's values", said)
+			"neither a number nor one of the lantern's values", said)
 	}
 	return value, nil
 }
@@ -421,7 +447,7 @@ func (played *Played) sheetsOf(one playedShell, count int, share,
 	covered := func(radius float64) float64 {
 		return (1 - opened) * 2 * math.Pi * radius / float64(one.count)
 	}
-	outs := []float64{one.out, one.out - liningGap}[:count]
+	outs := []float64{one.out, one.out - played.made.gap()}[:count]
 	shapes := make([]shape.Shape, len(outs))
 	for i, out := range outs {
 		shell := out * one.radius
@@ -437,10 +463,6 @@ func (played *Played) sheetsOf(one playedShell, count int, share,
 	}
 	return shapes, nil
 }
-
-// liningGap is how far inside its skin a lining sheet sits, in radii of
-// the star, as placeRing sets it.
-const liningGap = 0.02
 
 // playedSpin is a shell's turning with a phase added to its tumble and
 // grown about the star by a scale.

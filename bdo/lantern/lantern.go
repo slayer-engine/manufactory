@@ -50,6 +50,11 @@ type Lantern struct {
 	Beams *emit.Polar
 	Clock *time.Duration
 	Glare float64
+	// Shell is the innermost ring's distance out, LiningGap how far
+	// inside its skin a lining sheet sits and Beyond how far out from
+	// the star's middle the beams begin, all in radii of the star; zero
+	// is 6, 0.02 and 1.02.
+	Shell, LiningGap, Beyond float64
 	// Shells is the rings set apart, each Spread radii of the star
 	// further out than the one before; from the inside out they turn
 	// faster, to Fastest for the outermost, and narrow, to Narrowest.
@@ -58,10 +63,14 @@ type Lantern struct {
 }
 
 // the swarm, in radii of the star: the innermost ring's distance out,
-// and the bands' width when the lantern does not say
+// the bands' width when the lantern does not say, how far inside its
+// skin a lining sits, and how far out from the star's middle its beams
+// begin
 const (
-	shell = 6.0
-	wide  = 0.4
+	shell       = 6.0
+	wide        = 0.4
+	liningGap   = 0.02
+	beamsBeyond = 1.02
 )
 
 // Shells is how the rings change from the innermost to the outermost.
@@ -78,8 +87,33 @@ type Shells struct {
 }
 
 // mirrored is what the panels are made of: a warm metal, half a mirror
-var mirrored = &thing.Material{Name: "panels",
-	Colour: maths.RGB(0.55, 0.45, 0.25), Gloss: 0.55, Index: 6}
+var mirrored = warmMetal.material("panels", metalIndex)
+
+// innermost is the innermost ring's distance out, in radii of the star.
+func (lantern Lantern) innermost() float64 {
+	if lantern.Shell <= 0 {
+		return shell
+	}
+	return lantern.Shell
+}
+
+// gap is how far inside its skin a lining sheet sits, in radii of the
+// star.
+func (lantern Lantern) gap() float64 {
+	if lantern.LiningGap <= 0 {
+		return liningGap
+	}
+	return lantern.LiningGap
+}
+
+// beyond is how far out from the star's middle the beams begin, in radii
+// of the star.
+func (lantern Lantern) beyond() float64 {
+	if lantern.Beyond <= 0 {
+		return beamsBeyond
+	}
+	return lantern.Beyond
+}
 
 // Place puts the star, its light and its rings of panels into a world,
 // each ring a thing of its own turning about its own pole, and says how
@@ -105,7 +139,8 @@ func (lantern Lantern) shelled(number int) (float64, float64,
 	if band <= 0 {
 		band = wide
 	}
-	out, turn := shell+float64(number)*lantern.Spread, lantern.Turn
+	out, turn := lantern.innermost()+float64(number)*lantern.Spread,
+		lantern.Turn
 	if lantern.Orbits < 2 {
 		return out, band, turn
 	}
@@ -154,7 +189,7 @@ func (lantern Lantern) placeRing(world *thing.World, number int) error {
 		sheets = append(sheets, struct {
 			out      float64
 			material *thing.Material
-		}{out - 0.02, lantern.Lining})
+		}{out - lantern.gap(), lantern.Lining})
 	}
 	// further out and narrower, a ring has more panels, so they stay
 	// about as square as the innermost ring's
@@ -187,7 +222,7 @@ func (lantern Lantern) star() Star {
 // Glare times brighter along a pole
 func (lantern Lantern) beams() emit.Polar {
 	polar := *lantern.Beams
-	polar.At, polar.Beyond = lantern.At, lantern.Radius*1.02
+	polar.At, polar.Beyond = lantern.At, lantern.Radius*lantern.beyond()
 	polar.Light = lantern.light().Light.Scale(max(1, lantern.Glare))
 	return polar
 }
@@ -224,8 +259,7 @@ func BlackGlass(index float64) *thing.Material {
 	if index <= 0 {
 		return nil
 	}
-	return &thing.Material{Name: "black glass",
-		Colour: maths.RGB(0.01, 0.018, 0.06), Gloss: 1, Index: index}
+	return blackGlass.material("black glass", index)
 }
 
 // Matte is matte black, for the side of black glass panels that faces
