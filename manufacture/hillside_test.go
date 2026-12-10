@@ -5,7 +5,7 @@ package manufacture
 import (
 	"testing"
 
-	"github.com/slayer-engine/scrith/elements/earth/forest"
+	"github.com/slayer-engine/manufactory/manufacture/plants/forest"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/sky"
 	"github.com/slayer-engine/scrith/scene/thing"
