@@ -696,3 +696,147 @@ YellowLeggedGull           | yellow-legged-gull         | Larus michahellis     
 HarborSeal                 | harbor-seal                | -                          | animals/vertebrates/mammals/pinnipeds/harbor-seal
 HawaiianMonkSeal           | hawaiian-monk-seal         | -                          | animals/vertebrates/mammals/pinnipeds/hawaiian-monk-seal
 Walrus                     | walrus                     | -                          | animals/vertebrates/mammals/pinnipeds/walrus
+
+# The other animal families: the allosaur, the squid, the orca, the
+# reptiles, the snakes and the sauropods. The snakes' and sauropods'
+# rows give a scientific name; the others' rows give none.
+Allosaurus                 | allosaurus                 | -                          | animals/vertebrates/dinosaurs/theropods/allosaurus
+HumboldtSquid              | humboldt-squid             | -                          | animals/molluscs/squid/humboldt-squid
+Orca                       | orca                       | -                          | animals/vertebrates/mammals/whales/orca
+Pliosaur                   | pliosaur                   | -                          | animals/vertebrates/reptiles/pliosaurs/pliosaur
+Purussaurus                | purussaurus                | -                          | animals/vertebrates/reptiles/crocodylians/purussaurus
+Hatzegopteryx              | hatzegopteryx              | -                          | animals/vertebrates/reptiles/pterosaurs/hatzegopteryx
+PalaeophisColossaeus       | palaeophis-colossaeus      | Palaeophis colossaeus      | animals/vertebrates/reptiles/snakes/palaeophis-colossaeus
+TitanoboaCerrejonensis     | titanoboa-cerrejonensis    | Titanoboa cerrejonensis    | animals/vertebrates/reptiles/snakes/titanoboa-cerrejonensis
+EunectesMurinus            | eunectes-murinus           | Eunectes murinus           | animals/vertebrates/reptiles/snakes/eunectes-murinus
+BoaConstrictorOccidentalis | boa-constrictor-occidentalis | Boa constrictor occidentalis | animals/vertebrates/reptiles/snakes/boa-constrictor-occidentalis
+MalayopythonReticulatus    | malayopython-reticulatus   | Malayopython reticulatus   | animals/vertebrates/reptiles/snakes/malayopython-reticulatus
+PythonBivittatus           | python-bivittatus          | Python bivittatus          | animals/vertebrates/reptiles/snakes/python-bivittatus
+BitisGabonica              | bitis-gabonica             | Bitis gabonica             | animals/vertebrates/reptiles/snakes/bitis-gabonica
+PythonSebae                | python-sebae               | Python sebae               | animals/vertebrates/reptiles/snakes/python-sebae
+MadtsoiaBai                | madtsoia-bai               | Madtsoia bai               | animals/vertebrates/reptiles/snakes/madtsoia-bai
+AlamosaurusSanjuanensis    | alamosaurus-sanjuanensis   | Alamosaurus sanjuanensis   | animals/vertebrates/dinosaurs/sauropods/alamosaurus-sanjuanensis
+DiplodocusCarnegii         | diplodocus-carnegii        | Diplodocus carnegii        | animals/vertebrates/dinosaurs/sauropods/diplodocus-carnegii
+ApatosaurusLouisae         | apatosaurus-louisae        | Apatosaurus louisae        | animals/vertebrates/dinosaurs/sauropods/apatosaurus-louisae
+BrachiosaurusAltithorax    | brachiosaurus-altithorax   | Brachiosaurus altithorax   | animals/vertebrates/dinosaurs/sauropods/brachiosaurus-altithorax
+
+# The fern and the kelp. The fern is a generic authored fern, with no
+# science name. The kelp profile names its species as genus and
+# epithet, so that is its short name and, set with a capital and a
+# space, its science name.
+Fern                       | fern                       | -                          | plants/ferns/fern
+MacrocystisPyrifera        | macrocystis-pyrifera       | Macrocystis pyrifera       | algae/kelp/macrocystis-pyrifera
+
+# Assemblies: the propulsion catalogue's profiles, which a scene asks
+# for by name and a component. Where a profile's title gives the kind of
+# engine it is, the kind path says so; the kinds are of the title, not of
+# the geometry. The wide V12 is the V12 above, and the J58 power unit is
+# the J58's display of rotating parts, a sibling of the J58 kind.
+
+# Turboprops.
+AllisonT56                 | allison-t56                | - | machines/engines/gas-turbine/turboprop/allison-t56
+DoubleMamba                | double-mamba               | - | machines/engines/gas-turbine/turboprop/double-mamba
+EuropropTp400D6            | europrop-tp400-d6          | - | machines/engines/gas-turbine/turboprop/europrop-tp400-d6
+GarrettT76                 | garrett-t76                | - | machines/engines/gas-turbine/turboprop/garrett-t76
+GeCt79c3                   | ge-ct7-9c3                 | - | machines/engines/gas-turbine/turboprop/ge-ct7-9c3
+KuznetsovNk12PowerUnit     | kuznetsov-nk-12-power-unit | - | machines/engines/gas-turbine/turboprop/kuznetsov-nk-12-power-unit
+PrattWhitneyT34P3          | pratt-whitney-t34-p3       | - | machines/engines/gas-turbine/turboprop/pratt-whitney-t34-p3
+PwcPt6a68                  | pwc-pt6a-68                | - | machines/engines/gas-turbine/turboprop/pwc-pt6a-68
+PwcPw127g                  | pwc-pw127g                 | - | machines/engines/gas-turbine/turboprop/pwc-pw127g
+RollsRoyceAe2100d2         | rolls-royce-ae2100d2       | - | machines/engines/gas-turbine/turboprop/rolls-royce-ae2100d2
+RollsRoyceAe2100d3         | rolls-royce-ae2100d3       | - | machines/engines/gas-turbine/turboprop/rolls-royce-ae2100d3
+RollsRoyceDart             | rolls-royce-dart           | - | machines/engines/gas-turbine/turboprop/rolls-royce-dart
+RollsRoyceTyneMk22         | rolls-royce-tyne-mk22      | - | machines/engines/gas-turbine/turboprop/rolls-royce-tyne-mk22
+
+# Turboshafts.
+GeT64SeaDragonDisplay      | ge-t64-sea-dragon-display  | - | machines/engines/gas-turbine/turboshaft/ge-t64-sea-dragon-display
+GeT700401cDisplay          | ge-t700-401c-display       | - | machines/engines/gas-turbine/turboshaft/ge-t700-401c-display
+KlimovTv3117vmaDisplay     | klimov-tv3-117vma-display  | - | machines/engines/gas-turbine/turboshaft/klimov-tv3-117vma-display
+
+# Turbofans.
+F110PowerUnit              | f110-power-unit            | - | machines/engines/gas-turbine/turbofan/f110-power-unit
+F119PowerUnit              | f119-power-unit            | - | machines/engines/gas-turbine/turbofan/f119-power-unit
+F135PowerUnit              | f135-power-unit            | - | machines/engines/gas-turbine/turbofan/f135-power-unit
+GeF404Display              | ge-f404-display            | - | machines/engines/gas-turbine/turbofan/ge-f404-display
+GeGenx2bDisplay            | ge-genx-2b-display         | - | machines/engines/gas-turbine/turbofan/ge-genx-2b-display
+KlimovRd33Display          | klimov-rd-33-display       | - | machines/engines/gas-turbine/turbofan/klimov-rd-33-display
+PwaF100EagleDisplay        | pwa-f100-eagle-display     | - | machines/engines/gas-turbine/turbofan/pwa-f100-eagle-display
+PwaTf30TomcatDisplay       | pwa-tf30-tomcat-display    | - | machines/engines/gas-turbine/turbofan/pwa-tf30-tomcat-display
+PwaYf119Display            | pwa-yf119-display          | - | machines/engines/gas-turbine/turbofan/pwa-yf119-display
+RollsRoyceTrent900Display  | rolls-royce-trent-900-display | - | machines/engines/gas-turbine/turbofan/rolls-royce-trent-900-display
+SaturnAl31fDisplay         | saturn-al-31f-display      | - | machines/engines/gas-turbine/turbofan/saturn-al-31f-display
+SaturnAl41f1Display        | saturn-al-41f1-display     | - | machines/engines/gas-turbine/turbofan/saturn-al-41f1-display
+SolovievD30f6Display       | soloviev-d30f6-display     | - | machines/engines/gas-turbine/turbofan/soloviev-d30f6-display
+WilliamsF107Exhibit        | williams-f107-exhibit      | - | machines/engines/gas-turbine/turbofan/williams-f107-exhibit
+Xa102PowerUnit             | xa102-power-unit           | - | machines/engines/gas-turbine/turbofan/xa102-power-unit
+
+# Turbojets.
+J58PowerUnit               | j58-power-unit             | - | machines/engines/gas-turbine/turbojet/j58-power-unit
+Yj93PowerUnit              | yj93-power-unit            | - | machines/engines/gas-turbine/turbojet/yj93-power-unit
+DobryninVd7Display         | dobrynin-vd-7-display      | - | machines/engines/gas-turbine/turbojet/dobrynin-vd-7-display
+GeJ79Display               | ge-j79-display             | - | machines/engines/gas-turbine/turbojet/ge-j79-display
+TumanskyR15b300Display     | tumansky-r15b-300-display  | - | machines/engines/gas-turbine/turbojet/tumansky-r15b-300-display
+
+# Marine gas turbines.
+GeLm500                    | ge-lm500                   | - | machines/engines/gas-turbine/marine/ge-lm500
+GeLm1600                   | ge-lm1600                  | - | machines/engines/gas-turbine/marine/ge-lm1600
+GeLm2500                   | ge-lm2500                  | - | machines/engines/gas-turbine/marine/ge-lm2500
+GeLm2500PlusG4             | ge-lm2500-plus-g4          | - | machines/engines/gas-turbine/marine/ge-lm2500-plus-g4
+RollsRoyceMt30             | rolls-royce-mt30           | - | machines/engines/gas-turbine/marine/rolls-royce-mt30
+
+# Rocket engines.
+Xlr11Display               | xlr11-display              | - | machines/engines/rocket/xlr11-display
+Xlr99Display               | xlr99-display              | - | machines/engines/rocket/xlr99-display
+
+# Rotary engines.
+Mazda13bPowerUnit          | mazda-13b-power-unit       | - | machines/engines/rotary/mazda-13b-power-unit
+Mazda20bPowerUnit          | mazda-20b-power-unit       | - | machines/engines/rotary/mazda-20b-power-unit
+
+# Piston engines, car, motorcycle, truck, boat and rail.
+Ash73tkPowerUnit           | shvetsov-ash-73tk-power-unit | - | machines/engines/piston/shvetsov-ash-73tk-power-unit
+AutoUnionTypeCV16Display   | auto-union-type-c-v16-display | - | machines/engines/piston/auto-union-type-c-v16-display
+CaterpillarC15HemttDisplay | caterpillar-c15-hemtt-display | - | machines/engines/piston/caterpillar-c15-hemtt-display
+DesmosediciStradalePowerUnit | desmosedici-stradale-power-unit | - | machines/engines/piston/desmosedici-stradale-power-unit
+DetroitDiesel8v71PowerUnit | detroit-diesel-8v-71-power-unit | - | machines/engines/piston/detroit-diesel-8v-71-power-unit
+FiatS76FourDisplay         | fiat-s76-four-display      | - | machines/engines/piston/fiat-s76-four-display
+HondaK20c1AtomDisplay      | honda-k20c1-atom-display   | - | machines/engines/piston/honda-k20c1-atom-display
+KamazDisplay               | kamaz-740662-display       | - | machines/engines/piston/kamaz-740662-display
+MercedesF3PowerDisplay     | mercedes-f3-power-display  | - | machines/engines/piston/mercedes-f3-power-display
+MercedesOm934Display       | mercedes-om934-display     | - | machines/engines/piston/mercedes-om934-display
+MercuryQc41100             | mercury-qc4-1100           | - | machines/engines/piston/mercury-qc4-1100
+MercuryQc41550             | mercury-qc4-1550           | - | machines/engines/piston/mercury-qc4-1550
+MerlinV12PowerUnit         | merlin-v12-power-unit      | - | machines/engines/piston/merlin-v12-power-unit
+NapierDeltic               | napier-deltic              | - | machines/engines/piston/napier-deltic
+NhraTopFuel500             | nhra-top-fuel-500          | - | machines/engines/piston/nhra-top-fuel-500
+NissanL28e                 | nissan-l28e                | - | machines/engines/piston/nissan-l28e
+NissanL28et                | nissan-l28et               | - | machines/engines/piston/nissan-l28et
+NissanVr30ddtt             | nissan-vr30ddtt            | - | machines/engines/piston/nissan-vr30ddtt
+NissanVr38dettNismo        | nissan-vr38dett-nismo      | - | machines/engines/piston/nissan-vr38dett-nismo
+PaccarMx13Display          | paccar-mx13-display        | - | machines/engines/piston/paccar-mx13-display
+PackardMavisV12Display     | packard-mavis-v12-display  | - | machines/engines/piston/packard-mavis-v12-display
+Rb26dettPowerUnit          | rb26dett-power-unit        | - | machines/engines/piston/rb26dett-power-unit
+ScaniaDc13Display          | scania-dc13-display        | - | machines/engines/piston/scania-dc13-display
+ShadowChevroletV8Display   | shadow-chevrolet-v8-display | - | machines/engines/piston/shadow-chevrolet-v8-display
+Sr20detPowerUnit           | sr20det-power-unit         | - | machines/engines/piston/sr20det-power-unit
+TatraT3c928Display         | tatra-t3c928-display       | - | machines/engines/piston/tatra-t3c928-display
+Toyota1jzFse               | toyota-1jz-fse             | - | machines/engines/piston/toyota-1jz-fse
+Toyota1jzGe                | toyota-1jz-ge              | - | machines/engines/piston/toyota-1jz-ge
+Toyota1jzGte               | toyota-1jz-gte             | - | machines/engines/piston/toyota-1jz-gte
+Toyota2jzFse               | toyota-2jz-fse             | - | machines/engines/piston/toyota-2jz-fse
+Toyota2jzGe                | toyota-2jz-ge              | - | machines/engines/piston/toyota-2jz-ge
+Toyota2jzGte               | toyota-2jz-gte             | - | machines/engines/piston/toyota-2jz-gte
+
+# Civilian nuclear propulsion plants, each a train of reactor, steam
+# turbines and shaft.
+ArktikaOk900a              | arktika-ok900a             | - | machines/propulsion-plants/nuclear/arktika-ok900a
+ArktikaRitm200             | arktika-ritm200            | - | machines/propulsion-plants/nuclear/arktika-ritm200
+LeninOk150                 | lenin-ok150                | - | machines/propulsion-plants/nuclear/lenin-ok150
+LeninOk900                 | lenin-ok900                | - | machines/propulsion-plants/nuclear/lenin-ok900
+Mutsu                      | mutsu                      | - | machines/propulsion-plants/nuclear/mutsu
+NsSavannah                 | ns-savannah                | - | machines/propulsion-plants/nuclear/ns-savannah
+OttoHahn                   | otto-hahn                  | - | machines/propulsion-plants/nuclear/otto-hahn
+Sevmorput                  | sevmorput                  | - | machines/propulsion-plants/nuclear/sevmorput
+TaymyrKlt40m               | taymyr-klt40m              | - | machines/propulsion-plants/nuclear/taymyr-klt40m
+
+# Gearbox studies of the library, which a scene builds as an assembly.
+PlanetaryStageStudy        | planetary-stage-study      | - | machines/gearboxes/planetary/planetary-stage-study

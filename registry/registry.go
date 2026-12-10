@@ -109,7 +109,9 @@ func entriesOf(rows []nameRow, built map[string]builtThing,
 func entryOf(row nameRow, built map[string]builtThing,
 	makers map[string]entryMaker) (*Entry, error) {
 	if thing, found := built[row.ID]; found {
-		return newEntry(row, thing.attributes, thing.maker), nil
+		entry := newEntry(row, thing.attributes, thing.maker)
+		entry.sort, entry.source = thing.sort, thing.source
+		return entry, nil
 	}
 	if maker, found := makers[row.Short]; found {
 		return maker(row), nil

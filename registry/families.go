@@ -18,6 +18,13 @@ type entryMaker func(row nameRow) *Entry
 var familyReaders = []func() (map[string]entryMaker, error){
 	coniferEntries, seasonalEntries, cactusEntries, cerealEntries,
 	fishEntries, birdEntries, pinnipedEntries,
+	animalKindEntries(familyTheropod, theropodBook),
+	animalKindEntries(familySquid, squidBook),
+	animalKindEntries(familyWhale, whaleBook),
+	animalKindEntries(familyReptile, reptileBook),
+	animalKindEntries(familySnake, snakeBook),
+	animalKindEntries(familySauropod, sauropodBook),
+	fernEntries, kelpEntries, assemblyEntries,
 }
 
 // profileMakers is the entry maker of every profile of every family,

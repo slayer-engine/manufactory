@@ -8,7 +8,11 @@ import (
 // familyCases are one species a scene names with each family word.
 var familyCases = map[string]string{"fish": "pacific-sardine",
 	"bird": "grey-heron", "pinniped": "walrus", "seasonal": "valley-oak",
-	"conifer": "spruce", "cactus": "saguaro", "cereal": "zea-mays"}
+	"conifer": "spruce", "cactus": "saguaro", "cereal": "zea-mays",
+	"theropod": "allosaurus", "squid": "humboldt-squid", "whale": "orca",
+	"reptile": "hatzegopteryx", "snake": "python-sebae",
+	"sauropod": "diplodocus-carnegii", "fern": "fern",
+	"kelp": "macrocystis-pyrifera"}
 
 func TestAFamilyAndASpeciesFindTheEntry(t *testing.T) {
 	found := defaultRegistry(t)
@@ -61,10 +65,10 @@ func TestAFamilyRefusesWhatIsNotItsOwn(t *testing.T) {
 	if _, err := found.Find("fish", "no-such-fish"); err == nil {
 		t.Error("an unknown name was found")
 	}
-	if _, err := found.Find("whale", "orca"); err == nil {
+	if _, err := found.Find("dragon", "smaug"); err == nil {
 		t.Error("a family the registry does not hold was found")
 	}
-	if InFamily("whale") || !InFamily("fish") {
+	if InFamily("dragon") || !InFamily("fish") {
 		t.Error("InFamily disagrees with the families held")
 	}
 }

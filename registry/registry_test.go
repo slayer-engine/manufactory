@@ -106,9 +106,10 @@ func TestPowerplantsOfFixedWingAircraft(t *testing.T) {
 	if want := []string{"j58"}; !slices.Equal(shortNames(got.Kept), want) {
 		t.Fatalf("powerplants = %v, want %v", shortNames(got.Kept), want)
 	}
-	if got.SetAside != 1 {
-		t.Fatalf("set aside = %d, want the V12 alone, whose relation is "+
-			"unknown", got.SetAside)
+	engines := Select(found.Under("machines/engines")).Kept
+	if want := len(engines) - len(got.Kept); got.SetAside != want {
+		t.Fatalf("set aside = %d, want the %d other engines, whose "+
+			"relation is unknown", got.SetAside, want)
 	}
 }
 

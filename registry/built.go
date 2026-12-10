@@ -1,6 +1,7 @@
 package registry
 
 import (
+	"errors"
 	"slices"
 
 	"github.com/slayer-engine/manufactory/manufacture"
@@ -10,6 +11,9 @@ import (
 type builtThing struct {
 	attributes Attributes
 	maker      Maker
+	// sort and source are those of an engine: see Entry.
+	sort   string
+	source func(Options) (Source, error)
 }
 
 // Why a built thing cannot say what a living thing can.
@@ -59,7 +63,8 @@ func builtThings() map[string]builtThing {
 		"J58": {attributes: machine(engineOfA12), maker: makeJ58},
 		"A12": {attributes: machine(NotApplicableAnswer[[]string]()),
 			maker: makeA12},
-		"V12": {attributes: machine(unpowered), maker: makeV12},
+		"V12": {attributes: machine(unpowered), maker: makeV12,
+			sort: sortEngine, source: sourceV12},
 		"TurbineExhibit": {attributes: machine(unpowered),
 			maker: makeTurbineExhibit},
 	}
@@ -76,14 +81,40 @@ func makeA12(options Options) (manufacture.Kind, error) {
 		options.View, options.Afterburner)
 }
 
-// makeV12 builds the V12 from its packaged display profile.
-func makeV12(Options) (manufacture.Kind, error) {
-	spec, err := manufacture.ReadVEngineDisplay("wide-v12.yaml",
+// v12File is the name the V12's packaged display profile is read under,
+// and the label of its identity.
+const v12File = "wide-v12.yaml"
+
+// makeV12 builds the V12 from its packaged display profile: the whole
+// engine, or the part the options name, with a bank and cylinder for a
+// piston.
+func makeV12(options Options) (manufacture.Kind, error) {
+	spec, err := manufacture.ReadVEngineDisplay(v12File,
 		manufacture.EmbeddedWideV12Profile())
 	if err != nil {
 		return manufacture.Kind{}, err
 	}
-	return manufacture.VEngineDisplay(spec)
+	if options.Component == "" {
+		if options.Bank != "" || options.Cylinder != 0 {
+			return manufacture.Kind{}, errPistonNeedsComponent
+		}
+		return manufacture.VEngineDisplay(spec)
+	}
+	kind, _, err := manufacture.VEngineComponent(spec, options.Component,
+		options.Bank, options.Cylinder)
+	return kind, err
+}
+
+// errPistonNeedsComponent is the refusal of a bank or cylinder with no
+// component to take it.
+var errPistonNeedsComponent = errors.New("bank and cylinder require an " +
+	"engine component")
+
+// sourceV12 is the V12's packaged profile, which a recipe takes its
+// identity from. The V12 reads no library.
+func sourceV12(Options) (Source, error) {
+	return Source{Label: v12File, Raw: manufacture.EmbeddedWideV12Profile()},
+		nil
 }
 
 // makeTurbineExhibit joins the exhibit's description, which writes a

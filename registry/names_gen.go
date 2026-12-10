@@ -1318,6 +1318,128 @@ const (
 	shortHarborSeal                         = "harbor-seal"
 	shortHawaiianMonkSeal                   = "hawaiian-monk-seal"
 	shortWalrus                             = "walrus"
+	shortAllosaurus                         = "allosaurus"
+	shortHumboldtSquid                      = "humboldt-squid"
+	shortOrca                               = "orca"
+	shortPliosaur                           = "pliosaur"
+	shortPurussaurus                        = "purussaurus"
+	shortHatzegopteryx                      = "hatzegopteryx"
+	shortPalaeophisColossaeus               = "palaeophis-colossaeus"
+	sciencePalaeophisColossaeus             = "Palaeophis colossaeus"
+	shortTitanoboaCerrejonensis             = "titanoboa-cerrejonensis"
+	scienceTitanoboaCerrejonensis           = "Titanoboa cerrejonensis"
+	shortEunectesMurinus                    = "eunectes-murinus"
+	scienceEunectesMurinus                  = "Eunectes murinus"
+	shortBoaConstrictorOccidentalis         = "boa-constrictor-occidentalis"
+	scienceBoaConstrictorOccidentalis       = "Boa constrictor occidentalis"
+	shortMalayopythonReticulatus            = "malayopython-reticulatus"
+	scienceMalayopythonReticulatus          = "Malayopython reticulatus"
+	shortPythonBivittatus                   = "python-bivittatus"
+	sciencePythonBivittatus                 = "Python bivittatus"
+	shortBitisGabonica                      = "bitis-gabonica"
+	scienceBitisGabonica                    = "Bitis gabonica"
+	shortPythonSebae                        = "python-sebae"
+	sciencePythonSebae                      = "Python sebae"
+	shortMadtsoiaBai                        = "madtsoia-bai"
+	scienceMadtsoiaBai                      = "Madtsoia bai"
+	shortAlamosaurusSanjuanensis            = "alamosaurus-sanjuanensis"
+	scienceAlamosaurusSanjuanensis          = "Alamosaurus sanjuanensis"
+	shortDiplodocusCarnegii                 = "diplodocus-carnegii"
+	scienceDiplodocusCarnegii               = "Diplodocus carnegii"
+	shortApatosaurusLouisae                 = "apatosaurus-louisae"
+	scienceApatosaurusLouisae               = "Apatosaurus louisae"
+	shortBrachiosaurusAltithorax            = "brachiosaurus-altithorax"
+	scienceBrachiosaurusAltithorax          = "Brachiosaurus altithorax"
+	shortFern                               = "fern"
+	shortMacrocystisPyrifera                = "macrocystis-pyrifera"
+	scienceMacrocystisPyrifera              = "Macrocystis pyrifera"
+	shortAllisonT56                         = "allison-t56"
+	shortDoubleMamba                        = "double-mamba"
+	shortEuropropTp400D6                    = "europrop-tp400-d6"
+	shortGarrettT76                         = "garrett-t76"
+	shortGeCt79c3                           = "ge-ct7-9c3"
+	shortKuznetsovNk12PowerUnit             = "kuznetsov-nk-12-power-unit"
+	shortPrattWhitneyT34P3                  = "pratt-whitney-t34-p3"
+	shortPwcPt6a68                          = "pwc-pt6a-68"
+	shortPwcPw127g                          = "pwc-pw127g"
+	shortRollsRoyceAe2100d2                 = "rolls-royce-ae2100d2"
+	shortRollsRoyceAe2100d3                 = "rolls-royce-ae2100d3"
+	shortRollsRoyceDart                     = "rolls-royce-dart"
+	shortRollsRoyceTyneMk22                 = "rolls-royce-tyne-mk22"
+	shortGeT64SeaDragonDisplay              = "ge-t64-sea-dragon-display"
+	shortGeT700401cDisplay                  = "ge-t700-401c-display"
+	shortKlimovTv3117vmaDisplay             = "klimov-tv3-117vma-display"
+	shortF110PowerUnit                      = "f110-power-unit"
+	shortF119PowerUnit                      = "f119-power-unit"
+	shortF135PowerUnit                      = "f135-power-unit"
+	shortGeF404Display                      = "ge-f404-display"
+	shortGeGenx2bDisplay                    = "ge-genx-2b-display"
+	shortKlimovRd33Display                  = "klimov-rd-33-display"
+	shortPwaF100EagleDisplay                = "pwa-f100-eagle-display"
+	shortPwaTf30TomcatDisplay               = "pwa-tf30-tomcat-display"
+	shortPwaYf119Display                    = "pwa-yf119-display"
+	shortRollsRoyceTrent900Display          = "rolls-royce-trent-900-display"
+	shortSaturnAl31fDisplay                 = "saturn-al-31f-display"
+	shortSaturnAl41f1Display                = "saturn-al-41f1-display"
+	shortSolovievD30f6Display               = "soloviev-d30f6-display"
+	shortWilliamsF107Exhibit                = "williams-f107-exhibit"
+	shortXa102PowerUnit                     = "xa102-power-unit"
+	shortJ58PowerUnit                       = "j58-power-unit"
+	shortYj93PowerUnit                      = "yj93-power-unit"
+	shortDobryninVd7Display                 = "dobrynin-vd-7-display"
+	shortGeJ79Display                       = "ge-j79-display"
+	shortTumanskyR15b300Display             = "tumansky-r15b-300-display"
+	shortGeLm500                            = "ge-lm500"
+	shortGeLm1600                           = "ge-lm1600"
+	shortGeLm2500                           = "ge-lm2500"
+	shortGeLm2500PlusG4                     = "ge-lm2500-plus-g4"
+	shortRollsRoyceMt30                     = "rolls-royce-mt30"
+	shortXlr11Display                       = "xlr11-display"
+	shortXlr99Display                       = "xlr99-display"
+	shortMazda13bPowerUnit                  = "mazda-13b-power-unit"
+	shortMazda20bPowerUnit                  = "mazda-20b-power-unit"
+	shortAsh73tkPowerUnit                   = "shvetsov-ash-73tk-power-unit"
+	shortAutoUnionTypeCV16Display           = "auto-union-type-c-v16-display"
+	shortCaterpillarC15HemttDisplay         = "caterpillar-c15-hemtt-display"
+	shortDesmosediciStradalePowerUnit       = "desmosedici-stradale-power-unit"
+	shortDetroitDiesel8v71PowerUnit         = "detroit-diesel-8v-71-power-unit"
+	shortFiatS76FourDisplay                 = "fiat-s76-four-display"
+	shortHondaK20c1AtomDisplay              = "honda-k20c1-atom-display"
+	shortKamazDisplay                       = "kamaz-740662-display"
+	shortMercedesF3PowerDisplay             = "mercedes-f3-power-display"
+	shortMercedesOm934Display               = "mercedes-om934-display"
+	shortMercuryQc41100                     = "mercury-qc4-1100"
+	shortMercuryQc41550                     = "mercury-qc4-1550"
+	shortMerlinV12PowerUnit                 = "merlin-v12-power-unit"
+	shortNapierDeltic                       = "napier-deltic"
+	shortNhraTopFuel500                     = "nhra-top-fuel-500"
+	shortNissanL28e                         = "nissan-l28e"
+	shortNissanL28et                        = "nissan-l28et"
+	shortNissanVr30ddtt                     = "nissan-vr30ddtt"
+	shortNissanVr38dettNismo                = "nissan-vr38dett-nismo"
+	shortPaccarMx13Display                  = "paccar-mx13-display"
+	shortPackardMavisV12Display             = "packard-mavis-v12-display"
+	shortRb26dettPowerUnit                  = "rb26dett-power-unit"
+	shortScaniaDc13Display                  = "scania-dc13-display"
+	shortShadowChevroletV8Display           = "shadow-chevrolet-v8-display"
+	shortSr20detPowerUnit                   = "sr20det-power-unit"
+	shortTatraT3c928Display                 = "tatra-t3c928-display"
+	shortToyota1jzFse                       = "toyota-1jz-fse"
+	shortToyota1jzGe                        = "toyota-1jz-ge"
+	shortToyota1jzGte                       = "toyota-1jz-gte"
+	shortToyota2jzFse                       = "toyota-2jz-fse"
+	shortToyota2jzGe                        = "toyota-2jz-ge"
+	shortToyota2jzGte                       = "toyota-2jz-gte"
+	shortArktikaOk900a                      = "arktika-ok900a"
+	shortArktikaRitm200                     = "arktika-ritm200"
+	shortLeninOk150                         = "lenin-ok150"
+	shortLeninOk900                         = "lenin-ok900"
+	shortMutsu                              = "mutsu"
+	shortNsSavannah                         = "ns-savannah"
+	shortOttoHahn                           = "otto-hahn"
+	shortSevmorput                          = "sevmorput"
+	shortTaymyrKlt40m                       = "taymyr-klt40m"
+	shortPlanetaryStageStudy                = "planetary-stage-study"
 )
 
 // nameRows is every thing in the list, in order.
@@ -1990,6 +2112,114 @@ var nameRows = []nameRow{
 	{ID: "HarborSeal", Short: shortHarborSeal, Science: "", Kind: "animals/vertebrates/mammals/pinnipeds/harbor-seal"},
 	{ID: "HawaiianMonkSeal", Short: shortHawaiianMonkSeal, Science: "", Kind: "animals/vertebrates/mammals/pinnipeds/hawaiian-monk-seal"},
 	{ID: "Walrus", Short: shortWalrus, Science: "", Kind: "animals/vertebrates/mammals/pinnipeds/walrus"},
+	{ID: "Allosaurus", Short: shortAllosaurus, Science: "", Kind: "animals/vertebrates/dinosaurs/theropods/allosaurus"},
+	{ID: "HumboldtSquid", Short: shortHumboldtSquid, Science: "", Kind: "animals/molluscs/squid/humboldt-squid"},
+	{ID: "Orca", Short: shortOrca, Science: "", Kind: "animals/vertebrates/mammals/whales/orca"},
+	{ID: "Pliosaur", Short: shortPliosaur, Science: "", Kind: "animals/vertebrates/reptiles/pliosaurs/pliosaur"},
+	{ID: "Purussaurus", Short: shortPurussaurus, Science: "", Kind: "animals/vertebrates/reptiles/crocodylians/purussaurus"},
+	{ID: "Hatzegopteryx", Short: shortHatzegopteryx, Science: "", Kind: "animals/vertebrates/reptiles/pterosaurs/hatzegopteryx"},
+	{ID: "PalaeophisColossaeus", Short: shortPalaeophisColossaeus, Science: sciencePalaeophisColossaeus, Kind: "animals/vertebrates/reptiles/snakes/palaeophis-colossaeus"},
+	{ID: "TitanoboaCerrejonensis", Short: shortTitanoboaCerrejonensis, Science: scienceTitanoboaCerrejonensis, Kind: "animals/vertebrates/reptiles/snakes/titanoboa-cerrejonensis"},
+	{ID: "EunectesMurinus", Short: shortEunectesMurinus, Science: scienceEunectesMurinus, Kind: "animals/vertebrates/reptiles/snakes/eunectes-murinus"},
+	{ID: "BoaConstrictorOccidentalis", Short: shortBoaConstrictorOccidentalis, Science: scienceBoaConstrictorOccidentalis, Kind: "animals/vertebrates/reptiles/snakes/boa-constrictor-occidentalis"},
+	{ID: "MalayopythonReticulatus", Short: shortMalayopythonReticulatus, Science: scienceMalayopythonReticulatus, Kind: "animals/vertebrates/reptiles/snakes/malayopython-reticulatus"},
+	{ID: "PythonBivittatus", Short: shortPythonBivittatus, Science: sciencePythonBivittatus, Kind: "animals/vertebrates/reptiles/snakes/python-bivittatus"},
+	{ID: "BitisGabonica", Short: shortBitisGabonica, Science: scienceBitisGabonica, Kind: "animals/vertebrates/reptiles/snakes/bitis-gabonica"},
+	{ID: "PythonSebae", Short: shortPythonSebae, Science: sciencePythonSebae, Kind: "animals/vertebrates/reptiles/snakes/python-sebae"},
+	{ID: "MadtsoiaBai", Short: shortMadtsoiaBai, Science: scienceMadtsoiaBai, Kind: "animals/vertebrates/reptiles/snakes/madtsoia-bai"},
+	{ID: "AlamosaurusSanjuanensis", Short: shortAlamosaurusSanjuanensis, Science: scienceAlamosaurusSanjuanensis, Kind: "animals/vertebrates/dinosaurs/sauropods/alamosaurus-sanjuanensis"},
+	{ID: "DiplodocusCarnegii", Short: shortDiplodocusCarnegii, Science: scienceDiplodocusCarnegii, Kind: "animals/vertebrates/dinosaurs/sauropods/diplodocus-carnegii"},
+	{ID: "ApatosaurusLouisae", Short: shortApatosaurusLouisae, Science: scienceApatosaurusLouisae, Kind: "animals/vertebrates/dinosaurs/sauropods/apatosaurus-louisae"},
+	{ID: "BrachiosaurusAltithorax", Short: shortBrachiosaurusAltithorax, Science: scienceBrachiosaurusAltithorax, Kind: "animals/vertebrates/dinosaurs/sauropods/brachiosaurus-altithorax"},
+	{ID: "Fern", Short: shortFern, Science: "", Kind: "plants/ferns/fern"},
+	{ID: "MacrocystisPyrifera", Short: shortMacrocystisPyrifera, Science: scienceMacrocystisPyrifera, Kind: "algae/kelp/macrocystis-pyrifera"},
+	{ID: "AllisonT56", Short: shortAllisonT56, Science: "", Kind: "machines/engines/gas-turbine/turboprop/allison-t56"},
+	{ID: "DoubleMamba", Short: shortDoubleMamba, Science: "", Kind: "machines/engines/gas-turbine/turboprop/double-mamba"},
+	{ID: "EuropropTp400D6", Short: shortEuropropTp400D6, Science: "", Kind: "machines/engines/gas-turbine/turboprop/europrop-tp400-d6"},
+	{ID: "GarrettT76", Short: shortGarrettT76, Science: "", Kind: "machines/engines/gas-turbine/turboprop/garrett-t76"},
+	{ID: "GeCt79c3", Short: shortGeCt79c3, Science: "", Kind: "machines/engines/gas-turbine/turboprop/ge-ct7-9c3"},
+	{ID: "KuznetsovNk12PowerUnit", Short: shortKuznetsovNk12PowerUnit, Science: "", Kind: "machines/engines/gas-turbine/turboprop/kuznetsov-nk-12-power-unit"},
+	{ID: "PrattWhitneyT34P3", Short: shortPrattWhitneyT34P3, Science: "", Kind: "machines/engines/gas-turbine/turboprop/pratt-whitney-t34-p3"},
+	{ID: "PwcPt6a68", Short: shortPwcPt6a68, Science: "", Kind: "machines/engines/gas-turbine/turboprop/pwc-pt6a-68"},
+	{ID: "PwcPw127g", Short: shortPwcPw127g, Science: "", Kind: "machines/engines/gas-turbine/turboprop/pwc-pw127g"},
+	{ID: "RollsRoyceAe2100d2", Short: shortRollsRoyceAe2100d2, Science: "", Kind: "machines/engines/gas-turbine/turboprop/rolls-royce-ae2100d2"},
+	{ID: "RollsRoyceAe2100d3", Short: shortRollsRoyceAe2100d3, Science: "", Kind: "machines/engines/gas-turbine/turboprop/rolls-royce-ae2100d3"},
+	{ID: "RollsRoyceDart", Short: shortRollsRoyceDart, Science: "", Kind: "machines/engines/gas-turbine/turboprop/rolls-royce-dart"},
+	{ID: "RollsRoyceTyneMk22", Short: shortRollsRoyceTyneMk22, Science: "", Kind: "machines/engines/gas-turbine/turboprop/rolls-royce-tyne-mk22"},
+	{ID: "GeT64SeaDragonDisplay", Short: shortGeT64SeaDragonDisplay, Science: "", Kind: "machines/engines/gas-turbine/turboshaft/ge-t64-sea-dragon-display"},
+	{ID: "GeT700401cDisplay", Short: shortGeT700401cDisplay, Science: "", Kind: "machines/engines/gas-turbine/turboshaft/ge-t700-401c-display"},
+	{ID: "KlimovTv3117vmaDisplay", Short: shortKlimovTv3117vmaDisplay, Science: "", Kind: "machines/engines/gas-turbine/turboshaft/klimov-tv3-117vma-display"},
+	{ID: "F110PowerUnit", Short: shortF110PowerUnit, Science: "", Kind: "machines/engines/gas-turbine/turbofan/f110-power-unit"},
+	{ID: "F119PowerUnit", Short: shortF119PowerUnit, Science: "", Kind: "machines/engines/gas-turbine/turbofan/f119-power-unit"},
+	{ID: "F135PowerUnit", Short: shortF135PowerUnit, Science: "", Kind: "machines/engines/gas-turbine/turbofan/f135-power-unit"},
+	{ID: "GeF404Display", Short: shortGeF404Display, Science: "", Kind: "machines/engines/gas-turbine/turbofan/ge-f404-display"},
+	{ID: "GeGenx2bDisplay", Short: shortGeGenx2bDisplay, Science: "", Kind: "machines/engines/gas-turbine/turbofan/ge-genx-2b-display"},
+	{ID: "KlimovRd33Display", Short: shortKlimovRd33Display, Science: "", Kind: "machines/engines/gas-turbine/turbofan/klimov-rd-33-display"},
+	{ID: "PwaF100EagleDisplay", Short: shortPwaF100EagleDisplay, Science: "", Kind: "machines/engines/gas-turbine/turbofan/pwa-f100-eagle-display"},
+	{ID: "PwaTf30TomcatDisplay", Short: shortPwaTf30TomcatDisplay, Science: "", Kind: "machines/engines/gas-turbine/turbofan/pwa-tf30-tomcat-display"},
+	{ID: "PwaYf119Display", Short: shortPwaYf119Display, Science: "", Kind: "machines/engines/gas-turbine/turbofan/pwa-yf119-display"},
+	{ID: "RollsRoyceTrent900Display", Short: shortRollsRoyceTrent900Display, Science: "", Kind: "machines/engines/gas-turbine/turbofan/rolls-royce-trent-900-display"},
+	{ID: "SaturnAl31fDisplay", Short: shortSaturnAl31fDisplay, Science: "", Kind: "machines/engines/gas-turbine/turbofan/saturn-al-31f-display"},
+	{ID: "SaturnAl41f1Display", Short: shortSaturnAl41f1Display, Science: "", Kind: "machines/engines/gas-turbine/turbofan/saturn-al-41f1-display"},
+	{ID: "SolovievD30f6Display", Short: shortSolovievD30f6Display, Science: "", Kind: "machines/engines/gas-turbine/turbofan/soloviev-d30f6-display"},
+	{ID: "WilliamsF107Exhibit", Short: shortWilliamsF107Exhibit, Science: "", Kind: "machines/engines/gas-turbine/turbofan/williams-f107-exhibit"},
+	{ID: "Xa102PowerUnit", Short: shortXa102PowerUnit, Science: "", Kind: "machines/engines/gas-turbine/turbofan/xa102-power-unit"},
+	{ID: "J58PowerUnit", Short: shortJ58PowerUnit, Science: "", Kind: "machines/engines/gas-turbine/turbojet/j58-power-unit"},
+	{ID: "Yj93PowerUnit", Short: shortYj93PowerUnit, Science: "", Kind: "machines/engines/gas-turbine/turbojet/yj93-power-unit"},
+	{ID: "DobryninVd7Display", Short: shortDobryninVd7Display, Science: "", Kind: "machines/engines/gas-turbine/turbojet/dobrynin-vd-7-display"},
+	{ID: "GeJ79Display", Short: shortGeJ79Display, Science: "", Kind: "machines/engines/gas-turbine/turbojet/ge-j79-display"},
+	{ID: "TumanskyR15b300Display", Short: shortTumanskyR15b300Display, Science: "", Kind: "machines/engines/gas-turbine/turbojet/tumansky-r15b-300-display"},
+	{ID: "GeLm500", Short: shortGeLm500, Science: "", Kind: "machines/engines/gas-turbine/marine/ge-lm500"},
+	{ID: "GeLm1600", Short: shortGeLm1600, Science: "", Kind: "machines/engines/gas-turbine/marine/ge-lm1600"},
+	{ID: "GeLm2500", Short: shortGeLm2500, Science: "", Kind: "machines/engines/gas-turbine/marine/ge-lm2500"},
+	{ID: "GeLm2500PlusG4", Short: shortGeLm2500PlusG4, Science: "", Kind: "machines/engines/gas-turbine/marine/ge-lm2500-plus-g4"},
+	{ID: "RollsRoyceMt30", Short: shortRollsRoyceMt30, Science: "", Kind: "machines/engines/gas-turbine/marine/rolls-royce-mt30"},
+	{ID: "Xlr11Display", Short: shortXlr11Display, Science: "", Kind: "machines/engines/rocket/xlr11-display"},
+	{ID: "Xlr99Display", Short: shortXlr99Display, Science: "", Kind: "machines/engines/rocket/xlr99-display"},
+	{ID: "Mazda13bPowerUnit", Short: shortMazda13bPowerUnit, Science: "", Kind: "machines/engines/rotary/mazda-13b-power-unit"},
+	{ID: "Mazda20bPowerUnit", Short: shortMazda20bPowerUnit, Science: "", Kind: "machines/engines/rotary/mazda-20b-power-unit"},
+	{ID: "Ash73tkPowerUnit", Short: shortAsh73tkPowerUnit, Science: "", Kind: "machines/engines/piston/shvetsov-ash-73tk-power-unit"},
+	{ID: "AutoUnionTypeCV16Display", Short: shortAutoUnionTypeCV16Display, Science: "", Kind: "machines/engines/piston/auto-union-type-c-v16-display"},
+	{ID: "CaterpillarC15HemttDisplay", Short: shortCaterpillarC15HemttDisplay, Science: "", Kind: "machines/engines/piston/caterpillar-c15-hemtt-display"},
+	{ID: "DesmosediciStradalePowerUnit", Short: shortDesmosediciStradalePowerUnit, Science: "", Kind: "machines/engines/piston/desmosedici-stradale-power-unit"},
+	{ID: "DetroitDiesel8v71PowerUnit", Short: shortDetroitDiesel8v71PowerUnit, Science: "", Kind: "machines/engines/piston/detroit-diesel-8v-71-power-unit"},
+	{ID: "FiatS76FourDisplay", Short: shortFiatS76FourDisplay, Science: "", Kind: "machines/engines/piston/fiat-s76-four-display"},
+	{ID: "HondaK20c1AtomDisplay", Short: shortHondaK20c1AtomDisplay, Science: "", Kind: "machines/engines/piston/honda-k20c1-atom-display"},
+	{ID: "KamazDisplay", Short: shortKamazDisplay, Science: "", Kind: "machines/engines/piston/kamaz-740662-display"},
+	{ID: "MercedesF3PowerDisplay", Short: shortMercedesF3PowerDisplay, Science: "", Kind: "machines/engines/piston/mercedes-f3-power-display"},
+	{ID: "MercedesOm934Display", Short: shortMercedesOm934Display, Science: "", Kind: "machines/engines/piston/mercedes-om934-display"},
+	{ID: "MercuryQc41100", Short: shortMercuryQc41100, Science: "", Kind: "machines/engines/piston/mercury-qc4-1100"},
+	{ID: "MercuryQc41550", Short: shortMercuryQc41550, Science: "", Kind: "machines/engines/piston/mercury-qc4-1550"},
+	{ID: "MerlinV12PowerUnit", Short: shortMerlinV12PowerUnit, Science: "", Kind: "machines/engines/piston/merlin-v12-power-unit"},
+	{ID: "NapierDeltic", Short: shortNapierDeltic, Science: "", Kind: "machines/engines/piston/napier-deltic"},
+	{ID: "NhraTopFuel500", Short: shortNhraTopFuel500, Science: "", Kind: "machines/engines/piston/nhra-top-fuel-500"},
+	{ID: "NissanL28e", Short: shortNissanL28e, Science: "", Kind: "machines/engines/piston/nissan-l28e"},
+	{ID: "NissanL28et", Short: shortNissanL28et, Science: "", Kind: "machines/engines/piston/nissan-l28et"},
+	{ID: "NissanVr30ddtt", Short: shortNissanVr30ddtt, Science: "", Kind: "machines/engines/piston/nissan-vr30ddtt"},
+	{ID: "NissanVr38dettNismo", Short: shortNissanVr38dettNismo, Science: "", Kind: "machines/engines/piston/nissan-vr38dett-nismo"},
+	{ID: "PaccarMx13Display", Short: shortPaccarMx13Display, Science: "", Kind: "machines/engines/piston/paccar-mx13-display"},
+	{ID: "PackardMavisV12Display", Short: shortPackardMavisV12Display, Science: "", Kind: "machines/engines/piston/packard-mavis-v12-display"},
+	{ID: "Rb26dettPowerUnit", Short: shortRb26dettPowerUnit, Science: "", Kind: "machines/engines/piston/rb26dett-power-unit"},
+	{ID: "ScaniaDc13Display", Short: shortScaniaDc13Display, Science: "", Kind: "machines/engines/piston/scania-dc13-display"},
+	{ID: "ShadowChevroletV8Display", Short: shortShadowChevroletV8Display, Science: "", Kind: "machines/engines/piston/shadow-chevrolet-v8-display"},
+	{ID: "Sr20detPowerUnit", Short: shortSr20detPowerUnit, Science: "", Kind: "machines/engines/piston/sr20det-power-unit"},
+	{ID: "TatraT3c928Display", Short: shortTatraT3c928Display, Science: "", Kind: "machines/engines/piston/tatra-t3c928-display"},
+	{ID: "Toyota1jzFse", Short: shortToyota1jzFse, Science: "", Kind: "machines/engines/piston/toyota-1jz-fse"},
+	{ID: "Toyota1jzGe", Short: shortToyota1jzGe, Science: "", Kind: "machines/engines/piston/toyota-1jz-ge"},
+	{ID: "Toyota1jzGte", Short: shortToyota1jzGte, Science: "", Kind: "machines/engines/piston/toyota-1jz-gte"},
+	{ID: "Toyota2jzFse", Short: shortToyota2jzFse, Science: "", Kind: "machines/engines/piston/toyota-2jz-fse"},
+	{ID: "Toyota2jzGe", Short: shortToyota2jzGe, Science: "", Kind: "machines/engines/piston/toyota-2jz-ge"},
+	{ID: "Toyota2jzGte", Short: shortToyota2jzGte, Science: "", Kind: "machines/engines/piston/toyota-2jz-gte"},
+	{ID: "ArktikaOk900a", Short: shortArktikaOk900a, Science: "", Kind: "machines/propulsion-plants/nuclear/arktika-ok900a"},
+	{ID: "ArktikaRitm200", Short: shortArktikaRitm200, Science: "", Kind: "machines/propulsion-plants/nuclear/arktika-ritm200"},
+	{ID: "LeninOk150", Short: shortLeninOk150, Science: "", Kind: "machines/propulsion-plants/nuclear/lenin-ok150"},
+	{ID: "LeninOk900", Short: shortLeninOk900, Science: "", Kind: "machines/propulsion-plants/nuclear/lenin-ok900"},
+	{ID: "Mutsu", Short: shortMutsu, Science: "", Kind: "machines/propulsion-plants/nuclear/mutsu"},
+	{ID: "NsSavannah", Short: shortNsSavannah, Science: "", Kind: "machines/propulsion-plants/nuclear/ns-savannah"},
+	{ID: "OttoHahn", Short: shortOttoHahn, Science: "", Kind: "machines/propulsion-plants/nuclear/otto-hahn"},
+	{ID: "Sevmorput", Short: shortSevmorput, Science: "", Kind: "machines/propulsion-plants/nuclear/sevmorput"},
+	{ID: "TaymyrKlt40m", Short: shortTaymyrKlt40m, Science: "", Kind: "machines/propulsion-plants/nuclear/taymyr-klt40m"},
+	{ID: "PlanetaryStageStudy", Short: shortPlanetaryStageStudy, Science: "", Kind: "machines/gearboxes/planetary/planetary-stage-study"},
 }
 
 // nameTable is the thing each name belongs to, by id.
@@ -3304,4 +3534,126 @@ var nameTable = map[string]string{
 	shortHarborSeal:                         "HarborSeal",
 	shortHawaiianMonkSeal:                   "HawaiianMonkSeal",
 	shortWalrus:                             "Walrus",
+	shortAllosaurus:                         "Allosaurus",
+	shortHumboldtSquid:                      "HumboldtSquid",
+	shortOrca:                               "Orca",
+	shortPliosaur:                           "Pliosaur",
+	shortPurussaurus:                        "Purussaurus",
+	shortHatzegopteryx:                      "Hatzegopteryx",
+	shortPalaeophisColossaeus:               "PalaeophisColossaeus",
+	sciencePalaeophisColossaeus:             "PalaeophisColossaeus",
+	shortTitanoboaCerrejonensis:             "TitanoboaCerrejonensis",
+	scienceTitanoboaCerrejonensis:           "TitanoboaCerrejonensis",
+	shortEunectesMurinus:                    "EunectesMurinus",
+	scienceEunectesMurinus:                  "EunectesMurinus",
+	shortBoaConstrictorOccidentalis:         "BoaConstrictorOccidentalis",
+	scienceBoaConstrictorOccidentalis:       "BoaConstrictorOccidentalis",
+	shortMalayopythonReticulatus:            "MalayopythonReticulatus",
+	scienceMalayopythonReticulatus:          "MalayopythonReticulatus",
+	shortPythonBivittatus:                   "PythonBivittatus",
+	sciencePythonBivittatus:                 "PythonBivittatus",
+	shortBitisGabonica:                      "BitisGabonica",
+	scienceBitisGabonica:                    "BitisGabonica",
+	shortPythonSebae:                        "PythonSebae",
+	sciencePythonSebae:                      "PythonSebae",
+	shortMadtsoiaBai:                        "MadtsoiaBai",
+	scienceMadtsoiaBai:                      "MadtsoiaBai",
+	shortAlamosaurusSanjuanensis:            "AlamosaurusSanjuanensis",
+	scienceAlamosaurusSanjuanensis:          "AlamosaurusSanjuanensis",
+	shortDiplodocusCarnegii:                 "DiplodocusCarnegii",
+	scienceDiplodocusCarnegii:               "DiplodocusCarnegii",
+	shortApatosaurusLouisae:                 "ApatosaurusLouisae",
+	scienceApatosaurusLouisae:               "ApatosaurusLouisae",
+	shortBrachiosaurusAltithorax:            "BrachiosaurusAltithorax",
+	scienceBrachiosaurusAltithorax:          "BrachiosaurusAltithorax",
+	shortFern:                               "Fern",
+	shortMacrocystisPyrifera:                "MacrocystisPyrifera",
+	scienceMacrocystisPyrifera:              "MacrocystisPyrifera",
+	shortAllisonT56:                         "AllisonT56",
+	shortDoubleMamba:                        "DoubleMamba",
+	shortEuropropTp400D6:                    "EuropropTp400D6",
+	shortGarrettT76:                         "GarrettT76",
+	shortGeCt79c3:                           "GeCt79c3",
+	shortKuznetsovNk12PowerUnit:             "KuznetsovNk12PowerUnit",
+	shortPrattWhitneyT34P3:                  "PrattWhitneyT34P3",
+	shortPwcPt6a68:                          "PwcPt6a68",
+	shortPwcPw127g:                          "PwcPw127g",
+	shortRollsRoyceAe2100d2:                 "RollsRoyceAe2100d2",
+	shortRollsRoyceAe2100d3:                 "RollsRoyceAe2100d3",
+	shortRollsRoyceDart:                     "RollsRoyceDart",
+	shortRollsRoyceTyneMk22:                 "RollsRoyceTyneMk22",
+	shortGeT64SeaDragonDisplay:              "GeT64SeaDragonDisplay",
+	shortGeT700401cDisplay:                  "GeT700401cDisplay",
+	shortKlimovTv3117vmaDisplay:             "KlimovTv3117vmaDisplay",
+	shortF110PowerUnit:                      "F110PowerUnit",
+	shortF119PowerUnit:                      "F119PowerUnit",
+	shortF135PowerUnit:                      "F135PowerUnit",
+	shortGeF404Display:                      "GeF404Display",
+	shortGeGenx2bDisplay:                    "GeGenx2bDisplay",
+	shortKlimovRd33Display:                  "KlimovRd33Display",
+	shortPwaF100EagleDisplay:                "PwaF100EagleDisplay",
+	shortPwaTf30TomcatDisplay:               "PwaTf30TomcatDisplay",
+	shortPwaYf119Display:                    "PwaYf119Display",
+	shortRollsRoyceTrent900Display:          "RollsRoyceTrent900Display",
+	shortSaturnAl31fDisplay:                 "SaturnAl31fDisplay",
+	shortSaturnAl41f1Display:                "SaturnAl41f1Display",
+	shortSolovievD30f6Display:               "SolovievD30f6Display",
+	shortWilliamsF107Exhibit:                "WilliamsF107Exhibit",
+	shortXa102PowerUnit:                     "Xa102PowerUnit",
+	shortJ58PowerUnit:                       "J58PowerUnit",
+	shortYj93PowerUnit:                      "Yj93PowerUnit",
+	shortDobryninVd7Display:                 "DobryninVd7Display",
+	shortGeJ79Display:                       "GeJ79Display",
+	shortTumanskyR15b300Display:             "TumanskyR15b300Display",
+	shortGeLm500:                            "GeLm500",
+	shortGeLm1600:                           "GeLm1600",
+	shortGeLm2500:                           "GeLm2500",
+	shortGeLm2500PlusG4:                     "GeLm2500PlusG4",
+	shortRollsRoyceMt30:                     "RollsRoyceMt30",
+	shortXlr11Display:                       "Xlr11Display",
+	shortXlr99Display:                       "Xlr99Display",
+	shortMazda13bPowerUnit:                  "Mazda13bPowerUnit",
+	shortMazda20bPowerUnit:                  "Mazda20bPowerUnit",
+	shortAsh73tkPowerUnit:                   "Ash73tkPowerUnit",
+	shortAutoUnionTypeCV16Display:           "AutoUnionTypeCV16Display",
+	shortCaterpillarC15HemttDisplay:         "CaterpillarC15HemttDisplay",
+	shortDesmosediciStradalePowerUnit:       "DesmosediciStradalePowerUnit",
+	shortDetroitDiesel8v71PowerUnit:         "DetroitDiesel8v71PowerUnit",
+	shortFiatS76FourDisplay:                 "FiatS76FourDisplay",
+	shortHondaK20c1AtomDisplay:              "HondaK20c1AtomDisplay",
+	shortKamazDisplay:                       "KamazDisplay",
+	shortMercedesF3PowerDisplay:             "MercedesF3PowerDisplay",
+	shortMercedesOm934Display:               "MercedesOm934Display",
+	shortMercuryQc41100:                     "MercuryQc41100",
+	shortMercuryQc41550:                     "MercuryQc41550",
+	shortMerlinV12PowerUnit:                 "MerlinV12PowerUnit",
+	shortNapierDeltic:                       "NapierDeltic",
+	shortNhraTopFuel500:                     "NhraTopFuel500",
+	shortNissanL28e:                         "NissanL28e",
+	shortNissanL28et:                        "NissanL28et",
+	shortNissanVr30ddtt:                     "NissanVr30ddtt",
+	shortNissanVr38dettNismo:                "NissanVr38dettNismo",
+	shortPaccarMx13Display:                  "PaccarMx13Display",
+	shortPackardMavisV12Display:             "PackardMavisV12Display",
+	shortRb26dettPowerUnit:                  "Rb26dettPowerUnit",
+	shortScaniaDc13Display:                  "ScaniaDc13Display",
+	shortShadowChevroletV8Display:           "ShadowChevroletV8Display",
+	shortSr20detPowerUnit:                   "Sr20detPowerUnit",
+	shortTatraT3c928Display:                 "TatraT3c928Display",
+	shortToyota1jzFse:                       "Toyota1jzFse",
+	shortToyota1jzGe:                        "Toyota1jzGe",
+	shortToyota1jzGte:                       "Toyota1jzGte",
+	shortToyota2jzFse:                       "Toyota2jzFse",
+	shortToyota2jzGe:                        "Toyota2jzGe",
+	shortToyota2jzGte:                       "Toyota2jzGte",
+	shortArktikaOk900a:                      "ArktikaOk900a",
+	shortArktikaRitm200:                     "ArktikaRitm200",
+	shortLeninOk150:                         "LeninOk150",
+	shortLeninOk900:                         "LeninOk900",
+	shortMutsu:                              "Mutsu",
+	shortNsSavannah:                         "NsSavannah",
+	shortOttoHahn:                           "OttoHahn",
+	shortSevmorput:                          "Sevmorput",
+	shortTaymyrKlt40m:                       "TaymyrKlt40m",
+	shortPlanetaryStageStudy:                "PlanetaryStageStudy",
 }

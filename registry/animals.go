@@ -88,7 +88,9 @@ func animalMaker(book func() (*manufacture.AnimalBook, error),
 		return checked.New(manufacture.AnimalOptions{Species: species,
 			Pose: optionally(options.Pose), Count: optionally(options.Count),
 			Representation: optionally(options.Representation),
-			Study:          optionally(options.Study)})
+			Study:          optionally(options.Study),
+			Seconds:        optionally(options.Seconds),
+			Phase:          optionally(options.Phase)})
 	}
 }
 

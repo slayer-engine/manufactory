@@ -31,8 +31,12 @@ type Names struct {
 // reads have any effect: View selects a view of a display (cutaway),
 // Afterburner fits a display's plume, Season a seasonal plant's season,
 // Pose an animal's pose, Count the size of a school, Study a named study
-// and Representation a form (a shoot, a skin). Left empty, an option is
-// not given, and a family that does not take one refuses it.
+// and Representation a form (a shoot, a skin). Seconds is the time of a
+// theropod's stride and Phase the beat of a squid's. Condition and Forest
+// say a kelp's water and whether it stands in a forest. Component picks
+// one part of an assembly or engine, and Bank and Cylinder one piston of
+// an engine's. Left empty, an option is not given, and a family that does
+// not take one refuses it.
 type Options struct {
 	View           string
 	Afterburner    bool
@@ -41,6 +45,13 @@ type Options struct {
 	Count          int
 	Study          string
 	Representation string
+	Seconds        float64
+	Phase          float64
+	Condition      string
+	Forest         bool
+	Component      string
+	Bank           string
+	Cylinder       int
 }
 
 // Maker is an entry's constructor: it builds the thing from options.
@@ -81,6 +92,10 @@ type Entry struct {
 	maker      Maker
 	crop       func() (cereals.Profile, error)
 	phenology  Phenology
+	// sort and source are set for an assembly or an engine, whose
+	// description is a profile a scene's recipe takes its identity from.
+	sort   string
+	source func(Options) (Source, error)
 }
 
 // newEntry is an entry of a row of the name table.
