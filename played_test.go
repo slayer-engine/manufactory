@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/lantern"
 	"github.com/slayer-engine/scrith/scene/thing"
+	"github.com/slayer-engine/slayer/lantern"
 )
 
 // the values the played tests hold, picked by the author of this file,

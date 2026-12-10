@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/lantern"
 	"github.com/slayer-engine/scrith/scene/thing"
+	"github.com/slayer-engine/slayer/lantern"
 )
 
 // Zappy placed puts its star, its two sheets of glass to every ring, its

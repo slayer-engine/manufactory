@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janearc/slayer/lantern"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
+	"github.com/slayer-engine/slayer/lantern"
 )
 
 // farView is zappy as the orbital's far view has it: the numbers
