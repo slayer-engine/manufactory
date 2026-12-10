@@ -8,88 +8,1316 @@ type nameRow struct{ ID, Short, Science, Kind string }
 // The names. Each is a constant so that a map keyed by them
 // cannot compile when two are equal.
 const (
-	shortJ58                    = "j58"
-	shortA12                    = "a-12"
-	shortV12                    = "v12"
-	shortTurbineExhibit         = "turbine-exhibit"
-	shortSpruce                 = "spruce"
-	shortNorway                 = "norway"
-	shortCoastRedwood           = "coast-redwood"
-	shortGiantSequoia           = "giant-sequoia"
-	shortAbiesAlba              = "abies-alba"
-	scienceAbiesAlba            = "Abies alba"
-	shortAbiesBalsamea          = "abies-balsamea"
-	scienceAbiesBalsamea        = "Abies balsamea"
-	shortAbiesConcolor          = "abies-concolor"
-	scienceAbiesConcolor        = "Abies concolor"
-	shortAbiesGrandis           = "abies-grandis"
-	scienceAbiesGrandis         = "Abies grandis"
-	shortAbiesLasiocarpa        = "abies-lasiocarpa"
-	scienceAbiesLasiocarpa      = "Abies lasiocarpa"
-	shortAbiesSibirica          = "abies-sibirica"
-	scienceAbiesSibirica        = "Abies sibirica"
-	shortPiceaEngelmannii       = "picea-engelmannii"
-	sciencePiceaEngelmannii     = "Picea engelmannii"
-	shortPiceaGlauca            = "picea-glauca"
-	sciencePiceaGlauca          = "Picea glauca"
-	shortPiceaMariana           = "picea-mariana"
-	sciencePiceaMariana         = "Picea mariana"
-	shortPiceaObovata           = "picea-obovata"
-	sciencePiceaObovata         = "Picea obovata"
-	shortPiceaRubens            = "picea-rubens"
-	sciencePiceaRubens          = "Picea rubens"
-	shortPinusBanksiana         = "pinus-banksiana"
-	sciencePinusBanksiana       = "Pinus banksiana"
-	shortPinusCaribaea          = "pinus-caribaea"
-	sciencePinusCaribaea        = "Pinus caribaea"
-	shortPinusCembra            = "pinus-cembra"
-	sciencePinusCembra          = "Pinus cembra"
-	shortPinusContorta          = "pinus-contorta"
-	sciencePinusContorta        = "Pinus contorta"
-	shortPinusEchinata          = "pinus-echinata"
-	sciencePinusEchinata        = "Pinus echinata"
-	shortPinusElliottii         = "pinus-elliottii"
-	sciencePinusElliottii       = "Pinus elliottii"
-	shortPinusFlexilis          = "pinus-flexilis"
-	sciencePinusFlexilis        = "Pinus flexilis"
-	shortPinusHalepensis        = "pinus-halepensis"
-	sciencePinusHalepensis      = "Pinus halepensis"
-	shortPinusMassoniana        = "pinus-massoniana"
-	sciencePinusMassoniana      = "Pinus massoniana"
-	shortPinusNigra             = "pinus-nigra"
-	sciencePinusNigra           = "Pinus nigra"
-	shortPinusPalustris         = "pinus-palustris"
-	sciencePinusPalustris       = "Pinus palustris"
-	shortPinusPinaster          = "pinus-pinaster"
-	sciencePinusPinaster        = "Pinus pinaster"
-	shortPinusPinea             = "pinus-pinea"
-	sciencePinusPinea           = "Pinus pinea"
-	shortPinusPonderosa         = "pinus-ponderosa"
-	sciencePinusPonderosa       = "Pinus ponderosa"
-	shortPinusRadiata           = "pinus-radiata"
-	sciencePinusRadiata         = "Pinus radiata"
-	shortPinusResinosa          = "pinus-resinosa"
-	sciencePinusResinosa        = "Pinus resinosa"
-	shortPinusSabiniana         = "pinus-sabiniana"
-	sciencePinusSabiniana       = "Pinus sabiniana"
-	shortPinusSibirica          = "pinus-sibirica"
-	sciencePinusSibirica        = "Pinus sibirica"
-	shortPinusStrobus           = "pinus-strobus"
-	sciencePinusStrobus         = "Pinus strobus"
-	shortPinusSylvestris        = "pinus-sylvestris"
-	sciencePinusSylvestris      = "Pinus sylvestris"
-	shortPinusTaeda             = "pinus-taeda"
-	sciencePinusTaeda           = "Pinus taeda"
-	shortPinusUncinata          = "pinus-uncinata"
-	sciencePinusUncinata        = "Pinus uncinata"
-	shortPinusVirginiana        = "pinus-virginiana"
-	sciencePinusVirginiana      = "Pinus virginiana"
-	shortPseudotsugaMenziesii   = "pseudotsuga-menziesii"
-	sciencePseudotsugaMenziesii = "Pseudotsuga menziesii"
-	shortTsugaCanadensis        = "tsuga-canadensis"
-	scienceTsugaCanadensis      = "Tsuga canadensis"
-	shortTsugaHeterophylla      = "tsuga-heterophylla"
-	scienceTsugaHeterophylla    = "Tsuga heterophylla"
+	shortJ58                                = "j58"
+	shortA12                                = "a-12"
+	shortV12                                = "v12"
+	shortTurbineExhibit                     = "turbine-exhibit"
+	shortSpruce                             = "spruce"
+	shortNorway                             = "norway"
+	shortCoastRedwood                       = "coast-redwood"
+	shortGiantSequoia                       = "giant-sequoia"
+	shortAbiesAlba                          = "abies-alba"
+	scienceAbiesAlba                        = "Abies alba"
+	shortAbiesBalsamea                      = "abies-balsamea"
+	scienceAbiesBalsamea                    = "Abies balsamea"
+	shortAbiesConcolor                      = "abies-concolor"
+	scienceAbiesConcolor                    = "Abies concolor"
+	shortAbiesGrandis                       = "abies-grandis"
+	scienceAbiesGrandis                     = "Abies grandis"
+	shortAbiesLasiocarpa                    = "abies-lasiocarpa"
+	scienceAbiesLasiocarpa                  = "Abies lasiocarpa"
+	shortAbiesSibirica                      = "abies-sibirica"
+	scienceAbiesSibirica                    = "Abies sibirica"
+	shortPiceaEngelmannii                   = "picea-engelmannii"
+	sciencePiceaEngelmannii                 = "Picea engelmannii"
+	shortPiceaGlauca                        = "picea-glauca"
+	sciencePiceaGlauca                      = "Picea glauca"
+	shortPiceaMariana                       = "picea-mariana"
+	sciencePiceaMariana                     = "Picea mariana"
+	shortPiceaObovata                       = "picea-obovata"
+	sciencePiceaObovata                     = "Picea obovata"
+	shortPiceaRubens                        = "picea-rubens"
+	sciencePiceaRubens                      = "Picea rubens"
+	shortPinusBanksiana                     = "pinus-banksiana"
+	sciencePinusBanksiana                   = "Pinus banksiana"
+	shortPinusCaribaea                      = "pinus-caribaea"
+	sciencePinusCaribaea                    = "Pinus caribaea"
+	shortPinusCembra                        = "pinus-cembra"
+	sciencePinusCembra                      = "Pinus cembra"
+	shortPinusContorta                      = "pinus-contorta"
+	sciencePinusContorta                    = "Pinus contorta"
+	shortPinusEchinata                      = "pinus-echinata"
+	sciencePinusEchinata                    = "Pinus echinata"
+	shortPinusElliottii                     = "pinus-elliottii"
+	sciencePinusElliottii                   = "Pinus elliottii"
+	shortPinusFlexilis                      = "pinus-flexilis"
+	sciencePinusFlexilis                    = "Pinus flexilis"
+	shortPinusHalepensis                    = "pinus-halepensis"
+	sciencePinusHalepensis                  = "Pinus halepensis"
+	shortPinusMassoniana                    = "pinus-massoniana"
+	sciencePinusMassoniana                  = "Pinus massoniana"
+	shortPinusNigra                         = "pinus-nigra"
+	sciencePinusNigra                       = "Pinus nigra"
+	shortPinusPalustris                     = "pinus-palustris"
+	sciencePinusPalustris                   = "Pinus palustris"
+	shortPinusPinaster                      = "pinus-pinaster"
+	sciencePinusPinaster                    = "Pinus pinaster"
+	shortPinusPinea                         = "pinus-pinea"
+	sciencePinusPinea                       = "Pinus pinea"
+	shortPinusPonderosa                     = "pinus-ponderosa"
+	sciencePinusPonderosa                   = "Pinus ponderosa"
+	shortPinusRadiata                       = "pinus-radiata"
+	sciencePinusRadiata                     = "Pinus radiata"
+	shortPinusResinosa                      = "pinus-resinosa"
+	sciencePinusResinosa                    = "Pinus resinosa"
+	shortPinusSabiniana                     = "pinus-sabiniana"
+	sciencePinusSabiniana                   = "Pinus sabiniana"
+	shortPinusSibirica                      = "pinus-sibirica"
+	sciencePinusSibirica                    = "Pinus sibirica"
+	shortPinusStrobus                       = "pinus-strobus"
+	sciencePinusStrobus                     = "Pinus strobus"
+	shortPinusSylvestris                    = "pinus-sylvestris"
+	sciencePinusSylvestris                  = "Pinus sylvestris"
+	shortPinusTaeda                         = "pinus-taeda"
+	sciencePinusTaeda                       = "Pinus taeda"
+	shortPinusUncinata                      = "pinus-uncinata"
+	sciencePinusUncinata                    = "Pinus uncinata"
+	shortPinusVirginiana                    = "pinus-virginiana"
+	sciencePinusVirginiana                  = "Pinus virginiana"
+	shortPseudotsugaMenziesii               = "pseudotsuga-menziesii"
+	sciencePseudotsugaMenziesii             = "Pseudotsuga menziesii"
+	shortTsugaCanadensis                    = "tsuga-canadensis"
+	scienceTsugaCanadensis                  = "Tsuga canadensis"
+	shortTsugaHeterophylla                  = "tsuga-heterophylla"
+	scienceTsugaHeterophylla                = "Tsuga heterophylla"
+	shortAcaciaGaumeri                      = "acacia-gaumeri"
+	scienceAcaciaGaumeri                    = "Acacia gaumeri"
+	shortAcaciaMangium                      = "acacia-mangium"
+	scienceAcaciaMangium                    = "Acacia mangium"
+	shortAcaciaMearnsii                     = "acacia-mearnsii"
+	scienceAcaciaMearnsii                   = "Acacia mearnsii"
+	shortAcaciaPicachensis                  = "acacia-picachensis"
+	scienceAcaciaPicachensis                = "Acacia picachensis"
+	shortAcaciaSenegal                      = "acacia-senegal"
+	scienceAcaciaSenegal                    = "Acacia senegal"
+	shortAcerBuergerianum                   = "acer-buergerianum"
+	scienceAcerBuergerianum                 = "Acer buergerianum"
+	shortAcerCampestre                      = "acer-campestre"
+	scienceAcerCampestre                    = "Acer campestre"
+	shortAcerCappadocicum                   = "acer-cappadocicum"
+	scienceAcerCappadocicum                 = "Acer cappadocicum"
+	shortAcerLaurinum                       = "acer-laurinum"
+	scienceAcerLaurinum                     = "Acer laurinum"
+	shortAcerMonspessulanum                 = "acer-monspessulanum"
+	scienceAcerMonspessulanum               = "Acer monspessulanum"
+	shortAcerOliverianum                    = "acer-oliverianum"
+	scienceAcerOliverianum                  = "Acer oliverianum"
+	shortAcerPlatanoides                    = "acer-platanoides"
+	scienceAcerPlatanoides                  = "Acer platanoides"
+	shortAcerPseudoplatanus                 = "acer-pseudoplatanus"
+	scienceAcerPseudoplatanus               = "Acer pseudoplatanus"
+	shortAcerRubrum                         = "acer-rubrum"
+	scienceAcerRubrum                       = "Acer rubrum"
+	shortAcerSaccharum                      = "acer-saccharum"
+	scienceAcerSaccharum                    = "Acer saccharum"
+	shortAcerVelutinum                      = "acer-velutinum"
+	scienceAcerVelutinum                    = "Acer velutinum"
+	shortAcronychiaPedunculata              = "acronychia-pedunculata"
+	scienceAcronychiaPedunculata            = "Acronychia pedunculata"
+	shortAdinandraHainanensis               = "adinandra-hainanensis"
+	scienceAdinandraHainanensis             = "Adinandra hainanensis"
+	shortAegicerasCorniculatum              = "aegiceras-corniculatum"
+	scienceAegicerasCorniculatum            = "Aegiceras corniculatum"
+	shortAgaristaSalicifolia                = "agarista-salicifolia"
+	scienceAgaristaSalicifolia              = "Agarista salicifolia"
+	shortAglaiaLawii                        = "aglaia-lawii"
+	scienceAglaiaLawii                      = "Aglaia lawii"
+	shortAlangiumChinense                   = "alangium-chinense"
+	scienceAlangiumChinense                 = "Alangium chinense"
+	shortAlbiziaAttopeuensis                = "albizia-attopeuensis"
+	scienceAlbiziaAttopeuensis              = "Albizia attopeuensis"
+	shortAlbiziaOdoratissima                = "albizia-odoratissima"
+	scienceAlbiziaOdoratissima              = "Albizia odoratissima"
+	shortAlbiziaSchimperiana                = "albizia-schimperiana"
+	scienceAlbiziaSchimperiana              = "Albizia schimperiana"
+	shortAlder                              = "alder"
+	shortAlniphyllumFortunei                = "alniphyllum-fortunei"
+	scienceAlniphyllumFortunei              = "Alniphyllum fortunei"
+	shortAlnusGlutinosa                     = "alnus-glutinosa"
+	scienceAlnusGlutinosa                   = "Alnus glutinosa"
+	shortAlnusIncana                        = "alnus-incana"
+	scienceAlnusIncana                      = "Alnus incana"
+	shortAlnusRubra                         = "alnus-rubra"
+	scienceAlnusRubra                       = "Alnus rubra"
+	shortAlnusSubcordata                    = "alnus-subcordata"
+	scienceAlnusSubcordata                  = "Alnus subcordata"
+	shortAlphonseaMonogyna                  = "alphonsea-monogyna"
+	scienceAlphonseaMonogyna                = "Alphonsea monogyna"
+	shortAlseisBlackiana                    = "alseis-blackiana"
+	scienceAlseisBlackiana                  = "Alseis blackiana"
+	shortAlseisYucatanensis                 = "alseis-yucatanensis"
+	scienceAlseisYucatanensis               = "Alseis yucatanensis"
+	shortAlseodaphneHainanensis             = "alseodaphne-hainanensis"
+	scienceAlseodaphneHainanensis           = "Alseodaphne hainanensis"
+	shortAlstoniaRostrata                   = "alstonia-rostrata"
+	scienceAlstoniaRostrata                 = "Alstonia rostrata"
+	shortAlstoniaScholaris                  = "alstonia-scholaris"
+	scienceAlstoniaScholaris                = "Alstonia scholaris"
+	shortAltingiaChinensis                  = "altingia-chinensis"
+	scienceAltingiaChinensis                = "Altingia chinensis"
+	shortAltingiaObovata                    = "altingia-obovata"
+	scienceAltingiaObovata                  = "Altingia obovata"
+	shortAmesiodendronChinense              = "amesiodendron-chinense"
+	scienceAmesiodendronChinense            = "Amesiodendron chinense"
+	shortAngylocalyxPynaertii               = "angylocalyx-pynaertii"
+	scienceAngylocalyxPynaertii             = "Angylocalyx pynaertii"
+	shortAnonidiumMannii                    = "anonidium-mannii"
+	scienceAnonidiumMannii                  = "Anonidium mannii"
+	shortApeibaMembranacea                  = "apeiba-membranacea"
+	scienceApeibaMembranacea                = "Apeiba membranacea"
+	shortApeibaPetoumo                      = "apeiba-petoumo"
+	scienceApeibaPetoumo                    = "Apeiba petoumo"
+	shortApoplanesiaPaniculata              = "apoplanesia-paniculata"
+	scienceApoplanesiaPaniculata            = "Apoplanesia paniculata"
+	shortAporosaFalcifera                   = "aporosa-falcifera"
+	scienceAporosaFalcifera                 = "Aporosa falcifera"
+	shortAporosaOctandra                    = "aporosa-octandra"
+	scienceAporosaOctandra                  = "Aporosa octandra"
+	shortArbutusUnedo                       = "arbutus-unedo"
+	scienceArbutusUnedo                     = "Arbutus unedo"
+	shortArchidendronJiringa                = "archidendron-jiringa"
+	scienceArchidendronJiringa              = "Archidendron jiringa"
+	shortArtocarpusStyracifolius            = "artocarpus-styracifolius"
+	scienceArtocarpusStyracifolius          = "Artocarpus styracifolius"
+	shortAryteraLittoralis                  = "arytera-littoralis"
+	scienceAryteraLittoralis                = "Arytera littoralis"
+	shortAspidospermaExcelsum               = "aspidosperma-excelsum"
+	scienceAspidospermaExcelsum             = "Aspidosperma excelsum"
+	shortAstroniumGraveolens                = "astronium-graveolens"
+	scienceAstroniumGraveolens              = "Astronium graveolens"
+	shortAvicenniaGerminans                 = "avicennia-germinans"
+	scienceAvicenniaGerminans               = "Avicennia germinans"
+	shortAvicenniaMarina                    = "avicennia-marina"
+	scienceAvicenniaMarina                  = "Avicennia marina"
+	shortBaccaureaRamiflora                 = "baccaurea-ramiflora"
+	scienceBaccaureaRamiflora               = "Baccaurea ramiflora"
+	shortBaccaureaTetrandra                 = "baccaurea-tetrandra"
+	scienceBaccaureaTetrandra               = "Baccaurea tetrandra"
+	shortBaikiaeaPlurijuga                  = "baikiaea-plurijuga"
+	scienceBaikiaeaPlurijuga                = "Baikiaea plurijuga"
+	shortBalanitesAegyptiaca                = "balanites-aegyptiaca"
+	scienceBalanitesAegyptiaca              = "Balanites aegyptiaca"
+	shortBaphiaMassaiensis                  = "baphia-massaiensis"
+	scienceBaphiaMassaiensis                = "Baphia massaiensis"
+	shortBarringtoniaAsiatica               = "barringtonia-asiatica"
+	scienceBarringtoniaAsiatica             = "Barringtonia asiatica"
+	shortBauhiniaDivaricata                 = "bauhinia-divaricata"
+	scienceBauhiniaDivaricata               = "Bauhinia divaricata"
+	shortBeilschmiediaIntermedia            = "beilschmiedia-intermedia"
+	scienceBeilschmiediaIntermedia          = "Beilschmiedia intermedia"
+	shortBeilschmiediaTawa                  = "beilschmiedia-tawa"
+	scienceBeilschmiediaTawa                = "Beilschmiedia tawa"
+	shortBetulaAlleghaniensis               = "betula-alleghaniensis"
+	scienceBetulaAlleghaniensis             = "Betula alleghaniensis"
+	shortBetulaLenta                        = "betula-lenta"
+	scienceBetulaLenta                      = "Betula lenta"
+	shortBetulaPapyrifera                   = "betula-papyrifera"
+	scienceBetulaPapyrifera                 = "Betula papyrifera"
+	shortBetulaPendula                      = "betula-pendula"
+	scienceBetulaPendula                    = "Betula pendula"
+	shortBetulaPlatyphylla                  = "betula-platyphylla"
+	scienceBetulaPlatyphylla                = "Betula platyphylla"
+	shortBetulaPubescens                    = "betula-pubescens"
+	scienceBetulaPubescens                  = "Betula pubescens"
+	shortBlighiaWelwitschii                 = "blighia-welwitschii"
+	scienceBlighiaWelwitschii               = "Blighia welwitschii"
+	shortBocageopsisPleiosperma             = "bocageopsis-pleiosperma"
+	scienceBocageopsisPleiosperma           = "Bocageopsis pleiosperma"
+	shortBourreriaPulchra                   = "bourreria-pulchra"
+	scienceBourreriaPulchra                 = "Bourreria pulchra"
+	shortBrachystegiaBoehmii                = "brachystegia-boehmii"
+	scienceBrachystegiaBoehmii              = "Brachystegia boehmii"
+	shortBrachystegiaLongifolia             = "brachystegia-longifolia"
+	scienceBrachystegiaLongifolia           = "Brachystegia longifolia"
+	shortBrachystegiaSpiciformis            = "brachystegia-spiciformis"
+	scienceBrachystegiaSpiciformis          = "Brachystegia spiciformis"
+	shortBrachystegiaTamarindoides          = "brachystegia-tamarindoides"
+	scienceBrachystegiaTamarindoides        = "Brachystegia tamarindoides"
+	shortBrideliaBalansae                   = "bridelia-balansae"
+	scienceBrideliaBalansae                 = "Bridelia balansae"
+	shortBrosimumAlicastrum                 = "brosimum-alicastrum"
+	scienceBrosimumAlicastrum               = "Brosimum alicastrum"
+	shortBrosimumRubescens                  = "brosimum-rubescens"
+	scienceBrosimumRubescens                = "Brosimum rubescens"
+	shortBruguieraGymnorhiza                = "bruguiera-gymnorhiza"
+	scienceBruguieraGymnorhiza              = "Bruguiera gymnorhiza"
+	shortBurkeaAfricana                     = "burkea-africana"
+	scienceBurkeaAfricana                   = "Burkea africana"
+	shortBurseraSimaruba                    = "bursera-simaruba"
+	scienceBurseraSimaruba                  = "Bursera simaruba"
+	shortByrsonimaBucidifolia               = "byrsonima-bucidifolia"
+	scienceByrsonimaBucidifolia             = "Byrsonima bucidifolia"
+	shortCaesalpiniaGaumeri                 = "caesalpinia-gaumeri"
+	scienceCaesalpiniaGaumeri               = "Caesalpinia gaumeri"
+	shortCampnospermaCoriaceum              = "campnosperma-coriaceum"
+	scienceCampnospermaCoriaceum            = "Campnosperma coriaceum"
+	shortCanariumAlbum                      = "canarium-album"
+	scienceCanariumAlbum                    = "Canarium album"
+	shortCarapaGuianensis                   = "carapa-guianensis"
+	scienceCarapaGuianensis                 = "Carapa guianensis"
+	shortCarapaProcera                      = "carapa-procera"
+	scienceCarapaProcera                    = "Carapa procera"
+	shortCarpinusBetulus                    = "carpinus-betulus"
+	scienceCarpinusBetulus                  = "Carpinus betulus"
+	shortCarpinusCaroliniana                = "carpinus-caroliniana"
+	scienceCarpinusCaroliniana              = "Carpinus caroliniana"
+	shortCarpinusOrientalis                 = "carpinus-orientalis"
+	scienceCarpinusOrientalis               = "Carpinus orientalis"
+	shortCarpinusViminea                    = "carpinus-viminea"
+	scienceCarpinusViminea                  = "Carpinus viminea"
+	shortCaryaAlba                          = "carya-alba"
+	scienceCaryaAlba                        = "Carya alba"
+	shortCaryaCordiformis                   = "carya-cordiformis"
+	scienceCaryaCordiformis                 = "Carya cordiformis"
+	shortCaryaGlabra                        = "carya-glabra"
+	scienceCaryaGlabra                      = "Carya glabra"
+	shortCaryaOvata                         = "carya-ovata"
+	scienceCaryaOvata                       = "Carya ovata"
+	shortCaseariaCorymbosa                  = "casearia-corymbosa"
+	scienceCaseariaCorymbosa                = "Casearia corymbosa"
+	shortCaseariaJavitensis                 = "casearia-javitensis"
+	scienceCaseariaJavitensis               = "Casearia javitensis"
+	shortCastaneaSativa                     = "castanea-sativa"
+	scienceCastaneaSativa                   = "Castanea sativa"
+	shortCastanopsisCarlesii                = "castanopsis-carlesii"
+	scienceCastanopsisCarlesii              = "Castanopsis carlesii"
+	shortCastanopsisEyrei                   = "castanopsis-eyrei"
+	scienceCastanopsisEyrei                 = "Castanopsis eyrei"
+	shortCastanopsisFissa                   = "castanopsis-fissa"
+	scienceCastanopsisFissa                 = "Castanopsis fissa"
+	shortCastanopsisHainanensis             = "castanopsis-hainanensis"
+	scienceCastanopsisHainanensis           = "Castanopsis hainanensis"
+	shortCastanopsisIndica                  = "castanopsis-indica"
+	scienceCastanopsisIndica                = "Castanopsis indica"
+	shortCastanopsisTonkinensis             = "castanopsis-tonkinensis"
+	scienceCastanopsisTonkinensis           = "Castanopsis tonkinensis"
+	shortCecropiaFicifolia                  = "cecropia-ficifolia"
+	scienceCecropiaFicifolia                = "Cecropia ficifolia"
+	shortCecropiaPalmata                    = "cecropia-palmata"
+	scienceCecropiaPalmata                  = "Cecropia palmata"
+	shortCecropiaPeltata                    = "cecropia-peltata"
+	scienceCecropiaPeltata                  = "Cecropia peltata"
+	shortCeibaPentandra                     = "ceiba-pentandra"
+	scienceCeibaPentandra                   = "Ceiba pentandra"
+	shortCeltisJulianae                     = "celtis-julianae"
+	scienceCeltisJulianae                   = "Celtis julianae"
+	shortCeltisLaevigata                    = "celtis-laevigata"
+	scienceCeltisLaevigata                  = "Celtis laevigata"
+	shortCeltisMildbraedii                  = "celtis-mildbraedii"
+	scienceCeltisMildbraedii                = "Celtis mildbraedii"
+	shortCeltisOccidentalis                 = "celtis-occidentalis"
+	scienceCeltisOccidentalis               = "Celtis occidentalis"
+	shortCeltisSinensis                     = "celtis-sinensis"
+	scienceCeltisSinensis                   = "Celtis sinensis"
+	shortCercisCanadensis                   = "cercis-canadensis"
+	scienceCercisCanadensis                 = "Cercis canadensis"
+	shortChaparralBrush                     = "chaparral-brush"
+	shortChionanthusRamiflorus              = "chionanthus-ramiflorus"
+	scienceChionanthusRamiflorus            = "Chionanthus ramiflorus"
+	shortChloroleuconMangense               = "chloroleucon-mangense"
+	scienceChloroleuconMangense             = "Chloroleucon mangense"
+	shortCinnamomumBurmanni                 = "cinnamomum-burmanni"
+	scienceCinnamomumBurmanni               = "Cinnamomum burmanni"
+	shortCinnamomumPorrectum                = "cinnamomum-porrectum"
+	scienceCinnamomumPorrectum              = "Cinnamomum porrectum"
+	shortCinnamomumTsoi                     = "cinnamomum-tsoi"
+	scienceCinnamomumTsoi                   = "Cinnamomum tsoi"
+	shortCinnamomumValidinerve              = "cinnamomum-validinerve"
+	scienceCinnamomumValidinerve            = "Cinnamomum validinerve"
+	shortCleistanthusCaudatus               = "cleistanthus-caudatus"
+	scienceCleistanthusCaudatus             = "Cleistanthus caudatus"
+	shortCleistanthusSumatranus             = "cleistanthus-sumatranus"
+	scienceCleistanthusSumatranus           = "Cleistanthus sumatranus"
+	shortCoccolobaAcapulcensis              = "coccoloba-acapulcensis"
+	scienceCoccolobaAcapulcensis            = "Coccoloba acapulcensis"
+	shortCoccolobaCozumelensis              = "coccoloba-cozumelensis"
+	scienceCoccolobaCozumelensis            = "Coccoloba cozumelensis"
+	shortCoccolobaSpicata                   = "coccoloba-spicata"
+	scienceCoccolobaSpicata                 = "Coccoloba spicata"
+	shortCochlospermumVitifolium            = "cochlospermum-vitifolium"
+	scienceCochlospermumVitifolium          = "Cochlospermum vitifolium"
+	shortCoelocaryonPreussii                = "coelocaryon-preussii"
+	scienceCoelocaryonPreussii              = "Coelocaryon preussii"
+	shortColophospermumMopane               = "colophospermum-mopane"
+	scienceColophospermumMopane             = "Colophospermum mopane"
+	shortCombretumAdenogonium               = "combretum-adenogonium"
+	scienceCombretumAdenogonium             = "Combretum adenogonium"
+	shortCombretumCollinum                  = "combretum-collinum"
+	scienceCombretumCollinum                = "Combretum collinum"
+	shortCopaiferaReticulata                = "copaifera-reticulata"
+	scienceCopaiferaReticulata              = "Copaifera reticulata"
+	shortCordiaScabrifolia                  = "cordia-scabrifolia"
+	scienceCordiaScabrifolia                = "Cordia scabrifolia"
+	shortCorylusAvellana                    = "corylus-avellana"
+	scienceCorylusAvellana                  = "Corylus avellana"
+	shortCorymbiaPorrecta                   = "corymbia-porrecta"
+	scienceCorymbiaPorrecta                 = "Corymbia porrecta"
+	shortCouratariStellata                  = "couratari-stellata"
+	scienceCouratariStellata                = "Couratari stellata"
+	shortCrataegusAzarolus                  = "crataegus-azarolus"
+	scienceCrataegusAzarolus                = "Crataegus azarolus"
+	shortCrataegusMonogyna                  = "crataegus-monogyna"
+	scienceCrataegusMonogyna                = "Crataegus monogyna"
+	shortCratoxylumCochinchinense           = "cratoxylum-cochinchinense"
+	scienceCratoxylumCochinchinense         = "Cratoxylum cochinchinense"
+	shortCrotonGlabellus                    = "croton-glabellus"
+	scienceCrotonGlabellus                  = "Croton glabellus"
+	shortCrotonLaevigatus                   = "croton-laevigatus"
+	scienceCrotonLaevigatus                 = "Croton laevigatus"
+	shortCryptocaryaChinensis               = "cryptocarya-chinensis"
+	scienceCryptocaryaChinensis             = "Cryptocarya chinensis"
+	shortCryptocaryaChingii                 = "cryptocarya-chingii"
+	scienceCryptocaryaChingii               = "Cryptocarya chingii"
+	shortCryptocaryaConcinna                = "cryptocarya-concinna"
+	scienceCryptocaryaConcinna              = "Cryptocarya concinna"
+	shortCryptocaryaExfoliata               = "cryptocarya-exfoliata"
+	scienceCryptocaryaExfoliata             = "Cryptocarya exfoliata"
+	shortCtenolophonEnglerianus             = "ctenolophon-englerianus"
+	scienceCtenolophonEnglerianus           = "Ctenolophon englerianus"
+	shortDalbergiaHainanensis               = "dalbergia-hainanensis"
+	scienceDalbergiaHainanensis             = "Dalbergia hainanensis"
+	shortDalbergiaMelanoxylon               = "dalbergia-melanoxylon"
+	scienceDalbergiaMelanoxylon             = "Dalbergia melanoxylon"
+	shortDamburneyaAmbigens                 = "damburneya-ambigens"
+	scienceDamburneyaAmbigens               = "Damburneya ambigens"
+	shortDaphniphyllumPaxianum              = "daphniphyllum-paxianum"
+	scienceDaphniphyllumPaxianum            = "Daphniphyllum paxianum"
+	shortDaphniphyllumPentandrum            = "daphniphyllum-pentandrum"
+	scienceDaphniphyllumPentandrum          = "Daphniphyllum pentandrum"
+	shortDecaspermumMontanum                = "decaspermum-montanum"
+	scienceDecaspermumMontanum              = "Decaspermum montanum"
+	shortDendrocnideElliptica               = "dendrocnide-elliptica"
+	scienceDendrocnideElliptica             = "Dendrocnide elliptica"
+	shortDendropanaxArboreus                = "dendropanax-arboreus"
+	scienceDendropanaxArboreus              = "Dendropanax arboreus"
+	shortDendrosenecioKilimanjari           = "dendrosenecio-kilimanjari"
+	scienceDendrosenecioKilimanjari         = "Dendrosenecio kilimanjari"
+	shortDialiumGuianense                   = "dialium-guianense"
+	scienceDialiumGuianense                 = "Dialium guianense"
+	shortDichostemmaGlaucescens             = "dichostemma-glaucescens"
+	scienceDichostemmaGlaucescens           = "Dichostemma glaucescens"
+	shortDilleniaTurbinata                  = "dillenia-turbinata"
+	scienceDilleniaTurbinata                = "Dillenia turbinata"
+	shortDimocarpusLongan                   = "dimocarpus-longan"
+	scienceDimocarpusLongan                 = "Dimocarpus longan"
+	shortDiospyrosBatocana                  = "diospyros-batocana"
+	scienceDiospyrosBatocana                = "Diospyros batocana"
+	shortDiospyrosBipindensis               = "diospyros-bipindensis"
+	scienceDiospyrosBipindensis             = "Diospyros bipindensis"
+	shortDiospyrosEriantha                  = "diospyros-eriantha"
+	scienceDiospyrosEriantha                = "Diospyros eriantha"
+	shortDiospyrosHainanensis               = "diospyros-hainanensis"
+	scienceDiospyrosHainanensis             = "Diospyros hainanensis"
+	shortDiospyrosHowii                     = "diospyros-howii"
+	scienceDiospyrosHowii                   = "Diospyros howii"
+	shortDiospyrosIturensis                 = "diospyros-iturensis"
+	scienceDiospyrosIturensis               = "Diospyros iturensis"
+	shortDiospyrosLotus                     = "diospyros-lotus"
+	scienceDiospyrosLotus                   = "Diospyros lotus"
+	shortDiospyrosStrigosa                  = "diospyros-strigosa"
+	scienceDiospyrosStrigosa                = "Diospyros strigosa"
+	shortDiospyrosTetrasperma               = "diospyros-tetrasperma"
+	scienceDiospyrosTetrasperma             = "Diospyros tetrasperma"
+	shortDiospyrosYucatanensis              = "diospyros-yucatanensis"
+	scienceDiospyrosYucatanensis            = "Diospyros yucatanensis"
+	shortDiplorhynchusCondylocarpon         = "diplorhynchus-condylocarpon"
+	scienceDiplorhynchusCondylocarpon       = "Diplorhynchus condylocarpon"
+	shortDiplosporaDubia                    = "diplospora-dubia"
+	scienceDiplosporaDubia                  = "Diplospora dubia"
+	shortDipterocarpusIndicus               = "dipterocarpus-indicus"
+	scienceDipterocarpusIndicus             = "Dipterocarpus indicus"
+	shortDipteryxOleifera                   = "dipteryx-oleifera"
+	scienceDipteryxOleifera                 = "Dipteryx oleifera"
+	shortDryobalanopsLanceolata             = "dryobalanops-lanceolata"
+	scienceDryobalanopsLanceolata           = "Dryobalanops lanceolata"
+	shortDrypetesLateriflora                = "drypetes-lateriflora"
+	scienceDrypetesLateriflora              = "Drypetes lateriflora"
+	shortDrypetesLeonensis                  = "drypetes-leonensis"
+	scienceDrypetesLeonensis                = "Drypetes leonensis"
+	shortDrypetesVenusta                    = "drypetes-venusta"
+	scienceDrypetesVenusta                  = "Drypetes venusta"
+	shortDubosciaMacrocarpa                 = "duboscia-macrocarpa"
+	scienceDubosciaMacrocarpa               = "Duboscia macrocarpa"
+	shortDurioZibethinus                    = "durio-zibethinus"
+	scienceDurioZibethinus                  = "Durio zibethinus"
+	shortElaeocarpusDubius                  = "elaeocarpus-dubius"
+	scienceElaeocarpusDubius                = "Elaeocarpus dubius"
+	shortElaeocarpusSylvestris              = "elaeocarpus-sylvestris"
+	scienceElaeocarpusSylvestris            = "Elaeocarpus sylvestris"
+	shortEndlicheriaRuforamula              = "endlicheria-ruforamula"
+	scienceEndlicheriaRuforamula            = "Endlicheria ruforamula"
+	shortEndopleuraUchi                     = "endopleura-uchi"
+	scienceEndopleuraUchi                   = "Endopleura uchi"
+	shortEndospermumChinense                = "endospermum-chinense"
+	scienceEndospermumChinense              = "Endospermum chinense"
+	shortEngelhardiaRoxburghiana            = "engelhardia-roxburghiana"
+	scienceEngelhardiaRoxburghiana          = "Engelhardia roxburghiana"
+	shortEntandrophragmaCylindricum         = "entandrophragma-cylindricum"
+	scienceEntandrophragmaCylindricum       = "Entandrophragma cylindricum"
+	shortEperuaBijuga                       = "eperua-bijuga"
+	scienceEperuaBijuga                     = "Eperua bijuga"
+	shortEricaArborea                       = "erica-arborea"
+	scienceEricaArborea                     = "Erica arborea"
+	shortEricaExcelsa                       = "erica-excelsa"
+	scienceEricaExcelsa                     = "Erica excelsa"
+	shortEricaTrimera                       = "erica-trimera"
+	scienceEricaTrimera                     = "Erica trimera"
+	shortEriobotryaDeflexa                  = "eriobotrya-deflexa"
+	scienceEriobotryaDeflexa                = "Eriobotrya deflexa"
+	shortErythrophleumAfricanum             = "erythrophleum-africanum"
+	scienceErythrophleumAfricanum           = "Erythrophleum africanum"
+	shortErythrophleumChlorostachys         = "erythrophleum-chlorostachys"
+	scienceErythrophleumChlorostachys       = "Erythrophleum chlorostachys"
+	shortErythroxylumRotundifolium          = "erythroxylum-rotundifolium"
+	scienceErythroxylumRotundifolium        = "Erythroxylum rotundifolium"
+	shortEschweileraAmazonica               = "eschweilera-amazonica"
+	scienceEschweileraAmazonica             = "Eschweilera amazonica"
+	shortEschweileraCoriacea                = "eschweilera-coriacea"
+	scienceEschweileraCoriacea              = "Eschweilera coriacea"
+	shortEschweileraOvata                   = "eschweilera-ovata"
+	scienceEschweileraOvata                 = "Eschweilera ovata"
+	shortEschweileraParviflora              = "eschweilera-parviflora"
+	scienceEschweileraParviflora            = "Eschweilera parviflora"
+	shortEsenbeckiaPentaphylla              = "esenbeckia-pentaphylla"
+	scienceEsenbeckiaPentaphylla            = "Esenbeckia pentaphylla"
+	shortEucalyptusCamaldulensis            = "eucalyptus-camaldulensis"
+	scienceEucalyptusCamaldulensis          = "Eucalyptus camaldulensis"
+	shortEucalyptusGlobulus                 = "eucalyptus-globulus"
+	scienceEucalyptusGlobulus               = "Eucalyptus globulus"
+	shortEucalyptusGomphocephala            = "eucalyptus-gomphocephala"
+	scienceEucalyptusGomphocephala          = "Eucalyptus gomphocephala"
+	shortEucalyptusGrandis                  = "eucalyptus-grandis"
+	scienceEucalyptusGrandis                = "Eucalyptus grandis"
+	shortEucalyptusMiniata                  = "eucalyptus-miniata"
+	scienceEucalyptusMiniata                = "Eucalyptus miniata"
+	shortEucalyptusNitens                   = "eucalyptus-nitens"
+	scienceEucalyptusNitens                 = "Eucalyptus nitens"
+	shortEucalyptusTetrodonta               = "eucalyptus-tetrodonta"
+	scienceEucalyptusTetrodonta             = "Eucalyptus tetrodonta"
+	shortEucalyptusViminalis                = "eucalyptus-viminalis"
+	scienceEucalyptusViminalis              = "Eucalyptus viminalis"
+	shortEuplassaInaequalis                 = "euplassa-inaequalis"
+	scienceEuplassaInaequalis               = "Euplassa inaequalis"
+	shortEuryaCiliata                       = "eurya-ciliata"
+	scienceEuryaCiliata                     = "Eurya ciliata"
+	shortEuryaNitida                        = "eurya-nitida"
+	scienceEuryaNitida                      = "Eurya nitida"
+	shortEusideroxylonZwageri               = "eusideroxylon-zwageri"
+	scienceEusideroxylonZwageri             = "Eusideroxylon zwageri"
+	shortExostemaCaribaeum                  = "exostema-caribaeum"
+	scienceExostemaCaribaeum                = "Exostema caribaeum"
+	shortExotheaPaniculata                  = "exothea-paniculata"
+	scienceExotheaPaniculata                = "Exothea paniculata"
+	shortFagraeaFragrans                    = "fagraea-fragrans"
+	scienceFagraeaFragrans                  = "Fagraea fragrans"
+	shortFagusGrandifolia                   = "fagus-grandifolia"
+	scienceFagusGrandifolia                 = "Fagus grandifolia"
+	shortFagusLucida                        = "fagus-lucida"
+	scienceFagusLucida                      = "Fagus lucida"
+	shortFagusOrientalis                    = "fagus-orientalis"
+	scienceFagusOrientalis                  = "Fagus orientalis"
+	shortFagusSylvatica                     = "fagus-sylvatica"
+	scienceFagusSylvatica                   = "Fagus sylvatica"
+	shortFalcatariaMoluccana                = "falcataria-moluccana"
+	scienceFalcatariaMoluccana              = "Falcataria moluccana"
+	shortFicusAuriculata                    = "ficus-auriculata"
+	scienceFicusAuriculata                  = "Ficus auriculata"
+	shortFicusEsquiroliana                  = "ficus-esquiroliana"
+	scienceFicusEsquiroliana                = "Ficus esquiroliana"
+	shortFicusFistulosa                     = "ficus-fistulosa"
+	scienceFicusFistulosa                   = "Ficus fistulosa"
+	shortFicusHispida                       = "ficus-hispida"
+	scienceFicusHispida                     = "Ficus hispida"
+	shortFicusLangkokensis                  = "ficus-langkokensis"
+	scienceFicusLangkokensis                = "Ficus langkokensis"
+	shortFicusVasculosa                     = "ficus-vasculosa"
+	scienceFicusVasculosa                   = "Ficus vasculosa"
+	shortFraxinusAmericana                  = "fraxinus-americana"
+	scienceFraxinusAmericana                = "Fraxinus americana"
+	shortFraxinusAngustifolia               = "fraxinus-angustifolia"
+	scienceFraxinusAngustifolia             = "Fraxinus angustifolia"
+	shortFraxinusExcelsior                  = "fraxinus-excelsior"
+	scienceFraxinusExcelsior                = "Fraxinus excelsior"
+	shortFraxinusNigra                      = "fraxinus-nigra"
+	scienceFraxinusNigra                    = "Fraxinus nigra"
+	shortFraxinusOrnus                      = "fraxinus-ornus"
+	scienceFraxinusOrnus                    = "Fraxinus ornus"
+	shortFraxinusPennsylvanica              = "fraxinus-pennsylvanica"
+	scienceFraxinusPennsylvanica            = "Fraxinus pennsylvanica"
+	shortFuchsiaMagellanica                 = "fuchsia-magellanica"
+	scienceFuchsiaMagellanica               = "Fuchsia magellanica"
+	shortFuntumiaElastica                   = "funtumia-elastica"
+	scienceFuntumiaElastica                 = "Funtumia elastica"
+	shortGalinieraSaxifraga                 = "galiniera-saxifraga"
+	scienceGalinieraSaxifraga               = "Galiniera saxifraga"
+	shortGarciniaOblongifolia               = "garcinia-oblongifolia"
+	scienceGarciniaOblongifolia             = "Garcinia oblongifolia"
+	shortGarciniaPunctata                   = "garcinia-punctata"
+	scienceGarciniaPunctata                 = "Garcinia punctata"
+	shortGilbertiodendronDewevrei           = "gilbertiodendron-dewevrei"
+	scienceGilbertiodendronDewevrei         = "Gilbertiodendron dewevrei"
+	shortGironnieraSubaequalis              = "gironniera-subaequalis"
+	scienceGironnieraSubaequalis            = "Gironniera subaequalis"
+	shortGleditsiaTriacanthos               = "gleditsia-triacanthos"
+	scienceGleditsiaTriacanthos             = "Gleditsia triacanthos"
+	shortGlochidionSphaerogynum             = "glochidion-sphaerogynum"
+	scienceGlochidionSphaerogynum           = "Glochidion sphaerogynum"
+	shortGlochidionWrightii                 = "glochidion-wrightii"
+	scienceGlochidionWrightii               = "Glochidion wrightii"
+	shortGonocaryumLobbianum                = "gonocaryum-lobbianum"
+	scienceGonocaryumLobbianum              = "Gonocaryum lobbianum"
+	shortGreenwayodendronSuaveolens         = "greenwayodendron-suaveolens"
+	scienceGreenwayodendronSuaveolens       = "Greenwayodendron suaveolens"
+	shortGrevilleaRobusta                   = "grevillea-robusta"
+	scienceGrevilleaRobusta                 = "Grevillea robusta"
+	shortGrewiaChungii                      = "grewia-chungii"
+	scienceGrewiaChungii                    = "Grewia chungii"
+	shortGrosseraMacrantha                  = "grossera-macrantha"
+	scienceGrosseraMacrantha                = "Grossera macrantha"
+	shortGuareaGlabra                       = "guarea-glabra"
+	scienceGuareaGlabra                     = "Guarea glabra"
+	shortGuareaGuidonia                     = "guarea-guidonia"
+	scienceGuareaGuidonia                   = "Guarea guidonia"
+	shortGuatteriaSchomburgkiana            = "guatteria-schomburgkiana"
+	scienceGuatteriaSchomburgkiana          = "Guatteria schomburgkiana"
+	shortGuettardaCombsii                   = "guettarda-combsii"
+	scienceGuettardaCombsii                 = "Guettarda combsii"
+	shortGuettardaElliptica                 = "guettarda-elliptica"
+	scienceGuettardaElliptica               = "Guettarda elliptica"
+	shortGuibourtiaColeosperma              = "guibourtia-coleosperma"
+	scienceGuibourtiaColeosperma            = "Guibourtia coleosperma"
+	shortGymnanthesLucida                   = "gymnanthes-lucida"
+	scienceGymnanthesLucida                 = "Gymnanthes lucida"
+	shortGymnopodiumFloribundum             = "gymnopodium-floribundum"
+	scienceGymnopodiumFloribundum           = "Gymnopodium floribundum"
+	shortHanceaHookeriana                   = "hancea-hookeriana"
+	scienceHanceaHookeriana                 = "Hancea hookeriana"
+	shortHanceaPenangensis                  = "hancea-penangensis"
+	scienceHanceaPenangensis                = "Hancea penangensis"
+	shortHavardiaCampylacantha              = "havardia-campylacantha"
+	scienceHavardiaCampylacantha            = "Havardia campylacantha"
+	shortHeinseniaDiervilleoides            = "heinsenia-diervilleoides"
+	scienceHeinseniaDiervilleoides          = "Heinsenia diervilleoides"
+	shortHeliciaFormosana                   = "helicia-formosana"
+	scienceHeliciaFormosana                 = "Helicia formosana"
+	shortHeliciaHainanensis                 = "helicia-hainanensis"
+	scienceHeliciaHainanensis               = "Helicia hainanensis"
+	shortHeritieraParvifolia                = "heritiera-parvifolia"
+	scienceHeritieraParvifolia              = "Heritiera parvifolia"
+	shortHeveaBrasiliensis                  = "hevea-brasiliensis"
+	scienceHeveaBrasiliensis                = "Hevea brasiliensis"
+	shortHippocrateaVolubilis               = "hippocratea-volubilis"
+	scienceHippocrateaVolubilis             = "Hippocratea volubilis"
+	shortHomaliumCeylanicum                 = "homalium-ceylanicum"
+	scienceHomaliumCeylanicum               = "Homalium ceylanicum"
+	shortHopeaReticulata                    = "hopea-reticulata"
+	scienceHopeaReticulata                  = "Hopea reticulata"
+	shortHuberanthaCerasoides               = "huberantha-cerasoides"
+	scienceHuberanthaCerasoides             = "Huberantha cerasoides"
+	shortHumboldtiaBrunonis                 = "humboldtia-brunonis"
+	scienceHumboldtiaBrunonis               = "Humboldtia brunonis"
+	shortHunteriaZeylanica                  = "hunteria-zeylanica"
+	scienceHunteriaZeylanica                = "Hunteria zeylanica"
+	shortIlexChinensis                      = "ilex-chinensis"
+	scienceIlexChinensis                    = "Ilex chinensis"
+	shortIlexMitis                          = "ilex-mitis"
+	scienceIlexMitis                        = "Ilex mitis"
+	shortIlliciumTernstroemioides           = "illicium-ternstroemioides"
+	scienceIlliciumTernstroemioides         = "Illicium ternstroemioides"
+	shortIngaAlba                           = "inga-alba"
+	scienceIngaAlba                         = "Inga alba"
+	shortIngaSemialata                      = "inga-semialata"
+	scienceIngaSemialata                    = "Inga semialata"
+	shortIngaThibaudiana                    = "inga-thibaudiana"
+	scienceIngaThibaudiana                  = "Inga thibaudiana"
+	shortIxonanthesReticulata               = "ixonanthes-reticulata"
+	scienceIxonanthesReticulata             = "Ixonanthes reticulata"
+	shortJacarandaCopaia                    = "jacaranda-copaia"
+	scienceJacarandaCopaia                  = "Jacaranda copaia"
+	shortJatrophaGaumeri                    = "jatropha-gaumeri"
+	scienceJatrophaGaumeri                  = "Jatropha gaumeri"
+	shortJoshuaTree                         = "joshua-tree"
+	shortJuglansNigra                       = "juglans-nigra"
+	scienceJuglansNigra                     = "Juglans nigra"
+	shortJuglansRegia                       = "juglans-regia"
+	scienceJuglansRegia                     = "Juglans regia"
+	shortJulbernardiaGlobiflora             = "julbernardia-globiflora"
+	scienceJulbernardiaGlobiflora           = "Julbernardia globiflora"
+	shortJulbernardiaPaniculata             = "julbernardia-paniculata"
+	scienceJulbernardiaPaniculata           = "Julbernardia paniculata"
+	shortKandeliaObovata                    = "kandelia-obovata"
+	scienceKandeliaObovata                  = "Kandelia obovata"
+	shortKnemaAshtonii                      = "knema-ashtonii"
+	scienceKnemaAshtonii                    = "Knema ashtonii"
+	shortKnemaAttenuata                     = "knema-attenuata"
+	scienceKnemaAttenuata                   = "Knema attenuata"
+	shortKoilodepasHainanense               = "koilodepas-hainanense"
+	scienceKoilodepasHainanense             = "Koilodepas hainanense"
+	shortKunzeaEricoides                    = "kunzea-ericoides"
+	scienceKunzeaEricoides                  = "Kunzea ericoides"
+	shortLaetiaProcera                      = "laetia-procera"
+	scienceLaetiaProcera                    = "Laetia procera"
+	shortLagunculariaRacemosa               = "laguncularia-racemosa"
+	scienceLagunculariaRacemosa             = "Laguncularia racemosa"
+	shortLanneaCoromandelica                = "lannea-coromandelica"
+	scienceLanneaCoromandelica              = "Lannea coromandelica"
+	shortLanneaSchimperi                    = "lannea-schimperi"
+	scienceLanneaSchimperi                  = "Lannea schimperi"
+	shortLansiumParasiticum                 = "lansium-parasiticum"
+	scienceLansiumParasiticum               = "Lansium parasiticum"
+	shortLecythisIdatimon                   = "lecythis-idatimon"
+	scienceLecythisIdatimon                 = "Lecythis idatimon"
+	shortLecythisLurida                     = "lecythis-lurida"
+	scienceLecythisLurida                   = "Lecythis lurida"
+	shortLeiospermumRacemosum               = "leiospermum-racemosum"
+	scienceLeiospermumRacemosum             = "Leiospermum racemosum"
+	shortLeplaeaThompsonii                  = "leplaea-thompsonii"
+	scienceLeplaeaThompsonii                = "Leplaea thompsonii"
+	shortLicaniaCanescens                   = "licania-canescens"
+	scienceLicaniaCanescens                 = "Licania canescens"
+	shortLicaniaGuianensis                  = "licania-guianensis"
+	scienceLicaniaGuianensis                = "Licania guianensis"
+	shortLicaniaOctandra                    = "licania-octandra"
+	scienceLicaniaOctandra                  = "Licania octandra"
+	shortLigustrumLucidum                   = "ligustrum-lucidum"
+	scienceLigustrumLucidum                 = "Ligustrum lucidum"
+	shortLinderaGlauca                      = "lindera-glauca"
+	scienceLinderaGlauca                    = "Lindera glauca"
+	shortLinderaKwangtungensis              = "lindera-kwangtungensis"
+	scienceLinderaKwangtungensis            = "Lindera kwangtungensis"
+	shortLiquidambarFormosana               = "liquidambar-formosana"
+	scienceLiquidambarFormosana             = "Liquidambar formosana"
+	shortLiquidambarStyraciflua             = "liquidambar-styraciflua"
+	scienceLiquidambarStyraciflua           = "Liquidambar styraciflua"
+	shortLiriodendronTulipifera             = "liriodendron-tulipifera"
+	scienceLiriodendronTulipifera           = "Liriodendron tulipifera"
+	shortLitchiChinensis                    = "litchi-chinensis"
+	scienceLitchiChinensis                  = "Litchi chinensis"
+	shortLithocarpusAmygdalifolius          = "lithocarpus-amygdalifolius"
+	scienceLithocarpusAmygdalifolius        = "Lithocarpus amygdalifolius"
+	shortLithocarpusCaudatilimbus           = "lithocarpus-caudatilimbus"
+	scienceLithocarpusCaudatilimbus         = "Lithocarpus caudatilimbus"
+	shortLithocarpusCorneus                 = "lithocarpus-corneus"
+	scienceLithocarpusCorneus               = "Lithocarpus corneus"
+	shortLithocarpusElmerrillii             = "lithocarpus-elmerrillii"
+	scienceLithocarpusElmerrillii           = "Lithocarpus elmerrillii"
+	shortLithocarpusHandelianus             = "lithocarpus-handelianus"
+	scienceLithocarpusHandelianus           = "Lithocarpus handelianus"
+	shortLithocarpusSilvicolarum            = "lithocarpus-silvicolarum"
+	scienceLithocarpusSilvicolarum          = "Lithocarpus silvicolarum"
+	shortLitseaBaviensis                    = "litsea-baviensis"
+	scienceLitseaBaviensis                  = "Litsea baviensis"
+	shortLitseaElongata                     = "litsea-elongata"
+	scienceLitseaElongata                   = "Litsea elongata"
+	shortLitseaVariabilis                   = "litsea-variabilis"
+	scienceLitseaVariabilis                 = "Litsea variabilis"
+	shortLonchocarpusGuatemalensis          = "lonchocarpus-guatemalensis"
+	scienceLonchocarpusGuatemalensis        = "Lonchocarpus guatemalensis"
+	shortLonchocarpusLongistylus            = "lonchocarpus-longistylus"
+	scienceLonchocarpusLongistylus          = "Lonchocarpus longistylus"
+	shortLonchocarpusRugosus                = "lonchocarpus-rugosus"
+	scienceLonchocarpusRugosus              = "Lonchocarpus rugosus"
+	shortLueheaCandida                      = "luehea-candida"
+	scienceLueheaCandida                    = "Luehea candida"
+	shortLueheaSpeciosa                     = "luehea-speciosa"
+	scienceLueheaSpeciosa                   = "Luehea speciosa"
+	shortLysilomaDivaricatum                = "lysiloma-divaricatum"
+	scienceLysilomaDivaricatum              = "Lysiloma divaricatum"
+	shortLysilomaLatisiliquum               = "lysiloma-latisiliquum"
+	scienceLysilomaLatisiliquum             = "Lysiloma latisiliquum"
+	shortMacarangaBarteri                   = "macaranga-barteri"
+	scienceMacarangaBarteri                 = "Macaranga barteri"
+	shortMacarangaDenticulata               = "macaranga-denticulata"
+	scienceMacarangaDenticulata             = "Macaranga denticulata"
+	shortMacarangaGigantea                  = "macaranga-gigantea"
+	scienceMacarangaGigantea                = "Macaranga gigantea"
+	shortMacarangaHypoleuca                 = "macaranga-hypoleuca"
+	scienceMacarangaHypoleuca               = "Macaranga hypoleuca"
+	shortMacarangaKilimanjarica             = "macaranga-kilimanjarica"
+	scienceMacarangaKilimanjarica           = "Macaranga kilimanjarica"
+	shortMacarangaPearsonii                 = "macaranga-pearsonii"
+	scienceMacarangaPearsonii               = "Macaranga pearsonii"
+	shortMacarangaSampsonii                 = "macaranga-sampsonii"
+	scienceMacarangaSampsonii               = "Macaranga sampsonii"
+	shortMacarangaSpinosa                   = "macaranga-spinosa"
+	scienceMacarangaSpinosa                 = "Macaranga spinosa"
+	shortMachaoniaLindeniana                = "machaonia-lindeniana"
+	scienceMachaoniaLindeniana              = "Machaonia lindeniana"
+	shortMachilusChinensis                  = "machilus-chinensis"
+	scienceMachilusChinensis                = "Machilus chinensis"
+	shortMachilusCicatricosa                = "machilus-cicatricosa"
+	scienceMachilusCicatricosa              = "Machilus cicatricosa"
+	shortMachilusMonticola                  = "machilus-monticola"
+	scienceMachilusMonticola                = "Machilus monticola"
+	shortMachilusPomifera                   = "machilus-pomifera"
+	scienceMachilusPomifera                 = "Machilus pomifera"
+	shortMaclurodendronOligophlebium        = "maclurodendron-oligophlebium"
+	scienceMaclurodendronOligophlebium      = "Maclurodendron oligophlebium"
+	shortMagnoliaFordiana                   = "magnolia-fordiana"
+	scienceMagnoliaFordiana                 = "Magnolia fordiana"
+	shortMallotusPaniculatus                = "mallotus-paniculatus"
+	scienceMallotusPaniculatus              = "Mallotus paniculatus"
+	shortMallotusWrayi                      = "mallotus-wrayi"
+	scienceMallotusWrayi                    = "Mallotus wrayi"
+	shortMalpighiaEmarginata                = "malpighia-emarginata"
+	scienceMalpighiaEmarginata              = "Malpighia emarginata"
+	shortMalpighiaGlabra                    = "malpighia-glabra"
+	scienceMalpighiaGlabra                  = "Malpighia glabra"
+	shortMangiferaIndica                    = "mangifera-indica"
+	scienceMangiferaIndica                  = "Mangifera indica"
+	shortManilkaraBidentata                 = "manilkara-bidentata"
+	scienceManilkaraBidentata               = "Manilkara bidentata"
+	shortManilkaraHuberi                    = "manilkara-huberi"
+	scienceManilkaraHuberi                  = "Manilkara huberi"
+	shortManilkaraMabokeensis               = "manilkara-mabokeensis"
+	scienceManilkaraMabokeensis             = "Manilkara mabokeensis"
+	shortManilkaraZapota                    = "manilkara-zapota"
+	scienceManilkaraZapota                  = "Manilkara zapota"
+	shortManzanita                          = "manzanita"
+	shortMarkhamiaLutea                     = "markhamia-lutea"
+	scienceMarkhamiaLutea                   = "Markhamia lutea"
+	shortMarkhamiaStipulata                 = "markhamia-stipulata"
+	scienceMarkhamiaStipulata               = "Markhamia stipulata"
+	shortMarquesiaMacroura                  = "marquesia-macroura"
+	scienceMarquesiaMacroura                = "Marquesia macroura"
+	shortMelicoccusOliviformis              = "melicoccus-oliviformis"
+	scienceMelicoccusOliviformis            = "Melicoccus oliviformis"
+	shortMelicopePteleifolia                = "melicope-pteleifolia"
+	scienceMelicopePteleifolia              = "Melicope pteleifolia"
+	shortMeliosmaAngustifolia               = "meliosma-angustifolia"
+	scienceMeliosmaAngustifolia             = "Meliosma angustifolia"
+	shortMeliosmaOldhamii                   = "meliosma-oldhamii"
+	scienceMeliosmaOldhamii                 = "Meliosma oldhamii"
+	shortMemecylonLigustrifolium            = "memecylon-ligustrifolium"
+	scienceMemecylonLigustrifolium          = "Memecylon ligustrifolium"
+	shortMesuaFerrea                        = "mesua-ferrea"
+	scienceMesuaFerrea                      = "Mesua ferrea"
+	shortMetopiumBrownei                    = "metopium-brownei"
+	scienceMetopiumBrownei                  = "Metopium brownei"
+	shortMetrosiderosPolymorpha             = "metrosideros-polymorpha"
+	scienceMetrosiderosPolymorpha           = "Metrosideros polymorpha"
+	shortMicrocosPaniculata                 = "microcos-paniculata"
+	scienceMicrocosPaniculata               = "Microcos paniculata"
+	shortMimosaBahamensis                   = "mimosa-bahamensis"
+	scienceMimosaBahamensis                 = "Mimosa bahamensis"
+	shortMimosaEurycarpa                    = "mimosa-eurycarpa"
+	scienceMimosaEurycarpa                  = "Mimosa eurycarpa"
+	shortMimosaTenuiflora                   = "mimosa-tenuiflora"
+	scienceMimosaTenuiflora                 = "Mimosa tenuiflora"
+	shortMischocarpusSundaicus              = "mischocarpus-sundaicus"
+	scienceMischocarpusSundaicus            = "Mischocarpus sundaicus"
+	shortMyrciaSplendens                    = "myrcia-splendens"
+	scienceMyrciaSplendens                  = "Myrcia splendens"
+	shortMyristicaDactyloides               = "myristica-dactyloides"
+	scienceMyristicaDactyloides             = "Myristica dactyloides"
+	shortMyrsineSeguinii                    = "myrsine-seguinii"
+	scienceMyrsineSeguinii                  = "Myrsine seguinii"
+	shortNectandraCuspidata                 = "nectandra-cuspidata"
+	scienceNectandraCuspidata               = "Nectandra cuspidata"
+	shortNeeaOppositifolia                  = "neea-oppositifolia"
+	scienceNeeaOppositifolia                = "Neea oppositifolia"
+	shortNeeaPsychotrioides                 = "neea-psychotrioides"
+	scienceNeeaPsychotrioides               = "Neea psychotrioides"
+	shortNeolitseaOblongifolia              = "neolitsea-oblongifolia"
+	scienceNeolitseaOblongifolia            = "Neolitsea oblongifolia"
+	shortNeomillspaughiaEmarginata          = "neomillspaughia-emarginata"
+	scienceNeomillspaughiaEmarginata        = "Neomillspaughia emarginata"
+	shortNepheliumRamboutanAke              = "nephelium-ramboutan-ake"
+	scienceNepheliumRamboutanAke            = "Nephelium ramboutan-ake"
+	shortNesogordoniaKabingaensis           = "nesogordonia-kabingaensis"
+	scienceNesogordoniaKabingaensis         = "Nesogordonia kabingaensis"
+	shortNothofagusFusca                    = "nothofagus-fusca"
+	scienceNothofagusFusca                  = "Nothofagus fusca"
+	shortNothofagusMenziesii                = "nothofagus-menziesii"
+	scienceNothofagusMenziesii              = "Nothofagus menziesii"
+	shortNothofagusSolandri                 = "nothofagus-solandri"
+	scienceNothofagusSolandri               = "Nothofagus solandri"
+	shortNothopegiaBeddomei                 = "nothopegia-beddomei"
+	scienceNothopegiaBeddomei               = "Nothopegia beddomei"
+	shortNyssaSinensis                      = "nyssa-sinensis"
+	scienceNyssaSinensis                    = "Nyssa sinensis"
+	shortNyssaSylvatica                     = "nyssa-sylvatica"
+	scienceNyssaSylvatica                   = "Nyssa sylvatica"
+	shortOcoteaUsambarensis                 = "ocotea-usambarensis"
+	scienceOcoteaUsambarensis               = "Ocotea usambarensis"
+	shortOcoteaWhitei                       = "ocotea-whitei"
+	scienceOcoteaWhitei                     = "Ocotea whitei"
+	shortOleaHainanensis                    = "olea-hainanensis"
+	scienceOleaHainanensis                  = "Olea hainanensis"
+	shortOrmosiaBalansae                    = "ormosia-balansae"
+	scienceOrmosiaBalansae                  = "Ormosia balansae"
+	shortOrmosiaPinnata                     = "ormosia-pinnata"
+	scienceOrmosiaPinnata                   = "Ormosia pinnata"
+	shortOstryaCarpinifolia                 = "ostrya-carpinifolia"
+	scienceOstryaCarpinifolia               = "Ostrya carpinifolia"
+	shortOstryaVirginiana                   = "ostrya-virginiana"
+	scienceOstryaVirginiana                 = "Ostrya virginiana"
+	shortOxandraGuatemalensis               = "oxandra-guatemalensis"
+	scienceOxandraGuatemalensis             = "Oxandra guatemalensis"
+	shortOzoroaInsignis                     = "ozoroa-insignis"
+	scienceOzoroaInsignis                   = "Ozoroa insignis"
+	shortPalaquiumEllipticum                = "palaquium-ellipticum"
+	sciencePalaquiumEllipticum              = "Palaquium ellipticum"
+	shortPalaquiumPseudorostratum           = "palaquium-pseudorostratum"
+	sciencePalaquiumPseudorostratum         = "Palaquium pseudorostratum"
+	shortPancoviaLaurentii                  = "pancovia-laurentii"
+	sciencePancoviaLaurentii                = "Pancovia laurentii"
+	shortPandaOleosa                        = "panda-oleosa"
+	sciencePandaOleosa                      = "Panda oleosa"
+	shortPandanusTectorius                  = "pandanus-tectorius"
+	sciencePandanusTectorius                = "Pandanus tectorius"
+	shortParashoreaMalaanonan               = "parashorea-malaanonan"
+	scienceParashoreaMalaanonan             = "Parashorea malaanonan"
+	shortParashoreaTomentella               = "parashorea-tomentella"
+	scienceParashoreaTomentella             = "Parashorea tomentella"
+	shortPausinystaliaMacroceras            = "pausinystalia-macroceras"
+	sciencePausinystaliaMacroceras          = "Pausinystalia macroceras"
+	shortPentaclethraMacrophylla            = "pentaclethra-macrophylla"
+	sciencePentaclethraMacrophylla          = "Pentaclethra macrophylla"
+	shortPentaphylaxEuryoides               = "pentaphylax-euryoides"
+	sciencePentaphylaxEuryoides             = "Pentaphylax euryoides"
+	shortPerseaGamblei                      = "persea-gamblei"
+	sciencePerseaGamblei                    = "Persea gamblei"
+	shortPetersianthusMacrocarpus           = "petersianthus-macrocarpus"
+	sciencePetersianthusMacrocarpus         = "Petersianthus macrocarpus"
+	shortPhilenopteraNelsii                 = "philenoptera-nelsii"
+	sciencePhilenopteraNelsii               = "Philenoptera nelsii"
+	shortPhoebeHungmoensis                  = "phoebe-hungmoensis"
+	sciencePhoebeHungmoensis                = "Phoebe hungmoensis"
+	shortPhoebeTavoyana                     = "phoebe-tavoyana"
+	sciencePhoebeTavoyana                   = "Phoebe tavoyana"
+	shortPhyllostylonRhamnoides             = "phyllostylon-rhamnoides"
+	sciencePhyllostylonRhamnoides           = "Phyllostylon rhamnoides"
+	shortPiscidiaPiscipula                  = "piscidia-piscipula"
+	sciencePiscidiaPiscipula                = "Piscidia piscipula"
+	shortPisoniaAlbida                      = "pisonia-albida"
+	sciencePisoniaAlbida                    = "Pisonia albida"
+	shortPistaciaAtlantica                  = "pistacia-atlantica"
+	sciencePistaciaAtlantica                = "Pistacia atlantica"
+	shortPlatanusOrientalis                 = "platanus-orientalis"
+	sciencePlatanusOrientalis               = "Platanus orientalis"
+	shortPlatymisciumYucatanum              = "platymiscium-yucatanum"
+	sciencePlatymisciumYucatanum            = "Platymiscium yucatanum"
+	shortPleradenophoraTuerckheimiana       = "pleradenophora-tuerckheimiana"
+	sciencePleradenophoraTuerckheimiana     = "Pleradenophora tuerckheimiana"
+	shortPoeppigiaProcera                   = "poeppigia-procera"
+	sciencePoeppigiaProcera                 = "Poeppigia procera"
+	shortPolyosmaCambodiana                 = "polyosma-cambodiana"
+	sciencePolyosmaCambodiana               = "Polyosma cambodiana"
+	shortPoplar                             = "poplar"
+	shortPopulusAlba                        = "populus-alba"
+	sciencePopulusAlba                      = "Populus alba"
+	shortPopulusGrandidentata               = "populus-grandidentata"
+	sciencePopulusGrandidentata             = "Populus grandidentata"
+	shortPopulusNigra                       = "populus-nigra"
+	sciencePopulusNigra                     = "Populus nigra"
+	shortPopulusTremula                     = "populus-tremula"
+	sciencePopulusTremula                   = "Populus tremula"
+	shortPopulusTremuloides                 = "populus-tremuloides"
+	sciencePopulusTremuloides               = "Populus tremuloides"
+	shortPouroumaMinor                      = "pourouma-minor"
+	sciencePouroumaMinor                    = "Pourouma minor"
+	shortPouteriaCampechiana                = "pouteria-campechiana"
+	sciencePouteriaCampechiana              = "Pouteria campechiana"
+	shortPouteriaGongrijpii                 = "pouteria-gongrijpii"
+	sciencePouteriaGongrijpii               = "Pouteria gongrijpii"
+	shortPouteriaGuianensis                 = "pouteria-guianensis"
+	sciencePouteriaGuianensis               = "Pouteria guianensis"
+	shortPouteriaReticulata                 = "pouteria-reticulata"
+	sciencePouteriaReticulata               = "Pouteria reticulata"
+	shortPrioriaCopaifera                   = "prioria-copaifera"
+	sciencePrioriaCopaifera                 = "Prioria copaifera"
+	shortProtiumCopal                       = "protium-copal"
+	scienceProtiumCopal                     = "Protium copal"
+	shortProtiumHebetatum                   = "protium-hebetatum"
+	scienceProtiumHebetatum                 = "Protium hebetatum"
+	shortProtiumHeptaphyllum                = "protium-heptaphyllum"
+	scienceProtiumHeptaphyllum              = "Protium heptaphyllum"
+	shortProtiumPaniculatum                 = "protium-paniculatum"
+	scienceProtiumPaniculatum               = "Protium paniculatum"
+	shortPrunusAfricana                     = "prunus-africana"
+	sciencePrunusAfricana                   = "Prunus africana"
+	shortPrunusArborea                      = "prunus-arborea"
+	sciencePrunusArborea                    = "Prunus arborea"
+	shortPrunusAvium                        = "prunus-avium"
+	sciencePrunusAvium                      = "Prunus avium"
+	shortPrunusPhaeosticta                  = "prunus-phaeosticta"
+	sciencePrunusPhaeosticta                = "Prunus phaeosticta"
+	shortPrunusSerotina                     = "prunus-serotina"
+	sciencePrunusSerotina                   = "Prunus serotina"
+	shortPseudobombaxEllipticum             = "pseudobombax-ellipticum"
+	sciencePseudobombaxEllipticum           = "Pseudobombax ellipticum"
+	shortPseudolachnostylisMaprouneifolia   = "pseudolachnostylis-maprouneifolia"
+	sciencePseudolachnostylisMaprouneifolia = "Pseudolachnostylis maprouneifolia"
+	shortPseudolmediaGlabrata               = "pseudolmedia-glabrata"
+	sciencePseudolmediaGlabrata             = "Pseudolmedia glabrata"
+	shortPseudopiptadeniaSuaveolens         = "pseudopiptadenia-suaveolens"
+	sciencePseudopiptadeniaSuaveolens       = "Pseudopiptadenia suaveolens"
+	shortPsidiumSartorianum                 = "psidium-sartorianum"
+	sciencePsidiumSartorianum               = "Psidium sartorianum"
+	shortPsychotriaAsiatica                 = "psychotria-asiatica"
+	sciencePsychotriaAsiatica               = "Psychotria asiatica"
+	shortPsychotriaPubescens                = "psychotria-pubescens"
+	sciencePsychotriaPubescens              = "Psychotria pubescens"
+	shortPsydraxDicoccos                    = "psydrax-dicoccos"
+	sciencePsydraxDicoccos                  = "Psydrax dicoccos"
+	shortPterocarpusAngolensis              = "pterocarpus-angolensis"
+	sciencePterocarpusAngolensis            = "Pterocarpus angolensis"
+	shortPterocarpusRotundifolius           = "pterocarpus-rotundifolius"
+	sciencePterocarpusRotundifolius         = "Pterocarpus rotundifolius"
+	shortPterocarpusSoyauxii                = "pterocarpus-soyauxii"
+	sciencePterocarpusSoyauxii              = "Pterocarpus soyauxii"
+	shortPterospermumHeterophyllum          = "pterospermum-heterophyllum"
+	sciencePterospermumHeterophyllum        = "Pterospermum heterophyllum"
+	shortPterospermumLanceifolium           = "pterospermum-lanceifolium"
+	sciencePterospermumLanceifolium         = "Pterospermum lanceifolium"
+	shortPycnanthusAngolensis               = "pycnanthus-angolensis"
+	sciencePycnanthusAngolensis             = "Pycnanthus angolensis"
+	shortPyrusCommunis                      = "pyrus-communis"
+	sciencePyrusCommunis                    = "Pyrus communis"
+	shortQuadrellaIncana                    = "quadrella-incana"
+	scienceQuadrellaIncana                  = "Quadrella incana"
+	shortQuararibeaAsterolepis              = "quararibea-asterolepis"
+	scienceQuararibeaAsterolepis            = "Quararibea asterolepis"
+	shortQuercusAcutissima                  = "quercus-acutissima"
+	scienceQuercusAcutissima                = "Quercus acutissima"
+	shortQuercusAlba                        = "quercus-alba"
+	scienceQuercusAlba                      = "Quercus alba"
+	shortQuercusAsymmetrica                 = "quercus-asymmetrica"
+	scienceQuercusAsymmetrica               = "Quercus asymmetrica"
+	shortQuercusBrantii                     = "quercus-brantii"
+	scienceQuercusBrantii                   = "Quercus brantii"
+	shortQuercusCanariensis                 = "quercus-canariensis"
+	scienceQuercusCanariensis               = "Quercus canariensis"
+	shortQuercusCastaneifolia               = "quercus-castaneifolia"
+	scienceQuercusCastaneifolia             = "Quercus castaneifolia"
+	shortQuercusCerris                      = "quercus-cerris"
+	scienceQuercusCerris                    = "Quercus cerris"
+	shortQuercusCoccinea                    = "quercus-coccinea"
+	scienceQuercusCoccinea                  = "Quercus coccinea"
+	shortQuercusFaberi                      = "quercus-faberi"
+	scienceQuercusFaberi                    = "Quercus faberi"
+	shortQuercusFaginea                     = "quercus-faginea"
+	scienceQuercusFaginea                   = "Quercus faginea"
+	shortQuercusFalcata                     = "quercus-falcata"
+	scienceQuercusFalcata                   = "Quercus falcata"
+	shortQuercusGlauca                      = "quercus-glauca"
+	scienceQuercusGlauca                    = "Quercus glauca"
+	shortQuercusIlex                        = "quercus-ilex"
+	scienceQuercusIlex                      = "Quercus ilex"
+	shortQuercusInfectoria                  = "quercus-infectoria"
+	scienceQuercusInfectoria                = "Quercus infectoria"
+	shortQuercusKerrii                      = "quercus-kerrii"
+	scienceQuercusKerrii                    = "Quercus kerrii"
+	shortQuercusLibani                      = "quercus-libani"
+	scienceQuercusLibani                    = "Quercus libani"
+	shortQuercusMacranthera                 = "quercus-macranthera"
+	scienceQuercusMacranthera               = "Quercus macranthera"
+	shortQuercusMacrocarpa                  = "quercus-macrocarpa"
+	scienceQuercusMacrocarpa                = "Quercus macrocarpa"
+	shortQuercusMarilandica                 = "quercus-marilandica"
+	scienceQuercusMarilandica               = "Quercus marilandica"
+	shortQuercusMichauxii                   = "quercus-michauxii"
+	scienceQuercusMichauxii                 = "Quercus michauxii"
+	shortQuercusMongolica                   = "quercus-mongolica"
+	scienceQuercusMongolica                 = "Quercus mongolica"
+	shortQuercusMontana                     = "quercus-montana"
+	scienceQuercusMontana                   = "Quercus montana"
+	shortQuercusMyrsinifolia                = "quercus-myrsinifolia"
+	scienceQuercusMyrsinifolia              = "Quercus myrsinifolia"
+	shortQuercusNigra                       = "quercus-nigra"
+	scienceQuercusNigra                     = "Quercus nigra"
+	shortQuercusPetraea                     = "quercus-petraea"
+	scienceQuercusPetraea                   = "Quercus petraea"
+	shortQuercusPubescens                   = "quercus-pubescens"
+	scienceQuercusPubescens                 = "Quercus pubescens"
+	shortQuercusPyrenaica                   = "quercus-pyrenaica"
+	scienceQuercusPyrenaica                 = "Quercus pyrenaica"
+	shortQuercusRobur                       = "quercus-robur"
+	scienceQuercusRobur                     = "Quercus robur"
+	shortQuercusRubra                       = "quercus-rubra"
+	scienceQuercusRubra                     = "Quercus rubra"
+	shortQuercusSerrata                     = "quercus-serrata"
+	scienceQuercusSerrata                   = "Quercus serrata"
+	shortQuercusStellata                    = "quercus-stellata"
+	scienceQuercusStellata                  = "Quercus stellata"
+	shortQuercusSuber                       = "quercus-suber"
+	scienceQuercusSuber                     = "Quercus suber"
+	shortQuercusVelutina                    = "quercus-velutina"
+	scienceQuercusVelutina                  = "Quercus velutina"
+	shortRadermacheraFrondosa               = "radermachera-frondosa"
+	scienceRadermacheraFrondosa             = "Radermachera frondosa"
+	shortRadermacheraHainanensis            = "radermachera-hainanensis"
+	scienceRadermacheraHainanensis          = "Radermachera hainanensis"
+	shortRapaneaMelanophloeos               = "rapanea-melanophloeos"
+	scienceRapaneaMelanophloeos             = "Rapanea melanophloeos"
+	shortReevesiaThyrsoidea                 = "reevesia-thyrsoidea"
+	scienceReevesiaThyrsoidea               = "Reevesia thyrsoidea"
+	shortReinwardtiodendronAnamalaiense     = "reinwardtiodendron-anamalaiense"
+	scienceReinwardtiodendronAnamalaiense   = "Reinwardtiodendron anamalaiense"
+	shortRhizophoraRacemosa                 = "rhizophora-racemosa"
+	scienceRhizophoraRacemosa               = "Rhizophora racemosa"
+	shortRinoreaGuianensis                  = "rinorea-guianensis"
+	scienceRinoreaGuianensis                = "Rinorea guianensis"
+	shortRinoreaOblongifolia                = "rinorea-oblongifolia"
+	scienceRinoreaOblongifolia              = "Rinorea oblongifolia"
+	shortRobiniaPseudoacacia                = "robinia-pseudoacacia"
+	scienceRobiniaPseudoacacia              = "Robinia pseudoacacia"
+	shortRosaRugosa                         = "rosa-rugosa"
+	scienceRosaRugosa                       = "Rosa rugosa"
+	shortSacoglottisGuianensis              = "sacoglottis-guianensis"
+	scienceSacoglottisGuianensis            = "Sacoglottis guianensis"
+	shortSagotiaRacemosa                    = "sagotia-racemosa"
+	scienceSagotiaRacemosa                  = "Sagotia racemosa"
+	shortSalixAlba                          = "salix-alba"
+	scienceSalixAlba                        = "Salix alba"
+	shortSalixSepulcralis                   = "salix-sepulcralis"
+	scienceSalixSepulcralis                 = "Salix × sepulcralis"
+	shortSarcospermaLaurinum                = "sarcosperma-laurinum"
+	scienceSarcospermaLaurinum              = "Sarcosperma laurinum"
+	shortScaevolaTaccada                    = "scaevola-taccada"
+	scienceScaevolaTaccada                  = "Scaevola taccada"
+	shortScheffleraHeptaphylla              = "schefflera-heptaphylla"
+	scienceScheffleraHeptaphylla            = "Schefflera heptaphylla"
+	shortScheffleraVolkensii                = "schefflera-volkensii"
+	scienceScheffleraVolkensii              = "Schefflera volkensii"
+	shortSchimaSuperba                      = "schima-superba"
+	scienceSchimaSuperba                    = "Schima superba"
+	shortSchimaWallichii                    = "schima-wallichii"
+	scienceSchimaWallichii                  = "Schima wallichii"
+	shortSclerocaryaBirrea                  = "sclerocarya-birrea"
+	scienceSclerocaryaBirrea                = "Sclerocarya birrea"
+	shortSenegaliaNigrescens                = "senegalia-nigrescens"
+	scienceSenegaliaNigrescens              = "Senegalia nigrescens"
+	shortShoreaFallax                       = "shorea-fallax"
+	scienceShoreaFallax                     = "Shorea fallax"
+	shortShoreaJohorensis                   = "shorea-johorensis"
+	scienceShoreaJohorensis                 = "Shorea johorensis"
+	shortShoreaParvifolia                   = "shorea-parvifolia"
+	scienceShoreaParvifolia                 = "Shorea parvifolia"
+	shortShoreaParvistipulata               = "shorea-parvistipulata"
+	scienceShoreaParvistipulata             = "Shorea parvistipulata"
+	shortShoreaPauciflora                   = "shorea-pauciflora"
+	scienceShoreaPauciflora                 = "Shorea pauciflora"
+	shortShoreaStenoptera                   = "shorea-stenoptera"
+	scienceShoreaStenoptera                 = "Shorea stenoptera"
+	shortSideroxylonObtusifolium            = "sideroxylon-obtusifolium"
+	scienceSideroxylonObtusifolium          = "Sideroxylon obtusifolium"
+	shortSimaroubaAmara                     = "simarouba-amara"
+	scienceSimaroubaAmara                   = "Simarouba amara"
+	shortSloaneaGuianensis                  = "sloanea-guianensis"
+	scienceSloaneaGuianensis                = "Sloanea guianensis"
+	shortSonneratiaApetala                  = "sonneratia-apetala"
+	scienceSonneratiaApetala                = "Sonneratia apetala"
+	shortSorbusAria                         = "sorbus-aria"
+	scienceSorbusAria                       = "Sorbus aria"
+	shortSorbusFolgneri                     = "sorbus-folgneri"
+	scienceSorbusFolgneri                   = "Sorbus folgneri"
+	shortSorbusTorminalis                   = "sorbus-torminalis"
+	scienceSorbusTorminalis                 = "Sorbus torminalis"
+	shortSpondiasMombin                     = "spondias-mombin"
+	scienceSpondiasMombin                   = "Spondias mombin"
+	shortStaudtiaKamerunensis               = "staudtia-kamerunensis"
+	scienceStaudtiaKamerunensis             = "Staudtia kamerunensis"
+	shortSterculiaLanceolata                = "sterculia-lanceolata"
+	scienceSterculiaLanceolata              = "Sterculia lanceolata"
+	shortSterculiaPruriens                  = "sterculia-pruriens"
+	scienceSterculiaPruriens                = "Sterculia pruriens"
+	shortStereospermumKunthianum            = "stereospermum-kunthianum"
+	scienceStereospermumKunthianum          = "Stereospermum kunthianum"
+	shortStrombosiaPustulata                = "strombosia-pustulata"
+	scienceStrombosiaPustulata              = "Strombosia pustulata"
+	shortStrombosiaScheffleri               = "strombosia-scheffleri"
+	scienceStrombosiaScheffleri             = "Strombosia scheffleri"
+	shortStrychnosSubcordata                = "strychnos-subcordata"
+	scienceStrychnosSubcordata              = "Strychnos subcordata"
+	shortStyphnolobiumJaponicum             = "styphnolobium-japonicum"
+	scienceStyphnolobiumJaponicum           = "Styphnolobium japonicum"
+	shortStyraxAgrestis                     = "styrax-agrestis"
+	scienceStyraxAgrestis                   = "Styrax agrestis"
+	shortSuregadaGlomerulata                = "suregada-glomerulata"
+	scienceSuregadaGlomerulata              = "Suregada glomerulata"
+	shortSymphoniaGlobulifera               = "symphonia-globulifera"
+	scienceSymphoniaGlobulifera             = "Symphonia globulifera"
+	shortSymplocosAdenophylla               = "symplocos-adenophylla"
+	scienceSymplocosAdenophylla             = "Symplocos adenophylla"
+	shortSymplocosCochinchinensis           = "symplocos-cochinchinensis"
+	scienceSymplocosCochinchinensis         = "Symplocos cochinchinensis"
+	shortSymplocosGlauca                    = "symplocos-glauca"
+	scienceSymplocosGlauca                  = "Symplocos glauca"
+	shortSymplocosLancifolia                = "symplocos-lancifolia"
+	scienceSymplocosLancifolia              = "Symplocos lancifolia"
+	shortSymplocosPoilanei                  = "symplocos-poilanei"
+	scienceSymplocosPoilanei                = "Symplocos poilanei"
+	shortSyzygiumAcuminatissimum            = "syzygium-acuminatissimum"
+	scienceSyzygiumAcuminatissimum          = "Syzygium acuminatissimum"
+	shortSyzygiumAraiocladum                = "syzygium-araiocladum"
+	scienceSyzygiumAraiocladum              = "Syzygium araiocladum"
+	shortSyzygiumBuxifolium                 = "syzygium-buxifolium"
+	scienceSyzygiumBuxifolium               = "Syzygium buxifolium"
+	shortSyzygiumChampionii                 = "syzygium-championii"
+	scienceSyzygiumChampionii               = "Syzygium championii"
+	shortSyzygiumChunianum                  = "syzygium-chunianum"
+	scienceSyzygiumChunianum                = "Syzygium chunianum"
+	shortSyzygiumCumini                     = "syzygium-cumini"
+	scienceSyzygiumCumini                   = "Syzygium cumini"
+	shortSyzygiumCurtisii                   = "syzygium-curtisii"
+	scienceSyzygiumCurtisii                 = "Syzygium curtisii"
+	shortSyzygiumGardneri                   = "syzygium-gardneri"
+	scienceSyzygiumGardneri                 = "Syzygium gardneri"
+	shortSyzygiumHancei                     = "syzygium-hancei"
+	scienceSyzygiumHancei                   = "Syzygium hancei"
+	shortSyzygiumHavilandii                 = "syzygium-havilandii"
+	scienceSyzygiumHavilandii               = "Syzygium havilandii"
+	shortSyzygiumHowii                      = "syzygium-howii"
+	scienceSyzygiumHowii                    = "Syzygium howii"
+	shortSyzygiumLevinei                    = "syzygium-levinei"
+	scienceSyzygiumLevinei                  = "Syzygium levinei"
+	shortSyzygiumRysopodum                  = "syzygium-rysopodum"
+	scienceSyzygiumRysopodum                = "Syzygium rysopodum"
+	shortTabernaemontanaBovina              = "tabernaemontana-bovina"
+	scienceTabernaemontanaBovina            = "Tabernaemontana bovina"
+	shortTabernaemontanaStapfiana           = "tabernaemontana-stapfiana"
+	scienceTabernaemontanaStapfiana         = "Tabernaemontana stapfiana"
+	shortTachigaliMyrmecophila              = "tachigali-myrmecophila"
+	scienceTachigaliMyrmecophila            = "Tachigali myrmecophila"
+	shortTachigaliPaniculata                = "tachigali-paniculata"
+	scienceTachigaliPaniculata              = "Tachigali paniculata"
+	shortTapiriraGuianensis                 = "tapirira-guianensis"
+	scienceTapiriraGuianensis               = "Tapirira guianensis"
+	shortTarennoideaWallichii               = "tarennoidea-wallichii"
+	scienceTarennoideaWallichii             = "Tarennoidea wallichii"
+	shortTectonaGrandis                     = "tectona-grandis"
+	scienceTectonaGrandis                   = "Tectona grandis"
+	shortTerminaliaAmazonia                 = "terminalia-amazonia"
+	scienceTerminaliaAmazonia               = "Terminalia amazonia"
+	shortTerminaliaSericea                  = "terminalia-sericea"
+	scienceTerminaliaSericea                = "Terminalia sericea"
+	shortTerminaliaSuperba                  = "terminalia-superba"
+	scienceTerminaliaSuperba                = "Terminalia superba"
+	shortTernstroemiaGymnanthera            = "ternstroemia-gymnanthera"
+	scienceTernstroemiaGymnanthera          = "Ternstroemia gymnanthera"
+	shortTetradiumGlabrifolium              = "tetradium-glabrifolium"
+	scienceTetradiumGlabrifolium            = "Tetradium glabrifolium"
+	shortTetragastrisAltissima              = "tetragastris-altissima"
+	scienceTetragastrisAltissima            = "Tetragastris altissima"
+	shortTetragastrisPanamensis             = "tetragastris-panamensis"
+	scienceTetragastrisPanamensis           = "Tetragastris panamensis"
+	shortTheobromaGlaucum                   = "theobroma-glaucum"
+	scienceTheobromaGlaucum                 = "Theobroma glaucum"
+	shortTheobromaGrandiflorum              = "theobroma-grandiflorum"
+	scienceTheobromaGrandiflorum            = "Theobroma grandiflorum"
+	shortThouiniaPaucidentata               = "thouinia-paucidentata"
+	scienceThouiniaPaucidentata             = "Thouinia paucidentata"
+	shortThouiniaVillosa                    = "thouinia-villosa"
+	scienceThouiniaVillosa                  = "Thouinia villosa"
+	shortTiliaAmericana                     = "tilia-americana"
+	scienceTiliaAmericana                   = "Tilia americana"
+	shortTiliaCordata                       = "tilia-cordata"
+	scienceTiliaCordata                     = "Tilia cordata"
+	shortTiliaDasystyla                     = "tilia-dasystyla"
+	scienceTiliaDasystyla                   = "Tilia dasystyla"
+	shortTiliaPlatyphyllos                  = "tilia-platyphyllos"
+	scienceTiliaPlatyphyllos                = "Tilia platyphyllos"
+	shortToxicodendronSuccedaneum           = "toxicodendron-succedaneum"
+	scienceToxicodendronSuccedaneum         = "Toxicodendron succedaneum"
+	shortTriadicaCochinchinensis            = "triadica-cochinchinensis"
+	scienceTriadicaCochinchinensis          = "Triadica cochinchinensis"
+	shortTrichiliaGlabra                    = "trichilia-glabra"
+	scienceTrichiliaGlabra                  = "Trichilia glabra"
+	shortTrichiliaHirta                     = "trichilia-hirta"
+	scienceTrichiliaHirta                   = "Trichilia hirta"
+	shortTrichiliaPrieuriana                = "trichilia-prieuriana"
+	scienceTrichiliaPrieuriana              = "Trichilia prieuriana"
+	shortTrichiliaTuberculata               = "trichilia-tuberculata"
+	scienceTrichiliaTuberculata             = "Trichilia tuberculata"
+	shortTristaniopsisWhiteana              = "tristaniopsis-whiteana"
+	scienceTristaniopsisWhiteana            = "Tristaniopsis whiteana"
+	shortTritaxisGlabella                   = "tritaxis-glabella"
+	scienceTritaxisGlabella                 = "Tritaxis glabella"
+	shortUapacaGuineensis                   = "uapaca-guineensis"
+	scienceUapacaGuineensis                 = "Uapaca guineensis"
+	shortUlmusGlabra                        = "ulmus-glabra"
+	scienceUlmusGlabra                      = "Ulmus glabra"
+	shortVachelliaLuederitzii               = "vachellia-luederitzii"
+	scienceVachelliaLuederitzii             = "Vachellia luederitzii"
+	shortVachelliaNilotica                  = "vachellia-nilotica"
+	scienceVachelliaNilotica                = "Vachellia nilotica"
+	shortVachelliaSeyal                     = "vachellia-seyal"
+	scienceVachelliaSeyal                   = "Vachellia seyal"
+	shortVachelliaTortilis                  = "vachellia-tortilis"
+	scienceVachelliaTortilis                = "Vachellia tortilis"
+	shortValleyOak                          = "valley-oak"
+	scienceValleyOak                        = "Quercus lobata"
+	shortVateriaIndica                      = "vateria-indica"
+	scienceVateriaIndica                    = "Vateria indica"
+	shortVaticaDulitensis                   = "vatica-dulitensis"
+	scienceVaticaDulitensis                 = "Vatica dulitensis"
+	shortVaticaMangachapoi                  = "vatica-mangachapoi"
+	scienceVaticaMangachapoi                = "Vatica mangachapoi"
+	shortVirolaMichelii                     = "virola-michelii"
+	scienceVirolaMichelii                   = "Virola michelii"
+	shortVitexGaumeri                       = "vitex-gaumeri"
+	scienceVitexGaumeri                     = "Vitex gaumeri"
+	shortVitexPierreana                     = "vitex-pierreana"
+	scienceVitexPierreana                   = "Vitex pierreana"
+	shortVitexQuinata                       = "vitex-quinata"
+	scienceVitexQuinata                     = "Vitex quinata"
+	shortWendlandiaUvariifolia              = "wendlandia-uvariifolia"
+	scienceWendlandiaUvariifolia            = "Wendlandia uvariifolia"
+	shortWrightiaPubescens                  = "wrightia-pubescens"
+	scienceWrightiaPubescens                = "Wrightia pubescens"
+	shortXanthophyllumHainanense            = "xanthophyllum-hainanense"
+	scienceXanthophyllumHainanense          = "Xanthophyllum hainanense"
+	shortXimeniaAmericana                   = "ximenia-americana"
+	scienceXimeniaAmericana                 = "Ximenia americana"
+	shortXylopiaFusca                       = "xylopia-fusca"
+	scienceXylopiaFusca                     = "Xylopia fusca"
+	shortXymalosMonospora                   = "xymalos-monospora"
+	scienceXymalosMonospora                 = "Xymalos monospora"
+	shortZanthoxylumAvicennae               = "zanthoxylum-avicennae"
+	scienceZanthoxylumAvicennae             = "Zanthoxylum avicennae"
+	shortSaguaro                            = "saguaro"
+	shortZeaMays                            = "zea-mays"
+	scienceZeaMays                          = "Zea mays"
+	shortCaliforniaBarracuda                = "california-barracuda"
+	shortCaliforniaYellowtail               = "california-yellowtail"
+	shortConvictTang                        = "convict-tang"
+	shortDuskyGrouper                       = "dusky-grouper"
+	shortEuropeanPerch                      = "european-perch"
+	shortFlatheadGreyMullet                 = "flathead-grey-mullet"
+	shortMediterraneanChromis               = "mediterranean-chromis"
+	shortPacificBluefinTuna                 = "pacific-bluefin-tuna"
+	shortPacificSardine                     = "pacific-sardine"
+	shortBlackFacedSpoonbill                = "black-faced-spoonbill"
+	scienceBlackFacedSpoonbill              = "Platalea minor"
+	shortGreatFrigatebird                   = "great-frigatebird"
+	scienceGreatFrigatebird                 = "Fregata minor"
+	shortGreyHeron                          = "grey-heron"
+	scienceGreyHeron                        = "Ardea cinerea"
+	shortLittleEgret                        = "little-egret"
+	scienceLittleEgret                      = "Egretta garzetta"
+	shortPacificReefHeron                   = "pacific-reef-heron"
+	sciencePacificReefHeron                 = "Egretta sacra"
+	shortWhiteTailedTropicbird              = "white-tailed-tropicbird"
+	scienceWhiteTailedTropicbird            = "Phaethon lepturus"
+	shortWhiteTern                          = "white-tern"
+	scienceWhiteTern                        = "Gygis alba"
+	shortYellowLeggedGull                   = "yellow-legged-gull"
+	scienceYellowLeggedGull                 = "Larus michahellis"
+	shortHarborSeal                         = "harbor-seal"
+	shortHawaiianMonkSeal                   = "hawaiian-monk-seal"
+	shortWalrus                             = "walrus"
 )
 
 // nameRows is every thing in the list, in order.
@@ -139,90 +1367,1941 @@ var nameRows = []nameRow{
 	{ID: "PseudotsugaMenziesii", Short: shortPseudotsugaMenziesii, Science: sciencePseudotsugaMenziesii, Kind: "plants/conifers/pseudotsuga-menziesii"},
 	{ID: "TsugaCanadensis", Short: shortTsugaCanadensis, Science: scienceTsugaCanadensis, Kind: "plants/conifers/tsuga-canadensis"},
 	{ID: "TsugaHeterophylla", Short: shortTsugaHeterophylla, Science: scienceTsugaHeterophylla, Kind: "plants/conifers/tsuga-heterophylla"},
+	{ID: "AcaciaGaumeri", Short: shortAcaciaGaumeri, Science: scienceAcaciaGaumeri, Kind: "plants/seasonal/acacia-gaumeri"},
+	{ID: "AcaciaMangium", Short: shortAcaciaMangium, Science: scienceAcaciaMangium, Kind: "plants/seasonal/acacia-mangium"},
+	{ID: "AcaciaMearnsii", Short: shortAcaciaMearnsii, Science: scienceAcaciaMearnsii, Kind: "plants/seasonal/acacia-mearnsii"},
+	{ID: "AcaciaPicachensis", Short: shortAcaciaPicachensis, Science: scienceAcaciaPicachensis, Kind: "plants/seasonal/acacia-picachensis"},
+	{ID: "AcaciaSenegal", Short: shortAcaciaSenegal, Science: scienceAcaciaSenegal, Kind: "plants/seasonal/acacia-senegal"},
+	{ID: "AcerBuergerianum", Short: shortAcerBuergerianum, Science: scienceAcerBuergerianum, Kind: "plants/seasonal/acer-buergerianum"},
+	{ID: "AcerCampestre", Short: shortAcerCampestre, Science: scienceAcerCampestre, Kind: "plants/seasonal/acer-campestre"},
+	{ID: "AcerCappadocicum", Short: shortAcerCappadocicum, Science: scienceAcerCappadocicum, Kind: "plants/seasonal/acer-cappadocicum"},
+	{ID: "AcerLaurinum", Short: shortAcerLaurinum, Science: scienceAcerLaurinum, Kind: "plants/seasonal/acer-laurinum"},
+	{ID: "AcerMonspessulanum", Short: shortAcerMonspessulanum, Science: scienceAcerMonspessulanum, Kind: "plants/seasonal/acer-monspessulanum"},
+	{ID: "AcerOliverianum", Short: shortAcerOliverianum, Science: scienceAcerOliverianum, Kind: "plants/seasonal/acer-oliverianum"},
+	{ID: "AcerPlatanoides", Short: shortAcerPlatanoides, Science: scienceAcerPlatanoides, Kind: "plants/seasonal/acer-platanoides"},
+	{ID: "AcerPseudoplatanus", Short: shortAcerPseudoplatanus, Science: scienceAcerPseudoplatanus, Kind: "plants/seasonal/acer-pseudoplatanus"},
+	{ID: "AcerRubrum", Short: shortAcerRubrum, Science: scienceAcerRubrum, Kind: "plants/seasonal/acer-rubrum"},
+	{ID: "AcerSaccharum", Short: shortAcerSaccharum, Science: scienceAcerSaccharum, Kind: "plants/seasonal/acer-saccharum"},
+	{ID: "AcerVelutinum", Short: shortAcerVelutinum, Science: scienceAcerVelutinum, Kind: "plants/seasonal/acer-velutinum"},
+	{ID: "AcronychiaPedunculata", Short: shortAcronychiaPedunculata, Science: scienceAcronychiaPedunculata, Kind: "plants/seasonal/acronychia-pedunculata"},
+	{ID: "AdinandraHainanensis", Short: shortAdinandraHainanensis, Science: scienceAdinandraHainanensis, Kind: "plants/seasonal/adinandra-hainanensis"},
+	{ID: "AegicerasCorniculatum", Short: shortAegicerasCorniculatum, Science: scienceAegicerasCorniculatum, Kind: "plants/seasonal/aegiceras-corniculatum"},
+	{ID: "AgaristaSalicifolia", Short: shortAgaristaSalicifolia, Science: scienceAgaristaSalicifolia, Kind: "plants/seasonal/agarista-salicifolia"},
+	{ID: "AglaiaLawii", Short: shortAglaiaLawii, Science: scienceAglaiaLawii, Kind: "plants/seasonal/aglaia-lawii"},
+	{ID: "AlangiumChinense", Short: shortAlangiumChinense, Science: scienceAlangiumChinense, Kind: "plants/seasonal/alangium-chinense"},
+	{ID: "AlbiziaAttopeuensis", Short: shortAlbiziaAttopeuensis, Science: scienceAlbiziaAttopeuensis, Kind: "plants/seasonal/albizia-attopeuensis"},
+	{ID: "AlbiziaOdoratissima", Short: shortAlbiziaOdoratissima, Science: scienceAlbiziaOdoratissima, Kind: "plants/seasonal/albizia-odoratissima"},
+	{ID: "AlbiziaSchimperiana", Short: shortAlbiziaSchimperiana, Science: scienceAlbiziaSchimperiana, Kind: "plants/seasonal/albizia-schimperiana"},
+	{ID: "Alder", Short: shortAlder, Science: "", Kind: "plants/seasonal/alder"},
+	{ID: "AlniphyllumFortunei", Short: shortAlniphyllumFortunei, Science: scienceAlniphyllumFortunei, Kind: "plants/seasonal/alniphyllum-fortunei"},
+	{ID: "AlnusGlutinosa", Short: shortAlnusGlutinosa, Science: scienceAlnusGlutinosa, Kind: "plants/seasonal/alnus-glutinosa"},
+	{ID: "AlnusIncana", Short: shortAlnusIncana, Science: scienceAlnusIncana, Kind: "plants/seasonal/alnus-incana"},
+	{ID: "AlnusRubra", Short: shortAlnusRubra, Science: scienceAlnusRubra, Kind: "plants/seasonal/alnus-rubra"},
+	{ID: "AlnusSubcordata", Short: shortAlnusSubcordata, Science: scienceAlnusSubcordata, Kind: "plants/seasonal/alnus-subcordata"},
+	{ID: "AlphonseaMonogyna", Short: shortAlphonseaMonogyna, Science: scienceAlphonseaMonogyna, Kind: "plants/seasonal/alphonsea-monogyna"},
+	{ID: "AlseisBlackiana", Short: shortAlseisBlackiana, Science: scienceAlseisBlackiana, Kind: "plants/seasonal/alseis-blackiana"},
+	{ID: "AlseisYucatanensis", Short: shortAlseisYucatanensis, Science: scienceAlseisYucatanensis, Kind: "plants/seasonal/alseis-yucatanensis"},
+	{ID: "AlseodaphneHainanensis", Short: shortAlseodaphneHainanensis, Science: scienceAlseodaphneHainanensis, Kind: "plants/seasonal/alseodaphne-hainanensis"},
+	{ID: "AlstoniaRostrata", Short: shortAlstoniaRostrata, Science: scienceAlstoniaRostrata, Kind: "plants/seasonal/alstonia-rostrata"},
+	{ID: "AlstoniaScholaris", Short: shortAlstoniaScholaris, Science: scienceAlstoniaScholaris, Kind: "plants/seasonal/alstonia-scholaris"},
+	{ID: "AltingiaChinensis", Short: shortAltingiaChinensis, Science: scienceAltingiaChinensis, Kind: "plants/seasonal/altingia-chinensis"},
+	{ID: "AltingiaObovata", Short: shortAltingiaObovata, Science: scienceAltingiaObovata, Kind: "plants/seasonal/altingia-obovata"},
+	{ID: "AmesiodendronChinense", Short: shortAmesiodendronChinense, Science: scienceAmesiodendronChinense, Kind: "plants/seasonal/amesiodendron-chinense"},
+	{ID: "AngylocalyxPynaertii", Short: shortAngylocalyxPynaertii, Science: scienceAngylocalyxPynaertii, Kind: "plants/seasonal/angylocalyx-pynaertii"},
+	{ID: "AnonidiumMannii", Short: shortAnonidiumMannii, Science: scienceAnonidiumMannii, Kind: "plants/seasonal/anonidium-mannii"},
+	{ID: "ApeibaMembranacea", Short: shortApeibaMembranacea, Science: scienceApeibaMembranacea, Kind: "plants/seasonal/apeiba-membranacea"},
+	{ID: "ApeibaPetoumo", Short: shortApeibaPetoumo, Science: scienceApeibaPetoumo, Kind: "plants/seasonal/apeiba-petoumo"},
+	{ID: "ApoplanesiaPaniculata", Short: shortApoplanesiaPaniculata, Science: scienceApoplanesiaPaniculata, Kind: "plants/seasonal/apoplanesia-paniculata"},
+	{ID: "AporosaFalcifera", Short: shortAporosaFalcifera, Science: scienceAporosaFalcifera, Kind: "plants/seasonal/aporosa-falcifera"},
+	{ID: "AporosaOctandra", Short: shortAporosaOctandra, Science: scienceAporosaOctandra, Kind: "plants/seasonal/aporosa-octandra"},
+	{ID: "ArbutusUnedo", Short: shortArbutusUnedo, Science: scienceArbutusUnedo, Kind: "plants/seasonal/arbutus-unedo"},
+	{ID: "ArchidendronJiringa", Short: shortArchidendronJiringa, Science: scienceArchidendronJiringa, Kind: "plants/seasonal/archidendron-jiringa"},
+	{ID: "ArtocarpusStyracifolius", Short: shortArtocarpusStyracifolius, Science: scienceArtocarpusStyracifolius, Kind: "plants/seasonal/artocarpus-styracifolius"},
+	{ID: "AryteraLittoralis", Short: shortAryteraLittoralis, Science: scienceAryteraLittoralis, Kind: "plants/seasonal/arytera-littoralis"},
+	{ID: "AspidospermaExcelsum", Short: shortAspidospermaExcelsum, Science: scienceAspidospermaExcelsum, Kind: "plants/seasonal/aspidosperma-excelsum"},
+	{ID: "AstroniumGraveolens", Short: shortAstroniumGraveolens, Science: scienceAstroniumGraveolens, Kind: "plants/seasonal/astronium-graveolens"},
+	{ID: "AvicenniaGerminans", Short: shortAvicenniaGerminans, Science: scienceAvicenniaGerminans, Kind: "plants/seasonal/avicennia-germinans"},
+	{ID: "AvicenniaMarina", Short: shortAvicenniaMarina, Science: scienceAvicenniaMarina, Kind: "plants/seasonal/avicennia-marina"},
+	{ID: "BaccaureaRamiflora", Short: shortBaccaureaRamiflora, Science: scienceBaccaureaRamiflora, Kind: "plants/seasonal/baccaurea-ramiflora"},
+	{ID: "BaccaureaTetrandra", Short: shortBaccaureaTetrandra, Science: scienceBaccaureaTetrandra, Kind: "plants/seasonal/baccaurea-tetrandra"},
+	{ID: "BaikiaeaPlurijuga", Short: shortBaikiaeaPlurijuga, Science: scienceBaikiaeaPlurijuga, Kind: "plants/seasonal/baikiaea-plurijuga"},
+	{ID: "BalanitesAegyptiaca", Short: shortBalanitesAegyptiaca, Science: scienceBalanitesAegyptiaca, Kind: "plants/seasonal/balanites-aegyptiaca"},
+	{ID: "BaphiaMassaiensis", Short: shortBaphiaMassaiensis, Science: scienceBaphiaMassaiensis, Kind: "plants/seasonal/baphia-massaiensis"},
+	{ID: "BarringtoniaAsiatica", Short: shortBarringtoniaAsiatica, Science: scienceBarringtoniaAsiatica, Kind: "plants/seasonal/barringtonia-asiatica"},
+	{ID: "BauhiniaDivaricata", Short: shortBauhiniaDivaricata, Science: scienceBauhiniaDivaricata, Kind: "plants/seasonal/bauhinia-divaricata"},
+	{ID: "BeilschmiediaIntermedia", Short: shortBeilschmiediaIntermedia, Science: scienceBeilschmiediaIntermedia, Kind: "plants/seasonal/beilschmiedia-intermedia"},
+	{ID: "BeilschmiediaTawa", Short: shortBeilschmiediaTawa, Science: scienceBeilschmiediaTawa, Kind: "plants/seasonal/beilschmiedia-tawa"},
+	{ID: "BetulaAlleghaniensis", Short: shortBetulaAlleghaniensis, Science: scienceBetulaAlleghaniensis, Kind: "plants/seasonal/betula-alleghaniensis"},
+	{ID: "BetulaLenta", Short: shortBetulaLenta, Science: scienceBetulaLenta, Kind: "plants/seasonal/betula-lenta"},
+	{ID: "BetulaPapyrifera", Short: shortBetulaPapyrifera, Science: scienceBetulaPapyrifera, Kind: "plants/seasonal/betula-papyrifera"},
+	{ID: "BetulaPendula", Short: shortBetulaPendula, Science: scienceBetulaPendula, Kind: "plants/seasonal/betula-pendula"},
+	{ID: "BetulaPlatyphylla", Short: shortBetulaPlatyphylla, Science: scienceBetulaPlatyphylla, Kind: "plants/seasonal/betula-platyphylla"},
+	{ID: "BetulaPubescens", Short: shortBetulaPubescens, Science: scienceBetulaPubescens, Kind: "plants/seasonal/betula-pubescens"},
+	{ID: "BlighiaWelwitschii", Short: shortBlighiaWelwitschii, Science: scienceBlighiaWelwitschii, Kind: "plants/seasonal/blighia-welwitschii"},
+	{ID: "BocageopsisPleiosperma", Short: shortBocageopsisPleiosperma, Science: scienceBocageopsisPleiosperma, Kind: "plants/seasonal/bocageopsis-pleiosperma"},
+	{ID: "BourreriaPulchra", Short: shortBourreriaPulchra, Science: scienceBourreriaPulchra, Kind: "plants/seasonal/bourreria-pulchra"},
+	{ID: "BrachystegiaBoehmii", Short: shortBrachystegiaBoehmii, Science: scienceBrachystegiaBoehmii, Kind: "plants/seasonal/brachystegia-boehmii"},
+	{ID: "BrachystegiaLongifolia", Short: shortBrachystegiaLongifolia, Science: scienceBrachystegiaLongifolia, Kind: "plants/seasonal/brachystegia-longifolia"},
+	{ID: "BrachystegiaSpiciformis", Short: shortBrachystegiaSpiciformis, Science: scienceBrachystegiaSpiciformis, Kind: "plants/seasonal/brachystegia-spiciformis"},
+	{ID: "BrachystegiaTamarindoides", Short: shortBrachystegiaTamarindoides, Science: scienceBrachystegiaTamarindoides, Kind: "plants/seasonal/brachystegia-tamarindoides"},
+	{ID: "BrideliaBalansae", Short: shortBrideliaBalansae, Science: scienceBrideliaBalansae, Kind: "plants/seasonal/bridelia-balansae"},
+	{ID: "BrosimumAlicastrum", Short: shortBrosimumAlicastrum, Science: scienceBrosimumAlicastrum, Kind: "plants/seasonal/brosimum-alicastrum"},
+	{ID: "BrosimumRubescens", Short: shortBrosimumRubescens, Science: scienceBrosimumRubescens, Kind: "plants/seasonal/brosimum-rubescens"},
+	{ID: "BruguieraGymnorhiza", Short: shortBruguieraGymnorhiza, Science: scienceBruguieraGymnorhiza, Kind: "plants/seasonal/bruguiera-gymnorhiza"},
+	{ID: "BurkeaAfricana", Short: shortBurkeaAfricana, Science: scienceBurkeaAfricana, Kind: "plants/seasonal/burkea-africana"},
+	{ID: "BurseraSimaruba", Short: shortBurseraSimaruba, Science: scienceBurseraSimaruba, Kind: "plants/seasonal/bursera-simaruba"},
+	{ID: "ByrsonimaBucidifolia", Short: shortByrsonimaBucidifolia, Science: scienceByrsonimaBucidifolia, Kind: "plants/seasonal/byrsonima-bucidifolia"},
+	{ID: "CaesalpiniaGaumeri", Short: shortCaesalpiniaGaumeri, Science: scienceCaesalpiniaGaumeri, Kind: "plants/seasonal/caesalpinia-gaumeri"},
+	{ID: "CampnospermaCoriaceum", Short: shortCampnospermaCoriaceum, Science: scienceCampnospermaCoriaceum, Kind: "plants/seasonal/campnosperma-coriaceum"},
+	{ID: "CanariumAlbum", Short: shortCanariumAlbum, Science: scienceCanariumAlbum, Kind: "plants/seasonal/canarium-album"},
+	{ID: "CarapaGuianensis", Short: shortCarapaGuianensis, Science: scienceCarapaGuianensis, Kind: "plants/seasonal/carapa-guianensis"},
+	{ID: "CarapaProcera", Short: shortCarapaProcera, Science: scienceCarapaProcera, Kind: "plants/seasonal/carapa-procera"},
+	{ID: "CarpinusBetulus", Short: shortCarpinusBetulus, Science: scienceCarpinusBetulus, Kind: "plants/seasonal/carpinus-betulus"},
+	{ID: "CarpinusCaroliniana", Short: shortCarpinusCaroliniana, Science: scienceCarpinusCaroliniana, Kind: "plants/seasonal/carpinus-caroliniana"},
+	{ID: "CarpinusOrientalis", Short: shortCarpinusOrientalis, Science: scienceCarpinusOrientalis, Kind: "plants/seasonal/carpinus-orientalis"},
+	{ID: "CarpinusViminea", Short: shortCarpinusViminea, Science: scienceCarpinusViminea, Kind: "plants/seasonal/carpinus-viminea"},
+	{ID: "CaryaAlba", Short: shortCaryaAlba, Science: scienceCaryaAlba, Kind: "plants/seasonal/carya-alba"},
+	{ID: "CaryaCordiformis", Short: shortCaryaCordiformis, Science: scienceCaryaCordiformis, Kind: "plants/seasonal/carya-cordiformis"},
+	{ID: "CaryaGlabra", Short: shortCaryaGlabra, Science: scienceCaryaGlabra, Kind: "plants/seasonal/carya-glabra"},
+	{ID: "CaryaOvata", Short: shortCaryaOvata, Science: scienceCaryaOvata, Kind: "plants/seasonal/carya-ovata"},
+	{ID: "CaseariaCorymbosa", Short: shortCaseariaCorymbosa, Science: scienceCaseariaCorymbosa, Kind: "plants/seasonal/casearia-corymbosa"},
+	{ID: "CaseariaJavitensis", Short: shortCaseariaJavitensis, Science: scienceCaseariaJavitensis, Kind: "plants/seasonal/casearia-javitensis"},
+	{ID: "CastaneaSativa", Short: shortCastaneaSativa, Science: scienceCastaneaSativa, Kind: "plants/seasonal/castanea-sativa"},
+	{ID: "CastanopsisCarlesii", Short: shortCastanopsisCarlesii, Science: scienceCastanopsisCarlesii, Kind: "plants/seasonal/castanopsis-carlesii"},
+	{ID: "CastanopsisEyrei", Short: shortCastanopsisEyrei, Science: scienceCastanopsisEyrei, Kind: "plants/seasonal/castanopsis-eyrei"},
+	{ID: "CastanopsisFissa", Short: shortCastanopsisFissa, Science: scienceCastanopsisFissa, Kind: "plants/seasonal/castanopsis-fissa"},
+	{ID: "CastanopsisHainanensis", Short: shortCastanopsisHainanensis, Science: scienceCastanopsisHainanensis, Kind: "plants/seasonal/castanopsis-hainanensis"},
+	{ID: "CastanopsisIndica", Short: shortCastanopsisIndica, Science: scienceCastanopsisIndica, Kind: "plants/seasonal/castanopsis-indica"},
+	{ID: "CastanopsisTonkinensis", Short: shortCastanopsisTonkinensis, Science: scienceCastanopsisTonkinensis, Kind: "plants/seasonal/castanopsis-tonkinensis"},
+	{ID: "CecropiaFicifolia", Short: shortCecropiaFicifolia, Science: scienceCecropiaFicifolia, Kind: "plants/seasonal/cecropia-ficifolia"},
+	{ID: "CecropiaPalmata", Short: shortCecropiaPalmata, Science: scienceCecropiaPalmata, Kind: "plants/seasonal/cecropia-palmata"},
+	{ID: "CecropiaPeltata", Short: shortCecropiaPeltata, Science: scienceCecropiaPeltata, Kind: "plants/seasonal/cecropia-peltata"},
+	{ID: "CeibaPentandra", Short: shortCeibaPentandra, Science: scienceCeibaPentandra, Kind: "plants/seasonal/ceiba-pentandra"},
+	{ID: "CeltisJulianae", Short: shortCeltisJulianae, Science: scienceCeltisJulianae, Kind: "plants/seasonal/celtis-julianae"},
+	{ID: "CeltisLaevigata", Short: shortCeltisLaevigata, Science: scienceCeltisLaevigata, Kind: "plants/seasonal/celtis-laevigata"},
+	{ID: "CeltisMildbraedii", Short: shortCeltisMildbraedii, Science: scienceCeltisMildbraedii, Kind: "plants/seasonal/celtis-mildbraedii"},
+	{ID: "CeltisOccidentalis", Short: shortCeltisOccidentalis, Science: scienceCeltisOccidentalis, Kind: "plants/seasonal/celtis-occidentalis"},
+	{ID: "CeltisSinensis", Short: shortCeltisSinensis, Science: scienceCeltisSinensis, Kind: "plants/seasonal/celtis-sinensis"},
+	{ID: "CercisCanadensis", Short: shortCercisCanadensis, Science: scienceCercisCanadensis, Kind: "plants/seasonal/cercis-canadensis"},
+	{ID: "ChaparralBrush", Short: shortChaparralBrush, Science: "", Kind: "plants/seasonal/chaparral-brush"},
+	{ID: "ChionanthusRamiflorus", Short: shortChionanthusRamiflorus, Science: scienceChionanthusRamiflorus, Kind: "plants/seasonal/chionanthus-ramiflorus"},
+	{ID: "ChloroleuconMangense", Short: shortChloroleuconMangense, Science: scienceChloroleuconMangense, Kind: "plants/seasonal/chloroleucon-mangense"},
+	{ID: "CinnamomumBurmanni", Short: shortCinnamomumBurmanni, Science: scienceCinnamomumBurmanni, Kind: "plants/seasonal/cinnamomum-burmanni"},
+	{ID: "CinnamomumPorrectum", Short: shortCinnamomumPorrectum, Science: scienceCinnamomumPorrectum, Kind: "plants/seasonal/cinnamomum-porrectum"},
+	{ID: "CinnamomumTsoi", Short: shortCinnamomumTsoi, Science: scienceCinnamomumTsoi, Kind: "plants/seasonal/cinnamomum-tsoi"},
+	{ID: "CinnamomumValidinerve", Short: shortCinnamomumValidinerve, Science: scienceCinnamomumValidinerve, Kind: "plants/seasonal/cinnamomum-validinerve"},
+	{ID: "CleistanthusCaudatus", Short: shortCleistanthusCaudatus, Science: scienceCleistanthusCaudatus, Kind: "plants/seasonal/cleistanthus-caudatus"},
+	{ID: "CleistanthusSumatranus", Short: shortCleistanthusSumatranus, Science: scienceCleistanthusSumatranus, Kind: "plants/seasonal/cleistanthus-sumatranus"},
+	{ID: "CoccolobaAcapulcensis", Short: shortCoccolobaAcapulcensis, Science: scienceCoccolobaAcapulcensis, Kind: "plants/seasonal/coccoloba-acapulcensis"},
+	{ID: "CoccolobaCozumelensis", Short: shortCoccolobaCozumelensis, Science: scienceCoccolobaCozumelensis, Kind: "plants/seasonal/coccoloba-cozumelensis"},
+	{ID: "CoccolobaSpicata", Short: shortCoccolobaSpicata, Science: scienceCoccolobaSpicata, Kind: "plants/seasonal/coccoloba-spicata"},
+	{ID: "CochlospermumVitifolium", Short: shortCochlospermumVitifolium, Science: scienceCochlospermumVitifolium, Kind: "plants/seasonal/cochlospermum-vitifolium"},
+	{ID: "CoelocaryonPreussii", Short: shortCoelocaryonPreussii, Science: scienceCoelocaryonPreussii, Kind: "plants/seasonal/coelocaryon-preussii"},
+	{ID: "ColophospermumMopane", Short: shortColophospermumMopane, Science: scienceColophospermumMopane, Kind: "plants/seasonal/colophospermum-mopane"},
+	{ID: "CombretumAdenogonium", Short: shortCombretumAdenogonium, Science: scienceCombretumAdenogonium, Kind: "plants/seasonal/combretum-adenogonium"},
+	{ID: "CombretumCollinum", Short: shortCombretumCollinum, Science: scienceCombretumCollinum, Kind: "plants/seasonal/combretum-collinum"},
+	{ID: "CopaiferaReticulata", Short: shortCopaiferaReticulata, Science: scienceCopaiferaReticulata, Kind: "plants/seasonal/copaifera-reticulata"},
+	{ID: "CordiaScabrifolia", Short: shortCordiaScabrifolia, Science: scienceCordiaScabrifolia, Kind: "plants/seasonal/cordia-scabrifolia"},
+	{ID: "CorylusAvellana", Short: shortCorylusAvellana, Science: scienceCorylusAvellana, Kind: "plants/seasonal/corylus-avellana"},
+	{ID: "CorymbiaPorrecta", Short: shortCorymbiaPorrecta, Science: scienceCorymbiaPorrecta, Kind: "plants/seasonal/corymbia-porrecta"},
+	{ID: "CouratariStellata", Short: shortCouratariStellata, Science: scienceCouratariStellata, Kind: "plants/seasonal/couratari-stellata"},
+	{ID: "CrataegusAzarolus", Short: shortCrataegusAzarolus, Science: scienceCrataegusAzarolus, Kind: "plants/seasonal/crataegus-azarolus"},
+	{ID: "CrataegusMonogyna", Short: shortCrataegusMonogyna, Science: scienceCrataegusMonogyna, Kind: "plants/seasonal/crataegus-monogyna"},
+	{ID: "CratoxylumCochinchinense", Short: shortCratoxylumCochinchinense, Science: scienceCratoxylumCochinchinense, Kind: "plants/seasonal/cratoxylum-cochinchinense"},
+	{ID: "CrotonGlabellus", Short: shortCrotonGlabellus, Science: scienceCrotonGlabellus, Kind: "plants/seasonal/croton-glabellus"},
+	{ID: "CrotonLaevigatus", Short: shortCrotonLaevigatus, Science: scienceCrotonLaevigatus, Kind: "plants/seasonal/croton-laevigatus"},
+	{ID: "CryptocaryaChinensis", Short: shortCryptocaryaChinensis, Science: scienceCryptocaryaChinensis, Kind: "plants/seasonal/cryptocarya-chinensis"},
+	{ID: "CryptocaryaChingii", Short: shortCryptocaryaChingii, Science: scienceCryptocaryaChingii, Kind: "plants/seasonal/cryptocarya-chingii"},
+	{ID: "CryptocaryaConcinna", Short: shortCryptocaryaConcinna, Science: scienceCryptocaryaConcinna, Kind: "plants/seasonal/cryptocarya-concinna"},
+	{ID: "CryptocaryaExfoliata", Short: shortCryptocaryaExfoliata, Science: scienceCryptocaryaExfoliata, Kind: "plants/seasonal/cryptocarya-exfoliata"},
+	{ID: "CtenolophonEnglerianus", Short: shortCtenolophonEnglerianus, Science: scienceCtenolophonEnglerianus, Kind: "plants/seasonal/ctenolophon-englerianus"},
+	{ID: "DalbergiaHainanensis", Short: shortDalbergiaHainanensis, Science: scienceDalbergiaHainanensis, Kind: "plants/seasonal/dalbergia-hainanensis"},
+	{ID: "DalbergiaMelanoxylon", Short: shortDalbergiaMelanoxylon, Science: scienceDalbergiaMelanoxylon, Kind: "plants/seasonal/dalbergia-melanoxylon"},
+	{ID: "DamburneyaAmbigens", Short: shortDamburneyaAmbigens, Science: scienceDamburneyaAmbigens, Kind: "plants/seasonal/damburneya-ambigens"},
+	{ID: "DaphniphyllumPaxianum", Short: shortDaphniphyllumPaxianum, Science: scienceDaphniphyllumPaxianum, Kind: "plants/seasonal/daphniphyllum-paxianum"},
+	{ID: "DaphniphyllumPentandrum", Short: shortDaphniphyllumPentandrum, Science: scienceDaphniphyllumPentandrum, Kind: "plants/seasonal/daphniphyllum-pentandrum"},
+	{ID: "DecaspermumMontanum", Short: shortDecaspermumMontanum, Science: scienceDecaspermumMontanum, Kind: "plants/seasonal/decaspermum-montanum"},
+	{ID: "DendrocnideElliptica", Short: shortDendrocnideElliptica, Science: scienceDendrocnideElliptica, Kind: "plants/seasonal/dendrocnide-elliptica"},
+	{ID: "DendropanaxArboreus", Short: shortDendropanaxArboreus, Science: scienceDendropanaxArboreus, Kind: "plants/seasonal/dendropanax-arboreus"},
+	{ID: "DendrosenecioKilimanjari", Short: shortDendrosenecioKilimanjari, Science: scienceDendrosenecioKilimanjari, Kind: "plants/seasonal/dendrosenecio-kilimanjari"},
+	{ID: "DialiumGuianense", Short: shortDialiumGuianense, Science: scienceDialiumGuianense, Kind: "plants/seasonal/dialium-guianense"},
+	{ID: "DichostemmaGlaucescens", Short: shortDichostemmaGlaucescens, Science: scienceDichostemmaGlaucescens, Kind: "plants/seasonal/dichostemma-glaucescens"},
+	{ID: "DilleniaTurbinata", Short: shortDilleniaTurbinata, Science: scienceDilleniaTurbinata, Kind: "plants/seasonal/dillenia-turbinata"},
+	{ID: "DimocarpusLongan", Short: shortDimocarpusLongan, Science: scienceDimocarpusLongan, Kind: "plants/seasonal/dimocarpus-longan"},
+	{ID: "DiospyrosBatocana", Short: shortDiospyrosBatocana, Science: scienceDiospyrosBatocana, Kind: "plants/seasonal/diospyros-batocana"},
+	{ID: "DiospyrosBipindensis", Short: shortDiospyrosBipindensis, Science: scienceDiospyrosBipindensis, Kind: "plants/seasonal/diospyros-bipindensis"},
+	{ID: "DiospyrosEriantha", Short: shortDiospyrosEriantha, Science: scienceDiospyrosEriantha, Kind: "plants/seasonal/diospyros-eriantha"},
+	{ID: "DiospyrosHainanensis", Short: shortDiospyrosHainanensis, Science: scienceDiospyrosHainanensis, Kind: "plants/seasonal/diospyros-hainanensis"},
+	{ID: "DiospyrosHowii", Short: shortDiospyrosHowii, Science: scienceDiospyrosHowii, Kind: "plants/seasonal/diospyros-howii"},
+	{ID: "DiospyrosIturensis", Short: shortDiospyrosIturensis, Science: scienceDiospyrosIturensis, Kind: "plants/seasonal/diospyros-iturensis"},
+	{ID: "DiospyrosLotus", Short: shortDiospyrosLotus, Science: scienceDiospyrosLotus, Kind: "plants/seasonal/diospyros-lotus"},
+	{ID: "DiospyrosStrigosa", Short: shortDiospyrosStrigosa, Science: scienceDiospyrosStrigosa, Kind: "plants/seasonal/diospyros-strigosa"},
+	{ID: "DiospyrosTetrasperma", Short: shortDiospyrosTetrasperma, Science: scienceDiospyrosTetrasperma, Kind: "plants/seasonal/diospyros-tetrasperma"},
+	{ID: "DiospyrosYucatanensis", Short: shortDiospyrosYucatanensis, Science: scienceDiospyrosYucatanensis, Kind: "plants/seasonal/diospyros-yucatanensis"},
+	{ID: "DiplorhynchusCondylocarpon", Short: shortDiplorhynchusCondylocarpon, Science: scienceDiplorhynchusCondylocarpon, Kind: "plants/seasonal/diplorhynchus-condylocarpon"},
+	{ID: "DiplosporaDubia", Short: shortDiplosporaDubia, Science: scienceDiplosporaDubia, Kind: "plants/seasonal/diplospora-dubia"},
+	{ID: "DipterocarpusIndicus", Short: shortDipterocarpusIndicus, Science: scienceDipterocarpusIndicus, Kind: "plants/seasonal/dipterocarpus-indicus"},
+	{ID: "DipteryxOleifera", Short: shortDipteryxOleifera, Science: scienceDipteryxOleifera, Kind: "plants/seasonal/dipteryx-oleifera"},
+	{ID: "DryobalanopsLanceolata", Short: shortDryobalanopsLanceolata, Science: scienceDryobalanopsLanceolata, Kind: "plants/seasonal/dryobalanops-lanceolata"},
+	{ID: "DrypetesLateriflora", Short: shortDrypetesLateriflora, Science: scienceDrypetesLateriflora, Kind: "plants/seasonal/drypetes-lateriflora"},
+	{ID: "DrypetesLeonensis", Short: shortDrypetesLeonensis, Science: scienceDrypetesLeonensis, Kind: "plants/seasonal/drypetes-leonensis"},
+	{ID: "DrypetesVenusta", Short: shortDrypetesVenusta, Science: scienceDrypetesVenusta, Kind: "plants/seasonal/drypetes-venusta"},
+	{ID: "DubosciaMacrocarpa", Short: shortDubosciaMacrocarpa, Science: scienceDubosciaMacrocarpa, Kind: "plants/seasonal/duboscia-macrocarpa"},
+	{ID: "DurioZibethinus", Short: shortDurioZibethinus, Science: scienceDurioZibethinus, Kind: "plants/seasonal/durio-zibethinus"},
+	{ID: "ElaeocarpusDubius", Short: shortElaeocarpusDubius, Science: scienceElaeocarpusDubius, Kind: "plants/seasonal/elaeocarpus-dubius"},
+	{ID: "ElaeocarpusSylvestris", Short: shortElaeocarpusSylvestris, Science: scienceElaeocarpusSylvestris, Kind: "plants/seasonal/elaeocarpus-sylvestris"},
+	{ID: "EndlicheriaRuforamula", Short: shortEndlicheriaRuforamula, Science: scienceEndlicheriaRuforamula, Kind: "plants/seasonal/endlicheria-ruforamula"},
+	{ID: "EndopleuraUchi", Short: shortEndopleuraUchi, Science: scienceEndopleuraUchi, Kind: "plants/seasonal/endopleura-uchi"},
+	{ID: "EndospermumChinense", Short: shortEndospermumChinense, Science: scienceEndospermumChinense, Kind: "plants/seasonal/endospermum-chinense"},
+	{ID: "EngelhardiaRoxburghiana", Short: shortEngelhardiaRoxburghiana, Science: scienceEngelhardiaRoxburghiana, Kind: "plants/seasonal/engelhardia-roxburghiana"},
+	{ID: "EntandrophragmaCylindricum", Short: shortEntandrophragmaCylindricum, Science: scienceEntandrophragmaCylindricum, Kind: "plants/seasonal/entandrophragma-cylindricum"},
+	{ID: "EperuaBijuga", Short: shortEperuaBijuga, Science: scienceEperuaBijuga, Kind: "plants/seasonal/eperua-bijuga"},
+	{ID: "EricaArborea", Short: shortEricaArborea, Science: scienceEricaArborea, Kind: "plants/seasonal/erica-arborea"},
+	{ID: "EricaExcelsa", Short: shortEricaExcelsa, Science: scienceEricaExcelsa, Kind: "plants/seasonal/erica-excelsa"},
+	{ID: "EricaTrimera", Short: shortEricaTrimera, Science: scienceEricaTrimera, Kind: "plants/seasonal/erica-trimera"},
+	{ID: "EriobotryaDeflexa", Short: shortEriobotryaDeflexa, Science: scienceEriobotryaDeflexa, Kind: "plants/seasonal/eriobotrya-deflexa"},
+	{ID: "ErythrophleumAfricanum", Short: shortErythrophleumAfricanum, Science: scienceErythrophleumAfricanum, Kind: "plants/seasonal/erythrophleum-africanum"},
+	{ID: "ErythrophleumChlorostachys", Short: shortErythrophleumChlorostachys, Science: scienceErythrophleumChlorostachys, Kind: "plants/seasonal/erythrophleum-chlorostachys"},
+	{ID: "ErythroxylumRotundifolium", Short: shortErythroxylumRotundifolium, Science: scienceErythroxylumRotundifolium, Kind: "plants/seasonal/erythroxylum-rotundifolium"},
+	{ID: "EschweileraAmazonica", Short: shortEschweileraAmazonica, Science: scienceEschweileraAmazonica, Kind: "plants/seasonal/eschweilera-amazonica"},
+	{ID: "EschweileraCoriacea", Short: shortEschweileraCoriacea, Science: scienceEschweileraCoriacea, Kind: "plants/seasonal/eschweilera-coriacea"},
+	{ID: "EschweileraOvata", Short: shortEschweileraOvata, Science: scienceEschweileraOvata, Kind: "plants/seasonal/eschweilera-ovata"},
+	{ID: "EschweileraParviflora", Short: shortEschweileraParviflora, Science: scienceEschweileraParviflora, Kind: "plants/seasonal/eschweilera-parviflora"},
+	{ID: "EsenbeckiaPentaphylla", Short: shortEsenbeckiaPentaphylla, Science: scienceEsenbeckiaPentaphylla, Kind: "plants/seasonal/esenbeckia-pentaphylla"},
+	{ID: "EucalyptusCamaldulensis", Short: shortEucalyptusCamaldulensis, Science: scienceEucalyptusCamaldulensis, Kind: "plants/seasonal/eucalyptus-camaldulensis"},
+	{ID: "EucalyptusGlobulus", Short: shortEucalyptusGlobulus, Science: scienceEucalyptusGlobulus, Kind: "plants/seasonal/eucalyptus-globulus"},
+	{ID: "EucalyptusGomphocephala", Short: shortEucalyptusGomphocephala, Science: scienceEucalyptusGomphocephala, Kind: "plants/seasonal/eucalyptus-gomphocephala"},
+	{ID: "EucalyptusGrandis", Short: shortEucalyptusGrandis, Science: scienceEucalyptusGrandis, Kind: "plants/seasonal/eucalyptus-grandis"},
+	{ID: "EucalyptusMiniata", Short: shortEucalyptusMiniata, Science: scienceEucalyptusMiniata, Kind: "plants/seasonal/eucalyptus-miniata"},
+	{ID: "EucalyptusNitens", Short: shortEucalyptusNitens, Science: scienceEucalyptusNitens, Kind: "plants/seasonal/eucalyptus-nitens"},
+	{ID: "EucalyptusTetrodonta", Short: shortEucalyptusTetrodonta, Science: scienceEucalyptusTetrodonta, Kind: "plants/seasonal/eucalyptus-tetrodonta"},
+	{ID: "EucalyptusViminalis", Short: shortEucalyptusViminalis, Science: scienceEucalyptusViminalis, Kind: "plants/seasonal/eucalyptus-viminalis"},
+	{ID: "EuplassaInaequalis", Short: shortEuplassaInaequalis, Science: scienceEuplassaInaequalis, Kind: "plants/seasonal/euplassa-inaequalis"},
+	{ID: "EuryaCiliata", Short: shortEuryaCiliata, Science: scienceEuryaCiliata, Kind: "plants/seasonal/eurya-ciliata"},
+	{ID: "EuryaNitida", Short: shortEuryaNitida, Science: scienceEuryaNitida, Kind: "plants/seasonal/eurya-nitida"},
+	{ID: "EusideroxylonZwageri", Short: shortEusideroxylonZwageri, Science: scienceEusideroxylonZwageri, Kind: "plants/seasonal/eusideroxylon-zwageri"},
+	{ID: "ExostemaCaribaeum", Short: shortExostemaCaribaeum, Science: scienceExostemaCaribaeum, Kind: "plants/seasonal/exostema-caribaeum"},
+	{ID: "ExotheaPaniculata", Short: shortExotheaPaniculata, Science: scienceExotheaPaniculata, Kind: "plants/seasonal/exothea-paniculata"},
+	{ID: "FagraeaFragrans", Short: shortFagraeaFragrans, Science: scienceFagraeaFragrans, Kind: "plants/seasonal/fagraea-fragrans"},
+	{ID: "FagusGrandifolia", Short: shortFagusGrandifolia, Science: scienceFagusGrandifolia, Kind: "plants/seasonal/fagus-grandifolia"},
+	{ID: "FagusLucida", Short: shortFagusLucida, Science: scienceFagusLucida, Kind: "plants/seasonal/fagus-lucida"},
+	{ID: "FagusOrientalis", Short: shortFagusOrientalis, Science: scienceFagusOrientalis, Kind: "plants/seasonal/fagus-orientalis"},
+	{ID: "FagusSylvatica", Short: shortFagusSylvatica, Science: scienceFagusSylvatica, Kind: "plants/seasonal/fagus-sylvatica"},
+	{ID: "FalcatariaMoluccana", Short: shortFalcatariaMoluccana, Science: scienceFalcatariaMoluccana, Kind: "plants/seasonal/falcataria-moluccana"},
+	{ID: "FicusAuriculata", Short: shortFicusAuriculata, Science: scienceFicusAuriculata, Kind: "plants/seasonal/ficus-auriculata"},
+	{ID: "FicusEsquiroliana", Short: shortFicusEsquiroliana, Science: scienceFicusEsquiroliana, Kind: "plants/seasonal/ficus-esquiroliana"},
+	{ID: "FicusFistulosa", Short: shortFicusFistulosa, Science: scienceFicusFistulosa, Kind: "plants/seasonal/ficus-fistulosa"},
+	{ID: "FicusHispida", Short: shortFicusHispida, Science: scienceFicusHispida, Kind: "plants/seasonal/ficus-hispida"},
+	{ID: "FicusLangkokensis", Short: shortFicusLangkokensis, Science: scienceFicusLangkokensis, Kind: "plants/seasonal/ficus-langkokensis"},
+	{ID: "FicusVasculosa", Short: shortFicusVasculosa, Science: scienceFicusVasculosa, Kind: "plants/seasonal/ficus-vasculosa"},
+	{ID: "FraxinusAmericana", Short: shortFraxinusAmericana, Science: scienceFraxinusAmericana, Kind: "plants/seasonal/fraxinus-americana"},
+	{ID: "FraxinusAngustifolia", Short: shortFraxinusAngustifolia, Science: scienceFraxinusAngustifolia, Kind: "plants/seasonal/fraxinus-angustifolia"},
+	{ID: "FraxinusExcelsior", Short: shortFraxinusExcelsior, Science: scienceFraxinusExcelsior, Kind: "plants/seasonal/fraxinus-excelsior"},
+	{ID: "FraxinusNigra", Short: shortFraxinusNigra, Science: scienceFraxinusNigra, Kind: "plants/seasonal/fraxinus-nigra"},
+	{ID: "FraxinusOrnus", Short: shortFraxinusOrnus, Science: scienceFraxinusOrnus, Kind: "plants/seasonal/fraxinus-ornus"},
+	{ID: "FraxinusPennsylvanica", Short: shortFraxinusPennsylvanica, Science: scienceFraxinusPennsylvanica, Kind: "plants/seasonal/fraxinus-pennsylvanica"},
+	{ID: "FuchsiaMagellanica", Short: shortFuchsiaMagellanica, Science: scienceFuchsiaMagellanica, Kind: "plants/seasonal/fuchsia-magellanica"},
+	{ID: "FuntumiaElastica", Short: shortFuntumiaElastica, Science: scienceFuntumiaElastica, Kind: "plants/seasonal/funtumia-elastica"},
+	{ID: "GalinieraSaxifraga", Short: shortGalinieraSaxifraga, Science: scienceGalinieraSaxifraga, Kind: "plants/seasonal/galiniera-saxifraga"},
+	{ID: "GarciniaOblongifolia", Short: shortGarciniaOblongifolia, Science: scienceGarciniaOblongifolia, Kind: "plants/seasonal/garcinia-oblongifolia"},
+	{ID: "GarciniaPunctata", Short: shortGarciniaPunctata, Science: scienceGarciniaPunctata, Kind: "plants/seasonal/garcinia-punctata"},
+	{ID: "GilbertiodendronDewevrei", Short: shortGilbertiodendronDewevrei, Science: scienceGilbertiodendronDewevrei, Kind: "plants/seasonal/gilbertiodendron-dewevrei"},
+	{ID: "GironnieraSubaequalis", Short: shortGironnieraSubaequalis, Science: scienceGironnieraSubaequalis, Kind: "plants/seasonal/gironniera-subaequalis"},
+	{ID: "GleditsiaTriacanthos", Short: shortGleditsiaTriacanthos, Science: scienceGleditsiaTriacanthos, Kind: "plants/seasonal/gleditsia-triacanthos"},
+	{ID: "GlochidionSphaerogynum", Short: shortGlochidionSphaerogynum, Science: scienceGlochidionSphaerogynum, Kind: "plants/seasonal/glochidion-sphaerogynum"},
+	{ID: "GlochidionWrightii", Short: shortGlochidionWrightii, Science: scienceGlochidionWrightii, Kind: "plants/seasonal/glochidion-wrightii"},
+	{ID: "GonocaryumLobbianum", Short: shortGonocaryumLobbianum, Science: scienceGonocaryumLobbianum, Kind: "plants/seasonal/gonocaryum-lobbianum"},
+	{ID: "GreenwayodendronSuaveolens", Short: shortGreenwayodendronSuaveolens, Science: scienceGreenwayodendronSuaveolens, Kind: "plants/seasonal/greenwayodendron-suaveolens"},
+	{ID: "GrevilleaRobusta", Short: shortGrevilleaRobusta, Science: scienceGrevilleaRobusta, Kind: "plants/seasonal/grevillea-robusta"},
+	{ID: "GrewiaChungii", Short: shortGrewiaChungii, Science: scienceGrewiaChungii, Kind: "plants/seasonal/grewia-chungii"},
+	{ID: "GrosseraMacrantha", Short: shortGrosseraMacrantha, Science: scienceGrosseraMacrantha, Kind: "plants/seasonal/grossera-macrantha"},
+	{ID: "GuareaGlabra", Short: shortGuareaGlabra, Science: scienceGuareaGlabra, Kind: "plants/seasonal/guarea-glabra"},
+	{ID: "GuareaGuidonia", Short: shortGuareaGuidonia, Science: scienceGuareaGuidonia, Kind: "plants/seasonal/guarea-guidonia"},
+	{ID: "GuatteriaSchomburgkiana", Short: shortGuatteriaSchomburgkiana, Science: scienceGuatteriaSchomburgkiana, Kind: "plants/seasonal/guatteria-schomburgkiana"},
+	{ID: "GuettardaCombsii", Short: shortGuettardaCombsii, Science: scienceGuettardaCombsii, Kind: "plants/seasonal/guettarda-combsii"},
+	{ID: "GuettardaElliptica", Short: shortGuettardaElliptica, Science: scienceGuettardaElliptica, Kind: "plants/seasonal/guettarda-elliptica"},
+	{ID: "GuibourtiaColeosperma", Short: shortGuibourtiaColeosperma, Science: scienceGuibourtiaColeosperma, Kind: "plants/seasonal/guibourtia-coleosperma"},
+	{ID: "GymnanthesLucida", Short: shortGymnanthesLucida, Science: scienceGymnanthesLucida, Kind: "plants/seasonal/gymnanthes-lucida"},
+	{ID: "GymnopodiumFloribundum", Short: shortGymnopodiumFloribundum, Science: scienceGymnopodiumFloribundum, Kind: "plants/seasonal/gymnopodium-floribundum"},
+	{ID: "HanceaHookeriana", Short: shortHanceaHookeriana, Science: scienceHanceaHookeriana, Kind: "plants/seasonal/hancea-hookeriana"},
+	{ID: "HanceaPenangensis", Short: shortHanceaPenangensis, Science: scienceHanceaPenangensis, Kind: "plants/seasonal/hancea-penangensis"},
+	{ID: "HavardiaCampylacantha", Short: shortHavardiaCampylacantha, Science: scienceHavardiaCampylacantha, Kind: "plants/seasonal/havardia-campylacantha"},
+	{ID: "HeinseniaDiervilleoides", Short: shortHeinseniaDiervilleoides, Science: scienceHeinseniaDiervilleoides, Kind: "plants/seasonal/heinsenia-diervilleoides"},
+	{ID: "HeliciaFormosana", Short: shortHeliciaFormosana, Science: scienceHeliciaFormosana, Kind: "plants/seasonal/helicia-formosana"},
+	{ID: "HeliciaHainanensis", Short: shortHeliciaHainanensis, Science: scienceHeliciaHainanensis, Kind: "plants/seasonal/helicia-hainanensis"},
+	{ID: "HeritieraParvifolia", Short: shortHeritieraParvifolia, Science: scienceHeritieraParvifolia, Kind: "plants/seasonal/heritiera-parvifolia"},
+	{ID: "HeveaBrasiliensis", Short: shortHeveaBrasiliensis, Science: scienceHeveaBrasiliensis, Kind: "plants/seasonal/hevea-brasiliensis"},
+	{ID: "HippocrateaVolubilis", Short: shortHippocrateaVolubilis, Science: scienceHippocrateaVolubilis, Kind: "plants/seasonal/hippocratea-volubilis"},
+	{ID: "HomaliumCeylanicum", Short: shortHomaliumCeylanicum, Science: scienceHomaliumCeylanicum, Kind: "plants/seasonal/homalium-ceylanicum"},
+	{ID: "HopeaReticulata", Short: shortHopeaReticulata, Science: scienceHopeaReticulata, Kind: "plants/seasonal/hopea-reticulata"},
+	{ID: "HuberanthaCerasoides", Short: shortHuberanthaCerasoides, Science: scienceHuberanthaCerasoides, Kind: "plants/seasonal/huberantha-cerasoides"},
+	{ID: "HumboldtiaBrunonis", Short: shortHumboldtiaBrunonis, Science: scienceHumboldtiaBrunonis, Kind: "plants/seasonal/humboldtia-brunonis"},
+	{ID: "HunteriaZeylanica", Short: shortHunteriaZeylanica, Science: scienceHunteriaZeylanica, Kind: "plants/seasonal/hunteria-zeylanica"},
+	{ID: "IlexChinensis", Short: shortIlexChinensis, Science: scienceIlexChinensis, Kind: "plants/seasonal/ilex-chinensis"},
+	{ID: "IlexMitis", Short: shortIlexMitis, Science: scienceIlexMitis, Kind: "plants/seasonal/ilex-mitis"},
+	{ID: "IlliciumTernstroemioides", Short: shortIlliciumTernstroemioides, Science: scienceIlliciumTernstroemioides, Kind: "plants/seasonal/illicium-ternstroemioides"},
+	{ID: "IngaAlba", Short: shortIngaAlba, Science: scienceIngaAlba, Kind: "plants/seasonal/inga-alba"},
+	{ID: "IngaSemialata", Short: shortIngaSemialata, Science: scienceIngaSemialata, Kind: "plants/seasonal/inga-semialata"},
+	{ID: "IngaThibaudiana", Short: shortIngaThibaudiana, Science: scienceIngaThibaudiana, Kind: "plants/seasonal/inga-thibaudiana"},
+	{ID: "IxonanthesReticulata", Short: shortIxonanthesReticulata, Science: scienceIxonanthesReticulata, Kind: "plants/seasonal/ixonanthes-reticulata"},
+	{ID: "JacarandaCopaia", Short: shortJacarandaCopaia, Science: scienceJacarandaCopaia, Kind: "plants/seasonal/jacaranda-copaia"},
+	{ID: "JatrophaGaumeri", Short: shortJatrophaGaumeri, Science: scienceJatrophaGaumeri, Kind: "plants/seasonal/jatropha-gaumeri"},
+	{ID: "JoshuaTree", Short: shortJoshuaTree, Science: "", Kind: "plants/seasonal/joshua-tree"},
+	{ID: "JuglansNigra", Short: shortJuglansNigra, Science: scienceJuglansNigra, Kind: "plants/seasonal/juglans-nigra"},
+	{ID: "JuglansRegia", Short: shortJuglansRegia, Science: scienceJuglansRegia, Kind: "plants/seasonal/juglans-regia"},
+	{ID: "JulbernardiaGlobiflora", Short: shortJulbernardiaGlobiflora, Science: scienceJulbernardiaGlobiflora, Kind: "plants/seasonal/julbernardia-globiflora"},
+	{ID: "JulbernardiaPaniculata", Short: shortJulbernardiaPaniculata, Science: scienceJulbernardiaPaniculata, Kind: "plants/seasonal/julbernardia-paniculata"},
+	{ID: "KandeliaObovata", Short: shortKandeliaObovata, Science: scienceKandeliaObovata, Kind: "plants/seasonal/kandelia-obovata"},
+	{ID: "KnemaAshtonii", Short: shortKnemaAshtonii, Science: scienceKnemaAshtonii, Kind: "plants/seasonal/knema-ashtonii"},
+	{ID: "KnemaAttenuata", Short: shortKnemaAttenuata, Science: scienceKnemaAttenuata, Kind: "plants/seasonal/knema-attenuata"},
+	{ID: "KoilodepasHainanense", Short: shortKoilodepasHainanense, Science: scienceKoilodepasHainanense, Kind: "plants/seasonal/koilodepas-hainanense"},
+	{ID: "KunzeaEricoides", Short: shortKunzeaEricoides, Science: scienceKunzeaEricoides, Kind: "plants/seasonal/kunzea-ericoides"},
+	{ID: "LaetiaProcera", Short: shortLaetiaProcera, Science: scienceLaetiaProcera, Kind: "plants/seasonal/laetia-procera"},
+	{ID: "LagunculariaRacemosa", Short: shortLagunculariaRacemosa, Science: scienceLagunculariaRacemosa, Kind: "plants/seasonal/laguncularia-racemosa"},
+	{ID: "LanneaCoromandelica", Short: shortLanneaCoromandelica, Science: scienceLanneaCoromandelica, Kind: "plants/seasonal/lannea-coromandelica"},
+	{ID: "LanneaSchimperi", Short: shortLanneaSchimperi, Science: scienceLanneaSchimperi, Kind: "plants/seasonal/lannea-schimperi"},
+	{ID: "LansiumParasiticum", Short: shortLansiumParasiticum, Science: scienceLansiumParasiticum, Kind: "plants/seasonal/lansium-parasiticum"},
+	{ID: "LecythisIdatimon", Short: shortLecythisIdatimon, Science: scienceLecythisIdatimon, Kind: "plants/seasonal/lecythis-idatimon"},
+	{ID: "LecythisLurida", Short: shortLecythisLurida, Science: scienceLecythisLurida, Kind: "plants/seasonal/lecythis-lurida"},
+	{ID: "LeiospermumRacemosum", Short: shortLeiospermumRacemosum, Science: scienceLeiospermumRacemosum, Kind: "plants/seasonal/leiospermum-racemosum"},
+	{ID: "LeplaeaThompsonii", Short: shortLeplaeaThompsonii, Science: scienceLeplaeaThompsonii, Kind: "plants/seasonal/leplaea-thompsonii"},
+	{ID: "LicaniaCanescens", Short: shortLicaniaCanescens, Science: scienceLicaniaCanescens, Kind: "plants/seasonal/licania-canescens"},
+	{ID: "LicaniaGuianensis", Short: shortLicaniaGuianensis, Science: scienceLicaniaGuianensis, Kind: "plants/seasonal/licania-guianensis"},
+	{ID: "LicaniaOctandra", Short: shortLicaniaOctandra, Science: scienceLicaniaOctandra, Kind: "plants/seasonal/licania-octandra"},
+	{ID: "LigustrumLucidum", Short: shortLigustrumLucidum, Science: scienceLigustrumLucidum, Kind: "plants/seasonal/ligustrum-lucidum"},
+	{ID: "LinderaGlauca", Short: shortLinderaGlauca, Science: scienceLinderaGlauca, Kind: "plants/seasonal/lindera-glauca"},
+	{ID: "LinderaKwangtungensis", Short: shortLinderaKwangtungensis, Science: scienceLinderaKwangtungensis, Kind: "plants/seasonal/lindera-kwangtungensis"},
+	{ID: "LiquidambarFormosana", Short: shortLiquidambarFormosana, Science: scienceLiquidambarFormosana, Kind: "plants/seasonal/liquidambar-formosana"},
+	{ID: "LiquidambarStyraciflua", Short: shortLiquidambarStyraciflua, Science: scienceLiquidambarStyraciflua, Kind: "plants/seasonal/liquidambar-styraciflua"},
+	{ID: "LiriodendronTulipifera", Short: shortLiriodendronTulipifera, Science: scienceLiriodendronTulipifera, Kind: "plants/seasonal/liriodendron-tulipifera"},
+	{ID: "LitchiChinensis", Short: shortLitchiChinensis, Science: scienceLitchiChinensis, Kind: "plants/seasonal/litchi-chinensis"},
+	{ID: "LithocarpusAmygdalifolius", Short: shortLithocarpusAmygdalifolius, Science: scienceLithocarpusAmygdalifolius, Kind: "plants/seasonal/lithocarpus-amygdalifolius"},
+	{ID: "LithocarpusCaudatilimbus", Short: shortLithocarpusCaudatilimbus, Science: scienceLithocarpusCaudatilimbus, Kind: "plants/seasonal/lithocarpus-caudatilimbus"},
+	{ID: "LithocarpusCorneus", Short: shortLithocarpusCorneus, Science: scienceLithocarpusCorneus, Kind: "plants/seasonal/lithocarpus-corneus"},
+	{ID: "LithocarpusElmerrillii", Short: shortLithocarpusElmerrillii, Science: scienceLithocarpusElmerrillii, Kind: "plants/seasonal/lithocarpus-elmerrillii"},
+	{ID: "LithocarpusHandelianus", Short: shortLithocarpusHandelianus, Science: scienceLithocarpusHandelianus, Kind: "plants/seasonal/lithocarpus-handelianus"},
+	{ID: "LithocarpusSilvicolarum", Short: shortLithocarpusSilvicolarum, Science: scienceLithocarpusSilvicolarum, Kind: "plants/seasonal/lithocarpus-silvicolarum"},
+	{ID: "LitseaBaviensis", Short: shortLitseaBaviensis, Science: scienceLitseaBaviensis, Kind: "plants/seasonal/litsea-baviensis"},
+	{ID: "LitseaElongata", Short: shortLitseaElongata, Science: scienceLitseaElongata, Kind: "plants/seasonal/litsea-elongata"},
+	{ID: "LitseaVariabilis", Short: shortLitseaVariabilis, Science: scienceLitseaVariabilis, Kind: "plants/seasonal/litsea-variabilis"},
+	{ID: "LonchocarpusGuatemalensis", Short: shortLonchocarpusGuatemalensis, Science: scienceLonchocarpusGuatemalensis, Kind: "plants/seasonal/lonchocarpus-guatemalensis"},
+	{ID: "LonchocarpusLongistylus", Short: shortLonchocarpusLongistylus, Science: scienceLonchocarpusLongistylus, Kind: "plants/seasonal/lonchocarpus-longistylus"},
+	{ID: "LonchocarpusRugosus", Short: shortLonchocarpusRugosus, Science: scienceLonchocarpusRugosus, Kind: "plants/seasonal/lonchocarpus-rugosus"},
+	{ID: "LueheaCandida", Short: shortLueheaCandida, Science: scienceLueheaCandida, Kind: "plants/seasonal/luehea-candida"},
+	{ID: "LueheaSpeciosa", Short: shortLueheaSpeciosa, Science: scienceLueheaSpeciosa, Kind: "plants/seasonal/luehea-speciosa"},
+	{ID: "LysilomaDivaricatum", Short: shortLysilomaDivaricatum, Science: scienceLysilomaDivaricatum, Kind: "plants/seasonal/lysiloma-divaricatum"},
+	{ID: "LysilomaLatisiliquum", Short: shortLysilomaLatisiliquum, Science: scienceLysilomaLatisiliquum, Kind: "plants/seasonal/lysiloma-latisiliquum"},
+	{ID: "MacarangaBarteri", Short: shortMacarangaBarteri, Science: scienceMacarangaBarteri, Kind: "plants/seasonal/macaranga-barteri"},
+	{ID: "MacarangaDenticulata", Short: shortMacarangaDenticulata, Science: scienceMacarangaDenticulata, Kind: "plants/seasonal/macaranga-denticulata"},
+	{ID: "MacarangaGigantea", Short: shortMacarangaGigantea, Science: scienceMacarangaGigantea, Kind: "plants/seasonal/macaranga-gigantea"},
+	{ID: "MacarangaHypoleuca", Short: shortMacarangaHypoleuca, Science: scienceMacarangaHypoleuca, Kind: "plants/seasonal/macaranga-hypoleuca"},
+	{ID: "MacarangaKilimanjarica", Short: shortMacarangaKilimanjarica, Science: scienceMacarangaKilimanjarica, Kind: "plants/seasonal/macaranga-kilimanjarica"},
+	{ID: "MacarangaPearsonii", Short: shortMacarangaPearsonii, Science: scienceMacarangaPearsonii, Kind: "plants/seasonal/macaranga-pearsonii"},
+	{ID: "MacarangaSampsonii", Short: shortMacarangaSampsonii, Science: scienceMacarangaSampsonii, Kind: "plants/seasonal/macaranga-sampsonii"},
+	{ID: "MacarangaSpinosa", Short: shortMacarangaSpinosa, Science: scienceMacarangaSpinosa, Kind: "plants/seasonal/macaranga-spinosa"},
+	{ID: "MachaoniaLindeniana", Short: shortMachaoniaLindeniana, Science: scienceMachaoniaLindeniana, Kind: "plants/seasonal/machaonia-lindeniana"},
+	{ID: "MachilusChinensis", Short: shortMachilusChinensis, Science: scienceMachilusChinensis, Kind: "plants/seasonal/machilus-chinensis"},
+	{ID: "MachilusCicatricosa", Short: shortMachilusCicatricosa, Science: scienceMachilusCicatricosa, Kind: "plants/seasonal/machilus-cicatricosa"},
+	{ID: "MachilusMonticola", Short: shortMachilusMonticola, Science: scienceMachilusMonticola, Kind: "plants/seasonal/machilus-monticola"},
+	{ID: "MachilusPomifera", Short: shortMachilusPomifera, Science: scienceMachilusPomifera, Kind: "plants/seasonal/machilus-pomifera"},
+	{ID: "MaclurodendronOligophlebium", Short: shortMaclurodendronOligophlebium, Science: scienceMaclurodendronOligophlebium, Kind: "plants/seasonal/maclurodendron-oligophlebium"},
+	{ID: "MagnoliaFordiana", Short: shortMagnoliaFordiana, Science: scienceMagnoliaFordiana, Kind: "plants/seasonal/magnolia-fordiana"},
+	{ID: "MallotusPaniculatus", Short: shortMallotusPaniculatus, Science: scienceMallotusPaniculatus, Kind: "plants/seasonal/mallotus-paniculatus"},
+	{ID: "MallotusWrayi", Short: shortMallotusWrayi, Science: scienceMallotusWrayi, Kind: "plants/seasonal/mallotus-wrayi"},
+	{ID: "MalpighiaEmarginata", Short: shortMalpighiaEmarginata, Science: scienceMalpighiaEmarginata, Kind: "plants/seasonal/malpighia-emarginata"},
+	{ID: "MalpighiaGlabra", Short: shortMalpighiaGlabra, Science: scienceMalpighiaGlabra, Kind: "plants/seasonal/malpighia-glabra"},
+	{ID: "MangiferaIndica", Short: shortMangiferaIndica, Science: scienceMangiferaIndica, Kind: "plants/seasonal/mangifera-indica"},
+	{ID: "ManilkaraBidentata", Short: shortManilkaraBidentata, Science: scienceManilkaraBidentata, Kind: "plants/seasonal/manilkara-bidentata"},
+	{ID: "ManilkaraHuberi", Short: shortManilkaraHuberi, Science: scienceManilkaraHuberi, Kind: "plants/seasonal/manilkara-huberi"},
+	{ID: "ManilkaraMabokeensis", Short: shortManilkaraMabokeensis, Science: scienceManilkaraMabokeensis, Kind: "plants/seasonal/manilkara-mabokeensis"},
+	{ID: "ManilkaraZapota", Short: shortManilkaraZapota, Science: scienceManilkaraZapota, Kind: "plants/seasonal/manilkara-zapota"},
+	{ID: "Manzanita", Short: shortManzanita, Science: "", Kind: "plants/seasonal/manzanita"},
+	{ID: "MarkhamiaLutea", Short: shortMarkhamiaLutea, Science: scienceMarkhamiaLutea, Kind: "plants/seasonal/markhamia-lutea"},
+	{ID: "MarkhamiaStipulata", Short: shortMarkhamiaStipulata, Science: scienceMarkhamiaStipulata, Kind: "plants/seasonal/markhamia-stipulata"},
+	{ID: "MarquesiaMacroura", Short: shortMarquesiaMacroura, Science: scienceMarquesiaMacroura, Kind: "plants/seasonal/marquesia-macroura"},
+	{ID: "MelicoccusOliviformis", Short: shortMelicoccusOliviformis, Science: scienceMelicoccusOliviformis, Kind: "plants/seasonal/melicoccus-oliviformis"},
+	{ID: "MelicopePteleifolia", Short: shortMelicopePteleifolia, Science: scienceMelicopePteleifolia, Kind: "plants/seasonal/melicope-pteleifolia"},
+	{ID: "MeliosmaAngustifolia", Short: shortMeliosmaAngustifolia, Science: scienceMeliosmaAngustifolia, Kind: "plants/seasonal/meliosma-angustifolia"},
+	{ID: "MeliosmaOldhamii", Short: shortMeliosmaOldhamii, Science: scienceMeliosmaOldhamii, Kind: "plants/seasonal/meliosma-oldhamii"},
+	{ID: "MemecylonLigustrifolium", Short: shortMemecylonLigustrifolium, Science: scienceMemecylonLigustrifolium, Kind: "plants/seasonal/memecylon-ligustrifolium"},
+	{ID: "MesuaFerrea", Short: shortMesuaFerrea, Science: scienceMesuaFerrea, Kind: "plants/seasonal/mesua-ferrea"},
+	{ID: "MetopiumBrownei", Short: shortMetopiumBrownei, Science: scienceMetopiumBrownei, Kind: "plants/seasonal/metopium-brownei"},
+	{ID: "MetrosiderosPolymorpha", Short: shortMetrosiderosPolymorpha, Science: scienceMetrosiderosPolymorpha, Kind: "plants/seasonal/metrosideros-polymorpha"},
+	{ID: "MicrocosPaniculata", Short: shortMicrocosPaniculata, Science: scienceMicrocosPaniculata, Kind: "plants/seasonal/microcos-paniculata"},
+	{ID: "MimosaBahamensis", Short: shortMimosaBahamensis, Science: scienceMimosaBahamensis, Kind: "plants/seasonal/mimosa-bahamensis"},
+	{ID: "MimosaEurycarpa", Short: shortMimosaEurycarpa, Science: scienceMimosaEurycarpa, Kind: "plants/seasonal/mimosa-eurycarpa"},
+	{ID: "MimosaTenuiflora", Short: shortMimosaTenuiflora, Science: scienceMimosaTenuiflora, Kind: "plants/seasonal/mimosa-tenuiflora"},
+	{ID: "MischocarpusSundaicus", Short: shortMischocarpusSundaicus, Science: scienceMischocarpusSundaicus, Kind: "plants/seasonal/mischocarpus-sundaicus"},
+	{ID: "MyrciaSplendens", Short: shortMyrciaSplendens, Science: scienceMyrciaSplendens, Kind: "plants/seasonal/myrcia-splendens"},
+	{ID: "MyristicaDactyloides", Short: shortMyristicaDactyloides, Science: scienceMyristicaDactyloides, Kind: "plants/seasonal/myristica-dactyloides"},
+	{ID: "MyrsineSeguinii", Short: shortMyrsineSeguinii, Science: scienceMyrsineSeguinii, Kind: "plants/seasonal/myrsine-seguinii"},
+	{ID: "NectandraCuspidata", Short: shortNectandraCuspidata, Science: scienceNectandraCuspidata, Kind: "plants/seasonal/nectandra-cuspidata"},
+	{ID: "NeeaOppositifolia", Short: shortNeeaOppositifolia, Science: scienceNeeaOppositifolia, Kind: "plants/seasonal/neea-oppositifolia"},
+	{ID: "NeeaPsychotrioides", Short: shortNeeaPsychotrioides, Science: scienceNeeaPsychotrioides, Kind: "plants/seasonal/neea-psychotrioides"},
+	{ID: "NeolitseaOblongifolia", Short: shortNeolitseaOblongifolia, Science: scienceNeolitseaOblongifolia, Kind: "plants/seasonal/neolitsea-oblongifolia"},
+	{ID: "NeomillspaughiaEmarginata", Short: shortNeomillspaughiaEmarginata, Science: scienceNeomillspaughiaEmarginata, Kind: "plants/seasonal/neomillspaughia-emarginata"},
+	{ID: "NepheliumRamboutanAke", Short: shortNepheliumRamboutanAke, Science: scienceNepheliumRamboutanAke, Kind: "plants/seasonal/nephelium-ramboutan-ake"},
+	{ID: "NesogordoniaKabingaensis", Short: shortNesogordoniaKabingaensis, Science: scienceNesogordoniaKabingaensis, Kind: "plants/seasonal/nesogordonia-kabingaensis"},
+	{ID: "NothofagusFusca", Short: shortNothofagusFusca, Science: scienceNothofagusFusca, Kind: "plants/seasonal/nothofagus-fusca"},
+	{ID: "NothofagusMenziesii", Short: shortNothofagusMenziesii, Science: scienceNothofagusMenziesii, Kind: "plants/seasonal/nothofagus-menziesii"},
+	{ID: "NothofagusSolandri", Short: shortNothofagusSolandri, Science: scienceNothofagusSolandri, Kind: "plants/seasonal/nothofagus-solandri"},
+	{ID: "NothopegiaBeddomei", Short: shortNothopegiaBeddomei, Science: scienceNothopegiaBeddomei, Kind: "plants/seasonal/nothopegia-beddomei"},
+	{ID: "NyssaSinensis", Short: shortNyssaSinensis, Science: scienceNyssaSinensis, Kind: "plants/seasonal/nyssa-sinensis"},
+	{ID: "NyssaSylvatica", Short: shortNyssaSylvatica, Science: scienceNyssaSylvatica, Kind: "plants/seasonal/nyssa-sylvatica"},
+	{ID: "OcoteaUsambarensis", Short: shortOcoteaUsambarensis, Science: scienceOcoteaUsambarensis, Kind: "plants/seasonal/ocotea-usambarensis"},
+	{ID: "OcoteaWhitei", Short: shortOcoteaWhitei, Science: scienceOcoteaWhitei, Kind: "plants/seasonal/ocotea-whitei"},
+	{ID: "OleaHainanensis", Short: shortOleaHainanensis, Science: scienceOleaHainanensis, Kind: "plants/seasonal/olea-hainanensis"},
+	{ID: "OrmosiaBalansae", Short: shortOrmosiaBalansae, Science: scienceOrmosiaBalansae, Kind: "plants/seasonal/ormosia-balansae"},
+	{ID: "OrmosiaPinnata", Short: shortOrmosiaPinnata, Science: scienceOrmosiaPinnata, Kind: "plants/seasonal/ormosia-pinnata"},
+	{ID: "OstryaCarpinifolia", Short: shortOstryaCarpinifolia, Science: scienceOstryaCarpinifolia, Kind: "plants/seasonal/ostrya-carpinifolia"},
+	{ID: "OstryaVirginiana", Short: shortOstryaVirginiana, Science: scienceOstryaVirginiana, Kind: "plants/seasonal/ostrya-virginiana"},
+	{ID: "OxandraGuatemalensis", Short: shortOxandraGuatemalensis, Science: scienceOxandraGuatemalensis, Kind: "plants/seasonal/oxandra-guatemalensis"},
+	{ID: "OzoroaInsignis", Short: shortOzoroaInsignis, Science: scienceOzoroaInsignis, Kind: "plants/seasonal/ozoroa-insignis"},
+	{ID: "PalaquiumEllipticum", Short: shortPalaquiumEllipticum, Science: sciencePalaquiumEllipticum, Kind: "plants/seasonal/palaquium-ellipticum"},
+	{ID: "PalaquiumPseudorostratum", Short: shortPalaquiumPseudorostratum, Science: sciencePalaquiumPseudorostratum, Kind: "plants/seasonal/palaquium-pseudorostratum"},
+	{ID: "PancoviaLaurentii", Short: shortPancoviaLaurentii, Science: sciencePancoviaLaurentii, Kind: "plants/seasonal/pancovia-laurentii"},
+	{ID: "PandaOleosa", Short: shortPandaOleosa, Science: sciencePandaOleosa, Kind: "plants/seasonal/panda-oleosa"},
+	{ID: "PandanusTectorius", Short: shortPandanusTectorius, Science: sciencePandanusTectorius, Kind: "plants/seasonal/pandanus-tectorius"},
+	{ID: "ParashoreaMalaanonan", Short: shortParashoreaMalaanonan, Science: scienceParashoreaMalaanonan, Kind: "plants/seasonal/parashorea-malaanonan"},
+	{ID: "ParashoreaTomentella", Short: shortParashoreaTomentella, Science: scienceParashoreaTomentella, Kind: "plants/seasonal/parashorea-tomentella"},
+	{ID: "PausinystaliaMacroceras", Short: shortPausinystaliaMacroceras, Science: sciencePausinystaliaMacroceras, Kind: "plants/seasonal/pausinystalia-macroceras"},
+	{ID: "PentaclethraMacrophylla", Short: shortPentaclethraMacrophylla, Science: sciencePentaclethraMacrophylla, Kind: "plants/seasonal/pentaclethra-macrophylla"},
+	{ID: "PentaphylaxEuryoides", Short: shortPentaphylaxEuryoides, Science: sciencePentaphylaxEuryoides, Kind: "plants/seasonal/pentaphylax-euryoides"},
+	{ID: "PerseaGamblei", Short: shortPerseaGamblei, Science: sciencePerseaGamblei, Kind: "plants/seasonal/persea-gamblei"},
+	{ID: "PetersianthusMacrocarpus", Short: shortPetersianthusMacrocarpus, Science: sciencePetersianthusMacrocarpus, Kind: "plants/seasonal/petersianthus-macrocarpus"},
+	{ID: "PhilenopteraNelsii", Short: shortPhilenopteraNelsii, Science: sciencePhilenopteraNelsii, Kind: "plants/seasonal/philenoptera-nelsii"},
+	{ID: "PhoebeHungmoensis", Short: shortPhoebeHungmoensis, Science: sciencePhoebeHungmoensis, Kind: "plants/seasonal/phoebe-hungmoensis"},
+	{ID: "PhoebeTavoyana", Short: shortPhoebeTavoyana, Science: sciencePhoebeTavoyana, Kind: "plants/seasonal/phoebe-tavoyana"},
+	{ID: "PhyllostylonRhamnoides", Short: shortPhyllostylonRhamnoides, Science: sciencePhyllostylonRhamnoides, Kind: "plants/seasonal/phyllostylon-rhamnoides"},
+	{ID: "PiscidiaPiscipula", Short: shortPiscidiaPiscipula, Science: sciencePiscidiaPiscipula, Kind: "plants/seasonal/piscidia-piscipula"},
+	{ID: "PisoniaAlbida", Short: shortPisoniaAlbida, Science: sciencePisoniaAlbida, Kind: "plants/seasonal/pisonia-albida"},
+	{ID: "PistaciaAtlantica", Short: shortPistaciaAtlantica, Science: sciencePistaciaAtlantica, Kind: "plants/seasonal/pistacia-atlantica"},
+	{ID: "PlatanusOrientalis", Short: shortPlatanusOrientalis, Science: sciencePlatanusOrientalis, Kind: "plants/seasonal/platanus-orientalis"},
+	{ID: "PlatymisciumYucatanum", Short: shortPlatymisciumYucatanum, Science: sciencePlatymisciumYucatanum, Kind: "plants/seasonal/platymiscium-yucatanum"},
+	{ID: "PleradenophoraTuerckheimiana", Short: shortPleradenophoraTuerckheimiana, Science: sciencePleradenophoraTuerckheimiana, Kind: "plants/seasonal/pleradenophora-tuerckheimiana"},
+	{ID: "PoeppigiaProcera", Short: shortPoeppigiaProcera, Science: sciencePoeppigiaProcera, Kind: "plants/seasonal/poeppigia-procera"},
+	{ID: "PolyosmaCambodiana", Short: shortPolyosmaCambodiana, Science: sciencePolyosmaCambodiana, Kind: "plants/seasonal/polyosma-cambodiana"},
+	{ID: "Poplar", Short: shortPoplar, Science: "", Kind: "plants/seasonal/poplar"},
+	{ID: "PopulusAlba", Short: shortPopulusAlba, Science: sciencePopulusAlba, Kind: "plants/seasonal/populus-alba"},
+	{ID: "PopulusGrandidentata", Short: shortPopulusGrandidentata, Science: sciencePopulusGrandidentata, Kind: "plants/seasonal/populus-grandidentata"},
+	{ID: "PopulusNigra", Short: shortPopulusNigra, Science: sciencePopulusNigra, Kind: "plants/seasonal/populus-nigra"},
+	{ID: "PopulusTremula", Short: shortPopulusTremula, Science: sciencePopulusTremula, Kind: "plants/seasonal/populus-tremula"},
+	{ID: "PopulusTremuloides", Short: shortPopulusTremuloides, Science: sciencePopulusTremuloides, Kind: "plants/seasonal/populus-tremuloides"},
+	{ID: "PouroumaMinor", Short: shortPouroumaMinor, Science: sciencePouroumaMinor, Kind: "plants/seasonal/pourouma-minor"},
+	{ID: "PouteriaCampechiana", Short: shortPouteriaCampechiana, Science: sciencePouteriaCampechiana, Kind: "plants/seasonal/pouteria-campechiana"},
+	{ID: "PouteriaGongrijpii", Short: shortPouteriaGongrijpii, Science: sciencePouteriaGongrijpii, Kind: "plants/seasonal/pouteria-gongrijpii"},
+	{ID: "PouteriaGuianensis", Short: shortPouteriaGuianensis, Science: sciencePouteriaGuianensis, Kind: "plants/seasonal/pouteria-guianensis"},
+	{ID: "PouteriaReticulata", Short: shortPouteriaReticulata, Science: sciencePouteriaReticulata, Kind: "plants/seasonal/pouteria-reticulata"},
+	{ID: "PrioriaCopaifera", Short: shortPrioriaCopaifera, Science: sciencePrioriaCopaifera, Kind: "plants/seasonal/prioria-copaifera"},
+	{ID: "ProtiumCopal", Short: shortProtiumCopal, Science: scienceProtiumCopal, Kind: "plants/seasonal/protium-copal"},
+	{ID: "ProtiumHebetatum", Short: shortProtiumHebetatum, Science: scienceProtiumHebetatum, Kind: "plants/seasonal/protium-hebetatum"},
+	{ID: "ProtiumHeptaphyllum", Short: shortProtiumHeptaphyllum, Science: scienceProtiumHeptaphyllum, Kind: "plants/seasonal/protium-heptaphyllum"},
+	{ID: "ProtiumPaniculatum", Short: shortProtiumPaniculatum, Science: scienceProtiumPaniculatum, Kind: "plants/seasonal/protium-paniculatum"},
+	{ID: "PrunusAfricana", Short: shortPrunusAfricana, Science: sciencePrunusAfricana, Kind: "plants/seasonal/prunus-africana"},
+	{ID: "PrunusArborea", Short: shortPrunusArborea, Science: sciencePrunusArborea, Kind: "plants/seasonal/prunus-arborea"},
+	{ID: "PrunusAvium", Short: shortPrunusAvium, Science: sciencePrunusAvium, Kind: "plants/seasonal/prunus-avium"},
+	{ID: "PrunusPhaeosticta", Short: shortPrunusPhaeosticta, Science: sciencePrunusPhaeosticta, Kind: "plants/seasonal/prunus-phaeosticta"},
+	{ID: "PrunusSerotina", Short: shortPrunusSerotina, Science: sciencePrunusSerotina, Kind: "plants/seasonal/prunus-serotina"},
+	{ID: "PseudobombaxEllipticum", Short: shortPseudobombaxEllipticum, Science: sciencePseudobombaxEllipticum, Kind: "plants/seasonal/pseudobombax-ellipticum"},
+	{ID: "PseudolachnostylisMaprouneifolia", Short: shortPseudolachnostylisMaprouneifolia, Science: sciencePseudolachnostylisMaprouneifolia, Kind: "plants/seasonal/pseudolachnostylis-maprouneifolia"},
+	{ID: "PseudolmediaGlabrata", Short: shortPseudolmediaGlabrata, Science: sciencePseudolmediaGlabrata, Kind: "plants/seasonal/pseudolmedia-glabrata"},
+	{ID: "PseudopiptadeniaSuaveolens", Short: shortPseudopiptadeniaSuaveolens, Science: sciencePseudopiptadeniaSuaveolens, Kind: "plants/seasonal/pseudopiptadenia-suaveolens"},
+	{ID: "PsidiumSartorianum", Short: shortPsidiumSartorianum, Science: sciencePsidiumSartorianum, Kind: "plants/seasonal/psidium-sartorianum"},
+	{ID: "PsychotriaAsiatica", Short: shortPsychotriaAsiatica, Science: sciencePsychotriaAsiatica, Kind: "plants/seasonal/psychotria-asiatica"},
+	{ID: "PsychotriaPubescens", Short: shortPsychotriaPubescens, Science: sciencePsychotriaPubescens, Kind: "plants/seasonal/psychotria-pubescens"},
+	{ID: "PsydraxDicoccos", Short: shortPsydraxDicoccos, Science: sciencePsydraxDicoccos, Kind: "plants/seasonal/psydrax-dicoccos"},
+	{ID: "PterocarpusAngolensis", Short: shortPterocarpusAngolensis, Science: sciencePterocarpusAngolensis, Kind: "plants/seasonal/pterocarpus-angolensis"},
+	{ID: "PterocarpusRotundifolius", Short: shortPterocarpusRotundifolius, Science: sciencePterocarpusRotundifolius, Kind: "plants/seasonal/pterocarpus-rotundifolius"},
+	{ID: "PterocarpusSoyauxii", Short: shortPterocarpusSoyauxii, Science: sciencePterocarpusSoyauxii, Kind: "plants/seasonal/pterocarpus-soyauxii"},
+	{ID: "PterospermumHeterophyllum", Short: shortPterospermumHeterophyllum, Science: sciencePterospermumHeterophyllum, Kind: "plants/seasonal/pterospermum-heterophyllum"},
+	{ID: "PterospermumLanceifolium", Short: shortPterospermumLanceifolium, Science: sciencePterospermumLanceifolium, Kind: "plants/seasonal/pterospermum-lanceifolium"},
+	{ID: "PycnanthusAngolensis", Short: shortPycnanthusAngolensis, Science: sciencePycnanthusAngolensis, Kind: "plants/seasonal/pycnanthus-angolensis"},
+	{ID: "PyrusCommunis", Short: shortPyrusCommunis, Science: sciencePyrusCommunis, Kind: "plants/seasonal/pyrus-communis"},
+	{ID: "QuadrellaIncana", Short: shortQuadrellaIncana, Science: scienceQuadrellaIncana, Kind: "plants/seasonal/quadrella-incana"},
+	{ID: "QuararibeaAsterolepis", Short: shortQuararibeaAsterolepis, Science: scienceQuararibeaAsterolepis, Kind: "plants/seasonal/quararibea-asterolepis"},
+	{ID: "QuercusAcutissima", Short: shortQuercusAcutissima, Science: scienceQuercusAcutissima, Kind: "plants/seasonal/quercus-acutissima"},
+	{ID: "QuercusAlba", Short: shortQuercusAlba, Science: scienceQuercusAlba, Kind: "plants/seasonal/quercus-alba"},
+	{ID: "QuercusAsymmetrica", Short: shortQuercusAsymmetrica, Science: scienceQuercusAsymmetrica, Kind: "plants/seasonal/quercus-asymmetrica"},
+	{ID: "QuercusBrantii", Short: shortQuercusBrantii, Science: scienceQuercusBrantii, Kind: "plants/seasonal/quercus-brantii"},
+	{ID: "QuercusCanariensis", Short: shortQuercusCanariensis, Science: scienceQuercusCanariensis, Kind: "plants/seasonal/quercus-canariensis"},
+	{ID: "QuercusCastaneifolia", Short: shortQuercusCastaneifolia, Science: scienceQuercusCastaneifolia, Kind: "plants/seasonal/quercus-castaneifolia"},
+	{ID: "QuercusCerris", Short: shortQuercusCerris, Science: scienceQuercusCerris, Kind: "plants/seasonal/quercus-cerris"},
+	{ID: "QuercusCoccinea", Short: shortQuercusCoccinea, Science: scienceQuercusCoccinea, Kind: "plants/seasonal/quercus-coccinea"},
+	{ID: "QuercusFaberi", Short: shortQuercusFaberi, Science: scienceQuercusFaberi, Kind: "plants/seasonal/quercus-faberi"},
+	{ID: "QuercusFaginea", Short: shortQuercusFaginea, Science: scienceQuercusFaginea, Kind: "plants/seasonal/quercus-faginea"},
+	{ID: "QuercusFalcata", Short: shortQuercusFalcata, Science: scienceQuercusFalcata, Kind: "plants/seasonal/quercus-falcata"},
+	{ID: "QuercusGlauca", Short: shortQuercusGlauca, Science: scienceQuercusGlauca, Kind: "plants/seasonal/quercus-glauca"},
+	{ID: "QuercusIlex", Short: shortQuercusIlex, Science: scienceQuercusIlex, Kind: "plants/seasonal/quercus-ilex"},
+	{ID: "QuercusInfectoria", Short: shortQuercusInfectoria, Science: scienceQuercusInfectoria, Kind: "plants/seasonal/quercus-infectoria"},
+	{ID: "QuercusKerrii", Short: shortQuercusKerrii, Science: scienceQuercusKerrii, Kind: "plants/seasonal/quercus-kerrii"},
+	{ID: "QuercusLibani", Short: shortQuercusLibani, Science: scienceQuercusLibani, Kind: "plants/seasonal/quercus-libani"},
+	{ID: "QuercusMacranthera", Short: shortQuercusMacranthera, Science: scienceQuercusMacranthera, Kind: "plants/seasonal/quercus-macranthera"},
+	{ID: "QuercusMacrocarpa", Short: shortQuercusMacrocarpa, Science: scienceQuercusMacrocarpa, Kind: "plants/seasonal/quercus-macrocarpa"},
+	{ID: "QuercusMarilandica", Short: shortQuercusMarilandica, Science: scienceQuercusMarilandica, Kind: "plants/seasonal/quercus-marilandica"},
+	{ID: "QuercusMichauxii", Short: shortQuercusMichauxii, Science: scienceQuercusMichauxii, Kind: "plants/seasonal/quercus-michauxii"},
+	{ID: "QuercusMongolica", Short: shortQuercusMongolica, Science: scienceQuercusMongolica, Kind: "plants/seasonal/quercus-mongolica"},
+	{ID: "QuercusMontana", Short: shortQuercusMontana, Science: scienceQuercusMontana, Kind: "plants/seasonal/quercus-montana"},
+	{ID: "QuercusMyrsinifolia", Short: shortQuercusMyrsinifolia, Science: scienceQuercusMyrsinifolia, Kind: "plants/seasonal/quercus-myrsinifolia"},
+	{ID: "QuercusNigra", Short: shortQuercusNigra, Science: scienceQuercusNigra, Kind: "plants/seasonal/quercus-nigra"},
+	{ID: "QuercusPetraea", Short: shortQuercusPetraea, Science: scienceQuercusPetraea, Kind: "plants/seasonal/quercus-petraea"},
+	{ID: "QuercusPubescens", Short: shortQuercusPubescens, Science: scienceQuercusPubescens, Kind: "plants/seasonal/quercus-pubescens"},
+	{ID: "QuercusPyrenaica", Short: shortQuercusPyrenaica, Science: scienceQuercusPyrenaica, Kind: "plants/seasonal/quercus-pyrenaica"},
+	{ID: "QuercusRobur", Short: shortQuercusRobur, Science: scienceQuercusRobur, Kind: "plants/seasonal/quercus-robur"},
+	{ID: "QuercusRubra", Short: shortQuercusRubra, Science: scienceQuercusRubra, Kind: "plants/seasonal/quercus-rubra"},
+	{ID: "QuercusSerrata", Short: shortQuercusSerrata, Science: scienceQuercusSerrata, Kind: "plants/seasonal/quercus-serrata"},
+	{ID: "QuercusStellata", Short: shortQuercusStellata, Science: scienceQuercusStellata, Kind: "plants/seasonal/quercus-stellata"},
+	{ID: "QuercusSuber", Short: shortQuercusSuber, Science: scienceQuercusSuber, Kind: "plants/seasonal/quercus-suber"},
+	{ID: "QuercusVelutina", Short: shortQuercusVelutina, Science: scienceQuercusVelutina, Kind: "plants/seasonal/quercus-velutina"},
+	{ID: "RadermacheraFrondosa", Short: shortRadermacheraFrondosa, Science: scienceRadermacheraFrondosa, Kind: "plants/seasonal/radermachera-frondosa"},
+	{ID: "RadermacheraHainanensis", Short: shortRadermacheraHainanensis, Science: scienceRadermacheraHainanensis, Kind: "plants/seasonal/radermachera-hainanensis"},
+	{ID: "RapaneaMelanophloeos", Short: shortRapaneaMelanophloeos, Science: scienceRapaneaMelanophloeos, Kind: "plants/seasonal/rapanea-melanophloeos"},
+	{ID: "ReevesiaThyrsoidea", Short: shortReevesiaThyrsoidea, Science: scienceReevesiaThyrsoidea, Kind: "plants/seasonal/reevesia-thyrsoidea"},
+	{ID: "ReinwardtiodendronAnamalaiense", Short: shortReinwardtiodendronAnamalaiense, Science: scienceReinwardtiodendronAnamalaiense, Kind: "plants/seasonal/reinwardtiodendron-anamalaiense"},
+	{ID: "RhizophoraRacemosa", Short: shortRhizophoraRacemosa, Science: scienceRhizophoraRacemosa, Kind: "plants/seasonal/rhizophora-racemosa"},
+	{ID: "RinoreaGuianensis", Short: shortRinoreaGuianensis, Science: scienceRinoreaGuianensis, Kind: "plants/seasonal/rinorea-guianensis"},
+	{ID: "RinoreaOblongifolia", Short: shortRinoreaOblongifolia, Science: scienceRinoreaOblongifolia, Kind: "plants/seasonal/rinorea-oblongifolia"},
+	{ID: "RobiniaPseudoacacia", Short: shortRobiniaPseudoacacia, Science: scienceRobiniaPseudoacacia, Kind: "plants/seasonal/robinia-pseudoacacia"},
+	{ID: "RosaRugosa", Short: shortRosaRugosa, Science: scienceRosaRugosa, Kind: "plants/seasonal/rosa-rugosa"},
+	{ID: "SacoglottisGuianensis", Short: shortSacoglottisGuianensis, Science: scienceSacoglottisGuianensis, Kind: "plants/seasonal/sacoglottis-guianensis"},
+	{ID: "SagotiaRacemosa", Short: shortSagotiaRacemosa, Science: scienceSagotiaRacemosa, Kind: "plants/seasonal/sagotia-racemosa"},
+	{ID: "SalixAlba", Short: shortSalixAlba, Science: scienceSalixAlba, Kind: "plants/seasonal/salix-alba"},
+	{ID: "SalixSepulcralis", Short: shortSalixSepulcralis, Science: scienceSalixSepulcralis, Kind: "plants/seasonal/salix-sepulcralis"},
+	{ID: "SarcospermaLaurinum", Short: shortSarcospermaLaurinum, Science: scienceSarcospermaLaurinum, Kind: "plants/seasonal/sarcosperma-laurinum"},
+	{ID: "ScaevolaTaccada", Short: shortScaevolaTaccada, Science: scienceScaevolaTaccada, Kind: "plants/seasonal/scaevola-taccada"},
+	{ID: "ScheffleraHeptaphylla", Short: shortScheffleraHeptaphylla, Science: scienceScheffleraHeptaphylla, Kind: "plants/seasonal/schefflera-heptaphylla"},
+	{ID: "ScheffleraVolkensii", Short: shortScheffleraVolkensii, Science: scienceScheffleraVolkensii, Kind: "plants/seasonal/schefflera-volkensii"},
+	{ID: "SchimaSuperba", Short: shortSchimaSuperba, Science: scienceSchimaSuperba, Kind: "plants/seasonal/schima-superba"},
+	{ID: "SchimaWallichii", Short: shortSchimaWallichii, Science: scienceSchimaWallichii, Kind: "plants/seasonal/schima-wallichii"},
+	{ID: "SclerocaryaBirrea", Short: shortSclerocaryaBirrea, Science: scienceSclerocaryaBirrea, Kind: "plants/seasonal/sclerocarya-birrea"},
+	{ID: "SenegaliaNigrescens", Short: shortSenegaliaNigrescens, Science: scienceSenegaliaNigrescens, Kind: "plants/seasonal/senegalia-nigrescens"},
+	{ID: "ShoreaFallax", Short: shortShoreaFallax, Science: scienceShoreaFallax, Kind: "plants/seasonal/shorea-fallax"},
+	{ID: "ShoreaJohorensis", Short: shortShoreaJohorensis, Science: scienceShoreaJohorensis, Kind: "plants/seasonal/shorea-johorensis"},
+	{ID: "ShoreaParvifolia", Short: shortShoreaParvifolia, Science: scienceShoreaParvifolia, Kind: "plants/seasonal/shorea-parvifolia"},
+	{ID: "ShoreaParvistipulata", Short: shortShoreaParvistipulata, Science: scienceShoreaParvistipulata, Kind: "plants/seasonal/shorea-parvistipulata"},
+	{ID: "ShoreaPauciflora", Short: shortShoreaPauciflora, Science: scienceShoreaPauciflora, Kind: "plants/seasonal/shorea-pauciflora"},
+	{ID: "ShoreaStenoptera", Short: shortShoreaStenoptera, Science: scienceShoreaStenoptera, Kind: "plants/seasonal/shorea-stenoptera"},
+	{ID: "SideroxylonObtusifolium", Short: shortSideroxylonObtusifolium, Science: scienceSideroxylonObtusifolium, Kind: "plants/seasonal/sideroxylon-obtusifolium"},
+	{ID: "SimaroubaAmara", Short: shortSimaroubaAmara, Science: scienceSimaroubaAmara, Kind: "plants/seasonal/simarouba-amara"},
+	{ID: "SloaneaGuianensis", Short: shortSloaneaGuianensis, Science: scienceSloaneaGuianensis, Kind: "plants/seasonal/sloanea-guianensis"},
+	{ID: "SonneratiaApetala", Short: shortSonneratiaApetala, Science: scienceSonneratiaApetala, Kind: "plants/seasonal/sonneratia-apetala"},
+	{ID: "SorbusAria", Short: shortSorbusAria, Science: scienceSorbusAria, Kind: "plants/seasonal/sorbus-aria"},
+	{ID: "SorbusFolgneri", Short: shortSorbusFolgneri, Science: scienceSorbusFolgneri, Kind: "plants/seasonal/sorbus-folgneri"},
+	{ID: "SorbusTorminalis", Short: shortSorbusTorminalis, Science: scienceSorbusTorminalis, Kind: "plants/seasonal/sorbus-torminalis"},
+	{ID: "SpondiasMombin", Short: shortSpondiasMombin, Science: scienceSpondiasMombin, Kind: "plants/seasonal/spondias-mombin"},
+	{ID: "StaudtiaKamerunensis", Short: shortStaudtiaKamerunensis, Science: scienceStaudtiaKamerunensis, Kind: "plants/seasonal/staudtia-kamerunensis"},
+	{ID: "SterculiaLanceolata", Short: shortSterculiaLanceolata, Science: scienceSterculiaLanceolata, Kind: "plants/seasonal/sterculia-lanceolata"},
+	{ID: "SterculiaPruriens", Short: shortSterculiaPruriens, Science: scienceSterculiaPruriens, Kind: "plants/seasonal/sterculia-pruriens"},
+	{ID: "StereospermumKunthianum", Short: shortStereospermumKunthianum, Science: scienceStereospermumKunthianum, Kind: "plants/seasonal/stereospermum-kunthianum"},
+	{ID: "StrombosiaPustulata", Short: shortStrombosiaPustulata, Science: scienceStrombosiaPustulata, Kind: "plants/seasonal/strombosia-pustulata"},
+	{ID: "StrombosiaScheffleri", Short: shortStrombosiaScheffleri, Science: scienceStrombosiaScheffleri, Kind: "plants/seasonal/strombosia-scheffleri"},
+	{ID: "StrychnosSubcordata", Short: shortStrychnosSubcordata, Science: scienceStrychnosSubcordata, Kind: "plants/seasonal/strychnos-subcordata"},
+	{ID: "StyphnolobiumJaponicum", Short: shortStyphnolobiumJaponicum, Science: scienceStyphnolobiumJaponicum, Kind: "plants/seasonal/styphnolobium-japonicum"},
+	{ID: "StyraxAgrestis", Short: shortStyraxAgrestis, Science: scienceStyraxAgrestis, Kind: "plants/seasonal/styrax-agrestis"},
+	{ID: "SuregadaGlomerulata", Short: shortSuregadaGlomerulata, Science: scienceSuregadaGlomerulata, Kind: "plants/seasonal/suregada-glomerulata"},
+	{ID: "SymphoniaGlobulifera", Short: shortSymphoniaGlobulifera, Science: scienceSymphoniaGlobulifera, Kind: "plants/seasonal/symphonia-globulifera"},
+	{ID: "SymplocosAdenophylla", Short: shortSymplocosAdenophylla, Science: scienceSymplocosAdenophylla, Kind: "plants/seasonal/symplocos-adenophylla"},
+	{ID: "SymplocosCochinchinensis", Short: shortSymplocosCochinchinensis, Science: scienceSymplocosCochinchinensis, Kind: "plants/seasonal/symplocos-cochinchinensis"},
+	{ID: "SymplocosGlauca", Short: shortSymplocosGlauca, Science: scienceSymplocosGlauca, Kind: "plants/seasonal/symplocos-glauca"},
+	{ID: "SymplocosLancifolia", Short: shortSymplocosLancifolia, Science: scienceSymplocosLancifolia, Kind: "plants/seasonal/symplocos-lancifolia"},
+	{ID: "SymplocosPoilanei", Short: shortSymplocosPoilanei, Science: scienceSymplocosPoilanei, Kind: "plants/seasonal/symplocos-poilanei"},
+	{ID: "SyzygiumAcuminatissimum", Short: shortSyzygiumAcuminatissimum, Science: scienceSyzygiumAcuminatissimum, Kind: "plants/seasonal/syzygium-acuminatissimum"},
+	{ID: "SyzygiumAraiocladum", Short: shortSyzygiumAraiocladum, Science: scienceSyzygiumAraiocladum, Kind: "plants/seasonal/syzygium-araiocladum"},
+	{ID: "SyzygiumBuxifolium", Short: shortSyzygiumBuxifolium, Science: scienceSyzygiumBuxifolium, Kind: "plants/seasonal/syzygium-buxifolium"},
+	{ID: "SyzygiumChampionii", Short: shortSyzygiumChampionii, Science: scienceSyzygiumChampionii, Kind: "plants/seasonal/syzygium-championii"},
+	{ID: "SyzygiumChunianum", Short: shortSyzygiumChunianum, Science: scienceSyzygiumChunianum, Kind: "plants/seasonal/syzygium-chunianum"},
+	{ID: "SyzygiumCumini", Short: shortSyzygiumCumini, Science: scienceSyzygiumCumini, Kind: "plants/seasonal/syzygium-cumini"},
+	{ID: "SyzygiumCurtisii", Short: shortSyzygiumCurtisii, Science: scienceSyzygiumCurtisii, Kind: "plants/seasonal/syzygium-curtisii"},
+	{ID: "SyzygiumGardneri", Short: shortSyzygiumGardneri, Science: scienceSyzygiumGardneri, Kind: "plants/seasonal/syzygium-gardneri"},
+	{ID: "SyzygiumHancei", Short: shortSyzygiumHancei, Science: scienceSyzygiumHancei, Kind: "plants/seasonal/syzygium-hancei"},
+	{ID: "SyzygiumHavilandii", Short: shortSyzygiumHavilandii, Science: scienceSyzygiumHavilandii, Kind: "plants/seasonal/syzygium-havilandii"},
+	{ID: "SyzygiumHowii", Short: shortSyzygiumHowii, Science: scienceSyzygiumHowii, Kind: "plants/seasonal/syzygium-howii"},
+	{ID: "SyzygiumLevinei", Short: shortSyzygiumLevinei, Science: scienceSyzygiumLevinei, Kind: "plants/seasonal/syzygium-levinei"},
+	{ID: "SyzygiumRysopodum", Short: shortSyzygiumRysopodum, Science: scienceSyzygiumRysopodum, Kind: "plants/seasonal/syzygium-rysopodum"},
+	{ID: "TabernaemontanaBovina", Short: shortTabernaemontanaBovina, Science: scienceTabernaemontanaBovina, Kind: "plants/seasonal/tabernaemontana-bovina"},
+	{ID: "TabernaemontanaStapfiana", Short: shortTabernaemontanaStapfiana, Science: scienceTabernaemontanaStapfiana, Kind: "plants/seasonal/tabernaemontana-stapfiana"},
+	{ID: "TachigaliMyrmecophila", Short: shortTachigaliMyrmecophila, Science: scienceTachigaliMyrmecophila, Kind: "plants/seasonal/tachigali-myrmecophila"},
+	{ID: "TachigaliPaniculata", Short: shortTachigaliPaniculata, Science: scienceTachigaliPaniculata, Kind: "plants/seasonal/tachigali-paniculata"},
+	{ID: "TapiriraGuianensis", Short: shortTapiriraGuianensis, Science: scienceTapiriraGuianensis, Kind: "plants/seasonal/tapirira-guianensis"},
+	{ID: "TarennoideaWallichii", Short: shortTarennoideaWallichii, Science: scienceTarennoideaWallichii, Kind: "plants/seasonal/tarennoidea-wallichii"},
+	{ID: "TectonaGrandis", Short: shortTectonaGrandis, Science: scienceTectonaGrandis, Kind: "plants/seasonal/tectona-grandis"},
+	{ID: "TerminaliaAmazonia", Short: shortTerminaliaAmazonia, Science: scienceTerminaliaAmazonia, Kind: "plants/seasonal/terminalia-amazonia"},
+	{ID: "TerminaliaSericea", Short: shortTerminaliaSericea, Science: scienceTerminaliaSericea, Kind: "plants/seasonal/terminalia-sericea"},
+	{ID: "TerminaliaSuperba", Short: shortTerminaliaSuperba, Science: scienceTerminaliaSuperba, Kind: "plants/seasonal/terminalia-superba"},
+	{ID: "TernstroemiaGymnanthera", Short: shortTernstroemiaGymnanthera, Science: scienceTernstroemiaGymnanthera, Kind: "plants/seasonal/ternstroemia-gymnanthera"},
+	{ID: "TetradiumGlabrifolium", Short: shortTetradiumGlabrifolium, Science: scienceTetradiumGlabrifolium, Kind: "plants/seasonal/tetradium-glabrifolium"},
+	{ID: "TetragastrisAltissima", Short: shortTetragastrisAltissima, Science: scienceTetragastrisAltissima, Kind: "plants/seasonal/tetragastris-altissima"},
+	{ID: "TetragastrisPanamensis", Short: shortTetragastrisPanamensis, Science: scienceTetragastrisPanamensis, Kind: "plants/seasonal/tetragastris-panamensis"},
+	{ID: "TheobromaGlaucum", Short: shortTheobromaGlaucum, Science: scienceTheobromaGlaucum, Kind: "plants/seasonal/theobroma-glaucum"},
+	{ID: "TheobromaGrandiflorum", Short: shortTheobromaGrandiflorum, Science: scienceTheobromaGrandiflorum, Kind: "plants/seasonal/theobroma-grandiflorum"},
+	{ID: "ThouiniaPaucidentata", Short: shortThouiniaPaucidentata, Science: scienceThouiniaPaucidentata, Kind: "plants/seasonal/thouinia-paucidentata"},
+	{ID: "ThouiniaVillosa", Short: shortThouiniaVillosa, Science: scienceThouiniaVillosa, Kind: "plants/seasonal/thouinia-villosa"},
+	{ID: "TiliaAmericana", Short: shortTiliaAmericana, Science: scienceTiliaAmericana, Kind: "plants/seasonal/tilia-americana"},
+	{ID: "TiliaCordata", Short: shortTiliaCordata, Science: scienceTiliaCordata, Kind: "plants/seasonal/tilia-cordata"},
+	{ID: "TiliaDasystyla", Short: shortTiliaDasystyla, Science: scienceTiliaDasystyla, Kind: "plants/seasonal/tilia-dasystyla"},
+	{ID: "TiliaPlatyphyllos", Short: shortTiliaPlatyphyllos, Science: scienceTiliaPlatyphyllos, Kind: "plants/seasonal/tilia-platyphyllos"},
+	{ID: "ToxicodendronSuccedaneum", Short: shortToxicodendronSuccedaneum, Science: scienceToxicodendronSuccedaneum, Kind: "plants/seasonal/toxicodendron-succedaneum"},
+	{ID: "TriadicaCochinchinensis", Short: shortTriadicaCochinchinensis, Science: scienceTriadicaCochinchinensis, Kind: "plants/seasonal/triadica-cochinchinensis"},
+	{ID: "TrichiliaGlabra", Short: shortTrichiliaGlabra, Science: scienceTrichiliaGlabra, Kind: "plants/seasonal/trichilia-glabra"},
+	{ID: "TrichiliaHirta", Short: shortTrichiliaHirta, Science: scienceTrichiliaHirta, Kind: "plants/seasonal/trichilia-hirta"},
+	{ID: "TrichiliaPrieuriana", Short: shortTrichiliaPrieuriana, Science: scienceTrichiliaPrieuriana, Kind: "plants/seasonal/trichilia-prieuriana"},
+	{ID: "TrichiliaTuberculata", Short: shortTrichiliaTuberculata, Science: scienceTrichiliaTuberculata, Kind: "plants/seasonal/trichilia-tuberculata"},
+	{ID: "TristaniopsisWhiteana", Short: shortTristaniopsisWhiteana, Science: scienceTristaniopsisWhiteana, Kind: "plants/seasonal/tristaniopsis-whiteana"},
+	{ID: "TritaxisGlabella", Short: shortTritaxisGlabella, Science: scienceTritaxisGlabella, Kind: "plants/seasonal/tritaxis-glabella"},
+	{ID: "UapacaGuineensis", Short: shortUapacaGuineensis, Science: scienceUapacaGuineensis, Kind: "plants/seasonal/uapaca-guineensis"},
+	{ID: "UlmusGlabra", Short: shortUlmusGlabra, Science: scienceUlmusGlabra, Kind: "plants/seasonal/ulmus-glabra"},
+	{ID: "VachelliaLuederitzii", Short: shortVachelliaLuederitzii, Science: scienceVachelliaLuederitzii, Kind: "plants/seasonal/vachellia-luederitzii"},
+	{ID: "VachelliaNilotica", Short: shortVachelliaNilotica, Science: scienceVachelliaNilotica, Kind: "plants/seasonal/vachellia-nilotica"},
+	{ID: "VachelliaSeyal", Short: shortVachelliaSeyal, Science: scienceVachelliaSeyal, Kind: "plants/seasonal/vachellia-seyal"},
+	{ID: "VachelliaTortilis", Short: shortVachelliaTortilis, Science: scienceVachelliaTortilis, Kind: "plants/seasonal/vachellia-tortilis"},
+	{ID: "ValleyOak", Short: shortValleyOak, Science: scienceValleyOak, Kind: "plants/seasonal/valley-oak"},
+	{ID: "VateriaIndica", Short: shortVateriaIndica, Science: scienceVateriaIndica, Kind: "plants/seasonal/vateria-indica"},
+	{ID: "VaticaDulitensis", Short: shortVaticaDulitensis, Science: scienceVaticaDulitensis, Kind: "plants/seasonal/vatica-dulitensis"},
+	{ID: "VaticaMangachapoi", Short: shortVaticaMangachapoi, Science: scienceVaticaMangachapoi, Kind: "plants/seasonal/vatica-mangachapoi"},
+	{ID: "VirolaMichelii", Short: shortVirolaMichelii, Science: scienceVirolaMichelii, Kind: "plants/seasonal/virola-michelii"},
+	{ID: "VitexGaumeri", Short: shortVitexGaumeri, Science: scienceVitexGaumeri, Kind: "plants/seasonal/vitex-gaumeri"},
+	{ID: "VitexPierreana", Short: shortVitexPierreana, Science: scienceVitexPierreana, Kind: "plants/seasonal/vitex-pierreana"},
+	{ID: "VitexQuinata", Short: shortVitexQuinata, Science: scienceVitexQuinata, Kind: "plants/seasonal/vitex-quinata"},
+	{ID: "WendlandiaUvariifolia", Short: shortWendlandiaUvariifolia, Science: scienceWendlandiaUvariifolia, Kind: "plants/seasonal/wendlandia-uvariifolia"},
+	{ID: "WrightiaPubescens", Short: shortWrightiaPubescens, Science: scienceWrightiaPubescens, Kind: "plants/seasonal/wrightia-pubescens"},
+	{ID: "XanthophyllumHainanense", Short: shortXanthophyllumHainanense, Science: scienceXanthophyllumHainanense, Kind: "plants/seasonal/xanthophyllum-hainanense"},
+	{ID: "XimeniaAmericana", Short: shortXimeniaAmericana, Science: scienceXimeniaAmericana, Kind: "plants/seasonal/ximenia-americana"},
+	{ID: "XylopiaFusca", Short: shortXylopiaFusca, Science: scienceXylopiaFusca, Kind: "plants/seasonal/xylopia-fusca"},
+	{ID: "XymalosMonospora", Short: shortXymalosMonospora, Science: scienceXymalosMonospora, Kind: "plants/seasonal/xymalos-monospora"},
+	{ID: "ZanthoxylumAvicennae", Short: shortZanthoxylumAvicennae, Science: scienceZanthoxylumAvicennae, Kind: "plants/seasonal/zanthoxylum-avicennae"},
+	{ID: "Saguaro", Short: shortSaguaro, Science: "", Kind: "plants/cacti/saguaro"},
+	{ID: "ZeaMays", Short: shortZeaMays, Science: scienceZeaMays, Kind: "plants/cereals/zea-mays"},
+	{ID: "CaliforniaBarracuda", Short: shortCaliforniaBarracuda, Science: "", Kind: "animals/vertebrates/fishes/california-barracuda"},
+	{ID: "CaliforniaYellowtail", Short: shortCaliforniaYellowtail, Science: "", Kind: "animals/vertebrates/fishes/california-yellowtail"},
+	{ID: "ConvictTang", Short: shortConvictTang, Science: "", Kind: "animals/vertebrates/fishes/convict-tang"},
+	{ID: "DuskyGrouper", Short: shortDuskyGrouper, Science: "", Kind: "animals/vertebrates/fishes/dusky-grouper"},
+	{ID: "EuropeanPerch", Short: shortEuropeanPerch, Science: "", Kind: "animals/vertebrates/fishes/european-perch"},
+	{ID: "FlatheadGreyMullet", Short: shortFlatheadGreyMullet, Science: "", Kind: "animals/vertebrates/fishes/flathead-grey-mullet"},
+	{ID: "MediterraneanChromis", Short: shortMediterraneanChromis, Science: "", Kind: "animals/vertebrates/fishes/mediterranean-chromis"},
+	{ID: "PacificBluefinTuna", Short: shortPacificBluefinTuna, Science: "", Kind: "animals/vertebrates/fishes/pacific-bluefin-tuna"},
+	{ID: "PacificSardine", Short: shortPacificSardine, Science: "", Kind: "animals/vertebrates/fishes/pacific-sardine"},
+	{ID: "BlackFacedSpoonbill", Short: shortBlackFacedSpoonbill, Science: scienceBlackFacedSpoonbill, Kind: "animals/vertebrates/dinosaurs/theropods/birds/black-faced-spoonbill"},
+	{ID: "GreatFrigatebird", Short: shortGreatFrigatebird, Science: scienceGreatFrigatebird, Kind: "animals/vertebrates/dinosaurs/theropods/birds/great-frigatebird"},
+	{ID: "GreyHeron", Short: shortGreyHeron, Science: scienceGreyHeron, Kind: "animals/vertebrates/dinosaurs/theropods/birds/grey-heron"},
+	{ID: "LittleEgret", Short: shortLittleEgret, Science: scienceLittleEgret, Kind: "animals/vertebrates/dinosaurs/theropods/birds/little-egret"},
+	{ID: "PacificReefHeron", Short: shortPacificReefHeron, Science: sciencePacificReefHeron, Kind: "animals/vertebrates/dinosaurs/theropods/birds/pacific-reef-heron"},
+	{ID: "WhiteTailedTropicbird", Short: shortWhiteTailedTropicbird, Science: scienceWhiteTailedTropicbird, Kind: "animals/vertebrates/dinosaurs/theropods/birds/white-tailed-tropicbird"},
+	{ID: "WhiteTern", Short: shortWhiteTern, Science: scienceWhiteTern, Kind: "animals/vertebrates/dinosaurs/theropods/birds/white-tern"},
+	{ID: "YellowLeggedGull", Short: shortYellowLeggedGull, Science: scienceYellowLeggedGull, Kind: "animals/vertebrates/dinosaurs/theropods/birds/yellow-legged-gull"},
+	{ID: "HarborSeal", Short: shortHarborSeal, Science: "", Kind: "animals/vertebrates/mammals/pinnipeds/harbor-seal"},
+	{ID: "HawaiianMonkSeal", Short: shortHawaiianMonkSeal, Science: "", Kind: "animals/vertebrates/mammals/pinnipeds/hawaiian-monk-seal"},
+	{ID: "Walrus", Short: shortWalrus, Science: "", Kind: "animals/vertebrates/mammals/pinnipeds/walrus"},
 }
 
 // nameTable is the thing each name belongs to, by id.
 var nameTable = map[string]string{
-	shortJ58:                    "J58",
-	shortA12:                    "A12",
-	shortV12:                    "V12",
-	shortTurbineExhibit:         "TurbineExhibit",
-	shortSpruce:                 "Spruce",
-	shortNorway:                 "Norway",
-	shortCoastRedwood:           "CoastRedwood",
-	shortGiantSequoia:           "GiantSequoia",
-	shortAbiesAlba:              "AbiesAlba",
-	scienceAbiesAlba:            "AbiesAlba",
-	shortAbiesBalsamea:          "AbiesBalsamea",
-	scienceAbiesBalsamea:        "AbiesBalsamea",
-	shortAbiesConcolor:          "AbiesConcolor",
-	scienceAbiesConcolor:        "AbiesConcolor",
-	shortAbiesGrandis:           "AbiesGrandis",
-	scienceAbiesGrandis:         "AbiesGrandis",
-	shortAbiesLasiocarpa:        "AbiesLasiocarpa",
-	scienceAbiesLasiocarpa:      "AbiesLasiocarpa",
-	shortAbiesSibirica:          "AbiesSibirica",
-	scienceAbiesSibirica:        "AbiesSibirica",
-	shortPiceaEngelmannii:       "PiceaEngelmannii",
-	sciencePiceaEngelmannii:     "PiceaEngelmannii",
-	shortPiceaGlauca:            "PiceaGlauca",
-	sciencePiceaGlauca:          "PiceaGlauca",
-	shortPiceaMariana:           "PiceaMariana",
-	sciencePiceaMariana:         "PiceaMariana",
-	shortPiceaObovata:           "PiceaObovata",
-	sciencePiceaObovata:         "PiceaObovata",
-	shortPiceaRubens:            "PiceaRubens",
-	sciencePiceaRubens:          "PiceaRubens",
-	shortPinusBanksiana:         "PinusBanksiana",
-	sciencePinusBanksiana:       "PinusBanksiana",
-	shortPinusCaribaea:          "PinusCaribaea",
-	sciencePinusCaribaea:        "PinusCaribaea",
-	shortPinusCembra:            "PinusCembra",
-	sciencePinusCembra:          "PinusCembra",
-	shortPinusContorta:          "PinusContorta",
-	sciencePinusContorta:        "PinusContorta",
-	shortPinusEchinata:          "PinusEchinata",
-	sciencePinusEchinata:        "PinusEchinata",
-	shortPinusElliottii:         "PinusElliottii",
-	sciencePinusElliottii:       "PinusElliottii",
-	shortPinusFlexilis:          "PinusFlexilis",
-	sciencePinusFlexilis:        "PinusFlexilis",
-	shortPinusHalepensis:        "PinusHalepensis",
-	sciencePinusHalepensis:      "PinusHalepensis",
-	shortPinusMassoniana:        "PinusMassoniana",
-	sciencePinusMassoniana:      "PinusMassoniana",
-	shortPinusNigra:             "PinusNigra",
-	sciencePinusNigra:           "PinusNigra",
-	shortPinusPalustris:         "PinusPalustris",
-	sciencePinusPalustris:       "PinusPalustris",
-	shortPinusPinaster:          "PinusPinaster",
-	sciencePinusPinaster:        "PinusPinaster",
-	shortPinusPinea:             "PinusPinea",
-	sciencePinusPinea:           "PinusPinea",
-	shortPinusPonderosa:         "PinusPonderosa",
-	sciencePinusPonderosa:       "PinusPonderosa",
-	shortPinusRadiata:           "PinusRadiata",
-	sciencePinusRadiata:         "PinusRadiata",
-	shortPinusResinosa:          "PinusResinosa",
-	sciencePinusResinosa:        "PinusResinosa",
-	shortPinusSabiniana:         "PinusSabiniana",
-	sciencePinusSabiniana:       "PinusSabiniana",
-	shortPinusSibirica:          "PinusSibirica",
-	sciencePinusSibirica:        "PinusSibirica",
-	shortPinusStrobus:           "PinusStrobus",
-	sciencePinusStrobus:         "PinusStrobus",
-	shortPinusSylvestris:        "PinusSylvestris",
-	sciencePinusSylvestris:      "PinusSylvestris",
-	shortPinusTaeda:             "PinusTaeda",
-	sciencePinusTaeda:           "PinusTaeda",
-	shortPinusUncinata:          "PinusUncinata",
-	sciencePinusUncinata:        "PinusUncinata",
-	shortPinusVirginiana:        "PinusVirginiana",
-	sciencePinusVirginiana:      "PinusVirginiana",
-	shortPseudotsugaMenziesii:   "PseudotsugaMenziesii",
-	sciencePseudotsugaMenziesii: "PseudotsugaMenziesii",
-	shortTsugaCanadensis:        "TsugaCanadensis",
-	scienceTsugaCanadensis:      "TsugaCanadensis",
-	shortTsugaHeterophylla:      "TsugaHeterophylla",
-	scienceTsugaHeterophylla:    "TsugaHeterophylla",
+	shortJ58:                                "J58",
+	shortA12:                                "A12",
+	shortV12:                                "V12",
+	shortTurbineExhibit:                     "TurbineExhibit",
+	shortSpruce:                             "Spruce",
+	shortNorway:                             "Norway",
+	shortCoastRedwood:                       "CoastRedwood",
+	shortGiantSequoia:                       "GiantSequoia",
+	shortAbiesAlba:                          "AbiesAlba",
+	scienceAbiesAlba:                        "AbiesAlba",
+	shortAbiesBalsamea:                      "AbiesBalsamea",
+	scienceAbiesBalsamea:                    "AbiesBalsamea",
+	shortAbiesConcolor:                      "AbiesConcolor",
+	scienceAbiesConcolor:                    "AbiesConcolor",
+	shortAbiesGrandis:                       "AbiesGrandis",
+	scienceAbiesGrandis:                     "AbiesGrandis",
+	shortAbiesLasiocarpa:                    "AbiesLasiocarpa",
+	scienceAbiesLasiocarpa:                  "AbiesLasiocarpa",
+	shortAbiesSibirica:                      "AbiesSibirica",
+	scienceAbiesSibirica:                    "AbiesSibirica",
+	shortPiceaEngelmannii:                   "PiceaEngelmannii",
+	sciencePiceaEngelmannii:                 "PiceaEngelmannii",
+	shortPiceaGlauca:                        "PiceaGlauca",
+	sciencePiceaGlauca:                      "PiceaGlauca",
+	shortPiceaMariana:                       "PiceaMariana",
+	sciencePiceaMariana:                     "PiceaMariana",
+	shortPiceaObovata:                       "PiceaObovata",
+	sciencePiceaObovata:                     "PiceaObovata",
+	shortPiceaRubens:                        "PiceaRubens",
+	sciencePiceaRubens:                      "PiceaRubens",
+	shortPinusBanksiana:                     "PinusBanksiana",
+	sciencePinusBanksiana:                   "PinusBanksiana",
+	shortPinusCaribaea:                      "PinusCaribaea",
+	sciencePinusCaribaea:                    "PinusCaribaea",
+	shortPinusCembra:                        "PinusCembra",
+	sciencePinusCembra:                      "PinusCembra",
+	shortPinusContorta:                      "PinusContorta",
+	sciencePinusContorta:                    "PinusContorta",
+	shortPinusEchinata:                      "PinusEchinata",
+	sciencePinusEchinata:                    "PinusEchinata",
+	shortPinusElliottii:                     "PinusElliottii",
+	sciencePinusElliottii:                   "PinusElliottii",
+	shortPinusFlexilis:                      "PinusFlexilis",
+	sciencePinusFlexilis:                    "PinusFlexilis",
+	shortPinusHalepensis:                    "PinusHalepensis",
+	sciencePinusHalepensis:                  "PinusHalepensis",
+	shortPinusMassoniana:                    "PinusMassoniana",
+	sciencePinusMassoniana:                  "PinusMassoniana",
+	shortPinusNigra:                         "PinusNigra",
+	sciencePinusNigra:                       "PinusNigra",
+	shortPinusPalustris:                     "PinusPalustris",
+	sciencePinusPalustris:                   "PinusPalustris",
+	shortPinusPinaster:                      "PinusPinaster",
+	sciencePinusPinaster:                    "PinusPinaster",
+	shortPinusPinea:                         "PinusPinea",
+	sciencePinusPinea:                       "PinusPinea",
+	shortPinusPonderosa:                     "PinusPonderosa",
+	sciencePinusPonderosa:                   "PinusPonderosa",
+	shortPinusRadiata:                       "PinusRadiata",
+	sciencePinusRadiata:                     "PinusRadiata",
+	shortPinusResinosa:                      "PinusResinosa",
+	sciencePinusResinosa:                    "PinusResinosa",
+	shortPinusSabiniana:                     "PinusSabiniana",
+	sciencePinusSabiniana:                   "PinusSabiniana",
+	shortPinusSibirica:                      "PinusSibirica",
+	sciencePinusSibirica:                    "PinusSibirica",
+	shortPinusStrobus:                       "PinusStrobus",
+	sciencePinusStrobus:                     "PinusStrobus",
+	shortPinusSylvestris:                    "PinusSylvestris",
+	sciencePinusSylvestris:                  "PinusSylvestris",
+	shortPinusTaeda:                         "PinusTaeda",
+	sciencePinusTaeda:                       "PinusTaeda",
+	shortPinusUncinata:                      "PinusUncinata",
+	sciencePinusUncinata:                    "PinusUncinata",
+	shortPinusVirginiana:                    "PinusVirginiana",
+	sciencePinusVirginiana:                  "PinusVirginiana",
+	shortPseudotsugaMenziesii:               "PseudotsugaMenziesii",
+	sciencePseudotsugaMenziesii:             "PseudotsugaMenziesii",
+	shortTsugaCanadensis:                    "TsugaCanadensis",
+	scienceTsugaCanadensis:                  "TsugaCanadensis",
+	shortTsugaHeterophylla:                  "TsugaHeterophylla",
+	scienceTsugaHeterophylla:                "TsugaHeterophylla",
+	shortAcaciaGaumeri:                      "AcaciaGaumeri",
+	scienceAcaciaGaumeri:                    "AcaciaGaumeri",
+	shortAcaciaMangium:                      "AcaciaMangium",
+	scienceAcaciaMangium:                    "AcaciaMangium",
+	shortAcaciaMearnsii:                     "AcaciaMearnsii",
+	scienceAcaciaMearnsii:                   "AcaciaMearnsii",
+	shortAcaciaPicachensis:                  "AcaciaPicachensis",
+	scienceAcaciaPicachensis:                "AcaciaPicachensis",
+	shortAcaciaSenegal:                      "AcaciaSenegal",
+	scienceAcaciaSenegal:                    "AcaciaSenegal",
+	shortAcerBuergerianum:                   "AcerBuergerianum",
+	scienceAcerBuergerianum:                 "AcerBuergerianum",
+	shortAcerCampestre:                      "AcerCampestre",
+	scienceAcerCampestre:                    "AcerCampestre",
+	shortAcerCappadocicum:                   "AcerCappadocicum",
+	scienceAcerCappadocicum:                 "AcerCappadocicum",
+	shortAcerLaurinum:                       "AcerLaurinum",
+	scienceAcerLaurinum:                     "AcerLaurinum",
+	shortAcerMonspessulanum:                 "AcerMonspessulanum",
+	scienceAcerMonspessulanum:               "AcerMonspessulanum",
+	shortAcerOliverianum:                    "AcerOliverianum",
+	scienceAcerOliverianum:                  "AcerOliverianum",
+	shortAcerPlatanoides:                    "AcerPlatanoides",
+	scienceAcerPlatanoides:                  "AcerPlatanoides",
+	shortAcerPseudoplatanus:                 "AcerPseudoplatanus",
+	scienceAcerPseudoplatanus:               "AcerPseudoplatanus",
+	shortAcerRubrum:                         "AcerRubrum",
+	scienceAcerRubrum:                       "AcerRubrum",
+	shortAcerSaccharum:                      "AcerSaccharum",
+	scienceAcerSaccharum:                    "AcerSaccharum",
+	shortAcerVelutinum:                      "AcerVelutinum",
+	scienceAcerVelutinum:                    "AcerVelutinum",
+	shortAcronychiaPedunculata:              "AcronychiaPedunculata",
+	scienceAcronychiaPedunculata:            "AcronychiaPedunculata",
+	shortAdinandraHainanensis:               "AdinandraHainanensis",
+	scienceAdinandraHainanensis:             "AdinandraHainanensis",
+	shortAegicerasCorniculatum:              "AegicerasCorniculatum",
+	scienceAegicerasCorniculatum:            "AegicerasCorniculatum",
+	shortAgaristaSalicifolia:                "AgaristaSalicifolia",
+	scienceAgaristaSalicifolia:              "AgaristaSalicifolia",
+	shortAglaiaLawii:                        "AglaiaLawii",
+	scienceAglaiaLawii:                      "AglaiaLawii",
+	shortAlangiumChinense:                   "AlangiumChinense",
+	scienceAlangiumChinense:                 "AlangiumChinense",
+	shortAlbiziaAttopeuensis:                "AlbiziaAttopeuensis",
+	scienceAlbiziaAttopeuensis:              "AlbiziaAttopeuensis",
+	shortAlbiziaOdoratissima:                "AlbiziaOdoratissima",
+	scienceAlbiziaOdoratissima:              "AlbiziaOdoratissima",
+	shortAlbiziaSchimperiana:                "AlbiziaSchimperiana",
+	scienceAlbiziaSchimperiana:              "AlbiziaSchimperiana",
+	shortAlder:                              "Alder",
+	shortAlniphyllumFortunei:                "AlniphyllumFortunei",
+	scienceAlniphyllumFortunei:              "AlniphyllumFortunei",
+	shortAlnusGlutinosa:                     "AlnusGlutinosa",
+	scienceAlnusGlutinosa:                   "AlnusGlutinosa",
+	shortAlnusIncana:                        "AlnusIncana",
+	scienceAlnusIncana:                      "AlnusIncana",
+	shortAlnusRubra:                         "AlnusRubra",
+	scienceAlnusRubra:                       "AlnusRubra",
+	shortAlnusSubcordata:                    "AlnusSubcordata",
+	scienceAlnusSubcordata:                  "AlnusSubcordata",
+	shortAlphonseaMonogyna:                  "AlphonseaMonogyna",
+	scienceAlphonseaMonogyna:                "AlphonseaMonogyna",
+	shortAlseisBlackiana:                    "AlseisBlackiana",
+	scienceAlseisBlackiana:                  "AlseisBlackiana",
+	shortAlseisYucatanensis:                 "AlseisYucatanensis",
+	scienceAlseisYucatanensis:               "AlseisYucatanensis",
+	shortAlseodaphneHainanensis:             "AlseodaphneHainanensis",
+	scienceAlseodaphneHainanensis:           "AlseodaphneHainanensis",
+	shortAlstoniaRostrata:                   "AlstoniaRostrata",
+	scienceAlstoniaRostrata:                 "AlstoniaRostrata",
+	shortAlstoniaScholaris:                  "AlstoniaScholaris",
+	scienceAlstoniaScholaris:                "AlstoniaScholaris",
+	shortAltingiaChinensis:                  "AltingiaChinensis",
+	scienceAltingiaChinensis:                "AltingiaChinensis",
+	shortAltingiaObovata:                    "AltingiaObovata",
+	scienceAltingiaObovata:                  "AltingiaObovata",
+	shortAmesiodendronChinense:              "AmesiodendronChinense",
+	scienceAmesiodendronChinense:            "AmesiodendronChinense",
+	shortAngylocalyxPynaertii:               "AngylocalyxPynaertii",
+	scienceAngylocalyxPynaertii:             "AngylocalyxPynaertii",
+	shortAnonidiumMannii:                    "AnonidiumMannii",
+	scienceAnonidiumMannii:                  "AnonidiumMannii",
+	shortApeibaMembranacea:                  "ApeibaMembranacea",
+	scienceApeibaMembranacea:                "ApeibaMembranacea",
+	shortApeibaPetoumo:                      "ApeibaPetoumo",
+	scienceApeibaPetoumo:                    "ApeibaPetoumo",
+	shortApoplanesiaPaniculata:              "ApoplanesiaPaniculata",
+	scienceApoplanesiaPaniculata:            "ApoplanesiaPaniculata",
+	shortAporosaFalcifera:                   "AporosaFalcifera",
+	scienceAporosaFalcifera:                 "AporosaFalcifera",
+	shortAporosaOctandra:                    "AporosaOctandra",
+	scienceAporosaOctandra:                  "AporosaOctandra",
+	shortArbutusUnedo:                       "ArbutusUnedo",
+	scienceArbutusUnedo:                     "ArbutusUnedo",
+	shortArchidendronJiringa:                "ArchidendronJiringa",
+	scienceArchidendronJiringa:              "ArchidendronJiringa",
+	shortArtocarpusStyracifolius:            "ArtocarpusStyracifolius",
+	scienceArtocarpusStyracifolius:          "ArtocarpusStyracifolius",
+	shortAryteraLittoralis:                  "AryteraLittoralis",
+	scienceAryteraLittoralis:                "AryteraLittoralis",
+	shortAspidospermaExcelsum:               "AspidospermaExcelsum",
+	scienceAspidospermaExcelsum:             "AspidospermaExcelsum",
+	shortAstroniumGraveolens:                "AstroniumGraveolens",
+	scienceAstroniumGraveolens:              "AstroniumGraveolens",
+	shortAvicenniaGerminans:                 "AvicenniaGerminans",
+	scienceAvicenniaGerminans:               "AvicenniaGerminans",
+	shortAvicenniaMarina:                    "AvicenniaMarina",
+	scienceAvicenniaMarina:                  "AvicenniaMarina",
+	shortBaccaureaRamiflora:                 "BaccaureaRamiflora",
+	scienceBaccaureaRamiflora:               "BaccaureaRamiflora",
+	shortBaccaureaTetrandra:                 "BaccaureaTetrandra",
+	scienceBaccaureaTetrandra:               "BaccaureaTetrandra",
+	shortBaikiaeaPlurijuga:                  "BaikiaeaPlurijuga",
+	scienceBaikiaeaPlurijuga:                "BaikiaeaPlurijuga",
+	shortBalanitesAegyptiaca:                "BalanitesAegyptiaca",
+	scienceBalanitesAegyptiaca:              "BalanitesAegyptiaca",
+	shortBaphiaMassaiensis:                  "BaphiaMassaiensis",
+	scienceBaphiaMassaiensis:                "BaphiaMassaiensis",
+	shortBarringtoniaAsiatica:               "BarringtoniaAsiatica",
+	scienceBarringtoniaAsiatica:             "BarringtoniaAsiatica",
+	shortBauhiniaDivaricata:                 "BauhiniaDivaricata",
+	scienceBauhiniaDivaricata:               "BauhiniaDivaricata",
+	shortBeilschmiediaIntermedia:            "BeilschmiediaIntermedia",
+	scienceBeilschmiediaIntermedia:          "BeilschmiediaIntermedia",
+	shortBeilschmiediaTawa:                  "BeilschmiediaTawa",
+	scienceBeilschmiediaTawa:                "BeilschmiediaTawa",
+	shortBetulaAlleghaniensis:               "BetulaAlleghaniensis",
+	scienceBetulaAlleghaniensis:             "BetulaAlleghaniensis",
+	shortBetulaLenta:                        "BetulaLenta",
+	scienceBetulaLenta:                      "BetulaLenta",
+	shortBetulaPapyrifera:                   "BetulaPapyrifera",
+	scienceBetulaPapyrifera:                 "BetulaPapyrifera",
+	shortBetulaPendula:                      "BetulaPendula",
+	scienceBetulaPendula:                    "BetulaPendula",
+	shortBetulaPlatyphylla:                  "BetulaPlatyphylla",
+	scienceBetulaPlatyphylla:                "BetulaPlatyphylla",
+	shortBetulaPubescens:                    "BetulaPubescens",
+	scienceBetulaPubescens:                  "BetulaPubescens",
+	shortBlighiaWelwitschii:                 "BlighiaWelwitschii",
+	scienceBlighiaWelwitschii:               "BlighiaWelwitschii",
+	shortBocageopsisPleiosperma:             "BocageopsisPleiosperma",
+	scienceBocageopsisPleiosperma:           "BocageopsisPleiosperma",
+	shortBourreriaPulchra:                   "BourreriaPulchra",
+	scienceBourreriaPulchra:                 "BourreriaPulchra",
+	shortBrachystegiaBoehmii:                "BrachystegiaBoehmii",
+	scienceBrachystegiaBoehmii:              "BrachystegiaBoehmii",
+	shortBrachystegiaLongifolia:             "BrachystegiaLongifolia",
+	scienceBrachystegiaLongifolia:           "BrachystegiaLongifolia",
+	shortBrachystegiaSpiciformis:            "BrachystegiaSpiciformis",
+	scienceBrachystegiaSpiciformis:          "BrachystegiaSpiciformis",
+	shortBrachystegiaTamarindoides:          "BrachystegiaTamarindoides",
+	scienceBrachystegiaTamarindoides:        "BrachystegiaTamarindoides",
+	shortBrideliaBalansae:                   "BrideliaBalansae",
+	scienceBrideliaBalansae:                 "BrideliaBalansae",
+	shortBrosimumAlicastrum:                 "BrosimumAlicastrum",
+	scienceBrosimumAlicastrum:               "BrosimumAlicastrum",
+	shortBrosimumRubescens:                  "BrosimumRubescens",
+	scienceBrosimumRubescens:                "BrosimumRubescens",
+	shortBruguieraGymnorhiza:                "BruguieraGymnorhiza",
+	scienceBruguieraGymnorhiza:              "BruguieraGymnorhiza",
+	shortBurkeaAfricana:                     "BurkeaAfricana",
+	scienceBurkeaAfricana:                   "BurkeaAfricana",
+	shortBurseraSimaruba:                    "BurseraSimaruba",
+	scienceBurseraSimaruba:                  "BurseraSimaruba",
+	shortByrsonimaBucidifolia:               "ByrsonimaBucidifolia",
+	scienceByrsonimaBucidifolia:             "ByrsonimaBucidifolia",
+	shortCaesalpiniaGaumeri:                 "CaesalpiniaGaumeri",
+	scienceCaesalpiniaGaumeri:               "CaesalpiniaGaumeri",
+	shortCampnospermaCoriaceum:              "CampnospermaCoriaceum",
+	scienceCampnospermaCoriaceum:            "CampnospermaCoriaceum",
+	shortCanariumAlbum:                      "CanariumAlbum",
+	scienceCanariumAlbum:                    "CanariumAlbum",
+	shortCarapaGuianensis:                   "CarapaGuianensis",
+	scienceCarapaGuianensis:                 "CarapaGuianensis",
+	shortCarapaProcera:                      "CarapaProcera",
+	scienceCarapaProcera:                    "CarapaProcera",
+	shortCarpinusBetulus:                    "CarpinusBetulus",
+	scienceCarpinusBetulus:                  "CarpinusBetulus",
+	shortCarpinusCaroliniana:                "CarpinusCaroliniana",
+	scienceCarpinusCaroliniana:              "CarpinusCaroliniana",
+	shortCarpinusOrientalis:                 "CarpinusOrientalis",
+	scienceCarpinusOrientalis:               "CarpinusOrientalis",
+	shortCarpinusViminea:                    "CarpinusViminea",
+	scienceCarpinusViminea:                  "CarpinusViminea",
+	shortCaryaAlba:                          "CaryaAlba",
+	scienceCaryaAlba:                        "CaryaAlba",
+	shortCaryaCordiformis:                   "CaryaCordiformis",
+	scienceCaryaCordiformis:                 "CaryaCordiformis",
+	shortCaryaGlabra:                        "CaryaGlabra",
+	scienceCaryaGlabra:                      "CaryaGlabra",
+	shortCaryaOvata:                         "CaryaOvata",
+	scienceCaryaOvata:                       "CaryaOvata",
+	shortCaseariaCorymbosa:                  "CaseariaCorymbosa",
+	scienceCaseariaCorymbosa:                "CaseariaCorymbosa",
+	shortCaseariaJavitensis:                 "CaseariaJavitensis",
+	scienceCaseariaJavitensis:               "CaseariaJavitensis",
+	shortCastaneaSativa:                     "CastaneaSativa",
+	scienceCastaneaSativa:                   "CastaneaSativa",
+	shortCastanopsisCarlesii:                "CastanopsisCarlesii",
+	scienceCastanopsisCarlesii:              "CastanopsisCarlesii",
+	shortCastanopsisEyrei:                   "CastanopsisEyrei",
+	scienceCastanopsisEyrei:                 "CastanopsisEyrei",
+	shortCastanopsisFissa:                   "CastanopsisFissa",
+	scienceCastanopsisFissa:                 "CastanopsisFissa",
+	shortCastanopsisHainanensis:             "CastanopsisHainanensis",
+	scienceCastanopsisHainanensis:           "CastanopsisHainanensis",
+	shortCastanopsisIndica:                  "CastanopsisIndica",
+	scienceCastanopsisIndica:                "CastanopsisIndica",
+	shortCastanopsisTonkinensis:             "CastanopsisTonkinensis",
+	scienceCastanopsisTonkinensis:           "CastanopsisTonkinensis",
+	shortCecropiaFicifolia:                  "CecropiaFicifolia",
+	scienceCecropiaFicifolia:                "CecropiaFicifolia",
+	shortCecropiaPalmata:                    "CecropiaPalmata",
+	scienceCecropiaPalmata:                  "CecropiaPalmata",
+	shortCecropiaPeltata:                    "CecropiaPeltata",
+	scienceCecropiaPeltata:                  "CecropiaPeltata",
+	shortCeibaPentandra:                     "CeibaPentandra",
+	scienceCeibaPentandra:                   "CeibaPentandra",
+	shortCeltisJulianae:                     "CeltisJulianae",
+	scienceCeltisJulianae:                   "CeltisJulianae",
+	shortCeltisLaevigata:                    "CeltisLaevigata",
+	scienceCeltisLaevigata:                  "CeltisLaevigata",
+	shortCeltisMildbraedii:                  "CeltisMildbraedii",
+	scienceCeltisMildbraedii:                "CeltisMildbraedii",
+	shortCeltisOccidentalis:                 "CeltisOccidentalis",
+	scienceCeltisOccidentalis:               "CeltisOccidentalis",
+	shortCeltisSinensis:                     "CeltisSinensis",
+	scienceCeltisSinensis:                   "CeltisSinensis",
+	shortCercisCanadensis:                   "CercisCanadensis",
+	scienceCercisCanadensis:                 "CercisCanadensis",
+	shortChaparralBrush:                     "ChaparralBrush",
+	shortChionanthusRamiflorus:              "ChionanthusRamiflorus",
+	scienceChionanthusRamiflorus:            "ChionanthusRamiflorus",
+	shortChloroleuconMangense:               "ChloroleuconMangense",
+	scienceChloroleuconMangense:             "ChloroleuconMangense",
+	shortCinnamomumBurmanni:                 "CinnamomumBurmanni",
+	scienceCinnamomumBurmanni:               "CinnamomumBurmanni",
+	shortCinnamomumPorrectum:                "CinnamomumPorrectum",
+	scienceCinnamomumPorrectum:              "CinnamomumPorrectum",
+	shortCinnamomumTsoi:                     "CinnamomumTsoi",
+	scienceCinnamomumTsoi:                   "CinnamomumTsoi",
+	shortCinnamomumValidinerve:              "CinnamomumValidinerve",
+	scienceCinnamomumValidinerve:            "CinnamomumValidinerve",
+	shortCleistanthusCaudatus:               "CleistanthusCaudatus",
+	scienceCleistanthusCaudatus:             "CleistanthusCaudatus",
+	shortCleistanthusSumatranus:             "CleistanthusSumatranus",
+	scienceCleistanthusSumatranus:           "CleistanthusSumatranus",
+	shortCoccolobaAcapulcensis:              "CoccolobaAcapulcensis",
+	scienceCoccolobaAcapulcensis:            "CoccolobaAcapulcensis",
+	shortCoccolobaCozumelensis:              "CoccolobaCozumelensis",
+	scienceCoccolobaCozumelensis:            "CoccolobaCozumelensis",
+	shortCoccolobaSpicata:                   "CoccolobaSpicata",
+	scienceCoccolobaSpicata:                 "CoccolobaSpicata",
+	shortCochlospermumVitifolium:            "CochlospermumVitifolium",
+	scienceCochlospermumVitifolium:          "CochlospermumVitifolium",
+	shortCoelocaryonPreussii:                "CoelocaryonPreussii",
+	scienceCoelocaryonPreussii:              "CoelocaryonPreussii",
+	shortColophospermumMopane:               "ColophospermumMopane",
+	scienceColophospermumMopane:             "ColophospermumMopane",
+	shortCombretumAdenogonium:               "CombretumAdenogonium",
+	scienceCombretumAdenogonium:             "CombretumAdenogonium",
+	shortCombretumCollinum:                  "CombretumCollinum",
+	scienceCombretumCollinum:                "CombretumCollinum",
+	shortCopaiferaReticulata:                "CopaiferaReticulata",
+	scienceCopaiferaReticulata:              "CopaiferaReticulata",
+	shortCordiaScabrifolia:                  "CordiaScabrifolia",
+	scienceCordiaScabrifolia:                "CordiaScabrifolia",
+	shortCorylusAvellana:                    "CorylusAvellana",
+	scienceCorylusAvellana:                  "CorylusAvellana",
+	shortCorymbiaPorrecta:                   "CorymbiaPorrecta",
+	scienceCorymbiaPorrecta:                 "CorymbiaPorrecta",
+	shortCouratariStellata:                  "CouratariStellata",
+	scienceCouratariStellata:                "CouratariStellata",
+	shortCrataegusAzarolus:                  "CrataegusAzarolus",
+	scienceCrataegusAzarolus:                "CrataegusAzarolus",
+	shortCrataegusMonogyna:                  "CrataegusMonogyna",
+	scienceCrataegusMonogyna:                "CrataegusMonogyna",
+	shortCratoxylumCochinchinense:           "CratoxylumCochinchinense",
+	scienceCratoxylumCochinchinense:         "CratoxylumCochinchinense",
+	shortCrotonGlabellus:                    "CrotonGlabellus",
+	scienceCrotonGlabellus:                  "CrotonGlabellus",
+	shortCrotonLaevigatus:                   "CrotonLaevigatus",
+	scienceCrotonLaevigatus:                 "CrotonLaevigatus",
+	shortCryptocaryaChinensis:               "CryptocaryaChinensis",
+	scienceCryptocaryaChinensis:             "CryptocaryaChinensis",
+	shortCryptocaryaChingii:                 "CryptocaryaChingii",
+	scienceCryptocaryaChingii:               "CryptocaryaChingii",
+	shortCryptocaryaConcinna:                "CryptocaryaConcinna",
+	scienceCryptocaryaConcinna:              "CryptocaryaConcinna",
+	shortCryptocaryaExfoliata:               "CryptocaryaExfoliata",
+	scienceCryptocaryaExfoliata:             "CryptocaryaExfoliata",
+	shortCtenolophonEnglerianus:             "CtenolophonEnglerianus",
+	scienceCtenolophonEnglerianus:           "CtenolophonEnglerianus",
+	shortDalbergiaHainanensis:               "DalbergiaHainanensis",
+	scienceDalbergiaHainanensis:             "DalbergiaHainanensis",
+	shortDalbergiaMelanoxylon:               "DalbergiaMelanoxylon",
+	scienceDalbergiaMelanoxylon:             "DalbergiaMelanoxylon",
+	shortDamburneyaAmbigens:                 "DamburneyaAmbigens",
+	scienceDamburneyaAmbigens:               "DamburneyaAmbigens",
+	shortDaphniphyllumPaxianum:              "DaphniphyllumPaxianum",
+	scienceDaphniphyllumPaxianum:            "DaphniphyllumPaxianum",
+	shortDaphniphyllumPentandrum:            "DaphniphyllumPentandrum",
+	scienceDaphniphyllumPentandrum:          "DaphniphyllumPentandrum",
+	shortDecaspermumMontanum:                "DecaspermumMontanum",
+	scienceDecaspermumMontanum:              "DecaspermumMontanum",
+	shortDendrocnideElliptica:               "DendrocnideElliptica",
+	scienceDendrocnideElliptica:             "DendrocnideElliptica",
+	shortDendropanaxArboreus:                "DendropanaxArboreus",
+	scienceDendropanaxArboreus:              "DendropanaxArboreus",
+	shortDendrosenecioKilimanjari:           "DendrosenecioKilimanjari",
+	scienceDendrosenecioKilimanjari:         "DendrosenecioKilimanjari",
+	shortDialiumGuianense:                   "DialiumGuianense",
+	scienceDialiumGuianense:                 "DialiumGuianense",
+	shortDichostemmaGlaucescens:             "DichostemmaGlaucescens",
+	scienceDichostemmaGlaucescens:           "DichostemmaGlaucescens",
+	shortDilleniaTurbinata:                  "DilleniaTurbinata",
+	scienceDilleniaTurbinata:                "DilleniaTurbinata",
+	shortDimocarpusLongan:                   "DimocarpusLongan",
+	scienceDimocarpusLongan:                 "DimocarpusLongan",
+	shortDiospyrosBatocana:                  "DiospyrosBatocana",
+	scienceDiospyrosBatocana:                "DiospyrosBatocana",
+	shortDiospyrosBipindensis:               "DiospyrosBipindensis",
+	scienceDiospyrosBipindensis:             "DiospyrosBipindensis",
+	shortDiospyrosEriantha:                  "DiospyrosEriantha",
+	scienceDiospyrosEriantha:                "DiospyrosEriantha",
+	shortDiospyrosHainanensis:               "DiospyrosHainanensis",
+	scienceDiospyrosHainanensis:             "DiospyrosHainanensis",
+	shortDiospyrosHowii:                     "DiospyrosHowii",
+	scienceDiospyrosHowii:                   "DiospyrosHowii",
+	shortDiospyrosIturensis:                 "DiospyrosIturensis",
+	scienceDiospyrosIturensis:               "DiospyrosIturensis",
+	shortDiospyrosLotus:                     "DiospyrosLotus",
+	scienceDiospyrosLotus:                   "DiospyrosLotus",
+	shortDiospyrosStrigosa:                  "DiospyrosStrigosa",
+	scienceDiospyrosStrigosa:                "DiospyrosStrigosa",
+	shortDiospyrosTetrasperma:               "DiospyrosTetrasperma",
+	scienceDiospyrosTetrasperma:             "DiospyrosTetrasperma",
+	shortDiospyrosYucatanensis:              "DiospyrosYucatanensis",
+	scienceDiospyrosYucatanensis:            "DiospyrosYucatanensis",
+	shortDiplorhynchusCondylocarpon:         "DiplorhynchusCondylocarpon",
+	scienceDiplorhynchusCondylocarpon:       "DiplorhynchusCondylocarpon",
+	shortDiplosporaDubia:                    "DiplosporaDubia",
+	scienceDiplosporaDubia:                  "DiplosporaDubia",
+	shortDipterocarpusIndicus:               "DipterocarpusIndicus",
+	scienceDipterocarpusIndicus:             "DipterocarpusIndicus",
+	shortDipteryxOleifera:                   "DipteryxOleifera",
+	scienceDipteryxOleifera:                 "DipteryxOleifera",
+	shortDryobalanopsLanceolata:             "DryobalanopsLanceolata",
+	scienceDryobalanopsLanceolata:           "DryobalanopsLanceolata",
+	shortDrypetesLateriflora:                "DrypetesLateriflora",
+	scienceDrypetesLateriflora:              "DrypetesLateriflora",
+	shortDrypetesLeonensis:                  "DrypetesLeonensis",
+	scienceDrypetesLeonensis:                "DrypetesLeonensis",
+	shortDrypetesVenusta:                    "DrypetesVenusta",
+	scienceDrypetesVenusta:                  "DrypetesVenusta",
+	shortDubosciaMacrocarpa:                 "DubosciaMacrocarpa",
+	scienceDubosciaMacrocarpa:               "DubosciaMacrocarpa",
+	shortDurioZibethinus:                    "DurioZibethinus",
+	scienceDurioZibethinus:                  "DurioZibethinus",
+	shortElaeocarpusDubius:                  "ElaeocarpusDubius",
+	scienceElaeocarpusDubius:                "ElaeocarpusDubius",
+	shortElaeocarpusSylvestris:              "ElaeocarpusSylvestris",
+	scienceElaeocarpusSylvestris:            "ElaeocarpusSylvestris",
+	shortEndlicheriaRuforamula:              "EndlicheriaRuforamula",
+	scienceEndlicheriaRuforamula:            "EndlicheriaRuforamula",
+	shortEndopleuraUchi:                     "EndopleuraUchi",
+	scienceEndopleuraUchi:                   "EndopleuraUchi",
+	shortEndospermumChinense:                "EndospermumChinense",
+	scienceEndospermumChinense:              "EndospermumChinense",
+	shortEngelhardiaRoxburghiana:            "EngelhardiaRoxburghiana",
+	scienceEngelhardiaRoxburghiana:          "EngelhardiaRoxburghiana",
+	shortEntandrophragmaCylindricum:         "EntandrophragmaCylindricum",
+	scienceEntandrophragmaCylindricum:       "EntandrophragmaCylindricum",
+	shortEperuaBijuga:                       "EperuaBijuga",
+	scienceEperuaBijuga:                     "EperuaBijuga",
+	shortEricaArborea:                       "EricaArborea",
+	scienceEricaArborea:                     "EricaArborea",
+	shortEricaExcelsa:                       "EricaExcelsa",
+	scienceEricaExcelsa:                     "EricaExcelsa",
+	shortEricaTrimera:                       "EricaTrimera",
+	scienceEricaTrimera:                     "EricaTrimera",
+	shortEriobotryaDeflexa:                  "EriobotryaDeflexa",
+	scienceEriobotryaDeflexa:                "EriobotryaDeflexa",
+	shortErythrophleumAfricanum:             "ErythrophleumAfricanum",
+	scienceErythrophleumAfricanum:           "ErythrophleumAfricanum",
+	shortErythrophleumChlorostachys:         "ErythrophleumChlorostachys",
+	scienceErythrophleumChlorostachys:       "ErythrophleumChlorostachys",
+	shortErythroxylumRotundifolium:          "ErythroxylumRotundifolium",
+	scienceErythroxylumRotundifolium:        "ErythroxylumRotundifolium",
+	shortEschweileraAmazonica:               "EschweileraAmazonica",
+	scienceEschweileraAmazonica:             "EschweileraAmazonica",
+	shortEschweileraCoriacea:                "EschweileraCoriacea",
+	scienceEschweileraCoriacea:              "EschweileraCoriacea",
+	shortEschweileraOvata:                   "EschweileraOvata",
+	scienceEschweileraOvata:                 "EschweileraOvata",
+	shortEschweileraParviflora:              "EschweileraParviflora",
+	scienceEschweileraParviflora:            "EschweileraParviflora",
+	shortEsenbeckiaPentaphylla:              "EsenbeckiaPentaphylla",
+	scienceEsenbeckiaPentaphylla:            "EsenbeckiaPentaphylla",
+	shortEucalyptusCamaldulensis:            "EucalyptusCamaldulensis",
+	scienceEucalyptusCamaldulensis:          "EucalyptusCamaldulensis",
+	shortEucalyptusGlobulus:                 "EucalyptusGlobulus",
+	scienceEucalyptusGlobulus:               "EucalyptusGlobulus",
+	shortEucalyptusGomphocephala:            "EucalyptusGomphocephala",
+	scienceEucalyptusGomphocephala:          "EucalyptusGomphocephala",
+	shortEucalyptusGrandis:                  "EucalyptusGrandis",
+	scienceEucalyptusGrandis:                "EucalyptusGrandis",
+	shortEucalyptusMiniata:                  "EucalyptusMiniata",
+	scienceEucalyptusMiniata:                "EucalyptusMiniata",
+	shortEucalyptusNitens:                   "EucalyptusNitens",
+	scienceEucalyptusNitens:                 "EucalyptusNitens",
+	shortEucalyptusTetrodonta:               "EucalyptusTetrodonta",
+	scienceEucalyptusTetrodonta:             "EucalyptusTetrodonta",
+	shortEucalyptusViminalis:                "EucalyptusViminalis",
+	scienceEucalyptusViminalis:              "EucalyptusViminalis",
+	shortEuplassaInaequalis:                 "EuplassaInaequalis",
+	scienceEuplassaInaequalis:               "EuplassaInaequalis",
+	shortEuryaCiliata:                       "EuryaCiliata",
+	scienceEuryaCiliata:                     "EuryaCiliata",
+	shortEuryaNitida:                        "EuryaNitida",
+	scienceEuryaNitida:                      "EuryaNitida",
+	shortEusideroxylonZwageri:               "EusideroxylonZwageri",
+	scienceEusideroxylonZwageri:             "EusideroxylonZwageri",
+	shortExostemaCaribaeum:                  "ExostemaCaribaeum",
+	scienceExostemaCaribaeum:                "ExostemaCaribaeum",
+	shortExotheaPaniculata:                  "ExotheaPaniculata",
+	scienceExotheaPaniculata:                "ExotheaPaniculata",
+	shortFagraeaFragrans:                    "FagraeaFragrans",
+	scienceFagraeaFragrans:                  "FagraeaFragrans",
+	shortFagusGrandifolia:                   "FagusGrandifolia",
+	scienceFagusGrandifolia:                 "FagusGrandifolia",
+	shortFagusLucida:                        "FagusLucida",
+	scienceFagusLucida:                      "FagusLucida",
+	shortFagusOrientalis:                    "FagusOrientalis",
+	scienceFagusOrientalis:                  "FagusOrientalis",
+	shortFagusSylvatica:                     "FagusSylvatica",
+	scienceFagusSylvatica:                   "FagusSylvatica",
+	shortFalcatariaMoluccana:                "FalcatariaMoluccana",
+	scienceFalcatariaMoluccana:              "FalcatariaMoluccana",
+	shortFicusAuriculata:                    "FicusAuriculata",
+	scienceFicusAuriculata:                  "FicusAuriculata",
+	shortFicusEsquiroliana:                  "FicusEsquiroliana",
+	scienceFicusEsquiroliana:                "FicusEsquiroliana",
+	shortFicusFistulosa:                     "FicusFistulosa",
+	scienceFicusFistulosa:                   "FicusFistulosa",
+	shortFicusHispida:                       "FicusHispida",
+	scienceFicusHispida:                     "FicusHispida",
+	shortFicusLangkokensis:                  "FicusLangkokensis",
+	scienceFicusLangkokensis:                "FicusLangkokensis",
+	shortFicusVasculosa:                     "FicusVasculosa",
+	scienceFicusVasculosa:                   "FicusVasculosa",
+	shortFraxinusAmericana:                  "FraxinusAmericana",
+	scienceFraxinusAmericana:                "FraxinusAmericana",
+	shortFraxinusAngustifolia:               "FraxinusAngustifolia",
+	scienceFraxinusAngustifolia:             "FraxinusAngustifolia",
+	shortFraxinusExcelsior:                  "FraxinusExcelsior",
+	scienceFraxinusExcelsior:                "FraxinusExcelsior",
+	shortFraxinusNigra:                      "FraxinusNigra",
+	scienceFraxinusNigra:                    "FraxinusNigra",
+	shortFraxinusOrnus:                      "FraxinusOrnus",
+	scienceFraxinusOrnus:                    "FraxinusOrnus",
+	shortFraxinusPennsylvanica:              "FraxinusPennsylvanica",
+	scienceFraxinusPennsylvanica:            "FraxinusPennsylvanica",
+	shortFuchsiaMagellanica:                 "FuchsiaMagellanica",
+	scienceFuchsiaMagellanica:               "FuchsiaMagellanica",
+	shortFuntumiaElastica:                   "FuntumiaElastica",
+	scienceFuntumiaElastica:                 "FuntumiaElastica",
+	shortGalinieraSaxifraga:                 "GalinieraSaxifraga",
+	scienceGalinieraSaxifraga:               "GalinieraSaxifraga",
+	shortGarciniaOblongifolia:               "GarciniaOblongifolia",
+	scienceGarciniaOblongifolia:             "GarciniaOblongifolia",
+	shortGarciniaPunctata:                   "GarciniaPunctata",
+	scienceGarciniaPunctata:                 "GarciniaPunctata",
+	shortGilbertiodendronDewevrei:           "GilbertiodendronDewevrei",
+	scienceGilbertiodendronDewevrei:         "GilbertiodendronDewevrei",
+	shortGironnieraSubaequalis:              "GironnieraSubaequalis",
+	scienceGironnieraSubaequalis:            "GironnieraSubaequalis",
+	shortGleditsiaTriacanthos:               "GleditsiaTriacanthos",
+	scienceGleditsiaTriacanthos:             "GleditsiaTriacanthos",
+	shortGlochidionSphaerogynum:             "GlochidionSphaerogynum",
+	scienceGlochidionSphaerogynum:           "GlochidionSphaerogynum",
+	shortGlochidionWrightii:                 "GlochidionWrightii",
+	scienceGlochidionWrightii:               "GlochidionWrightii",
+	shortGonocaryumLobbianum:                "GonocaryumLobbianum",
+	scienceGonocaryumLobbianum:              "GonocaryumLobbianum",
+	shortGreenwayodendronSuaveolens:         "GreenwayodendronSuaveolens",
+	scienceGreenwayodendronSuaveolens:       "GreenwayodendronSuaveolens",
+	shortGrevilleaRobusta:                   "GrevilleaRobusta",
+	scienceGrevilleaRobusta:                 "GrevilleaRobusta",
+	shortGrewiaChungii:                      "GrewiaChungii",
+	scienceGrewiaChungii:                    "GrewiaChungii",
+	shortGrosseraMacrantha:                  "GrosseraMacrantha",
+	scienceGrosseraMacrantha:                "GrosseraMacrantha",
+	shortGuareaGlabra:                       "GuareaGlabra",
+	scienceGuareaGlabra:                     "GuareaGlabra",
+	shortGuareaGuidonia:                     "GuareaGuidonia",
+	scienceGuareaGuidonia:                   "GuareaGuidonia",
+	shortGuatteriaSchomburgkiana:            "GuatteriaSchomburgkiana",
+	scienceGuatteriaSchomburgkiana:          "GuatteriaSchomburgkiana",
+	shortGuettardaCombsii:                   "GuettardaCombsii",
+	scienceGuettardaCombsii:                 "GuettardaCombsii",
+	shortGuettardaElliptica:                 "GuettardaElliptica",
+	scienceGuettardaElliptica:               "GuettardaElliptica",
+	shortGuibourtiaColeosperma:              "GuibourtiaColeosperma",
+	scienceGuibourtiaColeosperma:            "GuibourtiaColeosperma",
+	shortGymnanthesLucida:                   "GymnanthesLucida",
+	scienceGymnanthesLucida:                 "GymnanthesLucida",
+	shortGymnopodiumFloribundum:             "GymnopodiumFloribundum",
+	scienceGymnopodiumFloribundum:           "GymnopodiumFloribundum",
+	shortHanceaHookeriana:                   "HanceaHookeriana",
+	scienceHanceaHookeriana:                 "HanceaHookeriana",
+	shortHanceaPenangensis:                  "HanceaPenangensis",
+	scienceHanceaPenangensis:                "HanceaPenangensis",
+	shortHavardiaCampylacantha:              "HavardiaCampylacantha",
+	scienceHavardiaCampylacantha:            "HavardiaCampylacantha",
+	shortHeinseniaDiervilleoides:            "HeinseniaDiervilleoides",
+	scienceHeinseniaDiervilleoides:          "HeinseniaDiervilleoides",
+	shortHeliciaFormosana:                   "HeliciaFormosana",
+	scienceHeliciaFormosana:                 "HeliciaFormosana",
+	shortHeliciaHainanensis:                 "HeliciaHainanensis",
+	scienceHeliciaHainanensis:               "HeliciaHainanensis",
+	shortHeritieraParvifolia:                "HeritieraParvifolia",
+	scienceHeritieraParvifolia:              "HeritieraParvifolia",
+	shortHeveaBrasiliensis:                  "HeveaBrasiliensis",
+	scienceHeveaBrasiliensis:                "HeveaBrasiliensis",
+	shortHippocrateaVolubilis:               "HippocrateaVolubilis",
+	scienceHippocrateaVolubilis:             "HippocrateaVolubilis",
+	shortHomaliumCeylanicum:                 "HomaliumCeylanicum",
+	scienceHomaliumCeylanicum:               "HomaliumCeylanicum",
+	shortHopeaReticulata:                    "HopeaReticulata",
+	scienceHopeaReticulata:                  "HopeaReticulata",
+	shortHuberanthaCerasoides:               "HuberanthaCerasoides",
+	scienceHuberanthaCerasoides:             "HuberanthaCerasoides",
+	shortHumboldtiaBrunonis:                 "HumboldtiaBrunonis",
+	scienceHumboldtiaBrunonis:               "HumboldtiaBrunonis",
+	shortHunteriaZeylanica:                  "HunteriaZeylanica",
+	scienceHunteriaZeylanica:                "HunteriaZeylanica",
+	shortIlexChinensis:                      "IlexChinensis",
+	scienceIlexChinensis:                    "IlexChinensis",
+	shortIlexMitis:                          "IlexMitis",
+	scienceIlexMitis:                        "IlexMitis",
+	shortIlliciumTernstroemioides:           "IlliciumTernstroemioides",
+	scienceIlliciumTernstroemioides:         "IlliciumTernstroemioides",
+	shortIngaAlba:                           "IngaAlba",
+	scienceIngaAlba:                         "IngaAlba",
+	shortIngaSemialata:                      "IngaSemialata",
+	scienceIngaSemialata:                    "IngaSemialata",
+	shortIngaThibaudiana:                    "IngaThibaudiana",
+	scienceIngaThibaudiana:                  "IngaThibaudiana",
+	shortIxonanthesReticulata:               "IxonanthesReticulata",
+	scienceIxonanthesReticulata:             "IxonanthesReticulata",
+	shortJacarandaCopaia:                    "JacarandaCopaia",
+	scienceJacarandaCopaia:                  "JacarandaCopaia",
+	shortJatrophaGaumeri:                    "JatrophaGaumeri",
+	scienceJatrophaGaumeri:                  "JatrophaGaumeri",
+	shortJoshuaTree:                         "JoshuaTree",
+	shortJuglansNigra:                       "JuglansNigra",
+	scienceJuglansNigra:                     "JuglansNigra",
+	shortJuglansRegia:                       "JuglansRegia",
+	scienceJuglansRegia:                     "JuglansRegia",
+	shortJulbernardiaGlobiflora:             "JulbernardiaGlobiflora",
+	scienceJulbernardiaGlobiflora:           "JulbernardiaGlobiflora",
+	shortJulbernardiaPaniculata:             "JulbernardiaPaniculata",
+	scienceJulbernardiaPaniculata:           "JulbernardiaPaniculata",
+	shortKandeliaObovata:                    "KandeliaObovata",
+	scienceKandeliaObovata:                  "KandeliaObovata",
+	shortKnemaAshtonii:                      "KnemaAshtonii",
+	scienceKnemaAshtonii:                    "KnemaAshtonii",
+	shortKnemaAttenuata:                     "KnemaAttenuata",
+	scienceKnemaAttenuata:                   "KnemaAttenuata",
+	shortKoilodepasHainanense:               "KoilodepasHainanense",
+	scienceKoilodepasHainanense:             "KoilodepasHainanense",
+	shortKunzeaEricoides:                    "KunzeaEricoides",
+	scienceKunzeaEricoides:                  "KunzeaEricoides",
+	shortLaetiaProcera:                      "LaetiaProcera",
+	scienceLaetiaProcera:                    "LaetiaProcera",
+	shortLagunculariaRacemosa:               "LagunculariaRacemosa",
+	scienceLagunculariaRacemosa:             "LagunculariaRacemosa",
+	shortLanneaCoromandelica:                "LanneaCoromandelica",
+	scienceLanneaCoromandelica:              "LanneaCoromandelica",
+	shortLanneaSchimperi:                    "LanneaSchimperi",
+	scienceLanneaSchimperi:                  "LanneaSchimperi",
+	shortLansiumParasiticum:                 "LansiumParasiticum",
+	scienceLansiumParasiticum:               "LansiumParasiticum",
+	shortLecythisIdatimon:                   "LecythisIdatimon",
+	scienceLecythisIdatimon:                 "LecythisIdatimon",
+	shortLecythisLurida:                     "LecythisLurida",
+	scienceLecythisLurida:                   "LecythisLurida",
+	shortLeiospermumRacemosum:               "LeiospermumRacemosum",
+	scienceLeiospermumRacemosum:             "LeiospermumRacemosum",
+	shortLeplaeaThompsonii:                  "LeplaeaThompsonii",
+	scienceLeplaeaThompsonii:                "LeplaeaThompsonii",
+	shortLicaniaCanescens:                   "LicaniaCanescens",
+	scienceLicaniaCanescens:                 "LicaniaCanescens",
+	shortLicaniaGuianensis:                  "LicaniaGuianensis",
+	scienceLicaniaGuianensis:                "LicaniaGuianensis",
+	shortLicaniaOctandra:                    "LicaniaOctandra",
+	scienceLicaniaOctandra:                  "LicaniaOctandra",
+	shortLigustrumLucidum:                   "LigustrumLucidum",
+	scienceLigustrumLucidum:                 "LigustrumLucidum",
+	shortLinderaGlauca:                      "LinderaGlauca",
+	scienceLinderaGlauca:                    "LinderaGlauca",
+	shortLinderaKwangtungensis:              "LinderaKwangtungensis",
+	scienceLinderaKwangtungensis:            "LinderaKwangtungensis",
+	shortLiquidambarFormosana:               "LiquidambarFormosana",
+	scienceLiquidambarFormosana:             "LiquidambarFormosana",
+	shortLiquidambarStyraciflua:             "LiquidambarStyraciflua",
+	scienceLiquidambarStyraciflua:           "LiquidambarStyraciflua",
+	shortLiriodendronTulipifera:             "LiriodendronTulipifera",
+	scienceLiriodendronTulipifera:           "LiriodendronTulipifera",
+	shortLitchiChinensis:                    "LitchiChinensis",
+	scienceLitchiChinensis:                  "LitchiChinensis",
+	shortLithocarpusAmygdalifolius:          "LithocarpusAmygdalifolius",
+	scienceLithocarpusAmygdalifolius:        "LithocarpusAmygdalifolius",
+	shortLithocarpusCaudatilimbus:           "LithocarpusCaudatilimbus",
+	scienceLithocarpusCaudatilimbus:         "LithocarpusCaudatilimbus",
+	shortLithocarpusCorneus:                 "LithocarpusCorneus",
+	scienceLithocarpusCorneus:               "LithocarpusCorneus",
+	shortLithocarpusElmerrillii:             "LithocarpusElmerrillii",
+	scienceLithocarpusElmerrillii:           "LithocarpusElmerrillii",
+	shortLithocarpusHandelianus:             "LithocarpusHandelianus",
+	scienceLithocarpusHandelianus:           "LithocarpusHandelianus",
+	shortLithocarpusSilvicolarum:            "LithocarpusSilvicolarum",
+	scienceLithocarpusSilvicolarum:          "LithocarpusSilvicolarum",
+	shortLitseaBaviensis:                    "LitseaBaviensis",
+	scienceLitseaBaviensis:                  "LitseaBaviensis",
+	shortLitseaElongata:                     "LitseaElongata",
+	scienceLitseaElongata:                   "LitseaElongata",
+	shortLitseaVariabilis:                   "LitseaVariabilis",
+	scienceLitseaVariabilis:                 "LitseaVariabilis",
+	shortLonchocarpusGuatemalensis:          "LonchocarpusGuatemalensis",
+	scienceLonchocarpusGuatemalensis:        "LonchocarpusGuatemalensis",
+	shortLonchocarpusLongistylus:            "LonchocarpusLongistylus",
+	scienceLonchocarpusLongistylus:          "LonchocarpusLongistylus",
+	shortLonchocarpusRugosus:                "LonchocarpusRugosus",
+	scienceLonchocarpusRugosus:              "LonchocarpusRugosus",
+	shortLueheaCandida:                      "LueheaCandida",
+	scienceLueheaCandida:                    "LueheaCandida",
+	shortLueheaSpeciosa:                     "LueheaSpeciosa",
+	scienceLueheaSpeciosa:                   "LueheaSpeciosa",
+	shortLysilomaDivaricatum:                "LysilomaDivaricatum",
+	scienceLysilomaDivaricatum:              "LysilomaDivaricatum",
+	shortLysilomaLatisiliquum:               "LysilomaLatisiliquum",
+	scienceLysilomaLatisiliquum:             "LysilomaLatisiliquum",
+	shortMacarangaBarteri:                   "MacarangaBarteri",
+	scienceMacarangaBarteri:                 "MacarangaBarteri",
+	shortMacarangaDenticulata:               "MacarangaDenticulata",
+	scienceMacarangaDenticulata:             "MacarangaDenticulata",
+	shortMacarangaGigantea:                  "MacarangaGigantea",
+	scienceMacarangaGigantea:                "MacarangaGigantea",
+	shortMacarangaHypoleuca:                 "MacarangaHypoleuca",
+	scienceMacarangaHypoleuca:               "MacarangaHypoleuca",
+	shortMacarangaKilimanjarica:             "MacarangaKilimanjarica",
+	scienceMacarangaKilimanjarica:           "MacarangaKilimanjarica",
+	shortMacarangaPearsonii:                 "MacarangaPearsonii",
+	scienceMacarangaPearsonii:               "MacarangaPearsonii",
+	shortMacarangaSampsonii:                 "MacarangaSampsonii",
+	scienceMacarangaSampsonii:               "MacarangaSampsonii",
+	shortMacarangaSpinosa:                   "MacarangaSpinosa",
+	scienceMacarangaSpinosa:                 "MacarangaSpinosa",
+	shortMachaoniaLindeniana:                "MachaoniaLindeniana",
+	scienceMachaoniaLindeniana:              "MachaoniaLindeniana",
+	shortMachilusChinensis:                  "MachilusChinensis",
+	scienceMachilusChinensis:                "MachilusChinensis",
+	shortMachilusCicatricosa:                "MachilusCicatricosa",
+	scienceMachilusCicatricosa:              "MachilusCicatricosa",
+	shortMachilusMonticola:                  "MachilusMonticola",
+	scienceMachilusMonticola:                "MachilusMonticola",
+	shortMachilusPomifera:                   "MachilusPomifera",
+	scienceMachilusPomifera:                 "MachilusPomifera",
+	shortMaclurodendronOligophlebium:        "MaclurodendronOligophlebium",
+	scienceMaclurodendronOligophlebium:      "MaclurodendronOligophlebium",
+	shortMagnoliaFordiana:                   "MagnoliaFordiana",
+	scienceMagnoliaFordiana:                 "MagnoliaFordiana",
+	shortMallotusPaniculatus:                "MallotusPaniculatus",
+	scienceMallotusPaniculatus:              "MallotusPaniculatus",
+	shortMallotusWrayi:                      "MallotusWrayi",
+	scienceMallotusWrayi:                    "MallotusWrayi",
+	shortMalpighiaEmarginata:                "MalpighiaEmarginata",
+	scienceMalpighiaEmarginata:              "MalpighiaEmarginata",
+	shortMalpighiaGlabra:                    "MalpighiaGlabra",
+	scienceMalpighiaGlabra:                  "MalpighiaGlabra",
+	shortMangiferaIndica:                    "MangiferaIndica",
+	scienceMangiferaIndica:                  "MangiferaIndica",
+	shortManilkaraBidentata:                 "ManilkaraBidentata",
+	scienceManilkaraBidentata:               "ManilkaraBidentata",
+	shortManilkaraHuberi:                    "ManilkaraHuberi",
+	scienceManilkaraHuberi:                  "ManilkaraHuberi",
+	shortManilkaraMabokeensis:               "ManilkaraMabokeensis",
+	scienceManilkaraMabokeensis:             "ManilkaraMabokeensis",
+	shortManilkaraZapota:                    "ManilkaraZapota",
+	scienceManilkaraZapota:                  "ManilkaraZapota",
+	shortManzanita:                          "Manzanita",
+	shortMarkhamiaLutea:                     "MarkhamiaLutea",
+	scienceMarkhamiaLutea:                   "MarkhamiaLutea",
+	shortMarkhamiaStipulata:                 "MarkhamiaStipulata",
+	scienceMarkhamiaStipulata:               "MarkhamiaStipulata",
+	shortMarquesiaMacroura:                  "MarquesiaMacroura",
+	scienceMarquesiaMacroura:                "MarquesiaMacroura",
+	shortMelicoccusOliviformis:              "MelicoccusOliviformis",
+	scienceMelicoccusOliviformis:            "MelicoccusOliviformis",
+	shortMelicopePteleifolia:                "MelicopePteleifolia",
+	scienceMelicopePteleifolia:              "MelicopePteleifolia",
+	shortMeliosmaAngustifolia:               "MeliosmaAngustifolia",
+	scienceMeliosmaAngustifolia:             "MeliosmaAngustifolia",
+	shortMeliosmaOldhamii:                   "MeliosmaOldhamii",
+	scienceMeliosmaOldhamii:                 "MeliosmaOldhamii",
+	shortMemecylonLigustrifolium:            "MemecylonLigustrifolium",
+	scienceMemecylonLigustrifolium:          "MemecylonLigustrifolium",
+	shortMesuaFerrea:                        "MesuaFerrea",
+	scienceMesuaFerrea:                      "MesuaFerrea",
+	shortMetopiumBrownei:                    "MetopiumBrownei",
+	scienceMetopiumBrownei:                  "MetopiumBrownei",
+	shortMetrosiderosPolymorpha:             "MetrosiderosPolymorpha",
+	scienceMetrosiderosPolymorpha:           "MetrosiderosPolymorpha",
+	shortMicrocosPaniculata:                 "MicrocosPaniculata",
+	scienceMicrocosPaniculata:               "MicrocosPaniculata",
+	shortMimosaBahamensis:                   "MimosaBahamensis",
+	scienceMimosaBahamensis:                 "MimosaBahamensis",
+	shortMimosaEurycarpa:                    "MimosaEurycarpa",
+	scienceMimosaEurycarpa:                  "MimosaEurycarpa",
+	shortMimosaTenuiflora:                   "MimosaTenuiflora",
+	scienceMimosaTenuiflora:                 "MimosaTenuiflora",
+	shortMischocarpusSundaicus:              "MischocarpusSundaicus",
+	scienceMischocarpusSundaicus:            "MischocarpusSundaicus",
+	shortMyrciaSplendens:                    "MyrciaSplendens",
+	scienceMyrciaSplendens:                  "MyrciaSplendens",
+	shortMyristicaDactyloides:               "MyristicaDactyloides",
+	scienceMyristicaDactyloides:             "MyristicaDactyloides",
+	shortMyrsineSeguinii:                    "MyrsineSeguinii",
+	scienceMyrsineSeguinii:                  "MyrsineSeguinii",
+	shortNectandraCuspidata:                 "NectandraCuspidata",
+	scienceNectandraCuspidata:               "NectandraCuspidata",
+	shortNeeaOppositifolia:                  "NeeaOppositifolia",
+	scienceNeeaOppositifolia:                "NeeaOppositifolia",
+	shortNeeaPsychotrioides:                 "NeeaPsychotrioides",
+	scienceNeeaPsychotrioides:               "NeeaPsychotrioides",
+	shortNeolitseaOblongifolia:              "NeolitseaOblongifolia",
+	scienceNeolitseaOblongifolia:            "NeolitseaOblongifolia",
+	shortNeomillspaughiaEmarginata:          "NeomillspaughiaEmarginata",
+	scienceNeomillspaughiaEmarginata:        "NeomillspaughiaEmarginata",
+	shortNepheliumRamboutanAke:              "NepheliumRamboutanAke",
+	scienceNepheliumRamboutanAke:            "NepheliumRamboutanAke",
+	shortNesogordoniaKabingaensis:           "NesogordoniaKabingaensis",
+	scienceNesogordoniaKabingaensis:         "NesogordoniaKabingaensis",
+	shortNothofagusFusca:                    "NothofagusFusca",
+	scienceNothofagusFusca:                  "NothofagusFusca",
+	shortNothofagusMenziesii:                "NothofagusMenziesii",
+	scienceNothofagusMenziesii:              "NothofagusMenziesii",
+	shortNothofagusSolandri:                 "NothofagusSolandri",
+	scienceNothofagusSolandri:               "NothofagusSolandri",
+	shortNothopegiaBeddomei:                 "NothopegiaBeddomei",
+	scienceNothopegiaBeddomei:               "NothopegiaBeddomei",
+	shortNyssaSinensis:                      "NyssaSinensis",
+	scienceNyssaSinensis:                    "NyssaSinensis",
+	shortNyssaSylvatica:                     "NyssaSylvatica",
+	scienceNyssaSylvatica:                   "NyssaSylvatica",
+	shortOcoteaUsambarensis:                 "OcoteaUsambarensis",
+	scienceOcoteaUsambarensis:               "OcoteaUsambarensis",
+	shortOcoteaWhitei:                       "OcoteaWhitei",
+	scienceOcoteaWhitei:                     "OcoteaWhitei",
+	shortOleaHainanensis:                    "OleaHainanensis",
+	scienceOleaHainanensis:                  "OleaHainanensis",
+	shortOrmosiaBalansae:                    "OrmosiaBalansae",
+	scienceOrmosiaBalansae:                  "OrmosiaBalansae",
+	shortOrmosiaPinnata:                     "OrmosiaPinnata",
+	scienceOrmosiaPinnata:                   "OrmosiaPinnata",
+	shortOstryaCarpinifolia:                 "OstryaCarpinifolia",
+	scienceOstryaCarpinifolia:               "OstryaCarpinifolia",
+	shortOstryaVirginiana:                   "OstryaVirginiana",
+	scienceOstryaVirginiana:                 "OstryaVirginiana",
+	shortOxandraGuatemalensis:               "OxandraGuatemalensis",
+	scienceOxandraGuatemalensis:             "OxandraGuatemalensis",
+	shortOzoroaInsignis:                     "OzoroaInsignis",
+	scienceOzoroaInsignis:                   "OzoroaInsignis",
+	shortPalaquiumEllipticum:                "PalaquiumEllipticum",
+	sciencePalaquiumEllipticum:              "PalaquiumEllipticum",
+	shortPalaquiumPseudorostratum:           "PalaquiumPseudorostratum",
+	sciencePalaquiumPseudorostratum:         "PalaquiumPseudorostratum",
+	shortPancoviaLaurentii:                  "PancoviaLaurentii",
+	sciencePancoviaLaurentii:                "PancoviaLaurentii",
+	shortPandaOleosa:                        "PandaOleosa",
+	sciencePandaOleosa:                      "PandaOleosa",
+	shortPandanusTectorius:                  "PandanusTectorius",
+	sciencePandanusTectorius:                "PandanusTectorius",
+	shortParashoreaMalaanonan:               "ParashoreaMalaanonan",
+	scienceParashoreaMalaanonan:             "ParashoreaMalaanonan",
+	shortParashoreaTomentella:               "ParashoreaTomentella",
+	scienceParashoreaTomentella:             "ParashoreaTomentella",
+	shortPausinystaliaMacroceras:            "PausinystaliaMacroceras",
+	sciencePausinystaliaMacroceras:          "PausinystaliaMacroceras",
+	shortPentaclethraMacrophylla:            "PentaclethraMacrophylla",
+	sciencePentaclethraMacrophylla:          "PentaclethraMacrophylla",
+	shortPentaphylaxEuryoides:               "PentaphylaxEuryoides",
+	sciencePentaphylaxEuryoides:             "PentaphylaxEuryoides",
+	shortPerseaGamblei:                      "PerseaGamblei",
+	sciencePerseaGamblei:                    "PerseaGamblei",
+	shortPetersianthusMacrocarpus:           "PetersianthusMacrocarpus",
+	sciencePetersianthusMacrocarpus:         "PetersianthusMacrocarpus",
+	shortPhilenopteraNelsii:                 "PhilenopteraNelsii",
+	sciencePhilenopteraNelsii:               "PhilenopteraNelsii",
+	shortPhoebeHungmoensis:                  "PhoebeHungmoensis",
+	sciencePhoebeHungmoensis:                "PhoebeHungmoensis",
+	shortPhoebeTavoyana:                     "PhoebeTavoyana",
+	sciencePhoebeTavoyana:                   "PhoebeTavoyana",
+	shortPhyllostylonRhamnoides:             "PhyllostylonRhamnoides",
+	sciencePhyllostylonRhamnoides:           "PhyllostylonRhamnoides",
+	shortPiscidiaPiscipula:                  "PiscidiaPiscipula",
+	sciencePiscidiaPiscipula:                "PiscidiaPiscipula",
+	shortPisoniaAlbida:                      "PisoniaAlbida",
+	sciencePisoniaAlbida:                    "PisoniaAlbida",
+	shortPistaciaAtlantica:                  "PistaciaAtlantica",
+	sciencePistaciaAtlantica:                "PistaciaAtlantica",
+	shortPlatanusOrientalis:                 "PlatanusOrientalis",
+	sciencePlatanusOrientalis:               "PlatanusOrientalis",
+	shortPlatymisciumYucatanum:              "PlatymisciumYucatanum",
+	sciencePlatymisciumYucatanum:            "PlatymisciumYucatanum",
+	shortPleradenophoraTuerckheimiana:       "PleradenophoraTuerckheimiana",
+	sciencePleradenophoraTuerckheimiana:     "PleradenophoraTuerckheimiana",
+	shortPoeppigiaProcera:                   "PoeppigiaProcera",
+	sciencePoeppigiaProcera:                 "PoeppigiaProcera",
+	shortPolyosmaCambodiana:                 "PolyosmaCambodiana",
+	sciencePolyosmaCambodiana:               "PolyosmaCambodiana",
+	shortPoplar:                             "Poplar",
+	shortPopulusAlba:                        "PopulusAlba",
+	sciencePopulusAlba:                      "PopulusAlba",
+	shortPopulusGrandidentata:               "PopulusGrandidentata",
+	sciencePopulusGrandidentata:             "PopulusGrandidentata",
+	shortPopulusNigra:                       "PopulusNigra",
+	sciencePopulusNigra:                     "PopulusNigra",
+	shortPopulusTremula:                     "PopulusTremula",
+	sciencePopulusTremula:                   "PopulusTremula",
+	shortPopulusTremuloides:                 "PopulusTremuloides",
+	sciencePopulusTremuloides:               "PopulusTremuloides",
+	shortPouroumaMinor:                      "PouroumaMinor",
+	sciencePouroumaMinor:                    "PouroumaMinor",
+	shortPouteriaCampechiana:                "PouteriaCampechiana",
+	sciencePouteriaCampechiana:              "PouteriaCampechiana",
+	shortPouteriaGongrijpii:                 "PouteriaGongrijpii",
+	sciencePouteriaGongrijpii:               "PouteriaGongrijpii",
+	shortPouteriaGuianensis:                 "PouteriaGuianensis",
+	sciencePouteriaGuianensis:               "PouteriaGuianensis",
+	shortPouteriaReticulata:                 "PouteriaReticulata",
+	sciencePouteriaReticulata:               "PouteriaReticulata",
+	shortPrioriaCopaifera:                   "PrioriaCopaifera",
+	sciencePrioriaCopaifera:                 "PrioriaCopaifera",
+	shortProtiumCopal:                       "ProtiumCopal",
+	scienceProtiumCopal:                     "ProtiumCopal",
+	shortProtiumHebetatum:                   "ProtiumHebetatum",
+	scienceProtiumHebetatum:                 "ProtiumHebetatum",
+	shortProtiumHeptaphyllum:                "ProtiumHeptaphyllum",
+	scienceProtiumHeptaphyllum:              "ProtiumHeptaphyllum",
+	shortProtiumPaniculatum:                 "ProtiumPaniculatum",
+	scienceProtiumPaniculatum:               "ProtiumPaniculatum",
+	shortPrunusAfricana:                     "PrunusAfricana",
+	sciencePrunusAfricana:                   "PrunusAfricana",
+	shortPrunusArborea:                      "PrunusArborea",
+	sciencePrunusArborea:                    "PrunusArborea",
+	shortPrunusAvium:                        "PrunusAvium",
+	sciencePrunusAvium:                      "PrunusAvium",
+	shortPrunusPhaeosticta:                  "PrunusPhaeosticta",
+	sciencePrunusPhaeosticta:                "PrunusPhaeosticta",
+	shortPrunusSerotina:                     "PrunusSerotina",
+	sciencePrunusSerotina:                   "PrunusSerotina",
+	shortPseudobombaxEllipticum:             "PseudobombaxEllipticum",
+	sciencePseudobombaxEllipticum:           "PseudobombaxEllipticum",
+	shortPseudolachnostylisMaprouneifolia:   "PseudolachnostylisMaprouneifolia",
+	sciencePseudolachnostylisMaprouneifolia: "PseudolachnostylisMaprouneifolia",
+	shortPseudolmediaGlabrata:               "PseudolmediaGlabrata",
+	sciencePseudolmediaGlabrata:             "PseudolmediaGlabrata",
+	shortPseudopiptadeniaSuaveolens:         "PseudopiptadeniaSuaveolens",
+	sciencePseudopiptadeniaSuaveolens:       "PseudopiptadeniaSuaveolens",
+	shortPsidiumSartorianum:                 "PsidiumSartorianum",
+	sciencePsidiumSartorianum:               "PsidiumSartorianum",
+	shortPsychotriaAsiatica:                 "PsychotriaAsiatica",
+	sciencePsychotriaAsiatica:               "PsychotriaAsiatica",
+	shortPsychotriaPubescens:                "PsychotriaPubescens",
+	sciencePsychotriaPubescens:              "PsychotriaPubescens",
+	shortPsydraxDicoccos:                    "PsydraxDicoccos",
+	sciencePsydraxDicoccos:                  "PsydraxDicoccos",
+	shortPterocarpusAngolensis:              "PterocarpusAngolensis",
+	sciencePterocarpusAngolensis:            "PterocarpusAngolensis",
+	shortPterocarpusRotundifolius:           "PterocarpusRotundifolius",
+	sciencePterocarpusRotundifolius:         "PterocarpusRotundifolius",
+	shortPterocarpusSoyauxii:                "PterocarpusSoyauxii",
+	sciencePterocarpusSoyauxii:              "PterocarpusSoyauxii",
+	shortPterospermumHeterophyllum:          "PterospermumHeterophyllum",
+	sciencePterospermumHeterophyllum:        "PterospermumHeterophyllum",
+	shortPterospermumLanceifolium:           "PterospermumLanceifolium",
+	sciencePterospermumLanceifolium:         "PterospermumLanceifolium",
+	shortPycnanthusAngolensis:               "PycnanthusAngolensis",
+	sciencePycnanthusAngolensis:             "PycnanthusAngolensis",
+	shortPyrusCommunis:                      "PyrusCommunis",
+	sciencePyrusCommunis:                    "PyrusCommunis",
+	shortQuadrellaIncana:                    "QuadrellaIncana",
+	scienceQuadrellaIncana:                  "QuadrellaIncana",
+	shortQuararibeaAsterolepis:              "QuararibeaAsterolepis",
+	scienceQuararibeaAsterolepis:            "QuararibeaAsterolepis",
+	shortQuercusAcutissima:                  "QuercusAcutissima",
+	scienceQuercusAcutissima:                "QuercusAcutissima",
+	shortQuercusAlba:                        "QuercusAlba",
+	scienceQuercusAlba:                      "QuercusAlba",
+	shortQuercusAsymmetrica:                 "QuercusAsymmetrica",
+	scienceQuercusAsymmetrica:               "QuercusAsymmetrica",
+	shortQuercusBrantii:                     "QuercusBrantii",
+	scienceQuercusBrantii:                   "QuercusBrantii",
+	shortQuercusCanariensis:                 "QuercusCanariensis",
+	scienceQuercusCanariensis:               "QuercusCanariensis",
+	shortQuercusCastaneifolia:               "QuercusCastaneifolia",
+	scienceQuercusCastaneifolia:             "QuercusCastaneifolia",
+	shortQuercusCerris:                      "QuercusCerris",
+	scienceQuercusCerris:                    "QuercusCerris",
+	shortQuercusCoccinea:                    "QuercusCoccinea",
+	scienceQuercusCoccinea:                  "QuercusCoccinea",
+	shortQuercusFaberi:                      "QuercusFaberi",
+	scienceQuercusFaberi:                    "QuercusFaberi",
+	shortQuercusFaginea:                     "QuercusFaginea",
+	scienceQuercusFaginea:                   "QuercusFaginea",
+	shortQuercusFalcata:                     "QuercusFalcata",
+	scienceQuercusFalcata:                   "QuercusFalcata",
+	shortQuercusGlauca:                      "QuercusGlauca",
+	scienceQuercusGlauca:                    "QuercusGlauca",
+	shortQuercusIlex:                        "QuercusIlex",
+	scienceQuercusIlex:                      "QuercusIlex",
+	shortQuercusInfectoria:                  "QuercusInfectoria",
+	scienceQuercusInfectoria:                "QuercusInfectoria",
+	shortQuercusKerrii:                      "QuercusKerrii",
+	scienceQuercusKerrii:                    "QuercusKerrii",
+	shortQuercusLibani:                      "QuercusLibani",
+	scienceQuercusLibani:                    "QuercusLibani",
+	shortQuercusMacranthera:                 "QuercusMacranthera",
+	scienceQuercusMacranthera:               "QuercusMacranthera",
+	shortQuercusMacrocarpa:                  "QuercusMacrocarpa",
+	scienceQuercusMacrocarpa:                "QuercusMacrocarpa",
+	shortQuercusMarilandica:                 "QuercusMarilandica",
+	scienceQuercusMarilandica:               "QuercusMarilandica",
+	shortQuercusMichauxii:                   "QuercusMichauxii",
+	scienceQuercusMichauxii:                 "QuercusMichauxii",
+	shortQuercusMongolica:                   "QuercusMongolica",
+	scienceQuercusMongolica:                 "QuercusMongolica",
+	shortQuercusMontana:                     "QuercusMontana",
+	scienceQuercusMontana:                   "QuercusMontana",
+	shortQuercusMyrsinifolia:                "QuercusMyrsinifolia",
+	scienceQuercusMyrsinifolia:              "QuercusMyrsinifolia",
+	shortQuercusNigra:                       "QuercusNigra",
+	scienceQuercusNigra:                     "QuercusNigra",
+	shortQuercusPetraea:                     "QuercusPetraea",
+	scienceQuercusPetraea:                   "QuercusPetraea",
+	shortQuercusPubescens:                   "QuercusPubescens",
+	scienceQuercusPubescens:                 "QuercusPubescens",
+	shortQuercusPyrenaica:                   "QuercusPyrenaica",
+	scienceQuercusPyrenaica:                 "QuercusPyrenaica",
+	shortQuercusRobur:                       "QuercusRobur",
+	scienceQuercusRobur:                     "QuercusRobur",
+	shortQuercusRubra:                       "QuercusRubra",
+	scienceQuercusRubra:                     "QuercusRubra",
+	shortQuercusSerrata:                     "QuercusSerrata",
+	scienceQuercusSerrata:                   "QuercusSerrata",
+	shortQuercusStellata:                    "QuercusStellata",
+	scienceQuercusStellata:                  "QuercusStellata",
+	shortQuercusSuber:                       "QuercusSuber",
+	scienceQuercusSuber:                     "QuercusSuber",
+	shortQuercusVelutina:                    "QuercusVelutina",
+	scienceQuercusVelutina:                  "QuercusVelutina",
+	shortRadermacheraFrondosa:               "RadermacheraFrondosa",
+	scienceRadermacheraFrondosa:             "RadermacheraFrondosa",
+	shortRadermacheraHainanensis:            "RadermacheraHainanensis",
+	scienceRadermacheraHainanensis:          "RadermacheraHainanensis",
+	shortRapaneaMelanophloeos:               "RapaneaMelanophloeos",
+	scienceRapaneaMelanophloeos:             "RapaneaMelanophloeos",
+	shortReevesiaThyrsoidea:                 "ReevesiaThyrsoidea",
+	scienceReevesiaThyrsoidea:               "ReevesiaThyrsoidea",
+	shortReinwardtiodendronAnamalaiense:     "ReinwardtiodendronAnamalaiense",
+	scienceReinwardtiodendronAnamalaiense:   "ReinwardtiodendronAnamalaiense",
+	shortRhizophoraRacemosa:                 "RhizophoraRacemosa",
+	scienceRhizophoraRacemosa:               "RhizophoraRacemosa",
+	shortRinoreaGuianensis:                  "RinoreaGuianensis",
+	scienceRinoreaGuianensis:                "RinoreaGuianensis",
+	shortRinoreaOblongifolia:                "RinoreaOblongifolia",
+	scienceRinoreaOblongifolia:              "RinoreaOblongifolia",
+	shortRobiniaPseudoacacia:                "RobiniaPseudoacacia",
+	scienceRobiniaPseudoacacia:              "RobiniaPseudoacacia",
+	shortRosaRugosa:                         "RosaRugosa",
+	scienceRosaRugosa:                       "RosaRugosa",
+	shortSacoglottisGuianensis:              "SacoglottisGuianensis",
+	scienceSacoglottisGuianensis:            "SacoglottisGuianensis",
+	shortSagotiaRacemosa:                    "SagotiaRacemosa",
+	scienceSagotiaRacemosa:                  "SagotiaRacemosa",
+	shortSalixAlba:                          "SalixAlba",
+	scienceSalixAlba:                        "SalixAlba",
+	shortSalixSepulcralis:                   "SalixSepulcralis",
+	scienceSalixSepulcralis:                 "SalixSepulcralis",
+	shortSarcospermaLaurinum:                "SarcospermaLaurinum",
+	scienceSarcospermaLaurinum:              "SarcospermaLaurinum",
+	shortScaevolaTaccada:                    "ScaevolaTaccada",
+	scienceScaevolaTaccada:                  "ScaevolaTaccada",
+	shortScheffleraHeptaphylla:              "ScheffleraHeptaphylla",
+	scienceScheffleraHeptaphylla:            "ScheffleraHeptaphylla",
+	shortScheffleraVolkensii:                "ScheffleraVolkensii",
+	scienceScheffleraVolkensii:              "ScheffleraVolkensii",
+	shortSchimaSuperba:                      "SchimaSuperba",
+	scienceSchimaSuperba:                    "SchimaSuperba",
+	shortSchimaWallichii:                    "SchimaWallichii",
+	scienceSchimaWallichii:                  "SchimaWallichii",
+	shortSclerocaryaBirrea:                  "SclerocaryaBirrea",
+	scienceSclerocaryaBirrea:                "SclerocaryaBirrea",
+	shortSenegaliaNigrescens:                "SenegaliaNigrescens",
+	scienceSenegaliaNigrescens:              "SenegaliaNigrescens",
+	shortShoreaFallax:                       "ShoreaFallax",
+	scienceShoreaFallax:                     "ShoreaFallax",
+	shortShoreaJohorensis:                   "ShoreaJohorensis",
+	scienceShoreaJohorensis:                 "ShoreaJohorensis",
+	shortShoreaParvifolia:                   "ShoreaParvifolia",
+	scienceShoreaParvifolia:                 "ShoreaParvifolia",
+	shortShoreaParvistipulata:               "ShoreaParvistipulata",
+	scienceShoreaParvistipulata:             "ShoreaParvistipulata",
+	shortShoreaPauciflora:                   "ShoreaPauciflora",
+	scienceShoreaPauciflora:                 "ShoreaPauciflora",
+	shortShoreaStenoptera:                   "ShoreaStenoptera",
+	scienceShoreaStenoptera:                 "ShoreaStenoptera",
+	shortSideroxylonObtusifolium:            "SideroxylonObtusifolium",
+	scienceSideroxylonObtusifolium:          "SideroxylonObtusifolium",
+	shortSimaroubaAmara:                     "SimaroubaAmara",
+	scienceSimaroubaAmara:                   "SimaroubaAmara",
+	shortSloaneaGuianensis:                  "SloaneaGuianensis",
+	scienceSloaneaGuianensis:                "SloaneaGuianensis",
+	shortSonneratiaApetala:                  "SonneratiaApetala",
+	scienceSonneratiaApetala:                "SonneratiaApetala",
+	shortSorbusAria:                         "SorbusAria",
+	scienceSorbusAria:                       "SorbusAria",
+	shortSorbusFolgneri:                     "SorbusFolgneri",
+	scienceSorbusFolgneri:                   "SorbusFolgneri",
+	shortSorbusTorminalis:                   "SorbusTorminalis",
+	scienceSorbusTorminalis:                 "SorbusTorminalis",
+	shortSpondiasMombin:                     "SpondiasMombin",
+	scienceSpondiasMombin:                   "SpondiasMombin",
+	shortStaudtiaKamerunensis:               "StaudtiaKamerunensis",
+	scienceStaudtiaKamerunensis:             "StaudtiaKamerunensis",
+	shortSterculiaLanceolata:                "SterculiaLanceolata",
+	scienceSterculiaLanceolata:              "SterculiaLanceolata",
+	shortSterculiaPruriens:                  "SterculiaPruriens",
+	scienceSterculiaPruriens:                "SterculiaPruriens",
+	shortStereospermumKunthianum:            "StereospermumKunthianum",
+	scienceStereospermumKunthianum:          "StereospermumKunthianum",
+	shortStrombosiaPustulata:                "StrombosiaPustulata",
+	scienceStrombosiaPustulata:              "StrombosiaPustulata",
+	shortStrombosiaScheffleri:               "StrombosiaScheffleri",
+	scienceStrombosiaScheffleri:             "StrombosiaScheffleri",
+	shortStrychnosSubcordata:                "StrychnosSubcordata",
+	scienceStrychnosSubcordata:              "StrychnosSubcordata",
+	shortStyphnolobiumJaponicum:             "StyphnolobiumJaponicum",
+	scienceStyphnolobiumJaponicum:           "StyphnolobiumJaponicum",
+	shortStyraxAgrestis:                     "StyraxAgrestis",
+	scienceStyraxAgrestis:                   "StyraxAgrestis",
+	shortSuregadaGlomerulata:                "SuregadaGlomerulata",
+	scienceSuregadaGlomerulata:              "SuregadaGlomerulata",
+	shortSymphoniaGlobulifera:               "SymphoniaGlobulifera",
+	scienceSymphoniaGlobulifera:             "SymphoniaGlobulifera",
+	shortSymplocosAdenophylla:               "SymplocosAdenophylla",
+	scienceSymplocosAdenophylla:             "SymplocosAdenophylla",
+	shortSymplocosCochinchinensis:           "SymplocosCochinchinensis",
+	scienceSymplocosCochinchinensis:         "SymplocosCochinchinensis",
+	shortSymplocosGlauca:                    "SymplocosGlauca",
+	scienceSymplocosGlauca:                  "SymplocosGlauca",
+	shortSymplocosLancifolia:                "SymplocosLancifolia",
+	scienceSymplocosLancifolia:              "SymplocosLancifolia",
+	shortSymplocosPoilanei:                  "SymplocosPoilanei",
+	scienceSymplocosPoilanei:                "SymplocosPoilanei",
+	shortSyzygiumAcuminatissimum:            "SyzygiumAcuminatissimum",
+	scienceSyzygiumAcuminatissimum:          "SyzygiumAcuminatissimum",
+	shortSyzygiumAraiocladum:                "SyzygiumAraiocladum",
+	scienceSyzygiumAraiocladum:              "SyzygiumAraiocladum",
+	shortSyzygiumBuxifolium:                 "SyzygiumBuxifolium",
+	scienceSyzygiumBuxifolium:               "SyzygiumBuxifolium",
+	shortSyzygiumChampionii:                 "SyzygiumChampionii",
+	scienceSyzygiumChampionii:               "SyzygiumChampionii",
+	shortSyzygiumChunianum:                  "SyzygiumChunianum",
+	scienceSyzygiumChunianum:                "SyzygiumChunianum",
+	shortSyzygiumCumini:                     "SyzygiumCumini",
+	scienceSyzygiumCumini:                   "SyzygiumCumini",
+	shortSyzygiumCurtisii:                   "SyzygiumCurtisii",
+	scienceSyzygiumCurtisii:                 "SyzygiumCurtisii",
+	shortSyzygiumGardneri:                   "SyzygiumGardneri",
+	scienceSyzygiumGardneri:                 "SyzygiumGardneri",
+	shortSyzygiumHancei:                     "SyzygiumHancei",
+	scienceSyzygiumHancei:                   "SyzygiumHancei",
+	shortSyzygiumHavilandii:                 "SyzygiumHavilandii",
+	scienceSyzygiumHavilandii:               "SyzygiumHavilandii",
+	shortSyzygiumHowii:                      "SyzygiumHowii",
+	scienceSyzygiumHowii:                    "SyzygiumHowii",
+	shortSyzygiumLevinei:                    "SyzygiumLevinei",
+	scienceSyzygiumLevinei:                  "SyzygiumLevinei",
+	shortSyzygiumRysopodum:                  "SyzygiumRysopodum",
+	scienceSyzygiumRysopodum:                "SyzygiumRysopodum",
+	shortTabernaemontanaBovina:              "TabernaemontanaBovina",
+	scienceTabernaemontanaBovina:            "TabernaemontanaBovina",
+	shortTabernaemontanaStapfiana:           "TabernaemontanaStapfiana",
+	scienceTabernaemontanaStapfiana:         "TabernaemontanaStapfiana",
+	shortTachigaliMyrmecophila:              "TachigaliMyrmecophila",
+	scienceTachigaliMyrmecophila:            "TachigaliMyrmecophila",
+	shortTachigaliPaniculata:                "TachigaliPaniculata",
+	scienceTachigaliPaniculata:              "TachigaliPaniculata",
+	shortTapiriraGuianensis:                 "TapiriraGuianensis",
+	scienceTapiriraGuianensis:               "TapiriraGuianensis",
+	shortTarennoideaWallichii:               "TarennoideaWallichii",
+	scienceTarennoideaWallichii:             "TarennoideaWallichii",
+	shortTectonaGrandis:                     "TectonaGrandis",
+	scienceTectonaGrandis:                   "TectonaGrandis",
+	shortTerminaliaAmazonia:                 "TerminaliaAmazonia",
+	scienceTerminaliaAmazonia:               "TerminaliaAmazonia",
+	shortTerminaliaSericea:                  "TerminaliaSericea",
+	scienceTerminaliaSericea:                "TerminaliaSericea",
+	shortTerminaliaSuperba:                  "TerminaliaSuperba",
+	scienceTerminaliaSuperba:                "TerminaliaSuperba",
+	shortTernstroemiaGymnanthera:            "TernstroemiaGymnanthera",
+	scienceTernstroemiaGymnanthera:          "TernstroemiaGymnanthera",
+	shortTetradiumGlabrifolium:              "TetradiumGlabrifolium",
+	scienceTetradiumGlabrifolium:            "TetradiumGlabrifolium",
+	shortTetragastrisAltissima:              "TetragastrisAltissima",
+	scienceTetragastrisAltissima:            "TetragastrisAltissima",
+	shortTetragastrisPanamensis:             "TetragastrisPanamensis",
+	scienceTetragastrisPanamensis:           "TetragastrisPanamensis",
+	shortTheobromaGlaucum:                   "TheobromaGlaucum",
+	scienceTheobromaGlaucum:                 "TheobromaGlaucum",
+	shortTheobromaGrandiflorum:              "TheobromaGrandiflorum",
+	scienceTheobromaGrandiflorum:            "TheobromaGrandiflorum",
+	shortThouiniaPaucidentata:               "ThouiniaPaucidentata",
+	scienceThouiniaPaucidentata:             "ThouiniaPaucidentata",
+	shortThouiniaVillosa:                    "ThouiniaVillosa",
+	scienceThouiniaVillosa:                  "ThouiniaVillosa",
+	shortTiliaAmericana:                     "TiliaAmericana",
+	scienceTiliaAmericana:                   "TiliaAmericana",
+	shortTiliaCordata:                       "TiliaCordata",
+	scienceTiliaCordata:                     "TiliaCordata",
+	shortTiliaDasystyla:                     "TiliaDasystyla",
+	scienceTiliaDasystyla:                   "TiliaDasystyla",
+	shortTiliaPlatyphyllos:                  "TiliaPlatyphyllos",
+	scienceTiliaPlatyphyllos:                "TiliaPlatyphyllos",
+	shortToxicodendronSuccedaneum:           "ToxicodendronSuccedaneum",
+	scienceToxicodendronSuccedaneum:         "ToxicodendronSuccedaneum",
+	shortTriadicaCochinchinensis:            "TriadicaCochinchinensis",
+	scienceTriadicaCochinchinensis:          "TriadicaCochinchinensis",
+	shortTrichiliaGlabra:                    "TrichiliaGlabra",
+	scienceTrichiliaGlabra:                  "TrichiliaGlabra",
+	shortTrichiliaHirta:                     "TrichiliaHirta",
+	scienceTrichiliaHirta:                   "TrichiliaHirta",
+	shortTrichiliaPrieuriana:                "TrichiliaPrieuriana",
+	scienceTrichiliaPrieuriana:              "TrichiliaPrieuriana",
+	shortTrichiliaTuberculata:               "TrichiliaTuberculata",
+	scienceTrichiliaTuberculata:             "TrichiliaTuberculata",
+	shortTristaniopsisWhiteana:              "TristaniopsisWhiteana",
+	scienceTristaniopsisWhiteana:            "TristaniopsisWhiteana",
+	shortTritaxisGlabella:                   "TritaxisGlabella",
+	scienceTritaxisGlabella:                 "TritaxisGlabella",
+	shortUapacaGuineensis:                   "UapacaGuineensis",
+	scienceUapacaGuineensis:                 "UapacaGuineensis",
+	shortUlmusGlabra:                        "UlmusGlabra",
+	scienceUlmusGlabra:                      "UlmusGlabra",
+	shortVachelliaLuederitzii:               "VachelliaLuederitzii",
+	scienceVachelliaLuederitzii:             "VachelliaLuederitzii",
+	shortVachelliaNilotica:                  "VachelliaNilotica",
+	scienceVachelliaNilotica:                "VachelliaNilotica",
+	shortVachelliaSeyal:                     "VachelliaSeyal",
+	scienceVachelliaSeyal:                   "VachelliaSeyal",
+	shortVachelliaTortilis:                  "VachelliaTortilis",
+	scienceVachelliaTortilis:                "VachelliaTortilis",
+	shortValleyOak:                          "ValleyOak",
+	scienceValleyOak:                        "ValleyOak",
+	shortVateriaIndica:                      "VateriaIndica",
+	scienceVateriaIndica:                    "VateriaIndica",
+	shortVaticaDulitensis:                   "VaticaDulitensis",
+	scienceVaticaDulitensis:                 "VaticaDulitensis",
+	shortVaticaMangachapoi:                  "VaticaMangachapoi",
+	scienceVaticaMangachapoi:                "VaticaMangachapoi",
+	shortVirolaMichelii:                     "VirolaMichelii",
+	scienceVirolaMichelii:                   "VirolaMichelii",
+	shortVitexGaumeri:                       "VitexGaumeri",
+	scienceVitexGaumeri:                     "VitexGaumeri",
+	shortVitexPierreana:                     "VitexPierreana",
+	scienceVitexPierreana:                   "VitexPierreana",
+	shortVitexQuinata:                       "VitexQuinata",
+	scienceVitexQuinata:                     "VitexQuinata",
+	shortWendlandiaUvariifolia:              "WendlandiaUvariifolia",
+	scienceWendlandiaUvariifolia:            "WendlandiaUvariifolia",
+	shortWrightiaPubescens:                  "WrightiaPubescens",
+	scienceWrightiaPubescens:                "WrightiaPubescens",
+	shortXanthophyllumHainanense:            "XanthophyllumHainanense",
+	scienceXanthophyllumHainanense:          "XanthophyllumHainanense",
+	shortXimeniaAmericana:                   "XimeniaAmericana",
+	scienceXimeniaAmericana:                 "XimeniaAmericana",
+	shortXylopiaFusca:                       "XylopiaFusca",
+	scienceXylopiaFusca:                     "XylopiaFusca",
+	shortXymalosMonospora:                   "XymalosMonospora",
+	scienceXymalosMonospora:                 "XymalosMonospora",
+	shortZanthoxylumAvicennae:               "ZanthoxylumAvicennae",
+	scienceZanthoxylumAvicennae:             "ZanthoxylumAvicennae",
+	shortSaguaro:                            "Saguaro",
+	shortZeaMays:                            "ZeaMays",
+	scienceZeaMays:                          "ZeaMays",
+	shortCaliforniaBarracuda:                "CaliforniaBarracuda",
+	shortCaliforniaYellowtail:               "CaliforniaYellowtail",
+	shortConvictTang:                        "ConvictTang",
+	shortDuskyGrouper:                       "DuskyGrouper",
+	shortEuropeanPerch:                      "EuropeanPerch",
+	shortFlatheadGreyMullet:                 "FlatheadGreyMullet",
+	shortMediterraneanChromis:               "MediterraneanChromis",
+	shortPacificBluefinTuna:                 "PacificBluefinTuna",
+	shortPacificSardine:                     "PacificSardine",
+	shortBlackFacedSpoonbill:                "BlackFacedSpoonbill",
+	scienceBlackFacedSpoonbill:              "BlackFacedSpoonbill",
+	shortGreatFrigatebird:                   "GreatFrigatebird",
+	scienceGreatFrigatebird:                 "GreatFrigatebird",
+	shortGreyHeron:                          "GreyHeron",
+	scienceGreyHeron:                        "GreyHeron",
+	shortLittleEgret:                        "LittleEgret",
+	scienceLittleEgret:                      "LittleEgret",
+	shortPacificReefHeron:                   "PacificReefHeron",
+	sciencePacificReefHeron:                 "PacificReefHeron",
+	shortWhiteTailedTropicbird:              "WhiteTailedTropicbird",
+	scienceWhiteTailedTropicbird:            "WhiteTailedTropicbird",
+	shortWhiteTern:                          "WhiteTern",
+	scienceWhiteTern:                        "WhiteTern",
+	shortYellowLeggedGull:                   "YellowLeggedGull",
+	scienceYellowLeggedGull:                 "YellowLeggedGull",
+	shortHarborSeal:                         "HarborSeal",
+	shortHawaiianMonkSeal:                   "HawaiianMonkSeal",
+	shortWalrus:                             "Walrus",
 }

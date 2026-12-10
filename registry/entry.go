@@ -15,6 +15,7 @@ import (
 	"errors"
 
 	"github.com/slayer-engine/manufactory/manufacture"
+	"github.com/slayer-engine/manufactory/manufacture/plants/cereals"
 )
 
 //go:generate go run ./gen
@@ -28,10 +29,18 @@ type Names struct {
 
 // Options say which one of a thing we want. Only those a constructor
 // reads have any effect: View selects a view of a display (cutaway),
-// Afterburner fits a display's plume.
+// Afterburner fits a display's plume, Season a seasonal plant's season,
+// Pose an animal's pose, Count the size of a school, Study a named study
+// and Representation a form (a shoot, a skin). Left empty, an option is
+// not given, and a family that does not take one refuses it.
 type Options struct {
-	View        string
-	Afterburner bool
+	View           string
+	Afterburner    bool
+	Season         string
+	Pose           string
+	Count          int
+	Study          string
+	Representation string
 }
 
 // Maker is an entry's constructor: it builds the thing from options.
@@ -70,6 +79,7 @@ type Entry struct {
 	kind       string
 	attributes Attributes
 	maker      Maker
+	crop       func() (cereals.Profile, error)
 	phenology  Phenology
 }
 
@@ -98,6 +108,18 @@ func (entry *Entry) Size() Answer[Size] { return entry.attributes.Size }
 // Powers is the relation: the short names of what this thing powers.
 func (entry *Entry) Powers() Answer[[]string] {
 	return entry.attributes.Powers
+}
+
+// errNoCrop is the refusal of Crop for an entry that is not a cereal.
+var errNoCrop = errors.New("registry: entry is not a cereal crop")
+
+// Crop is the profile of a cereal, which a field is laid with: a cereal
+// is not built as a Kind. Any other entry refuses.
+func (entry *Entry) Crop() (cereals.Profile, error) {
+	if entry.crop == nil {
+		return cereals.Profile{}, errNoCrop
+	}
+	return entry.crop()
 }
 
 // errNoMaker is the refusal of an entry with no constructor.

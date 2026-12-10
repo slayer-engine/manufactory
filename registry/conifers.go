@@ -33,6 +33,15 @@ func coniferProfiles() (map[string]coniferRow, error) {
 	return byKind, nil
 }
 
+// coniferEntries are the entry makers of the conifers.
+func coniferEntries() (map[string]entryMaker, error) {
+	profiles, err := coniferProfiles()
+	if err != nil {
+		return nil, err
+	}
+	return makersOf(profiles, coniferEntry), nil
+}
+
 // coniferBook is the constructor's own checked profile book, read once
 // when the first conifer is built and not before.
 var coniferBook = sync.OnceValues(func() (*manufacture.ConiferProfiles,

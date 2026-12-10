@@ -72,39 +72,48 @@ func under(kind, path string) bool {
 }
 
 // defaultEntries makes an entry for each row of the name table: a
-// conifer from the profile book, a built thing from its own. It refuses a
-// row with no entry to make, or an entry made for no row.
+// living thing from its family's profile book, a built thing from its
+// own. It refuses a row with no entry to make, or an entry made for no
+// row.
 func defaultEntries() ([]*Entry, error) {
-	conifers, err := coniferProfiles()
+	makers, err := profileMakers()
 	if err != nil {
 		return nil, err
 	}
-	built := builtThings()
-	entries := make([]*Entry, 0, len(nameRows))
-	for _, row := range nameRows {
-		entry, err := entryOf(row, conifers, built)
+	return entriesOf(nameRows, builtThings(), makers)
+}
+
+// entriesOf makes an entry for each row, from the built thing or the
+// profile it names. A built thing or a profile that no row names is
+// refused.
+func entriesOf(rows []nameRow, built map[string]builtThing,
+	makers map[string]entryMaker) ([]*Entry, error) {
+	entries := make([]*Entry, 0, len(rows))
+	for _, row := range rows {
+		entry, err := entryOf(row, built, makers)
 		if err != nil {
 			return nil, err
 		}
 		entries = append(entries, entry)
 		delete(built, row.ID)
+		delete(makers, row.Short)
 	}
 	if len(built) > 0 {
 		return nil, fmt.Errorf("registry: built things %v have no row in "+
 			"names.list", slices.Sorted(maps.Keys(built)))
 	}
-	return entries, nil
+	return entries, profilesLeft(makers)
 }
 
 // entryOf is the entry of one row of the name table.
-func entryOf(row nameRow, conifers map[string]coniferRow,
-	built map[string]builtThing) (*Entry, error) {
+func entryOf(row nameRow, built map[string]builtThing,
+	makers map[string]entryMaker) (*Entry, error) {
 	if thing, found := built[row.ID]; found {
 		return newEntry(row, thing.attributes, thing.maker), nil
 	}
-	if profile, found := conifers[row.Short]; found {
-		return coniferEntry(row, profile), nil
+	if maker, found := makers[row.Short]; found {
+		return maker(row), nil
 	}
 	return nil, fmt.Errorf("registry: %q in names.list is neither a "+
-		"built thing nor a conifer profile", row.ID)
+		"built thing nor a profile", row.ID)
 }
