@@ -31,12 +31,15 @@ type Names struct {
 // reads have any effect: View selects a view of a display (cutaway),
 // Afterburner fits a display's plume, Season a seasonal plant's season,
 // Pose an animal's pose, Count the size of a school, Study a named study
-// and Representation a form (a shoot, a skin). Seconds is the time of a
-// theropod's stride and Phase the beat of a squid's. Condition and Forest
-// say a kelp's water and whether it stands in a forest. Component picks
-// one part of an assembly or engine, and Bank and Cylinder one piston of
-// an engine's. Left empty, an option is not given, and a family that does
-// not take one refuses it.
+// and Representation a form (a shoot, a skin).
+//
+// Seconds is the time of a theropod's stride and Phase the beat of a
+// squid's. Condition and Forest say a kelp's water and whether it stands
+// in a forest. Component picks one part of an assembly or engine, and
+// Bank and Cylinder one piston of an engine's.
+//
+// Left empty, an option is not given, and a family that does not take
+// one refuses it.
 type Options struct {
 	View           string
 	Afterburner    bool
