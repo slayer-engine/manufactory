@@ -7,11 +7,12 @@ panels
 **What it is.** A big dumb object: builds a star inside a Dyson swarm,
 inward-facing panels on tilted orbits that let light escape in shafts, with a
 point emitter as the star. Sizes are relative to the star and scaled by its
-radius when placed. It is a parametric constructor: `New` takes a `Design`
-(the numbers, the materials and the music channels), refuses one that would not
-draw and never reads a file. `Default` is a valid lantern that is no one's.
-`played.go` plays a design's channels; `wear.go` and `wearfield.go` age the
-panels.
+radius when placed.
+
+It is a parametric constructor: `New` takes a `Design` (the numbers, the
+materials and the music channels), refuses one that would not draw and never
+reads a file. `Default` is a valid lantern that is no one's. `played.go` plays
+a design's channels; `wear.go` and `wearfield.go` age the panels.
 
 **Where the data is.** A lantern someone likes is data: zappy is
 `assets/models/bdo/lantern/zappy.yaml` and `zappy-channels.yaml`, read by
