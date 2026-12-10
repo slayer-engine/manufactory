@@ -90,7 +90,13 @@ func (entry *Entry) plantSeason(place Place, date Date) Answer[Foliage] {
 // but dormant. Authored: gophernology gives stages, not a season, so
 // this is the plainest reading of them. A stage it cannot say is unknown.
 func (entry *Entry) InSeason(place Place, date Date) (inSeason, known bool) {
-	state, ok := entry.Season(place, date).Get()
+	return seasonal(entry.Season(place, date))
+}
+
+// seasonal reads in-season from a season already asked for, so a caller
+// that needs the season too asks the phenology once.
+func seasonal(season Answer[Foliage]) (inSeason, known bool) {
+	state, ok := season.Get()
 	if !ok {
 		return false, false
 	}

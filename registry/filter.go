@@ -108,9 +108,10 @@ func eraVerdict(answer Answer[Era], era Era) Verdict {
 // What has no season, a machine, is dropped; what cannot say is unsure.
 func InSeason(place Place, date Date) Filter {
 	return func(entry *Entry) Verdict {
-		inSeason, known := entry.InSeason(place, date)
+		season := entry.Season(place, date)
+		inSeason, known := seasonal(season)
 		switch {
-		case entry.Season(place, date).State == NotApplicable:
+		case season.State == NotApplicable:
 			return Drop
 		case !known:
 			return Unsure

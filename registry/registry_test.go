@@ -38,14 +38,14 @@ func defaultRegistry(t *testing.T) *Registry {
 }
 
 // timesInSeasonAsks is how often the InSeason filter asks the phenology
-// of one entry: once for its stage and once to tell a machine from a
-// plant that cannot say.
-const timesInSeasonAsks = 2
+// of one entry: once.
+const timesInSeasonAsks = 1
 
 // seasonRegistry is the registry of the real entries, with a mock
 // phenology that expects each conifer's science name, where it has one,
-// timesInSeasonAsks times, at the tidal basin on April the first. It answers one in full leaf, one dormant,
-// and no species for any other, as gophernology says of one it lacks.
+// timesInSeasonAsks times, at the tidal basin on April the first. It
+// answers one in full leaf, one dormant, and no species for any other, as
+// gophernology says of one it lacks.
 func seasonRegistry(t *testing.T) *Registry {
 	t.Helper()
 	phenology := newPhenology(t)
