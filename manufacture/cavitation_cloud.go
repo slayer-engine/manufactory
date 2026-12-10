@@ -29,25 +29,27 @@ const (
 // to the first sphere, and ScrewUpM is its chosen height over the keel. This
 // is a visual proxy, not a cavitation solver.
 type CavitationConfig struct {
-	Count        int
-	Seed         int64
-	SpeedMPS     float64
-	TrailSeconds float64
-	RiseMPS      float64
-	LengthM      float64
-	ScrewAftM    float64
-	ScrewOffsetM float64
-	ScrewUpM     float64
-	SpreadM      float64
-	RadiusMinM   float64
-	RadiusMaxM   float64
+	Count        int     `yaml:"count"`
+	Seed         int64   `yaml:"seed"`
+	SpeedMPS     float64 `yaml:"speed-mps"`
+	TrailSeconds float64 `yaml:"trail-seconds"`
+	RiseMPS      float64 `yaml:"rise-mps"`
+	LengthM      float64 `yaml:"length-m"`
+	ScrewAftM    float64 `yaml:"screw-aft-m"`
+	ScrewOffsetM float64 `yaml:"screw-offset-m"`
+	ScrewUpM     float64 `yaml:"screw-up-m"`
+	SpreadM      float64 `yaml:"spread-m"`
+	RadiusMinM   float64 `yaml:"radius-min-m"`
+	RadiusMaxM   float64 `yaml:"radius-max-m"`
 }
 
 // CavitationPose locates the craft in map coordinates. Heading is clockwise
 // degrees from north, matching set placement.
 type CavitationPose struct {
-	EastM, NorthM, KeelUpM float64
-	HeadingDegrees         float64
+	EastM          float64 `yaml:"east-m"`
+	NorthM         float64 `yaml:"north-m"`
+	KeelUpM        float64 `yaml:"keel-up-m"`
+	HeadingDegrees float64 `yaml:"heading-deg"`
 }
 
 // CavitationBubble is a map-space placement for one analytic gas sphere.
