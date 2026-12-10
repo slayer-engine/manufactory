@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/slayer-engine/scrith/elements/earth/oceantex"
 	"github.com/slayer-engine/scrith/elements/water/arid"
+	"github.com/slayer-engine/scrith/elements/water/arid/oceantex"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/maths/strategies"
 	"github.com/slayer-engine/scrith/scene/shape"
