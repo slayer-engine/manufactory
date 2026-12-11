@@ -181,12 +181,13 @@ func TestBuiltThingsHaveNoSeason(t *testing.T) {
 func TestUnknownIsCountedAndReported(t *testing.T) {
 	found := defaultRegistry(t)
 	living := len(Select(found.Under("plants")).Kept) +
-		len(Select(found.Under("animals")).Kept)
+		len(Select(found.Under("animals")).Kept) +
+		len(Select(found.Under("algae")).Kept)
 	got := Select(found.Under(""), LivesAt(tidalBasin, Present))
 	if len(got.Kept) != 0 || got.SetAside != living {
 		t.Fatalf("lives at: kept %d, set aside %d, want 0 and %d: the "+
-			"plants' and animals' ranges are unknown and the machines "+
-			"have none", len(got.Kept), got.SetAside, living)
+			"plants', animals' and algae's ranges are unknown and the "+
+			"machines have none", len(got.Kept), got.SetAside, living)
 	}
 	spruce, _ := found.Named("spruce")
 	if reason := spruce.Range().Reason; reason == "" {

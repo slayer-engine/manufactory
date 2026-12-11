@@ -168,7 +168,7 @@ func TestEntriesBuildWhatTheyWrapWithTheirOptions(t *testing.T) {
 	season := manufacture.SeasonNames()[0]
 	cases := map[string]Options{"valley-oak": {Season: season},
 		"saguaro": {}, "pacific-sardine": {Pose: "swim", Count: 5},
-		"grey-heron": {Pose: "standing"},
+		"grey-heron":              {Pose: "standing"},
 		"white-tailed-tropicbird": {Pose: "gliding"},
 		"harbor-seal":             {Study: "bay"}, "walrus": {Pose: "lying"}}
 	for name, options := range cases {
