@@ -402,9 +402,18 @@ type PickedNumber struct {
 func (p Profile) Notes() (measured []numbers.Number, picked []PickedNumber) {
 	measured = append([]numbers.Number(nil), p.Needle.references...)
 	if p.Status == "picked" {
-		for name, value := range map[string]float64{"width": p.Needle.Width, "thickness": p.Needle.Thickness,
-			"spacing": p.Needle.Spacing, "angle": p.Needle.Angle, "rows": float64(p.Needle.Rows), "wood-sides": float64(p.Needle.WoodSides)} {
-			picked = append(picked, PickedNumber{Name: p.Kind + ".needle." + name, Value: value,
+		for _, item := range []struct {
+			name  string
+			value float64
+		}{
+			{"angle", p.Needle.Angle},
+			{"rows", float64(p.Needle.Rows)},
+			{"spacing", p.Needle.Spacing},
+			{"thickness", p.Needle.Thickness},
+			{"width", p.Needle.Width},
+			{"wood-sides", float64(p.Needle.WoodSides)},
+		} {
+			picked = append(picked, PickedNumber{Name: p.Kind + ".needle." + item.name, Value: item.value,
 				By: p.By + ", " + p.Date})
 		}
 	}
