@@ -1,0 +1,91 @@
+package registry
+
+import (
+	"os"
+	"slices"
+	"testing"
+
+	"github.com/slayer-engine/manufactory/registry/internal/namegen"
+)
+
+func TestTheZeroAnswerClaimsNothing(t *testing.T) {
+	var answer Answer[int]
+	if value, known := answer.Get(); known || value != 0 ||
+		answer.State != Unknown {
+		t.Fatalf("zero answer = %+v, known %v", answer, known)
+	}
+	if _, known := NotApplicableAnswer[int]().Get(); known {
+		t.Fatal("a not applicable answer gave a value")
+	}
+}
+
+func TestAnUnsureEntryIsNeverKept(t *testing.T) {
+	found := defaultRegistry(t)
+	got := Select(found.Under("plants"), LivesAt(tidalBasin, Present))
+	if len(got.Kept) != 0 {
+		t.Fatalf("kept %v on an unknown range", shortNames(got.Kept))
+	}
+}
+
+func TestADroppedEntryIsNotCountedAsSetAside(t *testing.T) {
+	found := seasonRegistry(t)
+	got := Select(found.Under("plants/conifers"),
+		LivesAt(tidalBasin, Present), Flowering(tidalBasin, aprilFirst))
+	every := Select(found.Under("plants/conifers"))
+	dormant, _ := found.Named("picea-glauca")
+	if dormant == nil || got.SetAside != len(every.Kept)-1 {
+		t.Fatalf("set aside %d of %d; the dormant tree is dropped, not "+
+			"unsure, and the range of the rest is unknown", got.SetAside,
+			len(every.Kept))
+	}
+}
+
+func TestUnderTakesWholeSegmentsOnly(t *testing.T) {
+	found := defaultRegistry(t)
+	if got := Select(found.Under("plants/conif")); len(got.Kept) != 0 {
+		t.Fatalf("a half a segment matched %v", shortNames(got.Kept))
+	}
+	if got := Select(found.Under("/machines/aircraft/")); len(got.Kept) != 1 {
+		t.Fatalf("slashes at the ends hid the aircraft: %v",
+			shortNames(got.Kept))
+	}
+	if got := Select(found.Under("")); len(got.Kept) != len(nameRows) {
+		t.Fatalf("the empty path gave %d of %d", len(got.Kept),
+			len(nameRows))
+	}
+}
+
+func TestEraOverlapNeedsSharedTime(t *testing.T) {
+	jurassic := Era{Name: "Late Jurassic", Start: 163e6, End: 145e6}
+	if jurassic.Overlaps(Present) || Present.Overlaps(jurassic) {
+		t.Fatal("the Late Jurassic overlaps now")
+	}
+	if !Present.Overlaps(Present) {
+		t.Fatal("now does not overlap now")
+	}
+}
+
+func TestTheNameTableIsWhatTheListSays(t *testing.T) {
+	list, err := os.Open("names.list")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer list.Close()
+	rows, err := namegen.Parse(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != len(nameRows) {
+		t.Fatalf("names.list has %d rows, names_gen.go %d: run go "+
+			"generate", len(rows), len(nameRows))
+	}
+	code, err := namegen.Generate(rows, "registry")
+	if err != nil {
+		t.Fatal(err)
+	}
+	have, err := os.ReadFile("names_gen.go")
+	if err != nil || !slices.Equal(code, have) {
+		t.Fatalf("names_gen.go is not what names.list generates (%v): "+
+			"run go generate", err)
+	}
+}

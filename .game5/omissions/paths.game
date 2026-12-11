@@ -1,0 +1,6 @@
+# not ready for this to distribute; slayer omits these same files.
+manufacture/offered_test.go
+manufacture/rows_test.go
+
+# scratch data
+manufacture/testdata/reference-recapture-2026-11-12.txt

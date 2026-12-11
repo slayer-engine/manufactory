@@ -1,0 +1,18 @@
+package manufacture
+
+import (
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles/pliosaurs"
+	"github.com/slayer-engine/scrith/scene/thing"
+)
+
+// PliosaurContinuousSkin constructs the named study from its embedded profile.
+func PliosaurContinuousSkin(phase float64) ([]thing.Thing, error) {
+	profile, _ := defaultReptileProfiles.book.Get("pliosaur")
+	return pliosaurContinuousSkin(profile, phase)
+}
+
+// pliosaurContinuousSkin builds the authored pliosaur’s continuous exterior at the requested motion phase.
+func pliosaurContinuousSkin(profile reptiles.Profile, phase float64) ([]thing.Thing, error) {
+	return pliosaurs.NewContinuous(profile, phase)
+}

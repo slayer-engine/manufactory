@@ -1,0 +1,417 @@
+---
+numbers:
+- name: maximum-axes
+  value: 512
+  says: maximum woody axes per specimen
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: maximum-cells
+  value: 1024
+  says: physical foliage cells a specimen is drawn up to stay within; one with more is grown, at its cost
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: maximum-orders
+  value: 8
+  says: maximum recursive stem order
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: maximum-children
+  value: 8
+  says: maximum children at a branch
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: maximum-stems
+  value: 16
+  says: maximum basal stems
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: maximum-fork-deg
+  value: 89
+  says: exclusive branch fork angle ceiling in degrees
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: maximum-cell-blades
+  value: 512
+  says: maximum explicit blades in one shared foliage cell
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: maximum-cell-twigs
+  value: 32
+  says: maximum lateral twigs in one foliage cell
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: maximum-twig-pairs
+  value: 32
+  says: maximum pairs of blades on one twig
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: cell-variants
+  value: 2
+  says: finite physical microform variants per kind
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: root-lean
+  value: 0.025
+  says: basal stem lean per tree scale
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: leader-angle-share
+  value: 0.12
+  says: leader fork angle relative to lateral forks
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: length-variation
+  value: 0.12
+  says: seeded branch length variation as a share
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: branch-inset
+  value: 1
+  says: child root inset per child radius
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: leaf-camber
+  value: 0.08
+  says: midrib rise per blade width
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: deltoid-shoulder
+  value: 0.25
+  says: longitudinal position of deltoid blade shoulders
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: twig-taper
+  value: 0.45
+  says: tip to base radius of a foliage-cell twig
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: twig-sides
+  value: 6
+  says: circular sides of a foliage-cell twig
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: twig-divergence-deg
+  value: 137.5
+  says: picked divergence between foliage-cell laterals
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: twig-contraction
+  value: 0.45
+  says: lateral twig contraction along the cell
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: twig-rise
+  value: 0.22
+  says: upward component before a lateral direction is normalized
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: leaf-lift
+  value: 0.3
+  says: leaf direction lift in the twig frame
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: leaf-turn-variation
+  value: 0.35
+  says: seeded leaf out-of-plane direction share
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: rosette-angle-variation
+  value: 22
+  says: seeded rosette angular variation in degrees
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: skirt-angle-deg
+  value: 145
+  says: downward old-leaf skirt direction in degrees
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: skirt-drop
+  value: 0.06
+  says: old-leaf rosette attachment drop in metres
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: stem-sides-hull
+  value: 5
+  says: coarse woody cross-section sides
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: stem-sides-clumps
+  value: 6
+  says: clump woody cross-section sides
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: stem-sides-quick
+  value: 8
+  says: quick woody cross-section sides
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: stem-sides-demo
+  value: 12
+  says: fine woody cross-section sides
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: leaf-sides-quick
+  value: 12
+  says: longitudinal strips in a quick physical blade
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: leaf-sides-demo
+  value: 24
+  says: longitudinal strips in a fine physical blade
+  kind: picked
+  by: vegetation scenery study, 2026-11-08
+- name: cactus-maximum-spines
+  value: 8192
+  says: instance budget per whole cactus
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-spine-sides-quick
+  value: 3
+  says: quick physical spine cone sides
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-spine-sides-demo
+  value: 5
+  says: fine physical spine cone sides
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-curve-hull
+  value: 2
+  says: hull quarter-circle arm sections
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-cap-hull
+  value: 2
+  says: hull rounded tip sections
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-sides-hull
+  value: 8
+  says: hull column circumferential sides
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-curve-clumps
+  value: 4
+  says: clumps quarter-circle arm sections
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-cap-clumps
+  value: 3
+  says: clumps rounded tip sections
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-sides-clumps
+  value: 12
+  says: clumps column circumferential sides
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-curve-quick
+  value: 8
+  says: quick quarter-circle arm sections
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-cap-quick
+  value: 5
+  says: quick rounded tip sections
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-sides-quick
+  value: 36
+  says: quick column circumferential sides
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-curve-demo
+  value: 12
+  says: demo quarter-circle arm sections
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-cap-demo
+  value: 8
+  says: demo rounded tip sections
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: cactus-sides-demo
+  value: 60
+  says: demo column circumferential sides
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: maximum-cactus-count
+  value: 16384
+  says: upper bound for private cactus integer controls
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: maximum-pleat-depth
+  value: 0.45
+  says: picked modulation ceiling preserving a positive column radius
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: maximum-cactus-metres
+  value: 128
+  says: upper bound for private cactus physical ranges in metres
+  kind: picked
+  by: cactus scenery study, 2026-11-08
+- name: maximum-roots
+  value: 128
+  says: maximum visible roots of one kind of plant, per specimen
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: root-sink
+  value: 0.05
+  says: metres a visible root begins below the ground, so it stands in it
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: root-clearance
+  value: 0.12
+  says: metres from the trunk axis inside which no upright root stands
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: root-variation
+  value: 0.25
+  says: seeded share by which a root's radius differs from its kind's
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: pencil-lean
+  value: 0.12
+  says: sideways lean of an upright root, per metre of its height
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: prop-turn-variation
+  value: 0.35
+  says: seeded share of the gap between neighbouring prop roots they stray
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: prop-landing-variation
+  value: 0.3
+  says: seeded share by which a prop root lands nearer or further out
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: prop-elbow-reach
+  value: 0.55
+  says: share of a prop root's reach at which it turns down
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: prop-elbow-height
+  value: 0.9
+  says: share of a prop root's height at the trunk it keeps at its elbow
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: prop-lower-share
+  value: 0.8
+  says: radius of a prop root where it turns down, as a share of its foot
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: prop-start-share
+  value: 0.5
+  says: share of the trunk radius, from its axis, a prop root starts at
+  kind: picked
+  by: mangrove study, 2026-11-20
+- name: buttress-start-share
+  value: 0.35
+  says: share of the bole's reach from the trunk's axis, its stems' spread and radius, at which a buttress root leaves it, inside the bark
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: maximum-burls
+  value: 16
+  says: most burls one stem of a bole carries
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-lowest
+  value: 0.12
+  says: lowest a burl stands on its stem, as a share of the stem's length
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-highest
+  value: 0.92
+  says: highest a burl stands on its stem, as a share of the stem's length
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-rise-deg
+  value: 25
+  says: degrees a burl rises from level as it leaves its stem
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-reach
+  value: 0.8
+  says: how far a burl stands proud of the bark, as a share of its own radius
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-tip
+  value: 0.35
+  says: radius of a burl at its end, as a share of its radius at the stem
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: maximum-shoots
+  value: 6000
+  says: most hanging shoots one tree's crown may hang; a profile that could hang more is refused
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: maximum-shoot-leaves
+  value: 400
+  says: most leaves one hanging shoot may bear; a profile whose longest shoot bears more is refused
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-variants
+  value: 16
+  says: lengths of hanging shoot drawn once and shared, evenly from the shortest to the longest
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-reach-share
+  value: 0.5
+  says: share of a tip's length, back from its end, along which its shoots hang, so a tip's shoots hang together as one clump
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: shoot-length-variation
+  value: 0.2
+  says: most share by which the seed shortens a shoot from its clump's length, so a clump's hem is ragged
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: shoot-clump-least
+  value: 0.3
+  says: least share of the drop under it a tip's clump of shoots hangs, the seed picking each clump's share up to all of it, so some clumps sweep near the ground and others stop high
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: shoot-heading-variation-deg
+  value: 20
+  says: most degrees a shoot's arch strays either side of the way its tip runs, so a tip's shoots fall as one clump
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: most-stagger
+  value: 0.9
+  says: most share of its parent's length back from its end over which a profile's forks may leave it
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: most-arching
+  value: 1.0
+  says: most share a profile's last order of branches may bend down from its way
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: shoot-rise-deg
+  value: 35
+  says: degrees a shoot rises from level as it leaves its tip, before it arches over
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-arch-joints
+  value: 8
+  says: joints a shoot's arch is drawn in
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-joint-length
+  value: 0.5
+  says: metres between the joints of the hanging part of a shoot
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-leaf-angle-deg
+  value: 35
+  says: degrees a shoot's leaf leans off the shoot, toward its end
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-leaf-divergence-deg
+  value: 144
+  says: degrees round the shoot from one leaf to the next, two fifths of a turn
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-leaf-sides
+  value: 6
+  says: longitudinal strips in a hanging shoot's leaf, short of the finest detail
+  kind: picked
+  by: weeping willow study, 2026-12-02

@@ -1,0 +1,842 @@
+# The names the registry knows, one thing to a line:
+#
+#   Id | short name | science name | kind path
+#
+# A dash for the science name says the thing has none. `go generate`
+# turns this list into names_gen.go, where every name is a constant
+# and a map is keyed by them, so a name claimed twice does not compile.
+# The kind path is the whole path, the thing's own folder last.
+
+# Built things: the kind tree of machines.
+J58           | j58             | - | machines/engines/gas-turbine/turbojet/j58
+A12           | a-12            | - | machines/aircraft/fixed-wing/a-12
+V12           | v12             | - | machines/engines/piston/v12
+TurbineExhibit | turbine-exhibit | - | machines/turbines/axial/turbine-exhibit
+
+# Conifers the profile book authors by hand. The profiles and their
+# doc give no science name for these four.
+Spruce        | spruce        | - | plants/conifers/spruce
+Norway        | norway        | - | plants/conifers/norway
+CoastRedwood  | coast-redwood | - | plants/conifers/coast-redwood
+GiantSequoia  | giant-sequoia | - | plants/conifers/giant-sequoia
+
+# Conifers of the tree allometry extension. The profile names the
+# species as genus and epithet, so that is its short name and, set
+# with a capital and a space, its science name.
+AbiesAlba            | abies-alba            | Abies alba            | plants/conifers/abies-alba
+AbiesBalsamea        | abies-balsamea        | Abies balsamea        | plants/conifers/abies-balsamea
+AbiesConcolor        | abies-concolor        | Abies concolor        | plants/conifers/abies-concolor
+AbiesGrandis         | abies-grandis         | Abies grandis         | plants/conifers/abies-grandis
+AbiesLasiocarpa      | abies-lasiocarpa      | Abies lasiocarpa      | plants/conifers/abies-lasiocarpa
+AbiesSibirica        | abies-sibirica        | Abies sibirica        | plants/conifers/abies-sibirica
+PiceaEngelmannii     | picea-engelmannii     | Picea engelmannii     | plants/conifers/picea-engelmannii
+PiceaGlauca          | picea-glauca          | Picea glauca          | plants/conifers/picea-glauca
+PiceaMariana         | picea-mariana         | Picea mariana         | plants/conifers/picea-mariana
+PiceaObovata         | picea-obovata         | Picea obovata         | plants/conifers/picea-obovata
+PiceaRubens          | picea-rubens          | Picea rubens          | plants/conifers/picea-rubens
+PinusBanksiana       | pinus-banksiana       | Pinus banksiana       | plants/conifers/pinus-banksiana
+PinusCaribaea        | pinus-caribaea        | Pinus caribaea        | plants/conifers/pinus-caribaea
+PinusCembra          | pinus-cembra          | Pinus cembra          | plants/conifers/pinus-cembra
+PinusContorta        | pinus-contorta        | Pinus contorta        | plants/conifers/pinus-contorta
+PinusEchinata        | pinus-echinata        | Pinus echinata        | plants/conifers/pinus-echinata
+PinusElliottii       | pinus-elliottii       | Pinus elliottii       | plants/conifers/pinus-elliottii
+PinusFlexilis        | pinus-flexilis        | Pinus flexilis        | plants/conifers/pinus-flexilis
+PinusHalepensis      | pinus-halepensis      | Pinus halepensis      | plants/conifers/pinus-halepensis
+PinusMassoniana      | pinus-massoniana      | Pinus massoniana      | plants/conifers/pinus-massoniana
+PinusNigra           | pinus-nigra           | Pinus nigra           | plants/conifers/pinus-nigra
+PinusPalustris       | pinus-palustris       | Pinus palustris       | plants/conifers/pinus-palustris
+PinusPinaster        | pinus-pinaster        | Pinus pinaster        | plants/conifers/pinus-pinaster
+PinusPinea           | pinus-pinea           | Pinus pinea           | plants/conifers/pinus-pinea
+PinusPonderosa       | pinus-ponderosa       | Pinus ponderosa       | plants/conifers/pinus-ponderosa
+PinusRadiata         | pinus-radiata         | Pinus radiata         | plants/conifers/pinus-radiata
+PinusResinosa        | pinus-resinosa        | Pinus resinosa        | plants/conifers/pinus-resinosa
+PinusSabiniana       | pinus-sabiniana       | Pinus sabiniana       | plants/conifers/pinus-sabiniana
+PinusSibirica        | pinus-sibirica        | Pinus sibirica        | plants/conifers/pinus-sibirica
+PinusStrobus         | pinus-strobus         | Pinus strobus         | plants/conifers/pinus-strobus
+PinusSylvestris      | pinus-sylvestris      | Pinus sylvestris      | plants/conifers/pinus-sylvestris
+PinusTaeda           | pinus-taeda           | Pinus taeda           | plants/conifers/pinus-taeda
+PinusUncinata        | pinus-uncinata        | Pinus uncinata        | plants/conifers/pinus-uncinata
+PinusVirginiana      | pinus-virginiana      | Pinus virginiana      | plants/conifers/pinus-virginiana
+PseudotsugaMenziesii | pseudotsuga-menziesii | Pseudotsuga menziesii | plants/conifers/pseudotsuga-menziesii
+TsugaCanadensis      | tsuga-canadensis      | Tsuga canadensis      | plants/conifers/tsuga-canadensis
+TsugaHeterophylla    | tsuga-heterophylla    | Tsuga heterophylla    | plants/conifers/tsuga-heterophylla
+
+# Seasonal plants: the profile book's rows. A row that gives no
+# binomial (a genus or a habit, such as alder) has no science name here.
+AcaciaGaumeri              | acacia-gaumeri             | Acacia gaumeri             | plants/seasonal/acacia-gaumeri
+AcaciaMangium              | acacia-mangium             | Acacia mangium             | plants/seasonal/acacia-mangium
+AcaciaMearnsii             | acacia-mearnsii            | Acacia mearnsii            | plants/seasonal/acacia-mearnsii
+AcaciaPicachensis          | acacia-picachensis         | Acacia picachensis         | plants/seasonal/acacia-picachensis
+AcaciaSenegal              | acacia-senegal             | Acacia senegal             | plants/seasonal/acacia-senegal
+AcerBuergerianum           | acer-buergerianum          | Acer buergerianum          | plants/seasonal/acer-buergerianum
+AcerCampestre              | acer-campestre             | Acer campestre             | plants/seasonal/acer-campestre
+AcerCappadocicum           | acer-cappadocicum          | Acer cappadocicum          | plants/seasonal/acer-cappadocicum
+AcerLaurinum               | acer-laurinum              | Acer laurinum              | plants/seasonal/acer-laurinum
+AcerMonspessulanum         | acer-monspessulanum        | Acer monspessulanum        | plants/seasonal/acer-monspessulanum
+AcerOliverianum            | acer-oliverianum           | Acer oliverianum           | plants/seasonal/acer-oliverianum
+AcerPlatanoides            | acer-platanoides           | Acer platanoides           | plants/seasonal/acer-platanoides
+AcerPseudoplatanus         | acer-pseudoplatanus        | Acer pseudoplatanus        | plants/seasonal/acer-pseudoplatanus
+AcerRubrum                 | acer-rubrum                | Acer rubrum                | plants/seasonal/acer-rubrum
+AcerSaccharum              | acer-saccharum             | Acer saccharum             | plants/seasonal/acer-saccharum
+AcerVelutinum              | acer-velutinum             | Acer velutinum             | plants/seasonal/acer-velutinum
+AcronychiaPedunculata      | acronychia-pedunculata     | Acronychia pedunculata     | plants/seasonal/acronychia-pedunculata
+AdinandraHainanensis       | adinandra-hainanensis      | Adinandra hainanensis      | plants/seasonal/adinandra-hainanensis
+AegicerasCorniculatum      | aegiceras-corniculatum     | Aegiceras corniculatum     | plants/seasonal/aegiceras-corniculatum
+AgaristaSalicifolia        | agarista-salicifolia       | Agarista salicifolia       | plants/seasonal/agarista-salicifolia
+AglaiaLawii                | aglaia-lawii               | Aglaia lawii               | plants/seasonal/aglaia-lawii
+AlangiumChinense           | alangium-chinense          | Alangium chinense          | plants/seasonal/alangium-chinense
+AlbiziaAttopeuensis        | albizia-attopeuensis       | Albizia attopeuensis       | plants/seasonal/albizia-attopeuensis
+AlbiziaOdoratissima        | albizia-odoratissima       | Albizia odoratissima       | plants/seasonal/albizia-odoratissima
+AlbiziaSchimperiana        | albizia-schimperiana       | Albizia schimperiana       | plants/seasonal/albizia-schimperiana
+Alder                      | alder                      | -                          | plants/seasonal/alder
+AlniphyllumFortunei        | alniphyllum-fortunei       | Alniphyllum fortunei       | plants/seasonal/alniphyllum-fortunei
+AlnusGlutinosa             | alnus-glutinosa            | Alnus glutinosa            | plants/seasonal/alnus-glutinosa
+AlnusIncana                | alnus-incana               | Alnus incana               | plants/seasonal/alnus-incana
+AlnusRubra                 | alnus-rubra                | Alnus rubra                | plants/seasonal/alnus-rubra
+AlnusSubcordata            | alnus-subcordata           | Alnus subcordata           | plants/seasonal/alnus-subcordata
+AlphonseaMonogyna          | alphonsea-monogyna         | Alphonsea monogyna         | plants/seasonal/alphonsea-monogyna
+AlseisBlackiana            | alseis-blackiana           | Alseis blackiana           | plants/seasonal/alseis-blackiana
+AlseisYucatanensis         | alseis-yucatanensis        | Alseis yucatanensis        | plants/seasonal/alseis-yucatanensis
+AlseodaphneHainanensis     | alseodaphne-hainanensis    | Alseodaphne hainanensis    | plants/seasonal/alseodaphne-hainanensis
+AlstoniaRostrata           | alstonia-rostrata          | Alstonia rostrata          | plants/seasonal/alstonia-rostrata
+AlstoniaScholaris          | alstonia-scholaris         | Alstonia scholaris         | plants/seasonal/alstonia-scholaris
+AltingiaChinensis          | altingia-chinensis         | Altingia chinensis         | plants/seasonal/altingia-chinensis
+AltingiaObovata            | altingia-obovata           | Altingia obovata           | plants/seasonal/altingia-obovata
+AmesiodendronChinense      | amesiodendron-chinense     | Amesiodendron chinense     | plants/seasonal/amesiodendron-chinense
+AngylocalyxPynaertii       | angylocalyx-pynaertii      | Angylocalyx pynaertii      | plants/seasonal/angylocalyx-pynaertii
+AnonidiumMannii            | anonidium-mannii           | Anonidium mannii           | plants/seasonal/anonidium-mannii
+ApeibaMembranacea          | apeiba-membranacea         | Apeiba membranacea         | plants/seasonal/apeiba-membranacea
+ApeibaPetoumo              | apeiba-petoumo             | Apeiba petoumo             | plants/seasonal/apeiba-petoumo
+ApoplanesiaPaniculata      | apoplanesia-paniculata     | Apoplanesia paniculata     | plants/seasonal/apoplanesia-paniculata
+AporosaFalcifera           | aporosa-falcifera          | Aporosa falcifera          | plants/seasonal/aporosa-falcifera
+AporosaOctandra            | aporosa-octandra           | Aporosa octandra           | plants/seasonal/aporosa-octandra
+ArbutusUnedo               | arbutus-unedo              | Arbutus unedo              | plants/seasonal/arbutus-unedo
+ArchidendronJiringa        | archidendron-jiringa       | Archidendron jiringa       | plants/seasonal/archidendron-jiringa
+ArtocarpusStyracifolius    | artocarpus-styracifolius   | Artocarpus styracifolius   | plants/seasonal/artocarpus-styracifolius
+AryteraLittoralis          | arytera-littoralis         | Arytera littoralis         | plants/seasonal/arytera-littoralis
+AspidospermaExcelsum       | aspidosperma-excelsum      | Aspidosperma excelsum      | plants/seasonal/aspidosperma-excelsum
+AstroniumGraveolens        | astronium-graveolens       | Astronium graveolens       | plants/seasonal/astronium-graveolens
+AvicenniaGerminans         | avicennia-germinans        | Avicennia germinans        | plants/seasonal/avicennia-germinans
+AvicenniaMarina            | avicennia-marina           | Avicennia marina           | plants/seasonal/avicennia-marina
+BaccaureaRamiflora         | baccaurea-ramiflora        | Baccaurea ramiflora        | plants/seasonal/baccaurea-ramiflora
+BaccaureaTetrandra         | baccaurea-tetrandra        | Baccaurea tetrandra        | plants/seasonal/baccaurea-tetrandra
+BaikiaeaPlurijuga          | baikiaea-plurijuga         | Baikiaea plurijuga         | plants/seasonal/baikiaea-plurijuga
+BalanitesAegyptiaca        | balanites-aegyptiaca       | Balanites aegyptiaca       | plants/seasonal/balanites-aegyptiaca
+BaphiaMassaiensis          | baphia-massaiensis         | Baphia massaiensis         | plants/seasonal/baphia-massaiensis
+BarringtoniaAsiatica       | barringtonia-asiatica      | Barringtonia asiatica      | plants/seasonal/barringtonia-asiatica
+BauhiniaDivaricata         | bauhinia-divaricata        | Bauhinia divaricata        | plants/seasonal/bauhinia-divaricata
+BeilschmiediaIntermedia    | beilschmiedia-intermedia   | Beilschmiedia intermedia   | plants/seasonal/beilschmiedia-intermedia
+BeilschmiediaTawa          | beilschmiedia-tawa         | Beilschmiedia tawa         | plants/seasonal/beilschmiedia-tawa
+BetulaAlleghaniensis       | betula-alleghaniensis      | Betula alleghaniensis      | plants/seasonal/betula-alleghaniensis
+BetulaLenta                | betula-lenta               | Betula lenta               | plants/seasonal/betula-lenta
+BetulaPapyrifera           | betula-papyrifera          | Betula papyrifera          | plants/seasonal/betula-papyrifera
+BetulaPendula              | betula-pendula             | Betula pendula             | plants/seasonal/betula-pendula
+BetulaPlatyphylla          | betula-platyphylla         | Betula platyphylla         | plants/seasonal/betula-platyphylla
+BetulaPubescens            | betula-pubescens           | Betula pubescens           | plants/seasonal/betula-pubescens
+BlighiaWelwitschii         | blighia-welwitschii        | Blighia welwitschii        | plants/seasonal/blighia-welwitschii
+BocageopsisPleiosperma     | bocageopsis-pleiosperma    | Bocageopsis pleiosperma    | plants/seasonal/bocageopsis-pleiosperma
+BourreriaPulchra           | bourreria-pulchra          | Bourreria pulchra          | plants/seasonal/bourreria-pulchra
+BrachystegiaBoehmii        | brachystegia-boehmii       | Brachystegia boehmii       | plants/seasonal/brachystegia-boehmii
+BrachystegiaLongifolia     | brachystegia-longifolia    | Brachystegia longifolia    | plants/seasonal/brachystegia-longifolia
+BrachystegiaSpiciformis    | brachystegia-spiciformis   | Brachystegia spiciformis   | plants/seasonal/brachystegia-spiciformis
+BrachystegiaTamarindoides  | brachystegia-tamarindoides | Brachystegia tamarindoides | plants/seasonal/brachystegia-tamarindoides
+BrideliaBalansae           | bridelia-balansae          | Bridelia balansae          | plants/seasonal/bridelia-balansae
+BrosimumAlicastrum         | brosimum-alicastrum        | Brosimum alicastrum        | plants/seasonal/brosimum-alicastrum
+BrosimumRubescens          | brosimum-rubescens         | Brosimum rubescens         | plants/seasonal/brosimum-rubescens
+BruguieraGymnorhiza        | bruguiera-gymnorhiza       | Bruguiera gymnorhiza       | plants/seasonal/bruguiera-gymnorhiza
+BurkeaAfricana             | burkea-africana            | Burkea africana            | plants/seasonal/burkea-africana
+BurseraSimaruba            | bursera-simaruba           | Bursera simaruba           | plants/seasonal/bursera-simaruba
+ByrsonimaBucidifolia       | byrsonima-bucidifolia      | Byrsonima bucidifolia      | plants/seasonal/byrsonima-bucidifolia
+CaesalpiniaGaumeri         | caesalpinia-gaumeri        | Caesalpinia gaumeri        | plants/seasonal/caesalpinia-gaumeri
+CampnospermaCoriaceum      | campnosperma-coriaceum     | Campnosperma coriaceum     | plants/seasonal/campnosperma-coriaceum
+CanariumAlbum              | canarium-album             | Canarium album             | plants/seasonal/canarium-album
+CarapaGuianensis           | carapa-guianensis          | Carapa guianensis          | plants/seasonal/carapa-guianensis
+CarapaProcera              | carapa-procera             | Carapa procera             | plants/seasonal/carapa-procera
+CarpinusBetulus            | carpinus-betulus           | Carpinus betulus           | plants/seasonal/carpinus-betulus
+CarpinusCaroliniana        | carpinus-caroliniana       | Carpinus caroliniana       | plants/seasonal/carpinus-caroliniana
+CarpinusOrientalis         | carpinus-orientalis        | Carpinus orientalis        | plants/seasonal/carpinus-orientalis
+CarpinusViminea            | carpinus-viminea           | Carpinus viminea           | plants/seasonal/carpinus-viminea
+CaryaAlba                  | carya-alba                 | Carya alba                 | plants/seasonal/carya-alba
+CaryaCordiformis           | carya-cordiformis          | Carya cordiformis          | plants/seasonal/carya-cordiformis
+CaryaGlabra                | carya-glabra               | Carya glabra               | plants/seasonal/carya-glabra
+CaryaOvata                 | carya-ovata                | Carya ovata                | plants/seasonal/carya-ovata
+CaseariaCorymbosa          | casearia-corymbosa         | Casearia corymbosa         | plants/seasonal/casearia-corymbosa
+CaseariaJavitensis         | casearia-javitensis        | Casearia javitensis        | plants/seasonal/casearia-javitensis
+CastaneaSativa             | castanea-sativa            | Castanea sativa            | plants/seasonal/castanea-sativa
+CastanopsisCarlesii        | castanopsis-carlesii       | Castanopsis carlesii       | plants/seasonal/castanopsis-carlesii
+CastanopsisEyrei           | castanopsis-eyrei          | Castanopsis eyrei          | plants/seasonal/castanopsis-eyrei
+CastanopsisFissa           | castanopsis-fissa          | Castanopsis fissa          | plants/seasonal/castanopsis-fissa
+CastanopsisHainanensis     | castanopsis-hainanensis    | Castanopsis hainanensis    | plants/seasonal/castanopsis-hainanensis
+CastanopsisIndica          | castanopsis-indica         | Castanopsis indica         | plants/seasonal/castanopsis-indica
+CastanopsisTonkinensis     | castanopsis-tonkinensis    | Castanopsis tonkinensis    | plants/seasonal/castanopsis-tonkinensis
+CecropiaFicifolia          | cecropia-ficifolia         | Cecropia ficifolia         | plants/seasonal/cecropia-ficifolia
+CecropiaPalmata            | cecropia-palmata           | Cecropia palmata           | plants/seasonal/cecropia-palmata
+CecropiaPeltata            | cecropia-peltata           | Cecropia peltata           | plants/seasonal/cecropia-peltata
+CeibaPentandra             | ceiba-pentandra            | Ceiba pentandra            | plants/seasonal/ceiba-pentandra
+CeltisJulianae             | celtis-julianae            | Celtis julianae            | plants/seasonal/celtis-julianae
+CeltisLaevigata            | celtis-laevigata           | Celtis laevigata           | plants/seasonal/celtis-laevigata
+CeltisMildbraedii          | celtis-mildbraedii         | Celtis mildbraedii         | plants/seasonal/celtis-mildbraedii
+CeltisOccidentalis         | celtis-occidentalis        | Celtis occidentalis        | plants/seasonal/celtis-occidentalis
+CeltisSinensis             | celtis-sinensis            | Celtis sinensis            | plants/seasonal/celtis-sinensis
+CercisCanadensis           | cercis-canadensis          | Cercis canadensis          | plants/seasonal/cercis-canadensis
+ChaparralBrush             | chaparral-brush            | -                          | plants/seasonal/chaparral-brush
+ChionanthusRamiflorus      | chionanthus-ramiflorus     | Chionanthus ramiflorus     | plants/seasonal/chionanthus-ramiflorus
+ChloroleuconMangense       | chloroleucon-mangense      | Chloroleucon mangense      | plants/seasonal/chloroleucon-mangense
+CinnamomumBurmanni         | cinnamomum-burmanni        | Cinnamomum burmanni        | plants/seasonal/cinnamomum-burmanni
+CinnamomumPorrectum        | cinnamomum-porrectum       | Cinnamomum porrectum       | plants/seasonal/cinnamomum-porrectum
+CinnamomumTsoi             | cinnamomum-tsoi            | Cinnamomum tsoi            | plants/seasonal/cinnamomum-tsoi
+CinnamomumValidinerve      | cinnamomum-validinerve     | Cinnamomum validinerve     | plants/seasonal/cinnamomum-validinerve
+CleistanthusCaudatus       | cleistanthus-caudatus      | Cleistanthus caudatus      | plants/seasonal/cleistanthus-caudatus
+CleistanthusSumatranus     | cleistanthus-sumatranus    | Cleistanthus sumatranus    | plants/seasonal/cleistanthus-sumatranus
+CoccolobaAcapulcensis      | coccoloba-acapulcensis     | Coccoloba acapulcensis     | plants/seasonal/coccoloba-acapulcensis
+CoccolobaCozumelensis      | coccoloba-cozumelensis     | Coccoloba cozumelensis     | plants/seasonal/coccoloba-cozumelensis
+CoccolobaSpicata           | coccoloba-spicata          | Coccoloba spicata          | plants/seasonal/coccoloba-spicata
+CochlospermumVitifolium    | cochlospermum-vitifolium   | Cochlospermum vitifolium   | plants/seasonal/cochlospermum-vitifolium
+CoelocaryonPreussii        | coelocaryon-preussii       | Coelocaryon preussii       | plants/seasonal/coelocaryon-preussii
+ColophospermumMopane       | colophospermum-mopane      | Colophospermum mopane      | plants/seasonal/colophospermum-mopane
+CombretumAdenogonium       | combretum-adenogonium      | Combretum adenogonium      | plants/seasonal/combretum-adenogonium
+CombretumCollinum          | combretum-collinum         | Combretum collinum         | plants/seasonal/combretum-collinum
+CopaiferaReticulata        | copaifera-reticulata       | Copaifera reticulata       | plants/seasonal/copaifera-reticulata
+CordiaScabrifolia          | cordia-scabrifolia         | Cordia scabrifolia         | plants/seasonal/cordia-scabrifolia
+CorylusAvellana            | corylus-avellana           | Corylus avellana           | plants/seasonal/corylus-avellana
+CorymbiaPorrecta           | corymbia-porrecta          | Corymbia porrecta          | plants/seasonal/corymbia-porrecta
+CouratariStellata          | couratari-stellata         | Couratari stellata         | plants/seasonal/couratari-stellata
+CrataegusAzarolus          | crataegus-azarolus         | Crataegus azarolus         | plants/seasonal/crataegus-azarolus
+CrataegusMonogyna          | crataegus-monogyna         | Crataegus monogyna         | plants/seasonal/crataegus-monogyna
+CratoxylumCochinchinense   | cratoxylum-cochinchinense  | Cratoxylum cochinchinense  | plants/seasonal/cratoxylum-cochinchinense
+CrotonGlabellus            | croton-glabellus           | Croton glabellus           | plants/seasonal/croton-glabellus
+CrotonLaevigatus           | croton-laevigatus          | Croton laevigatus          | plants/seasonal/croton-laevigatus
+CryptocaryaChinensis       | cryptocarya-chinensis      | Cryptocarya chinensis      | plants/seasonal/cryptocarya-chinensis
+CryptocaryaChingii         | cryptocarya-chingii        | Cryptocarya chingii        | plants/seasonal/cryptocarya-chingii
+CryptocaryaConcinna        | cryptocarya-concinna       | Cryptocarya concinna       | plants/seasonal/cryptocarya-concinna
+CryptocaryaExfoliata       | cryptocarya-exfoliata      | Cryptocarya exfoliata      | plants/seasonal/cryptocarya-exfoliata
+CtenolophonEnglerianus     | ctenolophon-englerianus    | Ctenolophon englerianus    | plants/seasonal/ctenolophon-englerianus
+DalbergiaHainanensis       | dalbergia-hainanensis      | Dalbergia hainanensis      | plants/seasonal/dalbergia-hainanensis
+DalbergiaMelanoxylon       | dalbergia-melanoxylon      | Dalbergia melanoxylon      | plants/seasonal/dalbergia-melanoxylon
+DamburneyaAmbigens         | damburneya-ambigens        | Damburneya ambigens        | plants/seasonal/damburneya-ambigens
+DaphniphyllumPaxianum      | daphniphyllum-paxianum     | Daphniphyllum paxianum     | plants/seasonal/daphniphyllum-paxianum
+DaphniphyllumPentandrum    | daphniphyllum-pentandrum   | Daphniphyllum pentandrum   | plants/seasonal/daphniphyllum-pentandrum
+DecaspermumMontanum        | decaspermum-montanum       | Decaspermum montanum       | plants/seasonal/decaspermum-montanum
+DendrocnideElliptica       | dendrocnide-elliptica      | Dendrocnide elliptica      | plants/seasonal/dendrocnide-elliptica
+DendropanaxArboreus        | dendropanax-arboreus       | Dendropanax arboreus       | plants/seasonal/dendropanax-arboreus
+DendrosenecioKilimanjari   | dendrosenecio-kilimanjari  | Dendrosenecio kilimanjari  | plants/seasonal/dendrosenecio-kilimanjari
+DialiumGuianense           | dialium-guianense          | Dialium guianense          | plants/seasonal/dialium-guianense
+DichostemmaGlaucescens     | dichostemma-glaucescens    | Dichostemma glaucescens    | plants/seasonal/dichostemma-glaucescens
+DilleniaTurbinata          | dillenia-turbinata         | Dillenia turbinata         | plants/seasonal/dillenia-turbinata
+DimocarpusLongan           | dimocarpus-longan          | Dimocarpus longan          | plants/seasonal/dimocarpus-longan
+DiospyrosBatocana          | diospyros-batocana         | Diospyros batocana         | plants/seasonal/diospyros-batocana
+DiospyrosBipindensis       | diospyros-bipindensis      | Diospyros bipindensis      | plants/seasonal/diospyros-bipindensis
+DiospyrosEriantha          | diospyros-eriantha         | Diospyros eriantha         | plants/seasonal/diospyros-eriantha
+DiospyrosHainanensis       | diospyros-hainanensis      | Diospyros hainanensis      | plants/seasonal/diospyros-hainanensis
+DiospyrosHowii             | diospyros-howii            | Diospyros howii            | plants/seasonal/diospyros-howii
+DiospyrosIturensis         | diospyros-iturensis        | Diospyros iturensis        | plants/seasonal/diospyros-iturensis
+DiospyrosLotus             | diospyros-lotus            | Diospyros lotus            | plants/seasonal/diospyros-lotus
+DiospyrosStrigosa          | diospyros-strigosa         | Diospyros strigosa         | plants/seasonal/diospyros-strigosa
+DiospyrosTetrasperma       | diospyros-tetrasperma      | Diospyros tetrasperma      | plants/seasonal/diospyros-tetrasperma
+DiospyrosYucatanensis      | diospyros-yucatanensis     | Diospyros yucatanensis     | plants/seasonal/diospyros-yucatanensis
+DiplorhynchusCondylocarpon | diplorhynchus-condylocarpon | Diplorhynchus condylocarpon | plants/seasonal/diplorhynchus-condylocarpon
+DiplosporaDubia            | diplospora-dubia           | Diplospora dubia           | plants/seasonal/diplospora-dubia
+DipterocarpusIndicus       | dipterocarpus-indicus      | Dipterocarpus indicus      | plants/seasonal/dipterocarpus-indicus
+DipteryxOleifera           | dipteryx-oleifera          | Dipteryx oleifera          | plants/seasonal/dipteryx-oleifera
+DryobalanopsLanceolata     | dryobalanops-lanceolata    | Dryobalanops lanceolata    | plants/seasonal/dryobalanops-lanceolata
+DrypetesLateriflora        | drypetes-lateriflora       | Drypetes lateriflora       | plants/seasonal/drypetes-lateriflora
+DrypetesLeonensis          | drypetes-leonensis         | Drypetes leonensis         | plants/seasonal/drypetes-leonensis
+DrypetesVenusta            | drypetes-venusta           | Drypetes venusta           | plants/seasonal/drypetes-venusta
+DubosciaMacrocarpa         | duboscia-macrocarpa        | Duboscia macrocarpa        | plants/seasonal/duboscia-macrocarpa
+DurioZibethinus            | durio-zibethinus           | Durio zibethinus           | plants/seasonal/durio-zibethinus
+ElaeocarpusDubius          | elaeocarpus-dubius         | Elaeocarpus dubius         | plants/seasonal/elaeocarpus-dubius
+ElaeocarpusSylvestris      | elaeocarpus-sylvestris     | Elaeocarpus sylvestris     | plants/seasonal/elaeocarpus-sylvestris
+EndlicheriaRuforamula      | endlicheria-ruforamula     | Endlicheria ruforamula     | plants/seasonal/endlicheria-ruforamula
+EndopleuraUchi             | endopleura-uchi            | Endopleura uchi            | plants/seasonal/endopleura-uchi
+EndospermumChinense        | endospermum-chinense       | Endospermum chinense       | plants/seasonal/endospermum-chinense
+EngelhardiaRoxburghiana    | engelhardia-roxburghiana   | Engelhardia roxburghiana   | plants/seasonal/engelhardia-roxburghiana
+EntandrophragmaCylindricum | entandrophragma-cylindricum | Entandrophragma cylindricum | plants/seasonal/entandrophragma-cylindricum
+EperuaBijuga               | eperua-bijuga              | Eperua bijuga              | plants/seasonal/eperua-bijuga
+EricaArborea               | erica-arborea              | Erica arborea              | plants/seasonal/erica-arborea
+EricaExcelsa               | erica-excelsa              | Erica excelsa              | plants/seasonal/erica-excelsa
+EricaTrimera               | erica-trimera              | Erica trimera              | plants/seasonal/erica-trimera
+EriobotryaDeflexa          | eriobotrya-deflexa         | Eriobotrya deflexa         | plants/seasonal/eriobotrya-deflexa
+ErythrophleumAfricanum     | erythrophleum-africanum    | Erythrophleum africanum    | plants/seasonal/erythrophleum-africanum
+ErythrophleumChlorostachys | erythrophleum-chlorostachys | Erythrophleum chlorostachys | plants/seasonal/erythrophleum-chlorostachys
+ErythroxylumRotundifolium  | erythroxylum-rotundifolium | Erythroxylum rotundifolium | plants/seasonal/erythroxylum-rotundifolium
+EschweileraAmazonica       | eschweilera-amazonica      | Eschweilera amazonica      | plants/seasonal/eschweilera-amazonica
+EschweileraCoriacea        | eschweilera-coriacea       | Eschweilera coriacea       | plants/seasonal/eschweilera-coriacea
+EschweileraOvata           | eschweilera-ovata          | Eschweilera ovata          | plants/seasonal/eschweilera-ovata
+EschweileraParviflora      | eschweilera-parviflora     | Eschweilera parviflora     | plants/seasonal/eschweilera-parviflora
+EsenbeckiaPentaphylla      | esenbeckia-pentaphylla     | Esenbeckia pentaphylla     | plants/seasonal/esenbeckia-pentaphylla
+EucalyptusCamaldulensis    | eucalyptus-camaldulensis   | Eucalyptus camaldulensis   | plants/seasonal/eucalyptus-camaldulensis
+EucalyptusGlobulus         | eucalyptus-globulus        | Eucalyptus globulus        | plants/seasonal/eucalyptus-globulus
+EucalyptusGomphocephala    | eucalyptus-gomphocephala   | Eucalyptus gomphocephala   | plants/seasonal/eucalyptus-gomphocephala
+EucalyptusGrandis          | eucalyptus-grandis         | Eucalyptus grandis         | plants/seasonal/eucalyptus-grandis
+EucalyptusMiniata          | eucalyptus-miniata         | Eucalyptus miniata         | plants/seasonal/eucalyptus-miniata
+EucalyptusNitens           | eucalyptus-nitens          | Eucalyptus nitens          | plants/seasonal/eucalyptus-nitens
+EucalyptusTetrodonta       | eucalyptus-tetrodonta      | Eucalyptus tetrodonta      | plants/seasonal/eucalyptus-tetrodonta
+EucalyptusViminalis        | eucalyptus-viminalis       | Eucalyptus viminalis       | plants/seasonal/eucalyptus-viminalis
+EuplassaInaequalis         | euplassa-inaequalis        | Euplassa inaequalis        | plants/seasonal/euplassa-inaequalis
+EuryaCiliata               | eurya-ciliata              | Eurya ciliata              | plants/seasonal/eurya-ciliata
+EuryaNitida                | eurya-nitida               | Eurya nitida               | plants/seasonal/eurya-nitida
+EusideroxylonZwageri       | eusideroxylon-zwageri      | Eusideroxylon zwageri      | plants/seasonal/eusideroxylon-zwageri
+ExostemaCaribaeum          | exostema-caribaeum         | Exostema caribaeum         | plants/seasonal/exostema-caribaeum
+ExotheaPaniculata          | exothea-paniculata         | Exothea paniculata         | plants/seasonal/exothea-paniculata
+FagraeaFragrans            | fagraea-fragrans           | Fagraea fragrans           | plants/seasonal/fagraea-fragrans
+FagusGrandifolia           | fagus-grandifolia          | Fagus grandifolia          | plants/seasonal/fagus-grandifolia
+FagusLucida                | fagus-lucida               | Fagus lucida               | plants/seasonal/fagus-lucida
+FagusOrientalis            | fagus-orientalis           | Fagus orientalis           | plants/seasonal/fagus-orientalis
+FagusSylvatica             | fagus-sylvatica            | Fagus sylvatica            | plants/seasonal/fagus-sylvatica
+FalcatariaMoluccana        | falcataria-moluccana       | Falcataria moluccana       | plants/seasonal/falcataria-moluccana
+FicusAuriculata            | ficus-auriculata           | Ficus auriculata           | plants/seasonal/ficus-auriculata
+FicusEsquiroliana          | ficus-esquiroliana         | Ficus esquiroliana         | plants/seasonal/ficus-esquiroliana
+FicusFistulosa             | ficus-fistulosa            | Ficus fistulosa            | plants/seasonal/ficus-fistulosa
+FicusHispida               | ficus-hispida              | Ficus hispida              | plants/seasonal/ficus-hispida
+FicusLangkokensis          | ficus-langkokensis         | Ficus langkokensis         | plants/seasonal/ficus-langkokensis
+FicusVasculosa             | ficus-vasculosa            | Ficus vasculosa            | plants/seasonal/ficus-vasculosa
+FraxinusAmericana          | fraxinus-americana         | Fraxinus americana         | plants/seasonal/fraxinus-americana
+FraxinusAngustifolia       | fraxinus-angustifolia      | Fraxinus angustifolia      | plants/seasonal/fraxinus-angustifolia
+FraxinusExcelsior          | fraxinus-excelsior         | Fraxinus excelsior         | plants/seasonal/fraxinus-excelsior
+FraxinusNigra              | fraxinus-nigra             | Fraxinus nigra             | plants/seasonal/fraxinus-nigra
+FraxinusOrnus              | fraxinus-ornus             | Fraxinus ornus             | plants/seasonal/fraxinus-ornus
+FraxinusPennsylvanica      | fraxinus-pennsylvanica     | Fraxinus pennsylvanica     | plants/seasonal/fraxinus-pennsylvanica
+FuchsiaMagellanica         | fuchsia-magellanica        | Fuchsia magellanica        | plants/seasonal/fuchsia-magellanica
+FuntumiaElastica           | funtumia-elastica          | Funtumia elastica          | plants/seasonal/funtumia-elastica
+GalinieraSaxifraga         | galiniera-saxifraga        | Galiniera saxifraga        | plants/seasonal/galiniera-saxifraga
+GarciniaOblongifolia       | garcinia-oblongifolia      | Garcinia oblongifolia      | plants/seasonal/garcinia-oblongifolia
+GarciniaPunctata           | garcinia-punctata          | Garcinia punctata          | plants/seasonal/garcinia-punctata
+GilbertiodendronDewevrei   | gilbertiodendron-dewevrei  | Gilbertiodendron dewevrei  | plants/seasonal/gilbertiodendron-dewevrei
+GironnieraSubaequalis      | gironniera-subaequalis     | Gironniera subaequalis     | plants/seasonal/gironniera-subaequalis
+GleditsiaTriacanthos       | gleditsia-triacanthos      | Gleditsia triacanthos      | plants/seasonal/gleditsia-triacanthos
+GlochidionSphaerogynum     | glochidion-sphaerogynum    | Glochidion sphaerogynum    | plants/seasonal/glochidion-sphaerogynum
+GlochidionWrightii         | glochidion-wrightii        | Glochidion wrightii        | plants/seasonal/glochidion-wrightii
+GonocaryumLobbianum        | gonocaryum-lobbianum       | Gonocaryum lobbianum       | plants/seasonal/gonocaryum-lobbianum
+GreenwayodendronSuaveolens | greenwayodendron-suaveolens | Greenwayodendron suaveolens | plants/seasonal/greenwayodendron-suaveolens
+GrevilleaRobusta           | grevillea-robusta          | Grevillea robusta          | plants/seasonal/grevillea-robusta
+GrewiaChungii              | grewia-chungii             | Grewia chungii             | plants/seasonal/grewia-chungii
+GrosseraMacrantha          | grossera-macrantha         | Grossera macrantha         | plants/seasonal/grossera-macrantha
+GuareaGlabra               | guarea-glabra              | Guarea glabra              | plants/seasonal/guarea-glabra
+GuareaGuidonia             | guarea-guidonia            | Guarea guidonia            | plants/seasonal/guarea-guidonia
+GuatteriaSchomburgkiana    | guatteria-schomburgkiana   | Guatteria schomburgkiana   | plants/seasonal/guatteria-schomburgkiana
+GuettardaCombsii           | guettarda-combsii          | Guettarda combsii          | plants/seasonal/guettarda-combsii
+GuettardaElliptica         | guettarda-elliptica        | Guettarda elliptica        | plants/seasonal/guettarda-elliptica
+GuibourtiaColeosperma      | guibourtia-coleosperma     | Guibourtia coleosperma     | plants/seasonal/guibourtia-coleosperma
+GymnanthesLucida           | gymnanthes-lucida          | Gymnanthes lucida          | plants/seasonal/gymnanthes-lucida
+GymnopodiumFloribundum     | gymnopodium-floribundum    | Gymnopodium floribundum    | plants/seasonal/gymnopodium-floribundum
+HanceaHookeriana           | hancea-hookeriana          | Hancea hookeriana          | plants/seasonal/hancea-hookeriana
+HanceaPenangensis          | hancea-penangensis         | Hancea penangensis         | plants/seasonal/hancea-penangensis
+HavardiaCampylacantha      | havardia-campylacantha     | Havardia campylacantha     | plants/seasonal/havardia-campylacantha
+HeinseniaDiervilleoides    | heinsenia-diervilleoides   | Heinsenia diervilleoides   | plants/seasonal/heinsenia-diervilleoides
+HeliciaFormosana           | helicia-formosana          | Helicia formosana          | plants/seasonal/helicia-formosana
+HeliciaHainanensis         | helicia-hainanensis        | Helicia hainanensis        | plants/seasonal/helicia-hainanensis
+HeritieraParvifolia        | heritiera-parvifolia       | Heritiera parvifolia       | plants/seasonal/heritiera-parvifolia
+HeveaBrasiliensis          | hevea-brasiliensis         | Hevea brasiliensis         | plants/seasonal/hevea-brasiliensis
+HippocrateaVolubilis       | hippocratea-volubilis      | Hippocratea volubilis      | plants/seasonal/hippocratea-volubilis
+HomaliumCeylanicum         | homalium-ceylanicum        | Homalium ceylanicum        | plants/seasonal/homalium-ceylanicum
+HopeaReticulata            | hopea-reticulata           | Hopea reticulata           | plants/seasonal/hopea-reticulata
+HuberanthaCerasoides       | huberantha-cerasoides      | Huberantha cerasoides      | plants/seasonal/huberantha-cerasoides
+HumboldtiaBrunonis         | humboldtia-brunonis        | Humboldtia brunonis        | plants/seasonal/humboldtia-brunonis
+HunteriaZeylanica          | hunteria-zeylanica         | Hunteria zeylanica         | plants/seasonal/hunteria-zeylanica
+IlexChinensis              | ilex-chinensis             | Ilex chinensis             | plants/seasonal/ilex-chinensis
+IlexMitis                  | ilex-mitis                 | Ilex mitis                 | plants/seasonal/ilex-mitis
+IlliciumTernstroemioides   | illicium-ternstroemioides  | Illicium ternstroemioides  | plants/seasonal/illicium-ternstroemioides
+IngaAlba                   | inga-alba                  | Inga alba                  | plants/seasonal/inga-alba
+IngaSemialata              | inga-semialata             | Inga semialata             | plants/seasonal/inga-semialata
+IngaThibaudiana            | inga-thibaudiana           | Inga thibaudiana           | plants/seasonal/inga-thibaudiana
+IxonanthesReticulata       | ixonanthes-reticulata      | Ixonanthes reticulata      | plants/seasonal/ixonanthes-reticulata
+JacarandaCopaia            | jacaranda-copaia           | Jacaranda copaia           | plants/seasonal/jacaranda-copaia
+JatrophaGaumeri            | jatropha-gaumeri           | Jatropha gaumeri           | plants/seasonal/jatropha-gaumeri
+JoshuaTree                 | joshua-tree                | -                          | plants/seasonal/joshua-tree
+JuglansNigra               | juglans-nigra              | Juglans nigra              | plants/seasonal/juglans-nigra
+JuglansRegia               | juglans-regia              | Juglans regia              | plants/seasonal/juglans-regia
+JulbernardiaGlobiflora     | julbernardia-globiflora    | Julbernardia globiflora    | plants/seasonal/julbernardia-globiflora
+JulbernardiaPaniculata     | julbernardia-paniculata    | Julbernardia paniculata    | plants/seasonal/julbernardia-paniculata
+KandeliaObovata            | kandelia-obovata           | Kandelia obovata           | plants/seasonal/kandelia-obovata
+KnemaAshtonii              | knema-ashtonii             | Knema ashtonii             | plants/seasonal/knema-ashtonii
+KnemaAttenuata             | knema-attenuata            | Knema attenuata            | plants/seasonal/knema-attenuata
+KoilodepasHainanense       | koilodepas-hainanense      | Koilodepas hainanense      | plants/seasonal/koilodepas-hainanense
+KunzeaEricoides            | kunzea-ericoides           | Kunzea ericoides           | plants/seasonal/kunzea-ericoides
+LaetiaProcera              | laetia-procera             | Laetia procera             | plants/seasonal/laetia-procera
+LagunculariaRacemosa       | laguncularia-racemosa      | Laguncularia racemosa      | plants/seasonal/laguncularia-racemosa
+LanneaCoromandelica        | lannea-coromandelica       | Lannea coromandelica       | plants/seasonal/lannea-coromandelica
+LanneaSchimperi            | lannea-schimperi           | Lannea schimperi           | plants/seasonal/lannea-schimperi
+LansiumParasiticum         | lansium-parasiticum        | Lansium parasiticum        | plants/seasonal/lansium-parasiticum
+LecythisIdatimon           | lecythis-idatimon          | Lecythis idatimon          | plants/seasonal/lecythis-idatimon
+LecythisLurida             | lecythis-lurida            | Lecythis lurida            | plants/seasonal/lecythis-lurida
+LeiospermumRacemosum       | leiospermum-racemosum      | Leiospermum racemosum      | plants/seasonal/leiospermum-racemosum
+LeplaeaThompsonii          | leplaea-thompsonii         | Leplaea thompsonii         | plants/seasonal/leplaea-thompsonii
+LicaniaCanescens           | licania-canescens          | Licania canescens          | plants/seasonal/licania-canescens
+LicaniaGuianensis          | licania-guianensis         | Licania guianensis         | plants/seasonal/licania-guianensis
+LicaniaOctandra            | licania-octandra           | Licania octandra           | plants/seasonal/licania-octandra
+LigustrumLucidum           | ligustrum-lucidum          | Ligustrum lucidum          | plants/seasonal/ligustrum-lucidum
+LinderaGlauca              | lindera-glauca             | Lindera glauca             | plants/seasonal/lindera-glauca
+LinderaKwangtungensis      | lindera-kwangtungensis     | Lindera kwangtungensis     | plants/seasonal/lindera-kwangtungensis
+LiquidambarFormosana       | liquidambar-formosana      | Liquidambar formosana      | plants/seasonal/liquidambar-formosana
+LiquidambarStyraciflua     | liquidambar-styraciflua    | Liquidambar styraciflua    | plants/seasonal/liquidambar-styraciflua
+LiriodendronTulipifera     | liriodendron-tulipifera    | Liriodendron tulipifera    | plants/seasonal/liriodendron-tulipifera
+LitchiChinensis            | litchi-chinensis           | Litchi chinensis           | plants/seasonal/litchi-chinensis
+LithocarpusAmygdalifolius  | lithocarpus-amygdalifolius | Lithocarpus amygdalifolius | plants/seasonal/lithocarpus-amygdalifolius
+LithocarpusCaudatilimbus   | lithocarpus-caudatilimbus  | Lithocarpus caudatilimbus  | plants/seasonal/lithocarpus-caudatilimbus
+LithocarpusCorneus         | lithocarpus-corneus        | Lithocarpus corneus        | plants/seasonal/lithocarpus-corneus
+LithocarpusElmerrillii     | lithocarpus-elmerrillii    | Lithocarpus elmerrillii    | plants/seasonal/lithocarpus-elmerrillii
+LithocarpusHandelianus     | lithocarpus-handelianus    | Lithocarpus handelianus    | plants/seasonal/lithocarpus-handelianus
+LithocarpusSilvicolarum    | lithocarpus-silvicolarum   | Lithocarpus silvicolarum   | plants/seasonal/lithocarpus-silvicolarum
+LitseaBaviensis            | litsea-baviensis           | Litsea baviensis           | plants/seasonal/litsea-baviensis
+LitseaElongata             | litsea-elongata            | Litsea elongata            | plants/seasonal/litsea-elongata
+LitseaVariabilis           | litsea-variabilis          | Litsea variabilis          | plants/seasonal/litsea-variabilis
+LonchocarpusGuatemalensis  | lonchocarpus-guatemalensis | Lonchocarpus guatemalensis | plants/seasonal/lonchocarpus-guatemalensis
+LonchocarpusLongistylus    | lonchocarpus-longistylus   | Lonchocarpus longistylus   | plants/seasonal/lonchocarpus-longistylus
+LonchocarpusRugosus        | lonchocarpus-rugosus       | Lonchocarpus rugosus       | plants/seasonal/lonchocarpus-rugosus
+LueheaCandida              | luehea-candida             | Luehea candida             | plants/seasonal/luehea-candida
+LueheaSpeciosa             | luehea-speciosa            | Luehea speciosa            | plants/seasonal/luehea-speciosa
+LysilomaDivaricatum        | lysiloma-divaricatum       | Lysiloma divaricatum       | plants/seasonal/lysiloma-divaricatum
+LysilomaLatisiliquum       | lysiloma-latisiliquum      | Lysiloma latisiliquum      | plants/seasonal/lysiloma-latisiliquum
+MacarangaBarteri           | macaranga-barteri          | Macaranga barteri          | plants/seasonal/macaranga-barteri
+MacarangaDenticulata       | macaranga-denticulata      | Macaranga denticulata      | plants/seasonal/macaranga-denticulata
+MacarangaGigantea          | macaranga-gigantea         | Macaranga gigantea         | plants/seasonal/macaranga-gigantea
+MacarangaHypoleuca         | macaranga-hypoleuca        | Macaranga hypoleuca        | plants/seasonal/macaranga-hypoleuca
+MacarangaKilimanjarica     | macaranga-kilimanjarica    | Macaranga kilimanjarica    | plants/seasonal/macaranga-kilimanjarica
+MacarangaPearsonii         | macaranga-pearsonii        | Macaranga pearsonii        | plants/seasonal/macaranga-pearsonii
+MacarangaSampsonii         | macaranga-sampsonii        | Macaranga sampsonii        | plants/seasonal/macaranga-sampsonii
+MacarangaSpinosa           | macaranga-spinosa          | Macaranga spinosa          | plants/seasonal/macaranga-spinosa
+MachaoniaLindeniana        | machaonia-lindeniana       | Machaonia lindeniana       | plants/seasonal/machaonia-lindeniana
+MachilusChinensis          | machilus-chinensis         | Machilus chinensis         | plants/seasonal/machilus-chinensis
+MachilusCicatricosa        | machilus-cicatricosa       | Machilus cicatricosa       | plants/seasonal/machilus-cicatricosa
+MachilusMonticola          | machilus-monticola         | Machilus monticola         | plants/seasonal/machilus-monticola
+MachilusPomifera           | machilus-pomifera          | Machilus pomifera          | plants/seasonal/machilus-pomifera
+MaclurodendronOligophlebium | maclurodendron-oligophlebium | Maclurodendron oligophlebium | plants/seasonal/maclurodendron-oligophlebium
+MagnoliaFordiana           | magnolia-fordiana          | Magnolia fordiana          | plants/seasonal/magnolia-fordiana
+MallotusPaniculatus        | mallotus-paniculatus       | Mallotus paniculatus       | plants/seasonal/mallotus-paniculatus
+MallotusWrayi              | mallotus-wrayi             | Mallotus wrayi             | plants/seasonal/mallotus-wrayi
+MalpighiaEmarginata        | malpighia-emarginata       | Malpighia emarginata       | plants/seasonal/malpighia-emarginata
+MalpighiaGlabra            | malpighia-glabra           | Malpighia glabra           | plants/seasonal/malpighia-glabra
+MangiferaIndica            | mangifera-indica           | Mangifera indica           | plants/seasonal/mangifera-indica
+ManilkaraBidentata         | manilkara-bidentata        | Manilkara bidentata        | plants/seasonal/manilkara-bidentata
+ManilkaraHuberi            | manilkara-huberi           | Manilkara huberi           | plants/seasonal/manilkara-huberi
+ManilkaraMabokeensis       | manilkara-mabokeensis      | Manilkara mabokeensis      | plants/seasonal/manilkara-mabokeensis
+ManilkaraZapota            | manilkara-zapota           | Manilkara zapota           | plants/seasonal/manilkara-zapota
+Manzanita                  | manzanita                  | -                          | plants/seasonal/manzanita
+MarkhamiaLutea             | markhamia-lutea            | Markhamia lutea            | plants/seasonal/markhamia-lutea
+MarkhamiaStipulata         | markhamia-stipulata        | Markhamia stipulata        | plants/seasonal/markhamia-stipulata
+MarquesiaMacroura          | marquesia-macroura         | Marquesia macroura         | plants/seasonal/marquesia-macroura
+MelicoccusOliviformis      | melicoccus-oliviformis     | Melicoccus oliviformis     | plants/seasonal/melicoccus-oliviformis
+MelicopePteleifolia        | melicope-pteleifolia       | Melicope pteleifolia       | plants/seasonal/melicope-pteleifolia
+MeliosmaAngustifolia       | meliosma-angustifolia      | Meliosma angustifolia      | plants/seasonal/meliosma-angustifolia
+MeliosmaOldhamii           | meliosma-oldhamii          | Meliosma oldhamii          | plants/seasonal/meliosma-oldhamii
+MemecylonLigustrifolium    | memecylon-ligustrifolium   | Memecylon ligustrifolium   | plants/seasonal/memecylon-ligustrifolium
+MesuaFerrea                | mesua-ferrea               | Mesua ferrea               | plants/seasonal/mesua-ferrea
+MetopiumBrownei            | metopium-brownei           | Metopium brownei           | plants/seasonal/metopium-brownei
+MetrosiderosPolymorpha     | metrosideros-polymorpha    | Metrosideros polymorpha    | plants/seasonal/metrosideros-polymorpha
+MicrocosPaniculata         | microcos-paniculata        | Microcos paniculata        | plants/seasonal/microcos-paniculata
+MimosaBahamensis           | mimosa-bahamensis          | Mimosa bahamensis          | plants/seasonal/mimosa-bahamensis
+MimosaEurycarpa            | mimosa-eurycarpa           | Mimosa eurycarpa           | plants/seasonal/mimosa-eurycarpa
+MimosaTenuiflora           | mimosa-tenuiflora          | Mimosa tenuiflora          | plants/seasonal/mimosa-tenuiflora
+MischocarpusSundaicus      | mischocarpus-sundaicus     | Mischocarpus sundaicus     | plants/seasonal/mischocarpus-sundaicus
+MyrciaSplendens            | myrcia-splendens           | Myrcia splendens           | plants/seasonal/myrcia-splendens
+MyristicaDactyloides       | myristica-dactyloides      | Myristica dactyloides      | plants/seasonal/myristica-dactyloides
+MyrsineSeguinii            | myrsine-seguinii           | Myrsine seguinii           | plants/seasonal/myrsine-seguinii
+NectandraCuspidata         | nectandra-cuspidata        | Nectandra cuspidata        | plants/seasonal/nectandra-cuspidata
+NeeaOppositifolia          | neea-oppositifolia         | Neea oppositifolia         | plants/seasonal/neea-oppositifolia
+NeeaPsychotrioides         | neea-psychotrioides        | Neea psychotrioides        | plants/seasonal/neea-psychotrioides
+NeolitseaOblongifolia      | neolitsea-oblongifolia     | Neolitsea oblongifolia     | plants/seasonal/neolitsea-oblongifolia
+NeomillspaughiaEmarginata  | neomillspaughia-emarginata | Neomillspaughia emarginata | plants/seasonal/neomillspaughia-emarginata
+NepheliumRamboutanAke      | nephelium-ramboutan-ake    | Nephelium ramboutan-ake    | plants/seasonal/nephelium-ramboutan-ake
+NesogordoniaKabingaensis   | nesogordonia-kabingaensis  | Nesogordonia kabingaensis  | plants/seasonal/nesogordonia-kabingaensis
+NothofagusFusca            | nothofagus-fusca           | Nothofagus fusca           | plants/seasonal/nothofagus-fusca
+NothofagusMenziesii        | nothofagus-menziesii       | Nothofagus menziesii       | plants/seasonal/nothofagus-menziesii
+NothofagusSolandri         | nothofagus-solandri        | Nothofagus solandri        | plants/seasonal/nothofagus-solandri
+NothopegiaBeddomei         | nothopegia-beddomei        | Nothopegia beddomei        | plants/seasonal/nothopegia-beddomei
+NyssaSinensis              | nyssa-sinensis             | Nyssa sinensis             | plants/seasonal/nyssa-sinensis
+NyssaSylvatica             | nyssa-sylvatica            | Nyssa sylvatica            | plants/seasonal/nyssa-sylvatica
+OcoteaUsambarensis         | ocotea-usambarensis        | Ocotea usambarensis        | plants/seasonal/ocotea-usambarensis
+OcoteaWhitei               | ocotea-whitei              | Ocotea whitei              | plants/seasonal/ocotea-whitei
+OleaHainanensis            | olea-hainanensis           | Olea hainanensis           | plants/seasonal/olea-hainanensis
+OrmosiaBalansae            | ormosia-balansae           | Ormosia balansae           | plants/seasonal/ormosia-balansae
+OrmosiaPinnata             | ormosia-pinnata            | Ormosia pinnata            | plants/seasonal/ormosia-pinnata
+OstryaCarpinifolia         | ostrya-carpinifolia        | Ostrya carpinifolia        | plants/seasonal/ostrya-carpinifolia
+OstryaVirginiana           | ostrya-virginiana          | Ostrya virginiana          | plants/seasonal/ostrya-virginiana
+OxandraGuatemalensis       | oxandra-guatemalensis      | Oxandra guatemalensis      | plants/seasonal/oxandra-guatemalensis
+OzoroaInsignis             | ozoroa-insignis            | Ozoroa insignis            | plants/seasonal/ozoroa-insignis
+PalaquiumEllipticum        | palaquium-ellipticum       | Palaquium ellipticum       | plants/seasonal/palaquium-ellipticum
+PalaquiumPseudorostratum   | palaquium-pseudorostratum  | Palaquium pseudorostratum  | plants/seasonal/palaquium-pseudorostratum
+PancoviaLaurentii          | pancovia-laurentii         | Pancovia laurentii         | plants/seasonal/pancovia-laurentii
+PandaOleosa                | panda-oleosa               | Panda oleosa               | plants/seasonal/panda-oleosa
+PandanusTectorius          | pandanus-tectorius         | Pandanus tectorius         | plants/seasonal/pandanus-tectorius
+ParashoreaMalaanonan       | parashorea-malaanonan      | Parashorea malaanonan      | plants/seasonal/parashorea-malaanonan
+ParashoreaTomentella       | parashorea-tomentella      | Parashorea tomentella      | plants/seasonal/parashorea-tomentella
+PausinystaliaMacroceras    | pausinystalia-macroceras   | Pausinystalia macroceras   | plants/seasonal/pausinystalia-macroceras
+PentaclethraMacrophylla    | pentaclethra-macrophylla   | Pentaclethra macrophylla   | plants/seasonal/pentaclethra-macrophylla
+PentaphylaxEuryoides       | pentaphylax-euryoides      | Pentaphylax euryoides      | plants/seasonal/pentaphylax-euryoides
+PerseaGamblei              | persea-gamblei             | Persea gamblei             | plants/seasonal/persea-gamblei
+PetersianthusMacrocarpus   | petersianthus-macrocarpus  | Petersianthus macrocarpus  | plants/seasonal/petersianthus-macrocarpus
+PhilenopteraNelsii         | philenoptera-nelsii        | Philenoptera nelsii        | plants/seasonal/philenoptera-nelsii
+PhoebeHungmoensis          | phoebe-hungmoensis         | Phoebe hungmoensis         | plants/seasonal/phoebe-hungmoensis
+PhoebeTavoyana             | phoebe-tavoyana            | Phoebe tavoyana            | plants/seasonal/phoebe-tavoyana
+PhyllostylonRhamnoides     | phyllostylon-rhamnoides    | Phyllostylon rhamnoides    | plants/seasonal/phyllostylon-rhamnoides
+PiscidiaPiscipula          | piscidia-piscipula         | Piscidia piscipula         | plants/seasonal/piscidia-piscipula
+PisoniaAlbida              | pisonia-albida             | Pisonia albida             | plants/seasonal/pisonia-albida
+PistaciaAtlantica          | pistacia-atlantica         | Pistacia atlantica         | plants/seasonal/pistacia-atlantica
+PlatanusOrientalis         | platanus-orientalis        | Platanus orientalis        | plants/seasonal/platanus-orientalis
+PlatymisciumYucatanum      | platymiscium-yucatanum     | Platymiscium yucatanum     | plants/seasonal/platymiscium-yucatanum
+PleradenophoraTuerckheimiana | pleradenophora-tuerckheimiana | Pleradenophora tuerckheimiana | plants/seasonal/pleradenophora-tuerckheimiana
+PoeppigiaProcera           | poeppigia-procera          | Poeppigia procera          | plants/seasonal/poeppigia-procera
+PolyosmaCambodiana         | polyosma-cambodiana        | Polyosma cambodiana        | plants/seasonal/polyosma-cambodiana
+Poplar                     | poplar                     | -                          | plants/seasonal/poplar
+PopulusAlba                | populus-alba               | Populus alba               | plants/seasonal/populus-alba
+PopulusGrandidentata       | populus-grandidentata      | Populus grandidentata      | plants/seasonal/populus-grandidentata
+PopulusNigra               | populus-nigra              | Populus nigra              | plants/seasonal/populus-nigra
+PopulusTremula             | populus-tremula            | Populus tremula            | plants/seasonal/populus-tremula
+PopulusTremuloides         | populus-tremuloides        | Populus tremuloides        | plants/seasonal/populus-tremuloides
+PouroumaMinor              | pourouma-minor             | Pourouma minor             | plants/seasonal/pourouma-minor
+PouteriaCampechiana        | pouteria-campechiana       | Pouteria campechiana       | plants/seasonal/pouteria-campechiana
+PouteriaGongrijpii         | pouteria-gongrijpii        | Pouteria gongrijpii        | plants/seasonal/pouteria-gongrijpii
+PouteriaGuianensis         | pouteria-guianensis        | Pouteria guianensis        | plants/seasonal/pouteria-guianensis
+PouteriaReticulata         | pouteria-reticulata        | Pouteria reticulata        | plants/seasonal/pouteria-reticulata
+PrioriaCopaifera           | prioria-copaifera          | Prioria copaifera          | plants/seasonal/prioria-copaifera
+ProtiumCopal               | protium-copal              | Protium copal              | plants/seasonal/protium-copal
+ProtiumHebetatum           | protium-hebetatum          | Protium hebetatum          | plants/seasonal/protium-hebetatum
+ProtiumHeptaphyllum        | protium-heptaphyllum       | Protium heptaphyllum       | plants/seasonal/protium-heptaphyllum
+ProtiumPaniculatum         | protium-paniculatum        | Protium paniculatum        | plants/seasonal/protium-paniculatum
+PrunusAfricana             | prunus-africana            | Prunus africana            | plants/seasonal/prunus-africana
+PrunusArborea              | prunus-arborea             | Prunus arborea             | plants/seasonal/prunus-arborea
+PrunusAvium                | prunus-avium               | Prunus avium               | plants/seasonal/prunus-avium
+PrunusPhaeosticta          | prunus-phaeosticta         | Prunus phaeosticta         | plants/seasonal/prunus-phaeosticta
+PrunusSerotina             | prunus-serotina            | Prunus serotina            | plants/seasonal/prunus-serotina
+PseudobombaxEllipticum     | pseudobombax-ellipticum    | Pseudobombax ellipticum    | plants/seasonal/pseudobombax-ellipticum
+PseudolachnostylisMaprouneifolia | pseudolachnostylis-maprouneifolia | Pseudolachnostylis maprouneifolia | plants/seasonal/pseudolachnostylis-maprouneifolia
+PseudolmediaGlabrata       | pseudolmedia-glabrata      | Pseudolmedia glabrata      | plants/seasonal/pseudolmedia-glabrata
+PseudopiptadeniaSuaveolens | pseudopiptadenia-suaveolens | Pseudopiptadenia suaveolens | plants/seasonal/pseudopiptadenia-suaveolens
+PsidiumSartorianum         | psidium-sartorianum        | Psidium sartorianum        | plants/seasonal/psidium-sartorianum
+PsychotriaAsiatica         | psychotria-asiatica        | Psychotria asiatica        | plants/seasonal/psychotria-asiatica
+PsychotriaPubescens        | psychotria-pubescens       | Psychotria pubescens       | plants/seasonal/psychotria-pubescens
+PsydraxDicoccos            | psydrax-dicoccos           | Psydrax dicoccos           | plants/seasonal/psydrax-dicoccos
+PterocarpusAngolensis      | pterocarpus-angolensis     | Pterocarpus angolensis     | plants/seasonal/pterocarpus-angolensis
+PterocarpusRotundifolius   | pterocarpus-rotundifolius  | Pterocarpus rotundifolius  | plants/seasonal/pterocarpus-rotundifolius
+PterocarpusSoyauxii        | pterocarpus-soyauxii       | Pterocarpus soyauxii       | plants/seasonal/pterocarpus-soyauxii
+PterospermumHeterophyllum  | pterospermum-heterophyllum | Pterospermum heterophyllum | plants/seasonal/pterospermum-heterophyllum
+PterospermumLanceifolium   | pterospermum-lanceifolium  | Pterospermum lanceifolium  | plants/seasonal/pterospermum-lanceifolium
+PycnanthusAngolensis       | pycnanthus-angolensis      | Pycnanthus angolensis      | plants/seasonal/pycnanthus-angolensis
+PyrusCommunis              | pyrus-communis             | Pyrus communis             | plants/seasonal/pyrus-communis
+QuadrellaIncana            | quadrella-incana           | Quadrella incana           | plants/seasonal/quadrella-incana
+QuararibeaAsterolepis      | quararibea-asterolepis     | Quararibea asterolepis     | plants/seasonal/quararibea-asterolepis
+QuercusAcutissima          | quercus-acutissima         | Quercus acutissima         | plants/seasonal/quercus-acutissima
+QuercusAlba                | quercus-alba               | Quercus alba               | plants/seasonal/quercus-alba
+QuercusAsymmetrica         | quercus-asymmetrica        | Quercus asymmetrica        | plants/seasonal/quercus-asymmetrica
+QuercusBrantii             | quercus-brantii            | Quercus brantii            | plants/seasonal/quercus-brantii
+QuercusCanariensis         | quercus-canariensis        | Quercus canariensis        | plants/seasonal/quercus-canariensis
+QuercusCastaneifolia       | quercus-castaneifolia      | Quercus castaneifolia      | plants/seasonal/quercus-castaneifolia
+QuercusCerris              | quercus-cerris             | Quercus cerris             | plants/seasonal/quercus-cerris
+QuercusCoccinea            | quercus-coccinea           | Quercus coccinea           | plants/seasonal/quercus-coccinea
+QuercusFaberi              | quercus-faberi             | Quercus faberi             | plants/seasonal/quercus-faberi
+QuercusFaginea             | quercus-faginea            | Quercus faginea            | plants/seasonal/quercus-faginea
+QuercusFalcata             | quercus-falcata            | Quercus falcata            | plants/seasonal/quercus-falcata
+QuercusGlauca              | quercus-glauca             | Quercus glauca             | plants/seasonal/quercus-glauca
+QuercusIlex                | quercus-ilex               | Quercus ilex               | plants/seasonal/quercus-ilex
+QuercusInfectoria          | quercus-infectoria         | Quercus infectoria         | plants/seasonal/quercus-infectoria
+QuercusKerrii              | quercus-kerrii             | Quercus kerrii             | plants/seasonal/quercus-kerrii
+QuercusLibani              | quercus-libani             | Quercus libani             | plants/seasonal/quercus-libani
+QuercusMacranthera         | quercus-macranthera        | Quercus macranthera        | plants/seasonal/quercus-macranthera
+QuercusMacrocarpa          | quercus-macrocarpa         | Quercus macrocarpa         | plants/seasonal/quercus-macrocarpa
+QuercusMarilandica         | quercus-marilandica        | Quercus marilandica        | plants/seasonal/quercus-marilandica
+QuercusMichauxii           | quercus-michauxii          | Quercus michauxii          | plants/seasonal/quercus-michauxii
+QuercusMongolica           | quercus-mongolica          | Quercus mongolica          | plants/seasonal/quercus-mongolica
+QuercusMontana             | quercus-montana            | Quercus montana            | plants/seasonal/quercus-montana
+QuercusMyrsinifolia        | quercus-myrsinifolia       | Quercus myrsinifolia       | plants/seasonal/quercus-myrsinifolia
+QuercusNigra               | quercus-nigra              | Quercus nigra              | plants/seasonal/quercus-nigra
+QuercusPetraea             | quercus-petraea            | Quercus petraea            | plants/seasonal/quercus-petraea
+QuercusPubescens           | quercus-pubescens          | Quercus pubescens          | plants/seasonal/quercus-pubescens
+QuercusPyrenaica           | quercus-pyrenaica          | Quercus pyrenaica          | plants/seasonal/quercus-pyrenaica
+QuercusRobur               | quercus-robur              | Quercus robur              | plants/seasonal/quercus-robur
+QuercusRubra               | quercus-rubra              | Quercus rubra              | plants/seasonal/quercus-rubra
+QuercusSerrata             | quercus-serrata            | Quercus serrata            | plants/seasonal/quercus-serrata
+QuercusStellata            | quercus-stellata           | Quercus stellata           | plants/seasonal/quercus-stellata
+QuercusSuber               | quercus-suber              | Quercus suber              | plants/seasonal/quercus-suber
+QuercusVelutina            | quercus-velutina           | Quercus velutina           | plants/seasonal/quercus-velutina
+RadermacheraFrondosa       | radermachera-frondosa      | Radermachera frondosa      | plants/seasonal/radermachera-frondosa
+RadermacheraHainanensis    | radermachera-hainanensis   | Radermachera hainanensis   | plants/seasonal/radermachera-hainanensis
+RapaneaMelanophloeos       | rapanea-melanophloeos      | Rapanea melanophloeos      | plants/seasonal/rapanea-melanophloeos
+ReevesiaThyrsoidea         | reevesia-thyrsoidea        | Reevesia thyrsoidea        | plants/seasonal/reevesia-thyrsoidea
+ReinwardtiodendronAnamalaiense | reinwardtiodendron-anamalaiense | Reinwardtiodendron anamalaiense | plants/seasonal/reinwardtiodendron-anamalaiense
+RhizophoraRacemosa         | rhizophora-racemosa        | Rhizophora racemosa        | plants/seasonal/rhizophora-racemosa
+RinoreaGuianensis          | rinorea-guianensis         | Rinorea guianensis         | plants/seasonal/rinorea-guianensis
+RinoreaOblongifolia        | rinorea-oblongifolia       | Rinorea oblongifolia       | plants/seasonal/rinorea-oblongifolia
+RobiniaPseudoacacia        | robinia-pseudoacacia       | Robinia pseudoacacia       | plants/seasonal/robinia-pseudoacacia
+RosaRugosa                 | rosa-rugosa                | Rosa rugosa                | plants/seasonal/rosa-rugosa
+SacoglottisGuianensis      | sacoglottis-guianensis     | Sacoglottis guianensis     | plants/seasonal/sacoglottis-guianensis
+SagotiaRacemosa            | sagotia-racemosa           | Sagotia racemosa           | plants/seasonal/sagotia-racemosa
+SalixAlba                  | salix-alba                 | Salix alba                 | plants/seasonal/salix-alba
+SalixSepulcralis           | salix-sepulcralis          | Salix × sepulcralis        | plants/seasonal/salix-sepulcralis
+SarcospermaLaurinum        | sarcosperma-laurinum       | Sarcosperma laurinum       | plants/seasonal/sarcosperma-laurinum
+ScaevolaTaccada            | scaevola-taccada           | Scaevola taccada           | plants/seasonal/scaevola-taccada
+ScheffleraHeptaphylla      | schefflera-heptaphylla     | Schefflera heptaphylla     | plants/seasonal/schefflera-heptaphylla
+ScheffleraVolkensii        | schefflera-volkensii       | Schefflera volkensii       | plants/seasonal/schefflera-volkensii
+SchimaSuperba              | schima-superba             | Schima superba             | plants/seasonal/schima-superba
+SchimaWallichii            | schima-wallichii           | Schima wallichii           | plants/seasonal/schima-wallichii
+SclerocaryaBirrea          | sclerocarya-birrea         | Sclerocarya birrea         | plants/seasonal/sclerocarya-birrea
+SenegaliaNigrescens        | senegalia-nigrescens       | Senegalia nigrescens       | plants/seasonal/senegalia-nigrescens
+ShoreaFallax               | shorea-fallax              | Shorea fallax              | plants/seasonal/shorea-fallax
+ShoreaJohorensis           | shorea-johorensis          | Shorea johorensis          | plants/seasonal/shorea-johorensis
+ShoreaParvifolia           | shorea-parvifolia          | Shorea parvifolia          | plants/seasonal/shorea-parvifolia
+ShoreaParvistipulata       | shorea-parvistipulata      | Shorea parvistipulata      | plants/seasonal/shorea-parvistipulata
+ShoreaPauciflora           | shorea-pauciflora          | Shorea pauciflora          | plants/seasonal/shorea-pauciflora
+ShoreaStenoptera           | shorea-stenoptera          | Shorea stenoptera          | plants/seasonal/shorea-stenoptera
+SideroxylonObtusifolium    | sideroxylon-obtusifolium   | Sideroxylon obtusifolium   | plants/seasonal/sideroxylon-obtusifolium
+SimaroubaAmara             | simarouba-amara            | Simarouba amara            | plants/seasonal/simarouba-amara
+SloaneaGuianensis          | sloanea-guianensis         | Sloanea guianensis         | plants/seasonal/sloanea-guianensis
+SonneratiaApetala          | sonneratia-apetala         | Sonneratia apetala         | plants/seasonal/sonneratia-apetala
+SorbusAria                 | sorbus-aria                | Sorbus aria                | plants/seasonal/sorbus-aria
+SorbusFolgneri             | sorbus-folgneri            | Sorbus folgneri            | plants/seasonal/sorbus-folgneri
+SorbusTorminalis           | sorbus-torminalis          | Sorbus torminalis          | plants/seasonal/sorbus-torminalis
+SpondiasMombin             | spondias-mombin            | Spondias mombin            | plants/seasonal/spondias-mombin
+StaudtiaKamerunensis       | staudtia-kamerunensis      | Staudtia kamerunensis      | plants/seasonal/staudtia-kamerunensis
+SterculiaLanceolata        | sterculia-lanceolata       | Sterculia lanceolata       | plants/seasonal/sterculia-lanceolata
+SterculiaPruriens          | sterculia-pruriens         | Sterculia pruriens         | plants/seasonal/sterculia-pruriens
+StereospermumKunthianum    | stereospermum-kunthianum   | Stereospermum kunthianum   | plants/seasonal/stereospermum-kunthianum
+StrombosiaPustulata        | strombosia-pustulata       | Strombosia pustulata       | plants/seasonal/strombosia-pustulata
+StrombosiaScheffleri       | strombosia-scheffleri      | Strombosia scheffleri      | plants/seasonal/strombosia-scheffleri
+StrychnosSubcordata        | strychnos-subcordata       | Strychnos subcordata       | plants/seasonal/strychnos-subcordata
+StyphnolobiumJaponicum     | styphnolobium-japonicum    | Styphnolobium japonicum    | plants/seasonal/styphnolobium-japonicum
+StyraxAgrestis             | styrax-agrestis            | Styrax agrestis            | plants/seasonal/styrax-agrestis
+SuregadaGlomerulata        | suregada-glomerulata       | Suregada glomerulata       | plants/seasonal/suregada-glomerulata
+SymphoniaGlobulifera       | symphonia-globulifera      | Symphonia globulifera      | plants/seasonal/symphonia-globulifera
+SymplocosAdenophylla       | symplocos-adenophylla      | Symplocos adenophylla      | plants/seasonal/symplocos-adenophylla
+SymplocosCochinchinensis   | symplocos-cochinchinensis  | Symplocos cochinchinensis  | plants/seasonal/symplocos-cochinchinensis
+SymplocosGlauca            | symplocos-glauca           | Symplocos glauca           | plants/seasonal/symplocos-glauca
+SymplocosLancifolia        | symplocos-lancifolia       | Symplocos lancifolia       | plants/seasonal/symplocos-lancifolia
+SymplocosPoilanei          | symplocos-poilanei         | Symplocos poilanei         | plants/seasonal/symplocos-poilanei
+SyzygiumAcuminatissimum    | syzygium-acuminatissimum   | Syzygium acuminatissimum   | plants/seasonal/syzygium-acuminatissimum
+SyzygiumAraiocladum        | syzygium-araiocladum       | Syzygium araiocladum       | plants/seasonal/syzygium-araiocladum
+SyzygiumBuxifolium         | syzygium-buxifolium        | Syzygium buxifolium        | plants/seasonal/syzygium-buxifolium
+SyzygiumChampionii         | syzygium-championii        | Syzygium championii        | plants/seasonal/syzygium-championii
+SyzygiumChunianum          | syzygium-chunianum         | Syzygium chunianum         | plants/seasonal/syzygium-chunianum
+SyzygiumCumini             | syzygium-cumini            | Syzygium cumini            | plants/seasonal/syzygium-cumini
+SyzygiumCurtisii           | syzygium-curtisii          | Syzygium curtisii          | plants/seasonal/syzygium-curtisii
+SyzygiumGardneri           | syzygium-gardneri          | Syzygium gardneri          | plants/seasonal/syzygium-gardneri
+SyzygiumHancei             | syzygium-hancei            | Syzygium hancei            | plants/seasonal/syzygium-hancei
+SyzygiumHavilandii         | syzygium-havilandii        | Syzygium havilandii        | plants/seasonal/syzygium-havilandii
+SyzygiumHowii              | syzygium-howii             | Syzygium howii             | plants/seasonal/syzygium-howii
+SyzygiumLevinei            | syzygium-levinei           | Syzygium levinei           | plants/seasonal/syzygium-levinei
+SyzygiumRysopodum          | syzygium-rysopodum         | Syzygium rysopodum         | plants/seasonal/syzygium-rysopodum
+TabernaemontanaBovina      | tabernaemontana-bovina     | Tabernaemontana bovina     | plants/seasonal/tabernaemontana-bovina
+TabernaemontanaStapfiana   | tabernaemontana-stapfiana  | Tabernaemontana stapfiana  | plants/seasonal/tabernaemontana-stapfiana
+TachigaliMyrmecophila      | tachigali-myrmecophila     | Tachigali myrmecophila     | plants/seasonal/tachigali-myrmecophila
+TachigaliPaniculata        | tachigali-paniculata       | Tachigali paniculata       | plants/seasonal/tachigali-paniculata
+TapiriraGuianensis         | tapirira-guianensis        | Tapirira guianensis        | plants/seasonal/tapirira-guianensis
+TarennoideaWallichii       | tarennoidea-wallichii      | Tarennoidea wallichii      | plants/seasonal/tarennoidea-wallichii
+TectonaGrandis             | tectona-grandis            | Tectona grandis            | plants/seasonal/tectona-grandis
+TerminaliaAmazonia         | terminalia-amazonia        | Terminalia amazonia        | plants/seasonal/terminalia-amazonia
+TerminaliaSericea          | terminalia-sericea         | Terminalia sericea         | plants/seasonal/terminalia-sericea
+TerminaliaSuperba          | terminalia-superba         | Terminalia superba         | plants/seasonal/terminalia-superba
+TernstroemiaGymnanthera    | ternstroemia-gymnanthera   | Ternstroemia gymnanthera   | plants/seasonal/ternstroemia-gymnanthera
+TetradiumGlabrifolium      | tetradium-glabrifolium     | Tetradium glabrifolium     | plants/seasonal/tetradium-glabrifolium
+TetragastrisAltissima      | tetragastris-altissima     | Tetragastris altissima     | plants/seasonal/tetragastris-altissima
+TetragastrisPanamensis     | tetragastris-panamensis    | Tetragastris panamensis    | plants/seasonal/tetragastris-panamensis
+TheobromaGlaucum           | theobroma-glaucum          | Theobroma glaucum          | plants/seasonal/theobroma-glaucum
+TheobromaGrandiflorum      | theobroma-grandiflorum     | Theobroma grandiflorum     | plants/seasonal/theobroma-grandiflorum
+ThouiniaPaucidentata       | thouinia-paucidentata      | Thouinia paucidentata      | plants/seasonal/thouinia-paucidentata
+ThouiniaVillosa            | thouinia-villosa           | Thouinia villosa           | plants/seasonal/thouinia-villosa
+TiliaAmericana             | tilia-americana            | Tilia americana            | plants/seasonal/tilia-americana
+TiliaCordata               | tilia-cordata              | Tilia cordata              | plants/seasonal/tilia-cordata
+TiliaDasystyla             | tilia-dasystyla            | Tilia dasystyla            | plants/seasonal/tilia-dasystyla
+TiliaPlatyphyllos          | tilia-platyphyllos         | Tilia platyphyllos         | plants/seasonal/tilia-platyphyllos
+ToxicodendronSuccedaneum   | toxicodendron-succedaneum  | Toxicodendron succedaneum  | plants/seasonal/toxicodendron-succedaneum
+TriadicaCochinchinensis    | triadica-cochinchinensis   | Triadica cochinchinensis   | plants/seasonal/triadica-cochinchinensis
+TrichiliaGlabra            | trichilia-glabra           | Trichilia glabra           | plants/seasonal/trichilia-glabra
+TrichiliaHirta             | trichilia-hirta            | Trichilia hirta            | plants/seasonal/trichilia-hirta
+TrichiliaPrieuriana        | trichilia-prieuriana       | Trichilia prieuriana       | plants/seasonal/trichilia-prieuriana
+TrichiliaTuberculata       | trichilia-tuberculata      | Trichilia tuberculata      | plants/seasonal/trichilia-tuberculata
+TristaniopsisWhiteana      | tristaniopsis-whiteana     | Tristaniopsis whiteana     | plants/seasonal/tristaniopsis-whiteana
+TritaxisGlabella           | tritaxis-glabella          | Tritaxis glabella          | plants/seasonal/tritaxis-glabella
+UapacaGuineensis           | uapaca-guineensis          | Uapaca guineensis          | plants/seasonal/uapaca-guineensis
+UlmusGlabra                | ulmus-glabra               | Ulmus glabra               | plants/seasonal/ulmus-glabra
+VachelliaLuederitzii       | vachellia-luederitzii      | Vachellia luederitzii      | plants/seasonal/vachellia-luederitzii
+VachelliaNilotica          | vachellia-nilotica         | Vachellia nilotica         | plants/seasonal/vachellia-nilotica
+VachelliaSeyal             | vachellia-seyal            | Vachellia seyal            | plants/seasonal/vachellia-seyal
+VachelliaTortilis          | vachellia-tortilis         | Vachellia tortilis         | plants/seasonal/vachellia-tortilis
+ValleyOak                  | valley-oak                 | Quercus lobata             | plants/seasonal/valley-oak
+VateriaIndica              | vateria-indica             | Vateria indica             | plants/seasonal/vateria-indica
+VaticaDulitensis           | vatica-dulitensis          | Vatica dulitensis          | plants/seasonal/vatica-dulitensis
+VaticaMangachapoi          | vatica-mangachapoi         | Vatica mangachapoi         | plants/seasonal/vatica-mangachapoi
+VirolaMichelii             | virola-michelii            | Virola michelii            | plants/seasonal/virola-michelii
+VitexGaumeri               | vitex-gaumeri              | Vitex gaumeri              | plants/seasonal/vitex-gaumeri
+VitexPierreana             | vitex-pierreana            | Vitex pierreana            | plants/seasonal/vitex-pierreana
+VitexQuinata               | vitex-quinata              | Vitex quinata              | plants/seasonal/vitex-quinata
+WendlandiaUvariifolia      | wendlandia-uvariifolia     | Wendlandia uvariifolia     | plants/seasonal/wendlandia-uvariifolia
+WrightiaPubescens          | wrightia-pubescens         | Wrightia pubescens         | plants/seasonal/wrightia-pubescens
+XanthophyllumHainanense    | xanthophyllum-hainanense   | Xanthophyllum hainanense   | plants/seasonal/xanthophyllum-hainanense
+XimeniaAmericana           | ximenia-americana          | Ximenia americana          | plants/seasonal/ximenia-americana
+XylopiaFusca               | xylopia-fusca              | Xylopia fusca              | plants/seasonal/xylopia-fusca
+XymalosMonospora           | xymalos-monospora          | Xymalos monospora          | plants/seasonal/xymalos-monospora
+ZanthoxylumAvicennae       | zanthoxylum-avicennae      | Zanthoxylum avicennae      | plants/seasonal/zanthoxylum-avicennae
+
+# Cacti. The profile gives no science name.
+Saguaro                    | saguaro                    | -                          | plants/cacti/saguaro
+
+# Cereals.
+ZeaMays                    | zea-mays                   | Zea mays                   | plants/cereals/zea-mays
+
+# Fishes of the fish book. The rows give no science name.
+CaliforniaBarracuda        | california-barracuda       | -                          | animals/vertebrates/fishes/california-barracuda
+CaliforniaYellowtail       | california-yellowtail      | -                          | animals/vertebrates/fishes/california-yellowtail
+ConvictTang                | convict-tang               | -                          | animals/vertebrates/fishes/convict-tang
+DuskyGrouper               | dusky-grouper              | -                          | animals/vertebrates/fishes/dusky-grouper
+EuropeanPerch              | european-perch             | -                          | animals/vertebrates/fishes/european-perch
+FlatheadGreyMullet         | flathead-grey-mullet       | -                          | animals/vertebrates/fishes/flathead-grey-mullet
+MediterraneanChromis       | mediterranean-chromis      | -                          | animals/vertebrates/fishes/mediterranean-chromis
+PacificBluefinTuna         | pacific-bluefin-tuna       | -                          | animals/vertebrates/fishes/pacific-bluefin-tuna
+PacificSardine             | pacific-sardine            | -                          | animals/vertebrates/fishes/pacific-sardine
+
+# Birds of the bird book, by the binomial each row gives.
+BlackFacedSpoonbill        | black-faced-spoonbill      | Platalea minor             | animals/vertebrates/dinosaurs/theropods/birds/black-faced-spoonbill
+GreatFrigatebird           | great-frigatebird          | Fregata minor              | animals/vertebrates/dinosaurs/theropods/birds/great-frigatebird
+GreyHeron                  | grey-heron                 | Ardea cinerea              | animals/vertebrates/dinosaurs/theropods/birds/grey-heron
+LittleEgret                | little-egret               | Egretta garzetta           | animals/vertebrates/dinosaurs/theropods/birds/little-egret
+PacificReefHeron           | pacific-reef-heron         | Egretta sacra              | animals/vertebrates/dinosaurs/theropods/birds/pacific-reef-heron
+WhiteTailedTropicbird      | white-tailed-tropicbird    | Phaethon lepturus          | animals/vertebrates/dinosaurs/theropods/birds/white-tailed-tropicbird
+WhiteTern                  | white-tern                 | Gygis alba                 | animals/vertebrates/dinosaurs/theropods/birds/white-tern
+YellowLeggedGull           | yellow-legged-gull         | Larus michahellis          | animals/vertebrates/dinosaurs/theropods/birds/yellow-legged-gull
+
+# Pinnipeds. The rows give no science name.
+HarborSeal                 | harbor-seal                | -                          | animals/vertebrates/mammals/pinnipeds/harbor-seal
+HawaiianMonkSeal           | hawaiian-monk-seal         | -                          | animals/vertebrates/mammals/pinnipeds/hawaiian-monk-seal
+Walrus                     | walrus                     | -                          | animals/vertebrates/mammals/pinnipeds/walrus
+
+# The other animal families: the allosaur, the squid, the orca, the
+# reptiles, the snakes and the sauropods. The snakes' and sauropods'
+# rows give a scientific name; the others' rows give none.
+Allosaurus                 | allosaurus                 | -                          | animals/vertebrates/dinosaurs/theropods/allosaurus
+HumboldtSquid              | humboldt-squid             | -                          | animals/molluscs/squid/humboldt-squid
+Orca                       | orca                       | -                          | animals/vertebrates/mammals/whales/orca
+Pliosaur                   | pliosaur                   | -                          | animals/vertebrates/reptiles/pliosaurs/pliosaur
+Purussaurus                | purussaurus                | -                          | animals/vertebrates/reptiles/crocodylians/purussaurus
+Hatzegopteryx              | hatzegopteryx              | -                          | animals/vertebrates/reptiles/pterosaurs/hatzegopteryx
+PalaeophisColossaeus       | palaeophis-colossaeus      | Palaeophis colossaeus      | animals/vertebrates/reptiles/snakes/palaeophis-colossaeus
+TitanoboaCerrejonensis     | titanoboa-cerrejonensis    | Titanoboa cerrejonensis    | animals/vertebrates/reptiles/snakes/titanoboa-cerrejonensis
+EunectesMurinus            | eunectes-murinus           | Eunectes murinus           | animals/vertebrates/reptiles/snakes/eunectes-murinus
+BoaConstrictorOccidentalis | boa-constrictor-occidentalis | Boa constrictor occidentalis | animals/vertebrates/reptiles/snakes/boa-constrictor-occidentalis
+MalayopythonReticulatus    | malayopython-reticulatus   | Malayopython reticulatus   | animals/vertebrates/reptiles/snakes/malayopython-reticulatus
+PythonBivittatus           | python-bivittatus          | Python bivittatus          | animals/vertebrates/reptiles/snakes/python-bivittatus
+BitisGabonica              | bitis-gabonica             | Bitis gabonica             | animals/vertebrates/reptiles/snakes/bitis-gabonica
+PythonSebae                | python-sebae               | Python sebae               | animals/vertebrates/reptiles/snakes/python-sebae
+MadtsoiaBai                | madtsoia-bai               | Madtsoia bai               | animals/vertebrates/reptiles/snakes/madtsoia-bai
+AlamosaurusSanjuanensis    | alamosaurus-sanjuanensis   | Alamosaurus sanjuanensis   | animals/vertebrates/dinosaurs/sauropods/alamosaurus-sanjuanensis
+DiplodocusCarnegii         | diplodocus-carnegii        | Diplodocus carnegii        | animals/vertebrates/dinosaurs/sauropods/diplodocus-carnegii
+ApatosaurusLouisae         | apatosaurus-louisae        | Apatosaurus louisae        | animals/vertebrates/dinosaurs/sauropods/apatosaurus-louisae
+BrachiosaurusAltithorax    | brachiosaurus-altithorax   | Brachiosaurus altithorax   | animals/vertebrates/dinosaurs/sauropods/brachiosaurus-altithorax
+
+# The fern and the kelp. The fern is a generic authored fern, with no
+# science name. The kelp profile names its species as genus and
+# epithet, so that is its short name and, set with a capital and a
+# space, its science name.
+Fern                       | fern                       | -                          | plants/ferns/fern
+MacrocystisPyrifera        | macrocystis-pyrifera       | Macrocystis pyrifera       | algae/kelp/macrocystis-pyrifera
+
+# Assemblies: the propulsion catalogue's profiles, which a scene asks
+# for by name and a component. Where a profile's title gives the kind of
+# engine it is, the kind path says so; the kinds are of the title, not of
+# the geometry. The wide V12 is the V12 above, and the J58 power unit is
+# the J58's display of rotating parts, a sibling of the J58 kind.
+
+# Turboprops.
+AllisonT56                 | allison-t56                | - | machines/engines/gas-turbine/turboprop/allison-t56
+DoubleMamba                | double-mamba               | - | machines/engines/gas-turbine/turboprop/double-mamba
+EuropropTp400D6            | europrop-tp400-d6          | - | machines/engines/gas-turbine/turboprop/europrop-tp400-d6
+GarrettT76                 | garrett-t76                | - | machines/engines/gas-turbine/turboprop/garrett-t76
+GeCt79c3                   | ge-ct7-9c3                 | - | machines/engines/gas-turbine/turboprop/ge-ct7-9c3
+KuznetsovNk12PowerUnit     | kuznetsov-nk-12-power-unit | - | machines/engines/gas-turbine/turboprop/kuznetsov-nk-12-power-unit
+PrattWhitneyT34P3          | pratt-whitney-t34-p3       | - | machines/engines/gas-turbine/turboprop/pratt-whitney-t34-p3
+PwcPt6a68                  | pwc-pt6a-68                | - | machines/engines/gas-turbine/turboprop/pwc-pt6a-68
+PwcPw127g                  | pwc-pw127g                 | - | machines/engines/gas-turbine/turboprop/pwc-pw127g
+RollsRoyceAe2100d2         | rolls-royce-ae2100d2       | - | machines/engines/gas-turbine/turboprop/rolls-royce-ae2100d2
+RollsRoyceAe2100d3         | rolls-royce-ae2100d3       | - | machines/engines/gas-turbine/turboprop/rolls-royce-ae2100d3
+RollsRoyceDart             | rolls-royce-dart           | - | machines/engines/gas-turbine/turboprop/rolls-royce-dart
+RollsRoyceTyneMk22         | rolls-royce-tyne-mk22      | - | machines/engines/gas-turbine/turboprop/rolls-royce-tyne-mk22
+
+# Turboshafts.
+GeT64SeaDragonDisplay      | ge-t64-sea-dragon-display  | - | machines/engines/gas-turbine/turboshaft/ge-t64-sea-dragon-display
+GeT700401cDisplay          | ge-t700-401c-display       | - | machines/engines/gas-turbine/turboshaft/ge-t700-401c-display
+KlimovTv3117vmaDisplay     | klimov-tv3-117vma-display  | - | machines/engines/gas-turbine/turboshaft/klimov-tv3-117vma-display
+
+# Turbofans.
+F110PowerUnit              | f110-power-unit            | - | machines/engines/gas-turbine/turbofan/f110-power-unit
+F119PowerUnit              | f119-power-unit            | - | machines/engines/gas-turbine/turbofan/f119-power-unit
+F135PowerUnit              | f135-power-unit            | - | machines/engines/gas-turbine/turbofan/f135-power-unit
+GeF404Display              | ge-f404-display            | - | machines/engines/gas-turbine/turbofan/ge-f404-display
+GeGenx2bDisplay            | ge-genx-2b-display         | - | machines/engines/gas-turbine/turbofan/ge-genx-2b-display
+KlimovRd33Display          | klimov-rd-33-display       | - | machines/engines/gas-turbine/turbofan/klimov-rd-33-display
+PwaF100EagleDisplay        | pwa-f100-eagle-display     | - | machines/engines/gas-turbine/turbofan/pwa-f100-eagle-display
+PwaTf30TomcatDisplay       | pwa-tf30-tomcat-display    | - | machines/engines/gas-turbine/turbofan/pwa-tf30-tomcat-display
+PwaYf119Display            | pwa-yf119-display          | - | machines/engines/gas-turbine/turbofan/pwa-yf119-display
+RollsRoyceTrent900Display  | rolls-royce-trent-900-display | - | machines/engines/gas-turbine/turbofan/rolls-royce-trent-900-display
+SaturnAl31fDisplay         | saturn-al-31f-display      | - | machines/engines/gas-turbine/turbofan/saturn-al-31f-display
+SaturnAl41f1Display        | saturn-al-41f1-display     | - | machines/engines/gas-turbine/turbofan/saturn-al-41f1-display
+SolovievD30f6Display       | soloviev-d30f6-display     | - | machines/engines/gas-turbine/turbofan/soloviev-d30f6-display
+WilliamsF107Exhibit        | williams-f107-exhibit      | - | machines/engines/gas-turbine/turbofan/williams-f107-exhibit
+Xa102PowerUnit             | xa102-power-unit           | - | machines/engines/gas-turbine/turbofan/xa102-power-unit
+
+# Turbojets.
+J58PowerUnit               | j58-power-unit             | - | machines/engines/gas-turbine/turbojet/j58-power-unit
+Yj93PowerUnit              | yj93-power-unit            | - | machines/engines/gas-turbine/turbojet/yj93-power-unit
+DobryninVd7Display         | dobrynin-vd-7-display      | - | machines/engines/gas-turbine/turbojet/dobrynin-vd-7-display
+GeJ79Display               | ge-j79-display             | - | machines/engines/gas-turbine/turbojet/ge-j79-display
+TumanskyR15b300Display     | tumansky-r15b-300-display  | - | machines/engines/gas-turbine/turbojet/tumansky-r15b-300-display
+
+# Marine gas turbines.
+GeLm500                    | ge-lm500                   | - | machines/engines/gas-turbine/marine/ge-lm500
+GeLm1600                   | ge-lm1600                  | - | machines/engines/gas-turbine/marine/ge-lm1600
+GeLm2500                   | ge-lm2500                  | - | machines/engines/gas-turbine/marine/ge-lm2500
+GeLm2500PlusG4             | ge-lm2500-plus-g4          | - | machines/engines/gas-turbine/marine/ge-lm2500-plus-g4
+RollsRoyceMt30             | rolls-royce-mt30           | - | machines/engines/gas-turbine/marine/rolls-royce-mt30
+
+# Rocket engines.
+Xlr11Display               | xlr11-display              | - | machines/engines/rocket/xlr11-display
+Xlr99Display               | xlr99-display              | - | machines/engines/rocket/xlr99-display
+
+# Rotary engines.
+Mazda13bPowerUnit          | mazda-13b-power-unit       | - | machines/engines/rotary/mazda-13b-power-unit
+Mazda20bPowerUnit          | mazda-20b-power-unit       | - | machines/engines/rotary/mazda-20b-power-unit
+
+# Piston engines, car, motorcycle, truck, boat and rail.
+Ash73tkPowerUnit           | shvetsov-ash-73tk-power-unit | - | machines/engines/piston/shvetsov-ash-73tk-power-unit
+AutoUnionTypeCV16Display   | auto-union-type-c-v16-display | - | machines/engines/piston/auto-union-type-c-v16-display
+CaterpillarC15HemttDisplay | caterpillar-c15-hemtt-display | - | machines/engines/piston/caterpillar-c15-hemtt-display
+DesmosediciStradalePowerUnit | desmosedici-stradale-power-unit | - | machines/engines/piston/desmosedici-stradale-power-unit
+DetroitDiesel8v71PowerUnit | detroit-diesel-8v-71-power-unit | - | machines/engines/piston/detroit-diesel-8v-71-power-unit
+FiatS76FourDisplay         | fiat-s76-four-display      | - | machines/engines/piston/fiat-s76-four-display
+HondaK20c1AtomDisplay      | honda-k20c1-atom-display   | - | machines/engines/piston/honda-k20c1-atom-display
+KamazDisplay               | kamaz-740662-display       | - | machines/engines/piston/kamaz-740662-display
+MercedesF3PowerDisplay     | mercedes-f3-power-display  | - | machines/engines/piston/mercedes-f3-power-display
+MercedesOm934Display       | mercedes-om934-display     | - | machines/engines/piston/mercedes-om934-display
+MercuryQc41100             | mercury-qc4-1100           | - | machines/engines/piston/mercury-qc4-1100
+MercuryQc41550             | mercury-qc4-1550           | - | machines/engines/piston/mercury-qc4-1550
+MerlinV12PowerUnit         | merlin-v12-power-unit      | - | machines/engines/piston/merlin-v12-power-unit
+NapierDeltic               | napier-deltic              | - | machines/engines/piston/napier-deltic
+NhraTopFuel500             | nhra-top-fuel-500          | - | machines/engines/piston/nhra-top-fuel-500
+NissanL28e                 | nissan-l28e                | - | machines/engines/piston/nissan-l28e
+NissanL28et                | nissan-l28et               | - | machines/engines/piston/nissan-l28et
+NissanVr30ddtt             | nissan-vr30ddtt            | - | machines/engines/piston/nissan-vr30ddtt
+NissanVr38dettNismo        | nissan-vr38dett-nismo      | - | machines/engines/piston/nissan-vr38dett-nismo
+PaccarMx13Display          | paccar-mx13-display        | - | machines/engines/piston/paccar-mx13-display
+PackardMavisV12Display     | packard-mavis-v12-display  | - | machines/engines/piston/packard-mavis-v12-display
+Rb26dettPowerUnit          | rb26dett-power-unit        | - | machines/engines/piston/rb26dett-power-unit
+ScaniaDc13Display          | scania-dc13-display        | - | machines/engines/piston/scania-dc13-display
+ShadowChevroletV8Display   | shadow-chevrolet-v8-display | - | machines/engines/piston/shadow-chevrolet-v8-display
+Sr20detPowerUnit           | sr20det-power-unit         | - | machines/engines/piston/sr20det-power-unit
+TatraT3c928Display         | tatra-t3c928-display       | - | machines/engines/piston/tatra-t3c928-display
+Toyota1jzFse               | toyota-1jz-fse             | - | machines/engines/piston/toyota-1jz-fse
+Toyota1jzGe                | toyota-1jz-ge              | - | machines/engines/piston/toyota-1jz-ge
+Toyota1jzGte               | toyota-1jz-gte             | - | machines/engines/piston/toyota-1jz-gte
+Toyota2jzFse               | toyota-2jz-fse             | - | machines/engines/piston/toyota-2jz-fse
+Toyota2jzGe                | toyota-2jz-ge              | - | machines/engines/piston/toyota-2jz-ge
+Toyota2jzGte               | toyota-2jz-gte             | - | machines/engines/piston/toyota-2jz-gte
+
+# Civilian nuclear propulsion plants, each a train of reactor, steam
+# turbines and shaft.
+ArktikaOk900a              | arktika-ok900a             | - | machines/propulsion-plants/nuclear/arktika-ok900a
+ArktikaRitm200             | arktika-ritm200            | - | machines/propulsion-plants/nuclear/arktika-ritm200
+LeninOk150                 | lenin-ok150                | - | machines/propulsion-plants/nuclear/lenin-ok150
+LeninOk900                 | lenin-ok900                | - | machines/propulsion-plants/nuclear/lenin-ok900
+Mutsu                      | mutsu                      | - | machines/propulsion-plants/nuclear/mutsu
+NsSavannah                 | ns-savannah                | - | machines/propulsion-plants/nuclear/ns-savannah
+OttoHahn                   | otto-hahn                  | - | machines/propulsion-plants/nuclear/otto-hahn
+Sevmorput                  | sevmorput                  | - | machines/propulsion-plants/nuclear/sevmorput
+TaymyrKlt40m               | taymyr-klt40m              | - | machines/propulsion-plants/nuclear/taymyr-klt40m
+
+# Gearbox studies of the library, which a scene builds as an assembly.
+PlanetaryStageStudy        | planetary-stage-study      | - | machines/gearboxes/planetary/planetary-stage-study

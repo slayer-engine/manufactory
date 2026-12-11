@@ -1,0 +1,24 @@
+package manufacture
+
+import (
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles/pterosaurs"
+	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/thing"
+)
+
+// HatzDensityStudy makes the authored pterosaur density sculpture.
+func HatzDensityStudy(phase float64, at maths.Subspace) ([]thing.Thing, error) {
+	return hatzDensityStudy(phase, true, at)
+}
+
+// hatzDensityStudy builds the reference pterosaur density study at the selected phase.
+func hatzDensityStudy(phase float64, animated bool, at maths.Subspace) ([]thing.Thing, error) {
+	profile, _ := defaultReptileProfiles.book.Get("hatzegopteryx")
+	return hatzDensity(profile, phase, animated, at)
+}
+
+// hatzDensity constructs the study from its checked species profile and placement.
+func hatzDensity(profile reptiles.Profile, phase float64, animated bool, at maths.Subspace) ([]thing.Thing, error) {
+	return pterosaurs.NewDensity(profile, phase, animated, at)
+}
