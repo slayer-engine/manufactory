@@ -13,7 +13,7 @@ import (
 // neck polished and mirroring more. The anti-test: the old copper
 // finish, still in the book for windings, is no metal.
 func TestStillsWearMeasuredCopper(t *testing.T) {
-	const file = "../../testdata/distillery/wash-still.yaml"
+	const file = "testdata/distillery/wash-still.yaml"
 	raw, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)

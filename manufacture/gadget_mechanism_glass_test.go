@@ -30,7 +30,7 @@ const glancingDegrees = 80
 // 1.52 and with its medium, mirroring 0.043 face on and more glancing.
 // The anti-test: the cast housing finish is no pane.
 func TestWindowsWearFloatGlass(t *testing.T) {
-	const file = "../../testdata/distillery/stillhouse-glass.yaml"
+	const file = "testdata/distillery/stillhouse-glass.yaml"
 	raw, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)

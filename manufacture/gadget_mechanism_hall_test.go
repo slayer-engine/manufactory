@@ -16,11 +16,11 @@ import (
 // the wash and spirit stills that stand at them, copies of the sets'.
 const (
 	// hallFile is the hall's assembly.
-	hallFile = "../../testdata/distillery/hall/stillhouse-hall.yaml"
+	hallFile = "testdata/distillery/hall/stillhouse-hall.yaml"
 	// hallWash is the wash still of the hall's two pairs.
-	hallWash = "../../testdata/distillery/hall/wash-still.yaml"
+	hallWash = "testdata/distillery/hall/wash-still.yaml"
 	// hallSpirit is the spirit still of the hall's two pairs.
-	hallSpirit = "../../testdata/distillery/hall/spirit-still.yaml"
+	hallSpirit = "testdata/distillery/hall/spirit-still.yaml"
 )
 
 // hallCharge is what each of the hall's pots is made to hold, in cubic
@@ -103,8 +103,8 @@ func TestHallStillsStandClear(t *testing.T) {
 // 12,300 and 5,840 litres, outside the hall's charge.
 func TestHallChargeRefusesTheOldStills(t *testing.T) {
 	for _, file := range []string{
-		"../../testdata/distillery/wash-still.yaml",
-		"../../testdata/distillery/spirit-still.yaml"} {
+		"testdata/distillery/wash-still.yaml",
+		"testdata/distillery/spirit-still.yaml"} {
 		if holds := stillPotHolds(t, file); hallHolds(holds) {
 			t.Errorf("%s: %.0f litres was taken", file, holds*hallLitres)
 		}

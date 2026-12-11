@@ -106,7 +106,7 @@ func TestBoardsVaryWithinTheirSpreadBySeed(t *testing.T) {
 // hallFloorTones makes the hall's oak twice from one seed and counts the
 // floor's tones, failing if the two makings differ.
 func hallFloorTones(t *testing.T) int {
-	const file = "../../testdata/stillhouse-hall/stillhouse-hall.yaml"
+	const file = "testdata/stillhouse-hall/stillhouse-hall.yaml"
 	raw, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)
