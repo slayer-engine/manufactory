@@ -22,6 +22,12 @@ github.com/rogpeppe/go-internal v1.16.0 h1:O9DK+vNMDVGLr2BeZqmpLeMjiMNkuXfcqntWb
 github.com/rogpeppe/go-internal v1.16.0/go.mod h1:DrUVZyrJU+txYW5/1kwtXQSMFio52ZOxX7yM1VHvnxs=
 github.com/santhosh-tekuri/jsonschema/v6 v6.0.2 h1:KRzFb2m7YtdldCEkzs6KqmJw4nqEVZGK7IN2kJkjTuQ=
 github.com/santhosh-tekuri/jsonschema/v6 v6.0.2/go.mod h1:JXeL+ps8p7/KNMjDQk3TCwPpBy0wYklyWTfbkIzdIFU=
+github.com/slayer-engine/ninjafilm v0.0.0-20261211095422-7b631b2b9ad9 h1:1awp1o2YV7XG3E7zhW7yxbFC735jxDHMJYvmWJ5RUyw=
+github.com/slayer-engine/ninjafilm v0.0.0-20261211095422-7b631b2b9ad9/go.mod h1:QAy/cDru2mwxiHDlU2M2IAE9Ocx/qo0m6DbXRFhg190=
+github.com/slayer-engine/scrith v0.0.0-20261211095332-e893965f1cbc h1:Y1VkmEHmGf3KAAZjoIfg0zYbBPweb8GuuF/a6EtpvaI=
+github.com/slayer-engine/scrith v0.0.0-20261211095332-e893965f1cbc/go.mod h1:5iUGlAx7SHwX+dEcuz+gWkOF7GQRMp5YdbQcJy5a1H8=
+github.com/slayer-engine/typography v0.0.0-20261211095422-9afd357c9d4d h1:IgPQY0TniQ4enxICAkcS5CKRDd5LPckru+p/HGzFcRk=
+github.com/slayer-engine/typography v0.0.0-20261211095422-9afd357c9d4d/go.mod h1:TbH1IPUQQQD5Y2V1wAq8s0IojN9+J6lJcmFSQok0A7w=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
 go.uber.org/mock v0.6.0 h1:hyF9dfmbgIX5EfOdasqLsWD6xqpNZlXblLB/Dbnwv3Y=

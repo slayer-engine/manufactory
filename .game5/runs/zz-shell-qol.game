@@ -1,0 +1,1 @@
+shell-qol-check . :: go test -p 2 ./manufacture -run Example_preview|TestRefine|TestSlashHelp|TestSlashArtistHelp|TestTaxa|TestWatch|TestConsole|TestPreviewOrbit|TestVoxelText|TestVoxelEmoji|TestSystemEmoji|TestText|TestStatusLine|TestSketchCanAsk|TestNativeGadgetPlacement|TestOriginalEngineQuestion|TestTheFirstWordCompletes
