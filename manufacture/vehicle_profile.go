@@ -74,8 +74,9 @@ type vehiclePartSpec struct {
 	TwistDeg         float64        `yaml:"twist-deg"`
 	StartRake        [3]float64     `yaml:"start-rake"`
 	EndRake          [3]float64     `yaml:"end-rake"`
-	Coons            *warpCoonsSpec `yaml:"coons"`
-	Subtract         []warpCutSpec  `yaml:"subtract"`
+	Coons            *warpCoonsSpec    `yaml:"coons"`
+	Combine          []warpCombineSpec `yaml:"combine"`
+	Subtract         []warpCutSpec     `yaml:"subtract"`
 }
 
 type vehiclePart struct {

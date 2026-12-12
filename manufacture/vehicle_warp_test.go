@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -8,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
+	massess "github.com/slayer-engine/manufactory/assess"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/maths/strategies/scrooge"
 	"github.com/slayer-engine/scrith/scene/shape/warp"
@@ -93,12 +95,12 @@ func TestWarpVehicleProfileStagesAndPassesScroogeAndSchema(t *testing.T) {
 	if bezelSolid == nil {
 		t.Fatal("missing lamps/right/outer-bezel")
 	}
-	seatFrame, err := warp.NewMateFrame("outer-lamp", maths.V(0.098, 0, 0.022),
+	seatFrame, err := warp.NewMateFrame("outer-lamp", maths.V(0.118, 0, 0.024),
 		maths.ZAxis, maths.Up, 0.001)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if report := warp.ProbeSeat(bezelSolid, seatFrame, 0.077, 0.045); !report.OK() {
+	if report := warp.ProbeSeat(bezelSolid, seatFrame, 0.067, 0.045); !report.OK() {
 		t.Fatalf("outer tail-lamp bezel failed ProbeSeat (mount %v): %+v", lampMount.Origin, report)
 	}
 }
@@ -173,6 +175,50 @@ parts:
 	}
 	if _, err := VehicleWarpAssembly(kind); err != nil {
 		t.Fatalf("VehicleWarpAssembly: %v", err)
+	}
+
+	// Verify combine (smooth-union + mirror) and AssessVehicleWarp pipeline.
+	const combinedRecipe = `
+version: 1
+name: blended-skin-study
+paint: [0.18, 0.20, 0.22]
+trim: [0.04, 0.04, 0.04]
+parts:
+  - name: blended-body
+    shape: warp-profile
+    finish: lacquer
+    knots: [{at: [0, 0.6, 0.8], tangent: [0, 0, 1.2]}, {at: [0, 0.6, 2.0], tangent: [0, 0, 1.2]}]
+    start-profile: [0.65, 0.20, 0.08]
+    end-profile: [0.62, 0.18, 0.08]
+    combine:
+      - op: smooth-union
+        shape: warp-profile
+        mirror: true
+        smooth-radius: 0.03
+        knots: [{at: [0.58, 0.56, 1.1], tangent: [0, 0, 0.6]}, {at: [0.60, 0.56, 1.7], tangent: [0, 0, 0.6]}]
+        start-profile: [0.14, 0.14, 0.06]
+        end-profile: [0.14, 0.14, 0.06]
+    subtract:
+      - shape: warp-tube
+        mirror: true
+        start: [0.50, 0.34, 1.35]
+        end: [0.85, 0.34, 1.35]
+        start-radius: 0.34
+        end-radius: 0.34
+        smooth-radius: 0.015
+`
+	combKind, err := ReadVehicleProfile("blended-skin.yaml", []byte(combinedRecipe))
+	if err != nil {
+		t.Fatalf("ReadVehicleProfile(blended-skin): %v", err)
+	}
+	rep, err := AssessVehicleWarp(context.Background(), combKind, massess.VehicleOptions{
+		MinBendRadiusM: 0.005,
+	})
+	if err != nil {
+		t.Fatalf("AssessVehicleWarp: %v", err)
+	}
+	if rep.Family() != "vehicle-coachwork" || rep.Subject() != "blended-skin-study" {
+		t.Fatalf("unexpected report header: %q / %q", rep.Family(), rep.Subject())
 	}
 }
 

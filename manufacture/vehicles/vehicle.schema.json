@@ -101,6 +101,7 @@
         "start-rake": {"$ref": "#/$defs/point"},
         "end-rake": {"$ref": "#/$defs/point"},
         "coons": {"$ref": "#/$defs/warp-coons"},
+        "combine": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/warp-combine"}},
         "subtract": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/warp-cut"}}
       },
       "allOf": [
@@ -174,21 +175,53 @@
         "slot-arrays": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/warp-slot-array"}}
       }
     },
-    "warp-cut": {
+    "warp-combine": {
       "type": "object", "additionalProperties": false,
       "properties": {
-        "shape": {"enum": ["warp-tube", "warp-profile"]},
+        "op": {"enum": ["union", "smooth-union", "intersect", "smooth-intersect"]},
+        "shape": {"enum": ["warp-tube", "warp-sweep", "warp-profile", "warp-coons"]},
+        "mirror": {"type": "boolean"},
         "start": {"$ref": "#/$defs/point"},
         "end": {"$ref": "#/$defs/point"},
         "up": {"$ref": "#/$defs/point"},
+        "radius": {"type": "number", "exclusiveMinimum": 0},
         "start-radius": {"type": "number", "exclusiveMinimum": 0},
         "end-radius": {"type": "number", "minimum": 0},
+        "inner-start-radius": {"type": "number", "minimum": 0},
+        "inner-end-radius": {"type": "number", "minimum": 0},
+        "open-ends": {"type": "boolean"},
         "knots": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"$ref": "#/$defs/warp-knot"}},
         "start-profile": {"$ref": "#/$defs/point"},
         "end-profile": {"$ref": "#/$defs/point"},
         "twist-deg": {"type": "number", "minimum": -3600, "maximum": 3600},
         "start-rake": {"$ref": "#/$defs/point"},
         "end-rake": {"$ref": "#/$defs/point"},
+        "coons": {"$ref": "#/$defs/warp-coons"},
+        "smooth-radius": {"type": "number", "minimum": 0},
+        "feature": {"type": "string"}
+      }
+    },
+    "warp-cut": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "shape": {"enum": ["warp-tube", "warp-sweep", "warp-profile", "warp-coons"]},
+        "mirror": {"type": "boolean"},
+        "start": {"$ref": "#/$defs/point"},
+        "end": {"$ref": "#/$defs/point"},
+        "up": {"$ref": "#/$defs/point"},
+        "radius": {"type": "number", "exclusiveMinimum": 0},
+        "start-radius": {"type": "number", "exclusiveMinimum": 0},
+        "end-radius": {"type": "number", "minimum": 0},
+        "inner-start-radius": {"type": "number", "minimum": 0},
+        "inner-end-radius": {"type": "number", "minimum": 0},
+        "open-ends": {"type": "boolean"},
+        "knots": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"$ref": "#/$defs/warp-knot"}},
+        "start-profile": {"$ref": "#/$defs/point"},
+        "end-profile": {"$ref": "#/$defs/point"},
+        "twist-deg": {"type": "number", "minimum": -3600, "maximum": 3600},
+        "start-rake": {"$ref": "#/$defs/point"},
+        "end-rake": {"$ref": "#/$defs/point"},
+        "coons": {"$ref": "#/$defs/warp-coons"},
         "smooth-radius": {"type": "number", "minimum": 0},
         "feature": {"type": "string"}
       }

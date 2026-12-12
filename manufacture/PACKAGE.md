@@ -42,7 +42,8 @@ London plane at each stage of their year (`TreeStage`, `WithStage`,
 shares, colours and litter are authored, and `stageLooks` says each.
 
 `vehicle_warp.go` exposes Scrith Warp shapes (`warp-tube`, `warp-sweep`,
-`warp-profile`, `warp-coons`, `warp-wheel`, `subtract`) and Scrooge LOD
-(`VehicleWarpAssembly`) in YAML vehicle profiles validated by
-`vehicles/vehicle.schema.json`. See `doc/vehicle-assembly-prompts.md`
-and `doc/examples/bnr32-rear-quarter.yaml`.
+`warp-profile`, `warp-coons`, `warp-wheel`, `combine`, `subtract`), Scrooge LOD
+(`VehicleWarpAssembly`), and spatial assessment (`AssessVehicleWarp`, built on
+`manufactory/assess` and `scrith/assess`) in YAML vehicle profiles validated by
+`vehicles/vehicle.schema.json`. See `doc/vehicle-assembly-prompts.md` and
+`doc/examples/bnr32-rear-quarter.yaml`.

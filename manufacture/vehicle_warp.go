@@ -1,9 +1,12 @@
 package manufacture
 
 import (
+	"context"
 	"fmt"
 	"math"
 
+	massess "github.com/slayer-engine/manufactory/assess"
+	sassess "github.com/slayer-engine/scrith/assess"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/shape/warp"
 	"github.com/slayer-engine/scrith/scene/thing"
@@ -50,19 +53,49 @@ type warpCoonsSpec struct {
 	SlotArrays []warpSlotArraySpec `yaml:"slot-arrays"`
 }
 
-type warpCutSpec struct {
+type warpCombineSpec struct {
+	Op               string         `yaml:"op"`
 	Shape            string         `yaml:"shape"`
+	Mirror           bool           `yaml:"mirror"`
 	Start            [3]float64     `yaml:"start"`
 	End              [3]float64     `yaml:"end"`
 	Up               [3]float64     `yaml:"up"`
+	Radius           float64        `yaml:"radius"`
 	StartRadius      float64        `yaml:"start-radius"`
 	EndRadius        float64        `yaml:"end-radius"`
+	InnerStartRadius float64        `yaml:"inner-start-radius"`
+	InnerEndRadius   float64        `yaml:"inner-end-radius"`
+	OpenEnds         bool           `yaml:"open-ends"`
 	Knots            []warpKnotSpec `yaml:"knots"`
 	StartProfile     [3]float64     `yaml:"start-profile"`
 	EndProfile       [3]float64     `yaml:"end-profile"`
 	TwistDeg         float64        `yaml:"twist-deg"`
 	StartRake        [3]float64     `yaml:"start-rake"`
 	EndRake          [3]float64     `yaml:"end-rake"`
+	Coons            *warpCoonsSpec `yaml:"coons"`
+	SmoothRadius     float64        `yaml:"smooth-radius"`
+	Feature          string         `yaml:"feature"`
+}
+
+type warpCutSpec struct {
+	Shape            string         `yaml:"shape"`
+	Mirror           bool           `yaml:"mirror"`
+	Start            [3]float64     `yaml:"start"`
+	End              [3]float64     `yaml:"end"`
+	Up               [3]float64     `yaml:"up"`
+	Radius           float64        `yaml:"radius"`
+	StartRadius      float64        `yaml:"start-radius"`
+	EndRadius        float64        `yaml:"end-radius"`
+	InnerStartRadius float64        `yaml:"inner-start-radius"`
+	InnerEndRadius   float64        `yaml:"inner-end-radius"`
+	OpenEnds         bool           `yaml:"open-ends"`
+	Knots            []warpKnotSpec `yaml:"knots"`
+	StartProfile     [3]float64     `yaml:"start-profile"`
+	EndProfile       [3]float64     `yaml:"end-profile"`
+	TwistDeg         float64        `yaml:"twist-deg"`
+	StartRake        [3]float64     `yaml:"start-rake"`
+	EndRake          [3]float64     `yaml:"end-rake"`
+	Coons            *warpCoonsSpec `yaml:"coons"`
 	SmoothRadius     float64        `yaml:"smooth-radius"`
 	Feature          string         `yaml:"feature"`
 }
@@ -107,10 +140,101 @@ func buildWarpCurve(raw []warpKnotSpec, up [3]float64, hand float64) (*warp.Curv
 	return warp.NewCurve(knots, warpUp(up, knots[0].Tangent, hand))
 }
 
-// buildWarpSolid constructs the checked warp.Solid for a vehicle part at hand (+1/-1).
+// buildWarpSolid constructs the checked warp.Solid for a vehicle part at hand (+1/-1),
+// applying any declared combine (union/smooth-union/intersect) operations before
+// boolean subtract cuts.
 func buildWarpSolid(spec vehiclePartSpec, hand float64) (warp.Solid, error) {
-	var base warp.Solid
-	var err error
+	base, err := buildWarpPrimitive(spec, hand)
+	if err != nil {
+		return nil, err
+	}
+	for i, comb := range spec.Combine {
+		hands := []float64{hand}
+		if comb.Mirror {
+			hands = []float64{hand, -hand}
+		}
+		for _, h := range hands {
+			partSpec := vehiclePartSpec{
+				Name:             comb.Feature,
+				Shape:            comb.Shape,
+				Start:            comb.Start,
+				End:              comb.End,
+				Up:               comb.Up,
+				Radius:           comb.Radius,
+				StartRadius:      comb.StartRadius,
+				EndRadius:        comb.EndRadius,
+				InnerStartRadius: comb.InnerStartRadius,
+				InnerEndRadius:   comb.InnerEndRadius,
+				OpenEnds:         comb.OpenEnds,
+				Knots:            comb.Knots,
+				StartProfile:     comb.StartProfile,
+				EndProfile:       comb.EndProfile,
+				TwistDeg:         comb.TwistDeg,
+				StartRake:        comb.StartRake,
+				EndRake:          comb.EndRake,
+				Coons:            comb.Coons,
+			}
+			if partSpec.Name == "" {
+				partSpec.Name = spec.Name
+			}
+			if partSpec.Shape == "" {
+				partSpec.Shape = "warp-tube"
+			}
+			other, oerr := buildWarpPrimitive(partSpec, h)
+			if oerr != nil {
+				return nil, fmt.Errorf("combine %d: %w", i+1, oerr)
+			}
+			op := comb.Op
+			if op == "" {
+				if comb.SmoothRadius > 0 {
+					op = "smooth-union"
+				} else {
+					op = "union"
+				}
+			}
+			switch op {
+			case "union":
+				base, err = warp.NewUnion(base, other)
+			case "smooth-union":
+				base, err = warp.NewSmoothUnion(base, other, comb.SmoothRadius)
+			case "intersect":
+				base, err = warp.NewIntersection(base, other)
+			case "smooth-intersect":
+				base, err = warp.NewSmoothIntersection(base, other, comb.SmoothRadius)
+			default:
+				return nil, fmt.Errorf("combine %d: unsupported op %q", i+1, op)
+			}
+			if err != nil {
+				return nil, fmt.Errorf("combine %d: %w", i+1, err)
+			}
+		}
+	}
+	for i, cut := range spec.Subtract {
+		hands := []float64{hand}
+		if cut.Mirror {
+			hands = []float64{hand, -hand}
+		}
+		for _, h := range hands {
+			tool, terr := buildWarpCutter(cut, h)
+			if terr != nil {
+				return nil, fmt.Errorf("subtract %d: %w", i+1, terr)
+			}
+			feat := warp.Feature(cut.Feature)
+			if cut.SmoothRadius > 0 {
+				base, err = warp.NewSmoothDifference(base, tool, cut.SmoothRadius, feat)
+			} else {
+				base, err = warp.NewDifference(base, tool, feat)
+			}
+			if err != nil {
+				return nil, fmt.Errorf("subtract %d: %w", i+1, err)
+			}
+		}
+	}
+	return base, nil
+}
+
+// buildWarpPrimitive builds a single base Warp primitive (tube, sweep, profile, or coons).
+func buildWarpPrimitive(spec vehiclePartSpec, hand float64) (warp.Solid, error) {
 	switch spec.Shape {
 	case "warp-tube":
 		start := maths.V(spec.Start[0]*hand, spec.Start[1], spec.Start[2])
@@ -119,7 +243,7 @@ func buildWarpSolid(spec vehiclePartSpec, hand float64) (warp.Solid, error) {
 		if spec.OpenEnds {
 			ends = warp.OpenEnds
 		}
-		base, err = warp.NewTube(warp.TubeSpec{
+		return warp.NewTube(warp.TubeSpec{
 			Start:            start,
 			End:              end,
 			Up:               warpUp(spec.Up, end.Sub(start), hand),
@@ -139,7 +263,7 @@ func buildWarpSolid(spec vehiclePartSpec, hand float64) (warp.Solid, error) {
 		if spec.OpenEnds {
 			ends = warp.OpenEnds
 		}
-		base, err = warp.NewSweep(warp.SweepSpec{
+		return warp.NewSweep(warp.SweepSpec{
 			Curve:        curve,
 			OuterRadius:  spec.Radius,
 			InnerRadius:  spec.InnerStartRadius,
@@ -153,7 +277,7 @@ func buildWarpSolid(spec vehiclePartSpec, hand float64) (warp.Solid, error) {
 		}
 		startRake := maths.V(spec.StartRake[0]*hand, spec.StartRake[1], spec.StartRake[2])
 		endRake := maths.V(spec.EndRake[0]*hand, spec.EndRake[1], spec.EndRake[2])
-		base, err = warp.NewProfileSweep(warp.ProfileSweepSpec{
+		return warp.NewProfileSweep(warp.ProfileSweepSpec{
 			Curve: curve,
 			StartProfile: warp.RoundedRect{
 				HalfWidth:    spec.StartProfile[0],
@@ -171,29 +295,10 @@ func buildWarpSolid(spec vehiclePartSpec, hand float64) (warp.Solid, error) {
 			OuterFeature: warp.Feature(spec.Name),
 		})
 	case "warp-coons":
-		base, err = buildWarpCoons(spec, hand)
+		return buildWarpCoons(spec, hand)
 	default:
 		return nil, fmt.Errorf("unsupported warp shape %q", spec.Shape)
 	}
-	if err != nil {
-		return nil, err
-	}
-	for i, cut := range spec.Subtract {
-		tool, terr := buildWarpCutter(cut, hand)
-		if terr != nil {
-			return nil, fmt.Errorf("subtract %d: %w", i+1, terr)
-		}
-		feat := warp.Feature(cut.Feature)
-		if cut.SmoothRadius > 0 {
-			base, err = warp.NewSmoothDifference(base, tool, cut.SmoothRadius, feat)
-		} else {
-			base, err = warp.NewDifference(base, tool, feat)
-		}
-		if err != nil {
-			return nil, fmt.Errorf("subtract %d: %w", i+1, err)
-		}
-	}
-	return base, nil
 }
 
 // buildWarpCoons builds a checked bilinear Coons shell, reversing U on mirrored
@@ -296,44 +401,32 @@ func reverseKnots(knots []warpKnotSpec) []warpKnotSpec {
 	return out
 }
 
-// buildWarpCutter builds one boolean subtraction tool (warp-tube or warp-profile).
+// buildWarpCutter builds one boolean subtraction tool (tube, sweep, profile, or coons).
 func buildWarpCutter(cut warpCutSpec, hand float64) (warp.Solid, error) {
-	switch cut.Shape {
-	case "", "warp-tube":
-		start := maths.V(cut.Start[0]*hand, cut.Start[1], cut.Start[2])
-		end := maths.V(cut.End[0]*hand, cut.End[1], cut.End[2])
-		return warp.NewTube(warp.TubeSpec{
-			Start:       start,
-			End:         end,
-			Up:          warpUp(cut.Up, end.Sub(start), hand),
-			StartRadius: cut.StartRadius,
-			EndRadius:   cut.EndRadius,
-			Ends:        warp.ClosedEnds,
-		})
-	case "warp-profile":
-		curve, err := buildWarpCurve(cut.Knots, cut.Up, hand)
-		if err != nil {
-			return nil, err
-		}
-		return warp.NewProfileSweep(warp.ProfileSweepSpec{
-			Curve: curve,
-			StartProfile: warp.RoundedRect{
-				HalfWidth:    cut.StartProfile[0],
-				HalfHeight:   cut.StartProfile[1],
-				CornerRadius: cut.StartProfile[2],
-			},
-			EndProfile: warp.RoundedRect{
-				HalfWidth:    cut.EndProfile[0],
-				HalfHeight:   cut.EndProfile[1],
-				CornerRadius: cut.EndProfile[2],
-			},
-			Twist:     cut.TwistDeg * maths.Degree * hand,
-			StartRake: maths.V(cut.StartRake[0]*hand, cut.StartRake[1], cut.StartRake[2]),
-			EndRake:   maths.V(cut.EndRake[0]*hand, cut.EndRake[1], cut.EndRake[2]),
-		})
-	default:
-		return nil, fmt.Errorf("unsupported cutter shape %q", cut.Shape)
+	shape := cut.Shape
+	if shape == "" {
+		shape = "warp-tube"
 	}
+	return buildWarpPrimitive(vehiclePartSpec{
+		Name:             cut.Feature,
+		Shape:            shape,
+		Start:            cut.Start,
+		End:              cut.End,
+		Up:               cut.Up,
+		Radius:           cut.Radius,
+		StartRadius:      cut.StartRadius,
+		EndRadius:        cut.EndRadius,
+		InnerStartRadius: cut.InnerStartRadius,
+		InnerEndRadius:   cut.InnerEndRadius,
+		OpenEnds:         cut.OpenEnds,
+		Knots:            cut.Knots,
+		StartProfile:     cut.StartProfile,
+		EndProfile:       cut.EndProfile,
+		TwistDeg:         cut.TwistDeg,
+		StartRake:        cut.StartRake,
+		EndRake:          cut.EndRake,
+		Coons:            cut.Coons,
+	}, hand)
 }
 
 // warpWheel builds a checked, handed multi-component wheel+brake assembly
@@ -474,24 +567,42 @@ func (b *showcaseBuild) warpWheel(role slot, radius, width, dish, rate float64,
 	}
 	addChecked(capPiece, showcaseDark)
 
-	// Concave tapered forged spokes + recessed lug studs.
-	spokeOutX := out * (w * 0.78)
+	// Concave tapered flat-faced forged star blades (ProfileSweep) + recessed lug studs.
+	spokeOutX := out * (w * 0.72)
 	spokeHubX := hubFaceX - out*0.008
-	spokeR0 := r * 0.145 / math.Sqrt(float64(spokes))
-	spokeR1 := spokeR0 * 0.72
+	bladeHalfW0 := r * 0.165 / math.Sqrt(float64(spokes))
+	bladeHalfW1 := bladeHalfW0 * 0.68
+	bladeHalfD0 := math.Min(w*0.11, 0.011)
+	bladeHalfD1 := math.Min(w*0.09, 0.009)
+	bladeR0 := math.Min(bladeHalfD0*0.45, bladeHalfW0*0.35)
+	bladeR1 := math.Min(bladeHalfD1*0.45, bladeHalfW1*0.35)
 	for i := range spokes {
 		angle := fullTurn * float64(i) / float64(spokes)
 		sinA, cosA := math.Sincos(angle)
 		radial := maths.V(0, cosA, sinA)
 		p0 := radial.Scale(r * 0.19).Add(maths.V(spokeHubX, 0, 0))
-		p1 := radial.Scale(bore * 0.94).Add(maths.V(spokeOutX, 0, 0))
-		spoke, serr := warp.NewTube(warp.TubeSpec{
-			Start:        p0,
-			End:          p1,
-			Up:           maths.XAxis,
-			StartRadius:  spokeR0,
-			EndRadius:    spokeR1,
-			Ends:         warp.ClosedEnds,
+		p1 := radial.Scale(bore * 0.92).Add(maths.V(spokeOutX, 0, 0))
+		dir := p1.Sub(p0)
+		spokeCurve, cerr := warp.NewCurve([]warp.Knot{
+			{Point: p0, Tangent: dir},
+			{Point: p1, Tangent: dir},
+		}, maths.XAxis)
+		if cerr != nil {
+			b.trouble = cerr
+			return
+		}
+		spoke, serr := warp.NewProfileSweep(warp.ProfileSweepSpec{
+			Curve: spokeCurve,
+			StartProfile: warp.RoundedRect{
+				HalfWidth:    bladeHalfW0,
+				HalfHeight:   bladeHalfD0,
+				CornerRadius: bladeR0,
+			},
+			EndProfile: warp.RoundedRect{
+				HalfWidth:    bladeHalfW1,
+				HalfHeight:   bladeHalfD1,
+				CornerRadius: bladeR1,
+			},
 			OuterFeature: "forged-spoke",
 		})
 		if serr != nil {
@@ -557,4 +668,19 @@ func VehicleWarpAssembly(row Kind) (*warp.Assembly, error) {
 		Name:  profile.model,
 		Parts: parts,
 	})
+}
+
+// AssessVehicleWarp runs the shared VehicleCoachworkSuite against every Warp
+// assembly part in row, returning an immutable scrith/assess.Report so agents
+// can inspect problem areas via asm.PartsIn(f.Region.Area) and refine recursively.
+func AssessVehicleWarp(ctx context.Context, row Kind, opts massess.VehicleOptions) (sassess.Report, error) {
+	asm, err := VehicleWarpAssembly(row)
+	if err != nil {
+		return sassess.Report{}, err
+	}
+	suite, err := massess.VehicleCoachworkSuite(opts)
+	if err != nil {
+		return sassess.Report{}, err
+	}
+	return asm.Assess(ctx, suite)
 }
