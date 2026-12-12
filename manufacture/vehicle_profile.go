@@ -60,6 +60,22 @@ type vehiclePartSpec struct {
 	Panels        *vehiclePanels `yaml:"panels"`
 	FitCover      bool           `yaml:"fit-cover"`
 	FitOpening    *[2]int        `yaml:"fit-opening"`
+	Start            [3]float64     `yaml:"start"`
+	End              [3]float64     `yaml:"end"`
+	Up               [3]float64     `yaml:"up"`
+	StartRadius      float64        `yaml:"start-radius"`
+	EndRadius        float64        `yaml:"end-radius"`
+	InnerStartRadius float64        `yaml:"inner-start-radius"`
+	InnerEndRadius   float64        `yaml:"inner-end-radius"`
+	OpenEnds         bool           `yaml:"open-ends"`
+	Knots            []warpKnotSpec `yaml:"knots"`
+	StartProfile     [3]float64     `yaml:"start-profile"`
+	EndProfile       [3]float64     `yaml:"end-profile"`
+	TwistDeg         float64        `yaml:"twist-deg"`
+	StartRake        [3]float64     `yaml:"start-rake"`
+	EndRake          [3]float64     `yaml:"end-rake"`
+	Coons            *warpCoonsSpec `yaml:"coons"`
+	Subtract         []warpCutSpec  `yaml:"subtract"`
 }
 
 type vehiclePart struct {
@@ -84,9 +100,10 @@ type vehicleProfile struct {
 }
 
 var vehicleMaterials = map[string]slot{
-	"": showcaseBody, "body": showcaseBody, "trim": showcaseAccent, "rubber": showcaseRubber,
-	"metal": showcaseMetal, "dark": showcaseDark, "glass": showcaseGlass,
-	"exhaust": showcaseHot, "brass": showcaseBrass,
+	"": showcaseBody, "body": showcaseBody, "lacquer": showcaseLacquer, "trim": showcaseAccent,
+	"rubber": showcaseRubber, "metal": showcaseMetal, "dark": showcaseDark, "glass": showcaseGlass,
+	"exhaust": showcaseHot, "brass": showcaseBrass, "ruby": showcaseRuby,
+	"amber": showcaseAmber, "chrome": showcaseChrome, "gunmetal": showcaseGunmetal,
 }
 
 //go:embed vehicles/*.yaml
@@ -348,7 +365,8 @@ func (row *vehicleProfile) add(spec vehiclePartSpec) error {
 			}
 			item.frame = socket.frame(hand).Within(parent)
 			local := bounds
-			if hand < 0 && (spec.Shape == "foil" || spec.Shape == "beam" || spec.Shape == "duct-loft") {
+			if hand < 0 && (spec.Shape == "foil" || spec.Shape == "beam" || spec.Shape == "duct-loft" ||
+				(isWarpShape(spec.Shape) && spec.Shape != "warp-wheel")) {
 				local.Min.X, local.Max.X = -bounds.Max.X, -bounds.Min.X
 			}
 			placed := transformed(local, item.frame)
@@ -420,6 +438,16 @@ func (item *vehiclePart) localBounds() (maths.Box, error) {
 		loft, bounds, err := readVehicleDuct(spec.Sections)
 		item.duct = loft
 		return bounds, err
+	case "warp-tube", "warp-sweep", "warp-profile", "warp-coons":
+		solid, err := buildWarpSolid(spec, 1)
+		if err != nil {
+			return maths.Box{}, err
+		}
+		return solid.Bounds(), nil
+	case "warp-wheel":
+		if vehicleDims(x, y) && z >= 0 && z < y*0.45 && spec.Count >= 1 && spec.Count <= 48 {
+			return vehicleCentred(.52*y, x*math.Sqrt2, x*math.Sqrt2), nil
+		}
 	case "stock":
 		if _, ok := vehicleRows()[spec.Stock]; ok {
 			return maths.Box{}, fmt.Errorf("stock needs an installed component kind")

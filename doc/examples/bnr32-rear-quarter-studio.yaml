@@ -1,0 +1,64 @@
+$schema: https://github.com/janearc/slayer/schemas/ecosystem-v2.json
+scene:
+  name: "Nissan Skyline GT-R (BNR32) Rear-Quarter Assembly Study"
+  setting: space
+  light: none
+  seed: 1
+  film: {width: 1200, height: 675, rays: 4, wide: 32, exposure: 1.35}
+  cameras:
+    hero:
+      title: "BNR32 rear-quarter hero study (fender blister, hollow tail lamp, spoiler, 5-spoke arch)"
+      location: {at: [2.50, -4.55, 0.94]}
+      orientation: {look_at: [-0.02, -1.62, 0.62]}
+    detail:
+      title: "BNR32 rear-quarter detail (socket bore, spoiler air gap, shutlines, forged wheel dish)"
+      location: {at: [1.85, -3.45, 0.92]}
+      orientation: {look_at: [0.54, -1.72, 0.64]}
+    rear:
+      title: "BNR32 straight rear inspection"
+      location: {at: [0.0, -4.60, 0.76]}
+      orientation: {look_at: [0.0, -2.0, 0.68]}
+  recipes:
+    bnr32:
+      vehicle:
+        file: bnr32-rear-quarter.yaml
+  set:
+    things:
+      car: {recipe: bnr32, seed: 1, complexity: quick, east: 0, north: 0}
+  world:
+    unit: 1
+    materials:
+      floor:
+        colour: {srgb_linear: [0.22, 0.24, 0.265]}
+        source: eye
+      softbox:
+        colour: {srgb_linear: [1.0, 1.0, 1.0]}
+        glow: {srgb_linear: [4.2, 4.35, 4.6]}
+        source: eye
+    boxes:
+      ground:
+        material: floor
+        middle: [0, 0, -0.5]
+        size: [140, 140, 1]
+        source: eye
+      # Overhead studio softbox strip aligned to cast a crisp highlight ribbon
+      # across the rear quarter haunch, shoulder shelf, C-pillar, and spoiler.
+      softbox-haunch:
+        material: softbox
+        middle: [-1.2, 0.5, 4.2]
+        size: [3.2, 7.0, 0.04]
+        source: eye
+      softbox-flank:
+        material: softbox
+        middle: [3.8, -1.0, 2.35]
+        size: [0.04, 6.5, 0.65]
+        source: eye
+    suns:
+      key: {toward: [-0.9, 1.4, 2.3], colour: {srgb_linear: [2.25, 2.18, 2.08]}, source: eye}
+      fill: {toward: [1.6, -1.2, 2.4], colour: {srgb_linear: [1.25, 1.32, 1.45]}, source: eye}
+      rim: {toward: [-1.6, -1.8, 1.2], colour: {srgb_linear: [0.85, 0.90, 1.02]}, source: eye}
+    sky:
+      horizon: {srgb_linear: [0.20, 0.22, 0.245]}
+      zenith: {srgb_linear: [0.28, 0.30, 0.335]}
+      ground: {srgb_linear: [0.18, 0.20, 0.225]}
+      source: eye

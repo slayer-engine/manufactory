@@ -20,6 +20,11 @@ const (
 	showcaseBrass
 	showcasePanelSeam
 	showcaseTrimSeam
+	showcaseRuby
+	showcaseAmber
+	showcaseChrome
+	showcaseGunmetal
+	showcaseLacquer
 )
 
 // vehicleFinishes maps material slots to finishes shared by the vehicle’s components.
@@ -35,6 +40,11 @@ func vehicleFinishes(paint, trim maths.Light) looks {
 		showcasePanelSeam: {Name: "vehicle panel seams", Colour: paint.Scale(.82), Gloss: .31},
 		showcaseTrimSeam:  {Name: "vehicle trim seams", Colour: trim.Scale(.82), Gloss: .30},
 		showcaseBrass:     {Name: "brass fittings", Colour: maths.RGB(.70, .45, .12), Gloss: .47},
+		showcaseRuby:      {Name: "ruby optical lens", Colour: maths.RGB(.38, .010, .012), Gloss: .74},
+		showcaseAmber:     {Name: "amber optical lens", Colour: maths.RGB(.62, .20, .015), Gloss: .68},
+		showcaseChrome:    {Name: "chrome reflector", Colour: maths.Grey(.76), Gloss: .88},
+		showcaseGunmetal:  {Name: "forged gunmetal alloy", Colour: maths.RGB(.24, .25, .27), Gloss: .56},
+		showcaseLacquer:   {Name: "automotive clearcoat lacquer", Colour: paint, Gloss: .78},
 	}
 }
 
@@ -199,6 +209,25 @@ func (item vehiclePart) draw(b *showcaseBuild) {
 		b.add(loft, maths.Local(), item.finish)
 	case "rotor":
 		b.rotor(item.finish, maths.Local(), x, y, z, spec.Count, item.rate(.37))
+	case "warp-tube", "warp-sweep", "warp-profile", "warp-coons":
+		solid, err := buildWarpSolid(spec, item.hand)
+		if err != nil {
+			b.trouble = err
+			return
+		}
+		b.object.native = append(b.object.native, thing.Thing{
+			Shape:    solid,
+			Material: b.object.dressed[item.finish],
+			Motion:   thing.Still(maths.Local()),
+		})
+	case "warp-wheel":
+		outSign := item.hand
+		if item.frame.Origin.X < -1e-6 {
+			outSign = -1
+		} else if item.frame.Origin.X > 1e-6 {
+			outSign = 1
+		}
+		b.warpWheel(item.finish, x, y, z, item.rate(.22/x), spec.Count, outSign)
 	}
 }
 

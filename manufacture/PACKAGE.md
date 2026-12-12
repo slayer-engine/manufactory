@@ -40,3 +40,9 @@ says the numbers in the rows are fiction unless a row says otherwise.
 London plane at each stage of their year (`TreeStage`, `WithStage`,
 `StagedTree`). A stage an old kind drew is that kind; the new stages'
 shares, colours and litter are authored, and `stageLooks` says each.
+
+`vehicle_warp.go` exposes Scrith Warp shapes (`warp-tube`, `warp-sweep`,
+`warp-profile`, `warp-coons`, `warp-wheel`, `subtract`) and Scrooge LOD
+(`VehicleWarpAssembly`) in YAML vehicle profiles validated by
+`vehicles/vehicle.schema.json`. See `doc/vehicle-assembly-prompts.md`
+and `doc/examples/bnr32-rear-quarter.yaml`.
