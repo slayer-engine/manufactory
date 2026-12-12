@@ -1,0 +1,58 @@
+"$schema": https://github.com/janearc/slayer/schemas/ecosystem-v2.json
+# The manufactory's banner: three of its most detailed things afloat among
+# stars. Webb, the most measured of its spacecraft (2,120 pieces), with its
+# gold primary turned to the camera; a Yoshino cherry in flower (330,662
+# pieces); a jacaranda in flower (765,347 pieces). The set's axes are east,
+# north, up; the camera is north of Webb, looking south at its mirror.
+scene:
+  name: manufactory banner
+  seed: 5
+  setting: space
+  light: none
+  set:
+    things:
+      webb:
+        kind: webb
+        seed: 5
+        complexity: demo
+        position:
+          east: {value: 0, unit: m}
+          north: {value: 0, unit: m}
+          up: {value: 0, unit: m}
+      cherry:
+        kind: yoshino-cherry
+        seed: 5
+        complexity: quick
+        position:
+          east: {value: -15, unit: m}
+          north: {value: 3, unit: m}
+          up: {value: -3, unit: m}
+      jacaranda:
+        kind: jacaranda
+        seed: 5
+        complexity: quick
+        position:
+          east: {value: -20, unit: m}
+          north: {value: -12, unit: m}
+          up: {value: -3, unit: m}
+  film:
+    width: 1300
+    height: 800
+    rays: 3
+    exposure: 1
+    wide: 42
+  cameras:
+    view:
+      location: {at: [-10, 30, 50]}
+      orientation: {look_at: [-3.5, -2.2, 0]}
+  world:
+    unit: 1
+    sky:
+      stars: {seed: 29, share: 0.012, size: 0.35, bright: 0.8}
+      source: eye
+    suns:
+      key: {toward: [-1, -2, 2], colour: {srgb_linear: [2.4, 2.3, 2.1]}, source: eye}
+      rim: {toward: [1, 2, 2], colour: {srgb_linear: [2.0, 1.9, 1.8]}, source: eye}
+      fill: {toward: [-2, 1, 0.5], colour: {srgb_linear: [0.9, 0.55, 0.95]}, source: eye}
+    floods:
+      room: {colour: {srgb_linear: [0.9, 0.86, 0.9]}, strength: 1, source: eye}

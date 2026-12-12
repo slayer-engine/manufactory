@@ -20,3 +20,8 @@ allow manufacture/cities/towersurface.go words
 allow manufacture/cities/villagehouse.go words
 allow manufacture/gargoyle.go words
 allow manufacture/towergargoyle.go words
+
+# The catalogue's gargoyles are carved in concrete, and its J58 stand is
+# not drawn in it: the material, not the buzzword.
+allow catalogue/groups/gargoyles.md words
+allow catalogue/groups/gadgets.md words
