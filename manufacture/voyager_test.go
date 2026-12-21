@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -62,6 +64,16 @@ func firstFailingPart(one good, material slot) string {
 	return "no part"
 }
 
+// TestVoyagerIsAMultiSubsystemModel
+//
+//	tests: voyager
+//	behaviour: voyager is a multi subsystem model
+//	ft:id=manufacture.voyager.voyager_is_a_multi_subsystem_model
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVoyagerIsAMultiSubsystemModel(t *testing.T) {
 	one, _ := voyagerTwins(t)
 	least := int(voyagerTestNumber(t, "least-parts"))
@@ -75,6 +87,16 @@ func TestVoyagerIsAMultiSubsystemModel(t *testing.T) {
 	}
 }
 
+// TestVoyagerTwinsDoNotDiverge
+//
+//	tests: voyager
+//	behaviour: voyager twins do not diverge
+//	ft:id=manufacture.voyager.voyager_twins_do_not_diverge
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVoyagerTwinsDoNotDiverge(t *testing.T) {
 	one, two := voyagerTwins(t)
 	if !reflect.DeepEqual(one.skins(), two.skins()) ||
@@ -83,6 +105,16 @@ func TestVoyagerTwinsDoNotDiverge(t *testing.T) {
 	}
 }
 
+// TestEveryVoyagerMaterialIsAValidSceneMesh
+//
+//	tests: voyager
+//	behaviour: every voyager material is a valid scene mesh
+//	ft:id=manufacture.voyager.every_voyager_material_is_a_valid_scene_mesh
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryVoyagerMaterialIsAValidSceneMesh(t *testing.T) {
 	one, _ := voyagerTwins(t)
 	for material, skin := range one.skins() {
@@ -94,6 +126,16 @@ func TestEveryVoyagerMaterialIsAValidSceneMesh(t *testing.T) {
 	}
 }
 
+// TestVoyagerDemoKeepsItsAssemblyUnderTheFaceLimit
+//
+//	tests: voyager
+//	behaviour: voyager demo keeps its assembly under the face limit
+//	ft:id=manufacture.voyager.voyager_demo_keeps_its_assembly_under_the_face_limit
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVoyagerDemoKeepsItsAssemblyUnderTheFaceLimit(t *testing.T) {
 	one, _ := voyagerTwins(t)
 	row, err := kindNamed("voyager-1")
@@ -115,6 +157,16 @@ func TestVoyagerDemoKeepsItsAssemblyUnderTheFaceLimit(t *testing.T) {
 	}
 }
 
+// TestVoyagerSourceDimensionsArePresent
+//
+//	tests: voyager
+//	behaviour: voyager source dimensions are present
+//	ft:id=manufacture.voyager.voyager_source_dimensions_are_present
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVoyagerSourceDimensionsArePresent(t *testing.T) {
 	for _, name := range []string{
 		"voyager-hga-diameter-metres",
@@ -130,6 +182,16 @@ func TestVoyagerSourceDimensionsArePresent(t *testing.T) {
 	}
 }
 
+// TestVoyagerBookAndLooksAreWhole
+//
+//	tests: voyager
+//	behaviour: voyager book and looks are whole
+//	ft:id=manufacture.voyager.voyager_book_and_looks_are_whole
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVoyagerBookAndLooksAreWhole(t *testing.T) {
 	if voyagerBookError != nil {
 		t.Errorf("the Voyager book is broken: %v", voyagerBookError)
@@ -139,6 +201,16 @@ func TestVoyagerBookAndLooksAreWhole(t *testing.T) {
 	}
 }
 
+// TestVoyagerAsksForEveryNameItsBookHolds
+//
+//	tests: voyager
+//	behaviour: voyager asks for every name its book holds
+//	ft:id=manufacture.voyager.voyager_asks_for_every_name_its_book_holds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVoyagerAsksForEveryNameItsBookHolds(t *testing.T) {
 	seeded := voyagerSeed(t)
 	if _, err := (voyagerMaker{}).madeAt(seeded, "quick"); err != nil {
@@ -146,6 +218,16 @@ func TestVoyagerAsksForEveryNameItsBookHolds(t *testing.T) {
 	}
 }
 
+// TestAVoyagerWithNoSeedIsRefused
+//
+//	tests: voyager
+//	behaviour: a voyager with no seed is refused
+//	ft:id=manufacture.voyager.a_voyager_with_no_seed_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAVoyagerWithNoSeedIsRefused(t *testing.T) {
 	_, err := (voyagerMaker{}).made(seed{})
 	if !errors.Is(err, errGood) {

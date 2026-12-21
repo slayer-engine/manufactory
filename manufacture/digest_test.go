@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -45,6 +47,15 @@ func facing(way maths.Vec) []maths.Vec { return []maths.Vec{way, way, way} }
 
 // TestDigestSeesAMaterialFieldThatDiffers checks that two objects that
 // differ in one field of their material, and in nothing else, differ.
+//
+//	tests: digest
+//	behaviour: digest sees a material field that differs
+//	ft:id=manufacture.digest.digest_sees_a_material_field_that_differs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDigestSeesAMaterialFieldThatDiffers(t *testing.T) {
 	subsurface, err := thing.NewSubsurface(thing.SubsurfaceProfile{
 		Radius: [3]float64{.01, .02, .03}, Share: .3})
@@ -73,6 +84,15 @@ func TestDigestSeesAMaterialFieldThatDiffers(t *testing.T) {
 
 // TestDigestOfTheSameObjectIsTheSame is the anti-test of the one above: two
 // objects made alike, in separate allocations, have one digest.
+//
+//	tests: digest
+//	behaviour: digest of the same object is the same
+//	ft:id=manufacture.digest.digest_of_the_same_object_is_the_same
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDigestOfTheSameObjectIsTheSame(t *testing.T) {
 	first := digestOf(digestMaterial(), digestTube(1, .1, 2))
 	second := digestOf(digestMaterial(), digestTube(1, .1, 2))
@@ -83,6 +103,15 @@ func TestDigestOfTheSameObjectIsTheSame(t *testing.T) {
 
 // TestDigestSeesWhatAMeshHolds checks that the normals and the smoothness
 // of a mesh are part of its digest.
+//
+//	tests: digest
+//	behaviour: digest sees what a mesh holds
+//	ft:id=manufacture.digest.digest_sees_what_a_mesh_holds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDigestSeesWhatAMeshHolds(t *testing.T) {
 	up, down := maths.V(0, 0, 1), maths.V(0, 0, -1)
 	flat := digestOf(digestMaterial(), digestTriangle(t, nil, false))
@@ -101,6 +130,15 @@ func TestDigestSeesWhatAMeshHolds(t *testing.T) {
 
 // TestDigestSeesAShapeByEveryField checks that a shape that is no mesh is
 // read by its fields and not by its bounds alone.
+//
+//	tests: digest
+//	behaviour: digest sees a shape by every field
+//	ft:id=manufacture.digest.digest_sees_a_shape_by_every_field
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDigestSeesAShapeByEveryField(t *testing.T) {
 	look := digestMaterial()
 	thick := digestOf(look, digestTube(1, .2, 2))
@@ -114,6 +152,15 @@ func TestDigestSeesAShapeByEveryField(t *testing.T) {
 
 // TestDigestOfNilBoxedDoesNotPanic checks that a digest and a line take a
 // nil count, and say what they say with a count that is not nil.
+//
+//	tests: digest
+//	behaviour: digest of nil boxed does not panic
+//	ft:id=manufacture.digest.digest_of_nil_boxed_does_not_panic
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDigestOfNilBoxedDoesNotPanic(t *testing.T) {
 	made := []thing.Thing{{Shape: digestTube(1, .1, 2),
 		Material: digestMaterial()}}
@@ -138,6 +185,15 @@ type digestHolder struct {
 
 // TestDigestCountsWhatItCannotRead checks that a function is counted in
 // boxed and written as there, and that a pointer back to itself ends.
+//
+//	tests: digest
+//	behaviour: digest counts what it cannot read
+//	ft:id=manufacture.digest.digest_counts_what_it_cannot_read
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDigestCountsWhatItCannotRead(t *testing.T) {
 	held := &digestHolder{Act: func() {}}
 	held.Next = held
@@ -159,6 +215,15 @@ func (discard) Write(bytes []byte) (int, error) { return len(bytes), nil }
 // TestDigestIsTheSameWhetherATreeIsBuilt checks that the tree a mesh builds
 // when it is first hit, which is made and not authored, is not in its
 // digest.
+//
+//	tests: digest
+//	behaviour: digest is the same whether a tree is built
+//	ft:id=manufacture.digest.digest_is_the_same_whether_a_tree_is_built
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDigestIsTheSameWhetherATreeIsBuilt(t *testing.T) {
 	corners := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0),
 		maths.V(0, 1, 0)}
@@ -183,6 +248,15 @@ func TestDigestIsTheSameWhetherATreeIsBuilt(t *testing.T) {
 
 // TestReadFieldsNameFieldsThatAreThere checks that every field a read set
 // names is in its type, so that a renamed field is not silently skipped.
+//
+//	tests: digest
+//	behaviour: read fields name fields that are there
+//	ft:id=manufacture.digest.read_fields_name_fields_that_are_there
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReadFieldsNameFieldsThatAreThere(t *testing.T) {
 	for kind, set := range readFields {
 		for _, name := range append(set.data, set.present...) {
@@ -195,6 +269,15 @@ func TestReadFieldsNameFieldsThatAreThere(t *testing.T) {
 
 // TestAFieldNotInTheReadSetIsNotNamedAsThere is the anti-test of the check
 // above: a name that is not a field is not found.
+//
+//	tests: digest
+//	behaviour: a field not in the read set is not named as there
+//	ft:id=manufacture.digest.a_field_not_in_the_read_set_is_not_named_as_there
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFieldNotInTheReadSetIsNotNamedAsThere(t *testing.T) {
 	kind := reflect.TypeFor[shape.Mesh]()
 	if _, found := kind.FieldByName("tree"); found {
@@ -204,6 +287,15 @@ func TestAFieldNotInTheReadSetIsNotNamedAsThere(t *testing.T) {
 
 // TestDigestReplaysSharedMeshBytes checks that shared and independent meshes
 // have the same encoding while their individual placements still count.
+//
+//	tests: digest
+//	behaviour: digest replays shared mesh bytes
+//	ft:id=manufacture.digest.digest_replays_shared_mesh_bytes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDigestReplaysSharedMeshBytes(t *testing.T) {
 	triangle := digestTriangle(t, nil, false)
 	members := []shape.MeshMember{

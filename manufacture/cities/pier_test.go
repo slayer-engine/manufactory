@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -27,6 +29,16 @@ func drawnPier(t *testing.T, seed Seed) []Rendered {
 	return drawn
 }
 
+// TestAPiersDeckStandsOverTheSeaAndItsPilesGoBelowIt
+//
+//	tests: pier
+//	behaviour: a piers deck stands over the sea and its piles go below it
+//	ft:id=manufacture.pier.a_piers_deck_stands_over_the_sea_and_its_piles_go_below_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPiersDeckStandsOverTheSeaAndItsPilesGoBelowIt(t *testing.T) {
 	drawing := drawerOf(t, pierCulture, 1)
 	height := drawing.fixed("deck-height")
@@ -57,6 +69,16 @@ func TestAPiersDeckStandsOverTheSeaAndItsPilesGoBelowIt(t *testing.T) {
 	}
 }
 
+// TestAPiersShedStandsOnItsDeckWithTheApronClear
+//
+//	tests: pier
+//	behaviour: a piers shed stands on its deck with the apron clear
+//	ft:id=manufacture.pier.a_piers_shed_stands_on_its_deck_with_the_apron_clear
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPiersShedStandsOnItsDeckWithTheApronClear(t *testing.T) {
 	apron := drawerOf(t, pierCulture, 1).fixed("shed-apron")
 	for seed := range Seed(pierSeeds) {
@@ -79,6 +101,16 @@ func TestAPiersShedStandsOnItsDeckWithTheApronClear(t *testing.T) {
 	}
 }
 
+// TestPiersDifferBySeedAndRepeatBySeed
+//
+//	tests: pier
+//	behaviour: piers differ by seed and repeat by seed
+//	ft:id=manufacture.pier.piers_differ_by_seed_and_repeat_by_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPiersDifferBySeedAndRepeatBySeed(t *testing.T) {
 	first, err := Pier(1)
 	if err != nil {

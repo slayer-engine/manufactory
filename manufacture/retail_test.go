@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -39,6 +41,15 @@ func retailBroken(t *testing.T, change func(*retailBook)) error {
 
 // The data read as shipped is whole, and has the units the brief asks
 // for.
+//
+//	tests: retail
+//	behaviour: retail data is whole
+//	ft:id=manufacture.retail.retail_data_is_whole
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailDataIsWhole(t *testing.T) {
 	if retailBookError != nil {
 		t.Fatal(retailBookError)
@@ -52,6 +63,15 @@ func TestRetailDataIsWhole(t *testing.T) {
 }
 
 // The kinds are in the table under their names.
+//
+//	tests: retail
+//	behaviour: frontage kinds are registered
+//	ft:id=manufacture.retail.frontage_kinds_are_registered
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageKindsAreRegistered(t *testing.T) {
 	for _, name := range []string{"frontage", "frontage-one", "frontage-ramen",
 		"frontage-dive", "retail-block"} {
@@ -63,6 +83,15 @@ func TestFrontageKindsAreRegistered(t *testing.T) {
 
 // A run has as many units as the data says, and no two of a kind stand
 // side by side, over many seeds.
+//
+//	tests: retail
+//	behaviour: frontage neighbours differ
+//	ft:id=manufacture.retail.frontage_neighbours_differ
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageNeighboursDiffer(t *testing.T) {
 	for number := range uint64(retailSeeds) {
 		names, err := FrontageUnits(number)
@@ -82,6 +111,15 @@ func TestFrontageNeighboursDiffer(t *testing.T) {
 }
 
 // The same seed draws the same run, and the same faces.
+//
+//	tests: retail
+//	behaviour: frontage is the same for a seed
+//	ft:id=manufacture.retail.frontage_is_the_same_for_a_seed
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageIsTheSameForASeed(t *testing.T) {
 	first, err := frontageRow{}.madeAt(Sow(17), "demo")
 	if err != nil {
@@ -98,6 +136,15 @@ func TestFrontageIsTheSameForASeed(t *testing.T) {
 
 // More detail is more faces: a lit opening, then its counter and door,
 // then its stools and bowls.
+//
+//	tests: retail
+//	behaviour: frontage detail grows
+//	ft:id=manufacture.retail.frontage_detail_grows
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageDetailGrows(t *testing.T) {
 	rows := map[string]frontageRow{"frontage-ramen": {only: "ramen"},
 		"frontage-dive": {only: "dive"}, "frontage": {}}
@@ -121,6 +168,15 @@ func TestFrontageDetailGrows(t *testing.T) {
 // Every unit that has a room throws light, so that the pavement is lit
 // by what is inside, and none has more lamps than the budget, at any
 // level, over many seeds.
+//
+//	tests: retail
+//	behaviour: frontage units are lit
+//	ft:id=manufacture.retail.frontage_units_are_lit
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageUnitsAreLit(t *testing.T) {
 	for _, name := range retailBookRead.unitNames() {
 		for number := range uint64(retailSeeds) {
@@ -139,6 +195,15 @@ func TestFrontageUnitsAreLit(t *testing.T) {
 // Nothing a unit draws, stickers and props included, stands past its own
 // width: a prop never leans into its neighbour, however wide the seed
 // draws the unit.
+//
+//	tests: retail
+//	behaviour: frontage units stay in their bays
+//	ft:id=manufacture.retail.frontage_units_stay_in_their_bays
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageUnitsStayInTheirBays(t *testing.T) {
 	for _, name := range retailBookRead.unitNames() {
 		for number := range uint64(retailSeeds) {
@@ -163,6 +228,15 @@ func TestFrontageUnitsStayInTheirBays(t *testing.T) {
 
 // A sign slot lies in the unit it belongs to, and only a unit with a
 // sign has one, in order along the front.
+//
+//	tests: retail
+//	behaviour: frontage slots lie in their units
+//	ft:id=manufacture.retail.frontage_slots_lie_in_their_units
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageSlotsLieInTheirUnits(t *testing.T) {
 	for number := range uint64(retailSeeds) {
 		names, err := FrontageUnits(number)
@@ -206,6 +280,15 @@ func TestFrontageSlotsLieInTheirUnits(t *testing.T) {
 
 // A level that is not drawn is refused, and so is the clumps level the
 // city has and a frontage does not.
+//
+//	tests: retail
+//	behaviour: frontage refuses an unknown level
+//	ft:id=manufacture.retail.frontage_refuses_an_unknown_level
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageRefusesAnUnknownLevel(t *testing.T) {
 	for _, detail := range []string{"clumps", "street", "demo "} {
 		if _, err := (frontageRow{}).madeAt(Sow(1), detail); err == nil {
@@ -215,6 +298,15 @@ func TestFrontageRefusesAnUnknownLevel(t *testing.T) {
 }
 
 // A seed that was not sown makes nothing.
+//
+//	tests: retail
+//	behaviour: frontage refuses an unsown seed
+//	ft:id=manufacture.retail.frontage_refuses_an_unsown_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageRefusesAnUnsownSeed(t *testing.T) {
 	if _, err := (frontageRow{}).madeAt(seed{}, "quick"); !errors.Is(err,
 		errGood) {
@@ -224,6 +316,15 @@ func TestFrontageRefusesAnUnsownSeed(t *testing.T) {
 
 // A unit type the data does not have is refused, and the refusal says
 // which there are.
+//
+//	tests: retail
+//	behaviour: frontage refuses an unknown unit
+//	ft:id=manufacture.retail.frontage_refuses_an_unknown_unit
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageRefusesAnUnknownUnit(t *testing.T) {
 	_, err := frontageRow{only: "sushi"}.units(Sow(1))
 	if err == nil || !strings.Contains(err.Error(), "ramen") {
@@ -233,6 +334,15 @@ func TestFrontageRefusesAnUnknownUnit(t *testing.T) {
 
 // A unit that may be drawn at more than one width is drawn at more than
 // one, over many seeds, and one that may not is always its own.
+//
+//	tests: retail
+//	behaviour: retail units vary in width
+//	ft:id=manufacture.retail.retail_units_vary_in_width
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailUnitsVaryInWidth(t *testing.T) {
 	for _, name := range retailBookRead.unitNames() {
 		unit := retailBookRead.Units[name]
@@ -254,6 +364,15 @@ func TestRetailUnitsVaryInWidth(t *testing.T) {
 
 // Twenty ramen counters from twenty seeds are twenty places: no two are
 // the same in width, colours, options and faces together.
+//
+//	tests: retail
+//	behaviour: retail ramen counters differ
+//	ft:id=manufacture.retail.retail_ramen_counters_differ
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailRamenCountersDiffer(t *testing.T) {
 	seen := map[string]bool{}
 	for number := range uint64(retailSeeds) {
@@ -275,6 +394,15 @@ func TestRetailRamenCountersDiffer(t *testing.T) {
 
 // A palette's pick is one of its materials, and every palette is picked
 // from, over many seeds.
+//
+//	tests: retail
+//	behaviour: retail palettes pick their own
+//	ft:id=manufacture.retail.retail_palettes_pick_their_own
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailPalettesPickTheirOwn(t *testing.T) {
 	for number := range uint64(retailSeeds) {
 		builder, err := frontageRow{only: "ramen"}.built(Sow(number), "hull")
@@ -292,6 +420,15 @@ func TestRetailPalettesPickTheirOwn(t *testing.T) {
 
 // An option the unit is too narrow for is not offered: a vending unit of
 // one bay has no third machine.
+//
+//	tests: retail
+//	behaviour: retail options ask for their bays
+//	ft:id=manufacture.retail.retail_options_ask_for_their_bays
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailOptionsAskForTheirBays(t *testing.T) {
 	builder := &retailBuilder{book: retailBookRead,
 		width: retailUnitWidth("vending")}
@@ -310,6 +447,15 @@ func TestRetailOptionsAskForTheirBays(t *testing.T) {
 
 // A part carried along or filling moves as it should, and the data it
 // came from is left as it was.
+//
+//	tests: retail
+//	behaviour: retail parts slide
+//	ft:id=manufacture.retail.retail_parts_slide
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailPartsSlide(t *testing.T) {
 	box := retailPart{Material: "wood", Box: []float64{1, 0, 0, 2, 1, 1},
 		Along: retailRight}
@@ -340,6 +486,15 @@ func TestRetailPartsSlide(t *testing.T) {
 
 // A slab is a closed piece the mesh takes, of twelve faces, and a slab
 // with no thickness is refused by the data and not drawn.
+//
+//	tests: retail
+//	behaviour: retail slab is closed
+//	ft:id=manufacture.retail.retail_slab_is_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailSlabIsClosed(t *testing.T) {
 	skin := retailSlab(0, 1, 0, 0, 1, -0.4, 0.04)
 	if len(skin) != 12 {
@@ -360,6 +515,15 @@ func TestRetailSlabIsClosed(t *testing.T) {
 }
 
 // Glass is clear: a pane lets the room through.
+//
+//	tests: retail
+//	behaviour: retail glass is clear
+//	ft:id=manufacture.retail.retail_glass_is_clear
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailGlassIsClear(t *testing.T) {
 	look := retailBookRead.look("glass")
 	if look.Through != 1 || look.Index == 0 {
@@ -371,6 +535,15 @@ func TestRetailGlassIsClear(t *testing.T) {
 // A block is the building and shops at its foot: more parts than the
 // building, lights from the shops, and its front stands out past the
 // building's by the podium.
+//
+//	tests: retail
+//	behaviour: retail block stands shops on a building
+//	ft:id=manufacture.retail.retail_block_stands_shops_on_a_building
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailBlockStandsShopsOnABuilding(t *testing.T) {
 	made, err := retailBlockRow{}.madeAt(Sow(5), "quick")
 	if err != nil {
@@ -391,6 +564,15 @@ func TestRetailBlockStandsShopsOnABuilding(t *testing.T) {
 }
 
 // A block is the same for a seed.
+//
+//	tests: retail
+//	behaviour: retail block is the same for a seed
+//	ft:id=manufacture.retail.retail_block_is_the_same_for_a_seed
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailBlockIsTheSameForASeed(t *testing.T) {
 	first, err := retailBlockRow{}.madeAt(Sow(9), "hull")
 	if err != nil {
@@ -407,6 +589,15 @@ func TestRetailBlockIsTheSameForASeed(t *testing.T) {
 
 // A block's units fit along its building, and no two of a type stand
 // side by side.
+//
+//	tests: retail
+//	behaviour: retail block units fit
+//	ft:id=manufacture.retail.retail_block_units_fit
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailBlockUnitsFit(t *testing.T) {
 	for number := range uint64(retailSeeds) {
 		room := 40.0
@@ -423,6 +614,15 @@ func TestRetailBlockUnitsFit(t *testing.T) {
 
 // A unit of the pool is drawn once and shared: the same key is the same
 // unit, and its meshes are held, not drawn again.
+//
+//	tests: retail
+//	behaviour: retail prototypes are shared
+//	ft:id=manufacture.retail.retail_prototypes_are_shared
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailPrototypesAreShared(t *testing.T) {
 	first, err := retailPrototypeOf("ramen", 3, 1)
 	if err != nil {
@@ -446,6 +646,15 @@ func TestRetailPrototypesAreShared(t *testing.T) {
 
 // A block refuses a level it does not have, and a seed that was not
 // sown.
+//
+//	tests: retail
+//	behaviour: retail block refuses what it cannot make
+//	ft:id=manufacture.retail.retail_block_refuses_what_it_cannot_make
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailBlockRefusesWhatItCannotMake(t *testing.T) {
 	if _, err := (retailBlockRow{}).madeAt(Sow(1), "clumps"); err == nil {
 		t.Error("a block was made at a level it does not have")
@@ -460,6 +669,15 @@ func TestRetailBlockRefusesWhatItCannotMake(t *testing.T) {
 // made, a part outside its bays, a light with no luminance, one type of
 // unit, a run of none, a palette with nothing in it, a module nobody
 // made, a podium too shallow for a room.
+//
+//	tests: retail
+//	behaviour: retail data refuses what is broken
+//	ft:id=manufacture.retail.retail_data_refuses_what_is_broken
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailDataRefusesWhatIsBroken(t *testing.T) {
 	breaks := map[string]func(*retailBook){
 		"a wall of no look": func(book *retailBook) {
@@ -553,6 +771,15 @@ func TestRetailDataRefusesWhatIsBroken(t *testing.T) {
 }
 
 // Unknown words in the data are refused, not ignored.
+//
+//	tests: retail
+//	behaviour: retail data refuses an unknown field
+//	ft:id=manufacture.retail.retail_data_refuses_an_unknown_field
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailDataRefusesAnUnknownField(t *testing.T) {
 	raw := append([]byte("verandas: 3\n"), retailUnitsData...)
 	if _, err := readRetailBook(raw); err == nil {

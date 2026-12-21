@@ -1,0 +1,83 @@
+version: 1
+name: triton-7500-3
+paint: [0.95,0.78,0.12]
+trim: [0.14,0.16,0.20]
+mounts:
+  installation/power: {at: [0,0.0,0.6]}
+power-units:
+  - {kind: williams-f107-exhibit, count: 1}
+bays:
+  - {name: power, host-mount: installation/power, guest: williams-f107-exhibit, guest-mount: mount, min: [-0.45,-0.45,-0.65], max: [0.45,0.45,0.65], wall: 0.03, clearance: 0.01, display-scale: 0.42}
+parts:
+  # Sculpted yellow syntactic-foam aft deck/collar cradling the panoramic
+  # acrylic pressure sphere.
+  - name: hull/aft-collar
+    shape: warp-profile
+    knots:
+      - {at: [0,0.15,-0.15], tangent: [0,0,2.20]}
+      - {at: [0,0.20,2.05], tangent: [0,0,2.20]}
+    up: [0,1,0]
+    start-profile: [1.55,1.05,0.48]
+    end-profile: [1.28,0.88,0.44]
+    subtract:
+      - shape: warp-tube
+        start: [0,0.05,-1.10]
+        end: [0,0.05,0.35]
+        start-radius: 1.02
+        end-radius: 0.96
+        smooth-radius: 0.18
+        feature: hull/bubble-seat
+  # Panoramic 3-person transmissive acrylic pressure sphere.
+  - name: hull/acrylic-sphere
+    shape: body
+    panels: {along: 4, around: 20}
+    finish: glass
+    sections:
+      - [-1.92,0.24,-0.08,0.22]
+      - [-1.62,0.74,-0.58,0.72]
+      - [-1.05,0.98,-0.82,0.96]
+      - [-0.48,0.74,-0.58,0.72]
+      - [-0.18,0.24,-0.08,0.22]
+  - name: hull/top-hatch
+    shape: duct
+    at: [0,0.96,-1.05]
+    turn-deg: [90,0,0]
+    size: [0.46,0.38,0.22]
+    count: 0
+    finish: metal
+  - name: hull/skid
+    shape: beam
+    radius: 0.085
+    mirror: true
+    finish: dark
+    points:
+      - [1.18,-0.98,-1.85]
+      - [1.18,-0.98,2.15]
+  - name: hull/skid-strut
+    shape: beam
+    radius: 0.055
+    mirror: true
+    finish: trim
+    points:
+      - [1.18,-0.98,0.45]
+      - [1.05,-0.32,0.45]
+  - name: propulsion/thruster
+    shape: duct
+    at: [1.62,0.18,1.35]
+    size: [0.28,0.21,0.58]
+    count: 5
+    mirror: true
+    finish: dark
+  - name: equipment/light-bar
+    shape: beam
+    radius: 0.032
+    finish: metal
+    points:
+      - [-0.88,1.28,-0.32]
+      - [0.88,1.28,-0.32]
+  - name: equipment/spot
+    shape: box
+    at: [0.58,1.28,-0.40]
+    size: [0.22,0.14,0.14]
+    mirror: true
+    finish: glass

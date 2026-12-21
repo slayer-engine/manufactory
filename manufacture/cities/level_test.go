@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -29,6 +31,16 @@ var testLadder = []Rung{{Level: "hull"}, {Level: "quick", Pixels: 10},
 // ahead is an eye at the origin looking down minus z.
 func ahead() strategies.Eye { return testEye(maths.Vec{}, maths.V(0, 0, -1)) }
 
+// TestALevellerTakesTheFinestRungAThingReaches
+//
+//	tests: level
+//	behaviour: a leveller takes the finest rung a thing reaches
+//	ft:id=manufacture.level.a_leveller_takes_the_finest_rung_a_thing_reaches
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALevellerTakesTheFinestRungAThingReaches(t *testing.T) {
 	leveller, err := NewLeveller(ahead(), testLadder)
 	if err != nil {
@@ -43,6 +55,16 @@ func TestALevellerTakesTheFinestRungAThingReaches(t *testing.T) {
 	}
 }
 
+// TestAThingOutOfViewIsDrawnAtTheFirstRung
+//
+//	tests: level
+//	behaviour: a thing out of view is drawn at the first rung
+//	ft:id=manufacture.level.a_thing_out_of_view_is_drawn_at_the_first_rung
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAThingOutOfViewIsDrawnAtTheFirstRung(t *testing.T) {
 	eye := ahead()
 	leveller, err := NewLeveller(eye, testLadder)
@@ -65,6 +87,16 @@ func TestAThingOutOfViewIsDrawnAtTheFirstRung(t *testing.T) {
 	}
 }
 
+// TestAConstantLevellerIsOneLevelEverywhere
+//
+//	tests: level
+//	behaviour: a constant leveller is one level everywhere
+//	ft:id=manufacture.level.a_constant_leveller_is_one_level_everywhere
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAConstantLevellerIsOneLevelEverywhere(t *testing.T) {
 	leveller := Constant("quick")
 	for _, at := range []maths.Vec{{}, maths.V(0, 0, 1e6)} {
@@ -74,6 +106,16 @@ func TestAConstantLevellerIsOneLevelEverywhere(t *testing.T) {
 	}
 }
 
+// TestALadderThatDoesNotStartAtNoughtOrRiseIsRefused
+//
+//	tests: level
+//	behaviour: a ladder that does not start at nought or rise is refused
+//	ft:id=manufacture.level.a_ladder_that_does_not_start_at_nought_or_rise_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALadderThatDoesNotStartAtNoughtOrRiseIsRefused(t *testing.T) {
 	for name, ladder := range map[string][]Rung{"empty": nil,
 		"from ten": {{Level: "hull", Pixels: 10}},
@@ -86,6 +128,16 @@ func TestALadderThatDoesNotStartAtNoughtOrRiseIsRefused(t *testing.T) {
 	}
 }
 
+// TestAnEyeThatSeesNothingIsRefused
+//
+//	tests: level
+//	behaviour: an eye that sees nothing is refused
+//	ft:id=manufacture.level.an_eye_that_sees_nothing_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEyeThatSeesNothingIsRefused(t *testing.T) {
 	for name, eye := range map[string]strategies.Eye{
 		"no lens":     {Across: 1, Down: 1},
@@ -97,6 +149,16 @@ func TestAnEyeThatSeesNothingIsRefused(t *testing.T) {
 	}
 }
 
+// TestTheLevelsFileHasItsLaddersAndBands
+//
+//	tests: level
+//	behaviour: the levels file has its ladders and bands
+//	ft:id=manufacture.level.the_levels_file_has_its_ladders_and_bands
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLevelsFileHasItsLaddersAndBands(t *testing.T) {
 	for _, name := range []string{"trees", "buildings", "manufactory"} {
 		if _, err := Ladder(name); err != nil {

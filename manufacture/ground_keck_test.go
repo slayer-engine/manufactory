@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,15 @@ import (
 
 // TestKeckFrameLeavesThePrimaryClear checks actual pale-frame vertices
 // around the primary, plus the depth that distinguishes the secondary cage.
+//
+//	tests: ground_keck
+//	behaviour: keck frame leaves the primary clear
+//	ft:id=manufacture.ground_keck.keck_frame_leaves_the_primary_clear
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKeckFrameLeavesThePrimaryClear(t *testing.T) {
 	row := groundRows()["keck-i"].(groundObservatory)
 	assembly := &instrumentAssembly{fine: cut{around: 48}, object: good{dressed: groundLooks()}}
@@ -43,6 +54,15 @@ func TestKeckFrameLeavesThePrimaryClear(t *testing.T) {
 
 // TestKeckOpticsFitInsideTheDome checks the curved clearance, not just the
 // rectangular envelope. An upper ring can pass a box check and pierce the dome.
+//
+//	tests: ground_keck
+//	behaviour: keck optics fit inside the dome
+//	ft:id=manufacture.ground_keck.keck_optics_fit_inside_the_dome
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKeckOpticsFitInsideTheDome(t *testing.T) {
 	row := groundRows()["keck-i"].(groundObservatory)
 	for _, detail := range Complexities() {
@@ -73,6 +93,15 @@ func TestKeckOpticsFitInsideTheDome(t *testing.T) {
 
 // TestKeckExteriorLeavesTheSlitClear checks the visible exterior vertices,
 // including the tracks near the crown where angular clearance is narrowest.
+//
+//	tests: ground_keck
+//	behaviour: keck exterior leaves the slit clear
+//	ft:id=manufacture.ground_keck.keck_exterior_leaves_the_slit_clear
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKeckExteriorLeavesTheSlitClear(t *testing.T) {
 	for _, name := range []string{"keck-i", "keck-ii"} {
 		row := groundRows()[name].(groundObservatory)
@@ -102,6 +131,15 @@ func TestKeckExteriorLeavesTheSlitClear(t *testing.T) {
 
 // TestKeckPairRetainsMatchingGeometry keeps both named recipes identical
 // before placement. Their shared pointing must not conceal a model mismatch.
+//
+//	tests: ground_keck
+//	behaviour: keck pair retains matching geometry
+//	ft:id=manufacture.ground_keck.keck_pair_retains_matching_geometry
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKeckPairRetainsMatchingGeometry(t *testing.T) {
 	var digests []string
 	for _, name := range []string{"keck-i", "keck-ii"} {
@@ -121,6 +159,15 @@ func TestKeckPairRetainsMatchingGeometry(t *testing.T) {
 
 // TestKeckOpeningStaysParallel checks the actual cut wall over its useful
 // height, and distinguishes the curved lower body from a tall straight drum.
+//
+//	tests: ground_keck
+//	behaviour: keck opening stays parallel
+//	ft:id=manufacture.ground_keck.keck_opening_stays_parallel
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKeckOpeningStaysParallel(t *testing.T) {
 	shell := keckShell{radius: 15, thick: 0.375, centre: 13, bottom: 3, top: 28, halfWidth: 4.5}
 	count := 0
@@ -147,6 +194,15 @@ func TestKeckOpeningStaysParallel(t *testing.T) {
 
 // TestKeckGeneratedEnvelope reports the complete vertex envelope at each
 // representation, so an early offending face cannot hide the true maximum.
+//
+//	tests: ground_keck
+//	behaviour: keck generated envelope
+//	ft:id=manufacture.ground_keck.keck_generated_envelope
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKeckGeneratedEnvelope(t *testing.T) {
 	row := groundRows()["keck-i"].(groundObservatory)
 	for _, detail := range Complexities() {

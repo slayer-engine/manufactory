@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,15 @@ import (
 
 // TestSaguaroGeometryReference checks the existing author-recorded saguaro
 // witnesses independently of the population check for the entire catalogue.
+//
+//	tests: saguaro_reference_draw
+//	behaviour: saguaro geometry reference
+//	ft:id=manufacture.saguaro_reference_draw.saguaro_geometry_reference
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSaguaroGeometryReference(t *testing.T) {
 	file, err := os.Open("testdata/vegetation-reference-arm64.txt")
 	if err != nil {

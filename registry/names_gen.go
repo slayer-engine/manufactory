@@ -1299,6 +1299,7 @@ const (
 	shortMediterraneanChromis               = "mediterranean-chromis"
 	shortPacificBluefinTuna                 = "pacific-bluefin-tuna"
 	shortPacificSardine                     = "pacific-sardine"
+	shortPacificHerring                     = "pacific-herring"
 	shortBlackFacedSpoonbill                = "black-faced-spoonbill"
 	scienceBlackFacedSpoonbill              = "Platalea minor"
 	shortGreatFrigatebird                   = "great-frigatebird"
@@ -2101,6 +2102,7 @@ var nameRows = []nameRow{
 	{ID: "MediterraneanChromis", Short: shortMediterraneanChromis, Science: "", Kind: "animals/vertebrates/fishes/mediterranean-chromis"},
 	{ID: "PacificBluefinTuna", Short: shortPacificBluefinTuna, Science: "", Kind: "animals/vertebrates/fishes/pacific-bluefin-tuna"},
 	{ID: "PacificSardine", Short: shortPacificSardine, Science: "", Kind: "animals/vertebrates/fishes/pacific-sardine"},
+	{ID: "PacificHerring", Short: shortPacificHerring, Science: "", Kind: "animals/vertebrates/fishes/pacific-herring"},
 	{ID: "BlackFacedSpoonbill", Short: shortBlackFacedSpoonbill, Science: scienceBlackFacedSpoonbill, Kind: "animals/vertebrates/dinosaurs/theropods/birds/black-faced-spoonbill"},
 	{ID: "GreatFrigatebird", Short: shortGreatFrigatebird, Science: scienceGreatFrigatebird, Kind: "animals/vertebrates/dinosaurs/theropods/birds/great-frigatebird"},
 	{ID: "GreyHeron", Short: shortGreyHeron, Science: scienceGreyHeron, Kind: "animals/vertebrates/dinosaurs/theropods/birds/grey-heron"},
@@ -3515,6 +3517,7 @@ var nameTable = map[string]string{
 	shortMediterraneanChromis:               "MediterraneanChromis",
 	shortPacificBluefinTuna:                 "PacificBluefinTuna",
 	shortPacificSardine:                     "PacificSardine",
+	shortPacificHerring:                     "PacificHerring",
 	shortBlackFacedSpoonbill:                "BlackFacedSpoonbill",
 	scienceBlackFacedSpoonbill:              "BlackFacedSpoonbill",
 	shortGreatFrigatebird:                   "GreatFrigatebird",

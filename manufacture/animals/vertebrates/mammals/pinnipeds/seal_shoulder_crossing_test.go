@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -107,6 +109,16 @@ func sealSegmentPierces(origin, end maths.Vec, tri [3]maths.Vec) bool {
 		t > tolerance && t < 1-tolerance
 }
 
+// TestSealShoulderAvoidsCrossingsDuringReach
+//
+//	tests: seal_shoulder_crossing
+//	behaviour: seal shoulder avoids crossings during reach
+//	ft:id=manufacture.seal_shoulder_crossing.seal_shoulder_avoids_crossings_during_reach
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealShoulderAvoidsCrossingsDuringReach(t *testing.T) {
 	rig := NewSealRig()
 	for step := -12; step <= 12; step++ {
@@ -122,6 +134,16 @@ func TestSealShoulderAvoidsCrossingsDuringReach(t *testing.T) {
 	}
 }
 
+// TestSealShoulderKeepsTheAuthoredBankingReachClear
+//
+//	tests: seal_shoulder_crossing
+//	behaviour: seal shoulder keeps the authored banking reach clear
+//	ft:id=manufacture.seal_shoulder_crossing.seal_shoulder_keeps_the_authored_banking_reach_clear
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealShoulderKeepsTheAuthoredBankingReachClear(t *testing.T) {
 	for _, start := range []float64{-.16, .30, .52} {
 		rig := newSealRig(start)

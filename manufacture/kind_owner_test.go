@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,15 @@ import (
 
 // TestKindOwnerOfAKindWithNoFamily checks that a kind of manufacture's own
 // says manufacture, which is the package that declares its row.
+//
+//	tests: kind_owner
+//	behaviour: kind owner of a kind with no family
+//	ft:id=manufacture.kind_owner.kind_owner_of_a_kind_with_no_family
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKindOwnerOfAKindWithNoFamily(t *testing.T) {
 	got, ok := KindOwner("log")
 	if !ok || got != packagePath[kind]() {
@@ -16,6 +27,15 @@ func TestKindOwnerOfAKindWithNoFamily(t *testing.T) {
 
 // TestZeroKindHasNoOwner is the anti-test of the owner of a kind: a kind
 // with no row names no package.
+//
+//	tests: kind_owner
+//	behaviour: zero kind has no owner
+//	ft:id=manufacture.kind_owner.zero_kind_has_no_owner
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestZeroKindHasNoOwner(t *testing.T) {
 	if got := (Kind{}).Owner(); got != "" {
 		t.Fatalf("zero kind owner %q", got)
@@ -24,6 +44,15 @@ func TestZeroKindHasNoOwner(t *testing.T) {
 
 // TestKindOwnerRefusesWhatIsNotInTheTable is the anti-test: a name the table
 // does not hold has no owner, and is not given manufacture's by default.
+//
+//	tests: kind_owner
+//	behaviour: kind owner refuses what is not in the table
+//	ft:id=manufacture.kind_owner.kind_owner_refuses_what_is_not_in_the_table
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKindOwnerRefusesWhatIsNotInTheTable(t *testing.T) {
 	if got, ok := KindOwner("no-such-kind"); ok || got != "" {
 		t.Fatalf("no-such-kind: owner %q, %v", got, ok)
@@ -49,6 +78,15 @@ func (unownedAnimal) made(seed) (good, error) { return good{}, nil }
 // TestEveryKindHasAnOwner checks that the table never answers with an empty
 // path, which an unnamed maker type would give, and that no animal or human
 // kind answers with manufacture's own.
+//
+//	tests: kind_owner
+//	behaviour: every kind has an owner
+//	ft:id=manufacture.kind_owner.every_kind_has_an_owner
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryKindHasAnOwner(t *testing.T) {
 	rows, owners := table(), KindOwners()
 	if len(owners) != len(rows) {
@@ -65,6 +103,16 @@ func TestEveryKindHasAnOwner(t *testing.T) {
 	}
 }
 
+// TestKindOwnersReturnsAnIndependentMap
+//
+//	tests: kind_owner
+//	behaviour: kind owners returns an independent map
+//	ft:id=manufacture.kind_owner.kind_owners_returns_an_independent_map
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKindOwnersReturnsAnIndependentMap(t *testing.T) {
 	owners := KindOwners()
 	owners["log"] = "changed"
@@ -77,6 +125,15 @@ func TestKindOwnersReturnsAnIndependentMap(t *testing.T) {
 // TestAnAnimalWithNoOwnerAnswersManufacture is the anti-test of the check
 // above: a human row with no owner is caught, and a kind of manufacture's
 // own, which is rightly its own, is not.
+//
+//	tests: kind_owner
+//	behaviour: an animal with no owner answers manufacture
+//	ft:id=manufacture.kind_owner.an_animal_with_no_owner_answers_manufacture
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnAnimalWithNoOwnerAnswersManufacture(t *testing.T) {
 	if !ownedByManufacture("adult-torso-study", unownedAnimal{}) {
 		t.Error("an adult kind with no owner was let through")

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestPinnipedStudiesSelectProfiledDrawnRigs
+//
+//	tests: pinniped_study
+//	behaviour: pinniped studies select profiled drawn rigs
+//	ft:id=manufacture.pinniped_study.pinniped_studies_select_profiled_drawn_rigs
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedStudiesSelectProfiledDrawnRigs(t *testing.T) {
 	base, err := ReadPinnipedProfiles("base.yaml", pinnipedProfilesRaw)
 	if err != nil {
@@ -59,6 +71,16 @@ func TestPinnipedStudiesSelectProfiledDrawnRigs(t *testing.T) {
 	}
 }
 
+// TestPinnipedStudiesRefuseInvalidScaffoldsAndLooks
+//
+//	tests: pinniped_study
+//	behaviour: pinniped studies refuse invalid scaffolds and looks
+//	ft:id=manufacture.pinniped_study.pinniped_studies_refuse_invalid_scaffolds_and_looks
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedStudiesRefuseInvalidScaffoldsAndLooks(t *testing.T) {
 	for _, tc := range []struct{ from, to string }{
 		{"scaffold: detailed-rig", "scaffold: unknown-rig"},

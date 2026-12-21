@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestPlacementAndGatherRetainGroupedGeometry
+//
+//	tests: group
+//	behaviour: placement and gather retain grouped geometry
+//	ft:id=manufacture.group.placement_and_gather_retain_grouped_geometry
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlacementAndGatherRetainGroupedGeometry(t *testing.T) {
 	triangle, err := (surface{{maths.V(-1, -1, 0), maths.V(1, -1, 0), maths.V(0, 1, 0)}}).meshed()
 	if err != nil {

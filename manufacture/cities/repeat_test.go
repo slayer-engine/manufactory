@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -39,6 +41,16 @@ func runOf(t *testing.T, repeat repeat) []placedElement {
 	return parts
 }
 
+// TestARunPlacesItsUnitCountTimesAtItsSpacing
+//
+//	tests: repeat
+//	behaviour: a run places its unit count times at its spacing
+//	ft:id=manufacture.repeat.a_run_places_its_unit_count_times_at_its_spacing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunPlacesItsUnitCountTimesAtItsSpacing(t *testing.T) {
 	parts := runOf(t, repeat{Count: 5, Spacing: 2, Axis: maths.XAxis,
 		Unit: unitBox(1)})
@@ -54,6 +66,16 @@ func TestARunPlacesItsUnitCountTimesAtItsSpacing(t *testing.T) {
 	}
 }
 
+// TestARunAlongTheAxisUpStacksStoreys
+//
+//	tests: repeat
+//	behaviour: a run along the axis up stacks storeys
+//	ft:id=manufacture.repeat.a_run_along_the_axis_up_stacks_storeys
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunAlongTheAxisUpStacksStoreys(t *testing.T) {
 	parts := runOf(t, repeat{Count: 3, Spacing: 3, Axis: maths.YAxis,
 		Unit: unitBox(2)})
@@ -63,6 +85,16 @@ func TestARunAlongTheAxisUpStacksStoreys(t *testing.T) {
 	}
 }
 
+// TestHandingMirrorsEveryOtherUnit
+//
+//	tests: repeat
+//	behaviour: handing mirrors every other unit
+//	ft:id=manufacture.repeat.handing_mirrors_every_other_unit
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHandingMirrorsEveryOtherUnit(t *testing.T) {
 	parts := runOf(t, repeat{Count: 4, Spacing: 2, Axis: maths.XAxis,
 		Handed: true, Unit: unitBox(1)})
@@ -80,6 +112,16 @@ func TestHandingMirrorsEveryOtherUnit(t *testing.T) {
 	}
 }
 
+// TestAReflectedUnitStillFacesOutward
+//
+//	tests: repeat
+//	behaviour: a reflected unit still faces outward
+//	ft:id=manufacture.repeat.a_reflected_unit_still_faces_outward
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAReflectedUnitStillFacesOutward(t *testing.T) {
 	parts := runOf(t, repeat{Count: 2, Spacing: 2, Axis: maths.XAxis,
 		Handed: true, Unit: unitBox(1)})
@@ -91,6 +133,16 @@ func TestAReflectedUnitStillFacesOutward(t *testing.T) {
 	}
 }
 
+// TestARunWithoutHandingMirrorsNothing
+//
+//	tests: repeat
+//	behaviour: a run without handing mirrors nothing
+//	ft:id=manufacture.repeat.a_run_without_handing_mirrors_nothing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunWithoutHandingMirrorsNothing(t *testing.T) {
 	parts := runOf(t, repeat{Count: 2, Spacing: 2, Axis: maths.XAxis,
 		Unit: unitBox(1)})
@@ -100,6 +152,16 @@ func TestARunWithoutHandingMirrorsNothing(t *testing.T) {
 	}
 }
 
+// TestTheEndUnitsOfARunMayDiffer
+//
+//	tests: repeat
+//	behaviour: the end units of a run may differ
+//	ft:id=manufacture.repeat.the_end_units_of_a_run_may_differ
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheEndUnitsOfARunMayDiffer(t *testing.T) {
 	parts := runOf(t, repeat{Count: 4, Spacing: 2, Axis: maths.XAxis,
 		Unit: unitBox(1), First: unitBox(5), Last: unitBox(3)})
@@ -117,6 +179,16 @@ func TestTheEndUnitsOfARunMayDiffer(t *testing.T) {
 	}
 }
 
+// TestARunOfOneIsItsFirstUnit
+//
+//	tests: repeat
+//	behaviour: a run of one is its first unit
+//	ft:id=manufacture.repeat.a_run_of_one_is_its_first_unit
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunOfOneIsItsFirstUnit(t *testing.T) {
 	parts := runOf(t, repeat{Count: 1, Spacing: 2, Axis: maths.XAxis,
 		Unit: unitBox(1), First: unitBox(5), Last: unitBox(3)})
@@ -125,6 +197,16 @@ func TestARunOfOneIsItsFirstUnit(t *testing.T) {
 	}
 }
 
+// TestARunThatCannotBeMadeIsRefused
+//
+//	tests: repeat
+//	behaviour: a run that cannot be made is refused
+//	ft:id=manufacture.repeat.a_run_that_cannot_be_made_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunThatCannotBeMadeIsRefused(t *testing.T) {
 	for name, repeat := range map[string]repeat{
 		"no units":   {Count: 0, Spacing: 1, Unit: unitBox(1)},
@@ -137,6 +219,16 @@ func TestARunThatCannotBeMadeIsRefused(t *testing.T) {
 	}
 }
 
+// TestAUnitThatFailsFailsTheRun
+//
+//	tests: repeat
+//	behaviour: a unit that fails fails the run
+//	ft:id=manufacture.repeat.a_unit_that_fails_fails_the_run
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAUnitThatFailsFailsTheRun(t *testing.T) {
 	failing := func(int) ([]placedElement, error) { return nil, errUnit }
 	repeat := repeat{Count: 2, Spacing: 1, Axis: maths.XAxis, Unit: failing}

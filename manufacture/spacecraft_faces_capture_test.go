@@ -1,5 +1,7 @@
 //go:build darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -19,6 +21,15 @@ import (
 // two trees, the two files say whether a change moved any face; without
 // it the test does nothing. Written 2026-11-15 for the round tube and
 // dish, whose record moved in normals alone.
+//
+//	tests: spacecraft_faces_capture
+//	behaviour: spacecraft faces capture
+//	ft:id=manufacture.spacecraft_faces_capture.spacecraft_faces_capture
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;env-gated
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSpacecraftFacesCapture(t *testing.T) {
 	out := os.Getenv("SPACECRAFT_FACES_OUT")
 	if out == "" {

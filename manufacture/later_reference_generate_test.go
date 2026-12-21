@@ -1,5 +1,7 @@
 //go:build darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -42,6 +44,15 @@ func recordedKinds(t *testing.T) map[string]bool {
 // the trucks' are. It never writes a row for a kind that has one, so it
 // cannot change a record: a record changes only by a deliberate change of
 // authored geometry, said in the change.
+//
+//	tests: later_reference_generate
+//	behaviour: write later reference
+//	ft:id=manufacture.later_reference_generate.write_later_reference
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;env-gated
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWriteLaterReference(t *testing.T) {
 	path := os.Getenv("LATER_REFERENCE_OUT")
 	if path == "" {

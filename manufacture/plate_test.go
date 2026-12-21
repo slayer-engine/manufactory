@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -36,6 +38,15 @@ func leanOf(made good) float64 {
 }
 
 // a slab and a chip are plates: far thinner than they are long.
+//
+//	tests: plate
+//	behaviour: a plate is thinner than it is long
+//	ft:id=manufacture.plate.a_plate_is_thinner_than_it_is_long
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlateIsThinnerThanItIsLong(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"slab", "chip"} {
@@ -50,6 +61,15 @@ func TestAPlateIsThinnerThanItIsLong(t *testing.T) {
 }
 
 // a slab leans no further than its row allows, and some slabs lean.
+//
+//	tests: plate
+//	behaviour: a slab leans within its row
+//	ft:id=manufacture.plate.a_slab_leans_within_its_row
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASlabLeansWithinItsRow(t *testing.T) {
 	t.Parallel()
 	most, row := 0.0, plateRows()["slab"]
@@ -68,6 +88,15 @@ func TestASlabLeansWithinItsRow(t *testing.T) {
 
 // a plate breaks along upright joints: every cleaving plane of a slab
 // faces level.
+//
+//	tests: plate
+//	behaviour: a plate breaks along upright joints
+//	ft:id=manufacture.plate.a_plate_breaks_along_upright_joints
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlateBreaksAlongUprightJoints(t *testing.T) {
 	t.Parallel()
 	for number := range uint64(seedsTried) {
@@ -87,6 +116,15 @@ func TestAPlateBreaksAlongUprightJoints(t *testing.T) {
 
 // anti: a cobble is broken as every stone was before plates: its planes
 // face any way, and its breaking is the stone's own numbers.
+//
+//	tests: plate
+//	behaviour: a cobble breaks as a stone
+//	ft:id=manufacture.plate.a_cobble_breaks_as_a_stone
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACobbleBreaksAsAStone(t *testing.T) {
 	t.Parallel()
 	stone := mustMake(t, "cobble", 3).parts[0].shape.(lump) // picked: any
@@ -99,6 +137,15 @@ func TestACobbleBreaksAsAStone(t *testing.T) {
 // no dust gives a slab of plain rock. A row with dust gives a share of it
 // no more than the row allows, darker than the rock. The rows have no
 // dust since 2026-11-15, when the patches drew as even spots.
+//
+//	tests: plate
+//	behaviour: a slabs dust follows its row
+//	ft:id=manufacture.plate.a_slabs_dust_follows_its_row
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASlabsDustFollowsItsRow(t *testing.T) {
 	t.Parallel()
 	row := plateRows()["slab"]
@@ -123,6 +170,15 @@ func TestASlabsDustFollowsItsRow(t *testing.T) {
 }
 
 // anti: a cobble is not dusted: its look is its row's granite, plain.
+//
+//	tests: plate
+//	behaviour: a cobble is not dusted
+//	ft:id=manufacture.plate.a_cobble_is_not_dusted
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACobbleIsNotDusted(t *testing.T) {
 	t.Parallel()
 	look := mustMake(t, "cobble", 3).dressed[body] // picked: any seed
@@ -133,6 +189,15 @@ func TestACobbleIsNotDusted(t *testing.T) {
 
 // a slab is sunk into the ground by no more of its thickness than its row
 // allows, and never lifted off it.
+//
+//	tests: plate
+//	behaviour: a slab is sunk within its row
+//	ft:id=manufacture.plate.a_slab_is_sunk_within_its_row
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASlabIsSunkWithinItsRow(t *testing.T) {
 	t.Parallel()
 	row := plateRows()["slab"]
@@ -149,6 +214,15 @@ func TestASlabIsSunkWithinItsRow(t *testing.T) {
 
 // anti: a pebble, a cobble and a boulder are neither leaned nor sunk; the
 // plates' lean leaves the rounder stones as they were.
+//
+//	tests: plate
+//	behaviour: a round stone does not lean
+//	ft:id=manufacture.plate.a_round_stone_does_not_lean
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARoundStoneDoesNotLean(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"pebble", "cobble", "boulder"} {
@@ -164,6 +238,15 @@ func TestARoundStoneDoesNotLean(t *testing.T) {
 
 // anti: a plate is dark and grey brown, never the orange the sky's light
 // makes of it.
+//
+//	tests: plate
+//	behaviour: a plate is dark and not orange
+//	ft:id=manufacture.plate.a_plate_is_dark_and_not_orange
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlateIsDarkAndNotOrange(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"slab", "chip"} {

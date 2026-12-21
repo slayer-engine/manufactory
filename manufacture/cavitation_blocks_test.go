@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -23,6 +25,16 @@ func propellerBlockConfig() PropellerFieldConfig {
 		PressureDeficitPa: 12000, RecoveryPaPerM: 600}
 }
 
+// TestCavitationSphereBlockIsSeededAndNamed
+//
+//	tests: cavitation_blocks
+//	behaviour: cavitation sphere block is seeded and named
+//	ft:id=manufacture.cavitation_blocks.cavitation_sphere_block_is_seeded_and_named
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCavitationSphereBlockIsSeededAndNamed(t *testing.T) {
 	config, pose := cavitationBlockConfig()
 	first, err := CavitationSphereBlock(config, pose)
@@ -45,6 +57,16 @@ func TestCavitationSphereBlockIsSeededAndNamed(t *testing.T) {
 	}
 }
 
+// TestCavitationSphereBlockRefusesAnOverBudgetCloud
+//
+//	tests: cavitation_blocks
+//	behaviour: cavitation sphere block refuses an over budget cloud
+//	ft:id=manufacture.cavitation_blocks.cavitation_sphere_block_refuses_an_over_budget_cloud
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCavitationSphereBlockRefusesAnOverBudgetCloud(t *testing.T) {
 	config, pose := cavitationBlockConfig()
 	config.Count = cavitationMaxCount + 1
@@ -53,6 +75,16 @@ func TestCavitationSphereBlockRefusesAnOverBudgetCloud(t *testing.T) {
 	}
 }
 
+// TestPropellerFieldBlockWritesTheSceneKeys
+//
+//	tests: cavitation_blocks
+//	behaviour: propeller field block writes the scene keys
+//	ft:id=manufacture.cavitation_blocks.propeller_field_block_writes_the_scene_keys
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPropellerFieldBlockWritesTheSceneKeys(t *testing.T) {
 	block, err := PropellerFieldBlock(propellerBlockConfig())
 	if err != nil {
@@ -67,6 +99,16 @@ func TestPropellerFieldBlockWritesTheSceneKeys(t *testing.T) {
 	}
 }
 
+// TestPropellerFieldBlockRefusesWhatTheMediumRefuses
+//
+//	tests: cavitation_blocks
+//	behaviour: propeller field block refuses what the medium refuses
+//	ft:id=manufacture.cavitation_blocks.propeller_field_block_refuses_what_the_medium_refuses
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPropellerFieldBlockRefusesWhatTheMediumRefuses(t *testing.T) {
 	for name, change := range map[string]func(*PropellerFieldConfig){
 		"no blades":           func(c *PropellerFieldConfig) { c.Blades = 0 },

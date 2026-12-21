@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package seasonal
 
 import (
@@ -52,6 +54,15 @@ func authoredOnly(profile Profile) Profile {
 // Naming a row's species changes nothing else of the row: with every
 // species line taken out of the book, each profile reads the same in
 // every other field, so every plant is made as it was.
+//
+//	tests: species
+//	behaviour: a species changes nothing else of a row
+//	ft:id=manufacture.species.a_species_changes_nothing_else_of_a_row
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASpeciesChangesNothingElseOfARow(t *testing.T) {
 	book, err := Read("profiles.yaml", withoutSpecies(t, raw), testPolicy)
 	if err != nil {
@@ -78,6 +89,15 @@ func TestASpeciesChangesNothingElseOfARow(t *testing.T) {
 
 // The rows whose kind is a binomial, and the valley oak, name it; the
 // rows named for a genus, a habit or a name two species share do not.
+//
+//	tests: species
+//	behaviour: the rows that name their species
+//	ft:id=manufacture.species.the_rows_that_name_their_species
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheRowsThatNameTheirSpecies(t *testing.T) {
 	want := map[string]string{
 		"valley-oak":       "Quercus lobata",
@@ -99,6 +119,15 @@ func TestTheRowsThatNameTheirSpecies(t *testing.T) {
 
 // the anti-test: a species is text, and a row that says one as a list or
 // a map is refused, as any other ill-typed field is.
+//
+//	tests: species
+//	behaviour: a species that is not text is refused
+//	ft:id=manufacture.species.a_species_that_is_not_text_is_refused
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASpeciesThatIsNotTextIsRefused(t *testing.T) {
 	for _, said := range []string{"[Quercus, lobata]", "{genus: Quercus}"} {
 		book := strings.Replace(string(raw), speciesLine+"Quercus lobata",

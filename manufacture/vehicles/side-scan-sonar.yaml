@@ -1,0 +1,51 @@
+version: 1
+name: side-scan-sonar
+paint: [0.92,0.72,0.08]
+trim: [0.14,0.16,0.18]
+mounts:
+  installation/power: {at: [0,0.0,0.0]}
+power-units:
+  - {kind: williams-f107-exhibit, count: 1}
+bays:
+  - {name: power, host-mount: installation/power, guest: williams-f107-exhibit, guest-mount: mount, min: [-0.25,-0.25,-0.45], max: [0.25,0.25,0.45], wall: 0.02, clearance: 0.01, display-scale: 0.25}
+parts:
+  # Sleek towed acoustic fish body via Warp profile sweep.
+  - name: hull/towfish-body
+    shape: warp-profile
+    knots:
+      - {at: [0,0,-0.88], tangent: [0,0,1.76]}
+      - {at: [0,0,0.88], tangent: [0,0,1.76]}
+    up: [0,1,0]
+    start-profile: [0.18,0.18,0.17]
+    end-profile: [0.14,0.14,0.13]
+  - name: sensors/transducer-array
+    shape: box
+    at: [0.19,-0.04,0.02]
+    size: [0.06,0.10,1.12]
+    mirror: true
+    finish: dark
+  - name: surfaces/tail-fin-h
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    finish: trim
+    sections:
+      - [0.10,0.0,0.52,0.34,0.028]
+      - [0.42,0.0,0.62,0.22,0.018]
+  - name: surfaces/tail-fin-v
+    shape: foil
+    panels: {along: 2, around: 8}
+    at: [0,0.10,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,0.52,0.34,0.028]
+      - [0.34,0,0.62,0.22,0.018]
+  - name: equipment/tow-bridle
+    shape: beam
+    radius: 0.016
+    finish: metal
+    points:
+      - [0,0.16,-0.22]
+      - [0,0.42,-0.52]
+      - [0,0.14,-0.68]

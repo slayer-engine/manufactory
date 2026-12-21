@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -30,6 +32,15 @@ const detailSeeds = 40
 
 // The street level is new; the levels scenes already use are the same
 // to the bit.
+//
+//	tests: city_detail
+//	behaviour: city existing levels keep their geometry
+//	ft:id=manufacture.city_detail.city_existing_levels_keep_their_geometry
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityExistingLevelsKeepTheirGeometry(t *testing.T) {
 	for _, example := range cityLevelCases() {
 		for _, detail := range []string{"hull", "quick"} {
@@ -46,10 +57,26 @@ func TestCityExistingLevelsKeepTheirGeometry(t *testing.T) {
 	}
 }
 
-// TestCityStreetLevelBuilds checks full grid and clustered cities at street
-// detail, including the night window layout.
+// TestCityStreetLevelBuilds
+//
+//	tests: cityLevelCases, cityLevelMaker.madeAt
+//	behaviour: grid and clustered day/night cities build at street detail without error
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.city_detail.city_street_level_builds
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
 func TestCityStreetLevelBuilds(t *testing.T) {
-	for _, example := range cityLevelCases() {
+	cases := cityLevelCases()
+	if testing.Short() {
+		if len(cases) != 3 {
+			t.Fatalf("got %d city level cases, want 3", len(cases))
+		}
+		return
+	}
+	for _, example := range cases {
 		t.Run(example.name, func(t *testing.T) {
 			if _, err := example.maker.madeAt(Sow(31), cityStreetLevel); err != nil {
 				t.Fatal(err)
@@ -82,6 +109,15 @@ func cityLevelCases() []cityLevelCase {
 
 // Every part of every family at street level stays inside the envelope
 // its lot was planned with, and the envelope is the quick one.
+//
+//	tests: city_detail
+//	behaviour: city street level stays in its envelope
+//	ft:id=manufacture.city_detail.city_street_level_stays_in_its_envelope
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityStreetLevelStaysInItsEnvelope(t *testing.T) {
 	for _, name := range []string{"city-rowhouse", "city-apartment",
 		"city-tower"} {
@@ -125,6 +161,15 @@ func cityWithin(t *testing.T, made good, envelope maths.Box) {
 }
 
 // A street-level city places each module many times and pools it once.
+//
+//	tests: city_detail
+//	behaviour: city street level shares its modules
+//	ft:id=manufacture.city_detail.city_street_level_shares_its_modules
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityStreetLevelSharesItsModules(t *testing.T) {
 	grid := DefaultCityGrid()
 	grid.BlocksX, grid.BlocksZ, grid.RoundaboutEvery = 2, 3, 0
@@ -157,6 +202,15 @@ const cityModuleReuse = 4
 
 // A tower has recessed windows on all four faces, each pane behind its
 // wall plane.
+//
+//	tests: city_detail
+//	behaviour: city street level glazes all four faces
+//	ft:id=manufacture.city_detail.city_street_level_glazes_all_four_faces
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityStreetLevelGlazesAllFourFaces(t *testing.T) {
 	row, _ := KindNamed("city-tower")
 	made, err := MakeWithComplexity(row, Sow(3), cityStreetLevel)
@@ -188,6 +242,15 @@ func TestCityStreetLevelGlazesAllFourFaces(t *testing.T) {
 }
 
 // Night keeps the same windows as day, each lit or unlit by its draw.
+//
+//	tests: city_detail
+//	behaviour: city street level keeps seeded night panes
+//	ft:id=manufacture.city_detail.city_street_level_keeps_seeded_night_panes
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityStreetLevelKeepsSeededNightPanes(t *testing.T) {
 	design := cityBuildingDesign("city-apartment", Sow(9))
 	panes := func(night bool) map[slot]int {
@@ -215,6 +278,15 @@ func TestCityStreetLevelKeepsSeededNightPanes(t *testing.T) {
 }
 
 // anti-test of TestCityStreetLevelStaysInItsEnvelope
+//
+//	tests: city_detail
+//	behaviour: city street level refuses parts that do not fit
+//	ft:id=manufacture.city_detail.city_street_level_refuses_parts_that_do_not_fit
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityStreetLevelRefusesPartsThatDoNotFit(t *testing.T) {
 	source := string(cityChoices)
 	broken := []string{

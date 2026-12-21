@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -45,6 +47,16 @@ func referenceAccepted(name string, seed uint64, detail, got, original string) b
 	return false
 }
 
+// TestChaparralReferenceAlternatesAreNarrow
+//
+//	tests: seasonal_reference_alternatives_draw
+//	behaviour: chaparral reference alternates are narrow
+//	ft:id=manufacture.seasonal_reference_alternatives_draw.chaparral_reference_alternates_are_narrow
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestChaparralReferenceAlternatesAreNarrow(t *testing.T) {
 	seen := map[string]bool{}
 	for _, line := range strings.Split(strings.TrimSpace(chaparralAlternates), "\n") {

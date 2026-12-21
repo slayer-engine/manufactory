@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -70,6 +72,15 @@ func j58Reach(parts []part) (float64, float64, float64) {
 
 // The file holds the numbers the sources give: the register's length
 // and diameter, all-aero's envelope, and the report's counts.
+//
+//	tests: j58
+//	behaviour: the j58 file holds its cited numbers
+//	ft:id=manufacture.j58.the_j58_file_holds_its_cited_numbers
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58FileHoldsItsCitedNumbers(t *testing.T) {
 	size := j58Read
 	if math.Abs(size.Length-j58LengthRead) > j58Near ||
@@ -91,6 +102,15 @@ func TestTheJ58FileHoldsItsCitedNumbers(t *testing.T) {
 
 // The cases run from the face to the engine's length, and their widest,
 // a flange of the afterburner, is the read diameter.
+//
+//	tests: j58
+//	behaviour: the j58 cases are as long and as wide as the register
+//	ft:id=manufacture.j58.the_j58_cases_are_as_long_and_as_wide_as_the_register
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58CasesAreAsLongAndAsWideAsTheRegister(t *testing.T) {
 	var cases []part
 	for _, of := range []slot{j58Frame, j58Compressor, j58Burner,
@@ -108,6 +128,15 @@ func TestTheJ58CasesAreAsLongAndAsWideAsTheRegister(t *testing.T) {
 
 // Every part is inside the engine's mount, its envelope, and inside the
 // made engine's box.
+//
+//	tests: j58
+//	behaviour: every j58 part is inside its mount and box
+//	ft:id=manufacture.j58.every_j58_part_is_inside_its_mount_and_box
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryJ58PartIsInsideItsMountAndBox(t *testing.T) {
 	mount := j58Read.mount()
 	out, front, back := j58Reach(j58Parts("quick"))
@@ -138,6 +167,15 @@ func j58Rings(of slot) map[float64]int {
 
 // There are nine rings of compressor blades, as many to a ring as the
 // file says, all inside the compressor.
+//
+//	tests: j58
+//	behaviour: the j58 has nine rings of compressor blades
+//	ft:id=manufacture.j58.the_j58_has_nine_rings_of_compressor_blades
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58HasNineRingsOfCompressorBlades(t *testing.T) {
 	size := j58Read
 	rings := j58Rings(j58Blade)
@@ -160,6 +198,15 @@ func TestTheJ58HasNineRingsOfCompressorBlades(t *testing.T) {
 // No blade reaches its case: each blade's tip is short of the case's
 // inside where it stands, and its root inside the hub. The anti-test of
 // a blade standing through the case.
+//
+//	tests: j58
+//	behaviour: every j58 blade clears its case
+//	ft:id=manufacture.j58.every_j58_blade_clears_its_case
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryJ58BladeClearsItsCase(t *testing.T) {
 	size := j58Read
 	for index, each := range j58PartsOf(j58Blade) {
@@ -182,6 +229,15 @@ func TestEveryJ58BladeClearsItsCase(t *testing.T) {
 // The annulus narrows by the read pressure ratio: the face's area over
 // the last stage's is the air's density ratio, and the hub rises and the
 // tip falls stage by stage.
+//
+//	tests: j58
+//	behaviour: the j58 annulus narrows as the pressure rises
+//	ft:id=manufacture.j58.the_j58_annulus_narrows_as_the_pressure_rises
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58AnnulusNarrowsAsThePressureRises(t *testing.T) {
 	size := j58Read
 	area := func(share float64) float64 {
@@ -208,6 +264,15 @@ func TestTheJ58AnnulusNarrowsAsThePressureRises(t *testing.T) {
 // The face is open: the vanes stand round the spinner, each from inside
 // it out into the front frame's wall, and nothing else stands in front
 // of the frame's aft end but the spinner's nose.
+//
+//	tests: j58
+//	behaviour: the j58 face has its vanes round the spinner
+//	ft:id=manufacture.j58.the_j58_face_has_its_vanes_round_the_spinner
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58FaceHasItsVanesRoundTheSpinner(t *testing.T) {
 	size := j58Read
 	vanes := j58PartsOf(j58Vane)
@@ -232,6 +297,15 @@ func TestTheJ58FaceHasItsVanesRoundTheSpinner(t *testing.T) {
 // There are six bypass tubes, each from the bleed collar at the fourth
 // stage, its foot in the compressor's wall, aft into the afterburner
 // case's wall at the augmentor inlet, all evenly round.
+//
+//	tests: j58
+//	behaviour: the j58 has six bypass tubes from the fourth stage
+//	ft:id=manufacture.j58.the_j58_has_six_bypass_tubes_from_the_fourth_stage
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58HasSixBypassTubesFromTheFourthStage(t *testing.T) {
 	size := j58Read
 	share := size.stageShare(j58BleedStage - 1)
@@ -285,6 +359,15 @@ func j58Outside(spans []j58Span, along float64) float64 {
 // The tubes' rise and run clear every case, flange and boss under them,
 // and nothing of a tube reaches past the read envelope, which a tube's
 // outside reaches to within its facets.
+//
+//	tests: j58
+//	behaviour: every j58 tube clears the cases
+//	ft:id=manufacture.j58.every_j58_tube_clears_the_cases
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryJ58TubeClearsTheCases(t *testing.T) {
 	size := j58Read
 	var spans []j58Span
@@ -319,6 +402,15 @@ func TestEveryJ58TubeClearsTheCases(t *testing.T) {
 
 // What shows of the eight cans: eight bosses round the burner's drum,
 // each at its own place, and the manifold that feeds them.
+//
+//	tests: j58
+//	behaviour: the j58 burner shows its eight cans
+//	ft:id=manufacture.j58.the_j58_burner_shows_its_eight_cans
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58BurnerShowsItsEightCans(t *testing.T) {
 	size := j58Read
 	bosses := j58PartsOf(j58Boss)
@@ -343,6 +435,15 @@ func TestTheJ58BurnerShowsItsEightCans(t *testing.T) {
 
 // The turbine has two rings of blades inside its case, as many to a
 // ring as the file says, each clear of the case.
+//
+//	tests: j58
+//	behaviour: the j58 has two turbine stages
+//	ft:id=manufacture.j58.the_j58_has_two_turbine_stages
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58HasTwoTurbineStages(t *testing.T) {
 	size := j58Read
 	rings := j58Rings(j58TurbineBlade)
@@ -367,6 +468,15 @@ func TestTheJ58HasTwoTurbineStages(t *testing.T) {
 // The primary nozzle closes from the afterburner's end to its exit at
 // the engine's length, with a rib on each flap and its actuators from
 // the aft flange.
+//
+//	tests: j58
+//	behaviour: the j58 nozzle closes to its exit
+//	ft:id=manufacture.j58.the_j58_nozzle_closes_to_its_exit
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58NozzleClosesToItsExit(t *testing.T) {
 	size := j58Read
 	out, front, back := j58Reach(j58PartsOf(j58Nozzle))
@@ -403,6 +513,15 @@ func TestTheJ58NozzleClosesToItsExit(t *testing.T) {
 // What shows through the nozzle: the tail cone ends ahead of the spray
 // rings, and every spray ring and flame holder is inside the nozzle's
 // exit, one of each on every ring.
+//
+//	tests: j58
+//	behaviour: the j58 afterburner shows through the nozzle
+//	ft:id=manufacture.j58.the_j58_afterburner_shows_through_the_nozzle
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58AfterburnerShowsThroughTheNozzle(t *testing.T) {
 	size := j58Read
 	burner := size.Afterburner
@@ -432,6 +551,15 @@ func TestTheJ58AfterburnerShowsThroughTheNozzle(t *testing.T) {
 // The engine is held by four lugs, two a side, level with its axis at
 // the mount's two stations, each from inside its case's wall out to its
 // pin, which the mount gives a host.
+//
+//	tests: j58
+//	behaviour: the j58 has four mount lugs
+//	ft:id=manufacture.j58.the_j58_has_four_mount_lugs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58HasFourMountLugs(t *testing.T) {
 	size := j58Read
 	lugs, pins := j58PartsOf(j58Lug), size.mount().Pins
@@ -461,6 +589,15 @@ func TestTheJ58HasFourMountLugs(t *testing.T) {
 
 // The engine flattens into the meshes a renderer takes at every detail:
 // no two of its parts of one look share an edge run the same way.
+//
+//	tests: j58
+//	behaviour: the j58 flattens at every detail
+//	ft:id=manufacture.j58.the_j58_flattens_at_every_detail
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58FlattensAtEveryDetail(t *testing.T) {
 	for _, detail := range j58Details {
 		made, err := j58Engine{}.madeAt(Sow(5), detail)
@@ -474,6 +611,15 @@ func TestTheJ58FlattensAtEveryDetail(t *testing.T) {
 }
 
 // No face of any part, at any detail, is a sliver of no area.
+//
+//	tests: j58
+//	behaviour: every j58 face has area
+//	ft:id=manufacture.j58.every_j58_face_has_area
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryJ58FaceHasArea(t *testing.T) {
 	for _, detail := range j58Details {
 		for index, each := range j58Parts(detail) {
@@ -491,6 +637,15 @@ func TestEveryJ58FaceHasArea(t *testing.T) {
 
 // The blades and vanes are kept as shared groups, each blade's mesh
 // stored once a stage, and the cases stay whole parts, shaded smooth.
+//
+//	tests: j58
+//	behaviour: the j58 shares its blades
+//	ft:id=manufacture.j58.the_j58_shares_its_blades
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58SharesItsBlades(t *testing.T) {
 	made := mustMake(t, "j58", 5)
 	for _, of := range []slot{j58Blade, j58Vane} {
@@ -506,6 +661,15 @@ func TestTheJ58SharesItsBlades(t *testing.T) {
 
 // Every part wears its own look, titanium's metal under it, and the file
 // says what each is really made of.
+//
+//	tests: j58
+//	behaviour: the j58 wears what it is made of
+//	ft:id=manufacture.j58.the_j58_wears_what_it_is_made_of
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58WearsWhatItIsMadeOf(t *testing.T) {
 	dressed, err := j58Read.looks()
 	if err != nil {
@@ -525,6 +689,15 @@ func TestTheJ58WearsWhatItIsMadeOf(t *testing.T) {
 
 // A longer engine makes a longer engine: the numbers the tests hold are
 // the file's, and not a coincidence of the shape.
+//
+//	tests: j58
+//	behaviour: another length makes another j58
+//	ft:id=manufacture.j58.another_length_makes_another_j58
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnotherLengthMakesAnotherJ58(t *testing.T) {
 	longer := strings.Replace(string(j58Raw), "length: 4.572", "length: 4.8", 1)
 	size, err := readJ58([]byte(longer))
@@ -539,6 +712,15 @@ func TestAnotherLengthMakesAnotherJ58(t *testing.T) {
 
 // Sizes that cannot be built are refused when the file is read, by the
 // name of what is wrong.
+//
+//	tests: j58
+//	behaviour: aj58 that cannot be built is refused
+//	ft:id=manufacture.j58.aj58_that_cannot_be_built_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAJ58ThatCannotBeBuiltIsRefused(t *testing.T) {
 	whole := string(j58Raw)
 	refused := map[string]struct{ was, is, names string }{
@@ -602,6 +784,15 @@ func TestAJ58ThatCannotBeBuiltIsRefused(t *testing.T) {
 
 // Sizes one step inside each limit are read: the anti-test of the
 // refusals above, so that each refusal is the limit and not the change.
+//
+//	tests: j58
+//	behaviour: aj58 one step inside its limits is read
+//	ft:id=manufacture.j58.aj58_one_step_inside_its_limits_is_read
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAJ58OneStepInsideItsLimitsIsRead(t *testing.T) {
 	whole := string(j58Raw)
 	accepted := map[string]struct{ was, is string }{

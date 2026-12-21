@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestAssemblyPreservesLimbAndFormRefusals
+//
+//	tests: assembly_errors
+//	behaviour: assembly preserves limb and form refusals
+//	ft:id=manufacture.assembly_errors.assembly_preserves_limb_and_form_refusals
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAssemblyPreservesLimbAndFormRefusals(t *testing.T) {
 	skin, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: .2}}, 4, body)
 	if err != nil {
@@ -35,6 +47,16 @@ func TestAssemblyPreservesLimbAndFormRefusals(t *testing.T) {
 	}
 }
 
+// TestRowAssembliesRefuseInvalidCountsAndGlassSizes
+//
+//	tests: assembly_errors
+//	behaviour: row assemblies refuse invalid counts and glass sizes
+//	ft:id=manufacture.assembly_errors.row_assemblies_refuse_invalid_counts_and_glass_sizes
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRowAssembliesRefuseInvalidCountsAndGlassSizes(t *testing.T) {
 	pyre := pyreRow()
 	pyre.logs = span{}
@@ -54,6 +76,16 @@ func TestRowAssembliesRefuseInvalidCountsAndGlassSizes(t *testing.T) {
 	}
 }
 
+// TestUncheckedAssemblyDirectionsReturnTheRunRefusal
+//
+//	tests: assembly_errors
+//	behaviour: unchecked assembly directions return the run refusal
+//	ft:id=manufacture.assembly_errors.unchecked_assembly_directions_return_the_run_refusal
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestUncheckedAssemblyDirectionsReturnTheRunRefusal(t *testing.T) {
 	where := whorls{Count: 2, Lowest: 2, Habit: spruceHabit()}
 	where.Habit.Low = measure.Radians(math.NaN())
@@ -76,6 +108,16 @@ func TestUncheckedAssemblyDirectionsReturnTheRunRefusal(t *testing.T) {
 	}
 }
 
+// TestFireAssemblyPreservesSourceAndExtentRefusals
+//
+//	tests: assembly_errors
+//	behaviour: fire assembly preserves source and extent refusals
+//	ft:id=manufacture.assembly_errors.fire_assembly_preserves_source_and_extent_refusals
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFireAssemblyPreservesSourceAndExtentRefusals(t *testing.T) {
 	spec := burnerFixture()
 	spec.Sparks = &embers.Spec{}
@@ -107,6 +149,16 @@ func TestFireAssemblyPreservesSourceAndExtentRefusals(t *testing.T) {
 	}
 }
 
+// TestFernAssemblyReturnsTheFirstRecipeRefusal
+//
+//	tests: assembly_errors
+//	behaviour: fern assembly returns the first recipe refusal
+//	ft:id=manufacture.assembly_errors.fern_assembly_returns_the_first_recipe_refusal
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernAssemblyReturnsTheFirstRecipeRefusal(t *testing.T) {
 	if _, err := fernGrowth(0, 0); !errors.Is(err, errWhorls) {
 		t.Fatalf("leaflet refusal must precede the later ring refusal: %v", err)

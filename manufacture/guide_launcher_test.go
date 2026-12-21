@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -13,6 +15,16 @@ import (
 //go:embed testdata/guide-launcher.yaml
 var launcherContractRaw []byte
 
+// TestGuideLauncherKeepsAnOpenAxisAndClosedWalls
+//
+//	tests: guide_launcher
+//	behaviour: guide launcher keeps an open axis and closed walls
+//	ft:id=manufacture.guide_launcher.guide_launcher_keeps_an_open_axis_and_closed_walls
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGuideLauncherKeepsAnOpenAxisAndClosedWalls(test *testing.T) {
 	var data struct {
 		Seed             uint64

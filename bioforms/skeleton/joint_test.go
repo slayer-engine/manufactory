@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package skeleton
 
 import (
@@ -27,6 +29,16 @@ func jointedArm(t *testing.T) (*Skeleton, Joints) {
 	return made, joints
 }
 
+// TestAFlexLiftsABoneThatPointsBack
+//
+//	tests: joint
+//	behaviour: a flex lifts a bone that points back
+//	ft:id=bioforms.skeleton.joint.a_flex_lifts_a_bone_that_points_back
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFlexLiftsABoneThatPointsBack(t *testing.T) {
 	made, joints := jointedArm(t)
 	pose, err := joints.Turned(made, Pose{}, "upper", math.Pi/2, 0, 0)
@@ -40,6 +52,16 @@ func TestAFlexLiftsABoneThatPointsBack(t *testing.T) {
 	}
 }
 
+// TestATurnReplacesTheBonesEarlierTurn
+//
+//	tests: joint
+//	behaviour: a turn replaces the bones earlier turn
+//	ft:id=bioforms.skeleton.joint.a_turn_replaces_the_bones_earlier_turn
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATurnReplacesTheBonesEarlierTurn(t *testing.T) {
 	made, joints := jointedArm(t)
 	pose, err := joints.Turned(made, Pose{}, "lower", 1, 0, 0)
@@ -57,6 +79,16 @@ func TestATurnReplacesTheBonesEarlierTurn(t *testing.T) {
 	}
 }
 
+// TestATurnPastItsJointIsRefused
+//
+//	tests: joint
+//	behaviour: a turn past its joint is refused
+//	ft:id=bioforms.skeleton.joint.a_turn_past_its_joint_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATurnPastItsJointIsRefused(t *testing.T) {
 	made, joints := jointedArm(t)
 	for _, angle := range [...]float64{-.1, 1.1, math.NaN()} {
@@ -71,6 +103,16 @@ func TestATurnPastItsJointIsRefused(t *testing.T) {
 	}
 }
 
+// TestATurnOfABoneWithNoRangeOrNotHereIsRefused
+//
+//	tests: joint
+//	behaviour: a turn of a bone with no range or not here is refused
+//	ft:id=bioforms.skeleton.joint.a_turn_of_a_bone_with_no_range_or_not_here_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATurnOfABoneWithNoRangeOrNotHereIsRefused(t *testing.T) {
 	made, _ := jointedArm(t)
 	if _, err := (Joints{}).Turned(made, Pose{}, "upper", 0, 0,
@@ -83,6 +125,16 @@ func TestATurnOfABoneWithNoRangeOrNotHereIsRefused(t *testing.T) {
 	}
 }
 
+// TestLimitIsTheJointsRange
+//
+//	tests: joint
+//	behaviour: limit is the joints range
+//	ft:id=bioforms.skeleton.joint.limit_is_the_joints_range
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLimitIsTheJointsRange(t *testing.T) {
 	_, joints := jointedArm(t)
 	low, high, found := joints.Limit("lower", Flex)
@@ -94,6 +146,16 @@ func TestLimitIsTheJointsRange(t *testing.T) {
 	}
 }
 
+// TestHoldersFollowTheirBonesAndRefuseStrangers
+//
+//	tests: joint
+//	behaviour: holders follow their bones and refuse strangers
+//	ft:id=bioforms.skeleton.joint.holders_follow_their_bones_and_refuse_strangers
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHoldersFollowTheirBonesAndRefuseStrangers(t *testing.T) {
 	made, joints := jointedArm(t)
 	holders, err := made.Holders([]string{"upper", "lower"}, nil, .1)
@@ -119,6 +181,16 @@ func TestHoldersFollowTheirBonesAndRefuseStrangers(t *testing.T) {
 	}
 }
 
+// TestARayRunsItsLengthsEndToEnd
+//
+//	tests: joint
+//	behaviour: a ray runs its lengths end to end
+//	ft:id=bioforms.skeleton.joint.a_ray_runs_its_lengths_end_to_end
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARayRunsItsLengthsEndToEnd(t *testing.T) {
 	made, _ := jointedArm(t)
 	names, err := made.Ray("digit", "lower", maths.V(-2, 0, 0),
@@ -136,6 +208,16 @@ func TestARayRunsItsLengthsEndToEnd(t *testing.T) {
 	}
 }
 
+// TestALoftIsClosedAndLiftedBetweenItsSections
+//
+//	tests: joint
+//	behaviour: a loft is closed and lifted between its sections
+//	ft:id=bioforms.skeleton.joint.a_loft_is_closed_and_lifted_between_its_sections
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALoftIsClosedAndLiftedBetweenItsSections(t *testing.T) {
 	loft := NewLoft(maths.Vec{}, maths.V(1, 0, 0), maths.Up,
 		NewLoftSection(.1, .1, .05, 0), NewLoftSection(.9, .02, .02, .1))

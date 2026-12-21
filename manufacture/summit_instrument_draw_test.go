@@ -1,5 +1,7 @@
 //go:build draw
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -18,6 +20,16 @@ import (
 //go:embed testdata/summit-instruments.yaml
 var summitContractRaw []byte
 
+// TestSummitFamiliesKeepTheirSourceAperturesAndClosedGeometry
+//
+//	tests: summit_instrument_draw
+//	behaviour: summit families keep their source apertures and closed geometry
+//	ft:id=manufacture.summit_instrument_draw.summit_families_keep_their_source_apertures_and_closed_geometry
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSummitFamiliesKeepTheirSourceAperturesAndClosedGeometry(test *testing.T) {
 	var data summitContract
 	if err := yamlfile.Read("summit-instruments.yaml", summitContractRaw,

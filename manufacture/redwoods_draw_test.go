@@ -1,11 +1,22 @@
 //go:build draw
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
 // Upper wood must remain longer than its diameter. The original
 // whole-trunk radius floor made short crown branches wider than they were long.
+//
+//	tests: redwoods_draw
+//	behaviour: redwood upper wood tapers with branch length
+//	ft:id=manufacture.redwoods_draw.redwood_upper_wood_tapers_with_branch_length
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRedwoodUpperWoodTapersWithBranchLength(t *testing.T) {
 	for _, name := range []string{"coast-redwood", "giant-sequoia"} {
 		for number := range uint64(20) {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -39,6 +41,16 @@ func readGroundContract(test *testing.T) groundContract {
 	return data
 }
 
+// TestGroundObservatoryDimensionsAndClosedMeshes
+//
+//	tests: ground_observatory
+//	behaviour: ground observatory dimensions and closed meshes
+//	ft:id=manufacture.ground_observatory.ground_observatory_dimensions_and_closed_meshes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundObservatoryDimensionsAndClosedMeshes(test *testing.T) {
 	data := readGroundContract(test)
 	for _, profile := range data.Profiles {
@@ -146,6 +158,16 @@ func connectedPanels(polygon *mesh.Mesh) int {
 	return components
 }
 
+// TestGroundObservatoryRefusalsExposeNoThing
+//
+//	tests: ground_observatory
+//	behaviour: ground observatory refusals expose no thing
+//	ft:id=manufacture.ground_observatory.ground_observatory_refusals_expose_no_thing
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundObservatoryRefusalsExposeNoThing(test *testing.T) {
 	if _, err := manufacture.KindNamed("missing observatory"); err == nil {
 		test.Fatal("unknown kind exposed a construction")

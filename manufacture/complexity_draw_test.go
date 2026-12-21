@@ -1,5 +1,7 @@
 //go:build draw
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestComplexityKeepsTheSpecimenExtentAndQuickGeometry
+//
+//	tests: complexity_draw
+//	behaviour: complexity keeps the specimen extent and quick geometry
+//	ft:id=manufacture.complexity_draw.complexity_keeps_the_specimen_extent_and_quick_geometry
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestComplexityKeepsTheSpecimenExtentAndQuickGeometry(t *testing.T) {
 	for _, name := range []string{"spruce", "norway", "coast-redwood", "giant-sequoia", "coast-redwood-shoot", "giant-sequoia-shoot"} {
 		row, err := testKind(name)

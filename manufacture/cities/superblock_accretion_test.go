@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -12,6 +14,16 @@ const accretionSeeds = 6
 // the picture's parcel have always done.
 const berthSeed = 6
 
+// TestAccretionOfAValueIsTheValue
+//
+//	tests: superblock_accretion
+//	behaviour: accretion of a value is the value
+//	ft:id=manufacture.superblock_accretion.accretion_of_a_value_is_the_value
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAccretionOfAValueIsTheValue(t *testing.T) {
 	for _, value := range []float64{0, 0.25, halfGrown, 1} {
 		got, err := AccretionOf(Accretion{Value: value}, 3)
@@ -21,6 +33,16 @@ func TestAccretionOfAValueIsTheValue(t *testing.T) {
 	}
 }
 
+// TestAccretionOfADrawnOneIsTheSeedsAndTheBlocks
+//
+//	tests: superblock_accretion
+//	behaviour: accretion of a drawn one is the seeds and the blocks
+//	ft:id=manufacture.superblock_accretion.accretion_of_a_drawn_one_is_the_seeds_and_the_blocks
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAccretionOfADrawnOneIsTheSeedsAndTheBlocks(t *testing.T) {
 	for seed := range Seed(accretionSeeds) {
 		first, err := AccretionOf(Accretion{Drawn: true}, seed)
@@ -39,6 +61,16 @@ func TestAccretionOfADrawnOneIsTheSeedsAndTheBlocks(t *testing.T) {
 	}
 }
 
+// TestAccretionOfWhatIsOutsideNoughtToOneIsRefused
+//
+//	tests: superblock_accretion
+//	behaviour: accretion of what is outside nought to one is refused
+//	ft:id=manufacture.superblock_accretion.accretion_of_what_is_outside_nought_to_one_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAccretionOfWhatIsOutsideNoughtToOneIsRefused(t *testing.T) {
 	for _, value := range []float64{-0.1, 1.1, math.NaN(), math.Inf(1)} {
 		if got, err := AccretionOf(Accretion{Value: value}, 1); err == nil {
@@ -47,6 +79,16 @@ func TestAccretionOfWhatIsOutsideNoughtToOneIsRefused(t *testing.T) {
 	}
 }
 
+// TestAPlannedBlockKeepsNoBerthForAPartAndAGrownOverOneDoes
+//
+//	tests: superblock_accretion
+//	behaviour: a planned block keeps no berth for a part and a grown over one does
+//	ft:id=manufacture.superblock_accretion.a_planned_block_keeps_no_berth_for_a_part_and_a_grown_over_one_does
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlannedBlockKeepsNoBerthForAPartAndAGrownOverOneDoes(t *testing.T) {
 	for seed := range Seed(accretionSeeds) {
 		ask := kowloon().at(0)

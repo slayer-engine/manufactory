@@ -355,6 +355,92 @@ species:
       pupil: *pupil
       bone: *bone
 
+  pacific-herring:
+    figures:
+      length: {least: .20, most: .30, basis: picked, source: "Clupea pallasii common length ~25 cm; dense silver schooling clupeid"}
+      depth: {least: .18, most: .22, basis: picked, source: "slightly deeper-bodied than sardine"}
+      deepest: {least: .39, most: .43, basis: picked}
+      width: {least: .48, most: .54, basis: picked, source: "laterally compressed silver flanks"}
+      head: {least: .21, most: .23, basis: picked}
+      snout: {least: .66, most: .72, basis: picked}
+      stalk: {least: .055, most: .065, basis: picked}
+      stalk-width: {least: .42, most: .48, basis: picked}
+      stalk-at: {least: .84, most: .86, basis: picked}
+      tail-base: {least: .87, most: .89, basis: picked}
+      eye: {least: .24, most: .27, basis: picked}
+      eye-at: {least: .28, most: .31, basis: picked}
+      eye-height: {least: .25, most: .30, basis: picked}
+      back-line: {least: .26, most: .34, basis: picked}
+      gape: {least: .28, most: .32, basis: picked}
+      tail-span: {least: .24, most: .26, basis: picked}
+      tail-sweep: {least: .08, most: .11, basis: picked}
+      pectoral: {least: .52, most: .62, basis: picked}
+      pectoral-at: {least: .23, most: .24, basis: picked}
+      pectoral-height: {least: -.62, most: -.52, basis: picked}
+      pelvic: {least: .045, most: .055, basis: picked}
+      pelvic-at: {least: .50, most: .53, basis: picked}
+      first-dorsal-start: {least: .41, most: .41, basis: picked}
+      first-dorsal-end: {least: .53, most: .53, basis: picked}
+      first-dorsal-front: {least: .068, most: .078, basis: picked}
+      first-dorsal-back: {least: .022, most: .028, basis: picked}
+      first-dorsal-spines: {least: 0, most: 0, basis: picked}
+      first-dorsal-rays: {least: 15, most: 21, basis: picked}
+      second-dorsal-start: {least: 0, most: 0, basis: picked}
+      second-dorsal-end: {least: 0, most: 0, basis: picked}
+      second-dorsal-front: {least: 0, most: 0, basis: picked}
+      second-dorsal-back: {least: 0, most: 0, basis: picked}
+      second-dorsal-spines: {least: 0, most: 0, basis: picked}
+      second-dorsal-rays: {least: 0, most: 0, basis: picked}
+      anal-start: {least: .74, most: .74, basis: picked}
+      anal-end: {least: .83, most: .83, basis: picked}
+      anal-front: {least: .028, most: .034, basis: picked}
+      anal-back: {least: .016, most: .02, basis: picked}
+      anal-spines: {least: 0, most: 0, basis: picked}
+      anal-rays: {least: 14, most: 20, basis: picked}
+      dorsal-finlets: {least: 0, most: 0, basis: picked}
+      anal-finlets: {least: 0, most: 0, basis: picked}
+      caudal-rays: {least: 19, most: 19, basis: picked}
+      pectoral-rays: {least: 16, most: 18, basis: picked}
+      pelvic-rays: {least: 8, most: 9, basis: picked}
+      vertebrae: {least: 50, most: 56, basis: picked}
+      precaudal: {least: 30, most: 34, basis: picked}
+      keels: {least: 0, most: 0, basis: picked}
+      bend-from: {least: .22, most: .28, basis: picked}
+      amplitude: {least: .09, most: .11, basis: picked}
+      wavelength: {least: .8, most: .9, basis: picked}
+      glide: {least: .01, most: .02, basis: picked}
+      stripe-height: {least: 0, most: 0, basis: picked}
+      stripe-width: {least: 0, most: 0, basis: picked}
+      spot-rows: {least: 0, most: 0, basis: picked, source: "spotless silver flanks distinguish herring from sardine"}
+      spot-pitch: {least: .05, most: .05, basis: picked}
+      spot-size: {least: .01, most: .01, basis: picked}
+      spot-height: {least: .10, most: .10, basis: picked}
+      ribs-from: {least: 2, most: 2, basis: picked}
+      fin-thickness: {least: .004, most: .005, basis: picked}
+      bar-count: {least: 0, most: 0, basis: picked}
+      bar-width: {least: 0, most: 0, basis: picked}
+      bar-from: {least: 0, most: 0, basis: picked}
+      school-spacing: {least: 1.28, most: 1.28, basis: picked, source: "sweeping shimmering herring bait-ball spacing"}
+      school-scatter: {least: .92, most: .92, basis: picked, source: "organic jitter breaking up horizontal lattice rows"}
+      school-heading: {least: 16, most: 16, basis: picked}
+      school-variants: {least: 8, most: 8, basis: picked}
+      school-long: {least: 3.6, most: 3.6, basis: picked, source: "sweeping ribbon-like herring shoal"}
+      school-wide: {least: 2.3, most: 2.3, basis: picked}
+      school-high: {least: 1.4, most: 1.4, basis: picked}
+    schools: [500, 5000]
+    looks:
+      back: {colour: [.016, .058, .072], gloss: .48, basis: picked, source: "deep pelagic blue-green back"}
+      belly: {colour: [.40, .44, .48], gloss: .46, basis: picked, source: "natural silver flanks tuned so spotlights do not clip white"}
+      fin: {colour: [.28, .30, .32], gloss: .35, basis: picked}
+      low-fin: {colour: [.28, .30, .32], gloss: .35, basis: picked}
+      tail: {colour: [.22, .24, .26], gloss: .35, basis: picked}
+      finlet: {colour: [.28, .30, .32], gloss: .35, basis: picked}
+      stripe: {colour: [.72, .75, .78], gloss: .6, basis: picked}
+      spot: {colour: [.01, .02, .03], gloss: .4, basis: picked}
+      iris: {colour: [.58, .58, .54], gloss: .85, basis: picked}
+      pupil: *pupil
+      bone: *bone
+
   # The rows below are native fish of the waters of other sets. Pages read:
   # FishBase species summaries (fishbase.se/summary/<Genus-species>.html)
   # for each, and Wikipedia's Convict surgeonfish and Flathead grey mullet.

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,15 @@ import (
 // ring, each running in toward the middle and up, their tops between
 // five and a half and eight and a half metres high; and it gives no light
 // of its own, so the only light on it is the fire a set lights.
+//
+//	tests: bonfire
+//	behaviour: a bonfire is logs leaned together
+//	ft:id=manufacture.bonfire.a_bonfire_is_logs_leaned_together
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABonfireIsLogsLeanedTogether(t *testing.T) {
 	row := pyreRow()
 	for number := range uint64(20) {

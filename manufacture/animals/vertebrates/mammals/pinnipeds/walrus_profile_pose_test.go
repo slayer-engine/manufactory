@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/manufactory/bioforms/skeleton"
 )
 
+// TestWalrusProfilePoseTurnsItsOwnNeckRoot
+//
+//	tests: walrus_profile_pose
+//	behaviour: walrus profile pose turns its own neck root
+//	ft:id=manufacture.walrus_profile_pose.walrus_profile_pose_turns_its_own_neck_root
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusProfilePoseTurnsItsOwnNeckRoot(t *testing.T) {
 	profile := defaultPinniped("walrus")
 	profile.Cervical = 9
@@ -31,6 +43,16 @@ func TestWalrusProfilePoseTurnsItsOwnNeckRoot(t *testing.T) {
 	}
 }
 
+// TestWalrusProfileRefusesFieldGridClipping
+//
+//	tests: walrus_profile_pose
+//	behaviour: walrus profile refuses field grid clipping
+//	ft:id=manufacture.walrus_profile_pose.walrus_profile_refuses_field_grid_clipping
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusProfileRefusesFieldGridClipping(t *testing.T) {
 	for _, tc := range []struct {
 		lumbar int
@@ -53,6 +75,16 @@ func TestWalrusProfileRefusesFieldGridClipping(t *testing.T) {
 	}
 }
 
+// TestWalrusProfileCarriesLimbGirdlesWithTheirSpine
+//
+//	tests: walrus_profile_pose
+//	behaviour: walrus profile carries limb girdles with their spine
+//	ft:id=manufacture.walrus_profile_pose.walrus_profile_carries_limb_girdles_with_their_spine
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusProfileCarriesLimbGirdlesWithTheirSpine(t *testing.T) {
 	profile := defaultPinniped("walrus")
 	baseline := newWalrusBones(profile)

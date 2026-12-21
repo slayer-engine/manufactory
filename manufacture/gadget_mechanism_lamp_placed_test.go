@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -109,6 +111,15 @@ func centredIn(light maths.Vec, corners []maths.Vec, radius float64) error {
 // scaled group, and finds every light at the middle of its own globe, as
 // the corners of the glass itself say, and starting as far out as it is
 // stretched. Its anti-test is a light that ignored the bulb's own turn.
+//
+//	tests: gadget_mechanism_lamp_placed
+//	behaviour: a lamp shines from its globes middle however placed
+//	ft:id=manufacture.gadget_mechanism_lamp_placed.a_lamp_shines_from_its_globes_middle_however_placed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALampShinesFromItsGlobesMiddleHoweverPlaced(t *testing.T) {
 	const radius, length = .032, .14
 	reach := math.Sqrt(2*radius*radius + (length-radius)*(length-radius))

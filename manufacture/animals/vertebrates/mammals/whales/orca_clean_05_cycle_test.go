@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package whales
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestOrcaClean05TwelvePhaseStrainSurvey
+//
+//	tests: orca_clean_05_cycle
+//	behaviour: orca clean05 twelve phase strain survey
+//	ft:id=manufacture.orca_clean_05_cycle.orca_clean05_twelve_phase_strain_survey
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaClean05TwelvePhaseStrainSurvey(t *testing.T) {
 	at := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
 	first, err := orcaSwimming(0, at)

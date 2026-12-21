@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -26,6 +28,16 @@ func corbelOf(t *testing.T, seed Seed, stone string) (GargoyleBlock, []Rendered)
 	return block, drawn
 }
 
+// TestACorbelsSlabTopIsTheFrameOriginAndItStandsOutOfTheWall
+//
+//	tests: gargoyle
+//	behaviour: a corbels slab top is the frame origin and it stands out of the wall
+//	ft:id=manufacture.gargoyle.a_corbels_slab_top_is_the_frame_origin_and_it_stands_out_of_the_wall
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACorbelsSlabTopIsTheFrameOriginAndItStandsOutOfTheWall(t *testing.T) {
 	for seed := range Seed(gargoyleSeeds) {
 		block, drawn := corbelOf(t, seed, "granite")
@@ -60,6 +72,16 @@ func TestACorbelsSlabTopIsTheFrameOriginAndItStandsOutOfTheWall(t *testing.T) {
 	}
 }
 
+// TestEachStepOfACorbelStandsOutLessThanTheOneAboveIt
+//
+//	tests: gargoyle
+//	behaviour: each step of a corbel stands out less than the one above it
+//	ft:id=manufacture.gargoyle.each_step_of_a_corbel_stands_out_less_than_the_one_above_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachStepOfACorbelStandsOutLessThanTheOneAboveIt(t *testing.T) {
 	_, drawn := corbelOf(t, 1, "concrete")
 	last := math.Inf(1)
@@ -81,6 +103,16 @@ func TestEachStepOfACorbelStandsOutLessThanTheOneAboveIt(t *testing.T) {
 	}
 }
 
+// TestACorbelAndItsCorniceAreOneStone
+//
+//	tests: gargoyle
+//	behaviour: a corbel and its cornice are one stone
+//	ft:id=manufacture.gargoyle.a_corbel_and_its_cornice_are_one_stone
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACorbelAndItsCorniceAreOneStone(t *testing.T) {
 	for _, stone := range []string{"granite", "concrete"} {
 		_, drawn := corbelOf(t, 2, stone)
@@ -104,6 +136,16 @@ func TestACorbelAndItsCorniceAreOneStone(t *testing.T) {
 	}
 }
 
+// TestACorniceHoldsOneMountForEachGargoyleOnItsCorbels
+//
+//	tests: gargoyle
+//	behaviour: a cornice holds one mount for each gargoyle on its corbels
+//	ft:id=manufacture.gargoyle.a_cornice_holds_one_mount_for_each_gargoyle_on_its_corbels
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACorniceHoldsOneMountForEachGargoyleOnItsCorbels(t *testing.T) {
 	drawing := drawerOf(t, gargoyleCulture, 1)
 	want := drawing.count("gargoyle-count", place{})
@@ -138,6 +180,16 @@ func TestACorniceHoldsOneMountForEachGargoyleOnItsCorbels(t *testing.T) {
 	}
 }
 
+// TestTheGargoylesStandUnderTheCorniceAndClearOfItsMoulding
+//
+//	tests: gargoyle
+//	behaviour: the gargoyles stand under the cornice and clear of its moulding
+//	ft:id=manufacture.gargoyle.the_gargoyles_stand_under_the_cornice_and_clear_of_its_moulding
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGargoylesStandUnderTheCorniceAndClearOfItsMoulding(t *testing.T) {
 	drawing := drawerOf(t, gargoyleCulture, 1)
 	height, course := drawing.fixed("wall-height"),
@@ -154,6 +206,16 @@ func TestTheGargoylesStandUnderTheCorniceAndClearOfItsMoulding(t *testing.T) {
 	}
 }
 
+// TestACorniceNamesNoStoneItDoesNotHaveAndSaysWhichThereAre
+//
+//	tests: gargoyle
+//	behaviour: a cornice names no stone it does not have and says which there are
+//	ft:id=manufacture.gargoyle.a_cornice_names_no_stone_it_does_not_have_and_says_which_there_are
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACorniceNamesNoStoneItDoesNotHaveAndSaysWhichThereAre(t *testing.T) {
 	_, err := GargoyleCornice(1, "marzipan")
 	if err == nil || !strings.Contains(err.Error(), "granite") {
@@ -164,6 +226,16 @@ func TestACorniceNamesNoStoneItDoesNotHaveAndSaysWhichThereAre(t *testing.T) {
 	}
 }
 
+// TestTheSameSeedIsTheSameCorniceAndAnotherDrawsItsOwnCreatures
+//
+//	tests: gargoyle
+//	behaviour: the same seed is the same cornice and another draws its own creatures
+//	ft:id=manufacture.gargoyle.the_same_seed_is_the_same_cornice_and_another_draws_its_own_creatures
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameSeedIsTheSameCorniceAndAnotherDrawsItsOwnCreatures(t *testing.T) {
 	one, err := GargoyleCornice(7, "granite")
 	if err != nil {

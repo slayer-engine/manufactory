@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"testing"
 )
 
+// TestLegacyBladesStayLeafSizedAndNearTheirSupportingAxis
+//
+//	tests: assembly_blade_geometry_contracts
+//	behaviour: legacy blades stay leaf sized and near their supporting axis
+//	ft:id=manufacture.assembly_blade_geometry_contracts.legacy_blades_stay_leaf_sized_and_near_their_supporting_axis
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLegacyBladesStayLeafSizedAndNearTheirSupportingAxis(t *testing.T) {
 	for _, length := range []float64{.4, 1, 2} {
 		for _, radius := range []float64{.1, 1} {

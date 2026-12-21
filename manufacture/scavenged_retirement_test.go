@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -13,6 +15,15 @@ import (
 
 // Population captured from 9fabd006, before any animal or plant kind
 // retirement. The order matters because the PRNG draws by index.
+//
+//	tests: scavenged_retirement
+//	behaviour: scavenged candidate population keeps pre retirement order
+//	ft:id=manufacture.scavenged_retirement.scavenged_candidate_population_keeps_pre_retirement_order
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestScavengedCandidatePopulationKeepsPreRetirementOrder(t *testing.T) {
 	models, err := scavengedModels()
 	if err != nil {
@@ -55,6 +66,16 @@ func TestScavengedCandidatePopulationKeepsPreRetirementOrder(t *testing.T) {
 	}
 }
 
+// TestSuperblockPrivateDefaultDrawAndExplicitPartRefusal
+//
+//	tests: scavenged_retirement
+//	behaviour: superblock private default draw and explicit part refusal
+//	ft:id=manufacture.scavenged_retirement.superblock_private_default_draw_and_explicit_part_refusal
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSuperblockPrivateDefaultDrawAndExplicitPartRefusal(t *testing.T) {
 	// Seed 6's first draw was saguaro in the independently captured table.
 	rng := rand.New(rand.NewPCG(6, scavengedStream))
@@ -75,6 +96,16 @@ func TestSuperblockPrivateDefaultDrawAndExplicitPartRefusal(t *testing.T) {
 	}
 }
 
+// TestScavengedCandidatesRefuseCollisionsAndMissingKinds
+//
+//	tests: scavenged_retirement
+//	behaviour: scavenged candidates refuse collisions and missing kinds
+//	ft:id=manufacture.scavenged_retirement.scavenged_candidates_refuse_collisions_and_missing_kinds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestScavengedCandidatesRefuseCollisionsAndMissingKinds(t *testing.T) {
 	models := map[string]func() (Kind, error){}
 	first := func() (Kind, error) { return Kind{name: "first"}, nil }

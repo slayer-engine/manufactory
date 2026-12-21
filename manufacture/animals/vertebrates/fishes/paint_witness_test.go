@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package fishes
 
 import (
@@ -10,6 +12,15 @@ import (
 
 // Captured from the root fish builder before the family move. These samples
 // exercise the seeded spots as well as the species' other skin colours.
+//
+//	tests: paint_witness
+//	behaviour: fish seeded paint retains its samples
+//	ft:id=manufacture.paint_witness.fish_seeded_paint_retains_its_samples
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFishSeededPaintRetainsItsSamples(t *testing.T) {
 	for _, tc := range []struct {
 		name string

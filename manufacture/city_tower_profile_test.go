@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -32,6 +34,16 @@ func oneTreeBook(t *testing.T) *PlantProfiles {
 	return checkedTreeBook(t, raw)
 }
 
+// TestCityTreeProfilesKeepGeometryAndSeededPrototypes
+//
+//	tests: city_tower_profile
+//	behaviour: city tree profiles keep geometry and seeded prototypes
+//	ft:id=manufacture.city_tower_profile.city_tree_profiles_keep_geometry_and_seeded_prototypes
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityTreeProfilesKeepGeometryAndSeededPrototypes(t *testing.T) {
 	base := DefaultCityTrees()
 	book := checkedTreeBook(t, plantProfilesRaw)
@@ -84,6 +96,16 @@ func TestCityTreeProfilesKeepGeometryAndSeededPrototypes(t *testing.T) {
 	}
 }
 
+// TestTreeProfilesRefuseMissingSpeciesWithoutFallback
+//
+//	tests: city_tower_profile
+//	behaviour: tree profiles refuse missing species without fallback
+//	ft:id=manufacture.city_tower_profile.tree_profiles_refuse_missing_species_without_fallback
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTreeProfilesRefuseMissingSpeciesWithoutFallback(t *testing.T) {
 	book := oneTreeBook(t) // The first profile is valley oak only.
 	spec := DefaultCityTrees()
@@ -100,6 +122,16 @@ func TestTreeProfilesRefuseMissingSpeciesWithoutFallback(t *testing.T) {
 	}
 }
 
+// TestCityFoliageSeparatesSpeciesWithSamePrototypeSeed
+//
+//	tests: city_tower_profile
+//	behaviour: city foliage separates species with same prototype seed
+//	ft:id=manufacture.city_tower_profile.city_foliage_separates_species_with_same_prototype_seed
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityFoliageSeparatesSpeciesWithSamePrototypeSeed(t *testing.T) {
 	book := checkedTreeBook(t, plantProfilesRaw)
 	var prototypes []cityTreePrototype
@@ -123,6 +155,16 @@ func TestCityFoliageSeparatesSpeciesWithSamePrototypeSeed(t *testing.T) {
 	}
 }
 
+// TestTowerTreeProfilesKeepSeededChoicesAndGeometry
+//
+//	tests: city_tower_profile
+//	behaviour: tower tree profiles keep seeded choices and geometry
+//	ft:id=manufacture.city_tower_profile.tower_tree_profiles_keep_seeded_choices_and_geometry
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTowerTreeProfilesKeepSeededChoicesAndGeometry(t *testing.T) {
 	book := checkedTreeBook(t, plantProfilesRaw)
 	yes := true

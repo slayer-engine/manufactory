@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -11,6 +13,15 @@ import (
 
 // Small independent scalar fields exercise the same lazy cache used by the
 // full walrus, without paying for several full-resolution meshing runs.
+//
+//	tests: walrus_cache
+//	behaviour: walrus rest surfaces are concurrent and independent
+//	ft:id=manufacture.walrus_cache.walrus_rest_surfaces_are_concurrent_and_independent
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusRestSurfacesAreConcurrentAndIndependent(t *testing.T) {
 	var calls atomic.Int64
 	field := func(radius float64) func(maths.Vec) float64 {
@@ -75,6 +86,16 @@ func TestWalrusRestSurfacesAreConcurrentAndIndependent(t *testing.T) {
 	}
 }
 
+// TestWalrusPaintRetainsOnlyItsSmallImmutableState
+//
+//	tests: walrus_cache
+//	behaviour: walrus paint retains only its small immutable state
+//	ft:id=manufacture.walrus_cache.walrus_paint_retains_only_its_small_immutable_state
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusPaintRetainsOnlyItsSmallImmutableState(t *testing.T) {
 	rig, err := newWalrusRig(defaultPinniped("walrus"))
 	if err != nil {

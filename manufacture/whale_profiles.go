@@ -22,6 +22,29 @@ func ReadWhaleProfiles(file string, raw []byte) (*WhaleProfiles, error) {
 	return &WhaleProfiles{book: book}, nil
 }
 
+const whaleSwimPose = "swim"
+const whaleSpyPose = "spy-hop"
+const whaleSkin = "skin"
+const whaleBones = "bones"
+
+// WhaleControlSet records the constructor's choices. Profile-specific
+// dimensions and material overrides have not yet been exposed.
+type WhaleControlSet struct {
+	Poses, Representations             []string
+	DefaultPose, DefaultRepresentation string
+	BonesRequireOmittedPose            bool
+	OtherControlsKnown                 bool
+}
+
+// WhaleControls returns independent lists of the choices accepted by the
+// whale constructor. Bones cannot be combined with a pose.
+func WhaleControls() WhaleControlSet {
+	return WhaleControlSet{Poses: []string{whaleSwimPose, whaleSpyPose},
+		Representations: []string{whaleSkin, whaleBones},
+		DefaultPose:     whaleSwimPose, DefaultRepresentation: whaleSkin,
+		BonesRequireOmittedPose: true}
+}
+
 // NewWhale selects a species and either its animated swim, still spy-hop or
 // rest skeleton. The accepted anatomy is that of the selected profile.
 func (book *WhaleProfiles) NewWhale(species, pose, representation string) (Kind, error) {
@@ -32,16 +55,16 @@ func (book *WhaleProfiles) NewWhale(species, pose, representation string) (Kind,
 	if !found {
 		return Kind{}, fmt.Errorf("whale: no species %q", species)
 	}
-	if representation == "bones" && pose == "" {
+	if representation == whaleBones && pose == "" {
 		return Kind{name: species, how: whaleStill{profile: p, bones: true}}, nil
 	}
-	if representation != "" && representation != "skin" {
+	if representation != "" && representation != whaleSkin {
 		return Kind{}, fmt.Errorf("whale: unsupported representation %q", representation)
 	}
 	switch pose {
-	case "", "swim":
+	case "", whaleSwimPose:
 		return Kind{name: species, how: whaleSwim{profile: p}}, nil
-	case "spy-hop":
+	case whaleSpyPose:
 		return Kind{name: species, how: whaleStill{profile: p}}, nil
 	default:
 		return Kind{}, fmt.Errorf("whale: unsupported pose %q", pose)

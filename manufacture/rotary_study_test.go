@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	yaml "gopkg.in/yaml.v3"
 )
 
+// TestRotaryStudyRejectsAShaftThatStopsInsideTheStack
+//
+//	tests: rotary_study
+//	behaviour: rotary study rejects a shaft that stops inside the stack
+//	ft:id=manufacture.rotary_study.rotary_study_rejects_a_shaft_that_stops_inside_the_stack
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRotaryStudyRejectsAShaftThatStopsInsideTheStack(t *testing.T) {
 	raw, err := BuildRotaryStudy(16)
 	if err != nil {
@@ -30,6 +42,16 @@ func TestRotaryStudyRejectsAShaftThatStopsInsideTheStack(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismRotarySectionClosesBothExposedEnds
+//
+//	tests: rotary_study
+//	behaviour: gadget mechanism rotary section closes both exposed ends
+//	ft:id=manufacture.rotary_study.gadget_mechanism_rotary_section_closes_both_exposed_ends
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismRotarySectionClosesBothExposedEnds(t *testing.T) {
 	solid := mechanismSolid{Kind: "rotary-housing", Finish: "copper", Radius: .106,
 		Eccentric: .015, Wall: .016, Length: .065, SweepDeg: 220}

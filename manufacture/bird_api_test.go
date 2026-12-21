@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -24,6 +26,16 @@ func birdThings(key, stance string, from seed, at maths.Subspace) ([]thing.Thing
 	return bird.Build(from, at)
 }
 
+// TestBirdSpeciesAreNotRegistryAliases
+//
+//	tests: bird_api
+//	behaviour: bird species are not registry aliases
+//	ft:id=manufacture.bird_api.bird_species_are_not_registry_aliases
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBirdSpeciesAreNotRegistryAliases(t *testing.T) {
 	rows := table()
 	for _, key := range birdRead.Species() {
@@ -38,6 +50,16 @@ func TestBirdSpeciesAreNotRegistryAliases(t *testing.T) {
 	}
 }
 
+// TestEveryBirdIsMadeInEveryStance
+//
+//	tests: bird_api
+//	behaviour: every bird is made in every stance
+//	ft:id=manufacture.bird_api.every_bird_is_made_in_every_stance
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryBirdIsMadeInEveryStance(t *testing.T) {
 	book, err := ReadBirdProfiles("birds.yaml", birdRaw)
 	if err != nil {
@@ -60,6 +82,16 @@ func TestEveryBirdIsMadeInEveryStance(t *testing.T) {
 	}
 }
 
+// TestAnUnsownBirdIsRefused
+//
+//	tests: bird_api
+//	behaviour: an unsown bird is refused
+//	ft:id=manufacture.bird_api.an_unsown_bird_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnUnsownBirdIsRefused(t *testing.T) {
 	if _, err := (birdKind{species: "grey-heron"}).made(seed{}); err == nil {
 		t.Error("a bird was made from a seed never sown")

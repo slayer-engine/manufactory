@@ -1,0 +1,13 @@
+version: 1
+name: porcupine-array
+paint: [0.055,0.060,0.068]
+trim: [0.42,0.31,0.14]
+parts:
+  # 100,000 alternating equilateral triangular Porcupine cells (250 x 400 =
+  # 100,000 cells -> 400,000 individually rigged RGBW emitters).
+  - name: array/wall-100k
+    shape: porcupine-array
+    size: [0.28,0.28,0.02]
+    count: 250
+    crowding: 400
+    finish: dark

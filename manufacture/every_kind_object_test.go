@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -43,6 +45,15 @@ func askedBoth(row kind) error {
 // asks for extent and sight only from shore kinds, which size themselves
 // from their recipes; asking the rest makes each one whole. A new undeclared
 // recipe fails this check.
+//
+//	tests: every_kind_object
+//	behaviour: every kind is an object and the honest ones say their size
+//	ft:id=manufacture.every_kind_object.every_kind_is_an_object_and_the_honest_ones_say_their_size
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryKindIsAnObjectAndTheHonestOnesSayTheirSize(t *testing.T) {
 	for _, name := range kindNames() {
 		row, err := kindNamed(name)
@@ -89,6 +100,15 @@ func (crooked) made(seed) (good, error) { return good{}, nil }
 // TestAKindWithABadBoxOrNoMakerIsReported is the anti-test of the walk: a
 // kind whose box is inside out, and one with no maker, are each reported
 // by the check the walk makes.
+//
+//	tests: every_kind_object
+//	behaviour: a kind with a bad box or no maker is reported
+//	ft:id=manufacture.every_kind_object.a_kind_with_a_bad_box_or_no_maker_is_reported
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAKindWithABadBoxOrNoMakerIsReported(t *testing.T) {
 	if err := askedBoth(kind{name: "crooked", how: crooked{}}); err == nil {
 		t.Error("a box turned inside out was passed")
@@ -107,6 +127,16 @@ func (row undeclaredExtentMaker) made(seed) (good, error) {
 	return good{}, nil
 }
 
+// TestUndeclaredMakerRefusesExtentWithoutBuilding
+//
+//	tests: every_kind_object
+//	behaviour: undeclared maker refuses extent without building
+//	ft:id=manufacture.every_kind_object.undeclared_maker_refuses_extent_without_building
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestUndeclaredMakerRefusesExtentWithoutBuilding(t *testing.T) {
 	calls := 0
 	row := kind{name: "undeclared", how: undeclaredExtentMaker{&calls}}

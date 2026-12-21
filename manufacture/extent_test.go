@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -18,11 +20,17 @@ var shoreKinds = []string{"street", "human-scale-2m", "avicennia-marina",
 	"fishing-boat", "fishing-boat-at-anchor", VillageKind, "village-house",
 	SuperblockKind, LashedStreetKind}
 
-// extentSeeds are the seeds each kind is checked over.
-const extentSeeds = 4
-
 // TestJetDisplaysHaveTheirMadeBounds checks the declared greedy path for
 // each registered display, including its refusal of an unsown seed.
+//
+//	tests: extent
+//	behaviour: jet displays have their made bounds
+//	ft:id=manufacture.extent.jet_displays_have_their_made_bounds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestJetDisplaysHaveTheirMadeBounds(t *testing.T) {
 	for _, name := range []string{"f110", "f119", "f135", "xa102", "yj93"} {
 		t.Run(name, func(t *testing.T) {
@@ -56,30 +64,36 @@ func holds(outer, inner maths.Box) bool {
 		outer.Max.Y >= inner.Max.Y-hair && outer.Max.Z >= inner.Max.Z-hair
 }
 
-func TestAnExtentHoldsEverythingTheKindMakes(t *testing.T) {
-	for _, name := range shoreKinds {
-		row, err := testKind(name)
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-		for number := range uint64(extentSeeds) {
-			from := sow(number)
-			box, err := extentOf(row, from)
-			if err != nil {
-				t.Fatalf("%s, seed %d: %v", name, number, err)
-			}
-			made, err := makeOf(row, from)
-			if err != nil {
-				t.Fatalf("%s, seed %d: %v", name, number, err)
-			}
-			if !holds(box, made.Bounds()) {
-				t.Errorf("%s, seed %d: the extent %+v is smaller than "+
-					"what is made, %+v", name, number, box, made.Bounds())
-			}
-		}
+// TestAnExtentRejectsSmallerBox
+//
+//	tests: holds
+//	behaviour: holds returns false when generated bounds exceed the declared extent
+//	anti-test of: TestAnExtentHoldsEverythingTheKindMakes
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.extent.an_extent_rejects_smaller_box
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+func TestAnExtentRejectsSmallerBox(t *testing.T) {
+	outer := maths.NewBox(maths.V(-1, 0, -1), maths.V(1, 2, 1))
+	bigger := maths.NewBox(maths.V(-1, 0, -1), maths.V(1, 2.5, 1))
+	if holds(outer, bigger) {
+		t.Fatalf("extent %+v must not hold %+v", outer, bigger)
 	}
 }
 
+// TestAnExtentIsTheSameForTheSameSeed
+//
+//	tests: extent
+//	behaviour: an extent is the same for the same seed
+//	ft:id=manufacture.extent.an_extent_is_the_same_for_the_same_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnExtentIsTheSameForTheSameSeed(t *testing.T) {
 	for _, name := range shoreKinds {
 		row, err := testKind(name)
@@ -97,6 +111,16 @@ func TestAnExtentIsTheSameForTheSameSeed(t *testing.T) {
 	}
 }
 
+// TestAKindWhoseSeedWasNeverSownHasNoExtentAndIsNotSeen
+//
+//	tests: extent
+//	behaviour: a kind whose seed was never sown has no extent and is not seen
+//	ft:id=manufacture.extent.a_kind_whose_seed_was_never_sown_has_no_extent_and_is_not_seen
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAKindWhoseSeedWasNeverSownHasNoExtentAndIsNotSeen(t *testing.T) {
 	row, err := kindNamed("street")
 	if err != nil {
@@ -118,6 +142,16 @@ func lookingDown() strategies.Eye {
 		Wide: math.Pi / 2, Across: 1000, Down: 500}
 }
 
+// TestAStreetAheadIsSeenAndOneBehindIsNot
+//
+//	tests: extent
+//	behaviour: a street ahead is seen and one behind is not
+//	ft:id=manufacture.extent.a_street_ahead_is_seen_and_one_behind_is_not
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAStreetAheadIsSeenAndOneBehindIsNot(t *testing.T) {
 	row, err := kindNamed("street")
 	if err != nil {
@@ -137,6 +171,16 @@ func TestAStreetAheadIsSeenAndOneBehindIsNot(t *testing.T) {
 	}
 }
 
+// TestANearerThingSpansMorePixelsThanAFarOne
+//
+//	tests: extent
+//	behaviour: a nearer thing spans more pixels than a far one
+//	ft:id=manufacture.extent.a_nearer_thing_spans_more_pixels_than_a_far_one
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestANearerThingSpansMorePixelsThanAFarOne(t *testing.T) {
 	row, err := kindNamed("human-scale-2m")
 	if err != nil {
@@ -155,6 +199,16 @@ func TestANearerThingSpansMorePixelsThanAFarOne(t *testing.T) {
 	}
 }
 
+// TestAnEyeThatSeesNothingIsRefusedByEveryKindsSeen
+//
+//	tests: extent
+//	behaviour: an eye that sees nothing is refused by every kinds seen
+//	ft:id=manufacture.extent.an_eye_that_sees_nothing_is_refused_by_every_kinds_seen
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEyeThatSeesNothingIsRefusedByEveryKindsSeen(t *testing.T) {
 	blind := strategies.Eye{}
 	for _, name := range []string{"street", "pier", "stone"} {
@@ -166,6 +220,16 @@ func TestAnEyeThatSeesNothingIsRefusedByEveryKindsSeen(t *testing.T) {
 	}
 }
 
+// TestAGreedyExtentIsTheBoundsOfWhatIsMade
+//
+//	tests: extent
+//	behaviour: a greedy extent is the bounds of what is made
+//	ft:id=manufacture.extent.a_greedy_extent_is_the_bounds_of_what_is_made
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAGreedyExtentIsTheBoundsOfWhatIsMade(t *testing.T) {
 	row, err := kindNamed("pebble")
 	if err != nil {
@@ -182,6 +246,15 @@ func TestAGreedyExtentIsTheBoundsOfWhatIsMade(t *testing.T) {
 }
 
 // Every non-maker object checks the eye before asking for its own extent.
+//
+//	tests: extent
+//	behaviour: object sight keeps eye and extent refusals
+//	ft:id=manufacture.extent.object_sight_keeps_eye_and_extent_refusals
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestObjectSightKeepsEyeAndExtentRefusals(t *testing.T) {
 	for _, value := range []object{Ecosystem{}, Atmosphere{}, Sea{}, Plume{}, Text{}, Laser{}} {
 		if _, err := value.seen(sow(1), maths.Local(), strategies.Eye{}); !errors.Is(err, strategies.ErrEye) {

@@ -1,4 +1,6 @@
 //ninja:vow dojo this checks the private cap construction at its axis
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,16 @@ import (
 //go:embed testdata/slit-cylinder.yaml
 var slitCylinderRaw []byte
 
+// TestGroundObservatorySlitCylinderStaysClosedAtItsAxis
+//
+//	tests: slit_cylinder
+//	behaviour: ground observatory slit cylinder stays closed at its axis
+//	ft:id=manufacture.slit_cylinder.ground_observatory_slit_cylinder_stays_closed_at_its_axis
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundObservatorySlitCylinderStaysClosedAtItsAxis(test *testing.T) {
 	var data struct {
 		Outer, Height, Opening, Lift float64

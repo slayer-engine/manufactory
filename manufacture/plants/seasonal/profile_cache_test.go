@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package seasonal
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestPlantCellCacheDistinguishesSameNamedProfiles
+//
+//	tests: profile_cache
+//	behaviour: plant cell cache distinguishes same named profiles
+//	ft:id=manufacture.profile_cache.plant_cell_cache_distinguishes_same_named_profiles
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantCellCacheDistinguishesSameNamedProfiles(t *testing.T) {
 	first := plantProfiles["valley-oak"]
 	second := first
@@ -32,6 +44,16 @@ func TestPlantCellCacheDistinguishesSameNamedProfiles(t *testing.T) {
 	}
 }
 
+// TestPlantCellsShareOnlyWithinBookAndByGeometry
+//
+//	tests: profile_cache
+//	behaviour: plant cells share only within book and by geometry
+//	ft:id=manufacture.profile_cache.plant_cells_share_only_within_book_and_by_geometry
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantCellsShareOnlyWithinBookAndByGeometry(t *testing.T) {
 	firstBook, err := Read("first.yaml", raw, testPolicy)
 	if err != nil {
@@ -71,6 +93,16 @@ func TestPlantCellsShareOnlyWithinBookAndByGeometry(t *testing.T) {
 	}
 }
 
+// TestPlantProfilesRejectNumbersThatCannotBeGrown
+//
+//	tests: profile_cache
+//	behaviour: plant profiles reject numbers that cannot be grown
+//	ft:id=manufacture.profile_cache.plant_profiles_reject_numbers_that_cannot_be_grown
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantProfilesRejectNumbersThatCannotBeGrown(t *testing.T) {
 	profile := plantProfiles["valley-oak"]
 	profile.Scale.Maximum = 1e300
@@ -91,6 +123,16 @@ func TestPlantProfilesRejectNumbersThatCannotBeGrown(t *testing.T) {
 	}
 }
 
+// TestPlantBookSnapshotsPolicyAndRoots
+//
+//	tests: profile_cache
+//	behaviour: plant book snapshots policy and roots
+//	ft:id=manufacture.profile_cache.plant_book_snapshots_policy_and_roots
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantBookSnapshotsPolicyAndRoots(t *testing.T) {
 	for _, policy := range []*Policy{nil, {}, {Value: plantValue}, {Sow: sow}} {
 		if _, err := Read("plants.yaml", raw, policy); err == nil {

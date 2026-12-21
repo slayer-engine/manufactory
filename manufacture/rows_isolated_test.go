@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -20,6 +22,15 @@ func invented() stone {
 // each kind is made from its own row and its seed, and from nothing else
 // in the table. This guards adding a row; it is not the guard for the
 // one-ulp case, which TestAStonesBreakingIsWorkedOutAsConstants holds.
+//
+//	tests: rows_isolated
+//	behaviour: adding a row does not change a cobble
+//	ft:id=manufacture.rows_isolated.adding_a_row_does_not_change_a_cobble
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAddingARowDoesNotChangeACobble(t *testing.T) {
 	before := mustMake(t, "cobble", isolatedSeed).skins()
 	rows := table()
@@ -40,6 +51,15 @@ func TestAddingARowDoesNotChangeACobble(t *testing.T) {
 // A stone's breaking is worked out as constants, exactly. Worked out in
 // float64 from the same numbers it differs in the last place, which moved
 // every pebble, cobble and campfire when plates were added.
+//
+//	tests: rows_isolated
+//	behaviour: a stones breaking is worked out as constants
+//	ft:id=manufacture.rows_isolated.a_stones_breaking_is_worked_out_as_constants
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAStonesBreakingIsWorkedOutAsConstants(t *testing.T) {
 	const exact = 1 - squarest
 	broken := stoneBreaking()

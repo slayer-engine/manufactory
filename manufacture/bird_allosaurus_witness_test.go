@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -82,6 +84,16 @@ var allosaurusBaselineWitness = map[float64]string{
 	1.5: "0128ed57851b79a9f808a3ae852a560101d9ec10e417d8e81684d31790fbcc5a",
 }
 
+// TestBirdAllosaurusBaselineWitness
+//
+//	tests: bird_allosaurus_witness
+//	behaviour: bird allosaurus baseline witness
+//	ft:id=manufacture.bird_allosaurus_witness.bird_allosaurus_baseline_witness
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBirdAllosaurusBaselineWitness(t *testing.T) {
 	for _, species := range birdRead.Species() {
 		for _, stance := range birdStances {

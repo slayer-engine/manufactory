@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"testing"
 )
 
+// TestPliosaurContinuousSkin
+//
+//	tests: pliosaur_continuous_skin
+//	behaviour: pliosaur continuous skin
+//	ft:id=manufacture.pliosaur_continuous_skin.pliosaur_continuous_skin
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPliosaurContinuousSkin(t *testing.T) {
 	a, e := PliosaurContinuousSkin(0)
 	if e != nil {
@@ -99,6 +111,16 @@ func TestPliosaurContinuousSkin(t *testing.T) {
 	t.Logf("volume %.3f -> %.3f m3; displacement %.3f m, loop %.3g m; edge change p95 %.2f%% p99 %.2f%% max %.2f%%", volume(m), volume(n), maxmove*3, loop*3, 100*changes[len(changes)*95/100], 100*changes[len(changes)*99/100], 100*changes[len(changes)-1])
 }
 
+// TestPliosaurContinuousSkinWorstEdge
+//
+//	tests: pliosaur_continuous_skin
+//	behaviour: pliosaur continuous skin worst edge
+//	ft:id=manufacture.pliosaur_continuous_skin.pliosaur_continuous_skin_worst_edge
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPliosaurContinuousSkinWorstEdge(t *testing.T) {
 	a, e := PliosaurContinuousSkin(0)
 	if e != nil {
@@ -125,6 +147,16 @@ func TestPliosaurContinuousSkinWorstEdge(t *testing.T) {
 	t.Logf("worst edge %.2f%% rest %.8f m posed %.8f m at normalized %+v", 100*worst, l0*3, l1*3, p)
 }
 
+// TestPliosaurContinuousSkinAttachmentsAndSeam
+//
+//	tests: pliosaur_continuous_skin
+//	behaviour: pliosaur continuous skin attachments and seam
+//	ft:id=manufacture.pliosaur_continuous_skin.pliosaur_continuous_skin_attachments_and_seam
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPliosaurContinuousSkinAttachmentsAndSeam(t *testing.T) {
 	a, e := PliosaurContinuousSkin(0)
 	if e != nil {
@@ -172,6 +204,16 @@ func TestPliosaurContinuousSkinAttachmentsAndSeam(t *testing.T) {
 	}
 }
 
+// TestPliosaurContinuousSkinBoundsAndFourPaddles
+//
+//	tests: pliosaur_continuous_skin
+//	behaviour: pliosaur continuous skin bounds and four paddles
+//	ft:id=manufacture.pliosaur_continuous_skin.pliosaur_continuous_skin_bounds_and_four_paddles
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPliosaurContinuousSkinBoundsAndFourPaddles(t *testing.T) {
 	a, e := PliosaurContinuousSkin(0)
 	if e != nil {

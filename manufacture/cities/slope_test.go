@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -65,6 +67,16 @@ func plinthsOf(t *testing.T, design Design) []Rendered {
 	return plinths
 }
 
+// TestFootingIsTheHighestAndLowestGroundUnderTheFootprint
+//
+//	tests: slope
+//	behaviour: footing is the highest and lowest ground under the footprint
+//	ft:id=manufacture.slope.footing_is_the_highest_and_lowest_ground_under_the_footprint
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFootingIsTheHighestAndLowestGroundUnderTheFootprint(t *testing.T) {
 	footing, err := footingOn(rect{0, 0, 10, 6}, incline(0.2, 0.1))
 	if err != nil {
@@ -76,6 +88,16 @@ func TestFootingIsTheHighestAndLowestGroundUnderTheFootprint(t *testing.T) {
 	}
 }
 
+// TestAMoundUnderTheMiddleOfAFootprintRaisesTheFloor
+//
+//	tests: slope
+//	behaviour: a mound under the middle of a footprint raises the floor
+//	ft:id=manufacture.slope.a_mound_under_the_middle_of_a_footprint_raises_the_floor
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAMoundUnderTheMiddleOfAFootprintRaisesTheFloor(t *testing.T) {
 	mound := func(x, z float64) float64 {
 		return math.Max(0, 3-math.Hypot(x-5, z-5))
@@ -89,6 +111,16 @@ func TestAMoundUnderTheMiddleOfAFootprintRaisesTheFloor(t *testing.T) {
 	}
 }
 
+// TestLevelGroundNeedsNoPlinthAndLeavesTheBuildingAsDrawn
+//
+//	tests: slope
+//	behaviour: level ground needs no plinth and leaves the building as drawn
+//	ft:id=manufacture.slope.level_ground_needs_no_plinth_and_leaves_the_building_as_drawn
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLevelGroundNeedsNoPlinthAndLeavesTheBuildingAsDrawn(t *testing.T) {
 	footprint := rect{0, 0, 8, 6}
 	parts := []placedElement{put("wall", Box{8, 3, 6}, nil, maths.Vec{})}
@@ -106,6 +138,16 @@ func TestLevelGroundNeedsNoPlinthAndLeavesTheBuildingAsDrawn(t *testing.T) {
 	}
 }
 
+// TestNoBuildingFloatsAndNoneIsBuriedPastItsPlinth
+//
+//	tests: slope
+//	behaviour: no building floats and none is buried past its plinth
+//	ft:id=manufacture.slope.no_building_floats_and_none_is_buried_past_its_plinth
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoBuildingFloatsAndNoneIsBuriedPastItsPlinth(t *testing.T) {
 	random := rand.New(rand.NewPCG(5, 1))
 	for range 40 {
@@ -153,6 +195,16 @@ func TestNoBuildingFloatsAndNoneIsBuriedPastItsPlinth(t *testing.T) {
 	}
 }
 
+// TestATerraceOnASlopeStepsDownItOneBayAtATime
+//
+//	tests: slope
+//	behaviour: a terrace on a slope steps down it one bay at a time
+//	ft:id=manufacture.slope.a_terrace_on_a_slope_steps_down_it_one_bay_at_a_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATerraceOnASlopeStepsDownItOneBayAtATime(t *testing.T) {
 	for _, culture := range []string{"groningen", "portofino", "midwest"} {
 		design, err := TerraceOn(culture, 1, incline(rise, 0))
@@ -176,6 +228,16 @@ func TestATerraceOnASlopeStepsDownItOneBayAtATime(t *testing.T) {
 	}
 }
 
+// TestACondominiumOnASlopeStandsEachBuildingOnItsOwnGround
+//
+//	tests: slope
+//	behaviour: a condominium on a slope stands each building on its own ground
+//	ft:id=manufacture.slope.a_condominium_on_a_slope_stands_each_building_on_its_own_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACondominiumOnASlopeStandsEachBuildingOnItsOwnGround(t *testing.T) {
 	design, err := CondominiumOn(1, incline(rise, 0))
 	if err != nil {
@@ -198,6 +260,16 @@ func TestACondominiumOnASlopeStandsEachBuildingOnItsOwnGround(t *testing.T) {
 	}
 }
 
+// TestOnFlatGroundTheSlopeKindsAreWhatTheyWere
+//
+//	tests: slope
+//	behaviour: on flat ground the slope kinds are what they were
+//	ft:id=manufacture.slope.on_flat_ground_the_slope_kinds_are_what_they_were
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnFlatGroundTheSlopeKindsAreWhatTheyWere(t *testing.T) {
 	flat, err := TerraceOn("groningen", 3, incline(0, 0))
 	if err != nil {
@@ -223,6 +295,16 @@ func TestOnFlatGroundTheSlopeKindsAreWhatTheyWere(t *testing.T) {
 	}
 }
 
+// TestAGroundThatIsNoHeightOrAFootprintOfNoAreaIsRefused
+//
+//	tests: slope
+//	behaviour: a ground that is no height or a footprint of no area is refused
+//	ft:id=manufacture.slope.a_ground_that_is_no_height_or_a_footprint_of_no_area_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAGroundThatIsNoHeightOrAFootprintOfNoAreaIsRefused(t *testing.T) {
 	notANumber := func(float64, float64) float64 { return math.NaN() }
 	endless := func(float64, float64) float64 { return math.Inf(1) }

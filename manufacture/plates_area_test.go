@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -38,6 +40,15 @@ func withoutArea(skin surface) []int {
 
 // A slab or a chip, from any of the first sixty-four seeds, has no
 // triangle without area.
+//
+//	tests: plates_area
+//	behaviour: no plate has a triangle without area
+//	ft:id=manufacture.plates_area.no_plate_has_a_triangle_without_area
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoPlateHasATriangleWithoutArea(t *testing.T) {
 	for name, row := range plateRows() {
 		for number := range uint64(platesSeeds) {
@@ -56,6 +67,15 @@ func TestNoPlateHasATriangleWithoutArea(t *testing.T) {
 
 // Anti-test: the rule does find a triangle with a repeated corner, one with
 // its corners in a line, and one a hair off a line, and lets a plain one by.
+//
+//	tests: plates_area
+//	behaviour: an area less triangle is found
+//	ft:id=manufacture.plates_area.an_area_less_triangle_is_found
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnAreaLessTriangleIsFound(t *testing.T) {
 	origin, along := maths.V(0, 0, 0), maths.V(1, 0, 0)
 	for name, skin := range map[string]surface{

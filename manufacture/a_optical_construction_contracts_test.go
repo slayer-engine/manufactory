@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,15 @@ import (
 
 // A small segmented enclosure catches a broken panel walk before detailed
 // catalogue fixtures can spend the suite timeout expanding that walk.
+//
+//	tests: a_optical_construction_contracts
+//	behaviour: optical hull finishes with its three materials
+//	ft:id=manufacture.a_optical_construction_contracts.optical_hull_finishes_with_its_three_materials
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic;clock-sensitive
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOpticalHullFinishesWithItsThreeMaterials(t *testing.T) {
 	row, err := Observatory(opticalSpec())
 	if err != nil {

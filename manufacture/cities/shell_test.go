@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestAShellThatLeansFarFromItsMiddleIsStillAClosedSolidWoundOutward
+//
+//	tests: shell
+//	behaviour: a shell that leans far from its middle is still a closed solid wound outward
+//	ft:id=manufacture.shell.a_shell_that_leans_far_from_its_middle_is_still_a_closed_solid_wound_outward
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAShellThatLeansFarFromItsMiddleIsStillAClosedSolidWoundOutward(
 	t *testing.T) {
 	wide := []maths.Vec{maths.V(-0.2, 0, 3), maths.V(0.2, 0, 3),
@@ -22,6 +34,16 @@ func TestAShellThatLeansFarFromItsMiddleIsStillAClosedSolidWoundOutward(
 	}
 }
 
+// TestAShellOfRingsThatDoNotMatchIsRefused
+//
+//	tests: shell
+//	behaviour: a shell of rings that do not match is refused
+//	ft:id=manufacture.shell.a_shell_of_rings_that_do_not_match_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAShellOfRingsThatDoNotMatchIsRefused(t *testing.T) {
 	three := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 0, 1)}
 	four := append([]maths.Vec{maths.V(1, 0, 1)}, three...)

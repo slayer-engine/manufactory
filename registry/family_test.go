@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package registry
 
 import (
@@ -14,6 +16,16 @@ var familyCases = map[string]string{"fish": "pacific-sardine",
 	"sauropod": "diplodocus-carnegii", "fern": "fern",
 	"kelp": "macrocystis-pyrifera"}
 
+// TestAFamilyAndASpeciesFindTheEntry
+//
+//	tests: family
+//	behaviour: a family and a species find the entry
+//	ft:id=registry.family.a_family_and_a_species_find_the_entry
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFamilyAndASpeciesFindTheEntry(t *testing.T) {
 	found := defaultRegistry(t)
 	for family, species := range familyCases {
@@ -28,6 +40,16 @@ func TestAFamilyAndASpeciesFindTheEntry(t *testing.T) {
 	}
 }
 
+// TestEveryFamilyWordHasACase
+//
+//	tests: family
+//	behaviour: every family word has a case
+//	ft:id=registry.family.every_family_word_has_a_case
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryFamilyWordHasACase(t *testing.T) {
 	words := Families()
 	got := make([]string, 0, len(familyCases))
@@ -40,6 +62,16 @@ func TestEveryFamilyWordHasACase(t *testing.T) {
 	}
 }
 
+// TestAScenesBookPathIntoManufactoryIsKnown
+//
+//	tests: family
+//	behaviour: a scenes book path into manufactory is known
+//	ft:id=registry.family.a_scenes_book_path_into_manufactory_is_known
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScenesBookPathIntoManufactoryIsKnown(t *testing.T) {
 	into := []string{"@builtin", "../manufactory/manufacture/plants/x.yaml",
 		"../../manufacture/animals/fish.yaml", "manufactory/a.yaml"}
@@ -57,6 +89,16 @@ func TestAScenesBookPathIntoManufactoryIsKnown(t *testing.T) {
 	}
 }
 
+// TestAFamilyRefusesWhatIsNotItsOwn
+//
+//	tests: family
+//	behaviour: a family refuses what is not its own
+//	ft:id=registry.family.a_family_refuses_what_is_not_its_own
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFamilyRefusesWhatIsNotItsOwn(t *testing.T) {
 	found := defaultRegistry(t)
 	if _, err := found.Find("fish", "grey-heron"); err == nil {

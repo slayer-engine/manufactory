@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestScaleHumanStandsExactlyTwoMetresTall
+//
+//	tests: human_scale
+//	behaviour: scale human stands exactly two metres tall
+//	ft:id=manufacture.human_scale.scale_human_stands_exactly_two_metres_tall
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestScaleHumanStandsExactlyTwoMetresTall(t *testing.T) {
 	row, err := manufacture.KindNamed("human-scale-2m")
 	if err != nil {
@@ -43,6 +55,15 @@ func TestScaleHumanStandsExactlyTwoMetresTall(t *testing.T) {
 }
 
 // anti-test of TestScaleHumanStandsExactlyTwoMetresTall
+//
+//	tests: human_scale
+//	behaviour: scale human refuses an unsown seed
+//	ft:id=manufacture.human_scale.scale_human_refuses_an_unsown_seed
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestScaleHumanRefusesAnUnsownSeed(t *testing.T) {
 	row, err := manufacture.KindNamed("human-scale-2m")
 	if err != nil {

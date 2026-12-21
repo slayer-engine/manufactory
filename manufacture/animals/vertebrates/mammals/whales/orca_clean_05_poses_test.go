@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package whales
 
 import (
@@ -22,6 +24,16 @@ func orcaTestCarry(test *testing.T, pose skeleton.Pose,
 		orcaBind(bones, axis, p))
 }
 
+// TestEveryPointOfTheSkinIsBound
+//
+//	tests: orca_clean_05_poses
+//	behaviour: every point of the skin is bound
+//	ft:id=manufacture.orca_clean_05_poses.every_point_of_the_skin_is_bound
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryPointOfTheSkinIsBound(test *testing.T) {
 	binding, err := orcaBinding()
 	if err != nil {
@@ -38,6 +50,16 @@ func TestEveryPointOfTheSkinIsBound(test *testing.T) {
 	}
 }
 
+// TestTheFlipperTipFollowsTheHumerus
+//
+//	tests: orca_clean_05_poses
+//	behaviour: the flipper tip follows the humerus
+//	ft:id=manufacture.orca_clean_05_poses.the_flipper_tip_follows_the_humerus
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheFlipperTipFollowsTheHumerus(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	tip := maths.V(orcaFlipperRootX, orcaFlipperRootY, orcaFlipperRootZ).
@@ -50,6 +72,16 @@ func TestTheFlipperTipFollowsTheHumerus(test *testing.T) {
 	}
 }
 
+// TestTheSpyHopRaisesTheHeadAboveTheFlukes
+//
+//	tests: orca_clean_05_poses
+//	behaviour: the spy hop raises the head above the flukes
+//	ft:id=manufacture.orca_clean_05_poses.the_spy_hop_raises_the_head_above_the_flukes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSpyHopRaisesTheHeadAboveTheFlukes(test *testing.T) {
 	pose := orcaSpyHopPose(orcaTestSkeleton(test))
 	snout := orcaTestCarry(test, pose, maths.V(3, 0, 0))
@@ -59,6 +91,16 @@ func TestTheSpyHopRaisesTheHeadAboveTheFlukes(test *testing.T) {
 	}
 }
 
+// TestTheSpyHopTurnsTheFlippersOut
+//
+//	tests: orca_clean_05_poses
+//	behaviour: the spy hop turns the flippers out
+//	ft:id=manufacture.orca_clean_05_poses.the_spy_hop_turns_the_flippers_out
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSpyHopTurnsTheFlippersOut(test *testing.T) {
 	pose := orcaSpyHopPose(orcaTestSkeleton(test))
 	upright := skeleton.Pose{}.Carried(skeleton.TurnAbout(orcaSpyHopPivot,
@@ -74,6 +116,16 @@ func TestTheSpyHopTurnsTheFlippersOut(test *testing.T) {
 
 // Anti-tests: what a pose must not do.
 
+// TestTheRestPoseMovesNoSkin
+//
+//	tests: orca_clean_05_poses
+//	behaviour: the rest pose moves no skin
+//	ft:id=manufacture.orca_clean_05_poses.the_rest_pose_moves_no_skin
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheRestPoseMovesNoSkin(test *testing.T) {
 	for _, p := range orcaRest().points[:500] {
 		if moved := orcaTestCarry(test, skeleton.Pose{}, p); !moved.Near(p,
@@ -83,6 +135,16 @@ func TestTheRestPoseMovesNoSkin(test *testing.T) {
 	}
 }
 
+// TestTheSwimDoesNotMoveTheSkull
+//
+//	tests: orca_clean_05_poses
+//	behaviour: the swim does not move the skull
+//	ft:id=manufacture.orca_clean_05_poses.the_swim_does_not_move_the_skull
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSwimDoesNotMoveTheSkull(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	frames := bones.Frames(orcaSwimPose(bones, .8))
@@ -105,6 +167,15 @@ func orcaTestMoved(bones *skeleton.Skeleton, frames []skeleton.Frame,
 // the thoracics, which lie ahead of where the bending begins, stay
 // where they are, and the last caudal's tail moves further than the
 // first lumbar's, as the stroke grows toward the flukes.
+//
+//	tests: orca_clean_05_poses
+//	behaviour: the swim bends only behind the chest
+//	ft:id=manufacture.orca_clean_05_poses.the_swim_bends_only_behind_the_chest
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSwimBendsOnlyBehindTheChest(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	frames := bones.Frames(orcaSwimPose(bones, 2.1))
@@ -122,6 +193,16 @@ func TestTheSwimBendsOnlyBehindTheChest(test *testing.T) {
 // Anti-test: a pose that names a joint the skeleton lacks is refused,
 // naming it, and is not drawn as if the joint had turned.
 
+// TestAPoseOfAMissingJointIsRefused
+//
+//	tests: orca_clean_05_poses
+//	behaviour: a pose of a missing joint is refused
+//	ft:id=manufacture.orca_clean_05_poses.a_pose_of_a_missing_joint_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPoseOfAMissingJointIsRefused(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	pose := orcaSpyHopPose(bones).With("right-humerous",

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package kelp
 
 import (
@@ -25,6 +27,15 @@ var kelpRead = func() kelpBook {
 // TestKelpLeansWithACurrent checks that the same seed in a current hangs
 // a stipe's top farther downstream than in still water, and that the
 // swell moves it with time.
+//
+//	tests: kelp_private
+//	behaviour: kelp leans with a current
+//	ft:id=manufacture.kelp_private.kelp_leans_with_a_current
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpLeansWithACurrent(test *testing.T) {
 	still := kelpPlant{book: &kelpRead, from: sow(4), water: kelpRead.Conditions["slack"]}
 	moving := kelpPlant{book: &kelpRead, from: sow(4), water: kelpRead.Conditions["surge"]}
@@ -45,6 +56,16 @@ func TestKelpLeansWithACurrent(test *testing.T) {
 	}
 }
 
+// TestProfilesRequireASeedFactory
+//
+//	tests: kelp_private
+//	behaviour: profiles require a seed factory
+//	ft:id=manufacture.kelp_private.profiles_require_a_seed_factory
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestProfilesRequireASeedFactory(t *testing.T) {
 	if _, err := Read("kelp.yaml", kelpRaw, nil); err == nil {
 		t.Fatal("accepted a missing seed factory")

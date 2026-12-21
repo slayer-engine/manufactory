@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package coral
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestCoralliteReliefWrapsAndChangesTheBranchSkin
+//
+//	tests: coral
+//	behaviour: corallite relief wraps and changes the branch skin
+//	ft:id=manufacture.coral.corallite_relief_wraps_and_changes_the_branch_skin
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCoralliteReliefWrapsAndChangesTheBranchSkin(t *testing.T) {
 	const radius = .02
 	for _, height := range []float64{0, .013, .041} {
@@ -37,6 +49,16 @@ func (draws *traceDraws) Swing(row, index, which int) float64 {
 	return draws.Draw(row, index, which)
 }
 
+// TestGrowKeepsDepthFirstSeedDraws
+//
+//	tests: coral
+//	behaviour: grow keeps depth first seed draws
+//	ft:id=manufacture.coral.grow_keeps_depth_first_seed_draws
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGrowKeepsDepthFirstSeedDraws(t *testing.T) {
 	spec := Default()
 	spec.Levels = 2
@@ -58,6 +80,16 @@ func TestGrowKeepsDepthFirstSeedDraws(t *testing.T) {
 	}
 }
 
+// TestGrowRejectsMissingSeedAndInvalidSpec
+//
+//	tests: coral
+//	behaviour: grow rejects missing seed and invalid spec
+//	ft:id=manufacture.coral.grow_rejects_missing_seed_and_invalid_spec
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGrowRejectsMissingSeedAndInvalidSpec(t *testing.T) {
 	if _, err := Default().Grow(nil, 1); err == nil {
 		t.Fatal("accepted a missing seed")

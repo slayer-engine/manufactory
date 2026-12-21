@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestExternalFishProfilesUseTheirOwnSpeciesAndOptions
+//
+//	tests: fish_profiles
+//	behaviour: external fish profiles use their own species and options
+//	ft:id=manufacture.fish_profiles.external_fish_profiles_use_their_own_species_and_options
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExternalFishProfilesUseTheirOwnSpeciesAndOptions(t *testing.T) {
 	book, err := ReadFishProfiles("fish.yaml", fishRaw)
 	if err != nil {
@@ -87,6 +99,16 @@ func TestExternalFishProfilesUseTheirOwnSpeciesAndOptions(t *testing.T) {
 	}
 }
 
+// TestFishProfilesRejectUnsafeOrIncompleteInput
+//
+//	tests: fish_profiles
+//	behaviour: fish profiles reject unsafe or incomplete input
+//	ft:id=manufacture.fish_profiles.fish_profiles_reject_unsafe_or_incomplete_input
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFishProfilesRejectUnsafeOrIncompleteInput(t *testing.T) {
 	for _, tc := range [][2]string{
 		{"least: 1.5, most: 2.4", "least: null, most: 2.4"},
@@ -147,6 +169,16 @@ func TestFishProfilesRejectUnsafeOrIncompleteInput(t *testing.T) {
 	}
 }
 
+// TestFishProfilesAcceptMappingAliases
+//
+//	tests: fish_profiles
+//	behaviour: fish profiles accept mapping aliases
+//	ft:id=manufacture.fish_profiles.fish_profiles_accept_mapping_aliases
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFishProfilesAcceptMappingAliases(t *testing.T) {
 	text := strings.Replace(string(fishRaw), "    figures:\n", "    figures: &tuna-figures\n", 1)
 	text = strings.Replace(text, "    looks:\n", "    looks: &tuna-looks\n", 1)

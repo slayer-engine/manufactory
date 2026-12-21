@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package reptiles
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestMalformedReptileProfileErrors
+//
+//	tests: validation_witness
+//	behaviour: malformed reptile profile errors
+//	ft:id=manufacture.validation_witness.malformed_reptile_profile_errors
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMalformedReptileProfileErrors(t *testing.T) {
 	_, raw := Embedded()
 	for _, tc := range []struct{ old, replacement, want string }{

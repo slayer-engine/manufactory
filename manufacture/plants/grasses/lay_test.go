@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package grasses_test
 
 import (
@@ -135,6 +137,15 @@ func lay(t *testing.T, sward grasses.Sward, ground grasses.Ground,
 
 // Every blade's root is on the ground, within a millimetre, on a slope
 // that rises steeply both ways; and some stand.
+//
+//	tests: lay
+//	behaviour: every root is on the slope
+//	ft:id=manufacture.lay.every_root_is_on_the_slope
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryRootIsOnTheSlope(t *testing.T) {
 	roots := lay(t, testSward(), slopeOf(t, whole), eyeOver).Roots()
 	if len(roots) == 0 {
@@ -152,6 +163,15 @@ func TestEveryRootIsOnTheSlope(t *testing.T) {
 // On ground that swells and bends every way, as much across a tuft as
 // made ground does, every placed blade's foot, read from the groups' own
 // meshes where they stand, is under the ground: none stands in the air.
+//
+//	tests: lay
+//	behaviour: every foot is under curved ground
+//	ft:id=manufacture.lay.every_foot_is_under_curved_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryFootIsUnderCurvedGround(t *testing.T) {
 	laid := lay(t, testSward(), groundOf(t, waveHeightAt, whole,
 		everywhere), eyeOver)
@@ -205,6 +225,15 @@ func tangentFall(laid grasses.Laid) float64 {
 
 // The same sward, ground and eye lay the same blades in the same places,
 // draw after draw.
+//
+//	tests: lay
+//	behaviour: the same seed lays the same blades
+//	ft:id=manufacture.lay.the_same_seed_lays_the_same_blades
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameSeedLaysTheSameBlades(t *testing.T) {
 	first := lay(t, testSward(), slopeOf(t, whole), eyeOver).Roots()
 	again := lay(t, testSward(), slopeOf(t, whole), eyeOver).Roots()
@@ -215,6 +244,15 @@ func TestTheSameSeedLaysTheSameBlades(t *testing.T) {
 }
 
 // Anti: another seed lays other blades.
+//
+//	tests: lay
+//	behaviour: another seed lays other blades
+//	ft:id=manufacture.lay.another_seed_lays_other_blades
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnotherSeedLaysOtherBlades(t *testing.T) {
 	other := testSward()
 	other.Seed++
@@ -226,6 +264,15 @@ func TestAnotherSeedLaysOtherBlades(t *testing.T) {
 
 // A cell's tuft is the cell's and the seed's, not the eye's: two eyes a
 // metre apart lay the same tuft in every cell both have unthinned.
+//
+//	tests: lay
+//	behaviour: a cells tuft is the same from another eye
+//	ft:id=manufacture.lay.a_cells_tuft_is_the_same_from_another_eye
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACellsTuftIsTheSameFromAnotherEye(t *testing.T) {
 	moved := eyeOver.Add(maths.V(1, 0, 0))
 	here := lay(t, testSward(), slopeOf(t, whole), eyeOver).Places()
@@ -248,6 +295,15 @@ func TestACellsTuftIsTheSameFromAnotherEye(t *testing.T) {
 }
 
 // No tuft stands past the reach, and a longer reach lays more.
+//
+//	tests: lay
+//	behaviour: the reach is honoured
+//	ft:id=manufacture.lay.the_reach_is_honoured
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheReachIsHonoured(t *testing.T) {
 	near := lay(t, testSward(), slopeOf(t, whole), eyeOver)
 	for _, place := range near.Places() {
@@ -265,6 +321,15 @@ func TestTheReachIsHonoured(t *testing.T) {
 
 // Anti: no tuft stands where the sward's surface holds none of the
 // ground: west of the origin here.
+//
+//	tests: lay
+//	behaviour: no tuft where the share is nought
+//	ft:id=manufacture.lay.no_tuft_where_the_share_is_nought
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoTuftWhereTheShareIsNought(t *testing.T) {
 	east := slopeOf(t, func(point maths.Vec) float64 {
 		if point.X < 0 {
@@ -285,6 +350,15 @@ func TestNoTuftWhereTheShareIsNought(t *testing.T) {
 
 // Anti: no tuft stands where the camera may not see, south of the
 // origin here, and the camera is asked.
+//
+//	tests: lay
+//	behaviour: no tuft where the camera does not see
+//	ft:id=manufacture.lay.no_tuft_where_the_camera_does_not_see
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoTuftWhereTheCameraDoesNotSee(t *testing.T) {
 	north := groundOf(t, planeHeight, whole, func(_, z float64) bool {
 		return z < 0
@@ -303,6 +377,15 @@ func TestNoTuftWhereTheCameraDoesNotSee(t *testing.T) {
 
 // Anti: on ground the surface holds none of, nothing stands and no group
 // is made.
+//
+//	tests: lay
+//	behaviour: nothing stands where no ground is the surface
+//	ft:id=manufacture.lay.nothing_stands_where_no_ground_is_the_surface
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNothingStandsWhereNoGroundIsTheSurface(t *testing.T) {
 	laid := lay(t, testSward(), slopeOf(t, func(maths.Vec) float64 {
 		return 0
@@ -319,6 +402,15 @@ func TestNothingStandsWhereNoGroundIsTheSurface(t *testing.T) {
 
 // Anti: where the ground says there is none, nothing stands, and the
 // ground is never asked its share.
+//
+//	tests: lay
+//	behaviour: nothing stands where there is no ground
+//	ft:id=manufacture.lay.nothing_stands_where_there_is_no_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNothingStandsWhereThereIsNoGround(t *testing.T) {
 	ground := mocks.NewMockGround(gomock.NewController(t))
 	ground.EXPECT().Seen(gomock.Any(), gomock.Any()).Return(true).
@@ -333,6 +425,15 @@ func TestNothingStandsWhereThereIsNoGround(t *testing.T) {
 
 // Anti: where the camera sees nothing, the ground is never asked what is
 // under a place: the cheap question comes first.
+//
+//	tests: lay
+//	behaviour: unseen places are never dropped on
+//	ft:id=manufacture.lay.unseen_places_are_never_dropped_on
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestUnseenPlacesAreNeverDroppedOn(t *testing.T) {
 	ground := mocks.NewMockGround(gomock.NewController(t))
 	ground.EXPECT().Seen(gomock.Any(), gomock.Any()).Return(false).
@@ -346,6 +447,15 @@ func TestUnseenPlacesAreNeverDroppedOn(t *testing.T) {
 // The tufts share their meshes: a group holds far more faces than it
 // stores, one for each slot that has a blade, the living colours then the
 // straw.
+//
+//	tests: lay
+//	behaviour: tufts share their meshes
+//	ft:id=manufacture.lay.tufts_share_their_meshes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTuftsShareTheirMeshes(t *testing.T) {
 	sward := testSward()
 	laid := lay(t, sward, slopeOf(t, whole), eyeOver)
@@ -367,6 +477,15 @@ func TestTuftsShareTheirMeshes(t *testing.T) {
 // The tallest blade is the tussocks' height strayed up by the spread
 // where the sward has tussocks taller than its height, and the sward's
 // own height strayed up where it has none.
+//
+//	tests: lay
+//	behaviour: tallest is the tallest blade allowed
+//	ft:id=manufacture.lay.tallest_is_the_tallest_blade_allowed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTallestIsTheTallestBladeAllowed(t *testing.T) {
 	sward := testSward()
 	if got, want := sward.Tallest(),
@@ -395,6 +514,15 @@ func TestTallestIsTheTallestBladeAllowed(t *testing.T) {
 
 // Anti: a sward that cannot be made is refused, and lays nothing; one
 // past the most tufts among them.
+//
+//	tests: lay
+//	behaviour: a sward that cannot be made is refused
+//	ft:id=manufacture.lay.a_sward_that_cannot_be_made_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASwardThatCannotBeMadeIsRefused(t *testing.T) {
 	for name, change := range map[string]func(*grasses.Sward){
 		"no height":      func(sward *grasses.Sward) { sward.Height = 0 },
@@ -420,6 +548,15 @@ func TestASwardThatCannotBeMadeIsRefused(t *testing.T) {
 // The sward thins across the band Thinning says: whole inside it, as
 // many tufts there as its cells, a square metre in its outer half holds
 // fewer, and none past the reach, where the band ends.
+//
+//	tests: lay
+//	behaviour: the sward thins across its band
+//	ft:id=manufacture.lay.the_sward_thins_across_its_band
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSwardThinsAcrossItsBand(t *testing.T) {
 	sward := testSward()
 	from, until := sward.Thinning()

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package branching
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/janearc/celestial/measure"
 )
 
+// TestHabitRejectsInvalidBranchChoices
+//
+//	tests: habit
+//	behaviour: habit rejects invalid branch choices
+//	ft:id=manufacture.habit.habit_rejects_invalid_branch_choices
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHabitRejectsInvalidBranchChoices(t *testing.T) {
 	good := Habit{Turn: measure.Radians(1), Start: .1, Top: .9, Fewest: 1,
 		Reach: .5, Girth: .2, Low: measure.Degrees(90)}

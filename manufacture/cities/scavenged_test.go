@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -103,6 +105,16 @@ func insideOutline(outline []maths.Vec, axis, point maths.Vec) bool {
 	return true
 }
 
+// TestNoTwoPartsOfAClusterOverlap
+//
+//	tests: scavenged
+//	behaviour: no two parts of a cluster overlap
+//	ft:id=manufacture.scavenged.no_two_parts_of_a_cluster_overlap
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoTwoPartsOfAClusterOverlap(t *testing.T) {
 	for _, seed := range clusterSeeds {
 		pieces, cluster := theCluster(t, thePlan(t), seed)
@@ -118,6 +130,16 @@ func TestNoTwoPartsOfAClusterOverlap(t *testing.T) {
 	}
 }
 
+// TestEveryPartAfterTheCoreTouchesAnEarlierPartWithNoGap
+//
+//	tests: scavenged
+//	behaviour: every part after the core touches an earlier part with no gap
+//	ft:id=manufacture.scavenged.every_part_after_the_core_touches_an_earlier_part_with_no_gap
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryPartAfterTheCoreTouchesAnEarlierPartWithNoGap(t *testing.T) {
 	for _, seed := range clusterSeeds {
 		pieces, cluster := theCluster(t, thePlan(t), seed)
@@ -141,6 +163,16 @@ func TestEveryPartAfterTheCoreTouchesAnEarlierPartWithNoGap(t *testing.T) {
 	}
 }
 
+// TestEveryPartAfterTheCoreHasAtLeastOneBand
+//
+//	tests: scavenged
+//	behaviour: every part after the core has at least one band
+//	ft:id=manufacture.scavenged.every_part_after_the_core_has_at_least_one_band
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryPartAfterTheCoreHasAtLeastOneBand(t *testing.T) {
 	for _, seed := range clusterSeeds {
 		pieces, cluster := theCluster(t, thePlan(t), seed)
@@ -158,6 +190,16 @@ func TestEveryPartAfterTheCoreHasAtLeastOneBand(t *testing.T) {
 	}
 }
 
+// TestABandEnclosesBothPartsCrossSectionsAtItsStation
+//
+//	tests: scavenged
+//	behaviour: a band encloses both parts cross sections at its station
+//	ft:id=manufacture.scavenged.a_band_encloses_both_parts_cross_sections_at_its_station
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABandEnclosesBothPartsCrossSectionsAtItsStation(t *testing.T) {
 	for _, seed := range clusterSeeds {
 		pieces, cluster := theCluster(t, thePlan(t), seed)
@@ -183,6 +225,16 @@ func TestABandEnclosesBothPartsCrossSectionsAtItsStation(t *testing.T) {
 	}
 }
 
+// TestABandIsAThinClosedStripWoundOutward
+//
+//	tests: scavenged
+//	behaviour: a band is a thin closed strip wound outward
+//	ft:id=manufacture.scavenged.a_band_is_a_thin_closed_strip_wound_outward
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABandIsAThinClosedStripWoundOutward(t *testing.T) {
 	plan := thePlan(t)
 	_, cluster := theCluster(t, plan, 1)
@@ -208,6 +260,16 @@ func TestABandIsAThinClosedStripWoundOutward(t *testing.T) {
 	}
 }
 
+// TestACloserSpacingMakesMoreBands
+//
+//	tests: scavenged
+//	behaviour: a closer spacing makes more bands
+//	ft:id=manufacture.scavenged.a_closer_spacing_makes_more_bands
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACloserSpacingMakesMoreBands(t *testing.T) {
 	count := func(spacing float64) int {
 		plan := thePlan(t)
@@ -220,6 +282,16 @@ func TestACloserSpacingMakesMoreBands(t *testing.T) {
 	}
 }
 
+// TestTheHullOfTwoSeparateSquaresIsTheRectangleAroundThem
+//
+//	tests: scavenged
+//	behaviour: the hull of two separate squares is the rectangle around them
+//	ft:id=manufacture.scavenged.the_hull_of_two_separate_squares_is_the_rectangle_around_them
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheHullOfTwoSeparateSquaresIsTheRectangleAroundThem(t *testing.T) {
 	var points []maths.Vec
 	for _, across := range []float64{0, 1, 2, 3} {
@@ -243,6 +315,16 @@ func TestTheHullOfTwoSeparateSquaresIsTheRectangleAroundThem(t *testing.T) {
 	}
 }
 
+// TestTheHullOfManyPointsHoldsThemAllAndTurnsOneWay
+//
+//	tests: scavenged
+//	behaviour: the hull of many points holds them all and turns one way
+//	ft:id=manufacture.scavenged.the_hull_of_many_points_holds_them_all_and_turns_one_way
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheHullOfManyPointsHoldsThemAllAndTurnsOneWay(t *testing.T) {
 	rng := rand.New(rand.NewPCG(4, 4))
 	axis := maths.V(0.8865784263355807, 0.2509924623654698,
@@ -276,6 +358,16 @@ func TestTheHullOfManyPointsHoldsThemAllAndTurnsOneWay(t *testing.T) {
 	}
 }
 
+// TestTheCoreIsTheLargestPartAndStandsAtTheOrigin
+//
+//	tests: scavenged
+//	behaviour: the core is the largest part and stands at the origin
+//	ft:id=manufacture.scavenged.the_core_is_the_largest_part_and_stands_at_the_origin
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheCoreIsTheLargestPartAndStandsAtTheOrigin(t *testing.T) {
 	pieces, cluster := theCluster(t, thePlan(t), 1)
 	core := cluster.Joins[0]
@@ -290,6 +382,16 @@ func TestTheCoreIsTheLargestPartAndStandsAtTheOrigin(t *testing.T) {
 	}
 }
 
+// TestTheCentreOfMassIsTheVolumeWeightedMiddle
+//
+//	tests: scavenged
+//	behaviour: the centre of mass is the volume weighted middle
+//	ft:id=manufacture.scavenged.the_centre_of_mass_is_the_volume_weighted_middle
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheCentreOfMassIsTheVolumeWeightedMiddle(t *testing.T) {
 	pieces, cluster := theCluster(t, thePlan(t), 1)
 	var sum maths.Vec
@@ -310,6 +412,16 @@ func TestTheCentreOfMassIsTheVolumeWeightedMiddle(t *testing.T) {
 	}
 }
 
+// TestTheSameSeedMakesTheSameCluster
+//
+//	tests: scavenged
+//	behaviour: the same seed makes the same cluster
+//	ft:id=manufacture.scavenged.the_same_seed_makes_the_same_cluster
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameSeedMakesTheSameCluster(t *testing.T) {
 	plan := thePlan(t)
 	_, first := theCluster(t, plan, 5)
@@ -330,6 +442,16 @@ func TestTheSameSeedMakesTheSameCluster(t *testing.T) {
 	}
 }
 
+// TestTheEnclosedVolumeOfABoxIsItsVolume
+//
+//	tests: scavenged
+//	behaviour: the enclosed volume of a box is its volume
+//	ft:id=manufacture.scavenged.the_enclosed_volume_of_a_box_is_its_volume
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheEnclosedVolumeOfABoxIsItsVolume(t *testing.T) {
 	for box, want := range map[Box]float64{{1, 1, 1}: 1, {2, 1, 1}: 2,
 		{1, 3, 2}: 6} {
@@ -344,6 +466,16 @@ func TestTheEnclosedVolumeOfABoxIsItsVolume(t *testing.T) {
 	}
 }
 
+// TestTheVolumeOfAPrismIsItsAreaOverItsHeight
+//
+//	tests: scavenged
+//	behaviour: the volume of a prism is its area over its height
+//	ft:id=manufacture.scavenged.the_volume_of_a_prism_is_its_area_over_its_height
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheVolumeOfAPrismIsItsAreaOverItsHeight(t *testing.T) {
 	mesh, err := prism{Bottom: outlineCircle{2}, Top: outlineCircle{2},
 		Height: 3}.Mesh("demo")
@@ -357,6 +489,16 @@ func TestTheVolumeOfAPrismIsItsAreaOverItsHeight(t *testing.T) {
 	}
 }
 
+// TestAnInwardMeshHasANegativeVolumeAndIsRefused
+//
+//	tests: scavenged
+//	behaviour: an inward mesh has a negative volume and is refused
+//	ft:id=manufacture.scavenged.an_inward_mesh_has_a_negative_volume_and_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnInwardMeshHasANegativeVolumeAndIsRefused(t *testing.T) {
 	mesh, err := Box{1, 1, 1}.Mesh("quick")
 	if err != nil {
@@ -379,6 +521,16 @@ func TestAnInwardMeshHasANegativeVolumeAndIsRefused(t *testing.T) {
 	}
 }
 
+// TestAnInteriorTurnsVolumeIntoFloorAndPeople
+//
+//	tests: scavenged
+//	behaviour: an interior turns volume into floor and people
+//	ft:id=manufacture.scavenged.an_interior_turns_volume_into_floor_and_people
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnInteriorTurnsVolumeIntoFloorAndPeople(t *testing.T) {
 	plan := thePlan(t)
 	have := plan.Interior.Occupancy(1000)
@@ -395,6 +547,16 @@ func TestAnInteriorTurnsVolumeIntoFloorAndPeople(t *testing.T) {
 	}
 }
 
+// TestThePlanIsTheDatas
+//
+//	tests: scavenged
+//	behaviour: the plan is the datas
+//	ft:id=manufacture.scavenged.the_plan_is_the_datas
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestThePlanIsTheDatas(t *testing.T) {
 	plan := thePlan(t)
 	if plan.Count != 12 || plan.Band.Width != 0.3 ||
@@ -403,6 +565,16 @@ func TestThePlanIsTheDatas(t *testing.T) {
 	}
 }
 
+// TestAClusterOfNothingOrOfAPartWithNoFacesIsRefused
+//
+//	tests: scavenged
+//	behaviour: a cluster of nothing or of a part with no faces is refused
+//	ft:id=manufacture.scavenged.a_cluster_of_nothing_or_of_a_part_with_no_faces_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAClusterOfNothingOrOfAPartWithNoFacesIsRefused(t *testing.T) {
 	plan := thePlan(t)
 	if _, err := Accrete(plan, nil, 1); err == nil {
@@ -420,6 +592,16 @@ func TestAClusterOfNothingOrOfAPartWithNoFacesIsRefused(t *testing.T) {
 	}
 }
 
+// TestAPlanThatCannotMakeAClusterIsRefused
+//
+//	tests: scavenged
+//	behaviour: a plan that cannot make a cluster is refused
+//	ft:id=manufacture.scavenged.a_plan_that_cannot_make_a_cluster_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlanThatCannotMakeAClusterIsRefused(t *testing.T) {
 	good := thePlan(t)
 	for name, change := range map[string]func(*ClusterPlan){

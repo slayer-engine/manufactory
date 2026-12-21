@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -29,6 +31,15 @@ func standPartsOf(of slot) []part {
 
 // The stand stands on its pad on the ground, inside its box, its top as
 // high as its bellmouth's lip.
+//
+//	tests: j58_stand
+//	behaviour: the j58 stand stands on its pad
+//	ft:id=manufacture.j58_stand.the_j58_stand_stands_on_its_pad
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58StandStandsOnItsPad(t *testing.T) {
 	stand := j58StandRead
 	box := mustMake(t, "j58-test-stand", 5).Bounds()
@@ -48,6 +59,15 @@ func TestTheJ58StandStandsOnItsPad(t *testing.T) {
 // Each of the engine's four pins is held: a post beside it reaching over
 // it, and a pin rod from the post ending inside the engine's lug, where
 // the engine's own mount says the pin is.
+//
+//	tests: j58_stand
+//	behaviour: the j58 stand holds the engines pins
+//	ft:id=manufacture.j58_stand.the_j58_stand_holds_the_engines_pins
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58StandHoldsTheEnginesPins(t *testing.T) {
 	stand := j58StandRead
 	pins := stand.pins(j58Read)
@@ -81,6 +101,15 @@ func TestTheJ58StandHoldsTheEnginesPins(t *testing.T) {
 // place the stand gives it: the same parts as the engine lying alone,
 // each lifted by the same height and none turned, and each of the
 // stand's pins ending inside one of its lugs.
+//
+//	tests: j58_stand
+//	behaviour: the j58 stand holds a whole engine
+//	ft:id=manufacture.j58_stand.the_j58_stand_holds_a_whole_engine
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58StandHoldsAWholeEngine(t *testing.T) {
 	stand, engine := j58StandRead, j58Read
 	alone := j58Parts("quick")
@@ -121,6 +150,15 @@ func TestTheJ58StandHoldsAWholeEngine(t *testing.T) {
 
 // A higher axis lifts the engine with its pins: the engine goes where
 // the stand puts it, and not where it was. The anti-test of the above.
+//
+//	tests: j58_stand
+//	behaviour: a higher stand lifts the engine
+//	ft:id=manufacture.j58_stand.a_higher_stand_lifts_the_engine
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHigherStandLiftsTheEngine(t *testing.T) {
 	higher := strings.Replace(string(j58StandRaw), "axis: 1.5", "axis: 1.7", 1)
 	stand, err := readJ58Stand([]byte(higher), j58Read)
@@ -138,6 +176,15 @@ func TestAHigherStandLiftsTheEngine(t *testing.T) {
 // The cradle clears the engine: its rails' top is below the engine's
 // envelope, and every post stands further from the axis than the
 // envelope reaches. The anti-test of a cradle through the engine.
+//
+//	tests: j58_stand
+//	behaviour: the j58 stand cradle clears the engine
+//	ft:id=manufacture.j58_stand.the_j58_stand_cradle_clears_the_engine
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58StandCradleClearsTheEngine(t *testing.T) {
 	stand, engine := j58StandRead, j58Read
 	axis := stand.Pad.Thick + stand.Axis
@@ -163,6 +210,15 @@ func TestTheJ58StandCradleClearsTheEngine(t *testing.T) {
 
 // The thrust goes through the load cell: one cell along the axis from
 // the cradle's front to the thrust post, which stands on the pad.
+//
+//	tests: j58_stand
+//	behaviour: the j58 stand takes thrust through its cell
+//	ft:id=manufacture.j58_stand.the_j58_stand_takes_thrust_through_its_cell
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58StandTakesThrustThroughItsCell(t *testing.T) {
 	stand, engine := j58StandRead, j58Read
 	cells, posts := standPartsOf(standCell), standPartsOf(standPost)
@@ -182,6 +238,15 @@ func TestTheJ58StandTakesThrustThroughItsCell(t *testing.T) {
 
 // The bellmouth's inside meets the engine's face at the face's radius
 // and flares to its lip ahead of it, and its legs reach the pad.
+//
+//	tests: j58_stand
+//	behaviour: the j58 bellmouth meets the face
+//	ft:id=manufacture.j58_stand.the_j58_bellmouth_meets_the_face
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58BellmouthMeetsTheFace(t *testing.T) {
 	stand, engine := j58StandRead, j58Read
 	face, _ := stand.bellAt(engine, 1)
@@ -199,6 +264,15 @@ func TestTheJ58BellmouthMeetsTheFace(t *testing.T) {
 }
 
 // The stand flattens at every detail and has no face of no area.
+//
+//	tests: j58_stand
+//	behaviour: the j58 stand flattens with every face whole
+//	ft:id=manufacture.j58_stand.the_j58_stand_flattens_with_every_face_whole
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58StandFlattensWithEveryFaceWhole(t *testing.T) {
 	for _, detail := range j58Details {
 		made, err := j58Stand{}.madeAt(Sow(5), detail)
@@ -220,6 +294,15 @@ func TestTheJ58StandFlattensWithEveryFaceWhole(t *testing.T) {
 }
 
 // Every part of the stand wears its own look.
+//
+//	tests: j58_stand
+//	behaviour: the j58 stand wears its looks
+//	ft:id=manufacture.j58_stand.the_j58_stand_wears_its_looks
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheJ58StandWearsItsLooks(t *testing.T) {
 	dressed, err := j58StandRead.looks()
 	if err != nil {
@@ -241,6 +324,15 @@ func TestTheJ58StandWearsItsLooks(t *testing.T) {
 
 // Sizes that cannot hold the engine are refused when the file is read,
 // by the name of what is wrong.
+//
+//	tests: j58_stand
+//	behaviour: aj58 stand that cannot be built is refused
+//	ft:id=manufacture.j58_stand.aj58_stand_that_cannot_be_built_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAJ58StandThatCannotBeBuiltIsRefused(t *testing.T) {
 	whole := string(j58StandRaw)
 	refused := map[string]struct{ was, is, names string }{
@@ -275,6 +367,15 @@ func TestAJ58StandThatCannotBeBuiltIsRefused(t *testing.T) {
 
 // Sizes one step inside each limit are read: the anti-test of the
 // refusals above.
+//
+//	tests: j58_stand
+//	behaviour: aj58 stand one step inside its limits is read
+//	ft:id=manufacture.j58_stand.aj58_stand_one_step_inside_its_limits_is_read
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAJ58StandOneStepInsideItsLimitsIsRead(t *testing.T) {
 	whole := string(j58StandRaw)
 	accepted := map[string]struct{ was, is string }{

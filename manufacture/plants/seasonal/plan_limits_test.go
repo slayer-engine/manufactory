@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package seasonal
 
 import (
@@ -6,6 +8,16 @@ import (
 	"testing"
 )
 
+// TestPlantPlanBudgetsExposedRootsAndBranchesTogether
+//
+//	tests: plan_limits
+//	behaviour: plant plan budgets exposed roots and branches together
+//	ft:id=manufacture.plan_limits.plant_plan_budgets_exposed_roots_and_branches_together
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantPlanBudgetsExposedRootsAndBranchesTogether(t *testing.T) {
 	profile := plantProfiles["bruguiera-gymnorhiza"]
 	roots := *profile.Roots
@@ -27,6 +39,16 @@ func TestPlantPlanBudgetsExposedRootsAndBranchesTogether(t *testing.T) {
 	}
 }
 
+// TestPlantPlanRefusesDerivedNonfiniteGeometry
+//
+//	tests: plan_limits
+//	behaviour: plant plan refuses derived nonfinite geometry
+//	ft:id=manufacture.plan_limits.plant_plan_refuses_derived_nonfinite_geometry
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantPlanRefusesDerivedNonfiniteGeometry(t *testing.T) {
 	base := plantProfiles["valley-oak"]
 	for _, tc := range []struct {
@@ -53,6 +75,16 @@ func TestPlantPlanRefusesDerivedNonfiniteGeometry(t *testing.T) {
 	}
 }
 
+// TestPlantPlanRefusesNonfiniteExposedRoot
+//
+//	tests: plan_limits
+//	behaviour: plant plan refuses nonfinite exposed root
+//	ft:id=manufacture.plan_limits.plant_plan_refuses_nonfinite_exposed_root
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantPlanRefusesNonfiniteExposedRoot(t *testing.T) {
 	profile := plantProfiles["bruguiera-gymnorhiza"]
 	roots := *profile.Roots

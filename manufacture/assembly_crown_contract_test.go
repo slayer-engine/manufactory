@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestCrownUsesItsSixExtremaAndClosesEveryFaceOutward
+//
+//	tests: assembly_crown_contract
+//	behaviour: crown uses its six extrema and closes every face outward
+//	ft:id=manufacture.assembly_crown_contract.crown_uses_its_six_extrema_and_closes_every_face_outward
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCrownUsesItsSixExtremaAndClosesEveryFaceOutward(t *testing.T) {
 	box := maths.Box{Min: maths.V(2, 3, 4), Max: maths.V(6, 9, 12)}
 	faces := (crownShape{box}).skin(cut{})

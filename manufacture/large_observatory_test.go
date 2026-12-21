@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -37,6 +39,16 @@ func readLargeContract(test *testing.T) largeContract {
 	return data
 }
 
+// TestGroundObservatoryLargeHasItsAperturePanelsAndClosedMirrors
+//
+//	tests: large_observatory
+//	behaviour: ground observatory large has its aperture panels and closed mirrors
+//	ft:id=manufacture.large_observatory.ground_observatory_large_has_its_aperture_panels_and_closed_mirrors
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundObservatoryLargeHasItsAperturePanelsAndClosedMirrors(
 	test *testing.T,
 ) {
@@ -110,6 +122,16 @@ func (data largeContract) checkPrimary(test *testing.T, polygon *mesh.Mesh) {
 	}
 }
 
+// TestGroundObservatoryLargeRefusesAnUnsownSeed
+//
+//	tests: large_observatory
+//	behaviour: ground observatory large refuses an unsown seed
+//	ft:id=manufacture.large_observatory.ground_observatory_large_refuses_an_unsown_seed
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundObservatoryLargeRefusesAnUnsownSeed(test *testing.T) {
 	data := readLargeContract(test)
 	row, err := manufacture.KindNamed(data.Kind)

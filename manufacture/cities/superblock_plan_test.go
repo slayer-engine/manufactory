@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -25,6 +27,16 @@ const doubled = 2
 var accretedKinds = []string{"bridge", "jetty", "cage", "box", "sign",
 	"cable", "pipe", "rail", "line"}
 
+// TestAPlannedBlockIsSlabsAndCoresOnAPodiumRoundACourt
+//
+//	tests: superblock_plan
+//	behaviour: a planned block is slabs and cores on a podium round a court
+//	ft:id=manufacture.superblock_plan.a_planned_block_is_slabs_and_cores_on_a_podium_round_a_court
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlannedBlockIsSlabsAndCoresOnAPodiumRoundACourt(t *testing.T) {
 	for seed := range Seed(planSeeds) {
 		block := growSuperblock(t, kowloon().at(0), seed)
@@ -58,6 +70,16 @@ func TestAPlannedBlockIsSlabsAndCoresOnAPodiumRoundACourt(t *testing.T) {
 	}
 }
 
+// TestTheSlabsRiseToTheStoreysTheirPeopleNeed
+//
+//	tests: superblock_plan
+//	behaviour: the slabs rise to the storeys their people need
+//	ft:id=manufacture.superblock_plan.the_slabs_rise_to_the_storeys_their_people_need
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSlabsRiseToTheStoreysTheirPeopleNeed(t *testing.T) {
 	block := growSuperblock(t, kowloon().at(0), 1)
 	var footprint float64
@@ -83,6 +105,16 @@ func TestTheSlabsRiseToTheStoreysTheirPeopleNeed(t *testing.T) {
 	}
 }
 
+// TestMorePeopleNeverLowerTheSlabsAndMoreCrowdingNeverRaisesThem
+//
+//	tests: superblock_plan
+//	behaviour: more people never lower the slabs and more crowding never raises them
+//	ft:id=manufacture.superblock_plan.more_people_never_lower_the_slabs_and_more_crowding_never_raises_them
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMorePeopleNeverLowerTheSlabsAndMoreCrowdingNeverRaisesThem(
 	t *testing.T) {
 	last := 0
@@ -104,6 +136,16 @@ func TestMorePeopleNeverLowerTheSlabsAndMoreCrowdingNeverRaisesThem(
 	}
 }
 
+// TestAccessDecksStandEveryThirdStoreyOnTheCourtFace
+//
+//	tests: superblock_plan
+//	behaviour: access decks stand every third storey on the court face
+//	ft:id=manufacture.superblock_plan.access_decks_stand_every_third_storey_on_the_court_face
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAccessDecksStandEveryThirdStoreyOnTheCourtFace(t *testing.T) {
 	block := growSuperblock(t, kowloon().at(0), 2)
 	every := drawerOf(t, superblockCulture, 1).count("deck-every", place{})
@@ -136,6 +178,16 @@ func (volume Volume) inside(ground rect) bool {
 		volume.High[2] <= ground.Z1+meeting
 }
 
+// TestNoTwoVolumesMeetAtAnyAccretion
+//
+//	tests: superblock_plan
+//	behaviour: no two volumes meet at any accretion
+//	ft:id=manufacture.superblock_plan.no_two_volumes_meet_at_any_accretion
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoTwoVolumesMeetAtAnyAccretion(t *testing.T) {
 	for _, grown := range []float64{0, halfGrown, 1} {
 		volumes := growSuperblock(t, kowloon().at(grown), 3).Volumes()
@@ -150,6 +202,16 @@ func TestNoTwoVolumesMeetAtAnyAccretion(t *testing.T) {
 	}
 }
 
+// TestDensityRisesWithAccretionAndComesFromTheFacts
+//
+//	tests: superblock_plan
+//	behaviour: density rises with accretion and comes from the facts
+//	ft:id=manufacture.superblock_plan.density_rises_with_accretion_and_comes_from_the_facts
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDensityRisesWithAccretionAndComesFromTheFacts(t *testing.T) {
 	last := 0.0
 	for _, grown := range []float64{0, halfGrown, 1} {
@@ -177,6 +239,16 @@ func TestDensityRisesWithAccretionAndComesFromTheFacts(t *testing.T) {
 	}
 }
 
+// TestHalfwayIsAPlannedBlockPartlyOvergrown
+//
+//	tests: superblock_plan
+//	behaviour: halfway is a planned block partly overgrown
+//	ft:id=manufacture.superblock_plan.halfway_is_a_planned_block_partly_overgrown
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHalfwayIsAPlannedBlockPartlyOvergrown(t *testing.T) {
 	planned := growSuperblock(t, kowloon().at(0), 5)
 	half := growSuperblock(t, kowloon().at(halfGrown), 5)
@@ -194,6 +266,16 @@ func TestHalfwayIsAPlannedBlockPartlyOvergrown(t *testing.T) {
 	}
 }
 
+// TestADrawnAccretionIsTheSeedsAndFromNoughtToOne
+//
+//	tests: superblock_plan
+//	behaviour: a drawn accretion is the seeds and from nought to one
+//	ft:id=manufacture.superblock_plan.a_drawn_accretion_is_the_seeds_and_from_nought_to_one
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADrawnAccretionIsTheSeedsAndFromNoughtToOne(t *testing.T) {
 	ask := kowloon()
 	ask.Accretion = Accretion{Drawn: true}
@@ -219,6 +301,16 @@ func TestADrawnAccretionIsTheSeedsAndFromNoughtToOne(t *testing.T) {
 	}
 }
 
+// TestPlannedFacesAreHouseholdsAtTheDemoLevel
+//
+//	tests: superblock_plan
+//	behaviour: planned faces are households at the demo level
+//	ft:id=manufacture.superblock_plan.planned_faces_are_households_at_the_demo_level
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlannedFacesAreHouseholdsAtTheDemoLevel(t *testing.T) {
 	ask := small(false).at(0)
 	ask.Level = demoLevel
@@ -239,6 +331,16 @@ func TestPlannedFacesAreHouseholdsAtTheDemoLevel(t *testing.T) {
 	}
 }
 
+// TestPeopleWhoDoNotFitAreCountedInTheRefusal
+//
+//	tests: superblock_plan
+//	behaviour: people who do not fit are counted in the refusal
+//	ft:id=manufacture.superblock_plan.people_who_do_not_fit_are_counted_in_the_refusal
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPeopleWhoDoNotFitAreCountedInTheRefusal(t *testing.T) {
 	ask := small(false)
 	ask.Occupants = crushing * smallPeople

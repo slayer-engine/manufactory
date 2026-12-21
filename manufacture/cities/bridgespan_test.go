@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import "testing"
 
+// TestAWideBridgeOfDepthTwoCanBeDrawnForManySeeds
+//
+//	tests: bridgespan
+//	behaviour: a wide bridge of depth two can be drawn for many seeds
+//	ft:id=manufacture.bridgespan.a_wide_bridge_of_depth_two_can_be_drawn_for_many_seeds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWideBridgeOfDepthTwoCanBeDrawnForManySeeds(t *testing.T) {
 	for seed := range Seed(6) {
 		bridge := bridgeOf(t, seed, 0.5, 2000, 2)

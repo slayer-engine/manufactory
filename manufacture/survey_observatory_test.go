@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -30,6 +32,16 @@ type surveyContract struct {
 	Surfaces  []surveySurface
 }
 
+// TestGroundObservatorySurveyHasThreeMirrorsAndOneBacking
+//
+//	tests: survey_observatory
+//	behaviour: ground observatory survey has three mirrors and one backing
+//	ft:id=manufacture.survey_observatory.ground_observatory_survey_has_three_mirrors_and_one_backing
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundObservatorySurveyHasThreeMirrorsAndOneBacking(test *testing.T) {
 	var data surveyContract
 	if err := yamlfile.Read("survey-observatory.yaml", surveyContractRaw,

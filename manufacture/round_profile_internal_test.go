@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -25,6 +27,15 @@ func roundCone() roundProfile {
 // TestRoundProfileKeepsTheFaceNormalOnTheAxis: a corner on the axis
 // keeps its face's own normal, and every other corner's normal is one
 // long and rises along the axis as its face's own does.
+//
+//	tests: round_profile_internal
+//	behaviour: round profile keeps the face normal on the axis
+//	ft:id=manufacture.round_profile_internal.round_profile_keeps_the_face_normal_on_the_axis
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoundProfileKeepsTheFaceNormalOnTheAxis(test *testing.T) {
 	shape := roundCone()
 	skin := shape.skin(cut{around: coneSides})
@@ -55,6 +66,15 @@ func TestRoundProfileKeepsTheFaceNormalOnTheAxis(test *testing.T) {
 // TestTurnedProfileStaysFlat is the anti-test: a turned profile that is
 // not round, as the octagonal bus is, carries no normals, and a thing
 // made only of such parts is shaded flat as it always was.
+//
+//	tests: round_profile_internal
+//	behaviour: turned profile stays flat
+//	ft:id=manufacture.round_profile_internal.turned_profile_stays_flat
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTurnedProfileStaysFlat(test *testing.T) {
 	plain := roundCone().turnedProfile
 	piece := part{shape: plain, fine: cut{around: coneSides},

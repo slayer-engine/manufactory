@@ -1,5 +1,7 @@
 //go:build walrusintegration
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -13,6 +15,15 @@ import (
 
 // Two independent profile snapshots must never share a surface. Concurrent
 // builds of one recipe also exercise first-use synchronization of its mesh.
+//
+//	tests: walrus_cache_integration
+//	behaviour: walrus cache concurrent recipes
+//	ft:id=manufacture.walrus_cache_integration.walrus_cache_concurrent_recipes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusCacheConcurrentRecipes(t *testing.T) {
 	original := defaultPinniped("walrus")
 	changed := defaultPinniped("walrus")

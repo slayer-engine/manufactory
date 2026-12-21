@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,15 @@ import (
 // These are visual regression floors, not botanical canopy measurements.
 // A branch can have correct needles yet leave a whole tree nearly bare.
 // Shoot rays across the foliage bounds from three sides, excluding lighting.
+//
+//	tests: crown
+//	behaviour: crown foliage coverage
+//	ft:id=manufacture.crown.crown_foliage_coverage
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCrownFoliageCoverage(t *testing.T) {
 	row, err := testKind("coast-redwood")
 	if err != nil {

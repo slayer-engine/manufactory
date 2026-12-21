@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -10,6 +12,15 @@ import (
 
 // This producer exhausts the same twenty compiled prototype plans. It checks
 // only the sign used to orient closed needles; volume magnitudes are private.
+//
+//	tests: needle_volume_domain_sample
+//	behaviour: diagnostic needle volume signs across the prototype domain
+//	ft:id=manufacture.needle_volume_domain_sample.diagnostic_needle_volume_signs_across_the_prototype_domain
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDiagnosticNeedleVolumeSignsAcrossThePrototypeDomain(t *testing.T) {
 	if shootValue("shoot-minimum-cell") != .025 || shootValue("shoot-cell-length") != .4 {
 		t.Fatal("prototype size domain changed; review this exhaustive producer")

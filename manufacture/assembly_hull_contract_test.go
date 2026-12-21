@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestLegacyHullEnclosesTheFoliageRatherThanTheWoodyScaffold
+//
+//	tests: assembly_hull_contract
+//	behaviour: legacy hull encloses the foliage rather than the woody scaffold
+//	ft:id=manufacture.assembly_hull_contract.legacy_hull_encloses_the_foliage_rather_than_the_woody_scaffold
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLegacyHullEnclosesTheFoliageRatherThanTheWoodyScaffold(t *testing.T) {
 	for _, name := range []string{"spruce", "norway"} {
 		row, err := testKind(name)

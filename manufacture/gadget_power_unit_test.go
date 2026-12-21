@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"time"
 )
 
+// TestGadgetMechanismPowerUnitSelectsAndPhasesSixInjectors
+//
+//	tests: gadget_power_unit
+//	behaviour: gadget mechanism power unit selects and phases six injectors
+//	ft:id=manufacture.gadget_power_unit.gadget_mechanism_power_unit_selects_and_phases_six_injectors
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismPowerUnitSelectsAndPhasesSixInjectors(t *testing.T) {
 	const source = "propulsion/nissan-vr38dett-nismo.yaml"
 	spec, err := readEmbeddedMechanism(source)
@@ -74,6 +86,16 @@ func TestGadgetMechanismPowerUnitSelectsAndPhasesSixInjectors(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismFixedRingPlanetary
+//
+//	tests: gadget_power_unit
+//	behaviour: gadget mechanism fixed ring planetary
+//	ft:id=manufacture.gadget_power_unit.gadget_mechanism_fixed_ring_planetary
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismFixedRingPlanetary(t *testing.T) {
 	spec, err := readEmbeddedMechanism("propulsion/libraries/planetary-stage-study.yaml")
 	if err != nil {
@@ -132,6 +154,16 @@ func TestGadgetMechanismFixedRingPlanetary(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismRejectsRecursiveTemplate
+//
+//	tests: gadget_power_unit
+//	behaviour: gadget mechanism rejects recursive template
+//	ft:id=manufacture.gadget_power_unit.gadget_mechanism_rejects_recursive_template
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismRejectsRecursiveTemplate(t *testing.T) {
 	profile := []byte(`version: gadget-assembly/v1
 name: recursive
@@ -154,6 +186,16 @@ templates:
 	}
 }
 
+// TestGadgetMechanismWideV12ExportsItsMovingCrankOutput
+//
+//	tests: gadget_power_unit
+//	behaviour: gadget mechanism wide v12 exports its moving crank output
+//	ft:id=manufacture.gadget_power_unit.gadget_mechanism_wide_v12_exports_its_moving_crank_output
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismWideV12ExportsItsMovingCrankOutput(t *testing.T) {
 	wide, err := NewVEngineAssembly(wideV12Spec, assembledEngine)
 	if err != nil {

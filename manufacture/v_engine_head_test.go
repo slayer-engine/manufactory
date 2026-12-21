@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestWideV12HeadShowsFiveChamberFacesAndOutboardIntake
+//
+//	tests: v_engine_head
+//	behaviour: wide v12 head shows five chamber faces and outboard intake
+//	ft:id=manufacture.v_engine_head.wide_v12_head_shows_five_chamber_faces_and_outboard_intake
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWideV12HeadShowsFiveChamberFacesAndOutboardIntake(t *testing.T) {
 	e := engineLayout(wideV12Spec)
 	shape := headBay{bore: e.bore}

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestFullWideV12FitsAcrossTheCycle
+//
+//	tests: v_engine_assembled
+//	behaviour: full wide v12 fits across the cycle
+//	ft:id=manufacture.v_engine_assembled.full_wide_v12_fits_across_the_cycle
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFullWideV12FitsAcrossTheCycle(t *testing.T) {
 	for _, view := range []string{rotatingAssembly, shortBlock, longBlock, assembledEngine, engineCutaway} {
 		t.Run(view, func(t *testing.T) {
@@ -85,6 +97,16 @@ func TestFullWideV12FitsAcrossTheCycle(t *testing.T) {
 	}
 }
 
+// TestFullWideV12NeedsAllCrankPhases
+//
+//	tests: v_engine_assembled
+//	behaviour: full wide v12 needs all crank phases
+//	ft:id=manufacture.v_engine_assembled.full_wide_v12_needs_all_crank_phases
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFullWideV12NeedsAllCrankPhases(t *testing.T) {
 	spec := wideV12Spec
 	layout := *spec.RotatingThrow

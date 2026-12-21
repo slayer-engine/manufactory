@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,16 @@ import (
 	"testing"
 )
 
+// TestReferenceParserPreservesAndRequiresTheFullRefusal
+//
+//	tests: reference_record_contracts_draw
+//	behaviour: reference parser preserves and requires the full refusal
+//	ft:id=manufacture.reference_record_contracts_draw.reference_parser_preserves_and_requires_the_full_refusal
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReferenceParserPreservesAndRequiresTheFullRefusal(t *testing.T) {
 	row, err := parseReferenceRecord("example 5 quick REFUSED no  mesh remains")
 	if err != nil || row.expected != "REFUSED" || row.reason != "no  mesh remains" {
@@ -26,6 +38,16 @@ func TestReferenceParserPreservesAndRequiresTheFullRefusal(t *testing.T) {
 	}
 }
 
+// TestReferencePopulationRejectsMissingDuplicateAndUnknownCases
+//
+//	tests: reference_record_contracts_draw
+//	behaviour: reference population rejects missing duplicate and unknown cases
+//	ft:id=manufacture.reference_record_contracts_draw.reference_population_rejects_missing_duplicate_and_unknown_cases
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReferencePopulationRejectsMissingDuplicateAndUnknownCases(t *testing.T) {
 	var names []string
 	var rows []referenceRecord

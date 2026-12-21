@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -18,6 +20,16 @@ import (
 // detail. It hashes material names and every ordered mesh point and face.
 const griffithGeometryWitness = "0c6b65c679819a39c219f72e0b640bd67186e96f3a4708fa46c16a86f09cf1d3"
 
+// TestGriffithBuildingVocabularyPreservesIndependentGeometryWitness
+//
+//	tests: building_public
+//	behaviour: griffith building vocabulary preserves independent geometry witness
+//	ft:id=manufacture.building_public.griffith_building_vocabulary_preserves_independent_geometry_witness
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGriffithBuildingVocabularyPreservesIndependentGeometryWitness(test *testing.T) {
 	kind, err := manufacture.KindNamed("griffith")
 	if err != nil {
@@ -45,6 +57,16 @@ func TestGriffithBuildingVocabularyPreservesIndependentGeometryWitness(test *tes
 	}
 }
 
+// TestBuildingSpecMakesDifferentPavilionFromSharedParts
+//
+//	tests: building_public
+//	behaviour: building spec makes different pavilion from shared parts
+//	ft:id=manufacture.building_public.building_spec_makes_different_pavilion_from_shared_parts
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBuildingSpecMakesDifferentPavilionFromSharedParts(test *testing.T) {
 	kind, err := manufacture.Building(pavilionSpec())
 	if err != nil {
@@ -79,6 +101,16 @@ func TestBuildingSpecMakesDifferentPavilionFromSharedParts(test *testing.T) {
 	}
 }
 
+// TestBuildingCopiesSpecSlices
+//
+//	tests: building_public
+//	behaviour: building copies spec slices
+//	ft:id=manufacture.building_public.building_copies_spec_slices
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBuildingCopiesSpecSlices(test *testing.T) {
 	spec := pavilionSpec()
 	kind, err := manufacture.Building(spec)
@@ -119,6 +151,16 @@ func TestBuildingCopiesSpecSlices(test *testing.T) {
 	}
 }
 
+// TestBuildingRejectsInvalidSpecs
+//
+//	tests: building_public
+//	behaviour: building rejects invalid specs
+//	ft:id=manufacture.building_public.building_rejects_invalid_specs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBuildingRejectsInvalidSpecs(test *testing.T) {
 	valid := pavilionSpec()
 	tests := []struct {

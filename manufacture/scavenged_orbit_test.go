@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -37,6 +39,15 @@ var orbitAsk = ClusterAsk{Parts: map[string]float64{"sls-core-tank": 6,
 
 // The cluster the orbit set draws is logged: its parts, and the people it
 // holds and how crowded that is, for the set's comment.
+//
+//	tests: scavenged_orbit
+//	behaviour: the cluster of the orbit set says who lives in it
+//	ft:id=manufacture.scavenged_orbit.the_cluster_of_the_orbit_set_says_who_lives_in_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheClusterOfTheOrbitSetSaysWhoLivesInIt(t *testing.T) {
 	seed := orbitSeed(orbitThing)
 	laid, err := laidOut(sow(seed), "hull", orbitAsk)

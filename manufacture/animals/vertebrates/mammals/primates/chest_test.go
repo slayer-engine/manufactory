@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package primates
 
 import (
@@ -16,6 +18,17 @@ func sectionDepth(t *testing.T, m *mesh.Mesh, x, y float64) float64 {
 	}
 	return r.Point(h.Along()).Z
 }
+
+// TestTransverseMedialWall
+//
+//	tests: chest
+//	behaviour: transverse medial wall
+//	ft:id=manufacture.chest.transverse_medial_wall
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTransverseMedialWall(t *testing.T) {
 	s := Adult()
 	s.LateralAttachment = true
@@ -43,6 +56,17 @@ func TestTransverseMedialWall(t *testing.T) {
 		}
 	}
 }
+
+// TestPapillaryProjectionTracksPosedNormal
+//
+//	tests: chest
+//	behaviour: papillary projection tracks posed normal
+//	ft:id=manufacture.chest.papillary_projection_tracks_posed_normal
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPapillaryProjectionTracksPosedNormal(t *testing.T) {
 	s := Adult()
 	s.Twist = .34
@@ -71,6 +95,16 @@ func TestPapillaryProjectionTracksPosedNormal(t *testing.T) {
 	}
 }
 
+// TestShoulderContinuationIsOneManifoldWithAxillaryAir
+//
+//	tests: chest
+//	behaviour: shoulder continuation is one manifold with axillary air
+//	ft:id=manufacture.chest.shoulder_continuation_is_one_manifold_with_axillary_air
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestShoulderContinuationIsOneManifoldWithAxillaryAir(t *testing.T) {
 	s := Adult()
 	s.ProximalArms = true
@@ -132,6 +166,17 @@ func TestShoulderContinuationIsOneManifoldWithAxillaryAir(t *testing.T) {
 		t.Fatal("neutral shoulder study accepted raised arm")
 	}
 }
+
+// TestLoadFollowsGravityOnBentTrunk
+//
+//	tests: chest
+//	behaviour: load follows gravity on bent trunk
+//	ft:id=manufacture.chest.load_follows_gravity_on_bent_trunk
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLoadFollowsGravityOnBentTrunk(t *testing.T) {
 	s := Adult()
 	s.Twist = .3
@@ -147,6 +192,16 @@ func TestLoadFollowsGravityOnBentTrunk(t *testing.T) {
 	}
 }
 
+// TestUpperShoulderRayCrossings
+//
+//	tests: chest
+//	behaviour: upper shoulder ray crossings
+//	ft:id=manufacture.chest.upper_shoulder_ray_crossings
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestUpperShoulderRayCrossings(t *testing.T) {
 	s := Adult()
 	s.ProximalArms = true
@@ -189,6 +244,16 @@ func TestUpperShoulderRayCrossings(t *testing.T) {
 	}
 }
 
+// TestPapillaryOpticsUseIndependentRegionalWidth
+//
+//	tests: chest
+//	behaviour: papillary optics use independent regional width
+//	ft:id=manufacture.chest.papillary_optics_use_independent_regional_width
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPapillaryOpticsUseIndependentRegionalWidth(t *testing.T) {
 	s := Adult()
 	cx, cy := s.landmarks(s.Left)
@@ -205,6 +270,16 @@ func TestPapillaryOpticsUseIndependentRegionalWidth(t *testing.T) {
 	}
 }
 
+// TestAnteriorWallHasRegionalDepthPlanes
+//
+//	tests: chest
+//	behaviour: anterior wall has regional depth planes
+//	ft:id=manufacture.chest.anterior_wall_has_regional_depth_planes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnteriorWallHasRegionalDepthPlanes(t *testing.T) {
 	s := Adult()
 	// Relative to the rest chart, the upper rib wall advances anteriorly as
@@ -218,6 +293,16 @@ func TestAnteriorWallHasRegionalDepthPlanes(t *testing.T) {
 	}
 }
 
+// TestLoadedInferiorMeridianHasLocalReturn
+//
+//	tests: chest
+//	behaviour: loaded inferior meridian has local return
+//	ft:id=manufacture.chest.loaded_inferior_meridian_has_local_return
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLoadedInferiorMeridianHasLocalReturn(t *testing.T) {
 	s := Adult()
 	s.Left.Projection, s.Left.Width, s.Compliance = .086, .097, .76

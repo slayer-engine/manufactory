@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package birds
 
 import (
@@ -28,6 +30,15 @@ func birdLastBone(n int, side string) string {
 // TestEveryBirdHasAClawOnEachToe: four toes on each of two feet, so eight
 // claws, each carried by the last bone of its toe and coloured as the
 // foot.
+//
+//	tests: bird_horn
+//	behaviour: every bird has a claw on each toe
+//	ft:id=manufacture.bird_horn.every_bird_has_a_claw_on_each_toe
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryBirdHasAClawOnEachToe(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		claws := body.clawPieces()
@@ -54,6 +65,15 @@ func TestEveryBirdHasAClawOnEachToe(t *testing.T) {
 // / 2. The claw begins half way along the bone and its tip is .6 of the
 // bone's length past the bone's end, and .8 of a skin below the bone's
 // axis.
+//
+//	tests: bird_horn
+//	behaviour: a birds claw covers the end of its toe and reaches past it
+//	ft:id=manufacture.bird_horn.a_birds_claw_covers_the_end_of_its_toe_and_reaches_past_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsClawCoversTheEndOfItsToeAndReachesPastIt(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		skin := birdLegSkin * birdSmallBone * body.measures.length / 2
@@ -81,6 +101,15 @@ func TestABirdsClawCoversTheEndOfItsToeAndReachesPastIt(t *testing.T) {
 // TestABirdsClawDoesNotStandBelowTheToes is an anti-test: standing, the lowest
 // point of the claws is no lower than the lowest point of the toes, to a
 // millimetre, so the claws do not dig in.
+//
+//	tests: bird_horn
+//	behaviour: a birds claw does not stand below the toes
+//	ft:id=manufacture.bird_horn.a_birds_claw_does_not_stand_below_the_toes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsClawDoesNotStandBelowTheToes(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(body.standing())
@@ -101,6 +130,15 @@ func TestABirdsClawDoesNotStandBelowTheToes(t *testing.T) {
 
 // TestEveryBirdHasSixScutesDownEachTarsus: twelve scutes, six on each
 // tarsometatarsus, coloured as the legs.
+//
+//	tests: bird_horn
+//	behaviour: every bird has six scutes down each tarsus
+//	ft:id=manufacture.bird_horn.every_bird_has_six_scutes_down_each_tarsus
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryBirdHasSixScutesDownEachTarsus(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		scutes := body.scutePieces()
@@ -123,6 +161,15 @@ func TestEveryBirdHasSixScutesDownEachTarsus(t *testing.T) {
 // out in front of the bone, +x, by the radius of the bone there: the
 // skin, 1.5 x .006 x the bird's length, times .7 plus .3 of (2s - 1)^4
 // for s that share along.
+//
+//	tests: bird_horn
+//	behaviour: a birds scute lies in its place on the front of the tarsus
+//	ft:id=manufacture.bird_horn.a_birds_scute_lies_in_its_place_on_the_front_of_the_tarsus
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsScuteLiesInItsPlaceOnTheFrontOfTheTarsus(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		skin := birdLegSkin * birdLimbBone * body.measures.length
@@ -152,6 +199,15 @@ func TestABirdsScuteLiesInItsPlaceOnTheFrontOfTheTarsus(t *testing.T) {
 // lie to either side of its middle, across the leg, by the sine of fifty
 // degrees of the radius, .764, and each end is nearer the front than the
 // leg's side is: ahead of the bone's line.
+//
+//	tests: bird_horn
+//	behaviour: a birds scute wraps the front and not the back
+//	ft:id=manufacture.bird_horn.a_birds_scute_wraps_the_front_and_not_the_back
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsScuteWrapsTheFrontAndNotTheBack(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		for i, scute := range body.scutePieces() {
@@ -170,6 +226,15 @@ func TestABirdsScuteWrapsTheFrontAndNotTheBack(t *testing.T) {
 
 // TestABirdsScutesDoNotOverlapEachOther is an anti-test: each scute's corners
 // lie within its own sixth of the tarsus's length, so no two touch.
+//
+//	tests: bird_horn
+//	behaviour: a birds scutes do not overlap each other
+//	ft:id=manufacture.bird_horn.a_birds_scutes_do_not_overlap_each_other
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsScutesDoNotOverlapEachOther(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(skeleton.Pose{})
@@ -189,6 +254,15 @@ func TestABirdsScutesDoNotOverlapEachOther(t *testing.T) {
 }
 
 // TestNoBirdClawOrScuteIsASpeck: each has some size along every axis.
+//
+//	tests: bird_horn
+//	behaviour: no bird claw or scute is a speck
+//	ft:id=manufacture.bird_horn.no_bird_claw_or_scute_is_a_speck
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoBirdClawOrScuteIsASpeck(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(skeleton.Pose{})

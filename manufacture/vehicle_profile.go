@@ -42,24 +42,45 @@ type vehicleSocket struct {
 }
 
 type vehiclePartSpec struct {
-	vehicleSocket `yaml:",inline"`
-	Name          string         `yaml:"name"`
-	Shape         string         `yaml:"shape"`
-	Finish        string         `yaml:"finish"`
-	Mount         string         `yaml:"mount"`
-	Stock         string         `yaml:"stock"`
-	Mirror        bool           `yaml:"mirror"`
-	Repeat        int            `yaml:"repeat"`
-	Step          [3]float64     `yaml:"step"`
-	Size          [3]float64     `yaml:"size"`
-	Sections      [][]float64    `yaml:"sections"`
-	Points        [][3]float64   `yaml:"points"`
-	Radius        float64        `yaml:"radius"`
-	Count         int            `yaml:"count"`
-	Rate          *float64       `yaml:"rate-hz"`
-	Panels        *vehiclePanels `yaml:"panels"`
-	FitCover      bool           `yaml:"fit-cover"`
-	FitOpening    *[2]int        `yaml:"fit-opening"`
+	vehicleSocket    `yaml:",inline"`
+	Name             string            `yaml:"name"`
+	Shape            string            `yaml:"shape"`
+	Finish           string            `yaml:"finish"`
+	Mount            string            `yaml:"mount"`
+	Stock            string            `yaml:"stock"`
+	Mirror           bool              `yaml:"mirror"`
+	Repeat           int               `yaml:"repeat"`
+	Step             [3]float64        `yaml:"step"`
+	Size             [3]float64        `yaml:"size"`
+	Sections         [][]float64       `yaml:"sections"`
+	Points           [][3]float64      `yaml:"points"`
+	Radius           float64           `yaml:"radius"`
+	Count            int               `yaml:"count"`
+	Rate             *float64          `yaml:"rate-hz"`
+	Panels           *vehiclePanels    `yaml:"panels"`
+	FitCover         bool              `yaml:"fit-cover"`
+	FitOpening       *[2]int           `yaml:"fit-opening"`
+	Start            [3]float64        `yaml:"start"`
+	End              [3]float64        `yaml:"end"`
+	Up               [3]float64        `yaml:"up"`
+	StartRadius      float64           `yaml:"start-radius"`
+	EndRadius        float64           `yaml:"end-radius"`
+	InnerStartRadius float64           `yaml:"inner-start-radius"`
+	InnerEndRadius   float64           `yaml:"inner-end-radius"`
+	OpenEnds         bool              `yaml:"open-ends"`
+	Knots            []warpKnotSpec    `yaml:"knots"`
+	StartProfile     [3]float64        `yaml:"start-profile"`
+	EndProfile       [3]float64        `yaml:"end-profile"`
+	TwistDeg         float64           `yaml:"twist-deg"`
+	StartRake        [3]float64        `yaml:"start-rake"`
+	EndRake          [3]float64        `yaml:"end-rake"`
+	Coons            *warpCoonsSpec    `yaml:"coons"`
+	Combine          []warpCombineSpec `yaml:"combine"`
+	Subtract         []warpCutSpec     `yaml:"subtract"`
+	Habit            string            `yaml:"habit"`
+	Crowding         float64           `yaml:"crowding"`
+	Seed             uint64            `yaml:"seed"`
+	Colour           *[3]float64       `yaml:"colour"`
 }
 
 type vehiclePart struct {
@@ -84,9 +105,11 @@ type vehicleProfile struct {
 }
 
 var vehicleMaterials = map[string]slot{
-	"": showcaseBody, "body": showcaseBody, "trim": showcaseAccent, "rubber": showcaseRubber,
-	"metal": showcaseMetal, "dark": showcaseDark, "glass": showcaseGlass,
-	"exhaust": showcaseHot, "brass": showcaseBrass,
+	"": showcaseBody, "body": showcaseBody, "lacquer": showcaseLacquer, "trim": showcaseAccent,
+	"rubber": showcaseRubber, "metal": showcaseMetal, "dark": showcaseDark, "glass": showcaseGlass,
+	"clear-glass": showcaseClearGlass,
+	"exhaust":     showcaseHot, "brass": showcaseBrass, "ruby": showcaseRuby,
+	"amber": showcaseAmber, "chrome": showcaseChrome, "gunmetal": showcaseGunmetal,
 }
 
 //go:embed vehicles/*.yaml
@@ -348,7 +371,8 @@ func (row *vehicleProfile) add(spec vehiclePartSpec) error {
 			}
 			item.frame = socket.frame(hand).Within(parent)
 			local := bounds
-			if hand < 0 && (spec.Shape == "foil" || spec.Shape == "beam" || spec.Shape == "duct-loft") {
+			if hand < 0 && (spec.Shape == "foil" || spec.Shape == "beam" || spec.Shape == "duct-loft" ||
+				(isWarpShape(spec.Shape) && spec.Shape != "warp-wheel")) {
 				local.Min.X, local.Max.X = -bounds.Max.X, -bounds.Min.X
 			}
 			placed := transformed(local, item.frame)
@@ -420,6 +444,51 @@ func (item *vehiclePart) localBounds() (maths.Box, error) {
 		loft, bounds, err := readVehicleDuct(spec.Sections)
 		item.duct = loft
 		return bounds, err
+	case "warp-tube", "warp-sweep", "warp-profile", "warp-coons":
+		solid, err := buildWarpSolid(spec, 1)
+		if err != nil {
+			return maths.Box{}, err
+		}
+		return solid.Bounds(), nil
+	case "warp-wheel":
+		if vehicleDims(x, y) && z >= 0 && z < y*0.45 && spec.Count >= 1 && spec.Count <= 48 {
+			return vehicleCentred(.52*y, x*math.Sqrt2, x*math.Sqrt2), nil
+		}
+	case "porcupine-array":
+		spec, err := checkPorcupineArray(spec)
+		if err != nil {
+			return maths.Box{}, err
+		}
+		h := spec.Side * math.Sqrt(3) / 2.0
+		return vehicleCentred(float64(spec.Cols+1)*spec.Side*0.26, float64(spec.Rows)*h*0.52, 0.08), nil
+	case "porcupine-cell-exploded":
+		if _, err := checkPorcupineCell(spec); err != nil {
+			return maths.Box{}, err
+		}
+		// The studio cove (floor 1.9 by 1.4, wall 1.9 by 1.2 standing at
+		// z -0.28) is the widest and tallest part; the box holds it.
+		return maths.NewBox(maths.V(-0.96, -0.078, -0.71), maths.V(0.96, 1.73, 0.71)), nil
+	case "porcupine-cell":
+		if _, err := checkPorcupineCell(spec); err != nil {
+			return maths.Box{}, err
+		}
+		return vehicleCentred(0.16, 0.16, 0.12), nil
+	case "porcupine-shell":
+		if _, err := checkPorcupine(spec); err != nil {
+			return maths.Box{}, err
+		}
+		return vehicleCentred(y+0.3, y+0.3, x/2+y+0.3), nil
+	case "trellis-cage":
+		if _, err := checkTrellis(spec); err != nil {
+			return maths.Box{}, err
+		}
+		// The Canadarm claws reach x 21.47, so the beam is 22 either side.
+		return maths.NewBox(maths.V(-22, -8, -62), maths.V(22, 12, 36)), nil
+	case "gauge-wall":
+		if _, err := checkGaugeWall(spec); err != nil {
+			return maths.Box{}, err
+		}
+		return vehicleCentred(x/2, y/2, z), nil
 	case "stock":
 		if _, ok := vehicleRows()[spec.Stock]; ok {
 			return maths.Box{}, fmt.Errorf("stock needs an installed component kind")
@@ -496,9 +565,9 @@ func (row vehicleProfile) madeAt(from seed, detail string) (good, error) {
 			panels.openStations = *item.spec.FitOpening
 			item.spec.Panels = &panels
 		}
-		parts := &showcaseBuild{gadgetAssembly{instrumentAssembly{
+		parts := &showcaseBuild{gadgetAssembly: gadgetAssembly{instrumentAssembly{
 			fine: fine, object: good{dressed: finishes},
-		}}}
+		}}, seed: uint64(from.number)}
 		if item.spec.Shape == "stock" {
 			installed, err := MakeWithComplexity(item.stock, Sow(1), detail)
 			if err != nil {
@@ -515,6 +584,39 @@ func (row vehicleProfile) madeAt(from seed, detail string) (good, error) {
 		if parts.trouble != nil {
 			return good{}, fmt.Errorf("part %q: %w", item.spec.Name, parts.trouble)
 		}
+		if item.spec.Colour != nil {
+			// Emit this part's solids directly into result.native with a local
+			// material copy and a distinct Name so renderers that deduplicate
+			// materials by name do not overwrite the base finish slot.
+			c := *item.spec.Colour
+			mat := *finishes[item.finish]
+			mat.Name = fmt.Sprintf("%s #%02x%02x%02x", mat.Name,
+				int(math.Round(min(max(c[0], 0), 1)*255)),
+				int(math.Round(min(max(c[1], 0), 1)*255)),
+				int(math.Round(min(max(c[2], 0), 1)*255)))
+			mat.Colour = maths.RGB(c[0], c[1], c[2])
+			for _, piece := range parts.object.parts {
+				mesh, err := piece.shape.skin(piece.fine).shaded(nil)
+				if err != nil {
+					return good{}, fmt.Errorf("part %q: %w", item.spec.Name, err)
+				}
+				m := finishes[piece.of]
+				if piece.of == item.finish {
+					m = &mat
+				}
+				result.native = append(result.native, thing.Thing{
+					Shape:    mesh,
+					Material: m,
+					Motion:   thing.Still(piece.space.Within(item.frame)),
+				})
+			}
+			for _, piece := range parts.object.native {
+				piece.Material = &mat
+				piece.Motion = thing.PlaceMotion(piece.Motion, item.frame)
+				result.native = append(result.native, piece)
+			}
+			continue
+		}
 		for _, piece := range parts.object.parts {
 			piece.space = piece.space.Within(item.frame)
 			result.parts = append(result.parts, piece)
@@ -526,7 +628,7 @@ func (row vehicleProfile) madeAt(from seed, detail string) (good, error) {
 	}
 	if row.mounted {
 		for _, bay := range row.bays {
-			hardware := &showcaseBuild{gadgetAssembly{instrumentAssembly{fine: fine, object: good{dressed: finishes}}}}
+			hardware := &showcaseBuild{gadgetAssembly: gadgetAssembly{instrumentAssembly{fine: fine, object: good{dressed: finishes}}}}
 			bay.draw(hardware)
 			for _, piece := range hardware.object.parts {
 				piece.space = piece.space.Within(bay.frame)

@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestPlantBooksResolveFamiliesAndIsolateEmbeddedBytes
+//
+//	tests: plant_books
+//	behaviour: plant books resolve families and isolate embedded bytes
+//	ft:id=manufacture.plant_books.plant_books_resolve_families_and_isolate_embedded_bytes
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantBooksResolveFamiliesAndIsolateEmbeddedBytes(t *testing.T) {
 	for _, tc := range []struct {
 		family, species, filename string
@@ -58,6 +70,16 @@ func TestPlantBooksResolveFamiliesAndIsolateEmbeddedBytes(t *testing.T) {
 	}
 }
 
+// TestPlantBookOptionRulesAndShootForms
+//
+//	tests: plant_books
+//	behaviour: plant book option rules and shoot forms
+//	ft:id=manufacture.plant_books.plant_book_option_rules_and_shoot_forms
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantBookOptionRulesAndShootForms(t *testing.T) {
 	shoot, empty, whole, autumn, winter := "shoot", "", "whole", "autumn", "winter"
 	for _, tc := range []struct {

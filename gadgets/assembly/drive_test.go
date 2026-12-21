@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package assembly
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestGadgetMechanismDriveUsesEpochAndSignedRatios
+//
+//	tests: drive
+//	behaviour: gadget mechanism drive uses epoch and signed ratios
+//	ft:id=gadgets.assembly.drive.gadget_mechanism_drive_uses_epoch_and_signed_ratios
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismDriveUsesEpochAndSignedRatios(t *testing.T) {
 	drive := Drive{Hertz: 1, PhaseDeg: 40, EpochMS: 400}
 	first := Spin{Drive: drive, Ratio: 1, PhaseDeg: -40}
@@ -28,6 +40,16 @@ func TestGadgetMechanismDriveUsesEpochAndSignedRatios(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismSliderCrankClosesAcrossSceneTime
+//
+//	tests: drive
+//	behaviour: gadget mechanism slider crank closes across scene time
+//	ft:id=gadgets.assembly.drive.gadget_mechanism_slider_crank_closes_across_scene_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismSliderCrankClosesAcrossSceneTime(t *testing.T) {
 	link := SliderCrank{
 		Drive:  Drive{Hertz: 1.3, EpochMS: 310},

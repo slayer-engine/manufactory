@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/manufactory/manufacture/cities"
 )
 
+// TestMeshInterningPreservesEqualityAndCollisions
+//
+//	tests: mesh_interning_contract
+//	behaviour: mesh interning preserves equality and collisions
+//	ft:id=manufacture.mesh_interning_contract.mesh_interning_preserves_equality_and_collisions
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMeshInterningPreservesEqualityAndCollisions(t *testing.T) {
 	original := drawnBox(t, 1, nil).Mesh
 	var meshes sharedMeshes
@@ -53,6 +65,16 @@ func TestMeshInterningPreservesEqualityAndCollisions(t *testing.T) {
 	}
 }
 
+// TestMeshInterningPreservesInvalidMeshErrors
+//
+//	tests: mesh_interning_contract
+//	behaviour: mesh interning preserves invalid mesh errors
+//	ft:id=manufacture.mesh_interning_contract.mesh_interning_preserves_invalid_mesh_errors
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMeshInterningPreservesInvalidMeshErrors(t *testing.T) {
 	var meshes sharedMeshes
 	empty := &cities.Mesh{}
@@ -82,6 +104,16 @@ func TestMeshInterningPreservesInvalidMeshErrors(t *testing.T) {
 	}
 }
 
+// TestRenderedAssemblyKeepsInputsAndOwnsMeshes
+//
+//	tests: mesh_interning_contract
+//	behaviour: rendered assembly keeps inputs and owns meshes
+//	ft:id=manufacture.mesh_interning_contract.rendered_assembly_keeps_inputs_and_owns_meshes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRenderedAssemblyKeepsInputsAndOwnsMeshes(t *testing.T) {
 	look := plain("test material", .2, .3, .4)
 	first, second := drawnBox(t, 1, look), drawnBox(t, 1, look)

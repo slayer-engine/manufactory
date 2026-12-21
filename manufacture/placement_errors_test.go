@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestPublicPlacementRefusesInvalidTransformsWithoutPanicking
+//
+//	tests: placement_errors
+//	behaviour: public placement refuses invalid transforms without panicking
+//	ft:id=manufacture.placement_errors.public_placement_refuses_invalid_transforms_without_panicking
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPublicPlacementRefusesInvalidTransformsWithoutPanicking(t *testing.T) {
 	made := mustMake(t, "spotlight", 2)
 	for _, space := range []maths.Subspace{
@@ -33,6 +45,16 @@ func TestPublicPlacementRefusesInvalidTransformsWithoutPanicking(t *testing.T) {
 	}
 }
 
+// TestGroupPlacementReportsOverflowInsteadOfPanicking
+//
+//	tests: placement_errors
+//	behaviour: group placement reports overflow instead of panicking
+//	ft:id=manufacture.placement_errors.group_placement_reports_overflow_instead_of_panicking
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroupPlacementReportsOverflowInsteadOfPanicking(t *testing.T) {
 	triangle, err := (surface{{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}}).meshed()
 	if err != nil {

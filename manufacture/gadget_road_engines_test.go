@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestRoadEngineModulesMatchTheirLayout
+//
+//	tests: gadget_road_engines
+//	behaviour: road engine modules match their layout
+//	ft:id=manufacture.gadget_road_engines.road_engine_modules_match_their_layout
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoadEngineModulesMatchTheirLayout(t *testing.T) {
 	for _, expected := range []struct {
 		kind, moving  string
@@ -60,6 +72,16 @@ func TestRoadEngineModulesMatchTheirLayout(t *testing.T) {
 	}
 }
 
+// TestMazdaDisplayRotorsFitTheParkedChambers
+//
+//	tests: gadget_road_engines
+//	behaviour: mazda display rotors fit the parked chambers
+//	ft:id=manufacture.gadget_road_engines.mazda_display_rotors_fit_the_parked_chambers
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMazdaDisplayRotorsFitTheParkedChambers(t *testing.T) {
 	cavity := rotaryCavity()
 	rotor := rotaryRotor(rotaryChamber - .016)

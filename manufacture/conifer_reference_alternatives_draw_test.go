@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestConiferReferenceAlternatesAreNarrow
+//
+//	tests: conifer_reference_alternatives_draw
+//	behaviour: conifer reference alternates are narrow
+//	ft:id=manufacture.conifer_reference_alternatives_draw.conifer_reference_alternates_are_narrow
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferReferenceAlternatesAreNarrow(t *testing.T) {
 	names := []string{"spruce", "norway", "coast-redwood", "giant-sequoia"}
 	var rows []referenceRecord

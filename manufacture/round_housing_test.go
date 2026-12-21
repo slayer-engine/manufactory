@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -63,6 +65,15 @@ const rimNormalTolerance = 1e-9 // picked: rounding, far under a strip
 // side of a strip edge the housing's shading normal is the round tube's,
 // nearly the same. On 733bdc72 it turned by the whole 3.75 degrees, and
 // a mirrored ray by twice that.
+//
+//	tests: round_housing
+//	behaviour: round housing turns smoothly across its strips
+//	ft:id=manufacture.round_housing.round_housing_turns_smoothly_across_its_strips
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoundHousingTurnsSmoothlyAcrossItsStrips(test *testing.T) {
 	for _, design := range []string{"hubble", "spitzer"} {
 		shading, _ := housingTurns(test, design)
@@ -80,6 +91,15 @@ func TestRoundHousingTurnsSmoothlyAcrossItsStrips(test *testing.T) {
 // fall either side of an edge, where the faces themselves turn, so the
 // witness is not passing on one face; and the rim stays a sharp corner,
 // its top facing straight up, not blended with the wall below it.
+//
+//	tests: round_housing
+//	behaviour: round housing keeps its flat strips
+//	ft:id=manufacture.round_housing.round_housing_keeps_its_flat_strips
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoundHousingKeepsItsFlatStrips(test *testing.T) {
 	for _, design := range []string{"hubble", "spitzer"} {
 		_, faces := housingTurns(test, design)

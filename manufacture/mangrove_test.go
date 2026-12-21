@@ -1,9 +1,21 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
 var mangroveKinds = []string{"kandelia-obovata", "aegiceras-corniculatum", "avicennia-marina", "bruguiera-gymnorhiza", "sonneratia-apetala"}
 
+// TestMangroveKindsAreGrownFromTheirProfilesAtEveryDetail
+//
+//	tests: mangrove
+//	behaviour: mangrove kinds are grown from their profiles at every detail
+//	ft:id=manufacture.mangrove.mangrove_kinds_are_grown_from_their_profiles_at_every_detail
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMangroveKindsAreGrownFromTheirProfilesAtEveryDetail(t *testing.T) {
 	for _, name := range mangroveKinds {
 		row, err := testKind(name)
@@ -22,6 +34,16 @@ func TestMangroveKindsAreGrownFromTheirProfilesAtEveryDetail(t *testing.T) {
 	}
 }
 
+// TestMangroveEveryDetailShowsTheSameRoots
+//
+//	tests: mangrove
+//	behaviour: mangrove every detail shows the same roots
+//	ft:id=manufacture.mangrove.mangrove_every_detail_shows_the_same_roots
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMangroveEveryDetailShowsTheSameRoots(t *testing.T) {
 	plan, err := plantProfiles["sonneratia-apetala"].Plan(sow(9))
 	if err != nil {

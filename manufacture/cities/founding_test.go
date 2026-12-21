@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -29,6 +31,16 @@ func designReach(t *testing.T, design Design) (low, high float64) {
 	return low, high
 }
 
+// TestADoorFoundsTheFloorAtTheGroundOutsideIt
+//
+//	tests: founding
+//	behaviour: a door founds the floor at the ground outside it
+//	ft:id=manufacture.founding.a_door_founds_the_floor_at_the_ground_outside_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADoorFoundsTheFloorAtTheGroundOutsideIt(t *testing.T) {
 	footprint := rect{0, 0, footWidth, footDepth}
 	falling := incline(0, -fallToDoor)
@@ -51,6 +63,16 @@ func TestADoorFoundsTheFloorAtTheGroundOutsideIt(t *testing.T) {
 	}
 }
 
+// TestOnGroundThatRisesToTheDoorTheTwoFoundationsAreTheSame
+//
+//	tests: founding
+//	behaviour: on ground that rises to the door the two foundations are the same
+//	ft:id=manufacture.founding.on_ground_that_rises_to_the_door_the_two_foundations_are_the_same
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnGroundThatRisesToTheDoorTheTwoFoundationsAreTheSame(t *testing.T) {
 	footprint := rect{0, 0, footWidth, footDepth}
 	rising := incline(0, fallToDoor)
@@ -62,6 +84,16 @@ func TestOnGroundThatRisesToTheDoorTheTwoFoundationsAreTheSame(t *testing.T) {
 	}
 }
 
+// TestFootingOnIsTheHighestFoundingAndNothingElse
+//
+//	tests: founding
+//	behaviour: footing on is the highest founding and nothing else
+//	ft:id=manufacture.founding.footing_on_is_the_highest_founding_and_nothing_else
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFootingOnIsTheHighestFoundingAndNothingElse(t *testing.T) {
 	footprint := rect{0, 0, footWidth, footDepth}
 	ground := incline(0.1, -fallToDoor)
@@ -76,6 +108,16 @@ func TestFootingOnIsTheHighestFoundingAndNothingElse(t *testing.T) {
 	}
 }
 
+// TestATerraceFoundedAtItsDoorsStandsLowerWhereTheGroundFallsToThem
+//
+//	tests: founding
+//	behaviour: a terrace founded at its doors stands lower where the ground falls to them
+//	ft:id=manufacture.founding.a_terrace_founded_at_its_doors_stands_lower_where_the_ground_falls_to_them
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATerraceFoundedAtItsDoorsStandsLowerWhereTheGroundFallsToThem(t *testing.T) {
 	ground := incline(0, -fallToDoor)
 	highest, err := TerraceFounded("portofino", 3, ground, "", FoundHighest)
@@ -104,6 +146,16 @@ func TestATerraceFoundedAtItsDoorsStandsLowerWhereTheGroundFallsToThem(t *testin
 	}
 }
 
+// TestATerracesRunIsTheRoomItsPlanTakes
+//
+//	tests: founding
+//	behaviour: a terraces run is the room its plan takes
+//	ft:id=manufacture.founding.a_terraces_run_is_the_room_its_plan_takes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATerracesRunIsTheRoomItsPlanTakes(t *testing.T) {
 	run, err := TerraceRun("portofino", 3)
 	if err != nil {
@@ -122,6 +174,16 @@ func TestATerracesRunIsTheRoomItsPlanTakes(t *testing.T) {
 	}
 }
 
+// TestARunOfACultureNoOneKnowsIsRefused
+//
+//	tests: founding
+//	behaviour: a run of a culture no one knows is refused
+//	ft:id=manufacture.founding.a_run_of_a_culture_no_one_knows_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunOfACultureNoOneKnowsIsRefused(t *testing.T) {
 	if _, err := TerraceRun("atlantis", 3); err == nil {
 		t.Error("the room of a terrace of no culture was given")

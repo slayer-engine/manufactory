@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import "testing"
@@ -8,6 +10,16 @@ func tierShape(storeys int) massShape {
 	return massShape{width: 28, depth: 11.5, storeys: storeys, from: 6}
 }
 
+// TestTheTiersOfABuildingAreItsStoreysAndEachIsShallower
+//
+//	tests: condotiers
+//	behaviour: the tiers of a building are its storeys and each is shallower
+//	ft:id=manufacture.condotiers.the_tiers_of_a_building_are_its_storeys_and_each_is_shallower
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheTiersOfABuildingAreItsStoreysAndEachIsShallower(t *testing.T) {
 	stepped := 0
 	for seed := range Seed(seeds) {
@@ -43,6 +55,16 @@ func TestTheTiersOfABuildingAreItsStoreysAndEachIsShallower(t *testing.T) {
 	}
 }
 
+// TestABuildingThatDoesNotStepBackIsOneTierOfItsShape
+//
+//	tests: condotiers
+//	behaviour: a building that does not step back is one tier of its shape
+//	ft:id=manufacture.condotiers.a_building_that_does_not_step_back_is_one_tier_of_its_shape
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABuildingThatDoesNotStepBackIsOneTierOfItsShape(t *testing.T) {
 	drawing := drawerOf(t, condominiumCulture, 1)
 	shape := tierShape(5)
@@ -52,6 +74,16 @@ func TestABuildingThatDoesNotStepBackIsOneTierOfItsShape(t *testing.T) {
 	}
 }
 
+// TestEverythingOnADeckStandsInsideTheDeck
+//
+//	tests: condotiers
+//	behaviour: everything on a deck stands inside the deck
+//	ft:id=manufacture.condotiers.everything_on_a_deck_stands_inside_the_deck
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEverythingOnADeckStandsInsideTheDeck(t *testing.T) {
 	area := roofArea{x0: 0.2, z0: 8.5, x1: 27.8, z1: 12, y: 15}
 	carried := 0
@@ -74,6 +106,16 @@ func TestEverythingOnADeckStandsInsideTheDeck(t *testing.T) {
 	}
 }
 
+// TestADeckHasARailingPlantingAndSeating
+//
+//	tests: condotiers
+//	behaviour: a deck has a railing planting and seating
+//	ft:id=manufacture.condotiers.a_deck_has_a_railing_planting_and_seating
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADeckHasARailingPlantingAndSeating(t *testing.T) {
 	area := roofArea{x0: 0.2, z0: 8.5, x1: 27.8, z1: 12, y: 15}
 	seen := map[string]int{}
@@ -88,6 +130,16 @@ func TestADeckHasARailingPlantingAndSeating(t *testing.T) {
 	}
 }
 
+// TestSomeDecksHaveAPergolaAndSomeHaveNone
+//
+//	tests: condotiers
+//	behaviour: some decks have a pergola and some have none
+//	ft:id=manufacture.condotiers.some_decks_have_a_pergola_and_some_have_none
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSomeDecksHaveAPergolaAndSomeHaveNone(t *testing.T) {
 	area := roofArea{x0: 0.2, z0: 8.5, x1: 27.8, z1: 12, y: 15}
 	with, without := 0, 0
@@ -108,6 +160,16 @@ func TestSomeDecksHaveAPergolaAndSomeHaveNone(t *testing.T) {
 	}
 }
 
+// TestDecksStandOnlyOnTheRoofsASetbackLeavesBare
+//
+//	tests: condotiers
+//	behaviour: decks stand only on the roofs a setback leaves bare
+//	ft:id=manufacture.condotiers.decks_stand_only_on_the_roofs_a_setback_leaves_bare
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDecksStandOnlyOnTheRoofsASetbackLeavesBare(t *testing.T) {
 	district := Seed(drawerOf(t, condominiumCulture, 1).district)
 	for index := range Seed(homeSeeds) {
@@ -138,6 +200,16 @@ func TestDecksStandOnlyOnTheRoofsASetbackLeavesBare(t *testing.T) {
 	}
 }
 
+// TestSomeCondominiumsHaveATallBuildingThatStepsBack
+//
+//	tests: condotiers
+//	behaviour: some condominiums have a tall building that steps back
+//	ft:id=manufacture.condotiers.some_condominiums_have_a_tall_building_that_steps_back
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSomeCondominiumsHaveATallBuildingThatStepsBack(t *testing.T) {
 	district := Seed(drawerOf(t, condominiumCulture, 1).district)
 	tall := 0
@@ -159,6 +231,16 @@ func TestSomeCondominiumsHaveATallBuildingThatStepsBack(t *testing.T) {
 	}
 }
 
+// TestAStairCoreReachesBackToTheHighestTier
+//
+//	tests: condotiers
+//	behaviour: a stair core reaches back to the highest tier
+//	ft:id=manufacture.condotiers.a_stair_core_reaches_back_to_the_highest_tier
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAStairCoreReachesBackToTheHighestTier(t *testing.T) {
 	drawing := homeDrawer(t, 1)
 	shared := court{width: 30, depth: 26, mounts: new([]Mount)}

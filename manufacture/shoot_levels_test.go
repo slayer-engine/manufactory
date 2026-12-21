@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestLooseShootsKeepTheirBoundsAndProvideEveryDetailLevel
+//
+//	tests: shoot_levels
+//	behaviour: loose shoots keep their bounds and provide every detail level
+//	ft:id=manufacture.shoot_levels.loose_shoots_keep_their_bounds_and_provide_every_detail_level
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLooseShootsKeepTheirBoundsAndProvideEveryDetailLevel(t *testing.T) {
 	for _, name := range []string{"coast-redwood-shoot", "giant-sequoia-shoot"} {
 		row, err := testKind(name)

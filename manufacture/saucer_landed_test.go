@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -37,6 +39,14 @@ func geared(made good) int {
 // The landed Larson is the flying one with its gear added: three parts
 // a leg, a strut, a brace and a pad, and every part the stairs
 // constructor laid, and it reaches down to the ground the stairs set.
+//
+//	tests: saucer_landed
+//	behaviour: the landed larson stands on its gear
+//	ft:id=manufacture.saucer_landed.the_landed_larson_stands_on_its_gear
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
 func TestTheLandedLarsonStandsOnItsGear(t *testing.T) {
 	gear, size := gearOfTheTests(t)
 	flying := mustMake(t, "mcrn-larson", 5)
@@ -94,6 +104,15 @@ func TestTheLandedLarsonStandsOnItsGear(t *testing.T) {
 
 // the anti-test of the one above: the saucer in flight has no gear at
 // all, no look for any, and the box it always had
+//
+//	tests: saucer_landed
+//	behaviour: the flying larson carries no gear
+//	ft:id=manufacture.saucer_landed.the_flying_larson_carries_no_gear
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheFlyingLarsonCarriesNoGear(t *testing.T) {
 	size := saucerShape()
 	flying := mustMake(t, "mcrn-larson", 5)
@@ -117,6 +136,15 @@ func TestTheFlyingLarsonCarriesNoGear(t *testing.T) {
 
 // The ground is where the stairs put it: the top tread's top is the
 // underside of the belly disc, to rounding.
+//
+//	tests: saucer_landed
+//	behaviour: the top tread meets the belly disc
+//	ft:id=manufacture.saucer_landed.the_top_tread_meets_the_belly_disc
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheTopTreadMeetsTheBellyDisc(t *testing.T) {
 	gear, size := gearOfTheTests(t)
 	ground := gear.ground(size)
@@ -131,6 +159,15 @@ func TestTheTopTreadMeetsTheBellyDisc(t *testing.T) {
 
 // the anti-test of the one above: the ground is below the saucer, and a
 // flight one step taller puts it one rise lower
+//
+//	tests: saucer_landed
+//	behaviour: the ground is below and follows the stairs
+//	ft:id=manufacture.saucer_landed.the_ground_is_below_and_follows_the_stairs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGroundIsBelowAndFollowsTheStairs(t *testing.T) {
 	gear, size := gearOfTheTests(t)
 	ground := gear.ground(size)
@@ -160,6 +197,15 @@ func hullAbove(size saucerSize, at maths.Vec) float64 {
 // No part of the stairs pokes up through the hull: every tread's top and
 // both ends of every rod, radius and all, are at or below the hull over
 // them.
+//
+//	tests: saucer_landed
+//	behaviour: no part of the stairs pokes through the hull
+//	ft:id=manufacture.saucer_landed.no_part_of_the_stairs_pokes_through_the_hull
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoPartOfTheStairsPokesThroughTheHull(t *testing.T) {
 	gear, size := gearOfTheTests(t)
 	foot := maths.V(0, gear.ground(size), gear.Foot)
@@ -193,6 +239,15 @@ func TestNoPartOfTheStairsPokesThroughTheHull(t *testing.T) {
 // the anti-test of the one above: the check can fail. A rail run on to
 // the top of the flight, as the yard's stairs run theirs, would stand
 // inside the hull.
+//
+//	tests: saucer_landed
+//	behaviour: a rail run to the top would poke through the hull
+//	ft:id=manufacture.saucer_landed.a_rail_run_to_the_top_would_poke_through_the_hull
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARailRunToTheTopWouldPokeThroughTheHull(t *testing.T) {
 	gear, size := gearOfTheTests(t)
 	rail := gear.Stairs.Rail
@@ -210,6 +265,15 @@ func TestARailRunToTheTopWouldPokeThroughTheHull(t *testing.T) {
 
 // No leg stands in front of the stairs: a foot on the stairs' side of
 // the hull stands clear of the flight's width, pad and all.
+//
+//	tests: saucer_landed
+//	behaviour: no leg stands in front of the stairs
+//	ft:id=manufacture.saucer_landed.no_leg_stands_in_front_of_the_stairs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoLegStandsInFrontOfTheStairs(t *testing.T) {
 	gear, _ := gearOfTheTests(t)
 	legs := gear.Legs
@@ -234,6 +298,15 @@ func TestNoLegStandsInFrontOfTheStairs(t *testing.T) {
 
 // the anti-test of the one above: turned a quarter turn, the first leg
 // would stand right in front of the stairs
+//
+//	tests: saucer_landed
+//	behaviour: a leg turned a quarter turn would block the stairs
+//	ft:id=manufacture.saucer_landed.a_leg_turned_a_quarter_turn_would_block_the_stairs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALegTurnedAQuarterTurnWouldBlockTheStairs(t *testing.T) {
 	gear, _ := gearOfTheTests(t)
 	legs := gear.Legs
@@ -249,6 +322,15 @@ func TestALegTurnedAQuarterTurnWouldBlockTheStairs(t *testing.T) {
 // The gear's looks are made of what the yaml names, by thing: the legs
 // titanium, the treads aluminium with aluminium's own published optics,
 // and one slot for each material the stairs name.
+//
+//	tests: saucer_landed
+//	behaviour: the gears looks are made of what it names
+//	ft:id=manufacture.saucer_landed.the_gears_looks_are_made_of_what_it_names
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGearsLooksAreMadeOfWhatItNames(t *testing.T) {
 	gear, _ := gearOfTheTests(t)
 	legs := gear.worn[saucerLeg]
@@ -282,6 +364,15 @@ func TestTheGearsLooksAreMadeOfWhatItNames(t *testing.T) {
 
 // the refusals of readGear: a gear that cannot be built is not read.
 // Each is the embedded file with one thing changed.
+//
+//	tests: saucer_landed
+//	behaviour: a gear that cannot be built is refused
+//	ft:id=manufacture.saucer_landed.a_gear_that_cannot_be_built_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAGearThatCannotBeBuiltIsRefused(t *testing.T) {
 	size := saucerShape()
 	whole := string(saucerLandedRaw)
@@ -319,6 +410,15 @@ func TestAGearThatCannotBeBuiltIsRefused(t *testing.T) {
 // the anti-test of the one above: the embedded file itself is read, with
 // every part the flight lays: nine treads, and on each side a stringer,
 // a rail and two posts.
+//
+//	tests: saucer_landed
+//	behaviour: the embedded gear is read
+//	ft:id=manufacture.saucer_landed.the_embedded_gear_is_read
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheEmbeddedGearIsRead(t *testing.T) {
 	gear, _ := gearOfTheTests(t)
 	const sides, aSide = 2, 4
@@ -336,6 +436,15 @@ func TestTheEmbeddedGearIsRead(t *testing.T) {
 
 // The hull's underside is flat across the belly and rises to the rim:
 // nought at the flat's edge, the bowl's height at the rim.
+//
+//	tests: saucer_landed
+//	behaviour: the underside is flat then rises to the rim
+//	ft:id=manufacture.saucer_landed.the_underside_is_flat_then_rises_to_the_rim
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheUndersideIsFlatThenRisesToTheRim(t *testing.T) {
 	size := saucerShape()
 	if got := size.under(0); got != 0 {
@@ -353,6 +462,15 @@ func TestTheUndersideIsFlatThenRisesToTheRim(t *testing.T) {
 // the anti-test of the one above, as a property: the underside never
 // dips below the flat, never stands above the rim, and never comes down
 // going outward
+//
+//	tests: saucer_landed
+//	behaviour: the underside never dips nor comes down going out
+//	ft:id=manufacture.saucer_landed.the_underside_never_dips_nor_comes_down_going_out
+//	ft:role=property
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheUndersideNeverDipsNorComesDownGoingOut(t *testing.T) {
 	size := saucerShape()
 	rapid.Check(t, func(draw *rapid.T) {

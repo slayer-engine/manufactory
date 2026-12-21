@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -14,6 +16,16 @@ func simpleComposition() Composition {
 	}, Roads: []CompositionRoad{{ID: "road", Type: "straight", On: "deck", From: [3]float64{0, 16, 1}, To: [3]float64{10, 16, 1}, Width: 1}}}
 }
 
+// TestCompositionChecksContactsAndRoad
+//
+//	tests: composition
+//	behaviour: composition checks contacts and road
+//	ft:id=manufacture.composition.composition_checks_contacts_and_road
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCompositionChecksContactsAndRoad(t *testing.T) {
 	if err := simpleComposition().Validate(); err != nil {
 		t.Fatal(err)
@@ -44,6 +56,16 @@ func TestCompositionChecksContactsAndRoad(t *testing.T) {
 	}
 }
 
+// TestCompositionDesignMakesCheckedParts
+//
+//	tests: composition
+//	behaviour: composition design makes checked parts
+//	ft:id=manufacture.composition.composition_design_makes_checked_parts
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCompositionDesignMakesCheckedParts(t *testing.T) {
 	c := simpleComposition()
 	d, err := c.Design()
@@ -59,6 +81,16 @@ func TestCompositionDesignMakesCheckedParts(t *testing.T) {
 	}
 }
 
+// TestCompositionStayFanNeedsAnchoredEnds
+//
+//	tests: composition
+//	behaviour: composition stay fan needs anchored ends
+//	ft:id=manufacture.composition.composition_stay_fan_needs_anchored_ends
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCompositionStayFanNeedsAnchoredEnds(t *testing.T) {
 	c := simpleComposition()
 	c.Parts[2].RestsOn = nil
@@ -78,6 +110,16 @@ func TestCompositionStayFanNeedsAnchoredEnds(t *testing.T) {
 	}
 }
 
+// TestCompositionStoreyBand
+//
+//	tests: composition
+//	behaviour: composition storey band
+//	ft:id=manufacture.composition.composition_storey_band
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCompositionStoreyBand(t *testing.T) {
 	c := simpleComposition()
 	c.Parts[1].Type = "storey-band"
@@ -95,6 +137,16 @@ func TestCompositionStoreyBand(t *testing.T) {
 	}
 }
 
+// TestCompositionWindowRibbon
+//
+//	tests: composition
+//	behaviour: composition window ribbon
+//	ft:id=manufacture.composition.composition_window_ribbon
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCompositionWindowRibbon(t *testing.T) {
 	c := simpleComposition()
 	c.Parts = append(c.Parts, CompositionPart{ID: "windows", Type: "window-ribbon", On: "body", Face: "north", At: [3]float64{0, 11, -.1}, Size: [3]float64{2, 2, .1}, BayWidth: 1, LitShare: .5, Heat: 3500, Glow: .3})
@@ -116,6 +168,16 @@ func TestCompositionWindowRibbon(t *testing.T) {
 	}
 }
 
+// TestCompositionHangingBandNeedsContact
+//
+//	tests: composition
+//	behaviour: composition hanging band needs contact
+//	ft:id=manufacture.composition.composition_hanging_band_needs_contact
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCompositionHangingBandNeedsContact(t *testing.T) {
 	c := simpleComposition()
 	c.Parts = append(c.Parts, CompositionPart{ID: "hanging", Type: "storey-band", At: [3]float64{2, 13, 0}, Size: [3]float64{3, 2, 2}, Count: 2, HangsFrom: []string{"deck"}})
@@ -128,6 +190,16 @@ func TestCompositionHangingBandNeedsContact(t *testing.T) {
 	}
 }
 
+// TestCompositionRampAndRoad
+//
+//	tests: composition
+//	behaviour: composition ramp and road
+//	ft:id=manufacture.composition.composition_ramp_and_road
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCompositionRampAndRoad(t *testing.T) {
 	c := Composition{Version: 1, Name: "ramp", Parts: []CompositionPart{
 		{ID: "foot", Type: "leg", At: [3]float64{0, 0, 0}, Size: [3]float64{2, 1, 2}, Ground: true},
@@ -159,6 +231,16 @@ func TestCompositionRampAndRoad(t *testing.T) {
 	}
 }
 
+// TestCompositionConnectedRoadSegments
+//
+//	tests: composition
+//	behaviour: composition connected road segments
+//	ft:id=manufacture.composition.composition_connected_road_segments
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCompositionConnectedRoadSegments(t *testing.T) {
 	c := simpleComposition()
 	c.Roads[0].To = [3]float64{5, 16, 1}

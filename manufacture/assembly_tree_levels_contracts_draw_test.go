@@ -1,9 +1,21 @@
 //go:build draw
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestRecursiveTreeLevelsChangeTheActualFoliageGeometry
+//
+//	tests: assembly_tree_levels_contracts_draw
+//	behaviour: recursive tree levels change the actual foliage geometry
+//	ft:id=manufacture.assembly_tree_levels_contracts_draw.recursive_tree_levels_change_the_actual_foliage_geometry
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRecursiveTreeLevelsChangeTheActualFoliageGeometry(t *testing.T) {
 	for _, name := range []string{"coast-redwood", "giant-sequoia"} {
 		row, err := testKind(name)

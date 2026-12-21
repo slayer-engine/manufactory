@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package sauropods
 
 import (
@@ -37,6 +39,15 @@ func contains(box maths.Box, p maths.Vec) bool {
 // Four skin openings are joined to the actual feet: no capped cylinders
 // crossing a hidden torso. Every mesh edge belongs to two faces and the
 // entire animal is a single connected, positively oriented component.
+//
+//	tests: engine
+//	behaviour: sauropod body has four planted attached limbs
+//	ft:id=manufacture.engine.sauropod_body_has_four_planted_attached_limbs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodBodyHasFourPlantedAttachedLimbs(t *testing.T) {
 	p := testProfile()
 	made, err := Build(p)
@@ -107,6 +118,16 @@ func TestSauropodBodyHasFourPlantedAttachedLimbs(t *testing.T) {
 	}
 }
 
+// TestSauropodExtentAndEyesArePhysical
+//
+//	tests: engine
+//	behaviour: sauropod extent and eyes are physical
+//	ft:id=manufacture.engine.sauropod_extent_and_eyes_are_physical
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodExtentAndEyesArePhysical(t *testing.T) {
 	p := testProfile()
 	box, err := Extent(p)
@@ -145,6 +166,16 @@ func TestSauropodExtentAndEyesArePhysical(t *testing.T) {
 	}
 }
 
+// TestSauropodRejectsMutatedProfilesAndKeepsPaintOwned
+//
+//	tests: engine
+//	behaviour: sauropod rejects mutated profiles and keeps paint owned
+//	ft:id=manufacture.engine.sauropod_rejects_mutated_profiles_and_keeps_paint_owned
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodRejectsMutatedProfilesAndKeepsPaintOwned(t *testing.T) {
 	p := testProfile()
 	made, err := Build(p)
@@ -171,6 +202,16 @@ func TestSauropodRejectsMutatedProfilesAndKeepsPaintOwned(t *testing.T) {
 	}
 }
 
+// TestSauropodAuthoredSpeciesBuild
+//
+//	tests: engine
+//	behaviour: sauropod authored species build
+//	ft:id=manufacture.engine.sauropod_authored_species_build
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodAuthoredSpeciesBuild(t *testing.T) {
 	file, raw := Embedded()
 	book, err := Read(file, raw)
@@ -231,6 +272,15 @@ func TestSauropodAuthoredSpeciesBuild(t *testing.T) {
 
 // Each planted foot broadens below a narrower ankle; this catches a straight
 // column while leaving the ground sole and shared-index skin unchanged.
+//
+//	tests: engine
+//	behaviour: sauropod feet broaden below ankles
+//	ft:id=manufacture.engine.sauropod_feet_broaden_below_ankles
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodFeetBroadenBelowAnkles(t *testing.T) {
 	book := checkedBook(t)
 	for _, name := range book.Species() {
@@ -278,6 +328,15 @@ func TestSauropodFeetBroadenBelowAnkles(t *testing.T) {
 }
 
 // The head marking cannot extend backward from the eye into the neck.
+//
+//	tests: engine
+//	behaviour: sauropod mouth does not reach the neck
+//	ft:id=manufacture.engine.sauropod_mouth_does_not_reach_the_neck
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodMouthDoesNotReachTheNeck(t *testing.T) {
 	p := testProfile()
 	c := coat{profile: p}
@@ -291,6 +350,16 @@ func TestSauropodMouthDoesNotReachTheNeck(t *testing.T) {
 	}
 }
 
+// TestSauropodFacePaintHasPairedFeatures
+//
+//	tests: engine
+//	behaviour: sauropod face paint has paired features
+//	ft:id=manufacture.engine.sauropod_face_paint_has_paired_features
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodFacePaintHasPairedFeatures(t *testing.T) {
 	p := testProfile()
 	c := coat{profile: p}
@@ -322,6 +391,16 @@ func TestSauropodFacePaintHasPairedFeatures(t *testing.T) {
 	}
 }
 
+// TestSauropodRefusesCrossingNeckSilhouette
+//
+//	tests: engine
+//	behaviour: sauropod refuses crossing neck silhouette
+//	ft:id=manufacture.engine.sauropod_refuses_crossing_neck_silhouette
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodRefusesCrossingNeckSilhouette(t *testing.T) {
 	p := testProfile()
 	ys := []float64{2.4416417077897252, 3.6463818167513384, 2, 2.3, 2.4, 2.5, 3.2, 1.7531181668724185, 7.6434088698678355, 13.865063817543204}
@@ -349,6 +428,16 @@ func TestSauropodRefusesCrossingNeckSilhouette(t *testing.T) {
 	}
 }
 
+// TestSauropodCenterlineIsSmoothAndBounded
+//
+//	tests: engine
+//	behaviour: sauropod centerline is smooth and bounded
+//	ft:id=manufacture.engine.sauropod_centerline_is_smooth_and_bounded
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodCenterlineIsSmoothAndBounded(t *testing.T) {
 	p := testProfile()
 	stations := p.Stations

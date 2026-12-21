@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -90,6 +92,15 @@ func near(first, second float64) bool {
 
 // A member of a scatter over a wedge is placed from its own stream: the
 // bearing, then the distance, as the sum is worked by hand.
+//
+//	tests: scatter_member
+//	behaviour: a scatter places each member over a wedge from its own stream
+//	ft:id=manufacture.scatter_member.a_scatter_places_each_member_over_a_wedge_from_its_own_stream
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterPlacesEachMemberOverAWedgeFromItsOwnStream(t *testing.T) {
 	t.Parallel()
 	for member := range 8 {
@@ -104,6 +115,15 @@ func TestAScatterPlacesEachMemberOverAWedgeFromItsOwnStream(t *testing.T) {
 
 // With the seed or the member number changed by one the worked place is
 // another: the stream is keyed by both.
+//
+//	tests: scatter_member
+//	behaviour: a scatter over a wedge is not the neighbouring seed or member
+//	ft:id=manufacture.scatter_member.a_scatter_over_a_wedge_is_not_the_neighbouring_seed_or_member
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterOverAWedgeIsNotTheNeighbouringSeedOrMember(t *testing.T) {
 	t.Parallel()
 	site := laidSite(t, theWedge(), Item{}, workedSeed, 8, workedMember)
@@ -124,6 +144,15 @@ func pairOf(east, north float64, _ *rand.Rand) [2]float64 {
 
 // A member of a scatter over a rectangle is placed from its own stream:
 // east, then north.
+//
+//	tests: scatter_member
+//	behaviour: a scatter places each member over a rectangle from its own stream
+//	ft:id=manufacture.scatter_member.a_scatter_places_each_member_over_a_rectangle_from_its_own_stream
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterPlacesEachMemberOverARectangleFromItsOwnStream(t *testing.T) {
 	t.Parallel()
 	for member := range 8 {
@@ -138,6 +167,15 @@ func TestAScatterPlacesEachMemberOverARectangleFromItsOwnStream(t *testing.T) {
 
 // With the seed or the member number changed by one the worked place over a
 // rectangle is another.
+//
+//	tests: scatter_member
+//	behaviour: a scatter over a rectangle is not the neighbouring seed or member
+//	ft:id=manufacture.scatter_member.a_scatter_over_a_rectangle_is_not_the_neighbouring_seed_or_member
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterOverARectangleIsNotTheNeighbouringSeedOrMember(t *testing.T) {
 	t.Parallel()
 	site := laidSite(t, theRectangle(), Item{}, workedSeed, 8, workedMember)
@@ -167,6 +205,15 @@ func workedHeading(seed uint64, member int) float64 {
 
 // A faced member's heading is the third draw of its own stream, after its
 // place, so it does not depend on the members before it.
+//
+//	tests: scatter_member
+//	behaviour: a scatter faces each member from its own stream
+//	ft:id=manufacture.scatter_member.a_scatter_faces_each_member_from_its_own_stream
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterFacesEachMemberFromItsOwnStream(t *testing.T) {
 	t.Parallel()
 	for member := range 8 {
@@ -182,6 +229,15 @@ func TestAScatterFacesEachMemberFromItsOwnStream(t *testing.T) {
 
 // With the seed or the member number changed by one the worked heading is
 // another.
+//
+//	tests: scatter_member
+//	behaviour: a scatter facing is not the neighbouring seed or member
+//	ft:id=manufacture.scatter_member.a_scatter_facing_is_not_the_neighbouring_seed_or_member
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterFacingIsNotTheNeighbouringSeedOrMember(t *testing.T) {
 	t.Parallel()
 	site := laidSite(t, theWedge(), theFaced(), workedSeed, 8, workedMember)
@@ -197,6 +253,15 @@ func TestAScatterFacingIsNotTheNeighbouringSeedOrMember(t *testing.T) {
 
 // A member's site is the same whether the stand asks for a few members or
 // for a thousand, in its place and in its facing.
+//
+//	tests: scatter_member
+//	behaviour: a scatter members do not depend on how many are asked
+//	ft:id=manufacture.scatter_member.a_scatter_members_do_not_depend_on_how_many_are_asked
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterMembersDoNotDependOnHowManyAreAsked(t *testing.T) {
 	t.Parallel()
 	for _, ground := range []Ground{theWedge(), theRectangle()} {
@@ -220,6 +285,15 @@ func TestAScatterMembersDoNotDependOnHowManyAreAsked(t *testing.T) {
 
 // Members of one stand are not one another's sites: the member asked for
 // is the one of its own number and no other, a thousand being asked for.
+//
+//	tests: scatter_member
+//	behaviour: a scatter member is not its neighbour among a thousand
+//	ft:id=manufacture.scatter_member.a_scatter_member_is_not_its_neighbour_among_a_thousand
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterMemberIsNotItsNeighbourAmongAThousand(t *testing.T) {
 	t.Parallel()
 	laid, err := scatter{}.Sites(theWedge(), theFaced(), workedSeed,

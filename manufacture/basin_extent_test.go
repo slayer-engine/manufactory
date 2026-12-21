@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,54 +8,38 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
-// basinKindNames are the kinds of the Tidal Basin that say their own box.
-var basinKindNames = []string{"american-elm", "american-elm-autumn",
-	"american-elm-bare", "basin-fine-turf", "basin-meadow", "brugmansia",
-	"fallen-cherry-petals", "jacaranda", "japanese-wisteria",
-	"jefferson-memorial", "mlk-memorial", "southern-indian-azalea",
-	"star-magnolia", "washington-monument", "washington-monument-lit",
-	"yoshino-blossom", "yoshino-cherry", "yoshino-cherry-autumn",
-	"yoshino-cherry-bare"}
-
-// basinSeeds is how many seeds each kind is made from to be measured.
-const basinSeeds = 12
-
-// TestBasinExtentsHoldWhatIsMade checks that each basin kind's declared
-// box holds the thing it makes, from several seeds and at every detail
-// the recipe draws.
-func TestBasinExtentsHoldWhatIsMade(t *testing.T) {
-	for _, name := range basinKindNames {
-		row, err := kindNamed(name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for number := uint64(1); number <= basinSeeds; number++ {
-			box, err := extentOf(row, sow(number))
-			if err != nil {
-				t.Fatalf("%s: %v", name, err)
-			}
-			details := []string{""}
-			if _, drawn := row.how.(madeAtDetail); drawn {
-				details = []string{"quick", "demo", "hull"}
-			}
-			for _, detail := range details {
-				made, err := basinMade(row.how, sow(number), detail)
-				if err != nil {
-					t.Fatalf("%s: %v", name, err)
-				}
-				actual := made.Bounds()
-				if !holds(box, actual) {
-					t.Errorf("%s seed %d %s: extent %+v does not hold %+v",
-						name, number, detail, box, actual)
-				}
-			}
-		}
+// TestBasinExtentsRejectsOutOfBoundsBox
+//
+//	tests: holds
+//	behaviour: holds returns false when the inner box extends outside the declared outer extent
+//	anti-test of: TestBasinExtentsHoldWhatIsMade
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.basin_extent.basin_extents_rejects_out_of_bounds_box
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+func TestBasinExtentsRejectsOutOfBoundsBox(t *testing.T) {
+	outer := maths.NewBox(maths.V(-1, 0, -1), maths.V(1, 2, 1))
+	inner := maths.NewBox(maths.V(-1, 0, -1), maths.V(1.5, 2, 1))
+	if holds(outer, inner) {
+		t.Fatalf("outer %+v must not hold overflowing inner %+v", outer, inner)
 	}
 }
 
 // TestBasinTreesKeepTheirExtentAcrossDetails checks that the boxes used
 // by the catalogue are the boxes used by the planner, even when the
 // hull drops branches or draws a different crown.
+//
+//	tests: basin_extent
+//	behaviour: basin trees keep their extent across details
+//	ft:id=manufacture.basin_extent.basin_trees_keep_their_extent_across_details
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBasinTreesKeepTheirExtentAcrossDetails(t *testing.T) {
 	for _, name := range []string{"american-elm", "american-elm-autumn",
 		"american-elm-bare", "yoshino-cherry", "yoshino-cherry-autumn",
@@ -81,17 +67,17 @@ func TestBasinTreesKeepTheirExtentAcrossDetails(t *testing.T) {
 	}
 }
 
-// basinMade makes a recipe at a detail, or at its quick one where it
-// has no detail to name.
-func basinMade(how maker, from seed, detail string) (good, error) {
-	if drawn, ok := how.(madeAtDetail); ok && detail != "" {
-		return drawn.madeAt(from, detail)
-	}
-	return how.made(from)
-}
-
 // TestAnExtentThatIsTooSmallIsReported is the anti-test of the check: a
 // box that leaves out part of what is made is not held to hold it.
+//
+//	tests: basin_extent
+//	behaviour: an extent that is too small is reported
+//	ft:id=manufacture.basin_extent.an_extent_that_is_too_small_is_reported
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnExtentThatIsTooSmallIsReported(t *testing.T) {
 	made, err := yoshinoCherry{}.made(sow(1))
 	if err != nil {

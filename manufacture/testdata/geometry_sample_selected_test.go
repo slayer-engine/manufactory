@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package main
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestSphereRecordKeepsRadius
+//
+//	tests: geometry_sample_selected
+//	behaviour: sphere record keeps radius
+//	ft:id=manufacture.geometry_sample_selected.sphere_record_keeps_radius
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSphereRecordKeepsRadius(t *testing.T) {
 	// Fresh shape marker -1, sphere tag 4, IEEE-754 radius 1.0, little endian.
 	want := sha256.Sum256([]byte{
@@ -27,6 +39,16 @@ func TestSphereRecordKeepsRadius(t *testing.T) {
 	}
 }
 
+// TestTubeRecordKeepsAllDimensions
+//
+//	tests: geometry_sample_selected
+//	behaviour: tube record keeps all dimensions
+//	ft:id=manufacture.geometry_sample_selected.tube_record_keeps_all_dimensions
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTubeRecordKeepsAllDimensions(t *testing.T) {
 	// Fresh shape marker, tube tag, then radius 1, thickness 2, height 3.
 	want := sha256.Sum256([]byte{

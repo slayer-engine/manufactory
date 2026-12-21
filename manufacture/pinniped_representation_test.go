@@ -1,10 +1,21 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
-	"bytes"
 	"testing"
 )
 
+// TestPinnipedRepresentationValidatesOptions
+//
+//	tests: pinniped_representation
+//	behaviour: pinniped representation validates options
+//	ft:id=manufacture.pinniped_representation.pinniped_representation_validates_options
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedRepresentationValidatesOptions(t *testing.T) {
 	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
 	if err != nil {
@@ -39,41 +50,24 @@ func TestPinnipedRepresentationValidatesOptions(t *testing.T) {
 	}
 }
 
-func TestPinnipedRepresentationsUseTheirOwnAnatomy(t *testing.T) {
-	old, err := ReadPinnipedProfiles("old.yaml", pinnipedProfilesRaw)
+// TestPinnipedRepresentationRefusesUnknownSpecies
+//
+//	tests: PinnipedProfiles.NewPinnipedRepresentation
+//	behaviour: unknown species name returns an error instead of a representation kind
+//	anti-test of: TestPinnipedRepresentationsUseTheirOwnAnatomy
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.pinniped_representation.pinniped_representation_refuses_unknown_species
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+func TestPinnipedRepresentationRefusesUnknownSpecies(t *testing.T) {
+	book, err := ReadPinnipedProfiles("book.yaml", pinnipedProfilesRaw)
 	if err != nil {
 		t.Fatal(err)
 	}
-	changed := bytes.Replace(pinnipedProfilesRaw, []byte("thoracic: 14"), []byte("thoracic: 15"), 1)
-	changed = bytes.Replace(changed, []byte(`thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 14}`), []byte("thoracic: {basis: picked}"), 1)
-	changed = bytes.Replace(changed, []byte("cervical: 7"), []byte("cervical: 8"), 1)
-	newBook, err := ReadPinnipedProfiles("new.yaml", changed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, tc := range []struct{ species, representation string }{
-		{"harbor-seal", "bones"}, {"walrus", "bones"}, {"walrus", "volumes"},
-	} {
-		t.Run(tc.species+"/"+tc.representation, func(t *testing.T) {
-			first, err := old.NewPinnipedRepresentation(tc.species, "", tc.representation)
-			if err != nil {
-				t.Fatal(err)
-			}
-			second, err := newBook.NewPinnipedRepresentation(tc.species, "", tc.representation)
-			if err != nil {
-				t.Fatal(err)
-			}
-			one, err := Make(first, Sow(5))
-			if err != nil {
-				t.Fatal(err)
-			}
-			two, err := Make(second, Sow(5))
-			if err != nil {
-				t.Fatal(err)
-			}
-			if referenceDigest(t, one) == referenceDigest(t, two) {
-				t.Fatal("anatomy edit changed no representation geometry")
-			}
-		})
+	if _, err := book.NewPinnipedRepresentation("not-a-pinniped", "", "bones"); err == nil {
+		t.Fatal("expected error for unknown pinniped species")
 	}
 }

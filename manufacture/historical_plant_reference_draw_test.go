@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -11,6 +13,15 @@ import (
 
 // TestHistoricalPlantRecordMatrix preserves the directly registered specimens
 // captured before plant names moved into checked profile books.
+//
+//	tests: historical_plant_reference_draw
+//	behaviour: historical plant record matrix
+//	ft:id=manufacture.historical_plant_reference_draw.historical_plant_record_matrix
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHistoricalPlantRecordMatrix(t *testing.T) {
 	file, err := os.Open("testdata/historical-plants-reference-arm64.txt")
 	if err != nil {

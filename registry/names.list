@@ -681,6 +681,7 @@ FlatheadGreyMullet         | flathead-grey-mullet       | -                     
 MediterraneanChromis       | mediterranean-chromis      | -                          | animals/vertebrates/fishes/mediterranean-chromis
 PacificBluefinTuna         | pacific-bluefin-tuna       | -                          | animals/vertebrates/fishes/pacific-bluefin-tuna
 PacificSardine             | pacific-sardine            | -                          | animals/vertebrates/fishes/pacific-sardine
+PacificHerring             | pacific-herring            | -                          | animals/vertebrates/fishes/pacific-herring
 
 # Birds of the bird book, by the binomial each row gives.
 BlackFacedSpoonbill        | black-faced-spoonbill      | Platalea minor             | animals/vertebrates/dinosaurs/theropods/birds/black-faced-spoonbill

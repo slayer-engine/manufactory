@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestMosasaurAimsTheScaledPosedEye
+//
+//	tests: mosasaur_skin_gaze
+//	behaviour: mosasaur aims the scaled posed eye
+//	ft:id=manufacture.mosasaur_skin_gaze.mosasaur_aims_the_scaled_posed_eye
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurAimsTheScaledPosedEye(t *testing.T) {
 	const headScale, eyeScale = 1.15, 1.12
 	const forward, lift = .27, -.09

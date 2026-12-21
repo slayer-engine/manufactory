@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -20,6 +22,15 @@ const (
 // The lunar module stands on the ground, as tall as it is overall and as
 // wide as its pads' ends are apart, with its descent stage clear of the
 // ground under it and its ascent stage on top of that.
+//
+//	tests: lunar_module
+//	behaviour: the lunar module stands on its pads
+//	ft:id=manufacture.lunar_module.the_lunar_module_stands_on_its_pads
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLunarModuleStandsOnItsPads(t *testing.T) {
 	made := mustMake(t, "apollo-lunar-module", 5)
 	box := made.Bounds()
@@ -62,6 +73,15 @@ func TestTheLunarModuleStandsOnItsPads(t *testing.T) {
 
 // The descent stage's blanket is Kapton over aluminium: a metal under a
 // film. The anti-test is the ascent stage, bare aluminium with no film.
+//
+//	tests: lunar_module
+//	behaviour: the lunar modules blanket is kapton over aluminium
+//	ft:id=manufacture.lunar_module.the_lunar_modules_blanket_is_kapton_over_aluminium
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLunarModulesBlanketIsKaptonOverAluminium(t *testing.T) {
 	dressed, err := lunarRead.looks()
 	if err != nil {
@@ -83,6 +103,15 @@ func TestTheLunarModulesBlanketIsKaptonOverAluminium(t *testing.T) {
 
 // Sizes that cannot be built are refused when the file is read, by the
 // name of what is wrong.
+//
+//	tests: lunar_module
+//	behaviour: a lunar module that cannot be built is refused
+//	ft:id=manufacture.lunar_module.a_lunar_module_that_cannot_be_built_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALunarModuleThatCannotBeBuiltIsRefused(t *testing.T) {
 	whole := string(lunarModuleRaw)
 	refused := map[string]struct{ was, is, names string }{

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import "testing"
@@ -35,6 +37,16 @@ func factsOf(ground, floor, per float64) Facts {
 		PitchArea: ground}
 }
 
+// TestOneStoreyIsNeverOverOne
+//
+//	tests: density
+//	behaviour: one storey is never over one
+//	ft:id=manufacture.density.one_storey_is_never_over_one
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOneStoreyIsNeverOverOne(t *testing.T) {
 	for _, per := range floorsAPerson {
 		density, err := DensityOf(factsOf(boxGround, boxGround, per))
@@ -48,6 +60,16 @@ func TestOneStoreyIsNeverOverOne(t *testing.T) {
 	}
 }
 
+// TestABivouacIsAHalf
+//
+//	tests: density
+//	behaviour: a bivouac is a half
+//	ft:id=manufacture.density.a_bivouac_is_a_half
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABivouacIsAHalf(t *testing.T) {
 	density, err := DensityOf(factsOf(bivouacFloor, bivouacFloor,
 		bivouacFloor))
@@ -57,6 +79,16 @@ func TestABivouacIsAHalf(t *testing.T) {
 	}
 }
 
+// TestDoublingFloorAPersonHalvesDensityAndDoublingStoreysDoublesIt
+//
+//	tests: density
+//	behaviour: doubling floor a person halves density and doubling storeys doubles it
+//	ft:id=manufacture.density.doubling_floor_a_person_halves_density_and_doubling_storeys_doubles_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDoublingFloorAPersonHalvesDensityAndDoublingStoreysDoublesIt(
 	t *testing.T) {
 	floor := storeysOfBox * boxGround
@@ -69,6 +101,16 @@ func TestDoublingFloorAPersonHalvesDensityAndDoublingStoreysDoublesIt(
 	}
 }
 
+// TestFactsThatAreNoPlaceAreRefused
+//
+//	tests: density
+//	behaviour: facts that are no place are refused
+//	ft:id=manufacture.density.facts_that_are_no_place_are_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFactsThatAreNoPlaceAreRefused(t *testing.T) {
 	for name, facts := range map[string]Facts{
 		"no ground":       {Sleeps: 1, FloorArea: boxGround},
@@ -83,6 +125,16 @@ func TestFactsThatAreNoPlaceAreRefused(t *testing.T) {
 	}
 }
 
+// TestCrowdingForcesHeightAsThePlanSays
+//
+//	tests: density
+//	behaviour: crowding forces height as the plan says
+//	ft:id=manufacture.density.crowding_forces_height_as_the_plan_says
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCrowdingForcesHeightAsThePlanSays(t *testing.T) {
 	demand := demand{Occupants: sixtyFour, Footprint: 1, PerPerson: 1,
 		Crush: crushStanding}
@@ -96,6 +148,16 @@ func TestCrowdingForcesHeightAsThePlanSays(t *testing.T) {
 	}
 }
 
+// TestStoreysNeverFallAsDemandRises
+//
+//	tests: density
+//	behaviour: storeys never fall as demand rises
+//	ft:id=manufacture.density.storeys_never_fall_as_demand_rises
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStoreysNeverFallAsDemandRises(t *testing.T) {
 	demand := demand{Footprint: 340, PerPerson: 7, Crowding: 1.5,
 		Crush: crushStanding}
@@ -118,6 +180,16 @@ func TestStoreysNeverFallAsDemandRises(t *testing.T) {
 	}
 }
 
+// TestNoFloorIsCrowdedPastTheCrush
+//
+//	tests: density
+//	behaviour: no floor is crowded past the crush
+//	ft:id=manufacture.density.no_floor_is_crowded_past_the_crush
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoFloorIsCrowdedPastTheCrush(t *testing.T) {
 	demand := demand{Occupants: sixtyFour, Footprint: 1, PerPerson: 1,
 		Crowding: crushStanding + 1, Crush: crushStanding}
@@ -130,6 +202,16 @@ func TestNoFloorIsCrowdedPastTheCrush(t *testing.T) {
 	}
 }
 
+// TestADemandOfNoOneOrOnNothingIsRefused
+//
+//	tests: density
+//	behaviour: a demand of no one or on nothing is refused
+//	ft:id=manufacture.density.a_demand_of_no_one_or_on_nothing_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADemandOfNoOneOrOnNothingIsRefused(t *testing.T) {
 	sound := demand{Occupants: 1, Footprint: 1, PerPerson: 1, Crowding: 1,
 		Crush: crushStanding}

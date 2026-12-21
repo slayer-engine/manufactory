@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -17,6 +19,15 @@ func someProgramme(place int) signal {
 // round, two at once, a place every twelfth of a second; and the cycle
 // starts again. The anti-test is in each moment of the chase: a light
 // whose turn it is not is low, and not lit.
+//
+//	tests: signal
+//	behaviour: a light keeps its part in a programme
+//	ft:id=manufacture.signal.a_light_keeps_its_part_in_a_programme
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALightKeepsItsPartInAProgramme(t *testing.T) {
 	ms := time.Millisecond
 	moments := []struct {
@@ -50,6 +61,15 @@ func TestALightKeepsItsPartInAProgramme(t *testing.T) {
 // Through the chase two of the twelve are lit at every moment and ten
 // are low, whatever the moment. That is its anti-test too: the
 // programme never drops a light and never lights a third.
+//
+//	tests: signal
+//	behaviour: the chase keeps its count
+//	ft:id=manufacture.signal.the_chase_keeps_its_count
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheChaseKeepsItsCount(t *testing.T) {
 	for at := time.Second; at < 6*time.Second; at += 37 * time.Millisecond {
 		lit := 0
@@ -67,6 +87,15 @@ func TestTheChaseKeepsItsCount(t *testing.T) {
 // A light with no programme is always lit. The anti-test: a light that
 // is never one of the lit is low for the whole chase, as the Larson's
 // belly lamp is.
+//
+//	tests: signal
+//	behaviour: a light outside the chase
+//	ft:id=manufacture.signal.a_light_outside_the_chase
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALightOutsideTheChase(t *testing.T) {
 	for _, at := range []time.Duration{0, time.Second, 4 * time.Second, time.Hour} {
 		if got := (signal{}).share(at); got != 1 {
@@ -86,6 +115,15 @@ func TestALightOutsideTheChase(t *testing.T) {
 }
 
 // A programme that cannot be kept is refused, and a sound one is taken.
+//
+//	tests: signal
+//	behaviour: a programme that cannot be kept is refused
+//	ft:id=manufacture.signal.a_programme_that_cannot_be_kept_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAProgrammeThatCannotBeKeptIsRefused(t *testing.T) {
 	sound := someProgramme(3)
 	bent := map[string]func(*signal){
@@ -124,6 +162,15 @@ func TestAProgrammeThatCannotBeKeptIsRefused(t *testing.T) {
 // start every one is lit; in the chase three running lights are, and
 // the belly lamp and the other nine are low. The anti-test: the cabin's
 // light is in no chase, and is as lit in it as at the start.
+//
+//	tests: signal
+//	behaviour: the larsons lights keep their programme
+//	ft:id=manufacture.signal.the_larsons_lights_keep_their_programme
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLarsonsLightsKeepTheirProgramme(t *testing.T) {
 	made := mustMake(t, "mcrn-larson", 5)
 	shares := func(at time.Duration) (lit, low int, cabin float64) {

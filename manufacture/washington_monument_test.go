@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestWashingtonMonumentRaysSeeRecessedWindowsAndLamps
+//
+//	tests: washington_monument
+//	behaviour: washington monument rays see recessed windows and lamps
+//	ft:id=manufacture.washington_monument.washington_monument_rays_see_recessed_windows_and_lamps
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWashingtonMonumentRaysSeeRecessedWindowsAndLamps(t *testing.T) {
 	for _, lit := range []bool{false, true} {
 		monument, err := (washingtonMonument{lit: lit}).made(sow(1))

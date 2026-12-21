@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -43,6 +45,15 @@ func accessStairs() stairFlight {
 // the stairs constructor rebuilds the access-stairs the book used to
 // place by hand: the same eighteen parts, in the same order, to the
 // last bit of every number, so its geometry records cannot move.
+//
+//	tests: stairs
+//	behaviour: the stairs constructor rebuilds access stairs part for part
+//	ft:id=manufacture.stairs.the_stairs_constructor_rebuilds_access_stairs_part_for_part
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheStairsConstructorRebuildsAccessStairsPartForPart(t *testing.T) {
 	expect := []yardPart{}
 	for step := range 8 {
@@ -96,6 +107,15 @@ func TestTheStairsConstructorRebuildsAccessStairsPartForPart(t *testing.T) {
 // steps, no rise, no going, no width, no depth, no thickness, no
 // uprights, no radius, no offset, and an infill that is neither bars
 // nor a panel.
+//
+//	tests: stairs
+//	behaviour: the stairs constructor refuses nonsense parameters
+//	ft:id=manufacture.stairs.the_stairs_constructor_refuses_nonsense_parameters
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheStairsConstructorRefusesNonsenseParameters(t *testing.T) {
 	broken := map[string]func(*stairFlight){
 		"no steps":           func(f *stairFlight) { f.Steps = 0 },
@@ -129,6 +149,15 @@ func TestTheStairsConstructorRefusesNonsenseParameters(t *testing.T) {
 // the stairs constructor lays what the access-stairs does not use:
 // posts under the rail, and a panel instead of bars, each side after
 // the parts the book's flight names, in the same order.
+//
+//	tests: stairs
+//	behaviour: the stairs constructor lays posts and a panel
+//	ft:id=manufacture.stairs.the_stairs_constructor_lays_posts_and_a_panel
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheStairsConstructorLaysPostsAndAPanel(t *testing.T) {
 	flight := accessStairs()
 	flight.Posts = &stairUprights{Material: "steel",
@@ -161,6 +190,15 @@ func TestTheStairsConstructorLaysPostsAndAPanel(t *testing.T) {
 
 // the yard refuses a flight that names a material it does not carry or
 // a finish its look does not wear, by name, and builds nothing.
+//
+//	tests: stairs
+//	behaviour: the yard refuses stairs that name what it does not wear
+//	ft:id=manufacture.stairs.the_yard_refuses_stairs_that_name_what_it_does_not_wear
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheYardRefusesStairsThatNameWhatItDoesNotWear(t *testing.T) {
 	for name, breakIt := range map[string]func(*stairFlight){
 		"unknown material": func(f *stairFlight) {

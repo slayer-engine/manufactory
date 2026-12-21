@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestProfileLookupRetainsIndependentData
+//
+//	tests: book_snapshot
+//	behaviour: profile lookup retains independent data
+//	ft:id=manufacture.book_snapshot.profile_lookup_retains_independent_data
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestProfileLookupRetainsIndependentData(t *testing.T) {
 	first, ok := Default().Get("harbor-seal")
 	if !ok {
@@ -32,6 +44,16 @@ func TestProfileLookupRetainsIndependentData(t *testing.T) {
 	}
 }
 
+// TestConcurrentProfileLookupsOwnTheirData
+//
+//	tests: book_snapshot
+//	behaviour: concurrent profile lookups own their data
+//	ft:id=manufacture.book_snapshot.concurrent_profile_lookups_own_their_data
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConcurrentProfileLookupsOwnTheirData(t *testing.T) {
 	const workers = 8
 	var group sync.WaitGroup

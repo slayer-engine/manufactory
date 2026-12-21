@@ -1,5 +1,7 @@
 //go:build darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -14,6 +16,15 @@ import (
 // STAGE_REFERENCE_OUT names a file, and is skipped otherwise. The rows
 // are an authored record: regenerate them only when the stage lights'
 // authored geometry deliberately changes, and say so in the change.
+//
+//	tests: stage_reference_generate
+//	behaviour: write stage reference
+//	ft:id=manufacture.stage_reference_generate.write_stage_reference
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;env-gated
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWriteStageReference(t *testing.T) {
 	path := os.Getenv("STAGE_REFERENCE_OUT")
 	if path == "" {

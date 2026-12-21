@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import "testing"
 
+// TestAScatterOverARectangleStaysInsideItAndIsTheSameEachTime
+//
+//	tests: scatter_box
+//	behaviour: a scatter over a rectangle stays inside it and is the same each time
+//	ft:id=manufacture.scatter_box.a_scatter_over_a_rectangle_stays_inside_it_and_is_the_same_each_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterOverARectangleStaysInsideItAndIsTheSameEachTime(t *testing.T) {
 	t.Parallel()
 	box := Quarter{West: 100, South: 200, East: 160, North: 330}
@@ -27,6 +39,16 @@ func TestAScatterOverARectangleStaysInsideItAndIsTheSameEachTime(t *testing.T) {
 	}
 }
 
+// TestAScatterOverAWedgeIsAsItWasBeforeRectanglesWereOffered
+//
+//	tests: scatter_box
+//	behaviour: a scatter over a wedge is as it was before rectangles were offered
+//	ft:id=manufacture.scatter_box.a_scatter_over_a_wedge_is_as_it_was_before_rectangles_were_offered
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterOverAWedgeIsAsItWasBeforeRectanglesWereOffered(t *testing.T) {
 	t.Parallel()
 	ground := Ground{East: 10, North: 20, From: 0, To: 0, Near: 5, Far: 50}
@@ -42,6 +64,16 @@ func TestAScatterOverAWedgeIsAsItWasBeforeRectanglesWereOffered(t *testing.T) {
 	}
 }
 
+// TestAScatterWithNothingToLayIsRefused
+//
+//	tests: scatter_box
+//	behaviour: a scatter with nothing to lay is refused
+//	ft:id=manufacture.scatter_box.a_scatter_with_nothing_to_lay_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScatterWithNothingToLayIsRefused(t *testing.T) {
 	t.Parallel()
 	box := Quarter{West: 0, South: 0, East: 10, North: 10}

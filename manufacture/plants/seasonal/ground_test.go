@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package seasonal
 
 import (
@@ -49,6 +51,15 @@ const willowFar = 1000.0
 // On a hill, the willow told the ground hangs every shoot to stop its
 // clearance over the ground under it, none of it, leaves and all, nearer
 // the ground than that less a leaf; and it still hangs a full curtain.
+//
+//	tests: ground
+//	behaviour: weeping shoots clear the given ground
+//	ft:id=manufacture.ground.weeping_shoots_clear_the_given_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWeepingShootsClearTheGivenGround(t *testing.T) {
 	profile, plan := willowOn(t, hill)
 	shoots, err := profile.Shoots(plan, "quick")
@@ -67,6 +78,15 @@ func TestWeepingShootsClearTheGivenGround(t *testing.T) {
 
 // Shoots hung for flat ground go into the hill on its rising side: the
 // ground is what keeps them out of it.
+//
+//	tests: ground
+//	behaviour: shoots hung for flat ground go into a hill
+//	ft:id=manufacture.ground.shoots_hung_for_flat_ground_go_into_a_hill
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestShootsHungForFlatGroundGoIntoAHill(t *testing.T) {
 	profile, plan := willowOn(t, nil)
 	shoots, err := profile.Shoots(plan, "quick")
@@ -83,6 +103,15 @@ func TestShootsHungForFlatGroundGoIntoAHill(t *testing.T) {
 // the ground, thicker than their ends, and go into the ground under their
 // ends by its sink; and each stem's foot stands at or under the lowest
 // ground about it.
+//
+//	tests: ground
+//	behaviour: a buttressed foot flares into the given ground
+//	ft:id=manufacture.ground.a_buttressed_foot_flares_into_the_given_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAButtressedFootFlaresIntoTheGivenGround(t *testing.T) {
 	const near = 1e-9
 	profile, plan := willowOn(t, hill)
@@ -115,6 +144,15 @@ func TestAButtressedFootFlaresIntoTheGivenGround(t *testing.T) {
 
 // Buttresses grown for flat ground stand in the air on the falling side
 // of a hill: the ground is what puts them into it.
+//
+//	tests: ground
+//	behaviour: buttresses grown for flat ground float over a hill
+//	ft:id=manufacture.ground.buttresses_grown_for_flat_ground_float_over_a_hill
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestButtressesGrownForFlatGroundFloatOverAHill(t *testing.T) {
 	_, plan := willowOn(t, nil)
 	floats := false
@@ -128,6 +166,15 @@ func TestButtressesGrownForFlatGroundFloatOverAHill(t *testing.T) {
 
 // The same seed on the same ground grows the same willow, its wood, its
 // roots and its shoots; on flat ground it is the willow Plan grows.
+//
+//	tests: ground
+//	behaviour: a willow on the ground is the same from the same seed
+//	ft:id=manufacture.ground.a_willow_on_the_ground_is_the_same_from_the_same_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWillowOnTheGroundIsTheSameFromTheSameSeed(t *testing.T) {
 	profile, plan := willowOn(t, hill)
 	_, again := willowOn(t, hill)

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package birds
 
 import "github.com/slayer-engine/scrith/maths/noise"

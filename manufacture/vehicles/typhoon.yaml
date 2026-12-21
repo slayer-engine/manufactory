@@ -1,0 +1,85 @@
+version: 1
+name: typhoon
+paint: [0.09,0.10,0.12]
+trim: [0.06,0.07,0.09]
+mounts:
+  installation/reactor-left: {at: [-5.2,0.0,26.0]}
+  installation/reactor-right: {at: [5.2,0.0,26.0]}
+power-units:
+  - {kind: arktika-ok900a, count: 2}
+bays:
+  - {name: reactor-left, host-mount: installation/reactor-left, guest: arktika-ok900a, guest-mount: mount, min: [-3.5,-3.5,-6.5], max: [3.5,3.5,6.5], wall: 0.12, clearance: 0.05, display-scale: 0.52}
+  - {name: reactor-right, host-mount: installation/reactor-right, guest: arktika-ok900a, guest-mount: mount, min: [-3.5,-3.5,-6.5], max: [3.5,3.5,6.5], wall: 0.12, clearance: 0.05, display-scale: 0.52}
+parts:
+  - name: hull/outer-casing
+    shape: body
+    panels: {along: 2, around: 20}
+    sections:
+      - [-87.50,1.20,-0.80,0.80]
+      - [-83.50,6.80,-4.40,4.60]
+      - [-74.00,10.60,-5.40,5.80]
+      - [-56.00,11.50,-5.60,6.00]
+      - [16.00,11.50,-5.60,5.90]
+      - [44.00,10.20,-5.20,5.40]
+      - [66.00,7.20,-4.00,4.20]
+      - [81.00,3.60,-2.40,2.60]
+      - [87.00,1.50,-1.10,1.10]
+  - name: hull/missile-deck
+    shape: box
+    at: [0,5.85,-22.0]
+    size: [10.40,1.40,58.0]
+    finish: trim
+  - name: hull/sail
+    shape: foil
+    panels: {along: 4, around: 12}
+    at: [0,5.60,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,-4.0,26.0,5.20]
+      - [4.80,0,-1.5,21.5,4.20]
+      - [8.60,0,1.5,17.2,3.40]
+  - name: hull/sail-cap
+    shape: box
+    at: [0,14.10,10.1]
+    size: [3.40,0.70,17.0]
+    finish: dark
+  - name: surfaces/bow-planes
+    shape: foil
+    panels: {along: 2, around: 10}
+    mirror: true
+    sections:
+      - [9.80,0.60,-64.0,5.60,0.60]
+      - [15.40,0.60,-62.8,3.20,0.34]
+  - name: surfaces/stern-planes
+    shape: foil
+    panels: {along: 3, around: 10}
+    mirror: true
+    sections:
+      - [2.60,0.0,72.0,8.40,0.75]
+      - [15.80,0.0,74.2,3.80,0.36]
+  - name: surfaces/rudder-upper
+    shape: foil
+    panels: {along: 3, around: 10}
+    at: [0,1.20,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,68.0,11.2,0.85]
+      - [10.20,0,71.2,5.60,0.42]
+  - name: surfaces/rudder-lower
+    shape: foil
+    panels: {along: 3, around: 10}
+    at: [0,-1.20,0]
+    turn-deg: [0,0,-90]
+    finish: trim
+    sections:
+      - [0,0,68.5,9.40,0.75]
+      - [7.20,0,71.8,4.80,0.38]
+  - name: propulsion/screw
+    shape: duct
+    at: [5.20,0.0,86.2]
+    size: [2.95,2.45,3.20]
+    count: 7
+    mirror: true
+    finish: metal

@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/slayer-engine/manufactory/cluster"
+	reading "github.com/slayer-engine/manufactory/cluster/signal"
 	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
@@ -20,10 +22,20 @@ const mechanismVersion = "gadget-assembly/v1"
 var mechanismName = regexp.MustCompile("^[a-z][a-z0-9-]*$")
 
 type mechanismSpec struct {
-	Version       string                    `yaml:"version"`
-	Name          string                    `yaml:"name"`
-	Title         string                    `yaml:"title"`
-	Sources       []string                  `yaml:"sources"`
+	Version string   `yaml:"version"`
+	Name    string   `yaml:"name"`
+	Title   string   `yaml:"title"`
+	Sources []string `yaml:"sources"`
+	// Fiction marks a made-up mechanism, which has no sources.
+	Fiction bool `yaml:"fiction,omitempty"`
+	// Signals are the values a gauge's joints follow, by name.
+	Signals map[string]mechanismSignal `yaml:"signals,omitempty"`
+	// Attitudes is the attitudes the profile writes, by name.
+	Attitudes map[string]mechanismAttitude `yaml:"attitudes,omitempty"`
+	// Paints is the paints the profile mixes for itself, by name.
+	Paints map[string]mechanismPaint `yaml:"paints,omitempty"`
+	// bound is what was given from outside to read.
+	bound         cluster.Bound
 	GeometryNotes string                    `yaml:"geometry-notes"`
 	Drives        map[string]assembly.Drive `yaml:"drives"`
 	Mounts        map[string]mechanismMount `yaml:"mounts,omitempty"`
@@ -54,7 +66,9 @@ type mechanismNode struct {
 	Lamp          *mechanismLamp    `yaml:"lamp,omitempty"`
 	Vary          *mechanismVary    `yaml:"vary,omitempty"`
 	Settle        *mechanismSettle  `yaml:"settle,omitempty"`
-	Parts         []mechanismNode   `yaml:"parts,omitempty"`
+	// Instrument is a whole gauge in place of a solid or parts.
+	Instrument *cluster.Instrument `yaml:"instrument,omitempty"`
+	Parts      []mechanismNode     `yaml:"parts,omitempty"`
 }
 
 type mechanismJoint struct {
@@ -73,6 +87,8 @@ type mechanismJoint struct {
 	SunTeeth    int      `yaml:"sun-teeth,omitempty"`
 	PlanetTeeth int      `yaml:"planet-teeth,omitempty"`
 	RingTeeth   int      `yaml:"ring-teeth,omitempty"`
+	// Gauge is what a joint that follows a signal gives.
+	Gauge mechanismGauge `yaml:",inline"`
 }
 
 type mechanismRepeat struct {
@@ -100,6 +116,11 @@ type mechanismSolid struct {
 	Profile [][2]float64 `yaml:"profile,omitempty"`
 	// Path is a tube's points, which it bends smoothly through.
 	Path [][3]float64 `yaml:"path,omitempty"`
+	// Outline is a pierced plate's own edge, when it is neither a
+	// box nor a disc: its corners, each x then y.
+	Outline [][2]float64 `yaml:"outline,omitempty"`
+	// Holes is the holes a pierced plate is cut with.
+	Holes []mechanismHole `yaml:"holes,omitempty"`
 }
 
 type mechanismPart struct {
@@ -109,6 +130,9 @@ type mechanismPart struct {
 	frames   []mechanismFrame
 	animated bool
 	lamp     *mechanismLamp
+	// worn, when it is not nil, is the material the part wears in
+	// place of its finish's, as an instrument's printed parts do.
+	worn *thing.Material
 }
 
 type mechanismFrame struct {
@@ -124,6 +148,11 @@ type mechanismMaker struct {
 	anchors   map[string]thing.Motion
 	count     int
 	parts     []mechanismPart
+	// paints is the materials of the profile's own paints, by name.
+	paints map[string]*thing.Material
+	// signals and attitudes are what gauges' joints may follow.
+	signals   map[string]reading.Signal
+	attitudes map[string]reading.AttitudeSignal
 }
 
 type mechanismView struct {
@@ -148,6 +177,7 @@ const (
 	mechanismOxideSteel
 	mechanismKraftPaper
 	mechanismWax
+	mechanismBareTitanium
 )
 
 // mechanismFinishes are the finishes a solid may name, but the woods,
@@ -165,6 +195,7 @@ var mechanismFinishes = map[string]slot{
 	"oxide-steel":     mechanismOxideSteel,
 	"kraft-paper":     mechanismKraftPaper,
 	"wax":             mechanismWax,
+	mechanismTitanium: mechanismBareTitanium,
 }
 
 // ReadGadgetAssembly compiles a versioned YAML mechanism into a maker for
@@ -205,7 +236,8 @@ func readMechanism(raw []byte) (mechanismSpec, error) {
 		return spec, fmt.Errorf("expected one YAML document")
 	}
 	if spec.Version != mechanismVersion || !mechanismName.MatchString(spec.Name) ||
-		spec.Title == "" || spec.GeometryNotes == "" || len(spec.Sources) == 0 ||
+		spec.Title == "" || spec.GeometryNotes == "" ||
+		(len(spec.Sources) == 0) != spec.Fiction ||
 		len(spec.Parts) == 0 {
 		return spec, fmt.Errorf("version, name, title, sources, geometry notes and parts are required")
 	}
@@ -234,6 +266,24 @@ func mechanismSelection(spec mechanismSpec, component string) (mechanismView, er
 		viewMode, pathFilter = mode, sub
 	}
 	build := mechanismMaker{templates: spec.templates, active: map[string]bool{}}
+	paints, err := profilePaints(spec.Paints)
+	if err != nil {
+		return mechanismView{}, err
+	}
+	build.paints = paints
+	if len(spec.Signals) != 0 || len(spec.bound.Signals) != 0 ||
+		len(spec.Attitudes) != 0 || len(spec.bound.Attitudes) != 0 {
+		signals, err := profileSignals(spec.Signals, spec.bound.Signals)
+		if err != nil {
+			return mechanismView{}, err
+		}
+		attitudes, err := profileAttitudes(spec.Attitudes, signals,
+			spec.bound.Attitudes)
+		if err != nil {
+			return mechanismView{}, err
+		}
+		build.signals, build.attitudes = signals, attitudes
+	}
 	view := mechanismView{name: spec.Name, notes: spec.GeometryNotes, mounts: map[string]thing.Motion{"mount": thing.Still(maths.Local())}}
 	build.anchors = make(map[string]thing.Motion, len(spec.Mounts))
 	for name, mounted := range spec.Mounts {
@@ -299,7 +349,12 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 		if node.Scale != nil && !(*node.Scale >= .01 && *node.Scale <= 100) {
 			return fmt.Errorf("%s%s scale must be between .01 and 100", prefix, node.ID)
 		}
-		frame, err := node.jointFrame(available, nodePhase)
+		var frame mechanismFrame
+		if node.Joint != nil && followsSignal(node.Joint.Kind) {
+			frame, err = node.valueFrame(build.signals, build.attitudes)
+		} else if err = node.Joint.refuseGauge(); err == nil {
+			frame, err = node.jointFrame(available, nodePhase)
+		}
 		if err != nil {
 			return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
 		}
@@ -312,7 +367,7 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 			}
 		}
 		if node.Solid != nil {
-			if err := node.Solid.validate(); err != nil {
+			if err := build.paintedSolid(*node.Solid).validate(); err != nil {
 				return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
 			}
 		}
@@ -361,6 +416,15 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 			if err := node.checkPlaced(moves, chain); err != nil {
 				return fmt.Errorf("%s: %w", path, err)
 			}
+			if node.Instrument != nil {
+				if view != "hidden" && !(view == "cutaway" && node.Cover) {
+					err = build.gauge(*node.Instrument, path, chain, moves)
+				}
+				if err != nil {
+					return fmt.Errorf("%s: %w", path, err)
+				}
+				continue
+			}
 			if node.Solid == nil {
 				childView := view
 				if node.Cover && view == "cutaway" {
@@ -383,7 +447,7 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 			if view == "hidden" || view == "cutaway" && node.Cover {
 				continue
 			}
-			build.parts = append(build.parts, mechanismPart{path, *node.Solid, mechanismMotion(chain), chain, moves, node.Lamp})
+			build.parts = append(build.parts, mechanismPart{path, *node.Solid, mechanismMotion(chain), chain, moves, node.Lamp, build.paints[node.Solid.Finish]})
 		}
 	}
 	return nil
@@ -401,6 +465,13 @@ func mechanismMotion(frames []mechanismFrame) thing.Motion {
 // children resolves an invocation without mutating the definition or outer bindings.
 func (build *mechanismMaker) children(node mechanismNode, drives map[string]assembly.Drive) ([]mechanismNode, map[string]assembly.Drive, error) {
 	if node.Use == "" {
+		if node.Instrument != nil {
+			if node.Solid != nil || len(node.Parts) != 0 || node.Lamp != nil ||
+				len(node.DriveBindings) != 0 || node.PhaseDeg != 0 {
+				return nil, nil, fmt.Errorf("an instrument takes no solid, parts, lamp or bindings")
+			}
+			return nil, drives, nil
+		}
 		if (node.Solid == nil) == (len(node.Parts) == 0) || len(node.DriveBindings) != 0 || node.PhaseDeg != 0 {
 			return nil, nil, fmt.Errorf("expected exactly one solid, child list or template invocation")
 		}

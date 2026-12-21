@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestWideV12StandaloneKitAndExactWheelDiameters
+//
+//	tests: v_engine_kit
+//	behaviour: wide v12 standalone kit and exact wheel diameters
+//	ft:id=manufacture.v_engine_kit.wide_v12_standalone_kit_and_exact_wheel_diameters
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWideV12StandaloneKitAndExactWheelDiameters(t *testing.T) {
 	e := engineLayout(wideV12Spec)
 	for _, name := range engineComponentNames {
@@ -67,6 +79,16 @@ func TestWideV12StandaloneKitAndExactWheelDiameters(t *testing.T) {
 	}
 }
 
+// TestWideV12ComponentsSnapToOtherComponentFrames
+//
+//	tests: v_engine_kit
+//	behaviour: wide v12 components snap to other component frames
+//	ft:id=manufacture.v_engine_kit.wide_v12_components_snap_to_other_component_frames
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWideV12ComponentsSnapToOtherComponentFrames(t *testing.T) {
 	e := engineLayout(wideV12Spec)
 	for _, side := range []float64{-1, 1} {
@@ -104,6 +126,15 @@ func TestWideV12ComponentsSnapToOtherComponentFrames(t *testing.T) {
 }
 
 // anti-test of TestWideV12ComponentsSnapToOtherComponentFrames
+//
+//	tests: v_engine_kit
+//	behaviour: engine snap refuses scaled and left handed frames
+//	ft:id=manufacture.v_engine_kit.engine_snap_refuses_scaled_and_left_handed_frames
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEngineSnapRefusesScaledAndLeftHandedFrames(t *testing.T) {
 	for _, frame := range []maths.Subspace{
 		{Scale: 2},

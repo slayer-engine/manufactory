@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -29,6 +31,15 @@ func hubDrawn(t *testing.T, seed Seed) []Rendered {
 
 // A hub bridge is a tower whose body stands over a void on four legs, and
 // two decks that run whole from one shore to the other through the void.
+//
+//	tests: bridgehub
+//	behaviour: a hub bridge is a tower on four legs with the decks through its void
+//	ft:id=manufacture.bridgehub.a_hub_bridge_is_a_tower_on_four_legs_with_the_decks_through_its_void
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHubBridgeIsATowerOnFourLegsWithTheDecksThroughItsVoid(t *testing.T) {
 	drawn := hubDrawn(t, 3)
 	if legs := len(named(drawn, "tower leg")); legs != 4 {
@@ -64,6 +75,15 @@ func TestAHubBridgeIsATowerOnFourLegsWithTheDecksThroughItsVoid(t *testing.T) {
 // Anti: nothing of the bridge passes into a leg. Every storey and window of
 // the arms lies across the span inside the legs' inner faces.
 // anti-test of TestAHubBridgeIsATowerOnFourLegsWithTheDecksThroughItsVoid
+//
+//	tests: bridgehub
+//	behaviour: nothing of a hub bridge passes into a leg
+//	ft:id=manufacture.bridgehub.nothing_of_a_hub_bridge_passes_into_a_leg
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNothingOfAHubBridgePassesIntoALeg(t *testing.T) {
 	drawn := hubDrawn(t, 3)
 	inner := hubWide/2 - hubLeg
@@ -84,6 +104,15 @@ func TestNothingOfAHubBridgePassesIntoALeg(t *testing.T) {
 
 // A hub bridge's windows are lit by a draw that is the same for the same
 // window every time, and lights about the share it says.
+//
+//	tests: bridgehub
+//	behaviour: a hub bridges windows are lit the same every time
+//	ft:id=manufacture.bridgehub.a_hub_bridges_windows_are_lit_the_same_every_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHubBridgesWindowsAreLitTheSameEveryTime(t *testing.T) {
 	const bays = 4000
 	lit := 0
@@ -107,6 +136,15 @@ func TestAHubBridgesWindowsAreLitTheSameEveryTime(t *testing.T) {
 
 // Anti: another seed, arm, storey or face lights other windows.
 // anti-test of TestAHubBridgesWindowsAreLitTheSameEveryTime
+//
+//	tests: bridgehub
+//	behaviour: another hub window draws otherwise
+//	ft:id=manufacture.bridgehub.another_hub_window_draws_otherwise
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnotherHubWindowDrawsOtherwise(t *testing.T) {
 	base := hubSpot(3, 1, 2, 1, 7)
 	for name, other := range map[string]float64{

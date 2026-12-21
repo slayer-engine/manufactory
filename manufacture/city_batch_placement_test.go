@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestCityBatchAddMatchesNestedPlacementExactly
+//
+//	tests: city_batch_placement
+//	behaviour: city batch add matches nested placement exactly
+//	ft:id=manufacture.city_batch_placement.city_batch_add_matches_nested_placement_exactly
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityBatchAddMatchesNestedPlacementExactly(test *testing.T) {
 	rows := cityBatchPlacementFixture()
 	legacy := newCityBatch()
@@ -81,6 +93,16 @@ func assertCityBatchEqual(test *testing.T, got, want good) {
 	}
 }
 
+// TestCityBatchAddRetainsMeshFailure
+//
+//	tests: city_batch_placement
+//	behaviour: city batch add retains mesh failure
+//	ft:id=manufacture.city_batch_placement.city_batch_add_retains_mesh_failure
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityBatchAddRetainsMeshFailure(test *testing.T) {
 	bad := part{shape: cityBatchFailureForm{}, space: maths.NewSubspace(
 		maths.V(2, 3, 4), maths.About(maths.YAxis, .37), 1.2), of: cityPavement}
@@ -100,6 +122,16 @@ func TestCityBatchAddRetainsMeshFailure(test *testing.T) {
 	}
 }
 
+// TestCityAndClusteredCityHonorBatchPlacement
+//
+//	tests: city_batch_placement
+//	behaviour: city and clustered city honor batch placement
+//	ft:id=manufacture.city_batch_placement.city_and_clustered_city_honor_batch_placement
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityAndClusteredCityHonorBatchPlacement(test *testing.T) {
 	grid := DefaultCityGrid()
 	grid.BlocksX, grid.BlocksZ, grid.RoundaboutEvery = 1, 1, 0
@@ -143,6 +175,16 @@ func TestCityAndClusteredCityHonorBatchPlacement(test *testing.T) {
 	assertCityBatchEqual(test, districtOutputs[0], districtOutputs[2])
 }
 
+// TestCityConstructorsRejectUnknownBatchPlacement
+//
+//	tests: city_batch_placement
+//	behaviour: city constructors reject unknown batch placement
+//	ft:id=manufacture.city_batch_placement.city_constructors_reject_unknown_batch_placement
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityConstructorsRejectUnknownBatchPlacement(test *testing.T) {
 	grid := DefaultCityGrid()
 	grid.BatchPlacement = "almost-fused"
@@ -156,6 +198,16 @@ func TestCityConstructorsRejectUnknownBatchPlacement(test *testing.T) {
 	}
 }
 
+// TestWithCityBatchPlacementCopiesOnlyNamedCityKinds
+//
+//	tests: city_batch_placement
+//	behaviour: with city batch placement copies only named city kinds
+//	ft:id=manufacture.city_batch_placement.with_city_batch_placement_copies_only_named_city_kinds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWithCityBatchPlacementCopiesOnlyNamedCityKinds(t *testing.T) {
 	for _, name := range []string{"city-grid-10000", "city-clustered-10000",
 		"city-clustered-green-10000", "city-clustered-night-10000"} {
@@ -215,6 +267,15 @@ func TestWithCityBatchPlacementCopiesOnlyNamedCityKinds(t *testing.T) {
 // BenchmarkCityBatchPlacementAllocations compares the old nested-surface path
 // with the fused append on the same bounded 192-building fixture. It measures
 // transient construction allocations; retained mesh geometry is equivalent.
+//
+//	tests: cityBatch.add, cityBatch.finish, legacyCityBatchAdd
+//	behaviour: compares transient construction allocations across batch placement modes
+//	ft:id=manufacture.city_batch_placement.allocs
+//	ft:role=hot-path
+//	ft:inputs=fixture:cityBatchPlacementFixture
+//	ft:constraints=deterministic;preserve-retained-geometry
+//	ft:objective=allocs
+//	added: 2026-12-20
 func BenchmarkCityBatchPlacementAllocations(benchmark *testing.B) {
 	rows := cityBatchPlacementFixture()
 	for _, run := range []struct {

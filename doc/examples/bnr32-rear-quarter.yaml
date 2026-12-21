@@ -1,0 +1,607 @@
+# Nissan Skyline GT-R (BNR32) full coupe & rear-quarter assembly study
+# authored in pure Manufactory YAML using checked Scrith Warp primitives
+# (continuous smooth-union coachwork skin, blistered GT-R haunches, rolled
+# wheel arches, handed concave 5-spoke forged wheels, body-coloured flush
+# tail-lamp garnishes with twin deep-ruby lenses + central amber turn slots,
+# wrap-around pedestal wing, and left-exit chrome exhaust).
+version: 1
+name: bnr32-rear-quarter
+paint: [0.145, 0.155, 0.17] # KH2 Gun Grey Metallic
+trim: [0.022, 0.024, 0.026]
+mounts:
+  rear-right-hub: {at: [0.745, 0.325, 1.3075]}
+  rear-left-hub: {at: [-0.745, 0.325, 1.3075]}
+  front-right-hub: {at: [0.745, 0.325, -1.3075]}
+  front-left-hub: {at: [-0.745, 0.325, -1.3075]}
+  rear-right-lamp: {at: [0.510, 0.690, 2.150], turn-deg: [0, 3, 0]}
+  rear-left-lamp: {at: [-0.510, 0.690, 2.150], turn-deg: [0, -3, 0]}
+  rear-spoiler: {at: [0, 0.895, 2.00]}
+  exhaust-port: {at: [-0.49, 0.205, 2.02]}
+parts:
+  # ---------------------------------------------------------------------------
+  # 1. CONTINUOUS FILLETED COUPE BODY SKIN (smooth-union stamped coachwork)
+  # ---------------------------------------------------------------------------
+  - name: body/coachwork
+    shape: warp-profile
+    finish: lacquer
+    knots:
+      - {at: [0, 0.43, -2.20], tangent: [0, 0.12, 0.90]}
+      - {at: [0, 0.56, -1.28], tangent: [0, 0.04, 1.15]}
+      - {at: [0, 0.59, 0.00], tangent: [0, 0.02, 1.30]}
+      - {at: [0, 0.61, 1.30], tangent: [0, 0.01, 1.15]}
+      - {at: [0, 0.61, 2.15], tangent: [0, 0.00, 0.85]}
+    start-profile: [0.76, 0.21, 0.13]
+    end-profile: [0.77, 0.28, 0.095]
+    combine:
+      # Blistered GT-R rear quarter haunches (softly blended along the full rear flank).
+      - op: smooth-union
+        shape: warp-profile
+        mirror: true
+        smooth-radius: 0.068
+        knots:
+          - {at: [0.69, 0.58, 0.40], tangent: [0.09, 0.03, 0.90]}
+          - {at: [0.755, 0.62, 1.31], tangent: [0.00, 0.01, 0.85]}
+          - {at: [0.70, 0.61, 2.04], tangent: [-0.07, 0.00, 0.72]}
+        start-profile: [0.095, 0.23, 0.090]
+        end-profile: [0.090, 0.22, 0.088]
+        feature: rear-haunch
+      # Blistered GT-R front fenders (softly blended into hood and door).
+      - op: smooth-union
+        shape: warp-profile
+        mirror: true
+        smooth-radius: 0.068
+        knots:
+          - {at: [0.69, 0.50, -2.06], tangent: [0.08, 0.05, 0.78]}
+          - {at: [0.75, 0.57, -1.31], tangent: [0.00, 0.02, 0.82]}
+          - {at: [0.69, 0.59, -0.40], tangent: [-0.08, 0.01, 0.85]}
+        start-profile: [0.095, 0.19, 0.088]
+        end-profile: [0.095, 0.23, 0.090]
+        feature: front-fender
+      # Rear bumper wrapping smoothly around the rear quarter corners (33435.jpg).
+      - op: smooth-union
+        shape: warp-profile
+        smooth-radius: 0.048
+        knots:
+          - {at: [-0.695, 0.39, 2.06], tangent: [0.58, 0, 0.24]}
+          - {at: [0.00, 0.39, 2.20], tangent: [0.90, 0, 0.00]}
+          - {at: [0.695, 0.39, 2.06], tangent: [0.58, 0, -0.24]}
+        start-profile: [0.095, 0.152, 0.072]
+        end-profile: [0.095, 0.152, 0.072]
+        feature: rear-bumper
+      # Lower rear valence tuck under bumper.
+      - op: smooth-union
+        shape: warp-profile
+        smooth-radius: 0.030
+        knots:
+          - {at: [-0.66, 0.245, 2.05], tangent: [0.54, 0, 0.20]}
+          - {at: [0.00, 0.245, 2.14], tangent: [0.84, 0, 0.00]}
+          - {at: [0.66, 0.245, 2.05], tangent: [0.54, 0, -0.20]}
+        start-profile: [0.068, 0.048, 0.028]
+        end-profile: [0.068, 0.048, 0.028]
+        feature: rear-valence
+      # Front bumper & lower chin spoiler tucked flush into front fenders.
+      - op: smooth-union
+        shape: warp-profile
+        smooth-radius: 0.042
+        knots:
+          - {at: [-0.67, 0.33, -2.08], tangent: [0.56, 0, -0.24]}
+          - {at: [0.00, 0.33, -2.23], tangent: [0.88, 0, 0.00]}
+          - {at: [0.67, 0.33, -2.08], tangent: [0.56, 0, 0.24]}
+        start-profile: [0.095, 0.140, 0.068]
+        end-profile: [0.095, 0.140, 0.068]
+        feature: front-bumper
+      # Flush lower rocker sill tuck between wheel arches.
+      - op: smooth-union
+        shape: warp-profile
+        mirror: true
+        smooth-radius: 0.038
+        knots:
+          - {at: [0.695, 0.265, -0.92], tangent: [0, 0, 1.84]}
+          - {at: [0.695, 0.265, 0.92], tangent: [0, 0, 1.84]}
+        start-profile: [0.044, 0.044, 0.026]
+        end-profile: [0.044, 0.044, 0.026]
+        feature: rocker-sill
+      # Low-slung coupe roof panel matching R32-03.jpg proportions (peak Y = 1.285 m).
+      - op: smooth-union
+        shape: warp-profile
+        smooth-radius: 0.038
+        knots:
+          - {at: [0, 1.255, -0.10], tangent: [0, 0.025, 0.45]}
+          - {at: [0, 1.285, 0.35], tangent: [0, 0.000, 0.45]}
+          - {at: [0, 1.258, 0.80], tangent: [0, -0.025, 0.45]}
+        start-profile: [0.568, 0.028, 0.024]
+        end-profile: [0.568, 0.028, 0.024]
+        feature: roof-cap
+      # Muscular fastback C-pillars blending seamlessly from rear haunches into roof cap.
+      - op: smooth-union
+        shape: warp-profile
+        mirror: true
+        smooth-radius: 0.048
+        knots:
+          - {at: [0.715, 0.855, 1.32], tangent: [-0.165, 0.390, -0.54]}
+          - {at: [0.550, 1.245, 0.78], tangent: [-0.165, 0.390, -0.54]}
+        start-profile: [0.070, 0.050, 0.026]
+        end-profile: [0.056, 0.032, 0.020]
+        feature: c-pillar
+      # Slim raked A-pillars blending smoothly from cowl into windshield header.
+      - op: smooth-union
+        shape: warp-profile
+        mirror: true
+        smooth-radius: 0.030
+        knots:
+          - {at: [0.715, 0.865, -0.60], tangent: [-0.165, 0.380, 0.50]}
+          - {at: [0.550, 1.245, -0.10], tangent: [-0.165, 0.380, 0.50]}
+        start-profile: [0.030, 0.026, 0.016]
+        end-profile: [0.026, 0.022, 0.014]
+        feature: a-pillar
+      # Continuous curved roof side rails connecting A-pillar to C-pillar.
+      - op: smooth-union
+        shape: warp-profile
+        mirror: true
+        smooth-radius: 0.028
+        knots:
+          - {at: [0.555, 1.253, -0.10], tangent: [0, 0.02, 0.45]}
+          - {at: [0.555, 1.278, 0.35], tangent: [0, 0.00, 0.45]}
+          - {at: [0.555, 1.255, 0.80], tangent: [0, -0.02, 0.45]}
+        start-profile: [0.030, 0.024, 0.018]
+        end-profile: [0.030, 0.024, 0.018]
+        feature: roof-rail
+    subtract:
+      # Rear wheel arches with smooth rolled fender lips (mirrored).
+      - shape: warp-tube
+        mirror: true
+        start: [0.46, 0.335, 1.3075]
+        end: [0.98, 0.335, 1.3075]
+        start-radius: 0.362
+        end-radius: 0.362
+        smooth-radius: 0.022
+        feature: rear-arch
+      # Front wheel arches with smooth rolled fender lips (mirrored).
+      - shape: warp-tube
+        mirror: true
+        start: [0.46, 0.335, -1.3075]
+        end: [0.98, 0.335, -1.3075]
+        start-radius: 0.362
+        end-radius: 0.362
+        smooth-radius: 0.022
+        feature: front-arch
+      # Rear license plate & reverse-lamp pocket in rear bumper.
+      - shape: warp-profile
+        knots:
+          - {at: [0, 0.40, 2.12], tangent: [0, 0, 0.25]}
+          - {at: [0, 0.40, 2.37], tangent: [0, 0, 0.25]}
+        start-profile: [0.245, 0.084, 0.014]
+        end-profile: [0.252, 0.090, 0.014]
+        smooth-radius: 0.010
+        feature: plate-pocket
+      # Left-side exhaust cutout notch in lower rear bumper valence.
+      - shape: warp-tube
+        start: [-0.49, 0.205, 1.96]
+        end: [-0.49, 0.205, 2.30]
+        start-radius: 0.064
+        end-radius: 0.064
+        smooth-radius: 0.014
+        feature: exhaust-notch
+      # Rear tail-lamp garnish recesses (mirrored, tight flush reveal).
+      - shape: warp-profile
+        mirror: true
+        knots:
+          - {at: [0.510, 0.690, 2.11], tangent: [0.01, 0, 0.22]}
+          - {at: [0.520, 0.690, 2.33], tangent: [0.01, 0, 0.22]}
+        start-profile: [0.236, 0.084, 0.028]
+        end-profile: [0.240, 0.088, 0.028]
+        smooth-radius: 0.008
+        feature: lamp-recess
+      # Subtle rear center fascia recess for SKYLINE garnish panel.
+      - shape: warp-profile
+        knots:
+          - {at: [0, 0.660, 2.155], tangent: [0, 0, 0.16]}
+          - {at: [0, 0.660, 2.315], tangent: [0, 0, 0.16]}
+        start-profile: [0.270, 0.044, 0.010]
+        end-profile: [0.270, 0.044, 0.010]
+        smooth-radius: 0.005
+        feature: skyline-center-recess
+      # Front intercooler / GT-R grille openings.
+      - shape: warp-profile
+        knots:
+          - {at: [0, 0.32, -2.14], tangent: [0, 0, -0.22]}
+          - {at: [0, 0.32, -2.36], tangent: [0, 0, -0.22]}
+        start-profile: [0.46, 0.080, 0.020]
+        end-profile: [0.46, 0.080, 0.020]
+        smooth-radius: 0.010
+        feature: front-intake
+      - shape: warp-profile
+        knots:
+          - {at: [0, 0.54, -2.12], tangent: [0, 0, -0.22]}
+          - {at: [0, 0.54, -2.34], tangent: [0, 0, -0.22]}
+        start-profile: [0.36, 0.048, 0.014]
+        end-profile: [0.36, 0.048, 0.014]
+        smooth-radius: 0.008
+        feature: front-grille
+
+  # ---------------------------------------------------------------------------
+  # 2. GLASSHOUSE (strictly vertical centerline -> 100% horizontal belt & roof)
+  # ---------------------------------------------------------------------------
+  - name: cabin/glasshouse
+    shape: warp-profile
+    finish: glass
+    up: [0, 0, 1]
+    knots:
+      - {at: [0, 0.80, 0.35], tangent: [0, 0.46, 0]}
+      - {at: [0, 1.26, 0.35], tangent: [0, 0.46, 0]}
+    start-profile: [0.735, 0.98, 0.12]
+    end-profile: [0.555, 0.45, 0.09]
+
+  - name: cabin/b-pillar-trim
+    shape: warp-profile
+    finish: trim
+    mirror: true
+    knots:
+      - {at: [0.715, 0.85, 0.24], tangent: [-0.160, 0.40, 0.02]}
+      - {at: [0.555, 1.25, 0.26], tangent: [-0.160, 0.40, 0.02]}
+    start-profile: [0.018, 0.028, 0.007]
+    end-profile: [0.016, 0.024, 0.006]
+
+  - name: cabin/window-belt-trim
+    shape: warp-profile
+    finish: trim
+    mirror: true
+    knots:
+      - {at: [0.728, 0.858, -0.56], tangent: [0, 0, 1.78]}
+      - {at: [0.728, 0.858, 1.22], tangent: [0, 0, 1.78]}
+    start-profile: [0.016, 0.014, 0.006]
+    end-profile: [0.016, 0.014, 0.006]
+
+  - name: body/door-handle
+    shape: warp-profile
+    finish: trim
+    mirror: true
+    knots:
+      - {at: [0.768, 0.735, 0.04], tangent: [0, 0, 0.16]}
+      - {at: [0.768, 0.735, 0.20], tangent: [0, 0, 0.16]}
+    start-profile: [0.014, 0.018, 0.008]
+    end-profile: [0.014, 0.018, 0.008]
+
+  - name: cabin/rear-wiper
+    shape: warp-profile
+    finish: trim
+    knots:
+      - {at: [0.02, 0.92, 1.24], tangent: [0.44, 0.02, 0.00]}
+      - {at: [0.46, 0.94, 1.24], tangent: [0.44, 0.02, 0.00]}
+    start-profile: [0.009, 0.007, 0.003]
+    end-profile: [0.007, 0.006, 0.003]
+
+  # Sleek aerodynamic side mirrors seated at the A-pillar base.
+  - name: body/side-mirror
+    shape: warp-profile
+    finish: lacquer
+    mirror: true
+    knots:
+      - {at: [0.74, 0.90, -0.52], tangent: [0.13, 0.03, 0.02]}
+      - {at: [0.87, 0.93, -0.50], tangent: [0.13, 0.01, 0.02]}
+    start-profile: [0.026, 0.024, 0.014]
+    end-profile: [0.042, 0.046, 0.024]
+
+  # Dark recessed front headlamps & orange corner indicators (matching R32-03.jpg).
+  - name: lamps/front-headlamp
+    shape: warp-profile
+    finish: glass
+    mirror: true
+    knots:
+      - {at: [0.52, 0.56, -2.14], tangent: [0, 0, -0.08]}
+      - {at: [0.52, 0.56, -2.22], tangent: [0, 0, -0.08]}
+    start-profile: [0.145, 0.048, 0.016]
+    end-profile: [0.140, 0.044, 0.016]
+
+  - name: lamps/front-corner-amber
+    shape: warp-profile
+    finish: amber
+    mirror: true
+    knots:
+      - {at: [0.70, 0.555, -2.08], tangent: [0.04, 0, -0.10]}
+      - {at: [0.72, 0.555, -2.16], tangent: [0.04, 0, -0.10]}
+    start-profile: [0.045, 0.042, 0.016]
+    end-profile: [0.042, 0.038, 0.016]
+
+  - name: body/underbody-pan
+    shape: warp-profile
+    finish: dark
+    knots:
+      - {at: [0, 0.24, -1.95], tangent: [0, 0, 3.85]}
+      - {at: [0, 0.25, 1.90], tangent: [0, 0, 3.85]}
+    start-profile: [0.60, 0.075, 0.025]
+    end-profile: [0.58, 0.075, 0.025]
+
+  - name: body/wheel-arch-liner
+    shape: warp-tube
+    finish: dark
+    mirror: true
+    start: [0.42, 0.335, 1.3075]
+    end: [0.68, 0.335, 1.3075]
+    start-radius: 0.352
+    end-radius: 0.352
+
+  - name: body/front-arch-liner
+    shape: warp-tube
+    finish: dark
+    mirror: true
+    start: [0.42, 0.335, -1.3075]
+    end: [0.68, 0.335, -1.3075]
+    start-radius: 0.352
+    end-radius: 0.352
+
+  # ---------------------------------------------------------------------------
+  # 3. ACCURATE BNR32 TAIL-LAMP ASSEMBLIES (flush body-coloured garnish + twin
+  #    deep-ruby circular lenses + vertical dark-smoked amber slot between)
+  # ---------------------------------------------------------------------------
+  - name: lamps/right/garnish
+    mount: rear-right-lamp
+    shape: warp-profile
+    finish: lacquer
+    knots:
+      - {at: [0, 0, -0.026], tangent: [0, 0, 0.046]}
+      - {at: [0, 0, 0.020], tangent: [0, 0, 0.046]}
+    start-profile: [0.226, 0.078, 0.028]
+    end-profile: [0.222, 0.074, 0.028]
+    subtract:
+      - shape: warp-tube
+        start: [0.118, 0, -0.04]
+        end: [0.118, 0, 0.05]
+        start-radius: 0.070
+        end-radius: 0.070
+        smooth-radius: 0.005
+        feature: outer-socket
+      - shape: warp-tube
+        start: [-0.118, 0, -0.04]
+        end: [-0.118, 0, 0.05]
+        start-radius: 0.070
+        end-radius: 0.070
+        smooth-radius: 0.005
+        feature: inner-socket
+      - shape: warp-profile
+        knots:
+          - {at: [0, 0, -0.04], tangent: [0, 0, 0.09]}
+          - {at: [0, 0, 0.05], tangent: [0, 0, 0.09]}
+        start-profile: [0.021, 0.030, 0.006]
+        end-profile: [0.021, 0.030, 0.006]
+        feature: amber-slot
+
+  - name: lamps/right/outer-bezel
+    mount: rear-right-lamp
+    shape: warp-tube
+    finish: dark
+    start: [0.118, 0, -0.024]
+    end: [0.118, 0, 0.024]
+    start-radius: 0.071
+    end-radius: 0.071
+    inner-start-radius: 0.063
+    inner-end-radius: 0.063
+    open-ends: true
+
+  - name: lamps/right/outer-ruby
+    mount: rear-right-lamp
+    shape: warp-tube
+    finish: ruby
+    start: [0.118, 0, -0.018]
+    end: [0.118, 0, 0.019]
+    start-radius: 0.064
+    end-radius: 0.062
+
+  - name: lamps/right/inner-bezel
+    mount: rear-right-lamp
+    shape: warp-tube
+    finish: dark
+    start: [-0.118, 0, -0.024]
+    end: [-0.118, 0, 0.024]
+    start-radius: 0.071
+    end-radius: 0.071
+    inner-start-radius: 0.063
+    inner-end-radius: 0.063
+    open-ends: true
+
+  - name: lamps/right/inner-ruby
+    mount: rear-right-lamp
+    shape: warp-tube
+    finish: ruby
+    start: [-0.118, 0, -0.018]
+    end: [-0.118, 0, 0.019]
+    start-radius: 0.064
+    end-radius: 0.062
+
+  - name: lamps/right/turn-amber
+    mount: rear-right-lamp
+    shape: warp-profile
+    finish: amber
+    knots:
+      - {at: [0, 0, -0.016], tangent: [0, 0, 0.034]}
+      - {at: [0, 0, 0.018], tangent: [0, 0, 0.034]}
+    start-profile: [0.018, 0.027, 0.005]
+    end-profile: [0.018, 0.027, 0.005]
+
+  # Left tail-lamp assembly (symmetrical on rear-left-lamp mount).
+  - name: lamps/left/garnish
+    mount: rear-left-lamp
+    shape: warp-profile
+    finish: lacquer
+    knots:
+      - {at: [0, 0, -0.026], tangent: [0, 0, 0.046]}
+      - {at: [0, 0, 0.020], tangent: [0, 0, 0.046]}
+    start-profile: [0.226, 0.078, 0.028]
+    end-profile: [0.222, 0.074, 0.028]
+    subtract:
+      - shape: warp-tube
+        start: [-0.118, 0, -0.04]
+        end: [-0.118, 0, 0.05]
+        start-radius: 0.070
+        end-radius: 0.070
+        smooth-radius: 0.005
+      - shape: warp-tube
+        start: [0.118, 0, -0.04]
+        end: [0.118, 0, 0.05]
+        start-radius: 0.070
+        end-radius: 0.070
+        smooth-radius: 0.005
+      - shape: warp-profile
+        knots:
+          - {at: [0, 0, -0.04], tangent: [0, 0, 0.09]}
+          - {at: [0, 0, 0.05], tangent: [0, 0, 0.09]}
+        start-profile: [0.021, 0.030, 0.006]
+        end-profile: [0.021, 0.030, 0.006]
+
+  - name: lamps/left/outer-bezel
+    mount: rear-left-lamp
+    shape: warp-tube
+    finish: dark
+    start: [-0.118, 0, -0.024]
+    end: [-0.118, 0, 0.024]
+    start-radius: 0.071
+    end-radius: 0.071
+    inner-start-radius: 0.063
+    inner-end-radius: 0.063
+    open-ends: true
+
+  - name: lamps/left/outer-ruby
+    mount: rear-left-lamp
+    shape: warp-tube
+    finish: ruby
+    start: [-0.118, 0, -0.018]
+    end: [-0.118, 0, 0.019]
+    start-radius: 0.064
+    end-radius: 0.062
+
+  - name: lamps/left/inner-bezel
+    mount: rear-left-lamp
+    shape: warp-tube
+    finish: dark
+    start: [0.118, 0, -0.024]
+    end: [0.118, 0, 0.024]
+    start-radius: 0.071
+    end-radius: 0.071
+    inner-start-radius: 0.063
+    inner-end-radius: 0.063
+    open-ends: true
+
+  - name: lamps/left/inner-ruby
+    mount: rear-left-lamp
+    shape: warp-tube
+    finish: ruby
+    start: [0.118, 0, -0.018]
+    end: [0.118, 0, 0.019]
+    start-radius: 0.064
+    end-radius: 0.062
+
+  - name: lamps/left/turn-amber
+    mount: rear-left-lamp
+    shape: warp-profile
+    finish: amber
+    knots:
+      - {at: [0, 0, -0.016], tangent: [0, 0, 0.034]}
+      - {at: [0, 0, 0.018], tangent: [0, 0, 0.034]}
+    start-profile: [0.018, 0.027, 0.005]
+    end-profile: [0.018, 0.027, 0.005]
+
+  # Bumper license plate and flanking clear reverse lamps.
+  - name: bumper/license-plate
+    shape: warp-profile
+    finish: metal
+    knots:
+      - {at: [0, 0.395, 2.132], tangent: [0, 0, 0.022]}
+      - {at: [0, 0.395, 2.154], tangent: [0, 0, 0.022]}
+    start-profile: [0.165, 0.080, 0.006]
+    end-profile: [0.165, 0.080, 0.006]
+
+  - name: bumper/reverse-lamp
+    shape: warp-profile
+    finish: chrome
+    mirror: true
+    knots:
+      - {at: [0.205, 0.415, 2.130], tangent: [0, 0, 0.025]}
+      - {at: [0.205, 0.415, 2.155], tangent: [0, 0, 0.025]}
+    start-profile: [0.025, 0.040, 0.006]
+    end-profile: [0.025, 0.040, 0.006]
+
+  # ---------------------------------------------------------------------------
+  # 4. WRAP-AROUND PEDESTAL GT-R WING (smooth-union blade + forward-swept feet)
+  # ---------------------------------------------------------------------------
+  - name: spoiler/wing
+    mount: rear-spoiler
+    shape: warp-profile
+    finish: lacquer
+    knots:
+      - {at: [-0.71, 0.140, 0.07], tangent: [0.50, 0.03, 0.04]}
+      - {at: [0.00, 0.155, 0.10], tangent: [0.95, 0.00, 0.00]}
+      - {at: [0.71, 0.140, 0.07], tangent: [0.50, -0.03, -0.04]}
+    start-profile: [0.072, 0.022, 0.016]
+    end-profile: [0.072, 0.022, 0.016]
+    combine:
+      - op: smooth-union
+        shape: warp-profile
+        mirror: true
+        smooth-radius: 0.018
+        knots:
+          - {at: [0.70, -0.025, -0.18], tangent: [0.00, 0.04, 0.20]}
+          - {at: [0.70, 0.045, 0.00], tangent: [0.00, 0.12, 0.14]}
+          - {at: [0.70, 0.135, 0.08], tangent: [0.00, 0.12, 0.06]}
+        start-profile: [0.036, 0.024, 0.014]
+        end-profile: [0.034, 0.040, 0.014]
+        feature: spoiler-endplate
+
+  # ---------------------------------------------------------------------------
+  # 5. LEFT-EXIT STAINLESS EXHAUST + MUFFLER CANISTER (matching 33435.jpg)
+  # ---------------------------------------------------------------------------
+  - name: exhaust/muffler
+    mount: exhaust-port
+    shape: warp-profile
+    finish: dark
+    knots:
+      - {at: [0, 0.03, -0.26], tangent: [0, 0, 0.24]}
+      - {at: [0, 0.03, -0.02], tangent: [0, 0, 0.24]}
+    start-profile: [0.115, 0.068, 0.042]
+    end-profile: [0.115, 0.068, 0.042]
+
+  - name: exhaust/tailpipe
+    mount: exhaust-port
+    shape: warp-tube
+    finish: chrome
+    start: [0, 0, -0.04]
+    end: [0, 0, 0.21]
+    start-radius: 0.045
+    end-radius: 0.045
+    inner-start-radius: 0.038
+    inner-end-radius: 0.038
+    open-ends: true
+
+  # ---------------------------------------------------------------------------
+  # 6. FOUR HANDED CONCAVE 16" FORGED 5-SPOKE GT-R WHEELS (ProfileSweep blades)
+  # ---------------------------------------------------------------------------
+  - name: wheel/rear-right
+    mount: rear-right-hub
+    shape: warp-wheel
+    finish: gunmetal
+    size: [0.325, 0.225, 0.040]
+    count: 5
+    rate-hz: 0
+
+  - name: wheel/rear-left
+    mount: rear-left-hub
+    shape: warp-wheel
+    finish: gunmetal
+    size: [0.325, 0.225, 0.040]
+    count: 5
+    rate-hz: 0
+
+  - name: wheel/front-right
+    mount: front-right-hub
+    shape: warp-wheel
+    finish: gunmetal
+    size: [0.325, 0.225, 0.040]
+    count: 5
+    rate-hz: 0
+
+  - name: wheel/front-left
+    mount: front-left-hub
+    shape: warp-wheel
+    finish: gunmetal
+    size: [0.325, 0.225, 0.040]
+    count: 5
+    rate-hz: 0

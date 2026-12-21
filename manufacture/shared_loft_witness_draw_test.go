@@ -1,11 +1,22 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
 // The Alfa and coral exercise the same loft and crease shading as the
 // animal studies; these record the pre-extraction geometry on Darwin/ARM64.
+//
+//	tests: shared_loft_witness_draw
+//	behaviour: shared loft keeps pre extraction geometry
+//	ft:id=manufacture.shared_loft_witness_draw.shared_loft_keeps_pre_extraction_geometry
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSharedLoftKeepsPreExtractionGeometry(t *testing.T) {
 	alfa, err := KindNamed(alfaKind)
 	if err != nil {

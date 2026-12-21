@@ -38,9 +38,9 @@ var jetProfiles = []jetProfile{
 }
 
 type jetDisplay struct {
-	profile     jetProfile
-	view        string
-	afterburner bool
+	profile   jetProfile
+	view      string
+	afterburn Afterburn
 }
 
 type jetSection struct {
@@ -71,26 +71,33 @@ func JetDisplay(name, view string) (Kind, error) {
 
 // JetDisplayEffect optionally fits display plumes to the complete specimen.
 func JetDisplayEffect(name, view string, afterburner bool) (Kind, error) {
-	if afterburner && view != "" {
-		return Kind{}, fmt.Errorf("manufacture: afterburner requires a complete display")
+	var burn Afterburn
+	if afterburner {
+		burn.Throttle = 1
 	}
+	return JetDisplayAfterburn(name, view, burn)
+}
+
+// jetDisplayKind is the kind of the named display and view, its burners
+// lit as the checked afterburn says.
+func jetDisplayKind(name, view string, burn Afterburn) (Kind, error) {
 	if name == A12DisplayKind {
 		if view != "" && view != "cutaway" {
 			return Kind{}, fmt.Errorf("manufacture: %s component %q; choose cutaway", name, view)
 		}
-		return kind{name: name, how: a12Display{afterburner: afterburner, cutaway: view == "cutaway"}}, nil
+		return kind{name: name, how: a12Display{afterburn: burn, cutaway: view == "cutaway"}}, nil
 	}
 	if name == WS110DisplayKind {
 		if view != "" {
 			return Kind{}, fmt.Errorf("manufacture: %s is a complete flight study", name)
 		}
-		return kind{name: name, how: ws110Display{afterburner: afterburner}}, nil
+		return kind{name: name, how: ws110Display{afterburn: burn}}, nil
 	}
 	for _, profile := range jetProfiles {
 		if profile.name != name {
 			continue
 		}
-		row := jetDisplay{profile: profile, view: view, afterburner: afterburner}
+		row := jetDisplay{profile: profile, view: view, afterburn: burn}
 		switch view {
 		case "":
 			return kind{name: name, how: row}, nil
@@ -151,8 +158,8 @@ func (row jetDisplay) madeAt(from seed, detail string) (good, error) {
 	if err := display.shareRepeats(); err != nil {
 		return good{}, err
 	}
-	if row.afterburner {
-		row.exhaustForDisplay(&display.object)
+	if row.afterburn.lit() {
+		row.exhaustForDisplay(&display.object, from)
 	}
 	return display.object, nil
 }

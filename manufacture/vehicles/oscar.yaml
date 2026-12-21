@@ -1,0 +1,72 @@
+version: 1
+name: oscar
+paint: [0.10,0.11,0.13]
+trim: [0.06,0.07,0.09]
+mounts:
+  installation/reactor-left: {at: [-3.6,0.0,22.0]}
+  installation/reactor-right: {at: [3.6,0.0,22.0]}
+power-units:
+  - {kind: arktika-ok900a, count: 2}
+bays:
+  - {name: reactor-left, host-mount: installation/reactor-left, guest: arktika-ok900a, guest-mount: mount, min: [-3.2,-3.2,-6.0], max: [3.2,3.2,6.0], wall: 0.12, clearance: 0.05, display-scale: 0.45}
+  - {name: reactor-right, host-mount: installation/reactor-right, guest: arktika-ok900a, guest-mount: mount, min: [-3.2,-3.2,-6.0], max: [3.2,3.2,6.0], wall: 0.12, clearance: 0.05, display-scale: 0.45}
+parts:
+  - name: hull/outer-hull
+    shape: body
+    panels: {along: 2, around: 20}
+    sections:
+      - [-77.50,0.65,-0.65,0.65]
+      - [-73.50,4.80,-3.20,3.60]
+      - [-64.00,8.20,-4.40,4.90]
+      - [-45.00,9.10,-4.65,5.10]
+      - [12.00,9.10,-4.65,5.05]
+      - [38.00,7.80,-4.40,4.65]
+      - [58.00,5.20,-3.40,3.60]
+      - [71.50,2.80,-2.00,2.10]
+      - [77.00,1.20,-1.00,1.00]
+  - name: hull/missile-saddle
+    shape: box
+    at: [6.40,1.80,-12.0]
+    size: [3.80,3.20,62.0]
+    mirror: true
+    finish: trim
+  - name: hull/sail
+    shape: foil
+    panels: {along: 4, around: 12}
+    at: [0,4.65,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,-40.0,22.0,3.80]
+      - [4.20,0,-37.5,18.2,2.95]
+      - [7.80,0,-35.0,14.8,2.25]
+  - name: surfaces/bow-planes
+    shape: foil
+    panels: {along: 2, around: 10}
+    mirror: true
+    sections:
+      - [7.60,0.40,-54.0,4.80,0.52]
+      - [12.80,0.40,-53.0,2.60,0.30]
+  - name: surfaces/stern-planes
+    shape: foil
+    panels: {along: 3, around: 10}
+    mirror: true
+    sections:
+      - [2.20,0.0,63.0,7.60,0.65]
+      - [13.50,0.0,65.2,3.40,0.32]
+  - name: surfaces/rudder-upper
+    shape: foil
+    panels: {along: 3, around: 10}
+    at: [0,1.20,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,61.0,9.40,0.72]
+      - [8.80,0,64.0,4.80,0.36]
+  - name: propulsion/screw
+    shape: duct
+    at: [3.60,0.0,76.8]
+    size: [2.35,1.95,2.60]
+    count: 7
+    mirror: true
+    finish: metal

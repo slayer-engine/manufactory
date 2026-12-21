@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestSmokeScatteringAcceptsBothClosedEndpoints
+//
+//	tests: assembly_opacity_contracts
+//	behaviour: smoke scattering accepts both closed endpoints
+//	ft:id=manufacture.assembly_opacity_contracts.smoke_scattering_accepts_both_closed_endpoints
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSmokeScatteringAcceptsBothClosedEndpoints(t *testing.T) {
 	for _, albedo := range []float64{0, 1} {
 		spec := burnerFixture()
@@ -18,6 +30,16 @@ func TestSmokeScatteringAcceptsBothClosedEndpoints(t *testing.T) {
 	}
 }
 
+// TestFiniteModelValuesExcludeBothInfinitySigns
+//
+//	tests: assembly_opacity_contracts
+//	behaviour: finite model values exclude both infinity signs
+//	ft:id=manufacture.assembly_opacity_contracts.finite_model_values_exclude_both_infinity_signs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFiniteModelValuesExcludeBothInfinitySigns(t *testing.T) {
 	for _, value := range []float64{math.Inf(-1), math.Inf(1), math.NaN()} {
 		if burnFinite(value) {

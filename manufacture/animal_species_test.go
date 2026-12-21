@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -34,6 +36,15 @@ func rowNames(t *testing.T, raw []byte) []string {
 // TestAnimalBookSpeciesMatchTheRows: for each family, the species its
 // book lists are the rows of the embedded book, each makes a kind, and a
 // name no row has is neither listed nor made.
+//
+//	tests: animal_species
+//	behaviour: animal book species match the rows
+//	ft:id=manufacture.animal_species.animal_book_species_match_the_rows
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnimalBookSpeciesMatchTheRows(t *testing.T) {
 	for _, family := range []string{"fish", "bird", "pinniped", "theropod",
 		"squid", "whale", "reptile", "snake", "sauropod"} {
@@ -67,6 +78,15 @@ func TestAnimalBookSpeciesMatchTheRows(t *testing.T) {
 }
 
 // TestNilAnimalBookHasNoSpecies: no book, no species and no owner.
+//
+//	tests: animal_species
+//	behaviour: nil animal book has no species
+//	ft:id=manufacture.animal_species.nil_animal_book_has_no_species
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNilAnimalBookHasNoSpecies(t *testing.T) {
 	var book *AnimalBook
 	if book.Species() != nil {

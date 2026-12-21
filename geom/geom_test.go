@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package geom
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestVec3Add
+//
+//	tests: geom
+//	behaviour: vec3 add
+//	ft:id=geom.geom.vec3_add
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVec3Add(t *testing.T) {
 	a := Vec3{1, 2, 3}
 	b := Vec3{4, 5, 6}
@@ -15,6 +27,16 @@ func TestVec3Add(t *testing.T) {
 	}
 }
 
+// TestVec3Sub
+//
+//	tests: geom
+//	behaviour: vec3 sub
+//	ft:id=geom.geom.vec3_sub
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVec3Sub(t *testing.T) {
 	a := Vec3{5, 7, 9}
 	b := Vec3{1, 2, 3}
@@ -25,6 +47,16 @@ func TestVec3Sub(t *testing.T) {
 	}
 }
 
+// TestVec3Scale
+//
+//	tests: geom
+//	behaviour: vec3 scale
+//	ft:id=geom.geom.vec3_scale
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVec3Scale(t *testing.T) {
 	v := Vec3{1, 2, 3}
 	got := v.Scale(2)
@@ -34,6 +66,16 @@ func TestVec3Scale(t *testing.T) {
 	}
 }
 
+// TestVec3Dot
+//
+//	tests: geom
+//	behaviour: vec3 dot
+//	ft:id=geom.geom.vec3_dot
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVec3Dot(t *testing.T) {
 	a := Vec3{1, 2, 3}
 	b := Vec3{4, 5, 6}
@@ -44,6 +86,16 @@ func TestVec3Dot(t *testing.T) {
 	}
 }
 
+// TestVec3Cross
+//
+//	tests: geom
+//	behaviour: vec3 cross
+//	ft:id=geom.geom.vec3_cross
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVec3Cross(t *testing.T) {
 	a := Vec3{1, 0, 0}
 	b := Vec3{0, 1, 0}
@@ -54,6 +106,16 @@ func TestVec3Cross(t *testing.T) {
 	}
 }
 
+// TestVec3Length
+//
+//	tests: geom
+//	behaviour: vec3 length
+//	ft:id=geom.geom.vec3_length
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVec3Length(t *testing.T) {
 	v := Vec3{3, 4, 0}
 	got := v.length()
@@ -63,6 +125,16 @@ func TestVec3Length(t *testing.T) {
 	}
 }
 
+// TestVec3Normalize
+//
+//	tests: geom
+//	behaviour: vec3 normalize
+//	ft:id=geom.geom.vec3_normalize
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVec3Normalize(t *testing.T) {
 	v := Vec3{3, 4, 0}
 	got := v.Normalize()
@@ -76,6 +148,16 @@ func TestVec3Normalize(t *testing.T) {
 	}
 }
 
+// TestBoundsOfTriangles
+//
+//	tests: geom
+//	behaviour: bounds of triangles
+//	ft:id=geom.geom.bounds_of_triangles
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBoundsOfTriangles(t *testing.T) {
 	triangles := []Triangle{
 		{V: [3]Vec3{{0, 0, 0}, {1, 0, 0}, {0, 1, 0}}},
@@ -88,6 +170,16 @@ func TestBoundsOfTriangles(t *testing.T) {
 	}
 }
 
+// TestBoundsSize
+//
+//	tests: geom
+//	behaviour: bounds size
+//	ft:id=geom.geom.bounds_size
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBoundsSize(t *testing.T) {
 	b := Box{Min: Vec3{0, 0, 0}, Max: Vec3{2, 3, 4}}
 	got := b.Size()
@@ -97,6 +189,16 @@ func TestBoundsSize(t *testing.T) {
 	}
 }
 
+// TestEmptyBox
+//
+//	tests: geom
+//	behaviour: empty box
+//	ft:id=geom.geom.empty_box
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEmptyBox(t *testing.T) {
 	b := EmptyBox()
 	p := Vec3{1, 2, 3}

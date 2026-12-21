@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package whales
 
 import (
@@ -9,6 +11,15 @@ import (
 // The cross product's X terms nearly cancel. The chosen evaluation retains
 // the original binding even if an unrelated package initializer changes how
 // the compiler fuses arithmetic.
+//
+//	tests: orca_flipper_normal
+//	behaviour: orca flipper normal retains binding precision
+//	ft:id=manufacture.orca_flipper_normal.orca_flipper_normal_retains_binding_precision
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaFlipperNormalRetainsBindingPrecision(t *testing.T) {
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
 		t.Skip("precision witness was captured on Darwin/ARM64")

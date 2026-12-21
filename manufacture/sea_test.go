@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -25,6 +27,16 @@ func waterWear(open *arid.Sea) (*thing.Material, error) {
 	return &thing.Material{Name: "water"}, nil
 }
 
+// TestASheetsBoxIsItsSquareAboutItsMeanAndTheCrestsReach
+//
+//	tests: sea
+//	behaviour: a sheets box is its square about its mean and the crests reach
+//	ft:id=manufacture.sea.a_sheets_box_is_its_square_about_its_mean_and_the_crests_reach
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASheetsBoxIsItsSquareAboutItsMeanAndTheCrestsReach(t *testing.T) {
 	box, err := testSea().Extent()
 	if err != nil {
@@ -39,6 +51,16 @@ func TestASheetsBoxIsItsSquareAboutItsMeanAndTheCrestsReach(t *testing.T) {
 	}
 }
 
+// TestACollarWidensASheetsBoxOnEverySide
+//
+//	tests: sea
+//	behaviour: a collar widens a sheets box on every side
+//	ft:id=manufacture.sea.a_collar_widens_a_sheets_box_on_every_side
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACollarWidensASheetsBoxOnEverySide(t *testing.T) {
 	collared := testSea()
 	collared.Sheet = &Sheet{Extent: 100, Samples: 64,
@@ -52,6 +74,16 @@ func TestACollarWidensASheetsBoxOnEverySide(t *testing.T) {
 	}
 }
 
+// TestASeaWithNoEdgeIsAskedItsBoxWithinTheGround
+//
+//	tests: sea
+//	behaviour: a sea with no edge is asked its box within the ground
+//	ft:id=manufacture.sea.a_sea_with_no_edge_is_asked_its_box_within_the_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASeaWithNoEdgeIsAskedItsBoxWithinTheGround(t *testing.T) {
 	open := testSea()
 	open.Sheet = nil
@@ -71,6 +103,16 @@ func TestASeaWithNoEdgeIsAskedItsBoxWithinTheGround(t *testing.T) {
 	}
 }
 
+// TestASheetContinuedForeverIsHeldToTheGroundToo
+//
+//	tests: sea
+//	behaviour: a sheet continued forever is held to the ground too
+//	ft:id=manufacture.sea.a_sheet_continued_forever_is_held_to_the_ground_too
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASheetContinuedForeverIsHeldToTheGroundToo(t *testing.T) {
 	endless := testSea()
 	endless.Sheet = &Sheet{Extent: 100, Samples: 64,
@@ -80,6 +122,16 @@ func TestASheetContinuedForeverIsHeldToTheGroundToo(t *testing.T) {
 	}
 }
 
+// TestASheetStagesAsOneBoundaryAndTheWorldsOcean
+//
+//	tests: sea
+//	behaviour: a sheet stages as one boundary and the worlds ocean
+//	ft:id=manufacture.sea.a_sheet_stages_as_one_boundary_and_the_worlds_ocean
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASheetStagesAsOneBoundaryAndTheWorldsOcean(t *testing.T) {
 	world := thing.NewWorld()
 	if err := testSea().Staged(world, waterWear); err != nil {
@@ -97,6 +149,16 @@ func TestASheetStagesAsOneBoundaryAndTheWorldsOcean(t *testing.T) {
 	}
 }
 
+// TestASeaWhoseWearRefusesAddsNothing
+//
+//	tests: sea
+//	behaviour: a sea whose wear refuses adds nothing
+//	ft:id=manufacture.sea.a_sea_whose_wear_refuses_adds_nothing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASeaWhoseWearRefusesAddsNothing(t *testing.T) {
 	world := thing.NewWorld()
 	refuse := func(*arid.Sea) (*thing.Material, error) {
@@ -109,6 +171,16 @@ func TestASeaWhoseWearRefusesAddsNothing(t *testing.T) {
 	}
 }
 
+// TestASeaWithNoWindAndNoBandsIsRefusedItsSheet
+//
+//	tests: sea
+//	behaviour: a sea with no wind and no bands is refused its sheet
+//	ft:id=manufacture.sea.a_sea_with_no_wind_and_no_bands_is_refused_its_sheet
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASeaWithNoWindAndNoBandsIsRefusedItsSheet(t *testing.T) {
 	still := testSea()
 	still.Sheet = &Sheet{Extent: 0, Samples: 0}

@@ -1,0 +1,91 @@
+version: 1
+name: alvin
+paint: [0.93,0.94,0.95]
+trim: [0.88,0.32,0.08]
+mounts:
+  installation/power: {at: [0,0.0,1.2]}
+power-units:
+  - {kind: williams-f107-exhibit, count: 1}
+bays:
+  - {name: power, host-mount: installation/power, guest: williams-f107-exhibit, guest-mount: mount, min: [-0.45,-0.45,-0.65], max: [0.45,0.45,0.65], wall: 0.03, clearance: 0.01, display-scale: 0.42}
+parts:
+  # Sculpted DSV-2 syntactic-foam hull with smooth recess cradling the forward
+  # titanium personnel sphere.
+  - name: hull/syntactic-hull
+    shape: warp-profile
+    knots:
+      - {at: [0,0.12,-1.10], tangent: [0,0,4.80]}
+      - {at: [0,0.18,3.60], tangent: [0,0,4.80]}
+    up: [0,1,0]
+    start-profile: [1.32,1.18,0.52]
+    end-profile: [0.78,0.72,0.36]
+    subtract:
+      - shape: warp-tube
+        start: [0,-0.08,-2.20]
+        end: [0,-0.08,-0.55]
+        start-radius: 1.08
+        end-radius: 1.02
+        smooth-radius: 0.16
+        feature: hull/sphere-seat
+  - name: hull/sail
+    shape: foil
+    panels: {along: 3, around: 12}
+    at: [0,1.08,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,-0.45,2.10,0.92]
+      - [1.05,0,-0.15,1.65,0.72]
+      - [1.75,0,0.20,1.20,0.52]
+  - name: hull/personnel-sphere
+    shape: body
+    panels: {along: 4, around: 20}
+    finish: metal
+    sections:
+      - [-2.65,0.26,-0.32,0.18]
+      - [-2.35,0.78,-0.84,0.70]
+      - [-1.72,1.04,-1.10,0.96]
+      - [-1.08,0.78,-0.84,0.70]
+      - [-0.78,0.26,-0.32,0.18]
+  - name: hull/viewport
+    shape: duct
+    at: [0.46,-0.18,-2.52]
+    size: [0.22,0.16,0.12]
+    count: 0
+    mirror: true
+    finish: dark
+  - name: hull/viewport-glass
+    shape: body
+    at: [0.46,-0.18,0]
+    mirror: true
+    finish: glass
+    sections:
+      - [-2.58,0.15,-0.15,0.15]
+      - [-2.52,0.15,-0.15,0.15]
+  - name: equipment/sample-basket
+    shape: box
+    at: [0,-0.98,-2.55]
+    size: [1.18,0.22,0.72]
+    finish: dark
+  - name: equipment/manipulator-arm
+    shape: beam
+    radius: 0.055
+    mirror: true
+    finish: metal
+    points:
+      - [0.78,-0.52,-2.05]
+      - [0.92,-0.78,-2.72]
+      - [0.64,-0.88,-3.12]
+  - name: propulsion/side-thruster
+    shape: duct
+    at: [1.56,0.15,1.25]
+    size: [0.30,0.23,0.62]
+    count: 5
+    mirror: true
+    finish: dark
+  - name: propulsion/aft-prop
+    shape: duct
+    at: [0,0.18,3.85]
+    size: [0.46,0.36,0.58]
+    count: 5
+    finish: dark

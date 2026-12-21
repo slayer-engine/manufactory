@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,15 @@ import (
 )
 
 // These vertices preserve authored fallback foliage, not a botanical model.
+//
+//	tests: assembly_foliage_vertices_contracts
+//	behaviour: authored fallback foliage vertices
+//	ft:id=manufacture.assembly_foliage_vertices_contracts.authored_fallback_foliage_vertices
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAuthoredFallbackFoliageVertices(t *testing.T) {
 	axis, err := newTube(measure.Metres(1), measure.Metres(.1), measure.Metres(.02))
 	if err != nil {

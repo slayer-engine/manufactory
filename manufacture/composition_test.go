@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/manufactory/manufacture/cities"
 )
 
+// TestCompositionKindKeepsItsCheckedParts
+//
+//	tests: composition
+//	behaviour: composition kind keeps its checked parts
+//	ft:id=manufacture.composition.composition_kind_keeps_its_checked_parts
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCompositionKindKeepsItsCheckedParts(t *testing.T) {
 	spec := cities.Composition{Version: 1, Name: "column", Parts: []cities.CompositionPart{
 		{ID: "leg", Type: "leg", At: [3]float64{0, 0, 0}, Size: [3]float64{2, 3, 2}, Ground: true},

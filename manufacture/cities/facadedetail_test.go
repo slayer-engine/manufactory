@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import "testing"
@@ -22,6 +24,16 @@ func terraceAt(t *testing.T, culture string, seed Seed,
 	return drawn
 }
 
+// TestAFacadeIsDrawnInMorePartsTheCloserTheLevel
+//
+//	tests: facadedetail
+//	behaviour: a facade is drawn in more parts the closer the level
+//	ft:id=manufacture.facadedetail.a_facade_is_drawn_in_more_parts_the_closer_the_level
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFacadeIsDrawnInMorePartsTheCloserTheLevel(t *testing.T) {
 	for seed := range Seed(detailSeeds) {
 		hull := len(terraceAt(t, "portofino", seed, "hull"))
@@ -34,6 +46,16 @@ func TestAFacadeIsDrawnInMorePartsTheCloserTheLevel(t *testing.T) {
 	}
 }
 
+// TestAtTheHullAFacadeIsTheWallAloneWithNoOpeningDrawn
+//
+//	tests: facadedetail
+//	behaviour: at the hull a facade is the wall alone with no opening drawn
+//	ft:id=manufacture.facadedetail.at_the_hull_a_facade_is_the_wall_alone_with_no_opening_drawn
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAtTheHullAFacadeIsTheWallAloneWithNoOpeningDrawn(t *testing.T) {
 	for _, part := range []string{"pane", "frame", "shutter", "light",
 		"muntin", "slat", "stile", "sill", "head", "cornice"} {
@@ -46,6 +68,16 @@ func TestAtTheHullAFacadeIsTheWallAloneWithNoOpeningDrawn(t *testing.T) {
 	}
 }
 
+// TestTheQuickLevelIsTheTerraceAsItWasBeforeLevelsWereGiven
+//
+//	tests: facadedetail
+//	behaviour: the quick level is the terrace as it was before levels were given
+//	ft:id=manufacture.facadedetail.the_quick_level_is_the_terrace_as_it_was_before_levels_were_given
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheQuickLevelIsTheTerraceAsItWasBeforeLevelsWereGiven(t *testing.T) {
 	for _, culture := range []string{"groningen", "portofino", "midwest"} {
 		old, err := Terrace(culture, 3)
@@ -62,6 +94,16 @@ func TestTheQuickLevelIsTheTerraceAsItWasBeforeLevelsWereGiven(t *testing.T) {
 	}
 }
 
+// TestAtTheDemoLevelEveryPartOfAFacadeIsDrawnAndEachIsClosed
+//
+//	tests: facadedetail
+//	behaviour: at the demo level every part of a facade is drawn and each is closed
+//	ft:id=manufacture.facadedetail.at_the_demo_level_every_part_of_a_facade_is_drawn_and_each_is_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAtTheDemoLevelEveryPartOfAFacadeIsDrawnAndEachIsClosed(t *testing.T) {
 	found := map[string]int{}
 	for seed := range Seed(detailSeeds) {
@@ -84,6 +126,16 @@ func TestAtTheDemoLevelEveryPartOfAFacadeIsDrawnAndEachIsClosed(t *testing.T) {
 	}
 }
 
+// TestAShutterAtTheDemoLevelIsAFrameWithAMidRailAndManyTiltedSlats
+//
+//	tests: facadedetail
+//	behaviour: a shutter at the demo level is a frame with a mid rail and many tilted slats
+//	ft:id=manufacture.facadedetail.a_shutter_at_the_demo_level_is_a_frame_with_a_mid_rail_and_many_tilted_slats
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAShutterAtTheDemoLevelIsAFrameWithAMidRailAndManyTiltedSlats(
 	t *testing.T) {
 	fine := drawerOf(t, "portofino", 1).finish()
@@ -106,6 +158,16 @@ func TestAShutterAtTheDemoLevelIsAFrameWithAMidRailAndManyTiltedSlats(
 	}
 }
 
+// TestAWindowAtTheDemoLevelHasTheLightsTheCultureSays
+//
+//	tests: facadedetail
+//	behaviour: a window at the demo level has the lights the culture says
+//	ft:id=manufacture.facadedetail.a_window_at_the_demo_level_has_the_lights_the_culture_says
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWindowAtTheDemoLevelHasTheLightsTheCultureSays(t *testing.T) {
 	fine := drawerOf(t, "portofino", 1).finish()
 	drawn := terraceAt(t, "portofino", 2, "demo")
@@ -120,6 +182,16 @@ func TestAWindowAtTheDemoLevelHasTheLightsTheCultureSays(t *testing.T) {
 	}
 }
 
+// TestACondominiumIsDrawnAtTheLevelItIsGiven
+//
+//	tests: facadedetail
+//	behaviour: a condominium is drawn at the level it is given
+//	ft:id=manufacture.facadedetail.a_condominium_is_drawn_at_the_level_it_is_given
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACondominiumIsDrawnAtTheLevelItIsGiven(t *testing.T) {
 	design, err := CondominiumAt(4, nil, "demo")
 	if err != nil {

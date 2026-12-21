@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,15 @@ import (
 )
 
 // This holds authored placement and phase choices, not a combustion model.
+//
+//	tests: assembly_layout_reference_contracts
+//	behaviour: authored fire layouts keep their recorded sources
+//	ft:id=manufacture.assembly_layout_reference_contracts.authored_fire_layouts_keep_their_recorded_sources
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAuthoredFireLayoutsKeepTheirRecordedSources(t *testing.T) {
 	fields := map[string]*flame.Field{}
 	for _, pattern := range []string{"cluster", "line"} {

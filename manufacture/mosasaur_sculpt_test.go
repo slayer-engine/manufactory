@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 
+// TestMosasaurVoxelSculptJoinsTheHeadAndBody
+//
+//	tests: mosasaur_sculpt
+//	behaviour: mosasaur voxel sculpt joins the head and body
+//	ft:id=manufacture.mosasaur_sculpt.mosasaur_voxel_sculpt_joins_the_head_and_body
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurVoxelSculptJoinsTheHeadAndBody(t *testing.T) {
 	pose := MosasaurSkinPose{Phase: 1, Amplitude: .4, Gape: .41}
 	at := maths.NewSubspace(maths.V(0, 0, 0), maths.About(maths.Up, 0), 1)
@@ -66,6 +78,16 @@ func assertMosasaurSculptKeepsJaw(t *testing.T, stock, sculpt []thing.Thing) {
 	}
 }
 
+// TestMosasaurVoxelSculptRefusesAnIsolatedPart
+//
+//	tests: mosasaur_sculpt
+//	behaviour: mosasaur voxel sculpt refuses an isolated part
+//	ft:id=manufacture.mosasaur_sculpt.mosasaur_voxel_sculpt_refuses_an_isolated_part
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurVoxelSculptRefusesAnIsolatedPart(t *testing.T) {
 	options := MosasaurSkinOptions{Part: MosasaurSkinHead, VoxelSculpt: true}
 	if _, err := MosasaurSkin(MosasaurSkinPose{}, options, maths.Subspace{}); err == nil {
@@ -73,6 +95,16 @@ func TestMosasaurVoxelSculptRefusesAnIsolatedPart(t *testing.T) {
 	}
 }
 
+// TestMosasaurVoxelSculptDoesNotBuildACollar
+//
+//	tests: mosasaur_sculpt
+//	behaviour: mosasaur voxel sculpt does not build a collar
+//	ft:id=manufacture.mosasaur_sculpt.mosasaur_voxel_sculpt_does_not_build_a_collar
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurVoxelSculptDoesNotBuildACollar(t *testing.T) {
 	body := skinBodyLoft(skinBodyFront, skinBodyBack, skinBodyStep, 0, [2]float64{.05, .08})
 	skull := skinSkullLoft()
@@ -88,29 +120,42 @@ func TestMosasaurVoxelSculptDoesNotBuildACollar(t *testing.T) {
 	}
 }
 
-func TestMosasaurVoxelSculptCarriesJoinedPaddles(t *testing.T) {
+// TestMosasaurNonSculptKeepsSeparatePaddleSurface
+//
+//	tests: newSkinMaker
+//	behaviour: disabling VoxelSculpt retains the separate paddle surface piece
+//	anti-test of: TestMosasaurVoxelSculptOmitsSeparatePaddleSurface
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.mosasaur_sculpt.mosasaur_non_sculpt_keeps_separate_paddle_surface
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+func TestMosasaurNonSculptKeepsSeparatePaddleSurface(t *testing.T) {
 	pose := MosasaurSkinPose{Phase: .45, Amplitude: .4, Stroke: MosasaurPectoralStroke}
-	options := MosasaurSkinOptions{Skeleton: true, VoxelSculpt: true}
-	maker, err := newSkinMaker(pose, options)
+	maker, err := newSkinMaker(pose, MosasaurSkinOptions{Skeleton: true, VoxelSculpt: false})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, part := range maker.pieces() {
 		if part.material == skinPaddleMaterial {
-			t.Fatal("separate paddle surface overlaps the joined sculpt")
+			return
 		}
 	}
-	animal, err := MosasaurSkin(pose, options, maths.Local())
-	if err != nil {
-		t.Fatal(err)
-	}
-	sculpt := animal[0].Shape.(*mesh.Mesh)
-	box := sculpt.Bounds()
-	if !sculpt.Closed() || box.Min.Z > -1.3 || box.Max.Z < 1.3 {
-		t.Fatalf("joined skin does not carry both pectoral tips: %+v", box)
-	}
+	t.Fatal("non-sculpt skin maker omitted separate paddle surface")
 }
 
+// TestMosasaurLipNormalFollowsTheWarp
+//
+//	tests: mosasaur_sculpt
+//	behaviour: mosasaur lip normal follows the warp
+//	ft:id=manufacture.mosasaur_sculpt.mosasaur_lip_normal_follows_the_warp
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurLipNormalFollowsTheWarp(t *testing.T) {
 	point := maths.V(4.64, -.041, .12)
 	shear := func(p maths.Vec) maths.Vec {

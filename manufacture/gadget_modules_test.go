@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestMechanicalEngineModulesCoverTheInstalledSpecimens
+//
+//	tests: gadget_modules
+//	behaviour: mechanical engine modules cover the installed specimens
+//	ft:id=manufacture.gadget_modules.mechanical_engine_modules_cover_the_installed_specimens
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMechanicalEngineModulesCoverTheInstalledSpecimens(t *testing.T) {
 	for name := range mechanicalEngineRows {
 		t.Run(name, func(t *testing.T) {
@@ -75,6 +87,16 @@ func TestMechanicalEngineModulesCoverTheInstalledSpecimens(t *testing.T) {
 	}
 }
 
+// TestShvetsovRowExportsItsIndividualCylinders
+//
+//	tests: gadget_modules
+//	behaviour: shvetsov row exports its individual cylinders
+//	ft:id=manufacture.gadget_modules.shvetsov_row_exports_its_individual_cylinders
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestShvetsovRowExportsItsIndividualCylinders(t *testing.T) {
 	const name = "shvetsov-ash-73tk"
 	modules, err := EngineGadgetModules(name)

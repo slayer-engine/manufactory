@@ -1,0 +1,12 @@
+version: 1
+name: porcupine-cell
+paint: [0.08,0.085,0.095]
+trim: [0.46,0.33,0.15]
+parts:
+  # Single addressable triangular Porcupine emitter cell:
+  # start: [R, G, B] in [0..1], crowding: W (dim warm -> hot blue) in [0..1].
+  - name: cell/tri-panel
+    shape: porcupine-cell
+    start: [0.95,0.90,1.0]
+    crowding: 0.45
+    finish: dark

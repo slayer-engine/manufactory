@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cereals_test
 
 import (
@@ -125,6 +127,15 @@ func wateredFlight(t *testing.T) terrace.Laid {
 
 // A field over a watered flight, sown along its rows, stands no plant in
 // a channel: every one is further from every run than half its width.
+//
+//	tests: terrace_field
+//	behaviour: no corn stands in a channel
+//	ft:id=manufacture.terrace_field.no_corn_stands_in_a_channel
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoCornStandsInAChannel(t *testing.T) {
 	laid := wateredFlight(t)
 	field := terraceField(t, laid.Rows(terraceRows))
@@ -150,6 +161,15 @@ func TestNoCornStandsInAChannel(t *testing.T) {
 // A field over a flight, sown along its rows, stands no plant on a wall
 // or the margin: every plant is on a tread past the margin, at its level,
 // and further from the riser over it than that riser's wall stands out.
+//
+//	tests: terrace_field
+//	behaviour: a field plants no row on a wall
+//	ft:id=manufacture.terrace_field.a_field_plants_no_row_on_a_wall
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFieldPlantsNoRowOnAWall(t *testing.T) {
 	laid := laidFlight(t)
 	field := terraceField(t, laid.Rows(terraceRows))

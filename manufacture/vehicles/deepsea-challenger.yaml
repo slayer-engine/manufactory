@@ -1,0 +1,71 @@
+version: 1
+name: deepsea-challenger
+paint: [0.46,0.78,0.18]
+trim: [0.12,0.14,0.16]
+mounts:
+  installation/power: {at: [0,0.0,0.0]}
+power-units:
+  - {kind: williams-f107-exhibit, count: 1}
+bays:
+  - {name: power, host-mount: installation/power, guest: williams-f107-exhibit, guest-mount: mount, min: [-0.45,-0.45,-0.65], max: [0.45,0.45,0.65], wall: 0.03, clearance: 0.01, display-scale: 0.40}
+parts:
+  # Vertical 7.3 m lime-green syntactic-foam torpedo beam with smooth Warp
+  # thruster cutouts.
+  - name: hull/vertical-beam
+    shape: warp-profile
+    knots:
+      - {at: [0,-2.65,0], tangent: [0,6.20,0]}
+      - {at: [0,3.55,0], tangent: [0,6.20,0]}
+    up: [0,0,1]
+    start-profile: [0.92,0.58,0.34]
+    end-profile: [0.68,0.46,0.28]
+    subtract:
+      - shape: warp-tube
+        mirror: true
+        start: [1.05,-0.45,-0.75]
+        end: [1.05,-0.45,0.75]
+        start-radius: 0.42
+        end-radius: 0.42
+        smooth-radius: 0.16
+        feature: hull/thruster-notch
+  # Bottom steel pilot sphere (single-person cramped vertical descent capsule).
+  - name: hull/pilot-sphere
+    shape: body
+    panels: {along: 4, around: 20}
+    finish: metal
+    sections:
+      - [-0.72,0.20,-3.18,-2.82]
+      - [-0.48,0.58,-3.56,-2.44]
+      - [0.00,0.72,-3.70,-2.30]
+      - [0.48,0.58,-3.56,-2.44]
+      - [0.72,0.20,-3.18,-2.82]
+  - name: hull/viewport
+    shape: duct
+    at: [0,-3.02,-0.70]
+    size: [0.22,0.16,0.12]
+    count: 0
+    finish: dark
+  - name: hull/viewport-glass
+    shape: body
+    at: [0,-3.02,0]
+    finish: glass
+    sections:
+      - [-0.76,0.15,-0.15,0.15]
+      - [-0.70,0.15,-0.15,0.15]
+  - name: equipment/light-boom
+    shape: box
+    at: [0,-1.85,-1.05]
+    size: [1.65,0.85,0.18]
+    finish: dark
+  - name: equipment/light-panel
+    shape: box
+    at: [0,-1.85,-1.16]
+    size: [1.45,0.62,0.06]
+    finish: glass
+  - name: propulsion/thruster
+    shape: duct
+    at: [0.95,-0.45,0]
+    size: [0.22,0.16,0.42]
+    count: 5
+    mirror: true
+    finish: dark

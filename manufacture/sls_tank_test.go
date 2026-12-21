@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -10,6 +12,16 @@ import (
 // tankNear is how near a measure of the tank is to the data's, in metres.
 const tankNear = 1e-6
 
+// TestTheCoreTankIsTheCoreStageOfTheSLSAlone
+//
+//	tests: sls_tank
+//	behaviour: the core tank is the core stage of the sls alone
+//	ft:id=manufacture.sls_tank.the_core_tank_is_the_core_stage_of_the_sls_alone
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheCoreTankIsTheCoreStageOfTheSLSAlone(t *testing.T) {
 	var core stackSection
 	for _, row := range stacksRead {
@@ -43,6 +55,16 @@ func TestTheCoreTankIsTheCoreStageOfTheSLSAlone(t *testing.T) {
 	}
 }
 
+// TestTheCoreTankEnclosesAboutThePiRSquaredHOfItsSection
+//
+//	tests: sls_tank
+//	behaviour: the core tank encloses about the pi r squared h of its section
+//	ft:id=manufacture.sls_tank.the_core_tank_encloses_about_the_pi_r_squared_h_of_its_section
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheCoreTankEnclosesAboutThePiRSquaredHOfItsSection(t *testing.T) {
 	part, err := partOf(slsCoreTankKind, 1, maths.Identity, "quick")
 	if err != nil {
@@ -55,6 +77,16 @@ func TestTheCoreTankEnclosesAboutThePiRSquaredHOfItsSection(t *testing.T) {
 	}
 }
 
+// TestACoreTankNeedsAnSLSWithACoreStage
+//
+//	tests: sls_tank
+//	behaviour: a core tank needs an sls with a core stage
+//	ft:id=manufacture.sls_tank.a_core_tank_needs_an_sls_with_a_core_stage
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACoreTankNeedsAnSLSWithACoreStage(t *testing.T) {
 	if _, err := coreTankOf(nil); err == nil {
 		t.Error("a tank was made from no stacks")

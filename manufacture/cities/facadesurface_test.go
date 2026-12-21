@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/texture"
 )
 
+// TestAtTheDemoLevelWallsArePlasterAndShuttersAndDoorsAreTimber
+//
+//	tests: facadesurface
+//	behaviour: at the demo level walls are plaster and shutters and doors are timber
+//	ft:id=manufacture.facadesurface.at_the_demo_level_walls_are_plaster_and_shutters_and_doors_are_timber
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAtTheDemoLevelWallsArePlasterAndShuttersAndDoorsAreTimber(t *testing.T) {
 	drawn := terraceAt(t, "portofino", 3, "demo")
 	plaster, timber := 0, 0
@@ -31,6 +43,16 @@ func TestAtTheDemoLevelWallsArePlasterAndShuttersAndDoorsAreTimber(t *testing.T)
 	}
 }
 
+// TestPlasterHasABumpAndTheRevealIsDeeperThanTheFrame
+//
+//	tests: facadesurface
+//	behaviour: plaster has a bump and the reveal is deeper than the frame
+//	ft:id=manufacture.facadesurface.plaster_has_a_bump_and_the_reveal_is_deeper_than_the_frame
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlasterHasABumpAndTheRevealIsDeeperThanTheFrame(t *testing.T) {
 	fine := drawerOf(t, "portofino", 1).finish()
 	drawn := terraceAt(t, "portofino", 3, "demo")
@@ -67,6 +89,16 @@ func TestPlasterHasABumpAndTheRevealIsDeeperThanTheFrame(t *testing.T) {
 	}
 }
 
+// TestBelowTheDemoLevelNoSurfaceHasATexture
+//
+//	tests: facadesurface
+//	behaviour: below the demo level no surface has a texture
+//	ft:id=manufacture.facadesurface.below_the_demo_level_no_surface_has_a_texture
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBelowTheDemoLevelNoSurfaceHasATexture(t *testing.T) {
 	for _, level := range []Detail{"hull", "quick"} {
 		for _, one := range terraceAt(t, "portofino", 3, level) {
@@ -77,6 +109,16 @@ func TestBelowTheDemoLevelNoSurfaceHasATexture(t *testing.T) {
 	}
 }
 
+// TestPlasterIsTheWallsColourWithADarkerStain
+//
+//	tests: facadesurface
+//	behaviour: plaster is the walls colour with a darker stain
+//	ft:id=manufacture.facadesurface.plaster_is_the_walls_colour_with_a_darker_stain
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlasterIsTheWallsColourWithADarkerStain(t *testing.T) {
 	for _, one := range terraceAt(t, "portofino", 3, "demo") {
 		dusted, plastered := one.Material.Texture.(texture.Dusted)

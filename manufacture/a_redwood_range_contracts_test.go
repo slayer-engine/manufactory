@@ -1,9 +1,20 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
 // These integer branch counts are authored specimen choices, not field data.
 // Exercise every promised count and forbid an extra one across seeded draws.
+//
+//	tests: a_redwood_range_contracts
+//	behaviour: redwood family keeps its authored lowest whorl range
+//	ft:id=manufacture.a_redwood_range_contracts.redwood_family_keeps_its_authored_lowest_whorl_range
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRedwoodFamilyKeepsItsAuthoredLowestWhorlRange(t *testing.T) {
 	for name, row := range map[string]conifer{
 		"coast-redwood": redwoodRow(), "giant-sequoia": sequoiaRow(),

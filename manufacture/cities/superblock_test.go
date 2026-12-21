@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -118,6 +120,16 @@ func drawnSuperblock(t *testing.T, block Superblock) []Rendered {
 	return drawn
 }
 
+// TestNoTwoVolumesOfASuperblockMeet
+//
+//	tests: superblock
+//	behaviour: no two volumes of a superblock meet
+//	ft:id=manufacture.superblock.no_two_volumes_of_a_superblock_meet
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoTwoVolumesOfASuperblockMeet(t *testing.T) {
 	for seed := range Seed(superblockSeeds) {
 		volumes := growSuperblock(t, kowloon(), seed).Volumes()
@@ -132,6 +144,16 @@ func TestNoTwoVolumesOfASuperblockMeet(t *testing.T) {
 	}
 }
 
+// TestNothingStandsOverTheCeiling
+//
+//	tests: superblock
+//	behaviour: nothing stands over the ceiling
+//	ft:id=manufacture.superblock.nothing_stands_over_the_ceiling
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNothingStandsOverTheCeiling(t *testing.T) {
 	block := growSuperblock(t, small(true), 3)
 	blocks, homes := drawerOf(t, superblockCulture, 1),
@@ -164,6 +186,16 @@ func TestNothingStandsOverTheCeiling(t *testing.T) {
 	}
 }
 
+// TestMostBuildingsStandNearTheCeiling
+//
+//	tests: superblock
+//	behaviour: most buildings stand near the ceiling
+//	ft:id=manufacture.superblock.most_buildings_stand_near_the_ceiling
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMostBuildingsStandNearTheCeiling(t *testing.T) {
 	block := growSuperblock(t, kowloon(), 1)
 	court := usedAs(block, useInfill)
@@ -241,6 +273,16 @@ func unreachedBy(parcel rect, alleys []rect) []bool {
 	return unreached
 }
 
+// TestAlleysAreAMinorityAndEveryOneThatIsSealedIsReported
+//
+//	tests: superblock
+//	behaviour: alleys are a minority and every one that is sealed is reported
+//	ft:id=manufacture.superblock.alleys_are_a_minority_and_every_one_that_is_sealed_is_reported
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAlleysAreAMinorityAndEveryOneThatIsSealedIsReported(t *testing.T) {
 	most := drawerOf(t, superblockCulture, 1).fixed("alley-share-most")
 	for seed := range Seed(superblockSeeds) {
@@ -309,6 +351,16 @@ func opens(first, second rect, doorway float64) bool {
 	return (meetX && shareZ > doorway) || (meetZ && shareX > doorway)
 }
 
+// TestSealedAlleysAreThoseThatReachNoEdgeByADoorway
+//
+//	tests: superblock
+//	behaviour: sealed alleys are those that reach no edge by a doorway
+//	ft:id=manufacture.superblock.sealed_alleys_are_those_that_reach_no_edge_by_a_doorway
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealedAlleysAreThoseThatReachNoEdgeByADoorway(t *testing.T) {
 	for seed := range Seed(superblockSeeds) {
 		block := growSuperblock(t, kowloon(), seed)
@@ -320,6 +372,16 @@ func TestSealedAlleysAreThoseThatReachNoEdgeByADoorway(t *testing.T) {
 	}
 }
 
+// TestAlleysAreNarrow
+//
+//	tests: superblock
+//	behaviour: alleys are narrow
+//	ft:id=manufacture.superblock.alleys_are_narrow
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAlleysAreNarrow(t *testing.T) {
 	widest := drawerOf(t, superblockCulture, 1).most("alley-width")
 	for seed := range Seed(superblockSeeds) {
@@ -334,6 +396,16 @@ func TestAlleysAreNarrow(t *testing.T) {
 	}
 }
 
+// TestPlotsYardsAndAlleysTileTheCourtAndPlotsAreIrregular
+//
+//	tests: superblock
+//	behaviour: plots yards and alleys tile the court and plots are irregular
+//	ft:id=manufacture.superblock.plots_yards_and_alleys_tile_the_court_and_plots_are_irregular
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlotsYardsAndAlleysTileTheCourtAndPlotsAreIrregular(
 	t *testing.T) {
 	least := drawerOf(t, superblockCulture, 1).fixed("plot-least")
@@ -364,6 +436,16 @@ func TestPlotsYardsAndAlleysTileTheCourtAndPlotsAreIrregular(
 	}
 }
 
+// TestTheSameSeedGrowsTheSameSuperblock
+//
+//	tests: superblock
+//	behaviour: the same seed grows the same superblock
+//	ft:id=manufacture.superblock.the_same_seed_grows_the_same_superblock
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameSeedGrowsTheSameSuperblock(t *testing.T) {
 	first := growSuperblock(t, small(true), 9)
 	second := growSuperblock(t, small(true), 9)
@@ -376,6 +458,16 @@ func TestTheSameSeedGrowsTheSameSuperblock(t *testing.T) {
 	}
 }
 
+// TestDifferentSeedsGrowDifferentSuperblocks
+//
+//	tests: superblock
+//	behaviour: different seeds grow different superblocks
+//	ft:id=manufacture.superblock.different_seeds_grow_different_superblocks
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDifferentSeedsGrowDifferentSuperblocks(t *testing.T) {
 	first := growSuperblock(t, small(false), 1)
 	second := growSuperblock(t, small(false), 2)
@@ -384,6 +476,16 @@ func TestDifferentSeedsGrowDifferentSuperblocks(t *testing.T) {
 	}
 }
 
+// TestBuildingsAreBuiltInAnOrderTheSeedGives
+//
+//	tests: superblock
+//	behaviour: buildings are built in an order the seed gives
+//	ft:id=manufacture.superblock.buildings_are_built_in_an_order_the_seed_gives
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBuildingsAreBuiltInAnOrderTheSeedGives(t *testing.T) {
 	block := growSuperblock(t, kowloon(), 4)
 	seen := make([]bool, len(block.Plots))
@@ -410,6 +512,16 @@ func kindsOf(volumes []Volume) map[string]int {
 	return counts
 }
 
+// TestAccretionHangsWalkwaysCagesBoxesJetties
+//
+//	tests: superblock
+//	behaviour: accretion hangs walkways cages boxes jetties
+//	ft:id=manufacture.superblock.accretion_hangs_walkways_cages_boxes_jetties
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAccretionHangsWalkwaysCagesBoxesJetties(t *testing.T) {
 	counts := map[string]int{}
 	for seed := range Seed(superblockSeeds) {
@@ -429,6 +541,16 @@ func TestAccretionHangsWalkwaysCagesBoxesJetties(t *testing.T) {
 	}
 }
 
+// TestBridgesCrossAlleys
+//
+//	tests: superblock
+//	behaviour: bridges cross alleys
+//	ft:id=manufacture.superblock.bridges_cross_alleys
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBridgesCrossAlleys(t *testing.T) {
 	block := growSuperblock(t, kowloon(), 1)
 	for _, volume := range block.Fixtures {
@@ -451,6 +573,16 @@ func TestBridgesCrossAlleys(t *testing.T) {
 	}
 }
 
+// TestSomeWindowsAreLitAndSignsGlow
+//
+//	tests: superblock
+//	behaviour: some windows are lit and signs glow
+//	ft:id=manufacture.superblock.some_windows_are_lit_and_signs_glow
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSomeWindowsAreLitAndSignsGlow(t *testing.T) {
 	block := growSuperblock(t, small(false), 5)
 	drawn := drawnSuperblock(t, block)
@@ -478,6 +610,16 @@ func TestSomeWindowsAreLitAndSignsGlow(t *testing.T) {
 	}
 }
 
+// TestWindowsAreManyAndSmall
+//
+//	tests: superblock
+//	behaviour: windows are many and small
+//	ft:id=manufacture.superblock.windows_are_many_and_small
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWindowsAreManyAndSmall(t *testing.T) {
 	block := growSuperblock(t, small(false), 5)
 	drawn := drawnSuperblock(t, block)
@@ -494,6 +636,16 @@ func TestWindowsAreManyAndSmall(t *testing.T) {
 	}
 }
 
+// TestRoofsCarryClutterStrappedWithBands
+//
+//	tests: superblock
+//	behaviour: roofs carry clutter strapped with bands
+//	ft:id=manufacture.superblock.roofs_carry_clutter_strapped_with_bands
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoofsCarryClutterStrappedWithBands(t *testing.T) {
 	block := growSuperblock(t, small(false), 5)
 	drawn := drawnSuperblock(t, block)
@@ -510,6 +662,16 @@ func TestRoofsCarryClutterStrappedWithBands(t *testing.T) {
 	}
 }
 
+// TestRoofBerthsAreKeptOnlyWhereAPartIsAsked
+//
+//	tests: superblock
+//	behaviour: roof berths are kept only where a part is asked
+//	ft:id=manufacture.superblock.roof_berths_are_kept_only_where_a_part_is_asked
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoofBerthsAreKeptOnlyWhereAPartIsAsked(t *testing.T) {
 	asked := kowloon()
 	without := growSuperblock(t, asked, 6)
@@ -530,6 +692,16 @@ func TestRoofBerthsAreKeptOnlyWhereAPartIsAsked(t *testing.T) {
 	}
 }
 
+// TestAParcelTooSmallOrACeilingOfNoStoreysIsRefused
+//
+//	tests: superblock
+//	behaviour: a parcel too small or a ceiling of no storeys is refused
+//	ft:id=manufacture.superblock.a_parcel_too_small_or_a_ceiling_of_no_storeys_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAParcelTooSmallOrACeilingOfNoStoreysIsRefused(t *testing.T) {
 	flawed := map[string]func(*SuperblockAsk){
 		"narrow":     func(ask *SuperblockAsk) { ask.Width = 5 },
@@ -555,6 +727,16 @@ func TestAParcelTooSmallOrACeilingOfNoStoreysIsRefused(t *testing.T) {
 	}
 }
 
+// TestAnOverlapOfTwoBuildingsIsFound
+//
+//	tests: superblock
+//	behaviour: an overlap of two buildings is found
+//	ft:id=manufacture.superblock.an_overlap_of_two_buildings_is_found
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnOverlapOfTwoBuildingsIsFound(t *testing.T) {
 	first := Volume{Low: [3]float64{0, 0, 0}, High: [3]float64{4, 4, 4}}
 	inside := Volume{Low: [3]float64{3, 1, 3}, High: [3]float64{6, 2, 6}}
@@ -568,6 +750,16 @@ func TestAnOverlapOfTwoBuildingsIsFound(t *testing.T) {
 	}
 }
 
+// TestACornerThatOnlyMeetsIsNotAnEdgeAlongWhichAlleysJoin
+//
+//	tests: superblock
+//	behaviour: a corner that only meets is not an edge along which alleys join
+//	ft:id=manufacture.superblock.a_corner_that_only_meets_is_not_an_edge_along_which_alleys_join
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACornerThatOnlyMeetsIsNotAnEdgeAlongWhichAlleysJoin(t *testing.T) {
 	first := rect{0, 0, 2, 10}
 	if first.joins(rect{2, 10, 12, 12}, 1) {
@@ -581,6 +773,16 @@ func TestACornerThatOnlyMeetsIsNotAnEdgeAlongWhichAlleysJoin(t *testing.T) {
 	}
 }
 
+// TestAnAlleyThatReachesNothingIsReportedSealed
+//
+//	tests: superblock
+//	behaviour: an alley that reaches nothing is reported sealed
+//	ft:id=manufacture.superblock.an_alley_that_reaches_nothing_is_reported_sealed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnAlleyThatReachesNothingIsReportedSealed(t *testing.T) {
 	parcel := rect{-10, -10, 10, 10}
 	open := rect{-10, -1, 0, 1}

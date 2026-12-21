@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -11,6 +13,15 @@ import (
 // The geometry, placements and material records were captured before the
 // migration to profiles, at c48ec91a. They cover each water condition, a
 // forest, two seeds and the animated state.
+//
+//	tests: kelp_baseline_draw
+//	behaviour: kelp keeps pre profile geometry
+//	ft:id=manufacture.kelp_baseline_draw.kelp_keeps_pre_profile_geometry
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpKeepsPreProfileGeometry(t *testing.T) {
 	for _, sample := range []struct {
 		name string

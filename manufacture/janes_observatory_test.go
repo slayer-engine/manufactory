@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -35,6 +37,16 @@ type personalProbe struct {
 	contract personalContract
 }
 
+// TestPersonalTelescopesKeepTheirRequestedAperturesAndClosedParts
+//
+//	tests: janes_observatory
+//	behaviour: personal telescopes keep their requested apertures and closed parts
+//	ft:id=manufacture.janes_observatory.personal_telescopes_keep_their_requested_apertures_and_closed_parts
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPersonalTelescopesKeepTheirRequestedAperturesAndClosedParts(
 	test *testing.T,
 ) {

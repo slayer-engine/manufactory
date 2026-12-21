@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -11,6 +13,16 @@ import (
 	"github.com/janearc/puzzlemouth/numbers"
 )
 
+// TestExternalConiferProfilesKeepExistingSpecimens
+//
+//	tests: conifer_profiles
+//	behaviour: external conifer profiles keep existing specimens
+//	ft:id=manufacture.conifer_profiles.external_conifer_profiles_keep_existing_specimens
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExternalConiferProfilesKeepExistingSpecimens(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -63,6 +75,16 @@ func TestExternalConiferProfilesKeepExistingSpecimens(t *testing.T) {
 	}
 }
 
+// TestExternalConiferProfilesRefuseBadData
+//
+//	tests: conifer_profiles
+//	behaviour: external conifer profiles refuse bad data
+//	ft:id=manufacture.conifer_profiles.external_conifer_profiles_refuse_bad_data
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExternalConiferProfilesRefuseBadData(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -95,6 +117,16 @@ func TestExternalConiferProfilesRefuseBadData(t *testing.T) {
 	}
 }
 
+// TestConiferProfilesDistinguishNullMissingAndZero
+//
+//	tests: conifer_profiles
+//	behaviour: conifer profiles distinguish null missing and zero
+//	ft:id=manufacture.conifer_profiles.conifer_profiles_distinguish_null_missing_and_zero
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferProfilesDistinguishNullMissingAndZero(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"    droop: 0.22\n", "    droop: null\n"},
@@ -145,6 +177,16 @@ func TestConiferProfilesDistinguishNullMissingAndZero(t *testing.T) {
 	}
 }
 
+// TestConiferProfileRequiresAtLeastOneWhorlAcrossRange
+//
+//	tests: conifer_profiles
+//	behaviour: conifer profile requires at least one whorl across range
+//	ft:id=manufacture.conifer_profiles.conifer_profile_requires_at_least_one_whorl_across_range
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferProfileRequiresAtLeastOneWhorlAcrossRange(t *testing.T) {
 	for _, tc := range []struct {
 		between string
@@ -179,6 +221,16 @@ func TestConiferProfileRequiresAtLeastOneWhorlAcrossRange(t *testing.T) {
 	}
 }
 
+// TestExternalConiferFoliageUsesTheSelectedProfile
+//
+//	tests: conifer_profiles
+//	behaviour: external conifer foliage uses the selected profile
+//	ft:id=manufacture.conifer_profiles.external_conifer_foliage_uses_the_selected_profile
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExternalConiferFoliageUsesTheSelectedProfile(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -217,6 +269,16 @@ func TestExternalConiferFoliageUsesTheSelectedProfile(t *testing.T) {
 	}
 }
 
+// TestConiferFoliageRefusesAnExcessiveAxisBeforeAllocating
+//
+//	tests: conifer_profiles
+//	behaviour: conifer foliage refuses an excessive axis before allocating
+//	ft:id=manufacture.conifer_profiles.conifer_foliage_refuses_an_excessive_axis_before_allocating
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferFoliageRefusesAnExcessiveAxisBeforeAllocating(t *testing.T) {
 	axis, err := newTube(measure.Metres(1e100), measure.Metres(1), measure.Metres(.5))
 	if err != nil {
@@ -228,6 +290,16 @@ func TestConiferFoliageRefusesAnExcessiveAxisBeforeAllocating(t *testing.T) {
 	}
 }
 
+// TestConiferBookCacheBoundsAndRetainsExactGeometry
+//
+//	tests: conifer_profiles
+//	behaviour: conifer book cache bounds and retains exact geometry
+//	ft:id=manufacture.conifer_profiles.conifer_book_cache_bounds_and_retains_exact_geometry
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferBookCacheBoundsAndRetainsExactGeometry(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -268,6 +340,16 @@ func TestConiferBookCacheBoundsAndRetainsExactGeometry(t *testing.T) {
 	}
 }
 
+// TestConiferProfileMaturityNotesOnlyVerifiedSources
+//
+//	tests: conifer_profiles
+//	behaviour: conifer profile maturity notes only verified sources
+//	ft:id=manufacture.conifer_profiles.conifer_profile_maturity_notes_only_verified_sources
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferProfileMaturityNotesOnlyVerifiedSources(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -300,6 +382,16 @@ func TestConiferProfileMaturityNotesOnlyVerifiedSources(t *testing.T) {
 	}
 }
 
+// TestConiferProfileCountsShootWhorlMinimumInBudget
+//
+//	tests: conifer_profiles
+//	behaviour: conifer profile counts shoot whorl minimum in budget
+//	ft:id=manufacture.conifer_profiles.conifer_profile_counts_shoot_whorl_minimum_in_budget
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferProfileCountsShootWhorlMinimumInBudget(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -314,6 +406,16 @@ func TestConiferProfileCountsShootWhorlMinimumInBudget(t *testing.T) {
 	}
 }
 
+// TestConiferProfilesRejectUnmeshableNeedles
+//
+//	tests: conifer_profiles
+//	behaviour: conifer profiles reject unmeshable needles
+//	ft:id=manufacture.conifer_profiles.conifer_profiles_reject_unmeshable_needles
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferProfilesRejectUnmeshableNeedles(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {

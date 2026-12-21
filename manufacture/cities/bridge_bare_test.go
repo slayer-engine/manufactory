@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import "testing"
@@ -8,6 +10,15 @@ const bareSeed = 5
 // A bare bridge has the deck of a road and nothing built on it: its design
 // has fewer parts than a bridge of the same seed that is built on, and
 // reaches less far across the deck.
+//
+//	tests: bridge_bare
+//	behaviour: a bare bridge has nothing built on its deck
+//	ft:id=manufacture.bridge_bare.a_bare_bridge_has_nothing_built_on_its_deck
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABareBridgeHasNothingBuiltOnItsDeck(t *testing.T) {
 	bare, err := NewBareBridge(bareSeed, Irregularity{Value: 0.05}, shortSpan)
 	if err != nil {
@@ -41,6 +52,15 @@ func TestABareBridgeHasNothingBuiltOnItsDeck(t *testing.T) {
 }
 
 // Anti: a bridge made by NewBridge is not bare, and keeps its deck's width.
+//
+//	tests: bridge_bare
+//	behaviour: a bridge built on is not bare
+//	ft:id=manufacture.bridge_bare.a_bridge_built_on_is_not_bare
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABridgeBuiltOnIsNotBare(t *testing.T) {
 	built := bridgeOf(t, bareSeed, 0.05, shortSpan, 0)
 	if built.Bare ||
@@ -51,6 +71,15 @@ func TestABridgeBuiltOnIsNotBare(t *testing.T) {
 
 // A bare bridge has the culture's road width, and the same pylons as a
 // built one of its seed: they stand a half deck out, so they are nearer.
+//
+//	tests: bridge_bare
+//	behaviour: a bare bridge has the road width
+//	ft:id=manufacture.bridge_bare.a_bare_bridge_has_the_road_width
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABareBridgeHasTheRoadWidth(t *testing.T) {
 	bare, err := NewBareBridge(bareSeed, Irregularity{Value: 0.05}, shortSpan)
 	if err != nil {

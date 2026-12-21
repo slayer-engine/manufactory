@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -27,6 +29,15 @@ func dressedWebb(t *testing.T, raw []byte) looks {
 
 // Webb's mirrors are gold: a conductor that mirrors nearly all of red and
 // under half of blue face on, from gold's measured optical constants.
+//
+//	tests: spacecraft_webb_surfaces
+//	behaviour: webbs mirrors are gold
+//	ft:id=manufacture.spacecraft_webb_surfaces.webbs_mirrors_are_gold
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWebbsMirrorsAreGold(t *testing.T) {
 	dressed := dressedWebb(t, webbSurfacesRaw)
 	for name, where := range map[string]slot{"primary": spaceMirror,
@@ -46,6 +57,15 @@ func TestWebbsMirrorsAreGold(t *testing.T) {
 // Webb's sunshield is aluminium: a conductor that mirrors most of every
 // colour alike. It is the anti-test of the gold above: the same reading
 // that calls the mirror gold calls the shield not gold.
+//
+//	tests: spacecraft_webb_surfaces
+//	behaviour: webbs sunshield is aluminium
+//	ft:id=manufacture.spacecraft_webb_surfaces.webbs_sunshield_is_aluminium
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWebbsSunshieldIsAluminium(t *testing.T) {
 	look := dressedWebb(t, webbSurfacesRaw)[spaceFoil]
 	if look.Metal == nil {
@@ -61,6 +81,15 @@ func TestWebbsSunshieldIsAluminium(t *testing.T) {
 // What the file does not name keeps its picked look, and no other
 // spacecraft is touched: Webb's structure is no metal, and Hubble's
 // mirror, which has no surfaces file, is none either.
+//
+//	tests: spacecraft_webb_surfaces
+//	behaviour: only what webbs file names is redressed
+//	ft:id=manufacture.spacecraft_webb_surfaces.only_what_webbs_file_names_is_redressed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnlyWhatWebbsFileNamesIsRedressed(t *testing.T) {
 	dressed := dressedWebb(t, webbSurfacesRaw)
 	if dressed[spaceStructure].Metal != nil {
@@ -76,6 +105,15 @@ func TestOnlyWhatWebbsFileNamesIsRedressed(t *testing.T) {
 
 // A surfaces file that cannot be built is refused, by the name of what
 // is wrong with it.
+//
+//	tests: spacecraft_webb_surfaces
+//	behaviour: a webb surface that cannot be made is refused
+//	ft:id=manufacture.spacecraft_webb_surfaces.a_webb_surface_that_cannot_be_made_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWebbSurfaceThatCannotBeMadeIsRefused(t *testing.T) {
 	whole := string(webbSurfacesRaw)
 	refused := map[string]struct{ was, is, names string }{

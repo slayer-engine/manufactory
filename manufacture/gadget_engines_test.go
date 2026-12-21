@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestGadgetEnginesBuildTheirDistinctiveComponents
+//
+//	tests: gadget_engines
+//	behaviour: gadget engines build their distinctive components
+//	ft:id=manufacture.gadget_engines.gadget_engines_build_their_distinctive_components
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetEnginesBuildTheirDistinctiveComponents(t *testing.T) {
 	for _, specimen := range []struct {
 		kind, component string
@@ -65,6 +77,15 @@ func TestGadgetEnginesBuildTheirDistinctiveComponents(t *testing.T) {
 }
 
 // anti-test of TestGadgetEnginesBuildTheirDistinctiveComponents
+//
+//	tests: gadget_engines
+//	behaviour: gadget bounds check rejects a point beyond the floor
+//	ft:id=manufacture.gadget_engines.gadget_bounds_check_rejects_a_point_beyond_the_floor
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetBoundsCheckRejectsAPointBeyondTheFloor(t *testing.T) {
 	bounds := maths.Box{Min: maths.V(-1, 0, -1), Max: maths.V(1, 2, 1)}
 	if gadgetPointIn(maths.V(0, -0.01, 0), bounds) {

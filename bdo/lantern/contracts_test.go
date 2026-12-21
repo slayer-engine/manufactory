@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package lantern
 
 import (
@@ -12,6 +14,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 
+// TestLanternPlacesLayeredWornPanelsAndIndependentBeams
+//
+//	tests: contracts
+//	behaviour: lantern places layered worn panels and independent beams
+//	ft:id=bdo.lantern.contracts.lantern_places_layered_worn_panels_and_independent_beams
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLanternPlacesLayeredWornPanelsAndIndependentBeams(t *testing.T) {
 	clock := time.Second
 	polar := emit.Polar{Axis: maths.V(0, 1, 0), Width: .2, Soft: .1}
@@ -52,6 +64,16 @@ func TestLanternPlacesLayeredWornPanelsAndIndependentBeams(t *testing.T) {
 	}
 }
 
+// TestLanternDefaultsAndRefusesAnEmptyPanelMesh
+//
+//	tests: contracts
+//	behaviour: lantern defaults and refuses an empty panel mesh
+//	ft:id=bdo.lantern.contracts.lantern_defaults_and_refuses_an_empty_panel_mesh
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLanternDefaultsAndRefusesAnEmptyPanelMesh(t *testing.T) {
 	lamp := Lantern{Radius: 1, Orbits: 1, Panels: 3, Kelvin: 4800, Green: 1}
 	world := thing.NewWorld()
@@ -73,6 +95,16 @@ func TestLanternDefaultsAndRefusesAnEmptyPanelMesh(t *testing.T) {
 	}
 }
 
+// TestWornPanelHasSharedVerticesAndLessMetal
+//
+//	tests: contracts
+//	behaviour: worn panel has shared vertices and less metal
+//	ft:id=bdo.lantern.contracts.worn_panel_has_shared_vertices_and_less_metal
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWornPanelHasSharedVerticesAndLessMetal(t *testing.T) {
 	square := [4]maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(1, 1, 0), maths.V(0, 1, 0)}
 	points, faces := worn(square, maths.V(0, 0, 1), 17, 1)

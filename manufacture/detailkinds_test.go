@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -36,6 +38,16 @@ var detailKinds = []struct {
 		winnebagoRow{}.made},
 }
 
+// TestADetailKindAtTheDemoLevelHasMorePartsThanAtQuick
+//
+//	tests: detailkinds
+//	behaviour: a detail kind at the demo level has more parts than at quick
+//	ft:id=manufacture.detailkinds.a_detail_kind_at_the_demo_level_has_more_parts_than_at_quick
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADetailKindAtTheDemoLevelHasMorePartsThanAtQuick(t *testing.T) {
 	for _, kind := range detailKinds {
 		quick, err := kind.madeAt(sow(1), "quick")
@@ -53,6 +65,16 @@ func TestADetailKindAtTheDemoLevelHasMorePartsThanAtQuick(t *testing.T) {
 	}
 }
 
+// TestADetailKindAtQuickAndHullIsAsItWas
+//
+//	tests: detailkinds
+//	behaviour: a detail kind at quick and hull is as it was
+//	ft:id=manufacture.detailkinds.a_detail_kind_at_quick_and_hull_is_as_it_was
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADetailKindAtQuickAndHullIsAsItWas(t *testing.T) {
 	for _, kind := range detailKinds {
 		made, err := kind.made(sow(1))
@@ -74,6 +96,16 @@ func TestADetailKindAtQuickAndHullIsAsItWas(t *testing.T) {
 	}
 }
 
+// TestTheSameSeedMakesTheSamePartsAtTheDemoLevel
+//
+//	tests: detailkinds
+//	behaviour: the same seed makes the same parts at the demo level
+//	ft:id=manufacture.detailkinds.the_same_seed_makes_the_same_parts_at_the_demo_level
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameSeedMakesTheSamePartsAtTheDemoLevel(t *testing.T) {
 	for _, kind := range detailKinds {
 		first, err := kind.madeAt(sow(7), "demo")
@@ -92,6 +124,16 @@ func TestTheSameSeedMakesTheSamePartsAtTheDemoLevel(t *testing.T) {
 	}
 }
 
+// TestABivouacIsMadeAtEveryLevelAndHasMorePartsAtDemo
+//
+//	tests: detailkinds
+//	behaviour: a bivouac is made at every level and has more parts at demo
+//	ft:id=manufacture.detailkinds.a_bivouac_is_made_at_every_level_and_has_more_parts_at_demo
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABivouacIsMadeAtEveryLevelAndHasMorePartsAtDemo(t *testing.T) {
 	for number := uint64(1); number <= 6; number++ {
 		quick, err := bivouacRow{}.madeAt(sow(number), "quick")

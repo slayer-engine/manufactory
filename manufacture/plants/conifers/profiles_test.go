@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package conifers
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestSelectedProfilesAndSourcesAreIndependent
+//
+//	tests: profiles
+//	behaviour: selected profiles and sources are independent
+//	ft:id=manufacture.profiles.selected_profiles_and_sources_are_independent
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSelectedProfilesAndSourcesAreIndependent(t *testing.T) {
 	book, err := Read("conifers.yaml", Embedded(), func(string) float64 { return .4 }, 1e6)
 	if err != nil {

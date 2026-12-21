@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package ferns
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/manufactory/manufacture/branching"
 )
 
+// TestGrowthMakesFernAnatomyAndPreservesRefusals
+//
+//	tests: growth
+//	behaviour: growth makes fern anatomy and preserves refusals
+//	ft:id=manufacture.growth.growth_makes_fern_anatomy_and_preserves_refusals
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGrowthMakesFernAnatomyAndPreservesRefusals(t *testing.T) {
 	grown, err := Growth(5, 9, 8, 13, specimen().Anatomy)
 	if err != nil {

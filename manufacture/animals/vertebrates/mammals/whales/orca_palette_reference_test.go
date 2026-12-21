@@ -1,5 +1,7 @@
 //go:build darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package whales
 
 import (
@@ -16,6 +18,15 @@ import (
 // material and texture, before the palette moved into the whale profile.
 // Taken again 2026-12-08 at 33fc88797: the mouth closed over its teeth
 // (ddf12ab99) and the lips became a black seam (38c3f5fc3), by design.
+//
+//	tests: orca_palette_reference
+//	behaviour: orca palette keeps historical material and texture
+//	ft:id=manufacture.orca_palette_reference.orca_palette_keeps_historical_material_and_texture
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaPaletteKeepsHistoricalMaterialAndTexture(t *testing.T) {
 	profile, ok := Default().Get("orca")
 	if !ok {

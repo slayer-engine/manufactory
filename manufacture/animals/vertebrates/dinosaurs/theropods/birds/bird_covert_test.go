@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package birds
 
 import (
@@ -28,6 +30,15 @@ func birdArmFeathers(m birdMeasures) []string {
 // TestEveryBirdHasALesserCovertOverEachFlightFeatherOfTheArm: a bird has
 // one for each secondary and each tertial on each side, so
 // 2 x (secondaries + 4) of them, the secondaries coming from its row.
+//
+//	tests: bird_covert
+//	behaviour: every bird has a lesser covert over each flight feather of the arm
+//	ft:id=manufacture.bird_covert.every_bird_has_a_lesser_covert_over_each_flight_feather_of_the_arm
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryBirdHasALesserCovertOverEachFlightFeatherOfTheArm(
 	t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
@@ -50,6 +61,15 @@ func TestEveryBirdHasALesserCovertOverEachFlightFeatherOfTheArm(
 // covert is the third row, so its root is lifted 3 x .004 of the bird's
 // length above its flight feather's root and forward of it twice that;
 // it is .18 of the flight feather's length and points the same way.
+//
+//	tests: bird_covert
+//	behaviour: a birds lesser covert lies over its flight feather
+//	ft:id=manufacture.bird_covert.a_birds_lesser_covert_lies_over_its_flight_feather
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsLesserCovertLiesOverItsFlightFeather(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		lift := birdLesserRow * birdCovertLift * body.measures.length
@@ -82,6 +102,15 @@ func TestABirdsLesserCovertLiesOverItsFlightFeather(t *testing.T) {
 // ulna and a tertial's on the humerus, and its root lies between that
 // bone's ends across the bird. None is on the hand, so none is rooted
 // further out than the wrist.
+//
+//	tests: bird_covert
+//	behaviour: a birds lesser covert is on the bone of the arm
+//	ft:id=manufacture.bird_covert.a_birds_lesser_covert_is_on_the_bone_of_the_arm
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsLesserCovertIsOnTheBoneOfTheArm(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		for _, side := range birdSides {
@@ -117,6 +146,15 @@ func TestABirdsLesserCovertIsOnTheBoneOfTheArm(t *testing.T) {
 // median, then the lesser, which is the shortest and lies furthest
 // forward: lengths .55, .32 and .18 of the feather's, and roots 1, 2 and
 // 3 lifts above it.
+//
+//	tests: bird_covert
+//	behaviour: a birds rows of coverts grow smaller and further forward
+//	ft:id=manufacture.bird_covert.a_birds_rows_of_coverts_grow_smaller_and_further_forward
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsRowsOfCovertsGrowSmallerAndFurtherForward(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		rows := []string{"", birdGreater + "-", birdMedian + "-",
@@ -144,6 +182,15 @@ func TestABirdsRowsOfCovertsGrowSmallerAndFurtherForward(t *testing.T) {
 // TestABirdsLesserCovertsFollowTheRowsSecondaries is an anti-test: the count is
 // not fixed. A bird of nine secondaries has 2 x (9 + 4) = 26, one of
 // eleven has 2 x (11 + 4) = 30.
+//
+//	tests: bird_covert
+//	behaviour: a birds lesser coverts follow the rows secondaries
+//	ft:id=manufacture.bird_covert.a_birds_lesser_coverts_follow_the_rows_secondaries
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsLesserCovertsFollowTheRowsSecondaries(t *testing.T) {
 	for secondaries, want := range map[float64]int{9: 26, 11: 30} {
 		body := birdWorkedUp(t, "grey-heron", "secondaries", secondaries)
@@ -155,6 +202,15 @@ func TestABirdsLesserCovertsFollowTheRowsSecondaries(t *testing.T) {
 }
 
 // TestEveryBirdHasItsScapulars: six to a side, twelve in all.
+//
+//	tests: bird_covert
+//	behaviour: every bird has its scapulars
+//	ft:id=manufacture.bird_covert.every_bird_has_its_scapulars
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryBirdHasItsScapulars(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		want := 2 * birdScapulars
@@ -167,6 +223,15 @@ func TestEveryBirdHasItsScapulars(t *testing.T) {
 // TestABirdsScapularIsRootedAlongTheShoulderBlade works the root by hand: the
 // i-th of six is i/5 of the way from the blade's head to its tail, and
 // lifted .004 of the bird's length so it lies on the skin, not in it.
+//
+//	tests: bird_covert
+//	behaviour: a birds scapular is rooted along the shoulder blade
+//	ft:id=manufacture.bird_covert.a_birds_scapular_is_rooted_along_the_shoulder_blade
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsScapularIsRootedAlongTheShoulderBlade(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		lift := maths.V(0, birdCovertLift*body.measures.length, 0)
@@ -195,6 +260,15 @@ func TestABirdsScapularIsRootedAlongTheShoulderBlade(t *testing.T) {
 // tip lies no further out across the bird than the shoulder: the
 // shoulder's out share, .8 of the trunk's half width, so none reaches over
 // the wing.
+//
+//	tests: bird_covert
+//	behaviour: a birds scapular lies back over the back and not off the body
+//	ft:id=manufacture.bird_covert.a_birds_scapular_lies_back_over_the_back_and_not_off_the_body
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsScapularLiesBackOverTheBackAndNotOffTheBody(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		m := body.measures
@@ -223,6 +297,15 @@ func TestABirdsScapularLiesBackOverTheBackAndNotOffTheBody(t *testing.T) {
 
 // TestABirdsScapularsAreColouredAsTheBackAndCovertsAsTheWing: the scapulars are
 // the back's feathers and a lesser covert is the wing's.
+//
+//	tests: bird_covert
+//	behaviour: a birds scapulars are coloured as the back and coverts as the wing
+//	ft:id=manufacture.bird_covert.a_birds_scapulars_are_coloured_as_the_back_and_coverts_as_the_wing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsScapularsAreColouredAsTheBackAndCovertsAsTheWing(t *testing.T) {
 	if got := birdRegionOf(birdScapular); got != "back" {
 		t.Errorf("scapular coloured as %s", got)
@@ -233,6 +316,15 @@ func TestABirdsScapularsAreColouredAsTheBackAndCovertsAsTheWing(t *testing.T) {
 }
 
 // TestNoBirdCovertOrScapularIsASpeck: each has some size along every axis.
+//
+//	tests: bird_covert
+//	behaviour: no bird covert or scapular is a speck
+//	ft:id=manufacture.bird_covert.no_bird_covert_or_scapular_is_a_speck
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoBirdCovertOrScapularIsASpeck(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(body.pose(Bones))

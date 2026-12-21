@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -48,6 +50,15 @@ func veneraDrawn(made good) map[slot]int {
 // it draws, counting every instance, are the faces of its parts: nothing
 // was dropped to fit the limit. The demo flattens under the limit, and
 // the faces stored, before and after, are written to the log.
+//
+//	tests: venera_groups
+//	behaviour: the venera lander keeps every face at every detail
+//	ft:id=manufacture.venera_groups.the_venera_lander_keeps_every_face_at_every_detail
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheVeneraLanderKeepsEveryFaceAtEveryDetail(t *testing.T) {
 	for _, detail := range veneraDetails {
 		before := map[slot]int{}
@@ -81,6 +92,15 @@ func TestTheVeneraLanderKeepsEveryFaceAtEveryDetail(t *testing.T) {
 // The demo is the detail that was too fine to flatten: its parts hold
 // more than the limit, and shared, its flattened faces are under it and
 // its stored faces are fewer than its drawn ones.
+//
+//	tests: venera_groups
+//	behaviour: the venera demo flattens only because its repeats are shared
+//	ft:id=manufacture.venera_groups.the_venera_demo_flattens_only_because_its_repeats_are_shared
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheVeneraDemoFlattensOnlyBecauseItsRepeatsAreShared(t *testing.T) {
 	total := 0
 	for _, piece := range veneraStood("demo") {
@@ -108,6 +128,15 @@ func TestTheVeneraDemoFlattensOnlyBecauseItsRepeatsAreShared(t *testing.T) {
 // and shaded smooth, and a look of one part has nothing to share: the
 // ring, the module and the aerial are never groups, and every group is a
 // look of more than one part.
+//
+//	tests: venera_groups
+//	behaviour: the venera lander shares only flat repeats
+//	ft:id=manufacture.venera_groups.the_venera_lander_shares_only_flat_repeats
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheVeneraLanderSharesOnlyFlatRepeats(t *testing.T) {
 	for _, detail := range veneraDetails {
 		made := veneraMadeAt(t, detail)
@@ -140,6 +169,15 @@ func TestTheVeneraLanderSharesOnlyFlatRepeats(t *testing.T) {
 // its box, and the box is no bigger than the instance boxes around them
 // need. A group's box is the box of each member's turned box, so it may be
 // looser than the parts', never tighter.
+//
+//	tests: venera_groups
+//	behaviour: the venera shared looks hold where their parts did
+//	ft:id=manufacture.venera_groups.the_venera_shared_looks_hold_where_their_parts_did
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheVeneraSharedLooksHoldWhereTheirPartsDid(t *testing.T) {
 	made := veneraMadeAt(t, "quick")
 	for of, group := range made.groups {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -62,6 +64,15 @@ func fittingsAt(array solarArray, side float64) int {
 // reaches the .3225 m a fitting centred on the barrel's end would. The
 // fitting at the yoke's root is on the middle and reaches half of three
 // of the yoke's .02 m radii, .03 m.
+//
+//	tests: solar_array_span
+//	behaviour: a hinge fitting stands inside the panels side
+//	ft:id=manufacture.solar_array_span.a_hinge_fitting_stands_inside_the_panels_side
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHingeFittingStandsInsideThePanelsSide(t *testing.T) {
 	const side, past, root, hinges = .3, .3225, .03, 4
 	array := smallSolarArray()
@@ -79,6 +90,15 @@ func TestAHingeFittingStandsInsideThePanelsSide(t *testing.T) {
 
 // Anti-test: the fittings follow the panels and not a fixed place. A panel
 // a metre across the run has its four at .5 m and none at .3 m.
+//
+//	tests: solar_array_span
+//	behaviour: hinge fittings follow the width of the panels
+//	ft:id=manufacture.solar_array_span.hinge_fittings_follow_the_width_of_the_panels
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHingeFittingsFollowTheWidthOfThePanels(t *testing.T) {
 	const side, narrow, hinges = .5, .3, 4
 	array := smallSolarArray()
@@ -98,6 +118,15 @@ func TestHingeFittingsFollowTheWidthOfThePanels(t *testing.T) {
 // along the run and .035 m across it, the rail is .6 of the less, .021 m,
 // and the frame stands proud by a tenth of that, .0021 m. The array as
 // it is has its frame at 2.1521 m, and pulled in it ends at 2.15 m.
+//
+//	tests: solar_array_span
+//	behaviour: a pulled in array ends at its span
+//	ft:id=manufacture.solar_array_span.a_pulled_in_array_ends_at_its_span
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPulledInArrayEndsAtItsSpan(t *testing.T) {
 	const span, proud = 2.15, .0021
 	array := smallSolarArray()

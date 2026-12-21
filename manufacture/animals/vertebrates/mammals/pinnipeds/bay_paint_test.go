@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestBaySealRetainsOriginalPaint
+//
+//	tests: bay_paint
+//	behaviour: bay seal retains original paint
+//	ft:id=manufacture.bay_paint.bay_seal_retains_original_paint
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBaySealRetainsOriginalPaint(t *testing.T) {
 	result, err := Bay()
 	if err != nil {

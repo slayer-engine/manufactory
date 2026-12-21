@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -31,6 +33,16 @@ func mustChoose(t *testing.T, name string) float64 {
 	return value
 }
 
+// TestAYurtIsAWallARoofACrownAndADoorEachOfItsRole
+//
+//	tests: yurt
+//	behaviour: a yurt is a wall a roof a crown and a door each of its role
+//	ft:id=manufacture.yurt.a_yurt_is_a_wall_a_roof_a_crown_and_a_door_each_of_its_role
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAYurtIsAWallARoofACrownAndADoorEachOfItsRole(t *testing.T) {
 	design, err := yurt()
 	if err != nil {
@@ -55,6 +67,16 @@ func TestAYurtIsAWallARoofACrownAndADoorEachOfItsRole(t *testing.T) {
 	}
 }
 
+// TestAYurtsSizesAreTheDatas
+//
+//	tests: yurt
+//	behaviour: a yurts sizes are the datas
+//	ft:id=manufacture.yurt.a_yurts_sizes_are_the_datas
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAYurtsSizesAreTheDatas(t *testing.T) {
 	design, _ := yurt()
 	drawn, err := design.Rendered("demo")
@@ -76,6 +98,16 @@ func TestAYurtsSizesAreTheDatas(t *testing.T) {
 	}
 }
 
+// TestTheDoorStandsOnTheWallFacingSouth
+//
+//	tests: yurt
+//	behaviour: the door stands on the wall facing south
+//	ft:id=manufacture.yurt.the_door_stands_on_the_wall_facing_south
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheDoorStandsOnTheWallFacingSouth(t *testing.T) {
 	design, _ := yurt()
 	drawn, err := design.Rendered("quick")
@@ -99,6 +131,16 @@ func TestTheDoorStandsOnTheWallFacingSouth(t *testing.T) {
 	}
 }
 
+// TestTheFeltIsOpaqueDiffuseCloth
+//
+//	tests: yurt
+//	behaviour: the felt is opaque diffuse cloth
+//	ft:id=manufacture.yurt.the_felt_is_opaque_diffuse_cloth
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheFeltIsOpaqueDiffuseCloth(t *testing.T) {
 	felt, err := material(roleCover)
 	if err != nil {
@@ -109,6 +151,16 @@ func TestTheFeltIsOpaqueDiffuseCloth(t *testing.T) {
 	}
 }
 
+// TestAMaterialIsTheSameEachTimeItIsAskedFor
+//
+//	tests: yurt
+//	behaviour: a material is the same each time it is asked for
+//	ft:id=manufacture.yurt.a_material_is_the_same_each_time_it_is_asked_for
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAMaterialIsTheSameEachTimeItIsAskedFor(t *testing.T) {
 	one, _ := material(roleCover)
 	other, _ := material(roleCover)
@@ -117,12 +169,32 @@ func TestAMaterialIsTheSameEachTimeItIsAskedFor(t *testing.T) {
 	}
 }
 
+// TestARoleNothingIsMadeOfIsRefused
+//
+//	tests: yurt
+//	behaviour: a role nothing is made of is refused
+//	ft:id=manufacture.yurt.a_role_nothing_is_made_of_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARoleNothingIsMadeOfIsRefused(t *testing.T) {
 	if _, err := material("thatch"); err == nil {
 		t.Error("a role with no data had a material")
 	}
 }
 
+// TestDataThatIsNotWholeIsRefused
+//
+//	tests: yurt
+//	behaviour: data that is not whole is refused
+//	ft:id=manufacture.yurt.data_that_is_not_whole_is_refused
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDataThatIsNotWholeIsRefused(t *testing.T) {
 	const provenance = "  kind: picked\n  by: test\n"
 	for name, raw := range map[string]string{
@@ -139,6 +211,16 @@ func TestDataThatIsNotWholeIsRefused(t *testing.T) {
 	}
 }
 
+// TestARoleWithoutAGlossIsRefused
+//
+//	tests: yurt
+//	behaviour: a role without a gloss is refused
+//	ft:id=manufacture.yurt.a_role_without_a_gloss_is_refused
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARoleWithoutAGlossIsRefused(t *testing.T) {
 	const red = "numbers:\n- name: cover-red\n  value: 0.5\n  says: red\n" +
 		"  kind: picked\n  by: test\n"
@@ -151,6 +233,16 @@ func TestARoleWithoutAGlossIsRefused(t *testing.T) {
 	}
 }
 
+// TestADesignWithAnElementThatFailsFails
+//
+//	tests: yurt
+//	behaviour: a design with an element that fails fails
+//	ft:id=manufacture.yurt.a_design_with_an_element_that_fails_fails
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADesignWithAnElementThatFailsFails(t *testing.T) {
 	design := Design{Name: "bare", Elements: []placedElement{{Element: door{}}}}
 	if _, err := design.Rendered("quick"); err == nil {
@@ -158,6 +250,16 @@ func TestADesignWithAnElementThatFailsFails(t *testing.T) {
 	}
 }
 
+// TestADesignWithAMassOfNoRoleFails
+//
+//	tests: yurt
+//	behaviour: a design with a mass of no role fails
+//	ft:id=manufacture.yurt.a_design_with_a_mass_of_no_role_fails
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADesignWithAMassOfNoRoleFails(t *testing.T) {
 	design := Design{Name: "bare", Massing: []mass{{Name: "slab",
 		Form: Box{1, 1, 1}, Role: "thatch"}}}

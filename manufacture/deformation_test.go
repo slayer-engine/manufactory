@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -23,6 +25,16 @@ func (maker movingPartMaker) madeAtTime(_ seed, _ string, _ time.Duration) (good
 	return (good{native: maker.source}).placed(maths.Subspace{Origin: maths.V(0, 3, 0)})
 }
 
+// TestDeformingPartMotionSurvivesPlacementAndReplays
+//
+//	tests: deformation
+//	behaviour: deforming part motion survives placement and replays
+//	ft:id=manufacture.deformation.deforming_part_motion_survives_placement_and_replays
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDeformingPartMotionSurvivesPlacementAndReplays(t *testing.T) {
 	source := []thing.Thing{{Shape: shape.Sphere{Radius: 1}, Motion: testPartMotion{}}}
 	row := kind{name: "moving part", how: movingPartMaker{source: source}}
@@ -55,6 +67,16 @@ func (maker timedTestMaker) madeAtTime(_ seed, _ string, at time.Duration) (good
 	return good{}, nil
 }
 
+// TestDeformingKindIsOptInAndReceivesAbsoluteTime
+//
+//	tests: deformation
+//	behaviour: deforming kind is opt in and receives absolute time
+//	ft:id=manufacture.deformation.deforming_kind_is_opt_in_and_receives_absolute_time
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDeformingKindIsOptInAndReceivesAbsoluteTime(t *testing.T) {
 	var calls []time.Duration
 	row := kind{name: "timed test", how: timedTestMaker{calls: &calls}}

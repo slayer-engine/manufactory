@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestHelixMeshGradeAndSupport
+//
+//	tests: composition_helix
+//	behaviour: helix mesh grade and support
+//	ft:id=manufacture.composition_helix.helix_mesh_grade_and_support
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHelixMeshGradeAndSupport(t *testing.T) {
 	p := CompositionPart{ID: "spiral", Type: "helix", Centre: [3]float64{0, 0, 0}, Radius: 100, Turns: 1, Rise: 20, Width: 4, Thickness: 1, Clearance: 3, Segments: 64, FromSupport: "low", ToSupport: "high"}
 	a, b := p.helixPoint(0, 0), p.helixPoint(1, 0)
@@ -49,6 +61,16 @@ func TestHelixMeshGradeAndSupport(t *testing.T) {
 	}
 }
 
+// TestHelixRejectsBadParametersAndChecksBothDirections
+//
+//	tests: composition_helix
+//	behaviour: helix rejects bad parameters and checks both directions
+//	ft:id=manufacture.composition_helix.helix_rejects_bad_parameters_and_checks_both_directions
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHelixRejectsBadParametersAndChecksBothDirections(t *testing.T) {
 	p := CompositionPart{ID: "spiral", Type: "helix", Centre: [3]float64{0, 1, 0}, Radius: 100, Turns: -1, Rise: 20, Width: 4, Thickness: 1, Clearance: 3, Segments: 64}
 	if err := p.helixCheck(); err != nil {
@@ -68,6 +90,16 @@ func TestHelixRejectsBadParametersAndChecksBothDirections(t *testing.T) {
 	}
 }
 
+// TestRoadJoinNeedsAlignedWidth
+//
+//	tests: composition_helix
+//	behaviour: road join needs aligned width
+//	ft:id=manufacture.composition_helix.road_join_needs_aligned_width
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoadJoinNeedsAlignedWidth(t *testing.T) {
 	c := simpleComposition()
 	c.Roads[0].To = [3]float64{5, 16, 1}
@@ -78,6 +110,16 @@ func TestRoadJoinNeedsAlignedWidth(t *testing.T) {
 	}
 }
 
+// TestHelixRequiresTurnAlignedTessellation
+//
+//	tests: composition_helix
+//	behaviour: helix requires turn aligned tessellation
+//	ft:id=manufacture.composition_helix.helix_requires_turn_aligned_tessellation
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHelixRequiresTurnAlignedTessellation(t *testing.T) {
 	p := CompositionPart{ID: "spiral", Type: "helix", Centre: [3]float64{0, 1, 0}, Radius: 100, Turns: 1.5, Rise: 30, Width: 4, Thickness: 1, Clearance: 3, Segments: 65}
 	if err := p.helixCheck(); err == nil {
@@ -89,6 +131,16 @@ func TestHelixRequiresTurnAlignedTessellation(t *testing.T) {
 	}
 }
 
+// TestRoadJoinChecksActualEdgeCoordinates
+//
+//	tests: composition_helix
+//	behaviour: road join checks actual edge coordinates
+//	ft:id=manufacture.composition_helix.road_join_checks_actual_edge_coordinates
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoadJoinChecksActualEdgeCoordinates(t *testing.T) {
 	c := Composition{Version: 1, Name: "wide", Parts: []CompositionPart{{ID: "deck", Type: "deck", At: [3]float64{-1, 0, -2000}, Size: [3]float64{4000, 1, 4000}, Ground: true}}}
 	c.Roads = []CompositionRoad{{ID: "a", Type: "straight", On: "deck", From: [3]float64{0, 1, 0}, To: [3]float64{100, 1, 0}, Width: 1000, Next: "b"}, {ID: "b", Type: "straight", On: "deck", From: [3]float64{100, 1, 0}, To: [3]float64{200, 1, .001}, Width: 1000}}
@@ -101,6 +153,16 @@ func TestRoadJoinChecksActualEdgeCoordinates(t *testing.T) {
 	}
 }
 
+// TestHelixBoundedCoordinatesAndClearanceMargin
+//
+//	tests: composition_helix
+//	behaviour: helix bounded coordinates and clearance margin
+//	ft:id=manufacture.composition_helix.helix_bounded_coordinates_and_clearance_margin
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHelixBoundedCoordinatesAndClearanceMargin(t *testing.T) {
 	p := CompositionPart{ID: "bound", Type: "helix", Centre: [3]float64{999898, 0, 0}, Radius: 100, Turns: 1, Rise: 20, Width: 4, Thickness: 1, Clearance: 3, Segments: 64}
 	if err := p.helixCheck(); err != nil {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -60,6 +62,15 @@ func laidAlong(t *testing.T, line [][2]float64, right bool, item Item,
 // Terraces on the left of a line that runs north stand with their fronts
 // to the east, which is to the water, their back corners behind the line
 // of fronts, and run north end to end with a gap between.
+//
+//	tests: frontage
+//	behaviour: terraces on the left face the water and run along the line
+//	ft:id=manufacture.frontage.terraces_on_the_left_face_the_water_and_run_along_the_line
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTerracesOnTheLeftFaceTheWaterAndRunAlongTheLine(t *testing.T) {
 	laid := laidAlong(t, aStraightLine(), false, terraced(), 0)
 	if len(laid.Sites) != 4 {
@@ -83,6 +94,15 @@ func TestTerracesOnTheLeftFaceTheWaterAndRunAlongTheLine(t *testing.T) {
 // Terraces on the right of the same line stand east of it, face west, and
 // run south from the north end, since a run extends to the left of
 // someone looking along its front.
+//
+//	tests: frontage
+//	behaviour: terraces on the right face west and run south
+//	ft:id=manufacture.frontage.terraces_on_the_right_face_west_and_run_south
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTerracesOnTheRightFaceWestAndRunSouth(t *testing.T) {
 	laid := laidAlong(t, aStraightLine(), true, terraced(), 0)
 	if len(laid.Sites) != 4 {
@@ -103,6 +123,15 @@ func TestTerracesOnTheRightFaceWestAndRunSouth(t *testing.T) {
 }
 
 // Most stops the laying, and the runs it lays are the first.
+//
+//	tests: frontage
+//	behaviour: frontage stops at most
+//	ft:id=manufacture.frontage.frontage_stops_at_most
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageStopsAtMost(t *testing.T) {
 	laid := laidAlong(t, aStraightLine(), false, terraced(), 2)
 	if len(laid.Sites) != 2 {
@@ -112,6 +141,15 @@ func TestFrontageStopsAtMost(t *testing.T) {
 
 // Items at a spacing stand at the middle of their stretches, and are not
 // faced unless their data turns them.
+//
+//	tests: frontage
+//	behaviour: items at a spacing stand at the middle of their stretches
+//	ft:id=manufacture.frontage.items_at_a_spacing_stand_at_the_middle_of_their_stretches
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestItemsAtASpacingStandAtTheMiddleOfTheirStretches(t *testing.T) {
 	laid := laidAlong(t, aStraightLine(), false, treed(), 0)
 	least := frontGap / 2
@@ -131,6 +169,15 @@ func TestItemsAtASpacingStandAtTheMiddleOfTheirStretches(t *testing.T) {
 
 // An item turned by its data looks that far from the line's direction:
 // half a turn from north is south, so a boat's bow is north.
+//
+//	tests: frontage
+//	behaviour: an item turned by its data looks that far from the line
+//	ft:id=manufacture.frontage.an_item_turned_by_its_data_looks_that_far_from_the_line
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnItemTurnedByItsDataLooksThatFarFromTheLine(t *testing.T) {
 	item := treed()
 	item.Turned, item.Turn = true, frontTurnAround
@@ -144,6 +191,15 @@ func TestAnItemTurnedByItsDataLooksThatFarFromTheLine(t *testing.T) {
 // At a bend the runs stop short of the corner on the inside by the depth
 // of a run times the tangent of half the turn, so that two rows do not
 // overlap there, and by half a gap on the outside.
+//
+//	tests: frontage
+//	behaviour: runs stop short of an inside corner
+//	ft:id=manufacture.frontage.runs_stop_short_of_an_inside_corner
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRunsStopShortOfAnInsideCorner(t *testing.T) {
 	bentLine := aBentLine()
 	terrace := terraced()
@@ -162,6 +218,15 @@ func TestRunsStopShortOfAnInsideCorner(t *testing.T) {
 // On the outside of a bend a run stops short of the corner by half a gap
 // and no more: the turn is away from the houses and takes none of their
 // depth.
+//
+//	tests: frontage
+//	behaviour: runs stop short of an outside corner by half a gap
+//	ft:id=manufacture.frontage.runs_stop_short_of_an_outside_corner_by_half_a_gap
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRunsStopShortOfAnOutsideCornerByHalfAGap(t *testing.T) {
 	outsideLine := aBentLine()
 	outsideTerrace := terraced()
@@ -192,6 +257,15 @@ func firstFacing(t *testing.T, laid Laid, bearing float64) Site {
 
 // No two runs of a bend lay over each other: a run's four corners are not
 // inside any run laid before it.
+//
+//	tests: frontage
+//	behaviour: runs of a bend never overlap
+//	ft:id=manufacture.frontage.runs_of_a_bend_never_overlap
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRunsOfABendNeverOverlap(t *testing.T) {
 	for _, right := range []bool{false, true} {
 		laid := laidAlong(t, aBentLine(), right, terraced(), 0)
@@ -246,6 +320,15 @@ func crossing(corner []point, other Site) bool {
 }
 
 // Anti-test: a frontage with no line to stand along is refused.
+//
+//	tests: frontage
+//	behaviour: frontage with no line is refused
+//	ft:id=manufacture.frontage.frontage_with_no_line_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageWithNoLineIsRefused(t *testing.T) {
 	_, err := frontage{}.Sites(Ground{}, terraced(), 1, 0)
 	if err == nil || !strings.Contains(err.Error(), "line of a channel") {
@@ -255,6 +338,15 @@ func TestFrontageWithNoLineIsRefused(t *testing.T) {
 
 // Anti-test: an item that gives neither a run nor a spacing is refused,
 // naming its kind.
+//
+//	tests: frontage
+//	behaviour: frontage of an item with no room is refused
+//	ft:id=manufacture.frontage.frontage_of_an_item_with_no_room_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageOfAnItemWithNoRoomIsRefused(t *testing.T) {
 	along := FrontageAlong(aStraightLine(), frontOffset, false, frontGap)
 	_, err := frontage{}.Sites(OnFrontage(along), Item{Kind: "stone"}, 1, 0)
@@ -265,6 +357,15 @@ func TestFrontageOfAnItemWithNoRoomIsRefused(t *testing.T) {
 
 // Anti-test: a line of one point, a line that stays at a point, a line that
 // turns back on itself and a gap below nought are each refused.
+//
+//	tests: frontage
+//	behaviour: frontage of a bad line is refused
+//	ft:id=manufacture.frontage.frontage_of_a_bad_line_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageOfABadLineIsRefused(t *testing.T) {
 	for name, row := range map[string]struct {
 		line [][2]float64
@@ -289,6 +390,15 @@ func TestFrontageOfABadLineIsRefused(t *testing.T) {
 // Anti-test: an offset of nought or below, which carries the line of fronts
 // to the middle of the channel or past it and turns the sides about, is
 // refused.
+//
+//	tests: frontage
+//	behaviour: frontage with no offset to a side is refused
+//	ft:id=manufacture.frontage.frontage_with_no_offset_to_a_side_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageWithNoOffsetToASideIsRefused(t *testing.T) {
 	for _, offset := range []float64{0, -frontOffset} {
 		along := FrontageAlong(aStraightLine(), offset, false, frontGap)
@@ -301,6 +411,15 @@ func TestFrontageWithNoOffsetToASideIsRefused(t *testing.T) {
 
 // Anti-test: a run longer than every reach is not laid, and a run whose
 // size cannot be drawn ends the laying with the reason.
+//
+//	tests: frontage
+//	behaviour: frontage lays no run that does not fit
+//	ft:id=manufacture.frontage.frontage_lays_no_run_that_does_not_fit
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageLaysNoRunThatDoesNotFit(t *testing.T) {
 	long := terraced()
 	long.Run = func(int) (Run, error) {
@@ -319,6 +438,15 @@ func TestFrontageLaysNoRunThatDoesNotFit(t *testing.T) {
 }
 
 // The habit is named, and its name is one a stand may give.
+//
+//	tests: frontage
+//	behaviour: frontage is a habit by name
+//	ft:id=manufacture.frontage.frontage_is_a_habit_by_name
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFrontageIsAHabitByName(t *testing.T) {
 	habit, err := HabitNamed(HabitFrontage)
 	if err != nil {
@@ -330,6 +458,15 @@ func TestFrontageIsAHabitByName(t *testing.T) {
 }
 
 // The data gives trees and boats the room a frontage lays them in.
+//
+//	tests: frontage
+//	behaviour: the data gives trees and boats their spacing
+//	ft:id=manufacture.frontage.the_data_gives_trees_and_boats_their_spacing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheDataGivesTreesAndBoatsTheirSpacing(t *testing.T) {
 	for _, kind := range []string{"alder", "poplar", "sampan-at-anchor",
 		"fishing-boat-at-anchor", "ferry-at-anchor"} {

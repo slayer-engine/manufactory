@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -25,6 +27,15 @@ var floorBoard = mechanismSolid{Kind: "box", Finish: "oiled-oak",
 // its rings averaging to that colour, and its source cited. Oiled oak is
 // darker and warmer than unfinished, as the paper found. The anti-test:
 // the old picked Oak swatch is not unfinished oak's measured colour.
+//
+//	tests: gadget_mechanism_wood
+//	behaviour: wood finishes match their cited colours
+//	ft:id=manufacture.gadget_mechanism_wood.wood_finishes_match_their_cited_colours
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWoodFinishesMatchTheirCitedColours(t *testing.T) {
 	cited := map[string][3]float64{
 		"oak":         {63.3, 8.03, 23.42},
@@ -67,6 +78,15 @@ func lightNear(a, b maths.Light) bool {
 // deviation, the deviation of all of them near it, and the same boards
 // from the same seed. The hall's floor, made, is boards of many tones,
 // the same twice. The anti-test: weathered oak, with no spread, is one.
+//
+//	tests: gadget_mechanism_wood
+//	behaviour: boards vary within their spread by seed
+//	ft:id=manufacture.gadget_mechanism_wood.boards_vary_within_their_spread_by_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBoardsVaryWithinTheirSpreadBySeed(t *testing.T) {
 	oiled := oaks["oiled-oak"]
 	var sum, squares float64
@@ -143,6 +163,15 @@ func hallFloorTones(t *testing.T) int {
 // share of the black glass of index 1.567, ISO 2813's. The anti-test:
 // unfinished oak, a share of Schlick's mirror, mirrors less at a glance
 // and more face on.
+//
+//	tests: gadget_mechanism_wood
+//	behaviour: oiled floor mirrors more at a glance
+//	ft:id=manufacture.gadget_mechanism_wood.oiled_floor_mirrors_more_at_a_glance
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOiledFloorMirrorsMoreAtAGlance(t *testing.T) {
 	oiled := oaks["oiled-oak"].board(sow(1), 0).sawn(floorBoard)
 	glance, facing := math.Cos(85*maths.Degree), 1.0

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"testing"
 )
 
+// TestHarborSealStudiesMakeTheWholeAnimal
+//
+//	tests: harbor_seal_anatomy
+//	behaviour: harbor seal studies make the whole animal
+//	ft:id=manufacture.harbor_seal_anatomy.harbor_seal_studies_make_the_whole_animal
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHarborSealStudiesMakeTheWholeAnimal(t *testing.T) {
 	for _, name := range []string{"harbor-seal", "harbor-seal-dry"} {
 		kind, err := referencePinnipedKind(name)
@@ -44,6 +56,15 @@ func TestHarborSealStudiesMakeTheWholeAnimal(t *testing.T) {
 // Both looks are made at the seeds the catalogue and the set tests draw
 // from, not only the one above: a nostril shut as far as a look can shut it
 // is a ring the mesh takes, at every seed.
+//
+//	tests: harbor_seal_anatomy
+//	behaviour: a shut harbor seal is made at every seed
+//	ft:id=manufacture.harbor_seal_anatomy.a_shut_harbor_seal_is_made_at_every_seed
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAShutHarborSealIsMadeAtEverySeed(t *testing.T) {
 	for _, name := range []string{"harbor-seal", "harbor-seal-dry"} {
 		kind, err := referencePinnipedKind(name)

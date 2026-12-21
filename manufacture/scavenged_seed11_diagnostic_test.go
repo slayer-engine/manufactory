@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"testing"
 )
 
+// TestScavengedClusterSeed11ProducesSceneMeshes
+//
+//	tests: scavenged_seed11_diagnostic
+//	behaviour: scavenged cluster seed11 produces scene meshes
+//	ft:id=manufacture.scavenged_seed11_diagnostic.scavenged_cluster_seed11_produces_scene_meshes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestScavengedClusterSeed11ProducesSceneMeshes(t *testing.T) {
 	for _, detail := range []string{"hull", "quick", "demo"} {
 		t.Run(detail, func(t *testing.T) {

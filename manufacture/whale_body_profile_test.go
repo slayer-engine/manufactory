@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -13,6 +15,15 @@ import (
 // source bytes and while both are used concurrently. Compare real animated
 // geometry as well as bone construction; a changed but unused station is
 // not a successful profile.
+//
+//	tests: whale_body_profile
+//	behaviour: whale body profiles are independent snapshots
+//	ft:id=manufacture.whale_body_profile.whale_body_profiles_are_independent_snapshots
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhaleBodyProfilesAreIndependentSnapshots(t *testing.T) {
 	old := []byte("[0.70, 0.610, 0.560, 0.030]")
 	wide := []byte("[0.70, 0.610, 0.600, 0.030]")
@@ -103,6 +114,16 @@ func TestWhaleBodyProfilesAreIndependentSnapshots(t *testing.T) {
 	}
 }
 
+// TestWhaleBodyStationsRejectInvalidProfiles
+//
+//	tests: whale_body_profile
+//	behaviour: whale body stations reject invalid profiles
+//	ft:id=manufacture.whale_body_profile.whale_body_stations_reject_invalid_profiles
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhaleBodyStationsRejectInvalidProfiles(t *testing.T) {
 	for _, tc := range []struct{ old, bad string }{
 		{"[0.70, 0.610, 0.560, 0.030]", "[0.70, 0, 0.560, 0.030]"},

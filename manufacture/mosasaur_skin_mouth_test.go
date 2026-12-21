@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestMosasaurMouthLiningVariesAndKeepsItsOwnPaint
+//
+//	tests: mosasaur_skin_mouth
+//	behaviour: mosasaur mouth lining varies and keeps its own paint
+//	ft:id=manufacture.mosasaur_skin_mouth.mosasaur_mouth_lining_varies_and_keeps_its_own_paint
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurMouthLiningVariesAndKeepsItsOwnPaint(t *testing.T) {
 	first := maths.V(4.35, -.03, 0)
 	second := maths.V(4.68, -.039, .033)
@@ -19,6 +31,16 @@ func TestMosasaurMouthLiningVariesAndKeepsItsOwnPaint(t *testing.T) {
 	}
 }
 
+// TestMosasaurEnamelShadesVaryAlongTheUpperRow
+//
+//	tests: mosasaur_skin_mouth
+//	behaviour: mosasaur enamel shades vary along the upper row
+//	ft:id=manufacture.mosasaur_skin_mouth.mosasaur_enamel_shades_vary_along_the_upper_row
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurEnamelShadesVaryAlongTheUpperRow(t *testing.T) {
 	texture := skinToothMaterial.Texture
 	if texture == nil {

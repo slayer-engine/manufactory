@@ -1,0 +1,193 @@
+version: 1
+name: architeuthis-sensor-bay
+paint: [0.06,0.065,0.075]
+trim: [0.44,0.31,0.14]
+parts:
+  # 10.0 m x 5.2 m capsule ("lozenge / tic-tac") porcupine shell: aged oxidized
+  # brass cups, dim RGB EL trace lattice with rigged colored contact blotches,
+  # cable-holding J-hooks with draped braided cables, sewn harbor-seal hide
+  # floor runner, and low 2400 K Edison anchor lamps at the feet.
+  - name: hull/porcupine-dome
+    shape: porcupine-shell
+    size: [10.0,2.6,0.2]
+    count: 52
+    crowding: 60
+    seed: 19001
+    finish: dark
+  # Perforated-bronze grating island & under-floor ebonite/copper umbilical spine.
+  - name: deck/bronze-grating-island
+    shape: box
+    at: [0,-1.44,0]
+    size: [2.8,0.08,8.6]
+    finish: rubber
+    colour: [0.36,0.26,0.13]
+  - name: deck/underfloor-busbar
+    shape: beam
+    radius: 0.065
+    mirror: true
+    finish: rubber
+    colour: [0.56,0.30,0.14]
+    points:
+      - [0.58,-1.68,-4.2]
+      - [0.58,-1.68,4.2]
+  - name: deck/ebonite-trough
+    shape: box
+    at: [0,-1.72,0]
+    size: [0.95,0.18,8.2]
+    finish: dark
+  # Dogged brass floor hatch & riveted ladder with curved grab-rails.
+  - name: entry/hatch-ring
+    shape: duct
+    at: [0,-1.36,3.35]
+    turn-deg: [90,0,0]
+    size: [0.62,0.48,0.14]
+    count: 0
+    finish: rubber
+    colour: [0.42,0.30,0.14]
+  - name: entry/ladder-rail
+    shape: beam
+    radius: 0.032
+    mirror: true
+    finish: rubber
+    colour: [0.42,0.30,0.14]
+    points:
+      - [0.28,-2.15,2.85]
+      - [0.28,-0.55,2.85]
+      - [0.28,-0.25,2.55]
+  # Forward CO Captain's chair — oxidized brass & matte worn mahogany/leather,
+  # compact accreted Nixie/gauge pods mounted right onto the armrest ends.
+  - name: co/pedestal
+    shape: beam
+    radius: 0.14
+    finish: rubber
+    colour: [0.40,0.28,0.13]
+    points:
+      - [0,-1.36,-1.65]
+      - [0,-0.88,-1.65]
+  - name: co/seat-pan
+    shape: box
+    at: [0,-0.82,-1.65]
+    size: [0.70,0.12,0.62]
+    finish: rubber
+    colour: [0.24,0.10,0.05]
+  - name: co/backrest
+    shape: box
+    at: [0,-0.32,-1.34]
+    turn-deg: [-10,0,0]
+    size: [0.66,0.92,0.10]
+    finish: rubber
+    colour: [0.24,0.10,0.05]
+  - name: co/headrest-wing
+    shape: box
+    at: [0.35,0.08,-1.38]
+    size: [0.08,0.34,0.28]
+    mirror: true
+    finish: rubber
+    colour: [0.42,0.30,0.14]
+  - name: co/armrest
+    shape: box
+    at: [0.40,-0.56,-1.68]
+    size: [0.12,0.08,0.66]
+    mirror: true
+    finish: rubber
+    colour: [0.20,0.09,0.045]
+  - name: co/armrest-pod
+    shape: gauge-wall
+    at: [0.50,-0.38,-2.08]
+    turn-deg: [-28,-22,0]
+    size: [0.54,0.36,0.08]
+    habit: accreted
+    crowding: 1.2
+    seed: 19012
+    mirror: true
+    finish: dark
+  - name: co/backrest-brass-brace
+    shape: beam
+    radius: 0.022
+    mirror: true
+    finish: rubber
+    colour: [0.44,0.31,0.14]
+    points:
+      - [0.28,-0.74,-1.27]
+      - [0.28,0.14,-1.39]
+  - name: co/speaking-tube
+    shape: beam
+    radius: 0.030
+    mirror: true
+    finish: rubber
+    colour: [0.44,0.31,0.14]
+    points:
+      - [0.46,-0.70,-1.45]
+      - [0.68,-0.15,-2.10]
+      - [0.52,0.42,-2.75]
+  # Aft WSO elevated brass riser & Captain's chair with armrest Nixie pods.
+  - name: wso/riser-platform
+    shape: box
+    at: [0,-1.18,0.55]
+    size: [1.75,0.40,1.55]
+    finish: rubber
+    colour: [0.34,0.24,0.12]
+  - name: wso/pedestal
+    shape: beam
+    radius: 0.14
+    finish: rubber
+    colour: [0.40,0.28,0.13]
+    points:
+      - [0,-0.98,0.55]
+      - [0,-0.32,0.55]
+  - name: wso/seat-pan
+    shape: box
+    at: [0,-0.26,0.55]
+    size: [0.70,0.12,0.62]
+    finish: rubber
+    colour: [0.24,0.10,0.05]
+  - name: wso/backrest
+    shape: box
+    at: [0,0.26,0.86]
+    turn-deg: [-10,0,0]
+    size: [0.66,0.96,0.10]
+    finish: rubber
+    colour: [0.24,0.10,0.05]
+  - name: wso/headrest-wing
+    shape: box
+    at: [0.35,0.68,0.82]
+    size: [0.08,0.34,0.28]
+    mirror: true
+    finish: rubber
+    colour: [0.42,0.30,0.14]
+  - name: wso/armrest
+    shape: box
+    at: [0.40,0.02,0.52]
+    size: [0.12,0.08,0.66]
+    mirror: true
+    finish: rubber
+    colour: [0.20,0.09,0.045]
+  - name: wso/armrest-pod
+    shape: gauge-wall
+    at: [0.52,0.22,0.12]
+    turn-deg: [-28,-22,0]
+    size: [0.58,0.40,0.08]
+    habit: accreted
+    crowding: 1.2
+    seed: 19013
+    mirror: true
+    finish: dark
+  - name: wso/backrest-brass-brace
+    shape: beam
+    radius: 0.022
+    mirror: true
+    finish: rubber
+    colour: [0.44,0.31,0.14]
+    points:
+      - [0.28,-0.16,0.93]
+      - [0.28,0.72,0.81]
+  # Compact aged-brass capacitor drums tucked behind the riser flanks.
+  - name: wso/capacitor-drum
+    shape: duct
+    at: [1.12,-0.88,1.25]
+    turn-deg: [90,0,0]
+    size: [0.22,0.15,0.68]
+    count: 0
+    mirror: true
+    finish: rubber
+    colour: [0.42,0.30,0.14]

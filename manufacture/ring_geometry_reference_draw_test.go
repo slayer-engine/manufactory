@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,15 @@ import (
 
 // Check the original seeded fire geometry without depending on the unrelated
 // historical catalogue population count.
+//
+//	tests: ring_geometry_reference_draw
+//	behaviour: ring fire geometry reference
+//	ft:id=manufacture.ring_geometry_reference_draw.ring_fire_geometry_reference
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRingFireGeometryReference(t *testing.T) {
 	file, err := os.Open("testdata/geometry-reference-arm64.txt")
 	if err != nil {

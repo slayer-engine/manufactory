@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestPartCountRetainsPanelsThroughSharingAndPlacement
+//
+//	tests: inventory
+//	behaviour: part count retains panels through sharing and placement
+//	ft:id=manufacture.inventory.part_count_retains_panels_through_sharing_and_placement
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPartCountRetainsPanelsThroughSharingAndPlacement(t *testing.T) {
 	assembly := &instrumentAssembly{fine: cut{around: 12},
 		object: good{dressed: groundLooks()}}
@@ -45,6 +57,15 @@ func TestPartCountRetainsPanelsThroughSharingAndPlacement(t *testing.T) {
 }
 
 // anti-test of TestPartCountRetainsPanelsThroughSharingAndPlacement
+//
+//	tests: inventory
+//	behaviour: part count does not count triangles or material batches
+//	ft:id=manufacture.inventory.part_count_does_not_count_triangles_or_material_batches
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPartCountDoesNotCountTrianglesOrMaterialBatches(t *testing.T) {
 	for _, around := range []int{12, 48} {
 		assembly := &instrumentAssembly{fine: cut{around: around},
@@ -61,6 +82,16 @@ func TestPartCountDoesNotCountTrianglesOrMaterialBatches(t *testing.T) {
 	}
 }
 
+// TestPartCountIncludesCompoundMirrorForms
+//
+//	tests: inventory
+//	behaviour: part count includes compound mirror forms
+//	ft:id=manufacture.inventory.part_count_includes_compound_mirror_forms
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPartCountIncludesCompoundMirrorForms(t *testing.T) {
 	forms := []struct {
 		shape form
@@ -82,6 +113,16 @@ func TestPartCountIncludesCompoundMirrorForms(t *testing.T) {
 	}
 }
 
+// TestPartCountMultipliesAnArrayInventory
+//
+//	tests: inventory
+//	behaviour: part count multiplies an array inventory
+//	ft:id=manufacture.inventory.part_count_multiplies_an_array_inventory
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPartCountMultipliesAnArrayInventory(t *testing.T) {
 	for _, pair := range [][2]string{{"sma-antenna", "sma-array"}, {"geodss", "geodss-site"}} {
 		one, err := KindNamed(pair[0])

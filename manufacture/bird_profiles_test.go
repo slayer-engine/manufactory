@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestBirdProfilesExternalConstructorsMatchBaseline
+//
+//	tests: bird_profiles
+//	behaviour: bird profiles external constructors match baseline
+//	ft:id=manufacture.bird_profiles.bird_profiles_external_constructors_match_baseline
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBirdProfilesExternalConstructorsMatchBaseline(t *testing.T) {
 	book, err := ReadBirdProfiles("birds.yaml", birdRaw)
 	if err != nil {
@@ -40,6 +52,16 @@ func TestBirdProfilesExternalConstructorsMatchBaseline(t *testing.T) {
 	}
 }
 
+// TestBirdProfilesRejectUnsafeBooks
+//
+//	tests: bird_profiles
+//	behaviour: bird profiles reject unsafe books
+//	ft:id=manufacture.bird_profiles.bird_profiles_reject_unsafe_books
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBirdProfilesRejectUnsafeBooks(t *testing.T) {
 	base := string(birdRaw)
 	replacements := []struct{ name, from, to string }{
@@ -81,6 +103,16 @@ func TestBirdProfilesRejectUnsafeBooks(t *testing.T) {
 	}
 }
 
+// TestBirdProfilesAcceptMappingAliases
+//
+//	tests: bird_profiles
+//	behaviour: bird profiles accept mapping aliases
+//	ft:id=manufacture.bird_profiles.bird_profiles_accept_mapping_aliases
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBirdProfilesAcceptMappingAliases(t *testing.T) {
 	text := strings.Replace(string(birdRaw), "    figures:\n", "    figures: &first-figures\n", 1)
 	text = strings.Replace(text, "    plumage:\n", "    plumage: &first-plumage\n", 1)
@@ -104,6 +136,16 @@ func TestBirdProfilesAcceptMappingAliases(t *testing.T) {
 	}
 }
 
+// TestBirdProfilesRetainTheirOwnData
+//
+//	tests: bird_profiles
+//	behaviour: bird profiles retain their own data
+//	ft:id=manufacture.bird_profiles.bird_profiles_retain_their_own_data
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBirdProfilesRetainTheirOwnData(t *testing.T) {
 	original := append([]byte(nil), birdRaw...)
 	a, err := ReadBirdProfiles("a.yaml", original)

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -25,6 +27,16 @@ func rowsOf(t *testing.T, ask RowsAsk, seed Seed) *PlainRows {
 	return rows
 }
 
+// TestPlainRowsFaceEachOtherAcrossTheCulturesStreet
+//
+//	tests: lashings_rows
+//	behaviour: plain rows face each other across the cultures street
+//	ft:id=manufacture.lashings_rows.plain_rows_face_each_other_across_the_cultures_street
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlainRowsFaceEachOtherAcrossTheCulturesStreet(t *testing.T) {
 	rows := rowsOf(t, RowsAsk{}, loneSeed)
 	west, east := math.Inf(-1), math.Inf(1)
@@ -44,6 +56,16 @@ func TestPlainRowsFaceEachOtherAcrossTheCulturesStreet(t *testing.T) {
 	}
 }
 
+// TestEachRowCoversTheLengthOfTheStreetWithoutAGap
+//
+//	tests: lashings_rows
+//	behaviour: each row covers the length of the street without a gap
+//	ft:id=manufacture.lashings_rows.each_row_covers_the_length_of_the_street_without_a_gap
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachRowCoversTheLengthOfTheStreetWithoutAGap(t *testing.T) {
 	rows := rowsOf(t, RowsAsk{}, loneSeed)
 	for _, side := range []func(Volume) bool{
@@ -66,6 +88,16 @@ func TestEachRowCoversTheLengthOfTheStreetWithoutAGap(t *testing.T) {
 	}
 }
 
+// TestPlainRowsTakeTheWidthAndLengthTheyAreAsked
+//
+//	tests: lashings_rows
+//	behaviour: plain rows take the width and length they are asked
+//	ft:id=manufacture.lashings_rows.plain_rows_take_the_width_and_length_they_are_asked
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlainRowsTakeTheWidthAndLengthTheyAreAsked(t *testing.T) {
 	rows := rowsOf(t, RowsAsk{Width: 20, Length: 50}, loneSeed)
 	low, high := math.Inf(1), math.Inf(-1)
@@ -82,6 +114,16 @@ func TestPlainRowsTakeTheWidthAndLengthTheyAreAsked(t *testing.T) {
 	}
 }
 
+// TestPlainRowsAreTheSameForTheSameSeed
+//
+//	tests: lashings_rows
+//	behaviour: plain rows are the same for the same seed
+//	ft:id=manufacture.lashings_rows.plain_rows_are_the_same_for_the_same_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlainRowsAreTheSameForTheSameSeed(t *testing.T) {
 	one, other := rowsOf(t, RowsAsk{}, loneSeed), rowsOf(t, RowsAsk{}, loneSeed)
 	if len(one.Volumes) != len(other.Volumes) || len(one.Design().Elements) !=
@@ -91,6 +133,16 @@ func TestPlainRowsAreTheSameForTheSameSeed(t *testing.T) {
 	}
 }
 
+// TestPlainRowsHaveLitAndDarkPanes
+//
+//	tests: lashings_rows
+//	behaviour: plain rows have lit and dark panes
+//	ft:id=manufacture.lashings_rows.plain_rows_have_lit_and_dark_panes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlainRowsHaveLitAndDarkPanes(t *testing.T) {
 	rows := rowsOf(t, RowsAsk{}, loneSeed)
 	lit, dark := 0, 0
@@ -107,6 +159,15 @@ func TestPlainRowsHaveLitAndDarkPanes(t *testing.T) {
 }
 
 // Anti: a width or a length below nought is refused.
+//
+//	tests: lashings_rows
+//	behaviour: plain rows refuse a negative street
+//	ft:id=manufacture.lashings_rows.plain_rows_refuse_a_negative_street
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlainRowsRefuseANegativeStreet(t *testing.T) {
 	for _, ask := range []RowsAsk{{Width: -1}, {Length: -1}} {
 		if _, err := NewPlainRows(ask, loneSeed); err == nil {
@@ -115,6 +176,16 @@ func TestPlainRowsRefuseANegativeStreet(t *testing.T) {
 	}
 }
 
+// TestADefaultDensityIsFromNoughtToOne
+//
+//	tests: lashings_rows
+//	behaviour: a default density is from nought to one
+//	ft:id=manufacture.lashings_rows.a_default_density_is_from_nought_to_one
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADefaultDensityIsFromNoughtToOne(t *testing.T) {
 	density, err := DefaultDensity()
 	if err != nil {

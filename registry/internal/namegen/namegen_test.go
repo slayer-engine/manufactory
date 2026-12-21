@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package namegen
 
 import (
@@ -49,12 +51,32 @@ A | alpha | Alpha alpha | things/a
 B | beta  | -           | things/b
 `
 
+// TestAListWithoutRepeatsBuilds
+//
+//	tests: namegen
+//	behaviour: a list without repeats builds
+//	ft:id=registry.internal.namegen.namegen.a_list_without_repeats_builds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAListWithoutRepeatsBuilds(t *testing.T) {
 	if out, built := buildGenerated(t, cleanList); !built {
 		t.Fatalf("a list with no repeats did not build:\n%s", out)
 	}
 }
 
+// TestAShortNameClaimedTwiceDoesNotBuild
+//
+//	tests: namegen
+//	behaviour: a short name claimed twice does not build
+//	ft:id=registry.internal.namegen.namegen.a_short_name_claimed_twice_does_not_build
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAShortNameClaimedTwiceDoesNotBuild(t *testing.T) {
 	out, built := buildGenerated(t, cleanList+"C | alpha | - | things/c\n")
 	if built || !strings.Contains(out, "duplicate key") {
@@ -62,6 +84,16 @@ func TestAShortNameClaimedTwiceDoesNotBuild(t *testing.T) {
 	}
 }
 
+// TestAScienceNameClaimedTwiceDoesNotBuild
+//
+//	tests: namegen
+//	behaviour: a science name claimed twice does not build
+//	ft:id=registry.internal.namegen.namegen.a_science_name_claimed_twice_does_not_build
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScienceNameClaimedTwiceDoesNotBuild(t *testing.T) {
 	out, built := buildGenerated(t,
 		cleanList+"C | gamma | Alpha alpha | things/c\n")
@@ -70,6 +102,16 @@ func TestAScienceNameClaimedTwiceDoesNotBuild(t *testing.T) {
 	}
 }
 
+// TestAShortNameThatIsAnotherScienceNameDoesNotBuild
+//
+//	tests: namegen
+//	behaviour: a short name that is another science name does not build
+//	ft:id=registry.internal.namegen.namegen.a_short_name_that_is_another_science_name_does_not_build
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAShortNameThatIsAnotherScienceNameDoesNotBuild(t *testing.T) {
 	out, built := buildGenerated(t,
 		cleanList+"C | Alpha alpha | - | things/c\n")
@@ -78,6 +120,16 @@ func TestAShortNameThatIsAnotherScienceNameDoesNotBuild(t *testing.T) {
 	}
 }
 
+// TestAnIdClaimedTwiceDoesNotBuild
+//
+//	tests: namegen
+//	behaviour: an id claimed twice does not build
+//	ft:id=registry.internal.namegen.namegen.an_id_claimed_twice_does_not_build
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnIdClaimedTwiceDoesNotBuild(t *testing.T) {
 	out, built := buildGenerated(t, cleanList+"A | other | - | things/c\n")
 	if built {
@@ -85,6 +137,16 @@ func TestAnIdClaimedTwiceDoesNotBuild(t *testing.T) {
 	}
 }
 
+// TestParseRefusesWhatIsNotAFourFieldLine
+//
+//	tests: namegen
+//	behaviour: parse refuses what is not a four field line
+//	ft:id=registry.internal.namegen.namegen.parse_refuses_what_is_not_a_four_field_line
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParseRefusesWhatIsNotAFourFieldLine(t *testing.T) {
 	for _, line := range []string{"A | alpha | - ", "9A | a | - | k",
 		"A | | - | k", "A | a | - | "} {
@@ -94,6 +156,16 @@ func TestParseRefusesWhatIsNotAFourFieldLine(t *testing.T) {
 	}
 }
 
+// TestParseSkipsCommentsAndBlanks
+//
+//	tests: namegen
+//	behaviour: parse skips comments and blanks
+//	ft:id=registry.internal.namegen.namegen.parse_skips_comments_and_blanks
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParseSkipsCommentsAndBlanks(t *testing.T) {
 	rows, err := Parse(strings.NewReader("# note\n\nA | a | - | k\n"))
 	if err != nil || len(rows) != 1 || rows[0].Science != "" {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package sauropods
 
 import (
@@ -18,6 +20,16 @@ func checkedBook(t *testing.T) *Book {
 	return book
 }
 
+// TestSauropodBookOwnsFourDistinctReconstructions
+//
+//	tests: profiles
+//	behaviour: sauropod book owns four distinct reconstructions
+//	ft:id=manufacture.profiles.sauropod_book_owns_four_distinct_reconstructions
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodBookOwnsFourDistinctReconstructions(t *testing.T) {
 	file, raw := Embedded()
 	book, err := Read(file, raw)
@@ -77,6 +89,16 @@ func TestSauropodBookOwnsFourDistinctReconstructions(t *testing.T) {
 	}
 }
 
+// TestSauropodBookRejectsMalformedProfiles
+//
+//	tests: profiles
+//	behaviour: sauropod book rejects malformed profiles
+//	ft:id=manufacture.profiles.sauropod_book_rejects_malformed_profiles
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodBookRejectsMalformedProfiles(t *testing.T) {
 	_, raw := Embedded()
 	cases := []struct{ name, old, replacement string }{
@@ -114,6 +136,16 @@ func TestSauropodBookRejectsMalformedProfiles(t *testing.T) {
 	}
 }
 
+// TestSauropodValidateRejectsMutatedProfiles
+//
+//	tests: profiles
+//	behaviour: sauropod validate rejects mutated profiles
+//	ft:id=manufacture.profiles.sauropod_validate_rejects_mutated_profiles
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodValidateRejectsMutatedProfiles(t *testing.T) {
 	book := checkedBook(t)
 	tests := []struct {

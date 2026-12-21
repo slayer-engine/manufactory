@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestConiferShootUsesCheckedSpeciesAndKeepsBooksIndependent
+//
+//	tests: shoot_profile
+//	behaviour: conifer shoot uses checked species and keeps books independent
+//	ft:id=manufacture.shoot_profile.conifer_shoot_uses_checked_species_and_keeps_books_independent
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferShootUsesCheckedSpeciesAndKeepsBooksIndependent(t *testing.T) {
 	base, err := ReadConiferProfiles("base.yaml", defaultConiferProfilesRaw)
 	if err != nil {
@@ -75,6 +87,16 @@ func TestConiferShootUsesCheckedSpeciesAndKeepsBooksIndependent(t *testing.T) {
 	}
 }
 
+// TestConiferShootRefusesMissingOrUnsupportedSpecies
+//
+//	tests: shoot_profile
+//	behaviour: conifer shoot refuses missing or unsupported species
+//	ft:id=manufacture.shoot_profile.conifer_shoot_refuses_missing_or_unsupported_species
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferShootRefusesMissingOrUnsupportedSpecies(t *testing.T) {
 	var missing *ConiferProfiles
 	if _, err := missing.NewConiferShoot("coast-redwood"); err == nil {

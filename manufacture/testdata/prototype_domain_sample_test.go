@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestDiagnosticCheckTheCompletePrototypeLengthDomain
+//
+//	tests: prototype_domain_sample
+//	behaviour: diagnostic check the complete prototype length domain
+//	ft:id=manufacture.prototype_domain_sample.diagnostic_check_the_complete_prototype_length_domain
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDiagnosticCheckTheCompletePrototypeLengthDomain(t *testing.T) {
 	if shootValue("shoot-minimum-cell") != .025 || shootValue("shoot-cell-length") != .4 {
 		t.Fatal("public prototype size domain changed; review this exhaustive producer")

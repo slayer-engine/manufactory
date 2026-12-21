@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package registry
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/manufactory/registry/internal/namegen"
 )
 
+// TestTheZeroAnswerClaimsNothing
+//
+//	tests: anti
+//	behaviour: the zero answer claims nothing
+//	ft:id=registry.anti.the_zero_answer_claims_nothing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheZeroAnswerClaimsNothing(t *testing.T) {
 	var answer Answer[int]
 	if value, known := answer.Get(); known || value != 0 ||
@@ -19,6 +31,16 @@ func TestTheZeroAnswerClaimsNothing(t *testing.T) {
 	}
 }
 
+// TestAnUnsureEntryIsNeverKept
+//
+//	tests: anti
+//	behaviour: an unsure entry is never kept
+//	ft:id=registry.anti.an_unsure_entry_is_never_kept
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnUnsureEntryIsNeverKept(t *testing.T) {
 	found := defaultRegistry(t)
 	got := Select(found.Under("plants"), LivesAt(tidalBasin, Present))
@@ -27,6 +49,16 @@ func TestAnUnsureEntryIsNeverKept(t *testing.T) {
 	}
 }
 
+// TestADroppedEntryIsNotCountedAsSetAside
+//
+//	tests: anti
+//	behaviour: a dropped entry is not counted as set aside
+//	ft:id=registry.anti.a_dropped_entry_is_not_counted_as_set_aside
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADroppedEntryIsNotCountedAsSetAside(t *testing.T) {
 	found := seasonRegistry(t)
 	got := Select(found.Under("plants/conifers"),
@@ -40,6 +72,16 @@ func TestADroppedEntryIsNotCountedAsSetAside(t *testing.T) {
 	}
 }
 
+// TestUnderTakesWholeSegmentsOnly
+//
+//	tests: anti
+//	behaviour: under takes whole segments only
+//	ft:id=registry.anti.under_takes_whole_segments_only
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestUnderTakesWholeSegmentsOnly(t *testing.T) {
 	found := defaultRegistry(t)
 	if got := Select(found.Under("plants/conif")); len(got.Kept) != 0 {
@@ -55,6 +97,16 @@ func TestUnderTakesWholeSegmentsOnly(t *testing.T) {
 	}
 }
 
+// TestEraOverlapNeedsSharedTime
+//
+//	tests: anti
+//	behaviour: era overlap needs shared time
+//	ft:id=registry.anti.era_overlap_needs_shared_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEraOverlapNeedsSharedTime(t *testing.T) {
 	jurassic := Era{Name: "Late Jurassic", Start: 163e6, End: 145e6}
 	if jurassic.Overlaps(Present) || Present.Overlaps(jurassic) {
@@ -65,6 +117,16 @@ func TestEraOverlapNeedsSharedTime(t *testing.T) {
 	}
 }
 
+// TestTheNameTableIsWhatTheListSays
+//
+//	tests: anti
+//	behaviour: the name table is what the list says
+//	ft:id=registry.anti.the_name_table_is_what_the_list_says
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheNameTableIsWhatTheListSays(t *testing.T) {
 	list, err := os.Open("names.list")
 	if err != nil {

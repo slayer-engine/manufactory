@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -26,6 +28,16 @@ func countedNode(drawn, unfurled *int) *node {
 		}}
 }
 
+// TestANodeOutOfViewNeverUnfurls
+//
+//	tests: node
+//	behaviour: a node out of view never unfurls
+//	ft:id=manufacture.node.a_node_out_of_view_never_unfurls
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestANodeOutOfViewNeverUnfurls(t *testing.T) {
 	drawn, unfurled := 0, 0
 	pass := Pass{Leveller: Constant("demo"), Finest: "demo",
@@ -42,6 +54,16 @@ func TestANodeOutOfViewNeverUnfurls(t *testing.T) {
 	}
 }
 
+// TestANodeInViewUnfurlsOnceWhenItsLevelCallsForIt
+//
+//	tests: node
+//	behaviour: a node in view unfurls once when its level calls for it
+//	ft:id=manufacture.node.a_node_in_view_unfurls_once_when_its_level_calls_for_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestANodeInViewUnfurlsOnceWhenItsLevelCallsForIt(t *testing.T) {
 	drawn, unfurled := 0, 0
 	pass := Pass{Leveller: Constant("demo"), Finest: "demo"}
@@ -57,6 +79,16 @@ func TestANodeInViewUnfurlsOnceWhenItsLevelCallsForIt(t *testing.T) {
 	}
 }
 
+// TestAPassWithNoLevellerIsRefused
+//
+//	tests: node
+//	behaviour: a pass with no leveller is refused
+//	ft:id=manufacture.node.a_pass_with_no_leveller_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPassWithNoLevellerIsRefused(t *testing.T) {
 	if _, err := (Design{}).Levelled(Pass{}, maths.Subspace{}); err == nil {
 		t.Error("a pass with no leveller drew a design")
@@ -90,6 +122,15 @@ func drawnLongFacade(t *testing.T) facade {
 // the same gap (house.go spread). The culture draws a few windows for a
 // bay and a face this long gets no more, so the gap is long; whether a
 // long face should have more windows is the culture's to say.
+//
+//	tests: node
+//	behaviour: the windows of a long face reach within one gap of each end
+//	ft:id=manufacture.node.the_windows_of_a_long_face_reach_within_one_gap_of_each_end
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheWindowsOfALongFaceReachWithinOneGapOfEachEnd(t *testing.T) {
 	facade := drawnLongFacade(t)
 	windows := facade.Storeys[0]
@@ -157,6 +198,16 @@ func levelledParts(t *testing.T, node *node, eye strategies.Eye,
 	return flat
 }
 
+// TestANearWindowIsDemoAndAFarOneHullUnderOneLeveller
+//
+//	tests: node
+//	behaviour: a near window is demo and a far one hull under one leveller
+//	ft:id=manufacture.node.a_near_window_is_demo_and_a_far_one_hull_under_one_leveller
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestANearWindowIsDemoAndAFarOneHullUnderOneLeveller(t *testing.T) {
 	facade := longFacade(t)
 	flat := levelledParts(t, facade.node(), streetEye(), "buildings")
@@ -199,6 +250,16 @@ func litAndDark(t *testing.T) (facade, facadeOpening, facadeOpening) {
 	return facade, lit, dark
 }
 
+// TestALitWindowDrawnCoarseKeepsItsLightAndDarkGlassGoes
+//
+//	tests: node
+//	behaviour: a lit window drawn coarse keeps its light and dark glass goes
+//	ft:id=manufacture.node.a_lit_window_drawn_coarse_keeps_its_light_and_dark_glass_goes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALitWindowDrawnCoarseKeepsItsLightAndDarkGlassGoes(t *testing.T) {
 	facade, lit, dark := litAndDark(t)
 	parts := facade.panes([]facadeOpening{lit, dark})
@@ -255,6 +316,16 @@ func towerGlow(t *testing.T, made Detail) int {
 	return glowingIn(drawn)
 }
 
+// TestATowerDrawnBareKeepsItsLitWindowsOnlyWhenMadeFiner
+//
+//	tests: node
+//	behaviour: a tower drawn bare keeps its lit windows only when made finer
+//	ft:id=manufacture.node.a_tower_drawn_bare_keeps_its_lit_windows_only_when_made_finer
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATowerDrawnBareKeepsItsLitWindowsOnlyWhenMadeFiner(t *testing.T) {
 	bare, kept := towerGlow(t, hullLevel), towerGlow(t, "quick")
 	if !(kept > bare) {
@@ -263,6 +334,16 @@ func TestATowerDrawnBareKeepsItsLitWindowsOnlyWhenMadeFiner(t *testing.T) {
 	}
 }
 
+// TestAFaceMadeAtTheHullDrawsEveryPaneAsItDid
+//
+//	tests: node
+//	behaviour: a face made at the hull draws every pane as it did
+//	ft:id=manufacture.node.a_face_made_at_the_hull_draws_every_pane_as_it_did
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFaceMadeAtTheHullDrawsEveryPaneAsItDid(t *testing.T) {
 	facade, lit, dark := litAndDark(t)
 	facade.Level = hullLevel
@@ -279,6 +360,16 @@ func TestAFaceMadeAtTheHullDrawsEveryPaneAsItDid(t *testing.T) {
 	}
 }
 
+// TestThePartsOfOneTerraceDifferInLevel
+//
+//	tests: node
+//	behaviour: the parts of one terrace differ in level
+//	ft:id=manufacture.node.the_parts_of_one_terrace_differ_in_level
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestThePartsOfOneTerraceDifferInLevel(t *testing.T) {
 	design, err := terraceAtDetail("portofino", 1, nil, demoLevel)
 	if err != nil {
@@ -296,6 +387,16 @@ func TestThePartsOfOneTerraceDifferInLevel(t *testing.T) {
 	}
 }
 
+// TestUnfurlingTwiceGivesTheSameParts
+//
+//	tests: node
+//	behaviour: unfurling twice gives the same parts
+//	ft:id=manufacture.node.unfurling_twice_gives_the_same_parts
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestUnfurlingTwiceGivesTheSameParts(t *testing.T) {
 	design, err := terraceAtDetail("portofino", 2, nil, demoLevel)
 	if err != nil {
@@ -364,6 +465,16 @@ func terracesSeen(t *testing.T, count int, off float64) int {
 	return total
 }
 
+// TestTrianglesGrowWithClosenessAndNotWithCount
+//
+//	tests: node
+//	behaviour: triangles grow with closeness and not with count
+//	ft:id=manufacture.node.triangles_grow_with_closeness_and_not_with_count
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTrianglesGrowWithClosenessAndNotWithCount(t *testing.T) {
 	near := terracesSeen(t, 1, 0)
 	far := terracesSeen(t, 10, 3000)
@@ -388,6 +499,16 @@ func towerSeen(t *testing.T, pass Pass) int {
 	return trianglesOf(drawn)
 }
 
+// TestATowerSeenFromItsFootIsDressedBelowAndBareAbove
+//
+//	tests: node
+//	behaviour: a tower seen from its foot is dressed below and bare above
+//	ft:id=manufacture.node.a_tower_seen_from_its_foot_is_dressed_below_and_bare_above
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATowerSeenFromItsFootIsDressedBelowAndBareAbove(t *testing.T) {
 	from := maths.V(30, 2, 30)
 	eye := strategies.Eye{Place: maths.Subspace{Origin: from,
@@ -413,6 +534,16 @@ func TestATowerSeenFromItsFootIsDressedBelowAndBareAbove(t *testing.T) {
 	}
 }
 
+// TestAHandedRunOfNodesIsTheRunOfTheirParts
+//
+//	tests: node
+//	behaviour: a handed run of nodes is the run of their parts
+//	ft:id=manufacture.node.a_handed_run_of_nodes_is_the_run_of_their_parts
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHandedRunOfNodesIsTheRunOfTheirParts(t *testing.T) {
 	part := put("box", Box{1, 2, 3}, &thing.Material{Name: "box"},
 		maths.V(0.25, 0, 0.5))

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package snakes
 
 import "testing"
@@ -20,6 +22,15 @@ func seededProfile(t *testing.T) Profile {
 
 // TestSeededZeroKeepsTheProfile is the anti-test of the mixing: scene seed
 // zero is no seed, and changes nothing.
+//
+//	tests: seeded
+//	behaviour: seeded zero keeps the profile
+//	ft:id=manufacture.seeded.seeded_zero_keeps_the_profile
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSeededZeroKeepsTheProfile(t *testing.T) {
 	profile := seededProfile(t)
 	got := profile.Seeded(0)
@@ -32,6 +43,15 @@ func TestSeededZeroKeepsTheProfile(t *testing.T) {
 // TestSeededMixesBothSeedsAndLeavesTheOriginal checks that a scene seed
 // moves the mottle and the warp, the same seed moves them the same way,
 // and the profile it was called on keeps its own seeds.
+//
+//	tests: seeded
+//	behaviour: seeded mixes both seeds and leaves the original
+//	ft:id=manufacture.seeded.seeded_mixes_both_seeds_and_leaves_the_original
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSeededMixesBothSeedsAndLeavesTheOriginal(t *testing.T) {
 	profile := seededProfile(t)
 	mottle, warp := profile.Pattern.Mottle.Seed, profile.Pattern.Warp.Seed

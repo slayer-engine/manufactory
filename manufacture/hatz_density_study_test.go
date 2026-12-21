@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestHatzDensitySampledSkinAndMotion
+//
+//	tests: hatz_density_study
+//	behaviour: hatz density sampled skin and motion
+//	ft:id=manufacture.hatz_density_study.hatz_density_sampled_skin_and_motion
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHatzDensitySampledSkinAndMotion(t *testing.T) {
 	at := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
 	parts, err := hatzDensityStudy(0, false, at)

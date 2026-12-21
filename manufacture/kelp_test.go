@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -17,6 +19,15 @@ func testKelp(t *testing.T, forest bool) Kind {
 
 // TestKelpFiguresAreSound checks that the file reads and that every
 // figure has a basis the file allows.
+//
+//	tests: kelp
+//	behaviour: kelp figures are sound
+//	ft:id=manufacture.kelp.kelp_figures_are_sound
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpFiguresAreSound(test *testing.T) {
 	if kelpError != nil {
 		test.Fatalf("kelp.yaml refused: %v", kelpError)
@@ -28,9 +39,19 @@ func TestKelpFiguresAreSound(test *testing.T) {
 
 // TestKelpRefusesAFigureWithNoBasis is the anti-test: a figure with no
 // basis, or a cited one naming no listed source, is refused.
+//
+//	tests: kelp
+//	behaviour: kelp refuses a figure with no basis
+//	anti-test of: TestKelpFiguresAreSound
+//	ft:id=manufacture.kelp.kelp_refuses_a_figure_with_no_basis
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpRefusesAFigureWithNoBasis(test *testing.T) {
 	damages := [][2]string{
-		{`basis: "picked: a young plant`, `basis: "invented: a young plant`},
+		{`basis: "picked: a plant well short`, `basis: "invented: a plant well short`},
 		{`basis: "cited: wikipedia-macrocystis, stipes`, `basis: "cited: nowhere, stipes`},
 	}
 	for _, pair := range damages {
@@ -47,6 +68,15 @@ func TestKelpRefusesAFigureWithNoBasis(test *testing.T) {
 
 // TestKelpHonoursItsSeed checks that a seed makes the same plant each time
 // and that another seed makes another.
+//
+//	tests: kelp
+//	behaviour: kelp honours its seed
+//	ft:id=manufacture.kelp.kelp_honours_its_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpHonoursItsSeed(test *testing.T) {
 	row := testKelp(test, false)
 	first, err := makeOf(row, sow(1))
@@ -66,6 +96,15 @@ func TestKelpHonoursItsSeed(test *testing.T) {
 }
 
 // TestKelpRefusesAnUnsownSeed is the anti-test for the seed's guard.
+//
+//	tests: kelp
+//	behaviour: kelp refuses an unsown seed
+//	ft:id=manufacture.kelp.kelp_refuses_an_unsown_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpRefusesAnUnsownSeed(test *testing.T) {
 	row := testKelp(test, false)
 	if _, err := makeOf(row, seed{}); err == nil {
@@ -75,6 +114,15 @@ func TestKelpRefusesAnUnsownSeed(test *testing.T) {
 
 // TestKelpForestStoresNoMoreFacesThanAPlant checks that a forest shares
 // its meshes: the faces stored do not grow with the plants.
+//
+//	tests: kelp
+//	behaviour: kelp forest stores no more faces than a plant
+//	ft:id=manufacture.kelp.kelp_forest_stores_no_more_faces_than_a_plant
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpForestStoresNoMoreFacesThanAPlant(test *testing.T) {
 	plant := testKelp(test, false)
 	forest := testKelp(test, true)
@@ -93,6 +141,15 @@ func TestKelpForestStoresNoMoreFacesThanAPlant(test *testing.T) {
 }
 
 // TestKelpMovesWithTime checks that a deforming kind is one.
+//
+//	tests: kelp
+//	behaviour: kelp moves with time
+//	ft:id=manufacture.kelp.kelp_moves_with_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpMovesWithTime(test *testing.T) {
 	row := testKelp(test, false)
 	if !Deforms(row) {
@@ -105,6 +162,15 @@ func TestKelpMovesWithTime(test *testing.T) {
 
 // TestBubblesAreAirInWater checks the bubble's material: the index of air,
 // clear, and a rank above water's.
+//
+//	tests: kelp
+//	behaviour: bubbles are air in water
+//	ft:id=manufacture.kelp.bubbles_are_air_in_water
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBubblesAreAirInWater(test *testing.T) {
 	row, _ := kindNamed(BubblesKind)
 	made, err := makeOf(row, sow(6))
@@ -122,6 +188,15 @@ func TestBubblesAreAirInWater(test *testing.T) {
 
 // TestBubblesRiseAndBeginAgain checks that a stream's bubbles stay
 // within its height and that the stream moves with time.
+//
+//	tests: kelp
+//	behaviour: bubbles rise and begin again
+//	ft:id=manufacture.kelp.bubbles_rise_and_begin_again
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBubblesRiseAndBeginAgain(test *testing.T) {
 	row, _ := kindNamed(BubblesKind)
 	early, err := MakeAtTime(row, sow(7), "quick", 0)
@@ -136,6 +211,15 @@ func TestBubblesRiseAndBeginAgain(test *testing.T) {
 
 // TestBubblesRefuseADamagedFile is the anti-test: a constant that is
 // not a number with a basis is refused.
+//
+//	tests: kelp
+//	behaviour: bubbles refuse a damaged file
+//	ft:id=manufacture.kelp.bubbles_refuse_a_damaged_file
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBubblesRefuseADamagedFile(test *testing.T) {
 	raw := strings.Replace(string(bubblesRaw), `basis: "cited: wikipedia-bubble"`,
 		`basis: "cited: nowhere"`, 1)
@@ -146,6 +230,15 @@ func TestBubblesRefuseADamagedFile(test *testing.T) {
 
 // TestBubbleShapeFlattensWithSize checks the shape against the form in
 // the file: a bigger bubble is flatter.
+//
+//	tests: kelp
+//	behaviour: bubble shape flattens with size
+//	ft:id=manufacture.kelp.bubble_shape_flattens_with_size
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBubbleShapeFlattensWithSize(test *testing.T) {
 	small, large := bubblesRead.aspect(0.0005), bubblesRead.aspect(0.004)
 	if !(large < small && small <= 1) {

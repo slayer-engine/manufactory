@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestLegacyBladesKeepTheirRanksAndUnrelatedParts
+//
+//	tests: foliage_boundaries
+//	behaviour: legacy blades keep their ranks and unrelated parts
+//	ft:id=manufacture.foliage_boundaries.legacy_blades_keep_their_ranks_and_unrelated_parts
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLegacyBladesKeepTheirRanksAndUnrelatedParts(t *testing.T) {
 	axis, err := newTube(measure.Metres(1), measure.Metres(.1), measure.Metres(.02))
 	if err != nil {
@@ -38,6 +50,16 @@ func TestLegacyBladesKeepTheirRanksAndUnrelatedParts(t *testing.T) {
 	}
 }
 
+// TestRecursiveFoliagePropagatesPrototypeAndBarkRefusals
+//
+//	tests: foliage_boundaries
+//	behaviour: recursive foliage propagates prototype and bark refusals
+//	ft:id=manufacture.foliage_boundaries.recursive_foliage_propagates_prototype_and_bark_refusals
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRecursiveFoliagePropagatesPrototypeAndBarkRefusals(t *testing.T) {
 	axis, err := newTube(measure.Metres(.05), measure.Metres(.01), measure.Metres(.001))
 	if err != nil {
@@ -64,6 +86,16 @@ func TestRecursiveFoliagePropagatesPrototypeAndBarkRefusals(t *testing.T) {
 	}
 }
 
+// TestUncheckedFireSmokeKeepsItsPlumeRefusal
+//
+//	tests: foliage_boundaries
+//	behaviour: unchecked fire smoke keeps its plume refusal
+//	ft:id=manufacture.foliage_boundaries.unchecked_fire_smoke_keeps_its_plume_refusal
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestUncheckedFireSmokeKeepsItsPlumeRefusal(t *testing.T) {
 	spec := burnerFixture()
 	spec.Smoke = &plume.Fire{}
@@ -76,6 +108,16 @@ func TestUncheckedFireSmokeKeepsItsPlumeRefusal(t *testing.T) {
 	}
 }
 
+// TestRingAssemblyRefusesAnUncheckedNonfinitePose
+//
+//	tests: foliage_boundaries
+//	behaviour: ring assembly refuses an unchecked nonfinite pose
+//	ft:id=manufacture.foliage_boundaries.ring_assembly_refuses_an_unchecked_nonfinite_pose
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRingAssemblyRefusesAnUncheckedNonfinitePose(t *testing.T) {
 	nonfinite := measure.Metres(math.NaN())
 	if _, err := around(ring{Count: 1, Radius: nonfinite.InMetres()}, canRow(), Sow(5)); err == nil || !strings.Contains(err.Error(), "invalid placement") {

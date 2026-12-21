@@ -3,13 +3,45 @@
   "$id": "https://github.com/janearc/slayer/schemas/gadget-assembly-v1.json",
   "title": "Slayer gadget assembly profile",
   "type": "object",
-  "required": ["version", "name", "title", "sources", "geometry-notes", "parts"],
+  "required": ["version", "name", "title", "geometry-notes", "parts"],
   "additionalProperties": false,
+  "oneOf": [
+    {"required": ["sources"], "properties": {"fiction": {"const": false}, "sources": {"minItems": 1}}},
+    {"required": ["fiction"], "properties": {"fiction": {"const": true}, "sources": {"maxItems": 0}}}
+  ],
   "properties": {
     "version": {"const": "gadget-assembly/v1"},
     "name": {"$ref": "#/$defs/name"},
     "title": {"type": "string", "minLength": 1},
-    "sources": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^https://.+"}},
+    "sources": {"type": "array", "items": {"type": "string", "pattern": "^https://.+"}},
+    "fiction": {"description": "A made-up mechanism, which has no sources. A profile gives sources or says fiction, and never both.", "type": "boolean"},
+    "signals": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"$ref": "#/$defs/signal"}
+    },
+    "paints": {
+      "description": "Paints the profile mixes for itself, by name, for a solid's finish to name. A name is not one of the kit's finishes or woods. The colour is a hash and six hexadecimal digits of srgb, or a swatch's name; the gloss runs from nought, dead flat, to one.",
+      "type": "object", "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {
+        "type": "object", "required": ["colour"], "additionalProperties": false,
+        "properties": {
+          "colour": {"type": "string", "minLength": 1},
+          "gloss": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "attitudes": {
+      "description": "Attitudes the profile writes, each made of up to five signals, named, written under signals or bound from outside. A part that is not named is nought.",
+      "type": "object", "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {
+        "type": "object", "minProperties": 1, "additionalProperties": false,
+        "properties": {
+          "pitch": {"$ref": "#/$defs/name"}, "roll": {"$ref": "#/$defs/name"},
+          "heading": {"$ref": "#/$defs/name"}, "aoa": {"$ref": "#/$defs/name"},
+          "slip": {"$ref": "#/$defs/name"}
+        }
+      }
+    },
     "geometry-notes": {"type": "string", "minLength": 1},
     "drives": {
       "type": "object", "propertyNames": {"$ref": "#/$defs/name"},
@@ -50,13 +82,136 @@
         "epoch-ms": {"type": "integer", "minimum": -1000000000, "maximum": 1000000000}
       }
     },
+    "time": {"description": "Seconds, at most a billion either way.", "type": "number", "minimum": -1000000000, "maximum": 1000000000},
+    "signal": {
+      "description": "A value that changes with time, of exactly one form. A map, a sum and a lag name other signals of the profile, or ones bound from outside; a map that gives least or most gives both, and a table has as many values as times, rising.",
+      "type": "object", "additionalProperties": false,
+      "oneOf": [
+        {"required": ["const"]}, {"required": ["ramp"]}, {"required": ["table"]}, {"required": ["map"]},
+        {"required": ["sum"]}, {"required": ["wobble"]}, {"required": ["lag"]}
+      ],
+      "properties": {
+        "const": {"type": "number"},
+        "ramp": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "from": {"type": "number"}, "to": {"type": "number"},
+            "start-s": {"$ref": "#/$defs/time"},
+            "over-s": {"type": "number", "minimum": 0, "maximum": 1000000000}
+          }
+        },
+        "table": {
+          "type": "object", "required": ["times-s", "values"], "additionalProperties": false,
+          "properties": {
+            "times-s": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/time"}},
+            "values": {"type": "array", "minItems": 1, "items": {"type": "number"}}
+          }
+        },
+        "map": {
+          "type": "object", "required": ["of"], "additionalProperties": false,
+          "dependentRequired": {"least": ["most"], "most": ["least"]},
+          "properties": {
+            "of": {"$ref": "#/$defs/name"}, "scale": {"type": "number"}, "offset": {"type": "number"},
+            "least": {"type": "number"}, "most": {"type": "number"}
+          }
+        },
+        "sum": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/name"}},
+        "wobble": {
+          "type": "object", "required": ["hz"], "additionalProperties": false,
+          "properties": {
+            "amplitude": {"type": "number", "minimum": 0},
+            "hz": {"type": "number", "exclusiveMinimum": 0},
+            "seed": {"type": "integer", "minimum": 0}
+          }
+        },
+        "lag": {
+          "type": "object", "required": ["of", "tau-s"], "additionalProperties": false,
+          "properties": {
+            "of": {"$ref": "#/$defs/name"},
+            "tau-s": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000000000},
+            "start-s": {"$ref": "#/$defs/time"},
+            "step-s": {"type": "number", "minimum": 0, "maximum": 1000000000}
+          }
+        }
+      }
+    },
+    "scale": {
+      "description": "Where a value falls on a gauge, as package scale reads it. The scale of a slide does not wrap, so gives no per.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "least": {"type": "number"}, "most": {"type": "number"}, "start": {"type": "number"},
+        "travel": {"type": "number"}, "per": {"type": "number", "minimum": 0},
+        "stops": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"value": {"type": "number"}, "at": {"type": "number"}}
+        }},
+        "major": {"type": "number", "minimum": 0}, "minor": {"type": "integer", "minimum": 0},
+        "units": {"type": "string"}, "format": {"type": "string"},
+        "bands": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"from": {"type": "number"}, "to": {"type": "number"},
+            "role": {"type": "string"}, "width": {"type": "number", "minimum": 0}}
+        }}
+      }
+    },
+    "instrument": {
+      "description": "A whole gauge, as package cluster's Instrument reads it, in place of a solid or parts. It is described loosely here and read strictly by the reader. Every signal and attitude it reads is written under signals or bound from outside.",
+      "type": "object", "required": ["name", "scheme", "case"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1}, "title": {"type": "string"},
+        "scheme": {"type": "object"}, "case": {"type": "object"}, "glass": {"type": "boolean"},
+        "lighting": {
+          "description": "The gauge's own light, by which its printed marks and its needles shine at night: level is how brightly, as a multiple of the colour that shines, nought for none, and role the colour role everything shines in, or none for each in its own colour. An inset with no level of its own takes its host's.",
+          "type": "object", "additionalProperties": false,
+          "properties": {"level": {"type": "number", "minimum": 0}, "role": {"type": "string"}}
+        }
+      }
+    },
     "joint": {
-      "type": "object", "required": ["kind", "drive"],
+      "type": "object", "required": ["kind"],
       "properties": {"drive": {"$ref": "#/$defs/name"}, "phase-deg": {"$ref": "#/$defs/scalar"}},
       "oneOf": [
-        {"properties": {"kind": {"const": "spin"}, "ratio": {"$ref": "#/$defs/nonzero"}}},
         {
-          "required": ["travel-m", "width-deg"],
+          "description": "A turn and a slide follow a signal over a scale, and take no drive.",
+          "required": ["signal", "scale"],
+          "properties": {
+            "kind": {"enum": ["turn", "slide"]}, "signal": {"$ref": "#/$defs/name"},
+            "scale": {"$ref": "#/$defs/scale"}, "drive": false, "phase-deg": false
+          }
+        },
+        {
+          "description": "A roll is one drum of a counter: step is the value of one numeral of the lowest drum, place which drum, nought the lowest, and faces nought for ten.",
+          "required": ["signal", "step"],
+          "properties": {
+            "kind": {"const": "roll"}, "signal": {"$ref": "#/$defs/name"},
+            "step": {"type": "number", "exclusiveMinimum": 0},
+            "place": {"type": "integer", "minimum": 0},
+            "faces": {"type": "integer", "anyOf": [{"const": 0}, {"minimum": 2}]},
+            "drive": false, "phase-deg": false
+          }
+        },
+        {
+          "description": "A flap is one cell of a board of faces, taking snap-s seconds to fall.",
+          "required": ["signal", "faces"],
+          "properties": {
+            "kind": {"const": "flap"}, "signal": {"$ref": "#/$defs/name"},
+            "faces": {"type": "integer", "minimum": 2},
+            "snap-s": {"type": "number", "minimum": 0, "maximum": 1000000000},
+            "drive": false, "phase-deg": false
+          }
+        },
+        {
+          "description": "A ball follows an attitude, with pitch-gain degrees of ball for a degree of pitch, nought for one.",
+          "required": ["attitude"],
+          "properties": {
+            "kind": {"const": "ball"}, "attitude": {"$ref": "#/$defs/name"},
+            "pitch-gain": {"type": "number", "minimum": 0},
+            "drive": false, "phase-deg": false
+          }
+        },
+        {"required": ["drive"], "properties": {"kind": {"const": "spin"}, "ratio": {"$ref": "#/$defs/nonzero"}}},
+        {
+          "required": ["drive", "travel-m", "width-deg"],
           "properties": {
             "kind": {"const": "pulse"}, "ratio": {"$ref": "#/$defs/nonzero"},
             "travel-m": {"type": "number", "minimum": -1000, "maximum": 1000, "not": {"const": 0}},
@@ -64,7 +219,7 @@
           }
         },
         {
-          "required": ["sun-teeth", "planet-teeth", "ring-teeth"],
+          "required": ["drive", "sun-teeth", "planet-teeth", "ring-teeth"],
           "properties": {
             "kind": {"enum": ["planet-carrier", "planet-spin"]},
             "sun-teeth": {"$ref": "#/$defs/teeth"}, "planet-teeth": {"$ref": "#/$defs/teeth"},
@@ -72,7 +227,7 @@
           }
         },
         {
-          "required": ["throw-m", "rod-m"],
+          "required": ["drive", "throw-m", "rod-m"],
           "properties": {
             "kind": {"enum": ["rod", "piston"]},
             "throw-m": {"type": "number", "exclusiveMinimum": 0, "maximum": 100000},
@@ -81,7 +236,7 @@
           }
         },
         {
-          "required": ["throw-m", "rod-m", "master-m"],
+          "required": ["drive", "throw-m", "rod-m", "master-m"],
           "properties": {
             "kind": {"enum": ["radial-rod", "radial-piston"]},
             "throw-m": {"$ref": "#/$defs/length"}, "rod-m": {"$ref": "#/$defs/length"},
@@ -123,7 +278,7 @@
     "solid": {
       "type": "object", "required": ["kind", "finish"],
       "properties": {
-        "finish": {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea", "oak", "weathered-oak", "polished-copper", "dulled-copper", "float-glass", "kraft-paper", "wax"]}
+        "finish": {"description": "One of the kit's finishes, listed here for documentation, or the name of one of the profile's own paints.", "anyOf": [{"$ref": "#/$defs/name"}, {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea", "oak", "weathered-oak", "polished-copper", "dulled-copper", "float-glass", "titanium", "kraft-paper", "wax"]}]}
       },
       "oneOf": [
         {"required": ["size"], "properties": {"kind": {"const": "box"}, "size": {"$ref": "#/$defs/size"}}},
@@ -213,9 +368,58 @@
               ]
             }}
           }
+        },
+        {
+          "description": "A flat plate in its own x and y, its middle at the origin, its thickness along z, cut through by holes: given as a box by its size, its width, height and thickness.",
+          "required": ["size"],
+          "properties": {
+            "kind": {"const": "pierced"}, "size": {"$ref": "#/$defs/size"},
+            "holes": {"$ref": "#/$defs/holes"}
+          }
+        },
+        {
+          "description": "A pierced plate given as a disc by its radius and its thickness, length.",
+          "required": ["radius", "length"],
+          "properties": {
+            "kind": {"const": "pierced"}, "radius": {"$ref": "#/$defs/length"},
+            "length": {"$ref": "#/$defs/length"}, "holes": {"$ref": "#/$defs/holes"}
+          }
+        },
+        {
+          "description": "A pierced plate given by its outline, the corners of its edge, each x then y, and its thickness, length.",
+          "required": ["outline", "length"],
+          "properties": {
+            "kind": {"const": "pierced"}, "length": {"$ref": "#/$defs/length"},
+            "outline": {"type": "array", "minItems": 3, "maxItems": 512, "items": {
+              "type": "array", "items": false, "minItems": 2, "prefixItems": [
+                {"type": "number", "minimum": -1000, "maximum": 1000},
+                {"type": "number", "minimum": -1000, "maximum": 1000}
+              ]
+            }},
+            "holes": {"$ref": "#/$defs/holes"}
+          }
         }
       ],
       "unevaluatedProperties": false
+    },
+    "holes": {
+      "description": "The holes cut through a pierced plate, in order.",
+      "type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/hole"}
+    },
+    "hole": {
+      "description": "A hole through a pierced plate: round, with a radius, or square, with a size, its width then its height, about its middle, at, in metres from the plate's own middle.",
+      "type": "object", "required": ["at"], "additionalProperties": false,
+      "oneOf": [{"required": ["radius"]}, {"required": ["size"]}],
+      "properties": {
+        "at": {"type": "array", "items": false, "minItems": 2, "prefixItems": [
+          {"type": "number", "minimum": -1000, "maximum": 1000},
+          {"type": "number", "minimum": -1000, "maximum": 1000}
+        ]},
+        "radius": {"$ref": "#/$defs/length"},
+        "size": {"type": "array", "items": false, "minItems": 2, "prefixItems": [
+          {"$ref": "#/$defs/length"}, {"$ref": "#/$defs/length"}
+        ]}
+      }
     },
     "lamp": {
       "description": "A black body at kelvin shining every way from the part's middle; the part wears glowing glass in place of its finish, which is still required, or for a lamp of candela a flame. Refused on a moving part, and a lamp of watts on a solid under 2 cm across at its narrowest as the part stands.",
@@ -231,13 +435,14 @@
       "type": "array", "minItems": 1,
       "items": {
         "type": "object", "required": ["id"], "additionalProperties": false,
-        "oneOf": [{"required": ["solid"]}, {"required": ["parts"]}, {"required": ["use"]}],
+        "oneOf": [{"required": ["solid"]}, {"required": ["parts"]}, {"required": ["use"]}, {"required": ["instrument"]}],
         "dependentRequired": {"phase-deg": ["use"], "bind-drives": ["use"], "lamp": ["solid"]},
         "properties": {
           "id": {"$ref": "#/$defs/name"}, "at": {"$ref": "#/$defs/vector"},
           "rotate-deg": {"$ref": "#/$defs/vector"}, "explode": {"$ref": "#/$defs/vector"},
           "scale": {"type": "number", "minimum": 0.01, "maximum": 100},
           "cover": {"type": "boolean"}, "joint": {"$ref": "#/$defs/joint"},
+          "instrument": {"$ref": "#/$defs/instrument"},
           "use": {"$ref": "#/$defs/name"}, "phase-deg": {"$ref": "#/$defs/scalar"},
           "bind-drives": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"},
             "additionalProperties": {"$ref": "#/$defs/name"}},

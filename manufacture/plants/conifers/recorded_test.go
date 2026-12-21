@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package conifers_test
 
 import (
@@ -97,6 +99,16 @@ func lineOf(t *testing.T, species string, shoot bool, seed uint64) string {
 	return manufacture.Line(row, seed, manufacture.Boxed{})
 }
 
+// TestAuthoredConifersMatchTheirRecord
+//
+//	tests: recorded
+//	behaviour: authored conifers match their record
+//	ft:id=manufacture.recorded.authored_conifers_match_their_record
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAuthoredConifersMatchTheirRecord(t *testing.T) {
 	t.Parallel()
 	for _, one := range recorded {
@@ -114,6 +126,15 @@ func TestAuthoredConifersMatchTheirRecord(t *testing.T) {
 
 // anti-test of TestAuthoredConifersMatchTheirRecord: a line that ignored the
 // seed would match the record at every seed.
+//
+//	tests: recorded
+//	behaviour: a conifer at another seed is not the one recorded
+//	ft:id=manufacture.recorded.a_conifer_at_another_seed_is_not_the_one_recorded
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAConiferAtAnotherSeedIsNotTheOneRecorded(t *testing.T) {
 	t.Parallel()
 	for _, one := range recorded {

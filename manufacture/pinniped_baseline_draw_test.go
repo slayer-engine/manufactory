@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -66,6 +68,15 @@ func pinnipedWitness(t *testing.T, made good) string {
 // These are outputs actually captured on Darwin/ARM64 from commit 324771b1,
 // before the pinniped profile and rig changes, at seed 5 and quick detail.
 // Texture samples are witnesses, not full texture or rendered-image hashes.
+//
+//	tests: pinniped_baseline_draw
+//	behaviour: pinniped keeps pre profile output
+//	ft:id=manufacture.pinniped_baseline_draw.pinniped_keeps_pre_profile_output
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedKeepsPreProfileOutput(t *testing.T) {
 	for _, row := range []struct{ name, digest string }{
 		{"harbor-seal-hauled", "52af606ebe10c4c36bbf3c2314da6f459963aa138d85ffeb37589708b8ee589d"},

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -74,6 +76,16 @@ func makeSpacecraft(test *testing.T, profile spacecraftProfile,
 	return things, specimen.Bounds()
 }
 
+// TestSpacecraftProfilesKeepClosedBoundedGeometryAtEveryDetail
+//
+//	tests: spacecraft
+//	behaviour: spacecraft profiles keep closed bounded geometry at every detail
+//	ft:id=manufacture.spacecraft.spacecraft_profiles_keep_closed_bounded_geometry_at_every_detail
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSpacecraftProfilesKeepClosedBoundedGeometryAtEveryDetail(test *testing.T) {
 	contract := readSpacecraftContract(test)
 	for _, profile := range contract.Profiles {
@@ -145,6 +157,16 @@ func probed(test *testing.T, object thing.Thing, ray maths.Ray) bool {
 	return false
 }
 
+// TestSpacecraftConstructorRefusesInvalidSizesAndUnknownDesigns
+//
+//	tests: spacecraft
+//	behaviour: spacecraft constructor refuses invalid sizes and unknown designs
+//	ft:id=manufacture.spacecraft.spacecraft_constructor_refuses_invalid_sizes_and_unknown_designs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSpacecraftConstructorRefusesInvalidSizesAndUnknownDesigns(test *testing.T) {
 	contract := readSpacecraftContract(test)
 	for _, invalid := range contract.InvalidApertures {

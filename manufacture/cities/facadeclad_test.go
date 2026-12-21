@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -19,6 +21,16 @@ func walled[T any](drawn []Rendered) int {
 	return found
 }
 
+// TestGroningenIsTimberLapAndMidwestIsVinylAndNeitherIsStucco
+//
+//	tests: facadeclad
+//	behaviour: groningen is timber lap and midwest is vinyl and neither is stucco
+//	ft:id=manufacture.facadeclad.groningen_is_timber_lap_and_midwest_is_vinyl_and_neither_is_stucco
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroningenIsTimberLapAndMidwestIsVinylAndNeitherIsStucco(
 	t *testing.T) {
 	for culture, want := range map[string]string{"groningen": "timber",
@@ -35,6 +47,16 @@ func TestGroningenIsTimberLapAndMidwestIsVinylAndNeitherIsStucco(
 	}
 }
 
+// TestACondominiumMayBeBrickAndAPortofinoWallIsStillRender
+//
+//	tests: facadeclad
+//	behaviour: a condominium may be brick and a portofino wall is still render
+//	ft:id=manufacture.facadeclad.a_condominium_may_be_brick_and_a_portofino_wall_is_still_render
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACondominiumMayBeBrickAndAPortofinoWallIsStillRender(t *testing.T) {
 	bricked := 0
 	for seed := range Seed(12) {
@@ -56,6 +78,16 @@ func TestACondominiumMayBeBrickAndAPortofinoWallIsStillRender(t *testing.T) {
 	}
 }
 
+// TestBrickIsInCoursesWithMortarBetweenAndEachCourseOffsetByHalf
+//
+//	tests: facadeclad
+//	behaviour: brick is in courses with mortar between and each course offset by half
+//	ft:id=manufacture.facadeclad.brick_is_in_courses_with_mortar_between_and_each_course_offset_by_half
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBrickIsInCoursesWithMortarBetweenAndEachCourseOffsetByHalf(
 	t *testing.T) {
 	brick := brick{Brick: maths.RGB(0.5, 0.2, 0.1), Mortar: maths.RGB(0.4, 0.4,
@@ -77,6 +109,16 @@ func TestBrickIsInCoursesWithMortarBetweenAndEachCourseOffsetByHalf(
 	}
 }
 
+// TestBrickSaysWhereItsJointsAre
+//
+//	tests: facadeclad
+//	behaviour: brick says where its joints are
+//	ft:id=manufacture.facadeclad.brick_says_where_its_joints_are
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBrickSaysWhereItsJointsAre(t *testing.T) {
 	brick := brick{Brick: maths.RGB(0.5, 0.2, 0.1), Mortar: maths.RGB(0.4, 0.4,
 		0.4), Length: 0.2, Height: 0.06, Joint: 0.01}
@@ -89,6 +131,16 @@ func TestBrickSaysWhereItsJointsAre(t *testing.T) {
 	}
 }
 
+// TestLapHasAShadowLineAtTheFootOfEachCourse
+//
+//	tests: facadeclad
+//	behaviour: lap has a shadow line at the foot of each course
+//	ft:id=manufacture.facadeclad.lap_has_a_shadow_line_at_the_foot_of_each_course
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLapHasAShadowLineAtTheFootOfEachCourse(t *testing.T) {
 	lap := lap{Board: maths.RGB(0.6, 0.6, 0.6), Height: 0.16, Shadow: 0.5,
 		Share: 0.2}
@@ -98,6 +150,16 @@ func TestLapHasAShadowLineAtTheFootOfEachCourse(t *testing.T) {
 	}
 }
 
+// TestAGarageDoorIsSectionsWithRaisedPanelsAtTheDemoLevel
+//
+//	tests: facadeclad
+//	behaviour: a garage door is sections with raised panels at the demo level
+//	ft:id=manufacture.facadeclad.a_garage_door_is_sections_with_raised_panels_at_the_demo_level
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAGarageDoorIsSectionsWithRaisedPanelsAtTheDemoLevel(t *testing.T) {
 	sections, panels := 0, 0
 	for seed := range Seed(detailSeeds) {

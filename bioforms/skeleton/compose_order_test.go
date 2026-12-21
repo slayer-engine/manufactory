@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package skeleton
 
 import (
@@ -13,6 +15,15 @@ import (
 // the parent's turn takes (x, y, z) to (-y, x, z), so (0, 1, -1). The
 // other order of the turns, or a shift not carried by the parent, puts
 // it elsewhere.
+//
+//	tests: compose_order
+//	behaviour: turns at parent and child compose
+//	ft:id=bioforms.skeleton.compose_order.turns_at_parent_and_child_compose
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTurnsAtParentAndChildCompose(test *testing.T) {
 	bones := testArm(test)
 	upperTurn := NewTurn(maths.V(0, 0, 1), math.Pi/2)
@@ -24,6 +35,16 @@ func TestTurnsAtParentAndChildCompose(test *testing.T) {
 	}
 }
 
+// TestANewFrameTurnsThenShifts
+//
+//	tests: compose_order
+//	behaviour: a new frame turns then shifts
+//	ft:id=bioforms.skeleton.compose_order.a_new_frame_turns_then_shifts
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestANewFrameTurnsThenShifts(test *testing.T) {
 	quarter := maths.Rotation(maths.V(0, 0, 1), math.Pi/2)
 	frame := NewFrame(quarter, maths.V(5, 0, 0))
@@ -37,6 +58,16 @@ func TestANewFrameTurnsThenShifts(test *testing.T) {
 	}
 }
 
+// TestAPoseOfKnownJointsHasNoUnknown
+//
+//	tests: compose_order
+//	behaviour: a pose of known joints has no unknown
+//	ft:id=bioforms.skeleton.compose_order.a_pose_of_known_joints_has_no_unknown
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPoseOfKnownJointsHasNoUnknown(test *testing.T) {
 	bones := testArm(test)
 	turn := NewTurn(maths.V(0, 0, 1), 1)
@@ -48,6 +79,16 @@ func TestAPoseOfKnownJointsHasNoUnknown(test *testing.T) {
 
 // Anti-test: a turn at a joint the skeleton lacks is named.
 
+// TestAPoseOfAMistypedJointIsNamed
+//
+//	tests: compose_order
+//	behaviour: a pose of a mistyped joint is named
+//	ft:id=bioforms.skeleton.compose_order.a_pose_of_a_mistyped_joint_is_named
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPoseOfAMistypedJointIsNamed(test *testing.T) {
 	bones := testArm(test)
 	turn := NewTurn(maths.V(0, 0, 1), 1)

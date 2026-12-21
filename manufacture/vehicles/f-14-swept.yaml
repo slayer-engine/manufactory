@@ -1,0 +1,174 @@
+version: 1
+name: f-14-swept
+paint: [0.64,0.66,0.68]
+trim: [0.48,0.51,0.54]
+mounts:
+  installation/engine-tunnels-left: {at: [-1.4,1.12,5.96]}
+  installation/engine-tunnels-right: {at: [1.4,1.12,5.96]}
+  propulsion/intake-left: {"at":[-1.61,1.22,-4.02]}
+  propulsion/intake-right: {"at":[1.61,1.22,-4.02]}
+  propulsion/engine-tunnels-left: {"at":[-1.40,1.12,5.96]}
+  propulsion/engine-tunnels-right: {"at":[1.40,1.12,5.96]}
+  propulsion/exhaust-left: {"at":[-1.4,1.1,9.1489]}
+  propulsion/exhaust-right: {"at":[1.4,1.1,9.1489]}
+power-units:
+  - {kind: pwa-tf30-tomcat-display, count: 2}
+bays:
+  - {name: engine-tunnels-left, host-mount: installation/engine-tunnels-left, guest: pwa-tf30-tomcat-display, guest-mount: case-datum, min: [-0.47,-0.46,-1.49], max: [0.47,0.46,1.49], wall: 0.035, clearance: 0.012, display-scale: 0.54}
+  - {name: engine-tunnels-right, host-mount: installation/engine-tunnels-right, guest: pwa-tf30-tomcat-display, guest-mount: case-datum, min: [-0.47,-0.46,-1.49], max: [0.47,0.46,1.49], wall: 0.035, clearance: 0.012, display-scale: 0.54}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 20}
+    fit-opening: [4,7]
+    sections:
+      - [-10.15,0.018,1.522,1.540]
+      - [-9.55,0.095,1.485,1.585]
+      - [-8.786,0.28,1.3982,1.6487]
+      - [-7.82,0.52,1.24,1.76]
+      - [-6.876,0.7168,1.0976,1.8825]
+      - [-5.55,0.82,0.89,2.08]
+      - [-4.202,0.864,0.756,2.2165]
+      - [-2.85,0.97,0.70,2.28]
+      - [-1.528,1.03,0.682,2.30]
+      - [1.40,1.08,0.69,2.22]
+      - [4.202,1.0416,0.7135,2.133]
+      - [5.80,0.95,0.76,2.03]
+      - [7.258,0.8624,0.8137,1.9326]
+      - [8.65,0.56,0.98,1.74]
+      - [9.55,0.2688,1.1143,1.5819]
+  - name: airframe/nose-pitot
+    shape: box
+    at: [0,1.53,-10.35]
+    size: [0.028,0.028,0.48]
+    finish: metal
+  - name: airframe/canopy
+    shape: body
+    panels: {along: 5, around: 18}
+    finish: glass
+    sections:
+      - [-6.56,0.084,1.82,2.06]
+      - [-6.16,0.313,1.86,2.39]
+      - [-5.57,0.471,1.92,2.69]
+      - [-4.82,0.529,2.00,2.82]
+      - [-3.82,0.515,2.08,2.78]
+      - [-3.02,0.419,2.14,2.62]
+      - [-2.385,0.135,2.18,2.38]
+  - name: airframe/canopy-bow
+    shape: box
+    at: [0,2.32,-5.45]
+    size: [0.78,0.09,0.09]
+    finish: dark
+  - name: airframe/cockpit-tub
+    shape: box
+    at: [0,1.95,-4.45]
+    size: [0.84,0.34,2.85]
+    finish: dark
+  - name: airframe/beaver-tail
+    shape: foil
+    panels: {along: 4, around: 12}
+    sections:
+      - [-0.95,1.38,6.65,2.85,0.22]
+      - [0,1.42,6.40,3.65,0.24]
+      - [0.95,1.38,6.65,2.85,0.22]
+  - name: airframe/ventral-strake
+    shape: foil
+    panels: {along: 3, around: 10}
+    at: [1.46,0.82,0]
+    turn-deg: [0,0,-82]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,4.85,3.25,0.12]
+      - [0.58,0,5.65,1.75,0.08]
+  - name: surfaces/glove
+    shape: foil
+    panels: {along: 5, around: 14}
+    mirror: true
+    sections:
+      - [0.68425,1.99,-3.83,9.942,0.274]
+      - [1.75,1.89,-2.72,8.42,0.264]
+      - [2.83475,1.79,-1.6044,6.876,0.253]
+      - [3.65,1.74,-0.42,5.48,0.215]
+      - [4.301,1.71,0.764,4.202,0.185]
+  - name: surfaces/extended-wings
+    shape: foil
+    panels: {along: 5, around: 16}
+    mirror: true
+    sections:
+      - [2.15,1.82,-0.85,5.90,0.37]
+      - [3.08,1.83,1.38,5.08,0.31]
+      - [4.00,1.85,3.60,4.26,0.25]
+      - [4.91,1.87,5.82,3.45,0.195]
+      - [5.825,1.88,8.05,2.65,0.143]
+  - name: surfaces/wing-pivot-fairing
+    shape: box
+    at: [2.85,1.82,0.25]
+    size: [1.15,0.24,1.95]
+    mirror: true
+    finish: trim
+  - name: surfaces/wing-slot-seal
+    shape: box
+    at: [3.25,1.79,4.35]
+    size: [1.55,0.10,2.20]
+    mirror: true
+    finish: dark
+  - name: surfaces/tailplanes
+    shape: foil
+    panels: {along: 5, around: 12}
+    mirror: true
+    sections:
+      - [1.27075,1.18,4.6413,4.5649,0.34]
+      - [3.08,1.21,5.66,3.36,0.26]
+      - [4.8875,1.24,6.685,2.1583,0.19]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 5, around: 12}
+    at: [1.78,1.38,0]
+    turn-deg: [0,0,84]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,2.865,6.3985,0.29]
+      - [0.85,0,3.68,5.48,0.255]
+      - [1.66,0,4.5076,4.584,0.22]
+      - [2.46,0,5.32,3.58,0.175]
+      - [3.22,0,6.112,2.6167,0.13]
+  - name: propulsion/engine-tunnels
+    shape: duct
+    fit-cover: true
+    at: [1.40,1.12,5.96]
+    size: [0.91,0.71,6.76]
+    count: 0
+    mirror: true
+  - name: propulsion/exhaust
+    shape: duct
+    at: [1.4,1.1,9.1489]
+    size: [0.78,0.62,1.43]
+    count: 0
+    mirror: true
+    finish: metal
+  - name: propulsion/raked-intakes
+    shape: duct-loft
+    at: [1.37,1.5,0]
+    mirror: true
+    sections:
+      - [-4.02,0.09,-0.01,0.61,0.54,0.24,0.045,-28,-14]
+      - [-3.8,0.09,-0.015,0.64,0.55,0.25,0.05,-28,-12]
+      - [-2.87,0.07,-0.01,0.69,0.56,0.26,0.055,-10,-8]
+      - [-1.18,0.04,0,0.73,0.57,0.28,0.06,0,-4]
+      - [1.52,-0.02,-0.01,0.76,0.59,0.32,0.06,0,0]
+      - [3.46,-0.05,-0.02,0.78,0.61,0.36,0.06,0,0]
+      - [4.03,-0.05,-0.02,0.77,0.6,0.38,0.06,0,0]
+  - name: propulsion/intake-recess
+    shape: box
+    at: [1.52,1.49,-2.53]
+    size: [1.26,1.12,0.1]
+    mirror: true
+    finish: dark
+  - name: propulsion/splitter-plate
+    shape: box
+    at: [0.89,1.50,-3.85]
+    size: [0.06,1.04,0.88]
+    mirror: true
+    finish: trim

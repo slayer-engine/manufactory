@@ -1,3 +1,6 @@
 # game: manufactory, the slayer engine's makers of things: manufacture,
 # bioforms, gadgets and geom, moved out of slayer with their history.
 name manufactory
+# manufacture's one test binary makes every kind; covered, it took 568 s
+# of go's default 600 on 2026-12-21.
+timeout 30m

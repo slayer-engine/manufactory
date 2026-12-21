@@ -1,0 +1,384 @@
+version: 1
+name: architeuthis-inner-hull
+paint: [0.46,0.49,0.53]
+trim: [0.22,0.24,0.27]
+parts:
+  # =========================================================================
+  # 1. Alfa (Project 705 Lira)-inspired titanium pressure hull (~81 m overall)
+  #    11.0 m beam (R = 5.5 m), smooth superellipse-style nose collar meeting
+  #    the 11.2 m transparent bow sphere, parallel midbody, and a long sweeping
+  #    27.5 m Alfa tail taper (t^1.8) into the stern shaft boss at z = +39.0 m.
+  # =========================================================================
+  - name: hull/pressure-lozenge
+    shape: body
+    count: 64
+    finish: metal
+    colour: [0.50,0.53,0.57]
+    sections:
+      - [-27.50,5.50,-5.50,5.50]
+      - [-22.00,5.50,-5.50,5.50]
+      - [-10.00,5.50,-5.50,5.50]
+      - [2.00,5.50,-5.50,5.50]
+      - [11.50,5.50,-5.50,5.50]
+      - [14.50,5.44,-5.44,5.44]
+      - [17.50,5.24,-5.24,5.24]
+      - [20.50,4.90,-4.90,4.90]
+      - [23.50,4.44,-4.44,4.44]
+      - [26.50,3.88,-3.88,3.88]
+      - [29.50,3.26,-3.26,3.26]
+      - [32.50,2.62,-2.62,2.62]
+      - [35.00,2.08,-2.08,2.08]
+      - [37.20,1.58,-1.58,1.58]
+      - [39.00,1.22,-1.22,1.22]
+
+  # Flush circumferential titanium stiffener rings along the parallel midbody
+  - name: hull/rib-fwd
+    shape: duct
+    at: [0,0,-20.0]
+    size: [5.62,5.46,0.42]
+    count: 0
+    finish: gunmetal
+  - name: hull/rib-mid-fwd
+    shape: duct
+    at: [0,0,-8.5]
+    size: [5.62,5.46,0.42]
+    count: 0
+    finish: gunmetal
+  - name: hull/rib-mid-aft
+    shape: duct
+    at: [0,0,2.5]
+    size: [5.62,5.46,0.42]
+    count: 0
+    finish: gunmetal
+  - name: hull/rib-aft
+    shape: duct
+    at: [0,0,11.2]
+    size: [5.62,5.46,0.42]
+    count: 0
+    finish: gunmetal
+
+  # Heavy bow titanium mounting collar seating the transparent sphere flush
+  - name: bow/collar-ring
+    shape: duct
+    at: [0,0,-27.65]
+    size: [5.86,5.20,1.25]
+    count: 0
+    finish: gunmetal
+  - name: bow/collar-flange
+    shape: duct
+    at: [0,0,-27.00]
+    size: [6.02,5.38,0.38]
+    count: 0
+    finish: brass
+
+  # =========================================================================
+  # 2. Enormous transparent bow sphere (11.2 m diameter, R = 5.6 m)
+  #    Clean unimpeded crystal-glass dome seated directly into the bow collar.
+  #    Centered at z = -32.0 m (forward nose at z = -37.6 m).
+  # =========================================================================
+  - name: bow/transparent-sphere
+    shape: body
+    count: 64
+    finish: clear-glass
+    sections:
+      - [-37.58,0.48,-0.48,0.48]
+      - [-37.32,1.68,-1.68,1.68]
+      - [-36.72,2.85,-2.85,2.85]
+      - [-35.75,3.95,-3.95,3.95]
+      - [-34.45,4.88,-4.88,4.88]
+      - [-33.00,5.45,-5.45,5.45]
+      - [-32.00,5.60,-5.60,5.60]
+      - [-30.90,5.49,-5.49,5.49]
+      - [-29.60,5.06,-5.06,5.06]
+      - [-28.40,4.30,-4.30,4.30]
+      - [-27.45,3.30,-3.30,3.30]
+
+  # =========================================================================
+  # 3. Two U-shaped interior decks inside the transparent bow sphere
+  #    Open central U-well lets occupants on both decks see up, down,
+  #    forward, and all around with unimpeded sightlines.
+  # =========================================================================
+  - name: bow/deck-lower-port
+    shape: box
+    at: [-2.40,-1.90,-31.50]
+    size: [1.35,0.22,5.10]
+    finish: rubber
+    colour: [0.34,0.16,0.07]
+  - name: bow/deck-lower-stbd
+    shape: box
+    at: [2.40,-1.90,-31.50]
+    size: [1.35,0.22,5.10]
+    finish: rubber
+    colour: [0.34,0.16,0.07]
+  - name: bow/deck-lower-bridge
+    shape: box
+    at: [0,-1.90,-28.85]
+    size: [6.15,0.22,1.45]
+    finish: rubber
+    colour: [0.34,0.16,0.07]
+  - name: bow/deck-lower-rail-port
+    shape: beam
+    radius: 0.065
+    finish: brass
+    points:
+      - [-1.75,-0.98,-33.95]
+      - [-1.75,-0.98,-29.55]
+      - [0,-0.98,-29.55]
+  - name: bow/deck-lower-rail-stbd
+    shape: beam
+    radius: 0.065
+    finish: brass
+    points:
+      - [1.75,-0.98,-33.95]
+      - [1.75,-0.98,-29.55]
+      - [0,-0.98,-29.55]
+  - name: bow/deck-lower-trim-port
+    shape: beam
+    radius: 0.055
+    finish: brass
+    points:
+      - [-3.05,-1.80,-34.00]
+      - [-3.05,-1.80,-28.15]
+  - name: bow/deck-lower-trim-stbd
+    shape: beam
+    radius: 0.055
+    finish: brass
+    points:
+      - [3.05,-1.80,-34.00]
+      - [3.05,-1.80,-28.15]
+
+  - name: bow/deck-upper-port
+    shape: box
+    at: [-2.25,1.85,-31.35]
+    size: [1.28,0.22,4.65]
+    finish: rubber
+    colour: [0.36,0.17,0.08]
+  - name: bow/deck-upper-stbd
+    shape: box
+    at: [2.25,1.85,-31.35]
+    size: [1.28,0.22,4.65]
+    finish: rubber
+    colour: [0.36,0.17,0.08]
+  - name: bow/deck-upper-bridge
+    shape: box
+    at: [0,1.85,-28.90]
+    size: [5.78,0.22,1.38]
+    finish: rubber
+    colour: [0.36,0.17,0.08]
+  - name: bow/deck-upper-rail-port
+    shape: beam
+    radius: 0.065
+    finish: brass
+    points:
+      - [-1.62,2.76,-33.60]
+      - [-1.62,2.76,-29.58]
+      - [0,2.76,-29.58]
+  - name: bow/deck-upper-rail-stbd
+    shape: beam
+    radius: 0.065
+    finish: brass
+    points:
+      - [1.62,2.76,-33.60]
+      - [1.62,2.76,-29.58]
+      - [0,2.76,-29.58]
+
+  - name: bow/stanchion
+    shape: beam
+    radius: 0.12
+    mirror: true
+    finish: gunmetal
+    points:
+      - [2.95,-3.65,-28.05]
+      - [2.95,-1.90,-28.05]
+      - [2.75,1.85,-28.05]
+      - [2.45,4.10,-28.05]
+  - name: bow/inner-stanchion
+    shape: beam
+    radius: 0.09
+    mirror: true
+    finish: brass
+    points:
+      - [1.82,-1.90,-29.22]
+      - [1.74,1.85,-29.22]
+      - [1.74,2.76,-29.22]
+
+  # =========================================================================
+  # 4. Alfa-style long, low, swept "limousine" sail & observation deck
+  #    Matches alfa.yaml ratios: flared wide at the hull crown, raked leading
+  #    edge sweeping back over 22 m chord, low sleek silhouette.
+  # =========================================================================
+  - name: sail/limousine-fin
+    shape: foil
+    panels: {along: 6, around: 20}
+    at: [0,4.25,0]
+    turn-deg: [0,0,90]
+    finish: gunmetal
+    sections:
+      - [0.00,0,-21.50,22.50,5.20]
+      - [1.25,0,-21.20,22.20,4.75]
+      - [2.60,0,-20.40,20.80,4.35]
+      - [4.00,0,-19.10,18.40,3.95]
+      - [5.25,0,-17.30,15.20,3.45]
+      - [6.15,0,-15.60,12.20,2.85]
+  - name: sail/obs-deck-cap
+    shape: box
+    at: [0,10.42,-9.55]
+    size: [2.95,0.28,11.60]
+    finish: metal
+    colour: [0.46,0.49,0.53]
+  - name: sail/obs-deck-canopy
+    shape: body
+    count: 48
+    finish: clear-glass
+    sections:
+      - [-14.80,0.85,10.52,11.55]
+      - [-13.40,1.25,10.52,12.05]
+      - [-11.20,1.32,10.52,12.22]
+      - [-7.80,1.32,10.52,12.22]
+      - [-5.60,1.20,10.52,11.98]
+      - [-4.20,0.78,10.52,11.42]
+  - name: sail/obs-rail
+    shape: beam
+    radius: 0.05
+    mirror: true
+    finish: brass
+    points:
+      - [1.44,11.08,-15.10]
+      - [1.44,11.08,-4.00]
+  - name: sail/obs-deck-mullion-fwd
+    shape: beam
+    radius: 0.05
+    mirror: true
+    finish: gunmetal
+    points:
+      - [1.26,10.52,-12.80]
+      - [1.02,11.96,-12.80]
+      - [0,12.24,-12.80]
+  - name: sail/obs-deck-mullion-mid
+    shape: beam
+    radius: 0.05
+    mirror: true
+    finish: gunmetal
+    points:
+      - [1.32,10.52,-9.50]
+      - [1.06,12.00,-9.50]
+      - [0,12.26,-9.50]
+  - name: sail/obs-deck-mullion-aft
+    shape: beam
+    radius: 0.05
+    mirror: true
+    finish: gunmetal
+    points:
+      - [1.24,10.52,-6.20]
+      - [0.98,11.92,-6.20]
+      - [0,12.18,-6.20]
+
+  # =========================================================================
+  # 5. Porcupine 10 m x 5.2 m lozenge sensor bay — just behind the Alfa sail
+  # =========================================================================
+  - name: porcupine/pylon-saddle
+    shape: box
+    at: [0,5.55,8.20]
+    size: [3.10,1.95,7.80]
+    finish: gunmetal
+  - name: porcupine/outer-lozenge
+    shape: body
+    count: 56
+    finish: metal
+    colour: [0.42,0.45,0.49]
+    sections:
+      - [3.20,0.65,7.55,8.85]
+      - [3.70,1.72,6.48,9.92]
+      - [4.50,2.38,5.82,10.58]
+      - [5.60,2.60,5.60,10.80]
+      - [10.80,2.60,5.60,10.80]
+      - [11.90,2.38,5.82,10.58]
+      - [12.70,1.72,6.48,9.92]
+      - [13.20,0.65,7.55,8.85]
+  - name: porcupine/ring-1
+    shape: duct
+    at: [0,8.20,5.80]
+    size: [2.74,2.52,0.28]
+    count: 0
+    finish: brass
+  - name: porcupine/ring-2
+    shape: duct
+    at: [0,8.20,8.20]
+    size: [2.74,2.52,0.28]
+    count: 0
+    finish: brass
+  - name: porcupine/ring-3
+    shape: duct
+    at: [0,8.20,10.60]
+    size: [2.74,2.52,0.28]
+    count: 0
+    finish: brass
+  - name: porcupine/cap-port-fwd
+    shape: duct
+    at: [0,8.20,3.25]
+    size: [0.76,0.48,0.26]
+    count: 0
+    finish: brass
+  - name: porcupine/cap-port-aft
+    shape: duct
+    at: [0,8.20,13.15]
+    size: [0.76,0.48,0.26]
+    count: 0
+    finish: brass
+
+  # =========================================================================
+  # 6. Enormous single supertanker propeller — Seawise Giant starting scale
+  #    9.10 m diameter (R = 4.55 m), 5-bladed bronze screw on Alfa tail boss.
+  # =========================================================================
+  - name: propulsion/shaft-housing
+    shape: body
+    count: 48
+    finish: gunmetal
+    sections:
+      - [37.20,1.58,-1.58,1.58]
+      - [39.20,1.26,-1.26,1.26]
+      - [41.10,1.18,-1.18,1.18]
+  - name: propulsion/supertanker-screw
+    shape: rotor
+    at: [0,0,41.95]
+    size: [4.55,2.05,0.42]
+    count: 5
+    rate-hz: 0.0
+    finish: brass
+  - name: propulsion/hub-cap
+    shape: body
+    count: 40
+    finish: brass
+    sections:
+      - [42.35,1.14,-1.14,1.14]
+      - [43.15,0.98,-0.98,0.98]
+      - [43.90,0.60,-0.60,0.60]
+      - [44.40,0.18,-0.18,0.18]
+
+  # Sleek swept Alfa cruciform stern fins clearing the 9.10 m propeller disc
+  - name: surfaces/rudder-upper
+    shape: foil
+    panels: {along: 3, around: 14}
+    at: [0,1.15,0]
+    turn-deg: [0,0,90]
+    finish: gunmetal
+    sections:
+      - [0,0,28.50,7.80,0.62]
+      - [5.80,0,32.20,3.80,0.34]
+  - name: surfaces/rudder-lower
+    shape: foil
+    panels: {along: 3, around: 14}
+    at: [0,-1.15,0]
+    turn-deg: [0,0,-90]
+    finish: gunmetal
+    sections:
+      - [0,0,28.50,7.80,0.62]
+      - [5.20,0,32.10,3.80,0.34]
+  - name: surfaces/stern-plane
+    shape: foil
+    panels: {along: 3, around: 14}
+    mirror: true
+    finish: gunmetal
+    sections:
+      - [1.40,0,28.80,7.80,0.60]
+      - [7.80,0,32.40,3.60,0.32]

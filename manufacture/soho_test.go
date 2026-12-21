@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestSOHORegisteredDetailedAndBounded
+//
+//	tests: soho
+//	behaviour: soho registered detailed and bounded
+//	ft:id=manufacture.soho.soho_registered_detailed_and_bounded
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSOHORegisteredDetailedAndBounded(t *testing.T) {
 	row, err := kindNamed("soho")
 	if err != nil {

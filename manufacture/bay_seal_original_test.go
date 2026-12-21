@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -18,6 +20,15 @@ import (
 // "a,b,c;", in mesh order, and hashes the bytes using SHA-256. Keeping this
 // independent reference lets the specimen be checked without reviving a
 // retired named scene or deriving the expected values from the new maker.
+//
+//	tests: bay_seal_original
+//	behaviour: bay seal matches original bay scene
+//	ft:id=manufacture.bay_seal_original.bay_seal_matches_original_bay_scene
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBaySealMatchesOriginalBayScene(t *testing.T) {
 	name, raw, err := manufacture.EmbeddedAnimalBook("pinniped")
 	if err != nil {

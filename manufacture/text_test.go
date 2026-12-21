@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -16,6 +18,16 @@ func testText() Text {
 		Smooth: 0.5, Colour: maths.Grey(0.5), Bearing: 0}
 }
 
+// TestATextsBoxIsAsWideAsItsWordsAndAsDeepAsItsDepth
+//
+//	tests: text
+//	behaviour: a texts box is as wide as its words and as deep as its depth
+//	ft:id=manufacture.text.a_texts_box_is_as_wide_as_its_words_and_as_deep_as_its_depth
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATextsBoxIsAsWideAsItsWordsAndAsDeepAsItsDepth(t *testing.T) {
 	box, err := testText().Extent()
 	if err != nil {
@@ -32,6 +44,16 @@ func TestATextsBoxIsAsWideAsItsWordsAndAsDeepAsItsDepth(t *testing.T) {
 	}
 }
 
+// TestATextThatTurnsHasABoxRoundWholeTurn
+//
+//	tests: text
+//	behaviour: a text that turns has a box round whole turn
+//	ft:id=manufacture.text.a_text_that_turns_has_a_box_round_whole_turn
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATextThatTurnsHasABoxRoundWholeTurn(t *testing.T) {
 	still := testText()
 	turning := testText()
@@ -50,6 +72,16 @@ func TestATextThatTurnsHasABoxRoundWholeTurn(t *testing.T) {
 	}
 }
 
+// TestATextWithNoSizeOrNoDepthHasNoBox
+//
+//	tests: text
+//	behaviour: a text with no size or no depth has no box
+//	ft:id=manufacture.text.a_text_with_no_size_or_no_depth_has_no_box
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATextWithNoSizeOrNoDepthHasNoBox(t *testing.T) {
 	flat := testText()
 	flat.Depth = 0
@@ -63,6 +95,16 @@ func TestATextWithNoSizeOrNoDepthHasNoBox(t *testing.T) {
 	}
 }
 
+// TestATextInAFontThatIsNotThereIsNotStaged
+//
+//	tests: text
+//	behaviour: a text in a font that is not there is not staged
+//	ft:id=manufacture.text.a_text_in_a_font_that_is_not_there_is_not_staged
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATextInAFontThatIsNotThereIsNotStaged(t *testing.T) {
 	missing := testText()
 	missing.Font = "no-such-font.ttf"
@@ -73,6 +115,16 @@ func TestATextInAFontThatIsNotThereIsNotStaged(t *testing.T) {
 	}
 }
 
+// TestATextBehindAnEyeIsNotSeen
+//
+//	tests: text
+//	behaviour: a text behind an eye is not seen
+//	ft:id=manufacture.text.a_text_behind_an_eye_is_not_seen
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATextBehindAnEyeIsNotSeen(t *testing.T) {
 	behind := maths.Subspace{Origin: maths.V(0, 0, 5000),
 		Orientation: maths.Identity, Scale: 1}

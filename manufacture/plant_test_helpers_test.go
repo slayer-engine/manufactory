@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -62,6 +64,16 @@ func isTestPlant(name string) bool {
 	return err == nil && books[name] != nil
 }
 
+// TestPlantNamesAreNotFactoryKindAliases
+//
+//	tests: plant_test_helpers
+//	behaviour: plant names are not factory kind aliases
+//	ft:id=manufacture.plant_test_helpers.plant_names_are_not_factory_kind_aliases
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantNamesAreNotFactoryKindAliases(t *testing.T) {
 	books, err := testPlantBooks()
 	if err != nil {

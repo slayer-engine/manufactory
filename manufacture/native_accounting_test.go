@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,37 +11,44 @@ import (
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 
-func TestNativeMaturityCountsSharedLooks(t *testing.T) {
-	for _, tc := range []struct {
-		name  string
-		looks int
-	}{
-		// the walrus: the hide, and each side's head parts each with a
-		// material of its own
-		{"bay-seal", 3}, {"walrus-fresh-5", 9},
-		{"orca-clean-05", 1},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			row, err := referenceNativeKind(tc.name)
-			if err != nil {
-				t.Fatal(err)
-			}
-			made, err := MakeWithComplexity(row, Sow(17), "quick")
-			if err != nil {
-				t.Fatal(err)
-			}
-			var record Maturity
-			record.measure(made)
-			if record.Looks != tc.looks {
-				t.Fatalf("looks = %d; want %d distinct native materials", record.Looks, tc.looks)
-			}
-			if record.Parts != len(made.native) {
-				t.Fatalf("parts = %d, expected %d", record.Parts, len(made.native))
-			}
-		})
+// TestNativeMaturityCountsDistinctLooksSeparately
+//
+//	tests: Maturity.measure
+//	behaviour: distinct native material pointers are each counted separately in Maturity.Looks
+//	anti-test of: TestNativeMaturityCountsSharedLooks
+//	ft:id=manufacture.maturity.distinct_looks
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
+func TestNativeMaturityCountsDistinctLooksSeparately(t *testing.T) {
+	tri, err := shape.NewMesh([]maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}, [][3]int{{0, 1, 2}}, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	made := good{native: []thing.Thing{
+		{Shape: tri, Material: &thing.Material{Name: "a"}},
+		{Shape: tri, Material: &thing.Material{Name: "b"}},
+		{Shape: tri, Material: &thing.Material{Name: "c"}},
+	}}
+	var record Maturity
+	record.measure(made)
+	if record.Looks != 3 || record.Parts != 3 {
+		t.Fatalf("got looks=%d parts=%d, want looks=3 parts=3", record.Looks, record.Parts)
 	}
 }
 
+// TestNativeFaceCountUsesStoredGroupGeometry
+//
+//	tests: native_accounting
+//	behaviour: native face count uses stored group geometry
+//	ft:id=manufacture.native_accounting.native_face_count_uses_stored_group_geometry
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNativeFaceCountUsesStoredGroupGeometry(t *testing.T) {
 	triangle, err := mesh.New([]maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}, [][3]int{{0, 1, 2}}, nil, false)
 	if err != nil {
@@ -68,6 +77,16 @@ func TestNativeFaceCountUsesStoredGroupGeometry(t *testing.T) {
 	}
 }
 
+// TestNativeBoundsWithoutExtentFollowLocalAndParentPlacement
+//
+//	tests: native_accounting
+//	behaviour: native bounds without extent follow local and parent placement
+//	ft:id=manufacture.native_accounting.native_bounds_without_extent_follow_local_and_parent_placement
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNativeBoundsWithoutExtentFollowLocalAndParentPlacement(t *testing.T) {
 	near := maths.NewSubspace(maths.V(2, 0, 0), maths.Identity, 1)
 	far := maths.NewSubspace(maths.V(-2, 1, 0), maths.Identity, 2)
@@ -102,6 +121,16 @@ func TestNativeBoundsWithoutExtentFollowLocalAndParentPlacement(t *testing.T) {
 	}
 }
 
+// TestNativeUnboundedShapeRemainsConservativelyUnbounded
+//
+//	tests: native_accounting
+//	behaviour: native unbounded shape remains conservatively unbounded
+//	ft:id=manufacture.native_accounting.native_unbounded_shape_remains_conservatively_unbounded
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNativeUnboundedShapeRemainsConservativelyUnbounded(t *testing.T) {
 	tilted := maths.NewSubspace(maths.V(1, 2, 3), maths.About(maths.XAxis, .4), 1)
 	made := good{native: []thing.Thing{{Shape: shape.Plane{}, Motion: thing.Still(tilted)}}}

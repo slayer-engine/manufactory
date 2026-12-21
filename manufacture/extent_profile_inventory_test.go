@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -26,6 +28,15 @@ func assertPlannable(t *testing.T, name string, row Kind, err error) {
 
 // The sources rather than a hand-maintained species list drive this audit, so
 // an added profile is checked even if it is deliberately absent from table().
+//
+//	tests: extent_profile_inventory
+//	behaviour: checked profile kinds declare planning strategy
+//	ft:id=manufacture.extent_profile_inventory.checked_profile_kinds_declare_planning_strategy
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCheckedProfileKindsDeclarePlanningStrategy(t *testing.T) {
 	for _, family := range []string{"seasonal", "conifer", "fern", "cactus"} {
 		file, raw, err := EmbeddedPlantBook(family)

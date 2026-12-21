@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import "testing"
@@ -12,6 +14,15 @@ const footStorey = 3.5
 
 // TestAWallIsOpenOnlyIfItsOneClearStretchIsAllOfIt checks the three things
 // a wall's clear stretches can be: all of it, a part of it, and none.
+//
+//	tests: towerfeet
+//	behaviour: a wall is open only if its one clear stretch is all of it
+//	ft:id=manufacture.towerfeet.a_wall_is_open_only_if_its_one_clear_stretch_is_all_of_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWallIsOpenOnlyIfItsOneClearStretchIsAllOfIt(t *testing.T) {
 	half := footLength / 2
 	for name, test := range map[string]struct {
@@ -45,6 +56,15 @@ func footedTower(t *testing.T, pins Pins) *Tower {
 // TestAPlainRectangleIsFootedAndATowerOnABaseIsNot checks that a single
 // shaft of a plain rectangle in plan is lifted on an open storey of the
 // height asked, and that one of two shafts, which stands on a base, is not.
+//
+//	tests: towerfeet
+//	behaviour: a plain rectangle is footed and a tower on a base is not
+//	ft:id=manufacture.towerfeet.a_plain_rectangle_is_footed_and_a_tower_on_a_base_is_not
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlainRectangleIsFootedAndATowerOnABaseIsNot(t *testing.T) {
 	off := false
 	pins := Pins{Plan: "rectangle", Skin: "concrete", Storeys: 8, Width: 36,
@@ -66,6 +86,15 @@ func TestAPlainRectangleIsFootedAndATowerOnABaseIsNot(t *testing.T) {
 
 // TestNoStoreyOfNoHeightIsOpened checks that a height of nought opens
 // nothing, whatever the plan.
+//
+//	tests: towerfeet
+//	behaviour: no storey of no height is opened
+//	ft:id=manufacture.towerfeet.no_storey_of_no_height_is_opened
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoStoreyOfNoHeightIsOpened(t *testing.T) {
 	off := false
 	tower := footedTower(t, Pins{Plan: "rectangle", Skin: "concrete",

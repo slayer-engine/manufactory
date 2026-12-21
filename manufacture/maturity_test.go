@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -46,6 +48,15 @@ func reportByName(t *testing.T) map[string]Maturity {
 
 // TestMaturityListsEveryKindOnceInOrder checks that the report has one row
 // for each kind of its table, in alphabetical order.
+//
+//	tests: maturity
+//	behaviour: maturity lists every kind once in order
+//	ft:id=manufacture.maturity.maturity_lists_every_kind_once_in_order
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityListsEveryKindOnceInOrder(t *testing.T) {
 	report, err := maturityOf(quickTable, "", nil)
 	if err != nil {
@@ -67,6 +78,15 @@ func TestMaturityListsEveryKindOnceInOrder(t *testing.T) {
 // TestMaturityCountsTheTelescopesGeometry pins the part counts, looks and
 // sizes of the space telescopes, which were counted by hand from a
 // separate probe on 15 November 2026.
+//
+//	tests: maturity
+//	behaviour: maturity counts the telescopes geometry
+//	ft:id=manufacture.maturity.maturity_counts_the_telescopes_geometry
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityCountsTheTelescopesGeometry(t *testing.T) {
 	rows := reportByName(t)
 	for _, want := range []struct {
@@ -110,6 +130,15 @@ func TestMaturityCountsTheTelescopesGeometry(t *testing.T) {
 
 // TestMaturityCountsMeshesAndLights checks a kind built of meshes and a
 // kind that carries lights, so those columns are not always nought.
+//
+//	tests: maturity
+//	behaviour: maturity counts meshes and lights
+//	ft:id=manufacture.maturity.maturity_counts_meshes_and_lights
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityCountsMeshesAndLights(t *testing.T) {
 	rows := reportByName(t)
 	truck := rows["daf-xf"]
@@ -127,6 +156,15 @@ func TestMaturityCountsMeshesAndLights(t *testing.T) {
 // TestMaturityGivesEachRowItsOwnMeasuredNumbers checks that a measured
 // number read while the table is built is counted for the kind whose row
 // read it, and for no other.
+//
+//	tests: maturity
+//	behaviour: maturity gives each row its own measured numbers
+//	ft:id=manufacture.maturity.maturity_gives_each_row_its_own_measured_numbers
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityGivesEachRowItsOwnMeasuredNumbers(t *testing.T) {
 	rows := reportByName(t)
 	// The solar cells made the telescope read the panels' and shield's numbers too.
@@ -162,6 +200,15 @@ func TestMaturityGivesEachRowItsOwnMeasuredNumbers(t *testing.T) {
 // TestMaturitySortsNumbersByWhereTheyCameFrom checks every number the
 // report names against its own book: a measured one is in research and
 // has a source, and a picked one is in neither.
+//
+//	tests: maturity
+//	behaviour: maturity sorts numbers by where they came from
+//	ft:id=manufacture.maturity.maturity_sorts_numbers_by_where_they_came_from
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturitySortsNumbersByWhereTheyCameFrom(t *testing.T) {
 	measured, err := research.Read()
 	if err != nil {
@@ -196,6 +243,15 @@ func TestMaturitySortsNumbersByWhereTheyCameFrom(t *testing.T) {
 
 // TestMaturityIsTheSameTwice checks that a second report equals the
 // first, so nothing is left over from one run to the next.
+//
+//	tests: maturity
+//	behaviour: maturity is the same twice
+//	ft:id=manufacture.maturity.maturity_is_the_same_twice
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityIsTheSameTwice(t *testing.T) {
 	first, err := maturityOf(quickTable, "", nil)
 	if err != nil {
@@ -212,6 +268,15 @@ func TestMaturityIsTheSameTwice(t *testing.T) {
 
 // TestMaturityStopsWatchingWhenItIsDone checks that after a report no
 // ledger is left set, so later reads are not recorded anywhere.
+//
+//	tests: maturity
+//	behaviour: maturity stops watching when it is done
+//	ft:id=manufacture.maturity.maturity_stops_watching_when_it_is_done
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityStopsWatchingWhenItIsDone(t *testing.T) {
 	if _, err := maturityOf(quickTable, "", nil); err != nil {
 		t.Fatal(err)
@@ -230,6 +295,15 @@ func TestMaturityStopsWatchingWhenItIsDone(t *testing.T) {
 }
 
 // TestEveryKindHasAFamily checks that no maker falls through to "other".
+//
+//	tests: maturity
+//	behaviour: every kind has a family
+//	ft:id=manufacture.maturity.every_kind_has_a_family
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryKindHasAFamily(t *testing.T) {
 	for name, how := range table() {
 		if family := familyOf(how); family == "other" || family == "" {
@@ -243,6 +317,15 @@ func TestEveryKindHasAFamily(t *testing.T) {
 
 // TestEachKindIsInTheFamilyItBelongsTo checks the expected families of
 // representative registered kinds and individual profiled makers.
+//
+//	tests: maturity
+//	behaviour: each kind is in the family it belongs to
+//	ft:id=manufacture.maturity.each_kind_is_in_the_family_it_belongs_to
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachKindIsInTheFamilyItBelongsTo(t *testing.T) {
 	want := [][2]string{
 		{"gargoyle-orca-granite", "architectural ornament"},
@@ -290,6 +373,15 @@ func TestEachKindIsInTheFamilyItBelongsTo(t *testing.T) {
 
 // TestNoOtherKindIsWater checks that the new word is kept to the one kind
 // that is water, so that it does not become a second "other".
+//
+//	tests: maturity
+//	behaviour: no other kind is water
+//	ft:id=manufacture.maturity.no_other_kind_is_water
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoOtherKindIsWater(t *testing.T) {
 	var water []string
 	for name, how := range table() {
@@ -310,6 +402,15 @@ func (broken) made(seed) (good, error) { return good{}, errors.New("no such thin
 
 // TestMaturityRefusesAKindThatCannotBeMade checks that a kind which fails
 // at every detail stops the report by name, with no rows returned.
+//
+//	tests: maturity
+//	behaviour: maturity refuses a kind that cannot be made
+//	ft:id=manufacture.maturity.maturity_refuses_a_kind_that_cannot_be_made
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityRefusesAKindThatCannotBeMade(t *testing.T) {
 	report, err := maturityOf(func() map[string]maker {
 		return map[string]maker{"can": canRow(), "wreck": broken{}}
@@ -325,6 +426,16 @@ func TestMaturityRefusesAKindThatCannotBeMade(t *testing.T) {
 	}
 }
 
+// TestMaturitySelectsKindsBeforeMakingThem
+//
+//	tests: maturity
+//	behaviour: maturity selects kinds before making them
+//	ft:id=manufacture.maturity.maturity_selects_kinds_before_making_them
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturitySelectsKindsBeforeMakingThem(t *testing.T) {
 	build := func() map[string]maker {
 		return map[string]maker{"can": canRow(), "log": logRow(), "wreck": broken{}}
@@ -353,6 +464,16 @@ func TestMaturitySelectsKindsBeforeMakingThem(t *testing.T) {
 	}
 }
 
+// TestMaturityRefusesUnknownSelectionsBeforeMakingAnyKind
+//
+//	tests: maturity
+//	behaviour: maturity refuses unknown selections before making any kind
+//	ft:id=manufacture.maturity.maturity_refuses_unknown_selections_before_making_any_kind
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityRefusesUnknownSelectionsBeforeMakingAnyKind(t *testing.T) {
 	build := func() map[string]maker {
 		return map[string]maker{"can": canRow(), "wreck": broken{}}
@@ -375,6 +496,15 @@ func TestMaturityRefusesUnknownSelectionsBeforeMakingAnyKind(t *testing.T) {
 // TestLedgerCountsOnlyWhatIsInScope checks the ledger by itself: a read
 // outside any scope is dropped, a read inside one is kept for each kind
 // named, and an inner scope gives way to the outer one again.
+//
+//	tests: maturity
+//	behaviour: ledger counts only what is in scope
+//	ft:id=manufacture.maturity.ledger_counts_only_what_is_in_scope
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLedgerCountsOnlyWhatIsInScope(t *testing.T) {
 	book := &ledger{read: map[string]map[string]numbers.Kind{}}
 	book.add("stray", numbers.Measured)
@@ -406,6 +536,15 @@ func TestLedgerCountsOnlyWhatIsInScope(t *testing.T) {
 
 // TestRowOfBuildsWithoutAReport checks that outside a report rowOf only
 // builds, and that a book's lookup still answers.
+//
+//	tests: maturity
+//	behaviour: row of builds without a report
+//	ft:id=manufacture.maturity.row_of_builds_without_a_report
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRowOfBuildsWithoutAReport(t *testing.T) {
 	if watching.Load() != nil {
 		t.Fatal("a report is running")
@@ -426,6 +565,15 @@ func TestRowOfBuildsWithoutAReport(t *testing.T) {
 // TestMaturityMakesEachKindFromSeedOne checks the seed the report says it
 // uses, on a kind that differs by seed: a log from seed one is three
 // parts and 3.19 m long, and from seed two is five parts and 3.00 m.
+//
+//	tests: maturity
+//	behaviour: maturity makes each kind from seed one
+//	ft:id=manufacture.maturity.maturity_makes_each_kind_from_seed_one
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityMakesEachKindFromSeedOne(t *testing.T) {
 	log := reportByName(t)["log"]
 	if log.Parts != 3 || math.Abs(log.Size[0]-3.1857) > 0.0005 {
@@ -447,6 +595,15 @@ func triangles(list ...[3]maths.Vec) func(func(a, b, c maths.Vec)) {
 
 // TestPiecesInJoinsTrianglesThatShareACorner checks the count on shapes
 // small enough to count by eye.
+//
+//	tests: maturity
+//	behaviour: pieces in joins triangles that share a corner
+//	ft:id=manufacture.maturity.pieces_in_joins_triangles_that_share_a_corner
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPiecesInJoinsTrianglesThatShareACorner(t *testing.T) {
 	at := func(x, y float64) maths.Vec { return maths.V(x, y, 0) }
 	one := [3]maths.Vec{at(0, 0), at(1, 0), at(0, 1)}
@@ -479,6 +636,15 @@ func TestPiecesInJoinsTrianglesThatShareACorner(t *testing.T) {
 // mirrors are segmented, counted on 15 November 2026, and that every
 // kind of the quick table but the trucks has the same pieces at every
 // detail: cutting finer makes no hardware.
+//
+//	tests: maturity
+//	behaviour: maturity counts pieces and not cuts
+//	ft:id=manufacture.maturity.maturity_counts_pieces_and_not_cuts
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMaturityCountsPiecesAndNotCuts(t *testing.T) {
 	rows := reportByName(t)
 	for name, want := range map[string]int{"elt": 972, "keck-i": 205, "webb": 2120,
@@ -506,6 +672,15 @@ func TestMaturityCountsPiecesAndNotCuts(t *testing.T) {
 
 // TestMeshPiecesOfAShapeWithNoTriangles checks that a shape which cannot
 // give up its triangles is counted as one piece.
+//
+//	tests: maturity
+//	behaviour: mesh pieces of a shape with no triangles
+//	ft:id=manufacture.maturity.mesh_pieces_of_a_shape_with_no_triangles
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMeshPiecesOfAShapeWithNoTriangles(t *testing.T) {
 	if got := meshPieces(shape.Sphere{Radius: 1}); got != 1 {
 		t.Errorf("a sphere is %d pieces", got)
@@ -515,6 +690,15 @@ func TestMeshPiecesOfAShapeWithNoTriangles(t *testing.T) {
 // TestPiecesInTellsCornersApartOnEveryAxis checks that two triangles whose
 // nearest corners are four tenths of a millimetre apart are two pieces
 // whichever way the gap runs, and one piece when the gap is closed.
+//
+//	tests: maturity
+//	behaviour: pieces in tells corners apart on every axis
+//	ft:id=manufacture.maturity.pieces_in_tells_corners_apart_on_every_axis
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPiecesInTellsCornersApartOnEveryAxis(t *testing.T) {
 	base := [3]maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}
 	for axis, gap := range []maths.Vec{maths.V(0.0004, 0, 0), maths.V(0, 0.0004, 0), maths.V(0, 0, 0.0004)} {
@@ -538,6 +722,15 @@ func (form loose) skin(cut) surface { return surface(form) }
 // TestPiecesOfJoinsAPartThroughAnyCorner checks that a part's triangles
 // are joined whichever of a triangle's three corners is the shared one,
 // and that two parts are counted apart even where they touch.
+//
+//	tests: maturity
+//	behaviour: pieces of joins a part through any corner
+//	ft:id=manufacture.maturity.pieces_of_joins_a_part_through_any_corner
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPiecesOfJoinsAPartThroughAnyCorner(t *testing.T) {
 	a, b, c := maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)
 	far := func(n float64) (maths.Vec, maths.Vec) { return maths.V(9, n, 0), maths.V(9, n, 1) }

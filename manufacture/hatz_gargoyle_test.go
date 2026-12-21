@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -11,6 +13,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestHatzGargoyleStandsInAnActualRoofBerth
+//
+//	tests: hatz_gargoyle
+//	behaviour: hatz gargoyle stands in an actual roof berth
+//	ft:id=manufacture.hatz_gargoyle.hatz_gargoyle_stands_in_an_actual_roof_berth
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHatzGargoyleStandsInAnActualRoofBerth(t *testing.T) {
 	ask := roofParcel
 	ask.Parts = map[string]float64{"hatz-gargoyle": 1}
@@ -31,6 +43,16 @@ func TestHatzGargoyleStandsInAnActualRoofBerth(t *testing.T) {
 	}
 }
 
+// TestHatzGargoyleFitsAndTouchesBerthFloor
+//
+//	tests: hatz_gargoyle
+//	behaviour: hatz gargoyle fits and touches berth floor
+//	ft:id=manufacture.hatz_gargoyle.hatz_gargoyle_fits_and_touches_berth_floor
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHatzGargoyleFitsAndTouchesBerthFloor(t *testing.T) {
 	row := superblockRow{ask: SuperblockAsk{Parts: map[string]float64{"hatz-gargoyle": 1}}}
 	berth := cities.Volume{Low: [3]float64{10, 30, 20}, High: [3]float64{20, 35, 30}}
@@ -46,6 +68,16 @@ func TestHatzGargoyleFitsAndTouchesBerthFloor(t *testing.T) {
 	}
 }
 
+// TestNativeRoofTrianglesRespectAllPlacements
+//
+//	tests: hatz_gargoyle
+//	behaviour: native roof triangles respect all placements
+//	ft:id=manufacture.hatz_gargoyle.native_roof_triangles_respect_all_placements
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNativeRoofTrianglesRespectAllPlacements(t *testing.T) {
 	points := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}
 	faces := [][3]int{{0, 1, 2}}

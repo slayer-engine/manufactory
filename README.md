@@ -1,40 +1,53 @@
-![Manufactory — every thing in your universe.](doc/media/banner.png)
-
-_The James Webb Space Telescope (`webb`), its gold primary above five
-sunshield layers, the most measured of the manufactory's spacecraft; a
-Yoshino cherry in flower (`yoshino-cherry`, 330,662 pieces); and a
-jacaranda in flower (`jacaranda`, 765,347 pieces), ray-traced with Slayer.
-[The scene](doc/media/banner.yaml)_
-
 # Manufactory
 
-Manufactory (`github.com/slayer-engine/manufactory`) makes the things
-[Slayer](https://github.com/slayer-engine/slayer) draws: trees and
-grasses, birds, fish and whales, aircraft and engines, spacecraft,
-observatories, whole cities. A kind is a row of numbers with ranges, and a
-seed picks every number the row leaves open, so one kind makes a different
-specimen for each seed. Nothing here draws a picture; Slayer does that, on
-the shapes and materials of [Scrith](https://github.com/slayer-engine/scrith).
+_Hero banner scene: [doc/media/assets/banner.yaml](doc/media/assets/banner.yaml) (render with `slayer draw`)._
 
-**[Catalogue](catalogue/README.md)** · **[Trees](catalogue/trees.md)** · **[Human studies](catalogue/humans.md)** · **[Slayer engine](https://github.com/slayer-engine/slayer)**
+**[Slayer engine](https://github.com/slayer-engine/slayer)** · **[Scrith](https://github.com/slayer-engine/scrith)** · **[Assets](https://github.com/slayer-engine/assets)** · **[Ferruccio](https://github.com/slayer-engine/ferruccio)**
 
-## What is here
+Manufactory (`github.com/slayer-engine/manufactory`) is the procedural maker
+library for [Slayer](https://github.com/slayer-engine/slayer). Given a named
+`kind` and a deterministic `seed`, it builds engines, aircraft, ships,
+vehicles, plants, animals, buildings, cities, planets, and checked assemblies.
 
-- `manufacture/` is the manufactory itself: `KindNames` lists the kinds,
-  `Make` builds one from a seed, `ExtentOf` boxes it without building.
-  Plants and animals are in its subfolders, with the profile books that
-  hold each species' numbers and where they came from.
-- `registry/` is the index of everything the manufactory can make: ask
-  for one thing by name, walk a family by its kind path, filter by where
-  and when things live. Nothing is built while you ask.
-- `bioforms/` is skin, hair, eyes and tissue for the animals: paint in
-  rest-space coordinates, pigment layers, grooms and relief.
-- `gadgets/assembly/` checks solved mechanisms in their local frame and
-  keeps the schema the gadget profiles are read by.
-- `bdo/` is big dumb objects, such as a star inside a Dyson swarm.
-- `geom/` is a few plain types kept for older triangle code.
-- `catalogue/` is a picture of each kind, drawn by Slayer, with how it is
-  made and where its numbers come from. It is its own Go module, so the
-  pictures are not part of what `go get` downloads.
+## What is in Manufactory
 
-Each package has a `PACKAGE.md` that says what it is and where it sits.
+| Area | Package / path | Summary |
+| --- | --- | --- |
+| Registered makers | `manufacture/` | Named kinds, deterministic `Sow(seed)`, complexity rungs (`demo`, `quick`, full), and assembly helpers (`VEngineComponent`, `NewVEngineAssembly`, `KindNames`). |
+| Assemblies & mates | `gadgets/assembly/` | Hierarchical attachment frames, named mates, tolerances, and `CheckReference` fit validation. |
+| Bioforms & pigment | `bioforms/` | Rest-space pigment layers, skeletons, ocular studies, and anatomical rigs. |
+| Checked recipes & docs | `doc/` | Authoring guides, recipes, and reference notes. |
+
+## Using Manufactory
+
+Manufactory targets the Go toolchain pinned in `go.mod` and builds on top of
+[Scrith](https://github.com/slayer-engine/scrith).
+
+```sh
+go get github.com/slayer-engine/manufactory@latest
+```
+
+## Slayer engine ecosystem
+
+Manufactory is part of the `slayer-engine` suite of Go modules:
+
+- **[slayer](https://github.com/slayer-engine/slayer):** ray tracer, scene
+  staging, CPU and Metal renderers, and CLI.
+- **[scrith](https://github.com/slayer-engine/scrith):** foundation library
+  for geometry, materials, spectral radiance, physics, and Metal bridge.
+- **[ninjafilm](https://github.com/slayer-engine/ninjafilm):** photographic
+  film stocks and darkroom development.
+- **[assets](https://github.com/slayer-engine/assets):** shared sets, models,
+  rigs, icons and golden test data.
+- **[ferruccio](https://github.com/slayer-engine/ferruccio):** native macOS
+  scene editor and interactive viewport on Apple silicon.
+- **[azazel](https://github.com/slayer-engine/azazel),
+  [omnipositor](https://github.com/slayer-engine/omnipositor),
+  [slash](https://github.com/slayer-engine/slash),
+  [grissom](https://github.com/slayer-engine/grissom),
+  [tooling](https://github.com/slayer-engine/tooling):** render queue,
+  compositor, interactive shell, terrain server and shared test auditing.
+
+## License
+
+Apache License 2.0.

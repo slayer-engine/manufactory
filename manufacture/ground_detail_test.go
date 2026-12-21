@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,15 @@ import (
 
 // TestGroundDetailKeepsTheShellAndSlitClear checks the generated vertices,
 // including the tube thickness near the dome apex, not just rod endpoints.
+//
+//	tests: ground_detail
+//	behaviour: ground detail keeps the shell and slit clear
+//	ft:id=manufacture.ground_detail.ground_detail_keeps_the_shell_and_slit_clear
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundDetailKeepsTheShellAndSlitClear(t *testing.T) {
 	for _, name := range []string{"keck-i", "subaru", "elt"} {
 		t.Run(name, func(t *testing.T) {
@@ -51,6 +62,15 @@ func TestGroundDetailKeepsTheShellAndSlitClear(t *testing.T) {
 }
 
 // TestGroundDetailRailingStaysHumanScale catches aperture-scaled posts.
+//
+//	tests: ground_detail
+//	behaviour: ground detail railing stays human scale
+//	ft:id=manufacture.ground_detail.ground_detail_railing_stays_human_scale
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundDetailRailingStaysHumanScale(t *testing.T) {
 	for _, name := range []string{"keck-i", "subaru", "elt"} {
 		row := groundRows()[name].(groundObservatory)
@@ -71,6 +91,15 @@ func TestGroundDetailRailingStaysHumanScale(t *testing.T) {
 }
 
 // TestGroundDetailStaysBehindThePrimary holds the new cell behind its mirror.
+//
+//	tests: ground_detail
+//	behaviour: ground detail stays behind the primary
+//	ft:id=manufacture.ground_detail.ground_detail_stays_behind_the_primary
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundDetailStaysBehindThePrimary(t *testing.T) {
 	for _, name := range []string{"keck-i", "subaru", "rubin", "elt"} {
 		row := groundRows()[name].(groundObservatory)
@@ -90,6 +119,15 @@ func TestGroundDetailStaysBehindThePrimary(t *testing.T) {
 }
 
 // TestGroundDetailWingMembersStayOnTheirTier checks actual surface bounds.
+//
+//	tests: ground_detail
+//	behaviour: ground detail wing members stay on their tier
+//	ft:id=manufacture.ground_detail.ground_detail_wing_members_stay_on_their_tier
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundDetailWingMembersStayOnTheirTier(t *testing.T) {
 	assembly := &instrumentAssembly{fine: cut{around: 12}}
 	survey := surveyOptics{}

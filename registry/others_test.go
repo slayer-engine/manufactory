@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package registry
 
 import (
@@ -15,6 +17,16 @@ var otherFamilyOptions = map[string]Options{
 	"macrocystis-pyrifera": {Condition: "moderate", Forest: true},
 }
 
+// TestTheOtherFamiliesAreBuiltWithTheirOptions
+//
+//	tests: others
+//	behaviour: the other families are built with their options
+//	ft:id=registry.others.the_other_families_are_built_with_their_options
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheOtherFamiliesAreBuiltWithTheirOptions(t *testing.T) {
 	found := defaultRegistry(t)
 	for name, options := range otherFamilyOptions {
@@ -28,6 +40,16 @@ func TestTheOtherFamiliesAreBuiltWithTheirOptions(t *testing.T) {
 	}
 }
 
+// TestAFamilyIsOnlyItsOwnNotTheOneAboveIt
+//
+//	tests: others
+//	behaviour: a family is only its own not the one above it
+//	ft:id=registry.others.a_family_is_only_its_own_not_the_one_above_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFamilyIsOnlyItsOwnNotTheOneAboveIt(t *testing.T) {
 	found := defaultRegistry(t)
 	refused := [][2]string{{"theropod", "grey-heron"},
@@ -40,6 +62,16 @@ func TestAFamilyIsOnlyItsOwnNotTheOneAboveIt(t *testing.T) {
 	}
 }
 
+// TestAFossilsEraIsNotClaimedAndALivingOnesIs
+//
+//	tests: others
+//	behaviour: a fossils era is not claimed and a living ones is
+//	ft:id=registry.others.a_fossils_era_is_not_claimed_and_a_living_ones_is
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFossilsEraIsNotClaimedAndALivingOnesIs(t *testing.T) {
 	found := defaultRegistry(t)
 	sauropod, _ := found.Named("diplodocus-carnegii")
@@ -52,6 +84,16 @@ func TestAFossilsEraIsNotClaimedAndALivingOnesIs(t *testing.T) {
 	}
 }
 
+// TestASnakeSaysItsLengthAndAWhaleDoesNot
+//
+//	tests: others
+//	behaviour: a snake says its length and a whale does not
+//	ft:id=registry.others.a_snake_says_its_length_and_a_whale_does_not
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASnakeSaysItsLengthAndAWhaleDoesNot(t *testing.T) {
 	found := defaultRegistry(t)
 	snake, _ := found.Named("titanoboa-cerrejonensis")
@@ -64,6 +106,16 @@ func TestASnakeSaysItsLengthAndAWhaleDoesNot(t *testing.T) {
 	}
 }
 
+// TestAnAssemblyIsBuiltByNameAndSaysWhatItReadFrom
+//
+//	tests: others
+//	behaviour: an assembly is built by name and says what it read from
+//	ft:id=registry.others.an_assembly_is_built_by_name_and_says_what_it_read_from
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnAssemblyIsBuiltByNameAndSaysWhatItReadFrom(t *testing.T) {
 	found := defaultRegistry(t)
 	entry, err := found.FindAssembly("garrett-t76")
@@ -91,6 +143,16 @@ func TestAnAssemblyIsBuiltByNameAndSaysWhatItReadFrom(t *testing.T) {
 	}
 }
 
+// TestTheGearboxStudyIsAnAssemblyOfTheLibrary
+//
+//	tests: others
+//	behaviour: the gearbox study is an assembly of the library
+//	ft:id=registry.others.the_gearbox_study_is_an_assembly_of_the_library
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGearboxStudyIsAnAssemblyOfTheLibrary(t *testing.T) {
 	found := defaultRegistry(t)
 	entry, err := found.FindAssembly("planetary-stage-study")
@@ -102,6 +164,16 @@ func TestTheGearboxStudyIsAnAssemblyOfTheLibrary(t *testing.T) {
 	}
 }
 
+// TestEveryAssemblyOfTheCatalogueIsBuiltByName
+//
+//	tests: others
+//	behaviour: every assembly of the catalogue is built by name
+//	ft:id=registry.others.every_assembly_of_the_catalogue_is_built_by_name
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryAssemblyOfTheCatalogueIsBuiltByName(t *testing.T) {
 	found := defaultRegistry(t)
 	count := 0
@@ -123,6 +195,16 @@ func TestEveryAssemblyOfTheCatalogueIsBuiltByName(t *testing.T) {
 // held when its entries were made.
 const minimumAssemblies = 87
 
+// TestTheV12IsAnEngineWithComponentsAndNotAnAssembly
+//
+//	tests: others
+//	behaviour: the v12 is an engine with components and not an assembly
+//	ft:id=registry.others.the_v12_is_an_engine_with_components_and_not_an_assembly
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheV12IsAnEngineWithComponentsAndNotAnAssembly(t *testing.T) {
 	found := defaultRegistry(t)
 	engine, err := found.FindEngine("v12")
@@ -151,6 +233,16 @@ func TestTheV12IsAnEngineWithComponentsAndNotAnAssembly(t *testing.T) {
 	}
 }
 
+// TestAThingMadeFromNoProfileHasNoSource
+//
+//	tests: others
+//	behaviour: a thing made from no profile has no source
+//	ft:id=registry.others.a_thing_made_from_no_profile_has_no_source
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAThingMadeFromNoProfileHasNoSource(t *testing.T) {
 	found := defaultRegistry(t)
 	spruce, _ := found.Named("spruce")
@@ -162,6 +254,16 @@ func TestAThingMadeFromNoProfileHasNoSource(t *testing.T) {
 	}
 }
 
+// TestNoEngineSaysWhatItPowersWhereNoFileDoes
+//
+//	tests: others
+//	behaviour: no engine says what it powers where no file does
+//	ft:id=registry.others.no_engine_says_what_it_powers_where_no_file_does
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoEngineSaysWhatItPowersWhereNoFileDoes(t *testing.T) {
 	found := defaultRegistry(t)
 	power, _ := found.Named("j58-power-unit")
@@ -170,6 +272,16 @@ func TestNoEngineSaysWhatItPowersWhereNoFileDoes(t *testing.T) {
 	}
 }
 
+// TestEveryFilePathIsRefusedAsABook
+//
+//	tests: others
+//	behaviour: every file path is refused as a book
+//	ft:id=registry.others.every_file_path_is_refused_as_a_book
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryFilePathIsRefusedAsABook(t *testing.T) {
 	for _, file := range []string{"@builtin/propulsion/mutsu.yaml",
 		"../../../manufactory/manufacture/propulsion/mutsu.yaml"} {

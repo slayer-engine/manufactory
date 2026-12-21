@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -29,6 +31,15 @@ const glancingDegrees = 80
 // pane in float glass, cited: a pane that lets light through, of index
 // 1.52 and with its medium, mirroring 0.043 face on and more glancing.
 // The anti-test: the cast housing finish is no pane.
+//
+//	tests: gadget_mechanism_glass
+//	behaviour: windows wear float glass
+//	ft:id=manufacture.gadget_mechanism_glass.windows_wear_float_glass
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWindowsWearFloatGlass(t *testing.T) {
 	const file = "testdata/distillery/stillhouse-glass.yaml"
 	raw, err := os.ReadFile(file)

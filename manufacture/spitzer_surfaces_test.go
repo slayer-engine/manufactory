@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestSpitzerRefusesMalformedAndUnknownCellSurfaces
+//
+//	tests: spitzer_surfaces
+//	behaviour: spitzer refuses malformed and unknown cell surfaces
+//	ft:id=manufacture.spitzer_surfaces.spitzer_refuses_malformed_and_unknown_cell_surfaces
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSpitzerRefusesMalformedAndUnknownCellSurfaces(t *testing.T) {
 	before := spitzerSurfaceRaw
 	t.Cleanup(func() { spitzerSurfaceRaw = before })

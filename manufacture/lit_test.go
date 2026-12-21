@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -14,6 +16,16 @@ import (
 // the kinds that carry a light.
 var lamps = []string{"campfire", "spotlight", "maser"}
 
+// TestEveryLitKindIsASoundThingCarryingOneLight
+//
+//	tests: lit
+//	behaviour: every lit kind is a sound thing carrying one light
+//	ft:id=manufacture.lit.every_lit_kind_is_a_sound_thing_carrying_one_light
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryLitKindIsASoundThingCarryingOneLight(t *testing.T) {
 	for _, name := range lamps {
 		for number := range uint64(20) {
@@ -41,6 +53,15 @@ func TestEveryLitKindIsASoundThingCarryingOneLight(t *testing.T) {
 // and a fire: a glow, every way, flickering, a hand above the ground
 // in the middle of the ring. the stones and the sticks are two
 // matters and so two things, of two looks.
+//
+//	tests: lit
+//	behaviour: a campfire is stones sticks and a fire
+//	ft:id=manufacture.lit.a_campfire_is_stones_sticks_and_a_fire
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACampfireIsStonesSticksAndAFire(t *testing.T) {
 	row := fireRow()
 	for number := range uint64(20) {
@@ -110,6 +131,15 @@ func TestACampfireIsStonesSticksAndAFire(t *testing.T) {
 
 // a spotlight is a head on a stand, and its light is a warm cone out
 // of the front of the head, the way the head points.
+//
+//	tests: lit
+//	behaviour: a spotlight shines the way its head points
+//	ft:id=manufacture.lit.a_spotlight_shines_the_way_its_head_points
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASpotlightShinesTheWayItsHeadPoints(t *testing.T) {
 	row := spotRow()
 	for number := range uint64(20) {
@@ -154,6 +184,15 @@ func TestASpotlightShinesTheWayItsHeadPoints(t *testing.T) {
 // a maser is a dish on a mount, and its light is hydrogen's line out
 // of the dish, as narrow as the dish allows and no narrower. it
 // cannot be seen.
+//
+//	tests: lit
+//	behaviour: a maser is a line through its dish
+//	ft:id=manufacture.lit.a_maser_is_a_line_through_its_dish
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAMaserIsALineThroughItsDish(t *testing.T) {
 	for number := range uint64(20) {
 		made := mustMake(t, "maser", number)
@@ -184,6 +223,15 @@ func TestAMaserIsALineThroughItsDish(t *testing.T) {
 
 // a thing placed somewhere takes its lights with it: where each is,
 // and which way each shines.
+//
+//	tests: lit
+//	behaviour: a thing placed takes its lights with it
+//	ft:id=manufacture.lit.a_thing_placed_takes_its_lights_with_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAThingPlacedTakesItsLightsWithIt(t *testing.T) {
 	made := mustMake(t, "spotlight", 2)
 	quarter := maths.About(maths.YAxis, math.Pi/2)
@@ -216,6 +264,15 @@ func TestAThingPlacedTakesItsLightsWithIt(t *testing.T) {
 
 // things gathered into one keep their own matters apart: three
 // gathered are three things, each in its own look.
+//
+//	tests: lit
+//	behaviour: things gathered keep their own looks
+//	ft:id=manufacture.lit.things_gathered_keep_their_own_looks
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestThingsGatheredKeepTheirOwnLooks(t *testing.T) {
 	all, err := gather(mustMake(t, "boulder", 1), mustMake(t, "log", 1),
 		mustMake(t, "can", 1), mustMake(t, "spotlight", 1))
@@ -242,6 +299,15 @@ func TestThingsGatheredKeepTheirOwnLooks(t *testing.T) {
 
 // lighting a thing makes a thing with one more light, and leaves the
 // thing it was made from as it was, even when two are lit from one.
+//
+//	tests: lit
+//	behaviour: lighting a thing leaves the one it was made from alone
+//	ft:id=manufacture.lit.lighting_a_thing_leaves_the_one_it_was_made_from_alone
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLightingAThingLeavesTheOneItWasMadeFromAlone(t *testing.T) {
 	base := mustMake(t, "spotlight", 2)
 	was := base.lights[0]
@@ -268,6 +334,15 @@ func TestLightingAThingLeavesTheOneItWasMadeFromAlone(t *testing.T) {
 // a thing given no look is refused when a scene asks for it, and
 // gathering it into another does not hide that: found by review, a
 // good with no look gathered passed with a material of nothing.
+//
+//	tests: lit
+//	behaviour: a thing with no look is refused gathered too
+//	ft:id=manufacture.lit.a_thing_with_no_look_is_refused_gathered_too
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAThingWithNoLookIsRefusedGatheredToo(t *testing.T) {
 	bare, err := newGood(mustTube(t, 1, 0.1, 0.1), mustCut(t, 6))
 	if err != nil {

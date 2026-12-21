@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -14,6 +16,16 @@ func opticalSpec() Optical {
 		Altitude: measure.Degrees(55), Segmented: true}
 }
 
+// TestObservatoryMakesValidMeshesAtEveryComplexity
+//
+//	tests: observatory
+//	behaviour: observatory makes valid meshes at every complexity
+//	ft:id=manufacture.observatory.observatory_makes_valid_meshes_at_every_complexity
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestObservatoryMakesValidMeshesAtEveryComplexity(t *testing.T) {
 	row, err := Observatory(opticalSpec())
 	if err != nil {
@@ -37,6 +49,16 @@ func TestObservatoryMakesValidMeshesAtEveryComplexity(t *testing.T) {
 	}
 }
 
+// TestDomeHasAnOpenSlitAndAClosedShell
+//
+//	tests: observatory
+//	behaviour: dome has an open slit and a closed shell
+//	ft:id=manufacture.observatory.dome_has_an_open_slit_and_a_closed_shell
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDomeHasAnOpenSlitAndAClosedShell(t *testing.T) {
 	shape := domeShell{radius: 12, thick: 0.3, opening: 35 * maths.Degree}
 	skin := shape.skin(cut{around: 40})
@@ -68,6 +90,16 @@ func TestDomeHasAnOpenSlitAndAClosedShell(t *testing.T) {
 	}
 }
 
+// TestObservatoryRejectsAnInstrumentLargerThanItsEnclosure
+//
+//	tests: observatory
+//	behaviour: observatory rejects an instrument larger than its enclosure
+//	ft:id=manufacture.observatory.observatory_rejects_an_instrument_larger_than_its_enclosure
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestObservatoryRejectsAnInstrumentLargerThanItsEnclosure(t *testing.T) {
 	spec := opticalSpec()
 	spec.Aperture = measure.Metres(24)

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -24,6 +26,16 @@ func testAtmosphere() Atmosphere {
 		Floor: flatFloor}
 }
 
+// TestALayersBoxIsTheGroundWidenedAndTheMistsDepthOverIt
+//
+//	tests: atmosphere
+//	behaviour: a layers box is the ground widened and the mists depth over it
+//	ft:id=manufacture.atmosphere.a_layers_box_is_the_ground_widened_and_the_mists_depth_over_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALayersBoxIsTheGroundWidenedAndTheMistsDepthOverIt(t *testing.T) {
 	box, err := testAtmosphere().Extent()
 	if err != nil {
@@ -35,6 +47,16 @@ func TestALayersBoxIsTheGroundWidenedAndTheMistsDepthOverIt(t *testing.T) {
 	}
 }
 
+// TestALevelDeckIsHeldBetweenItsBaseAndItsDepthOverIt
+//
+//	tests: atmosphere
+//	behaviour: a level deck is held between its base and its depth over it
+//	ft:id=manufacture.atmosphere.a_level_deck_is_held_between_its_base_and_its_depth_over_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALevelDeckIsHeldBetweenItsBaseAndItsDepthOverIt(t *testing.T) {
 	deck := testAtmosphere()
 	deck.Level, deck.Base = true, 200
@@ -47,6 +69,16 @@ func TestALevelDeckIsHeldBetweenItsBaseAndItsDepthOverIt(t *testing.T) {
 	}
 }
 
+// TestACloudIsHeldBetweenItsTwoHeights
+//
+//	tests: atmosphere
+//	behaviour: a cloud is held between its two heights
+//	ft:id=manufacture.atmosphere.a_cloud_is_held_between_its_two_heights
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACloudIsHeldBetweenItsTwoHeights(t *testing.T) {
 	cloud := testAtmosphere()
 	cloud.Cloud, cloud.CloudBase, cloud.CloudTop = true, 300, 420
@@ -59,6 +91,16 @@ func TestACloudIsHeldBetweenItsTwoHeights(t *testing.T) {
 	}
 }
 
+// TestAnAtmosphereOverNoGroundHasNoBox
+//
+//	tests: atmosphere
+//	behaviour: an atmosphere over no ground has no box
+//	ft:id=manufacture.atmosphere.an_atmosphere_over_no_ground_has_no_box
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnAtmosphereOverNoGroundHasNoBox(t *testing.T) {
 	bare := testAtmosphere()
 	bare.Over = maths.Box{}
@@ -67,6 +109,16 @@ func TestAnAtmosphereOverNoGroundHasNoBox(t *testing.T) {
 	}
 }
 
+// TestALayerStagesAsOneVolumeAndOneThinningTowardAMissingThingRefuses
+//
+//	tests: atmosphere
+//	behaviour: a layer stages as one volume and one thinning toward a missing thing refuses
+//	ft:id=manufacture.atmosphere.a_layer_stages_as_one_volume_and_one_thinning_toward_a_missing_thing_refuses
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALayerStagesAsOneVolumeAndOneThinningTowardAMissingThingRefuses(
 	t *testing.T) {
 	world := thing.NewWorld()
@@ -85,6 +137,16 @@ func TestALayerStagesAsOneVolumeAndOneThinningTowardAMissingThingRefuses(
 	}
 }
 
+// TestGasThroughParticlesWithNoExtinctionIsRefused
+//
+//	tests: atmosphere
+//	behaviour: gas through particles with no extinction is refused
+//	ft:id=manufacture.atmosphere.gas_through_particles_with_no_extinction_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGasThroughParticlesWithNoExtinctionIsRefused(t *testing.T) {
 	gassed := testAtmosphere()
 	gassed.Weather.Extinction = 0

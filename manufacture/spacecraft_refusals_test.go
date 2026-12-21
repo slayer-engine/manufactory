@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -17,6 +19,16 @@ func unsown[Seed any](_ Seed) Seed {
 	return empty
 }
 
+// TestSpacecraftRejectsAnUnsownSeedFromThePublicAPI
+//
+//	tests: spacecraft_refusals
+//	behaviour: spacecraft rejects an unsown seed from the public api
+//	ft:id=manufacture.spacecraft_refusals.spacecraft_rejects_an_unsown_seed_from_the_public_api
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSpacecraftRejectsAnUnsownSeedFromThePublicAPI(test *testing.T) {
 	data := readSpacecraftContract(test)
 	for _, profile := range data.Profiles {
@@ -42,6 +54,16 @@ func TestSpacecraftRejectsAnUnsownSeedFromThePublicAPI(test *testing.T) {
 //go:embed testdata/spacecraft-refusals.yaml
 var spacecraftRefusalsRaw []byte
 
+// TestTinySpacecraftFailsCleanlyBeforeRendering
+//
+//	tests: spacecraft_refusals
+//	behaviour: tiny spacecraft fails cleanly before rendering
+//	ft:id=manufacture.spacecraft_refusals.tiny_spacecraft_fails_cleanly_before_rendering
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTinySpacecraftFailsCleanlyBeforeRendering(test *testing.T) {
 	var data struct {
 		Design   string

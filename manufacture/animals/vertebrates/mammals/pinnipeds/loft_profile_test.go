@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -10,6 +12,15 @@ import (
 )
 
 // Pelt and reference values were recorded before extraction at 83f4f84b.
+//
+//	tests: loft_profile
+//	behaviour: loft profile owns its original pelt and reference
+//	ft:id=manufacture.loft_profile.loft_profile_owns_its_original_pelt_and_reference
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLoftProfileOwnsItsOriginalPeltAndReference(t *testing.T) {
 	book, err := Read("pinnipeds.yaml", profileRaw)
 	if err != nil {
@@ -54,6 +65,16 @@ func TestLoftProfileOwnsItsOriginalPeltAndReference(t *testing.T) {
 	}
 }
 
+// TestLoftProfileDrivesTheRenderedPelt
+//
+//	tests: loft_profile
+//	behaviour: loft profile drives the rendered pelt
+//	ft:id=manufacture.loft_profile.loft_profile_drives_the_rendered_pelt
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLoftProfileDrivesTheRenderedPelt(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("back: [0.115, 0.108, 0.098]"), []byte("back: [0.315, 0.208, 0.198]"), 1)
 	if bytes.Equal(raw, profileRaw) {
@@ -94,6 +115,16 @@ func TestLoftProfileDrivesTheRenderedPelt(t *testing.T) {
 	}
 }
 
+// TestLoftProfileAcceptsSourcedPeltBasis
+//
+//	tests: loft_profile
+//	behaviour: loft profile accepts sourced pelt basis
+//	ft:id=manufacture.loft_profile.loft_profile_accepts_sourced_pelt_basis
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLoftProfileAcceptsSourcedPeltBasis(t *testing.T) {
 	for _, basis := range []string{"read", "derived"} {
 		raw := bytes.Replace(profileRaw, []byte("pelt-basis: picked"), []byte("pelt-basis: "+basis), 1)
@@ -108,6 +139,16 @@ func TestLoftProfileAcceptsSourcedPeltBasis(t *testing.T) {
 	}
 }
 
+// TestLoftProfileRefusesMalformedPeltAndSource
+//
+//	tests: loft_profile
+//	behaviour: loft profile refuses malformed pelt and source
+//	ft:id=manufacture.loft_profile.loft_profile_refuses_malformed_pelt_and_source
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLoftProfileRefusesMalformedPeltAndSource(t *testing.T) {
 	for _, tc := range []struct{ old, replacement, field string }{
 		{"axillary: 0.2017", "axillary: -1", "axillary"},

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -105,6 +107,15 @@ func laidStones(laid strew.Laid) []shape.MeshMember {
 // its foot at y nought, has strew lay them on steep ground, and finds
 // every one resting on it. Its anti-test is a laid stone lifted its own
 // height, which does not rest.
+//
+//	tests: strewn_stone
+//	behaviour: stones strewn rest on the ground
+//	ft:id=manufacture.strewn_stone.stones_strewn_rest_on_the_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStonesStrewnRestOnTheGround(t *testing.T) {
 	stones := madeStones(t)
 	for number, stone := range stones {

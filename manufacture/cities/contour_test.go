@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -52,6 +54,16 @@ func contourOf(t *testing.T, ground Ground) Laid {
 	return sitesOf(t, contour{}, ground, Item{Run: sized}, 1, 0)
 }
 
+// TestARowDownASlopeRunsAlongItsContourWithItsFrontToTheFall
+//
+//	tests: contour
+//	behaviour: a row down a slope runs along its contour with its front to the fall
+//	ft:id=manufacture.contour.a_row_down_a_slope_runs_along_its_contour_with_its_front_to_the_fall
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARowDownASlopeRunsAlongItsContourWithItsFrontToTheFall(t *testing.T) {
 	laid := contourOf(t, climbing(climbsEast, 2, 3, false))
 	if len(laid.Sites) != 6 {
@@ -73,6 +85,16 @@ func TestARowDownASlopeRunsAlongItsContourWithItsFrontToTheFall(t *testing.T) {
 	}
 }
 
+// TestARowThatLooksUpTheSlopeRunsTheOtherWayAndLeavesItsOwnDepth
+//
+//	tests: contour
+//	behaviour: a row that looks up the slope runs the other way and leaves its own depth
+//	ft:id=manufacture.contour.a_row_that_looks_up_the_slope_runs_the_other_way_and_leaves_its_own_depth
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARowThatLooksUpTheSlopeRunsTheOtherWayAndLeavesItsOwnDepth(t *testing.T) {
 	laid := contourOf(t, climbing(climbsEast, 2, 2, true))
 	for index, site := range laid.Sites {
@@ -93,6 +115,16 @@ func TestARowThatLooksUpTheSlopeRunsTheOtherWayAndLeavesItsOwnDepth(t *testing.T
 	}
 }
 
+// TestTheLaneBetweenTwoRowsIsTheWidthTheStandSays
+//
+//	tests: contour
+//	behaviour: the lane between two rows is the width the stand says
+//	ft:id=manufacture.contour.the_lane_between_two_rows_is_the_width_the_stand_says
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLaneBetweenTwoRowsIsTheWidthTheStandSays(t *testing.T) {
 	laid := contourOf(t, climbing(climbsEast, 2, 1, false))
 	backOfFirst := laid.Sites[0].East
@@ -103,6 +135,16 @@ func TestTheLaneBetweenTwoRowsIsTheWidthTheStandSays(t *testing.T) {
 	}
 }
 
+// TestARowOnAHillThatBendsIsTurnedToTheContourWhereEachRunStands
+//
+//	tests: contour
+//	behaviour: a row on a hill that bends is turned to the contour where each run stands
+//	ft:id=manufacture.contour.a_row_on_a_hill_that_bends_is_turned_to_the_contour_where_each_run_stands
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARowOnAHillThatBendsIsTurnedToTheContourWhereEachRunStands(t *testing.T) {
 	laid := contourOf(t, climbing(cone, 1, 3, false))
 	first, last := laid.Sites[0].Heading, laid.Sites[2].Heading
@@ -118,6 +160,16 @@ func TestARowOnAHillThatBendsIsTurnedToTheContourWhereEachRunStands(t *testing.T
 	}
 }
 
+// TestAContourLaysNoMoreThanItIsAskedForAndNoneBeyondItsReach
+//
+//	tests: contour
+//	behaviour: a contour lays no more than it is asked for and none beyond its reach
+//	ft:id=manufacture.contour.a_contour_lays_no_more_than_it_is_asked_for_and_none_beyond_its_reach
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAContourLaysNoMoreThanItIsAskedForAndNoneBeyondItsReach(t *testing.T) {
 	ground := climbing(climbsEast, 3, 4, false)
 	few := sitesOf(t, contour{}, ground, Item{Run: sized}, 1, 5)
@@ -137,6 +189,16 @@ func TestAContourLaysNoMoreThanItIsAskedForAndNoneBeyondItsReach(t *testing.T) {
 	}
 }
 
+// TestTheSameGroundMakesTheSameContour
+//
+//	tests: contour
+//	behaviour: the same ground makes the same contour
+//	ft:id=manufacture.contour.the_same_ground_makes_the_same_contour
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameGroundMakesTheSameContour(t *testing.T) {
 	ground := climbing(cone, 2, 2, false)
 	first, again := contourOf(t, ground), contourOf(t, ground)
@@ -152,6 +214,16 @@ func TestTheSameGroundMakesTheSameContour(t *testing.T) {
 	}
 }
 
+// TestAContourOnGroundThatIsFlatIsRefused
+//
+//	tests: contour
+//	behaviour: a contour on ground that is flat is refused
+//	ft:id=manufacture.contour.a_contour_on_ground_that_is_flat_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAContourOnGroundThatIsFlatIsRefused(t *testing.T) {
 	flat := func(float64, float64) float64 { return 0 }
 	_, err := contour{}.Sites(climbing(flat, 1, 1, false),
@@ -161,6 +233,16 @@ func TestAContourOnGroundThatIsFlatIsRefused(t *testing.T) {
 	}
 }
 
+// TestAContourThatIsNotToldWhatItNeedsIsRefused
+//
+//	tests: contour
+//	behaviour: a contour that is not told what it needs is refused
+//	ft:id=manufacture.contour.a_contour_that_is_not_told_what_it_needs_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAContourThatIsNotToldWhatItNeedsIsRefused(t *testing.T) {
 	whole := climbing(climbsEast, 1, 1, false)
 	for name, ground := range map[string]Ground{
@@ -180,6 +262,16 @@ func TestAContourThatIsNotToldWhatItNeedsIsRefused(t *testing.T) {
 	}
 }
 
+// TestTheContourIsAHabitAStandMayName
+//
+//	tests: contour
+//	behaviour: the contour is a habit a stand may name
+//	ft:id=manufacture.contour.the_contour_is_a_habit_a_stand_may_name
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheContourIsAHabitAStandMayName(t *testing.T) {
 	habit, err := HabitNamed(HabitContour)
 	if err != nil {

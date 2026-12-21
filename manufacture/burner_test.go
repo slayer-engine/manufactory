@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -19,6 +21,16 @@ func burnerFixture() BurnSpec {
 		Albedo: 0.3, LightCells: 3}
 }
 
+// TestBurnerPlacesVolumesAndItsOwnLight
+//
+//	tests: burner
+//	behaviour: burner places volumes and its own light
+//	ft:id=manufacture.burner.burner_places_volumes_and_its_own_light
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBurnerPlacesVolumesAndItsOwnLight(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {
@@ -53,6 +65,16 @@ func TestBurnerPlacesVolumesAndItsOwnLight(t *testing.T) {
 	}
 }
 
+// TestBurnerRejectsInvalidModelAndSamplingInputs
+//
+//	tests: burner
+//	behaviour: burner rejects invalid model and sampling inputs
+//	ft:id=manufacture.burner.burner_rejects_invalid_model_and_sampling_inputs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBurnerRejectsInvalidModelAndSamplingInputs(t *testing.T) {
 	for _, breakIt := range []func(*BurnSpec){
 		func(s *BurnSpec) { s.Flame.Radius = 0 },
@@ -74,6 +96,16 @@ func TestBurnerRejectsInvalidModelAndSamplingInputs(t *testing.T) {
 	}
 }
 
+// TestBurnerCopiesSmokeAndCanOmitIt
+//
+//	tests: burner
+//	behaviour: burner copies smoke and can omit it
+//	ft:id=manufacture.burner.burner_copies_smoke_and_can_omit_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBurnerCopiesSmokeAndCanOmitIt(t *testing.T) {
 	spec := burnerFixture()
 	made, err := Burn(spec)
@@ -100,6 +132,16 @@ func TestBurnerCopiesSmokeAndCanOmitIt(t *testing.T) {
 	}
 }
 
+// TestBurnerRejectsInvalidPlacementOrExposure
+//
+//	tests: burner
+//	behaviour: burner rejects invalid placement or exposure
+//	ft:id=manufacture.burner.burner_rejects_invalid_placement_or_exposure
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBurnerRejectsInvalidPlacementOrExposure(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {
@@ -120,6 +162,16 @@ func TestBurnerRejectsInvalidPlacementOrExposure(t *testing.T) {
 	}
 }
 
+// TestBurnerTimeIsRepeatableAndMovesItsLight
+//
+//	tests: burner
+//	behaviour: burner time is repeatable and moves its light
+//	ft:id=manufacture.burner.burner_time_is_repeatable_and_moves_its_light
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBurnerTimeIsRepeatableAndMovesItsLight(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {
@@ -154,6 +206,16 @@ func TestBurnerTimeIsRepeatableAndMovesItsLight(t *testing.T) {
 	}
 }
 
+// TestBurnerScalingPreservesThePhysicalSourceIntegral
+//
+//	tests: burner
+//	behaviour: burner scaling preserves the physical source integral
+//	ft:id=manufacture.burner.burner_scaling_preserves_the_physical_source_integral
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBurnerScalingPreservesThePhysicalSourceIntegral(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -51,6 +53,16 @@ func insideArea(low, high maths.Vec, area roofArea) bool {
 		low.Y >= area.y-tolerance
 }
 
+// TestEverythingARoofCarriesStandsInsideTheRoof
+//
+//	tests: condotop
+//	behaviour: everything a roof carries stands inside the roof
+//	ft:id=manufacture.condotop.everything_a_roof_carries_stands_inside_the_roof
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEverythingARoofCarriesStandsInsideTheRoof(t *testing.T) {
 	area := roofArea{x0: 0.2, z0: 0.2, x1: 28, z1: 11, y: 14}
 	carried := 0
@@ -72,6 +84,16 @@ func TestEverythingARoofCarriesStandsInsideTheRoof(t *testing.T) {
 	}
 }
 
+// TestAnEntranceCanopyStandsOverItsStairCore
+//
+//	tests: condotop
+//	behaviour: an entrance canopy stands over its stair core
+//	ft:id=manufacture.condotop.an_entrance_canopy_stands_over_its_stair_core
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEntranceCanopyStandsOverItsStairCore(t *testing.T) {
 	drawing := homeDrawer(t, 1)
 	left, front := drawing.fixed("core-offset"), 12.0
@@ -86,6 +108,16 @@ func TestAnEntranceCanopyStandsOverItsStairCore(t *testing.T) {
 	}
 }
 
+// TestShopsInARowAreInsideTheFrontAndNeverOverlap
+//
+//	tests: condotop
+//	behaviour: shops in a row are inside the front and never overlap
+//	ft:id=manufacture.condotop.shops_in_a_row_are_inside_the_front_and_never_overlap
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestShopsInARowAreInsideTheFrontAndNeverOverlap(t *testing.T) {
 	drawing := homeDrawer(t, 1)
 	from, length := 6.0, 28.0
@@ -110,6 +142,16 @@ func TestShopsInARowAreInsideTheFrontAndNeverOverlap(t *testing.T) {
 	}
 }
 
+// TestEverythingInTheCourtStandsInsideTheCourt
+//
+//	tests: condotop
+//	behaviour: everything in the court stands inside the court
+//	ft:id=manufacture.condotop.everything_in_the_court_stands_inside_the_court
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEverythingInTheCourtStandsInsideTheCourt(t *testing.T) {
 	for seed := range Seed(homeSeeds) {
 		drawing := homeDrawer(t, seed)
@@ -127,6 +169,16 @@ func TestEverythingInTheCourtStandsInsideTheCourt(t *testing.T) {
 	}
 }
 
+// TestTheCourtHoldsAFewCarsAndSomePlanting
+//
+//	tests: condotop
+//	behaviour: the court holds a few cars and some planting
+//	ft:id=manufacture.condotop.the_court_holds_a_few_cars_and_some_planting
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheCourtHoldsAFewCarsAndSomePlanting(t *testing.T) {
 	drawing := homeDrawer(t, 1)
 	parts := (court{width: 30, depth: 26}).furnish(drawing)

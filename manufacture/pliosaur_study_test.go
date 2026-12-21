@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestPliosaurBaseline
+//
+//	tests: pliosaur_study
+//	behaviour: pliosaur baseline
+//	ft:id=manufacture.pliosaur_study.pliosaur_baseline
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPliosaurBaseline(t *testing.T) {
 	place := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
 	a, e := PliosaurStudy(0, place)
@@ -44,6 +56,16 @@ func TestPliosaurBaseline(t *testing.T) {
 	t.Logf("five separate closed skin components; max stroke displacement %.3f m; loop error %.3g m", maxmove, loop)
 }
 
+// TestPliosaurBaselineHeadAndVolume
+//
+//	tests: pliosaur_study
+//	behaviour: pliosaur baseline head and volume
+//	ft:id=manufacture.pliosaur_study.pliosaur_baseline_head_and_volume
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPliosaurBaselineHeadAndVolume(t *testing.T) {
 	parts, e := PliosaurStudy(0, maths.NewSubspace(maths.Vec{}, maths.Identity, 1))
 	if e != nil {

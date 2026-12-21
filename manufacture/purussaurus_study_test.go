@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestPurussaurusStudy
+//
+//	tests: purussaurus_study
+//	behaviour: purussaurus study
+//	ft:id=manufacture.purussaurus_study.purussaurus_study
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPurussaurusStudy(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -77,6 +89,16 @@ func TestPurussaurusStudy(t *testing.T) {
 	t.Logf("skin vertices=%d faces=%d; volume rest %.4f m3 posed %.4f m3; pose max %.4f m loop %.3g m", len(m.Vertices), len(m.Faces), volume(m), volume(n), 2.8*delta, 2.8*loopErr)
 }
 
+// TestPurussaurusStudyShapeAndStrain
+//
+//	tests: purussaurus_study
+//	behaviour: purussaurus study shape and strain
+//	ft:id=manufacture.purussaurus_study.purussaurus_study_shape_and_strain
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPurussaurusStudyShapeAndStrain(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -111,6 +133,16 @@ func TestPurussaurusStudyShapeAndStrain(t *testing.T) {
 	t.Logf("posed/rest edge length range %.5f..%.5f; extrema alone do not prove absence of folds or collisions", minStretch, maxStretch)
 }
 
+// TestPurussaurusStudyEdgeDistribution
+//
+//	tests: purussaurus_study
+//	behaviour: purussaurus study edge distribution
+//	ft:id=manufacture.purussaurus_study.purussaurus_study_edge_distribution
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPurussaurusStudyEdgeDistribution(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -134,6 +166,16 @@ func TestPurussaurusStudyEdgeDistribution(t *testing.T) {
 	t.Logf("absolute edge-length change p50 %.3f%% p95 %.3f%% p99 %.3f%% max %.3f%%; repeated triangle edges counted", 100*changes[len(changes)/2], 100*changes[len(changes)*95/100], 100*changes[len(changes)*99/100], 100*changes[len(changes)-1])
 }
 
+// TestPurussaurusStudyNoTopologyHandle
+//
+//	tests: purussaurus_study
+//	behaviour: purussaurus study no topology handle
+//	ft:id=manufacture.purussaurus_study.purussaurus_study_no_topology_handle
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPurussaurusStudyNoTopologyHandle(t *testing.T) {
 	p, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -147,6 +189,16 @@ func TestPurussaurusStudyNoTopologyHandle(t *testing.T) {
 	}
 }
 
+// TestPurussaurusStudyToothAttachments
+//
+//	tests: purussaurus_study
+//	behaviour: purussaurus study tooth attachments
+//	ft:id=manufacture.purussaurus_study.purussaurus_study_tooth_attachments
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPurussaurusStudyToothAttachments(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -177,6 +229,16 @@ func TestPurussaurusStudyToothAttachments(t *testing.T) {
 	}
 }
 
+// TestPurussaurusStudyBoundsAndGround
+//
+//	tests: purussaurus_study
+//	behaviour: purussaurus study bounds and ground
+//	ft:id=manufacture.purussaurus_study.purussaurus_study_bounds_and_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPurussaurusStudyBoundsAndGround(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {

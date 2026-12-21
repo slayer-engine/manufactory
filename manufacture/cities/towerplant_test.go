@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestEveryBalconyKeepsAClearStretchAndSomeHaveAChair
+//
+//	tests: towerplant
+//	behaviour: every balcony keeps a clear stretch and some have a chair
+//	ft:id=manufacture.towerplant.every_balcony_keeps_a_clear_stretch_and_some_have_a_chair
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryBalconyKeepsAClearStretchAndSomeHaveAChair(t *testing.T) {
 	pins := plainPins(skinConcrete)
 	pins.Planted = &yes
@@ -36,6 +48,15 @@ func TestEveryBalconyKeepsAClearStretchAndSomeHaveAChair(t *testing.T) {
 // planted tower draws, and every hanging plant has a length. Found in the
 // city by the bay on 2026-11-23, where a star tower's balcony at its foot
 // drew a hanging plant 0 m long and the whole set was refused.
+//
+//	tests: towerplant
+//	behaviour: every hanging plant has room to hang
+//	ft:id=manufacture.towerplant.every_hanging_plant_has_room_to_hang
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryHangingPlantHasRoomToHang(t *testing.T) {
 	const seeds = 60
 	for seed := Seed(1); seed <= seeds; seed++ {
@@ -63,6 +84,16 @@ func TestEveryHangingPlantHasRoomToHang(t *testing.T) {
 	}
 }
 
+// TestATowerThatIsNotPlantedHasNoChairs
+//
+//	tests: towerplant
+//	behaviour: a tower that is not planted has no chairs
+//	ft:id=manufacture.towerplant.a_tower_that_is_not_planted_has_no_chairs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATowerThatIsNotPlantedHasNoChairs(t *testing.T) {
 	tower := towerOf(t, 5, 0, plainPins(skinConcrete))
 	drawn := drawnTower(t, tower, "quick",

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package fishes
 
 import (
@@ -7,6 +9,16 @@ import (
 	"time"
 )
 
+// TestFishVoxelSkinKeepsThePhenotypeAndSharedRestPose
+//
+//	tests: fish_voxel
+//	behaviour: fish voxel skin keeps the phenotype and shared rest pose
+//	ft:id=manufacture.fish_voxel.fish_voxel_skin_keeps_the_phenotype_and_shared_rest_pose
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFishVoxelSkinKeepsThePhenotypeAndSharedRestPose(t *testing.T) {
 	book, err := ReadFishProfiles("fish.yaml", Embedded())
 	if err != nil {

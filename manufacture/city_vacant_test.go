@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestClusteredCityVacantLandscapeMatchesFullGridScan
+//
+//	tests: city_vacant
+//	behaviour: clustered city vacant landscape matches full grid scan
+//	ft:id=manufacture.city_vacant.clustered_city_vacant_landscape_matches_full_grid_scan
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestClusteredCityVacantLandscapeMatchesFullGridScan(t *testing.T) {
 	seed := Sow(31)
 	defaultLayout, err := PlanClusteredCity(greenClusteredCity(false), seed)
@@ -86,6 +98,16 @@ func TestClusteredCityVacantLandscapeMatchesFullGridScan(t *testing.T) {
 	}
 }
 
+// TestCityVacantLotIndexRejectsUnsupportedModesAndKinds
+//
+//	tests: city_vacant
+//	behaviour: city vacant lot index rejects unsupported modes and kinds
+//	ft:id=manufacture.city_vacant.city_vacant_lot_index_rejects_unsupported_modes_and_kinds
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityVacantLotIndexRejectsUnsupportedModesAndKinds(t *testing.T) {
 	green, err := ClusteredCity(greenClusteredCity(false))
 	if err != nil {
@@ -120,6 +142,16 @@ func TestCityVacantLotIndexRejectsUnsupportedModesAndKinds(t *testing.T) {
 	}
 }
 
+// BenchmarkClusteredCityPlanAndVacantLandscape
+//
+//	tests: city_vacant
+//	behaviour: clustered city plan and vacant landscape
+//	ft:id=manufacture.city_vacant.clustered_city_plan_and_vacant_landscape
+//	ft:role=hot-path
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=allocs
+//	added: 2026-12-20
 func BenchmarkClusteredCityPlanAndVacantLandscape(b *testing.B) {
 	seed := Sow(31)
 	for _, mode := range []CityVacantLotIndexMode{CityVacantLotIndexOn, CityVacantLotIndexOff} {
@@ -140,6 +172,16 @@ func BenchmarkClusteredCityPlanAndVacantLandscape(b *testing.B) {
 	}
 }
 
+// BenchmarkClusteredCityPlanWithoutTrees
+//
+//	tests: city_vacant
+//	behaviour: clustered city plan without trees
+//	ft:id=manufacture.city_vacant.clustered_city_plan_without_trees
+//	ft:role=hot-path
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=allocs
+//	added: 2026-12-20
 func BenchmarkClusteredCityPlanWithoutTrees(b *testing.B) {
 	seed := Sow(31)
 	plain := DefaultClusteredCity()

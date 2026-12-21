@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -34,6 +36,15 @@ const dishStripTurnLeast = 0.05 // picked: well under 0.11, over nought
 // either side of a ring and of a strip edge, the primary's shading
 // normal is the paraboloid's, nearly the same. On 733bdc72 it turned by
 // 0.48 degrees across the ring and 0.11 across the strip.
+//
+//	tests: round_primary
+//	behaviour: round primary turns smoothly across rings and strips
+//	ft:id=manufacture.round_primary.round_primary_turns_smoothly_across_rings_and_strips
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoundPrimaryTurnsSmoothlyAcrossRingsAndStrips(test *testing.T) {
 	for _, design := range []string{"hubble", "spitzer"} {
 		ring, strip, _, _ := primaryTurns(test, design)
@@ -50,6 +61,15 @@ func TestRoundPrimaryTurnsSmoothlyAcrossRingsAndStrips(test *testing.T) {
 // TestRoundPrimaryKeepsItsFlatFaces is the anti-test: the faces
 // themselves still turn across the ring and the strip edge, so the rays
 // straddle both and the witness is not passing on one face.
+//
+//	tests: round_primary
+//	behaviour: round primary keeps its flat faces
+//	ft:id=manufacture.round_primary.round_primary_keeps_its_flat_faces
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRoundPrimaryKeepsItsFlatFaces(test *testing.T) {
 	for _, design := range []string{"hubble", "spitzer"} {
 		_, _, ring, strip := primaryTurns(test, design)

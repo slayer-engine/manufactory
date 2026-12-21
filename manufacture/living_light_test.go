@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestLivingLightSpectrumAndFlash
+//
+//	tests: living_light
+//	behaviour: living light spectrum and flash
+//	ft:id=manufacture.living_light.living_light_spectrum_and_flash
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLivingLightSpectrumAndFlash(t *testing.T) {
 	spec := DinoflagellateLight()
 	blue, err := NewLivingLight(spec)
@@ -30,6 +42,16 @@ func TestLivingLightSpectrumAndFlash(t *testing.T) {
 	}
 }
 
+// TestLivingLightRejectsInvalidSpec
+//
+//	tests: living_light
+//	behaviour: living light rejects invalid spec
+//	ft:id=manufacture.living_light.living_light_rejects_invalid_spec
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLivingLightRejectsInvalidSpec(t *testing.T) {
 	for _, change := range []func(*LivingLightSpec){
 		func(s *LivingLightSpec) { s.PeakNanometres = math.NaN() },

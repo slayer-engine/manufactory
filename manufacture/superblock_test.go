@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -22,6 +24,16 @@ var roofParcel = SuperblockAsk{Width: 120, Depth: 80, Ceiling: 8,
 var theParcel = SuperblockAsk{Width: 60, Depth: 40, Ceiling: 8,
 	Accretion: 1}
 
+// TestTheSetsAccretionAndPeopleReachTheBlock
+//
+//	tests: superblock
+//	behaviour: the sets accretion and people reach the block
+//	ft:id=manufacture.superblock.the_sets_accretion_and_people_reach_the_block
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSetsAccretionAndPeopleReachTheBlock(t *testing.T) {
 	planned := theParcel
 	planned.Accretion = 0
@@ -68,6 +80,16 @@ func asked(t *testing.T, ask SuperblockAsk) Kind {
 	return row
 }
 
+// TestASuperblockIsOneGoodOfManyWindowsAndBands
+//
+//	tests: superblock
+//	behaviour: a superblock is one good of many windows and bands
+//	ft:id=manufacture.superblock.a_superblock_is_one_good_of_many_windows_and_bands
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASuperblockIsOneGoodOfManyWindowsAndBands(t *testing.T) {
 	made, err := MakeWithComplexity(asked(t, theParcel), sow(1), "hull")
 	if err != nil {
@@ -97,6 +119,16 @@ func TestASuperblockIsOneGoodOfManyWindowsAndBands(t *testing.T) {
 // metres: the culture's apron-width, 3 m.
 const apronWidth = 3.0
 
+// TestASetThatSaysNothingGetsTheCulturesOwnParcel
+//
+//	tests: superblock
+//	behaviour: a set that says nothing gets the cultures own parcel
+//	ft:id=manufacture.superblock.a_set_that_says_nothing_gets_the_cultures_own_parcel
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASetThatSaysNothingGetsTheCulturesOwnParcel(t *testing.T) {
 	row, err := KindNamed(SuperblockKind)
 	if err != nil {
@@ -107,6 +139,16 @@ func TestASetThatSaysNothingGetsTheCulturesOwnParcel(t *testing.T) {
 	}
 }
 
+// TestPartsFromTheSetStandInTheBerthsOfTheRoofs
+//
+//	tests: superblock
+//	behaviour: parts from the set stand in the berths of the roofs
+//	ft:id=manufacture.superblock.parts_from_the_set_stand_in_the_berths_of_the_roofs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPartsFromTheSetStandInTheBerthsOfTheRoofs(t *testing.T) {
 	bare := asked(t, roofParcel)
 	withParts := roofParcel
@@ -128,6 +170,16 @@ func TestPartsFromTheSetStandInTheBerthsOfTheRoofs(t *testing.T) {
 	}
 }
 
+// TestASuperblockWithTheSameSeedIsTheSameGood
+//
+//	tests: superblock
+//	behaviour: a superblock with the same seed is the same good
+//	ft:id=manufacture.superblock.a_superblock_with_the_same_seed_is_the_same_good
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASuperblockWithTheSameSeedIsTheSameGood(t *testing.T) {
 	first, err := MakeWithComplexity(asked(t, theParcel), sow(4), "hull")
 	if err != nil {
@@ -142,6 +194,16 @@ func TestASuperblockWithTheSameSeedIsTheSameGood(t *testing.T) {
 	}
 }
 
+// TestASuperblockAskThatMakesNoSenseIsRefused
+//
+//	tests: superblock
+//	behaviour: a superblock ask that makes no sense is refused
+//	ft:id=manufacture.superblock.a_superblock_ask_that_makes_no_sense_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASuperblockAskThatMakesNoSenseIsRefused(t *testing.T) {
 	superblock, err := KindNamed(SuperblockKind)
 	if err != nil {
@@ -176,6 +238,16 @@ func TestASuperblockAskThatMakesNoSenseIsRefused(t *testing.T) {
 	}
 }
 
+// TestAnUnsownSeedMakesNoSuperblock
+//
+//	tests: superblock
+//	behaviour: an unsown seed makes no superblock
+//	ft:id=manufacture.superblock.an_unsown_seed_makes_no_superblock
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnUnsownSeedMakesNoSuperblock(t *testing.T) {
 	if _, err := (superblockRow{}).madeAt(seed{}, "hull"); err == nil {
 		t.Error("a superblock was made from a seed nobody sowed")

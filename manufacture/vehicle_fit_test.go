@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -10,6 +12,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestVehicleTruckCrankAndWristSeatsStayMated
+//
+//	tests: vehicle_fit
+//	behaviour: vehicle truck crank and wrist seats stay mated
+//	ft:id=manufacture.vehicle_fit.vehicle_truck_crank_and_wrist_seats_stay_mated
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVehicleTruckCrankAndWristSeatsStayMated(t *testing.T) {
 	for kind, cylinders := range map[string]int{"hemtt": 6, "kamaz": 8, "unimog": 4, "tatra": 8, "scania-r": 6, "daf-xf": 6} {
 		t.Run(kind, func(t *testing.T) {
@@ -69,7 +81,32 @@ func TestVehicleTruckCrankAndWristSeatsStayMated(t *testing.T) {
 	}
 }
 
+// detailedVehicleParts is the fewest exterior parts a stock vehicle has.
+const detailedVehicleParts = 200
+
+// simpleVehicleParts lists the vehicles that are simple instruments by
+// design and so sit under the detailed floor. Each gives its own floor.
+var simpleVehicleParts = map[string]int{
+	// side-scan-sonar is a towed fish: a body, an array and fins.
+	"side-scan-sonar": 50,
+}
+
+// TestVehicleInstalledProfilesStageCheckedGuests
+//
+//	tests: vehicle_fit
+//	behaviour: every installed power unit stages as a checked guest inside its vehicle
+//	ft:id=manufacture.vehicle.vehicle_installed_profiles_stage_checked_guests
+//	ft:role=correctness
+//	ft:inputs=seeded-rng:1
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	ft:no-antitest=already-negative-case
+//	added: 2026-12-20
 func TestVehicleInstalledProfilesStageCheckedGuests(t *testing.T) {
+	// A vehicle that declares no power units must stage no installation;
+	// it has no guest to check. The anchors keep a skip-everything
+	// mistake from passing.
+	anchors := map[string]bool{"f-14": false, "f-15": false, "x-1": false, "alvin": false}
 	for name := range vehicleRows() {
 		t.Run(name, func(t *testing.T) {
 			vehicle, err := VehicleNamed(name)
@@ -87,8 +124,17 @@ func TestVehicleInstalledProfilesStageCheckedGuests(t *testing.T) {
 				return
 			}
 			units, _ := VehiclePowerUnits(vehicle)
+			if len(units) == 0 {
+				if len(fits) != 0 {
+					t.Fatalf("installations %+v for no power units", fits)
+				}
+				return
+			}
 			if len(units) != 1 || len(fits) != units[0].Count {
 				t.Fatalf("installations %+v for power units %+v", fits, units)
+			}
+			if _, ok := anchors[name]; ok {
+				anchors[name] = true
 			}
 			for _, fit := range fits {
 				if fit.Guest != units[0].Kind || fit.Fit.HasViolation() || !containsVehicleBounds(fit.Cavity, fit.Swept) {
@@ -96,7 +142,11 @@ func TestVehicleInstalledProfilesStageCheckedGuests(t *testing.T) {
 				}
 			}
 			exterior, err := Make(vehicle, Sow(1))
-			if err != nil || exterior.PartCount() < 200 {
+			floor := detailedVehicleParts
+			if least, simple := simpleVehicleParts[name]; simple {
+				floor = least
+			}
+			if err != nil || exterior.PartCount() < floor {
 				t.Fatalf("exterior has %d parts, error %v", exterior.PartCount(), err)
 			}
 			installed, err := VehicleAssembly(vehicle)
@@ -120,8 +170,23 @@ func TestVehicleInstalledProfilesStageCheckedGuests(t *testing.T) {
 			}
 		})
 	}
+	for name, seen := range anchors {
+		if !seen {
+			t.Errorf("anchor vehicle %s was not exercised", name)
+		}
+	}
 }
 
+// TestVehicleInstalledBayRejectsInvalidFit
+//
+//	tests: vehicle_fit
+//	behaviour: vehicle installed bay rejects invalid fit
+//	ft:id=manufacture.vehicle_fit.vehicle_installed_bay_rejects_invalid_fit
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVehicleInstalledBayRejectsInvalidFit(t *testing.T) {
 	const raw = `version: 1
 name: mount-control

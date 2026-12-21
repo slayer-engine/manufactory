@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -54,6 +56,16 @@ func partsOf(t *testing.T, drawn []Rendered, role partRole) []Rendered {
 	return found
 }
 
+// TestAWinnebagoIsMadeOfPartsEachOfItsRole
+//
+//	tests: winnebago
+//	behaviour: a winnebago is made of parts each of its role
+//	ft:id=manufacture.winnebago.a_winnebago_is_made_of_parts_each_of_its_role
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWinnebagoIsMadeOfPartsEachOfItsRole(t *testing.T) {
 	drawn := drawnWinnebago(t, "quick")
 	axles := 1 + int(mustChoose(t, "rear-axles"))
@@ -72,6 +84,16 @@ func TestAWinnebagoIsMadeOfPartsEachOfItsRole(t *testing.T) {
 	}
 }
 
+// TestAWinnebagoHasSixWheelsOnTheGround
+//
+//	tests: winnebago
+//	behaviour: a winnebago has six wheels on the ground
+//	ft:id=manufacture.winnebago.a_winnebago_has_six_wheels_on_the_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWinnebagoHasSixWheelsOnTheGround(t *testing.T) {
 	tyres := partsOf(t, drawnWinnebago(t, "demo"), roleTyre)
 	if len(tyres) != 6 {
@@ -88,6 +110,16 @@ func TestAWinnebagoHasSixWheelsOnTheGround(t *testing.T) {
 	}
 }
 
+// TestEachWheelStandsOutsideTheTrack
+//
+//	tests: winnebago
+//	behaviour: each wheel stands outside the track
+//	ft:id=manufacture.winnebago.each_wheel_stands_outside_the_track
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachWheelStandsOutsideTheTrack(t *testing.T) {
 	inner := mustChoose(t, "wheel-track") / 2
 	outer := inner + mustChoose(t, "tyre-width")
@@ -104,6 +136,16 @@ func TestEachWheelStandsOutsideTheTrack(t *testing.T) {
 	}
 }
 
+// TestAWinnebagosSizesAreTheDatas
+//
+//	tests: winnebago
+//	behaviour: a winnebagos sizes are the datas
+//	ft:id=manufacture.winnebago.a_winnebagos_sizes_are_the_datas
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWinnebagosSizesAreTheDatas(t *testing.T) {
 	drawn := drawnWinnebago(t, "demo")
 	body, cab := drawn[0], drawn[1]
@@ -129,6 +171,16 @@ func TestAWinnebagosSizesAreTheDatas(t *testing.T) {
 	}
 }
 
+// TestTheEntryDoorIsOnTheKerbSideOfTheBody
+//
+//	tests: winnebago
+//	behaviour: the entry door is on the kerb side of the body
+//	ft:id=manufacture.winnebago.the_entry_door_is_on_the_kerb_side_of_the_body
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheEntryDoorIsOnTheKerbSideOfTheBody(t *testing.T) {
 	doors := partsOf(t, drawnWinnebago(t, "quick"), roleEntry)
 	if len(doors) != 1 {
@@ -151,6 +203,16 @@ func TestTheEntryDoorIsOnTheKerbSideOfTheBody(t *testing.T) {
 	}
 }
 
+// TestTheWindscreenStandsOnTheCabsFrontFace
+//
+//	tests: winnebago
+//	behaviour: the windscreen stands on the cabs front face
+//	ft:id=manufacture.winnebago.the_windscreen_stands_on_the_cabs_front_face
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheWindscreenStandsOnTheCabsFrontFace(t *testing.T) {
 	front := math.Inf(-1)
 	var screen Rendered
@@ -171,6 +233,16 @@ func TestTheWindscreenStandsOnTheCabsFrontFace(t *testing.T) {
 	}
 }
 
+// TestWindowsAreTheSameOnEachSide
+//
+//	tests: winnebago
+//	behaviour: windows are the same on each side
+//	ft:id=manufacture.winnebago.windows_are_the_same_on_each_side
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWindowsAreTheSameOnEachSide(t *testing.T) {
 	var kerb, off []float64
 	for _, one := range partsOf(t, drawnWinnebago(t, "quick"), roleGlazing) {
@@ -197,6 +269,16 @@ func TestWindowsAreTheSameOnEachSide(t *testing.T) {
 	}
 }
 
+// TestEveryLevelDrawsClosedSolidsWoundOutward
+//
+//	tests: winnebago
+//	behaviour: every level draws closed solids wound outward
+//	ft:id=manufacture.winnebago.every_level_draws_closed_solids_wound_outward
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryLevelDrawsClosedSolidsWoundOutward(t *testing.T) {
 	for _, level := range []Detail{"hull", "clumps", "quick", "demo"} {
 		for index, one := range drawnWinnebago(t, level) {
@@ -208,6 +290,16 @@ func TestEveryLevelDrawsClosedSolidsWoundOutward(t *testing.T) {
 	}
 }
 
+// TestTheGlazingShinesMoreThanThePaintAndTheTyres
+//
+//	tests: winnebago
+//	behaviour: the glazing shines more than the paint and the tyres
+//	ft:id=manufacture.winnebago.the_glazing_shines_more_than_the_paint_and_the_tyres
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGlazingShinesMoreThanThePaintAndTheTyres(t *testing.T) {
 	glass, _ := material(roleGlazing)
 	for _, role := range []partRole{roleBody, roleCab, roleTyre, roleEntry} {
@@ -222,6 +314,16 @@ func TestTheGlazingShinesMoreThanThePaintAndTheTyres(t *testing.T) {
 	}
 }
 
+// TestAWinnebagoSleepsFourAndAPitchHoldsIt
+//
+//	tests: winnebago
+//	behaviour: a winnebago sleeps four and a pitch holds it
+//	ft:id=manufacture.winnebago.a_winnebago_sleeps_four_and_a_pitch_holds_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWinnebagoSleepsFourAndAPitchHoldsIt(t *testing.T) {
 	facts, err := WinnebagoFacts()
 	if err != nil {
@@ -242,6 +344,16 @@ func TestAWinnebagoSleepsFourAndAPitchHoldsIt(t *testing.T) {
 	}
 }
 
+// TestTwoDesignsDoNotNameTheSameChoice
+//
+//	tests: winnebago
+//	behaviour: two designs do not name the same choice
+//	ft:id=manufacture.winnebago.two_designs_do_not_name_the_same_choice
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTwoDesignsDoNotNameTheSameChoice(t *testing.T) {
 	const same = "numbers:\n- name: wall-radius\n  value: 3\n  says: a wall\n" +
 		"  kind: picked\n  by: test\n"
@@ -252,6 +364,16 @@ func TestTwoDesignsDoNotNameTheSameChoice(t *testing.T) {
 	}
 }
 
+// TestACountThatIsNotWholeIsRefused
+//
+//	tests: winnebago
+//	behaviour: a count that is not whole is refused
+//	ft:id=manufacture.winnebago.a_count_that_is_not_whole_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACountThatIsNotWholeIsRefused(t *testing.T) {
 	reader := &choiceReader{}
 	if reader.whole("body-width"); reader.trouble == nil {
@@ -262,6 +384,16 @@ func TestACountThatIsNotWholeIsRefused(t *testing.T) {
 	}
 }
 
+// TestAChoiceNoDataNamesIsRefused
+//
+//	tests: winnebago
+//	behaviour: a choice no data names is refused
+//	ft:id=manufacture.winnebago.a_choice_no_data_names_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAChoiceNoDataNamesIsRefused(t *testing.T) {
 	reader := &choiceReader{}
 	if reader.of("no-such-choice"); reader.trouble == nil {
@@ -269,6 +401,16 @@ func TestAChoiceNoDataNamesIsRefused(t *testing.T) {
 	}
 }
 
+// TestAPaneOrAWheelWithNoSizeIsNotDrawn
+//
+//	tests: winnebago
+//	behaviour: a pane or a wheel with no size is not drawn
+//	ft:id=manufacture.winnebago.a_pane_or_a_wheel_with_no_size_is_not_drawn
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPaneOrAWheelWithNoSizeIsNotDrawn(t *testing.T) {
 	if _, err := (pane{Role: roleGlazing}).Rendered("quick"); err == nil {
 		t.Error("a pane with no size was drawn")

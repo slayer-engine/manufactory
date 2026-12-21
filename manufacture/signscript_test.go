@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -22,6 +24,16 @@ func signedTower(t *testing.T) Kind {
 	return row
 }
 
+// TestAScriptIsAskedOfTheKindsThatDrawSignsAndNoOther
+//
+//	tests: signscript
+//	behaviour: a script is asked of the kinds that draw signs and no other
+//	ft:id=manufacture.signscript.a_script_is_asked_of_the_kinds_that_draw_signs_and_no_other
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScriptIsAskedOfTheKindsThatDrawSignsAndNoOther(t *testing.T) {
 	for _, name := range append([]string{"tower"}, signNames...) {
 		row, err := kindNamed(name)
@@ -56,6 +68,16 @@ func TestAScriptIsAskedOfTheKindsThatDrawSignsAndNoOther(t *testing.T) {
 	}
 }
 
+// TestAScriptOrATradeTheCultureDoesNotHaveIsRefused
+//
+//	tests: signscript
+//	behaviour: a script or a trade the culture does not have is refused
+//	ft:id=manufacture.signscript.a_script_or_a_trade_the_culture_does_not_have_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScriptOrATradeTheCultureDoesNotHaveIsRefused(t *testing.T) {
 	row := signedTower(t)
 	if _, err := WithScript(row, "klingon", nil); err == nil {
@@ -77,6 +99,16 @@ func TestAScriptOrATradeTheCultureDoesNotHaveIsRefused(t *testing.T) {
 	}
 }
 
+// TestATowerOfTheLatinScriptIsTheTowerOfNoScript
+//
+//	tests: signscript
+//	behaviour: a tower of the latin script is the tower of no script
+//	ft:id=manufacture.signscript.a_tower_of_the_latin_script_is_the_tower_of_no_script
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATowerOfTheLatinScriptIsTheTowerOfNoScript(t *testing.T) {
 	plain := signedTower(t)
 	latin, err := WithScript(plain, "latin", nil)

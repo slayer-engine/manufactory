@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,16 @@ import (
 	"testing"
 )
 
+// TestMacroAncientNativeGeometryAtPlanetaryScale
+//
+//	tests: macro_ancient
+//	behaviour: macro ancient native geometry at planetary scale
+//	ft:id=manufacture.macro_ancient.macro_ancient_native_geometry_at_planetary_scale
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacroAncientNativeGeometryAtPlanetaryScale(t *testing.T) {
 	for _, style := range []MacrostructureStyle{TerracedArcology, TwistedSpires, InhabitedBridge} {
 		spec := DefaultMacrostructure(style)
@@ -46,6 +58,16 @@ func TestMacroAncientNativeGeometryAtPlanetaryScale(t *testing.T) {
 	}
 }
 
+// TestMacroAncientRejectsInvalidWildness
+//
+//	tests: macro_ancient
+//	behaviour: macro ancient rejects invalid wildness
+//	ft:id=manufacture.macro_ancient.macro_ancient_rejects_invalid_wildness
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacroAncientRejectsInvalidWildness(t *testing.T) {
 	for _, value := range []float64{-1, 1.1, math.NaN(), math.Inf(1)} {
 		spec := DefaultMacrostructure(TwistedSpires)
@@ -56,6 +78,16 @@ func TestMacroAncientRejectsInvalidWildness(t *testing.T) {
 	}
 }
 
+// TestMacroAncientRuggedTerrainNativeMeshes
+//
+//	tests: macro_ancient
+//	behaviour: macro ancient rugged terrain native meshes
+//	ft:id=manufacture.macro_ancient.macro_ancient_rugged_terrain_native_meshes
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacroAncientRuggedTerrainNativeMeshes(t *testing.T) {
 	for _, style := range []LandformStyle{MountainMassif, CalderaVolcano} {
 		spec := DefaultLandform(style)
@@ -85,6 +117,15 @@ func TestMacroAncientRuggedTerrainNativeMeshes(t *testing.T) {
 
 // Planetary bridges must remain closed across seed-dependent massing and
 // unequal physical dimensions, rather than only the original seed31 specimen.
+//
+//	tests: macro_ancient
+//	behaviour: macro ancient bridge seeded planetary envelopes
+//	ft:id=manufacture.macro_ancient.macro_ancient_bridge_seeded_planetary_envelopes
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacroAncientBridgeSeededPlanetaryEnvelopes(t *testing.T) {
 	for number := uint64(0); number < 64; number++ {
 		t.Run(fmt.Sprint(number), func(t *testing.T) {

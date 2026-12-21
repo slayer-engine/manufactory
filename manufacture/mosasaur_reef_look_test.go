@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestMosasaurReefLookKeepsIrisAtTheSocket
+//
+//	tests: mosasaur_reef_look
+//	behaviour: mosasaur reef look keeps iris at the socket
+//	ft:id=manufacture.mosasaur_reef_look.mosasaur_reef_look_keeps_iris_at_the_socket
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurReefLookKeepsIrisAtTheSocket(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		surface := maths.V(skinEyeX, skinEyeY, side*skinSurfaceLateral(skinSkullKeys, skinEyeX, skinEyeY))
@@ -19,6 +31,16 @@ func TestMosasaurReefLookKeepsIrisAtTheSocket(t *testing.T) {
 	}
 }
 
+// TestMosasaurReefLookMatchesTheCoatInTheOverlap
+//
+//	tests: mosasaur_reef_look
+//	behaviour: mosasaur reef look matches the coat in the overlap
+//	ft:id=manufacture.mosasaur_reef_look.mosasaur_reef_look_matches_the_coat_in_the_overlap
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurReefLookMatchesTheCoatInTheOverlap(t *testing.T) {
 	point := maths.V(3.93, .045, .13)
 	head, neck := (skinHeadCoat{}).At(point), (skinBodyCoat{}).At(point)

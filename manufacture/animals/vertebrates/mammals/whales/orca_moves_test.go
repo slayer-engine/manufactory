@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package whales
 
 import (
@@ -54,6 +56,15 @@ func boxOf(t *testing.T, body []thing.Thing) maths.Box {
 // TestABreachClearsTheWater checks that at the top of its flight the
 // whole skin is above the surface, and that as its middle crosses the
 // surface at launch, much of it is still below.
+//
+//	tests: orca_moves
+//	behaviour: a breach clears the water
+//	ft:id=manufacture.orca_moves.a_breach_clears_the_water
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABreachClearsTheWater(t *testing.T) {
 	skin, _ := performed(t, MoveBreach, orcaRunUp+orcaFlight()/2)
 	if low, _ := heights(t, skin); low <= 0 {
@@ -67,6 +78,15 @@ func TestABreachClearsTheWater(t *testing.T) {
 
 // TestASpyHopHoldsItsHeadOutAndTailDown checks the hold: the head clear
 // of the water and the flukes deep beneath it.
+//
+//	tests: orca_moves
+//	behaviour: a spy hop holds its head out and tail down
+//	ft:id=manufacture.orca_moves.a_spy_hop_holds_its_head_out_and_tail_down
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASpyHopHoldsItsHeadOutAndTailDown(t *testing.T) {
 	skin, _ := performed(t, MoveSpyHop, 4)
 	low, high := heights(t, skin)
@@ -81,6 +101,15 @@ func TestASpyHopHoldsItsHeadOutAndTailDown(t *testing.T) {
 // TestATailWalkStandsMostlyOutAndWalksBackward checks the walk: most of
 // the body's height clear, the flukes in the water, and the body gone
 // more than three metres the way its back faces.
+//
+//	tests: orca_moves
+//	behaviour: a tail walk stands mostly out and walks backward
+//	ft:id=manufacture.orca_moves.a_tail_walk_stands_mostly_out_and_walks_backward
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATailWalkStandsMostlyOutAndWalksBackward(t *testing.T) {
 	skin, _ := performed(t, MoveTailWalk, 3.25)
 	low, high := heights(t, skin)
@@ -95,6 +124,15 @@ func TestATailWalkStandsMostlyOutAndWalksBackward(t *testing.T) {
 // TestEveryMoveIsSmooth checks each move a 96th of a second at a time:
 // the middle never faster than 15 m/s, no turn faster than 4 radians a
 // second, the stroke and flippers never jumping.
+//
+//	tests: orca_moves
+//	behaviour: every move is smooth
+//	ft:id=manufacture.orca_moves.every_move_is_smooth
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryMoveIsSmooth(t *testing.T) {
 	const step = 1. / 96
 	for _, m := range Moves() {
@@ -122,6 +160,15 @@ func TestEveryMoveIsSmooth(t *testing.T) {
 
 // TestMovesBeginAndEndAsTheyShould checks that the spy-hop and tail-walk
 // begin cruising, and that every move ends level, under water.
+//
+//	tests: orca_moves
+//	behaviour: moves begin and end as they should
+//	ft:id=manufacture.orca_moves.moves_begin_and_end_as_they_should
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMovesBeginAndEndAsTheyShould(t *testing.T) {
 	for _, m := range []Move{MoveSpyHop, MoveTailWalk} {
 		if first := orcaMoves[m].at(0); first.middle != orcaCruising(0) || first.pitch != 0 {
@@ -138,6 +185,15 @@ func TestMovesBeginAndEndAsTheyShould(t *testing.T) {
 
 // TestPerformPosesSkinAndBonesAlike checks that mid-breach, high and
 // rolling, the skeleton lies inside the box of the skin over it.
+//
+//	tests: orca_moves
+//	behaviour: perform poses skin and bones alike
+//	ft:id=manufacture.orca_moves.perform_poses_skin_and_bones_alike
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPerformPosesSkinAndBonesAlike(t *testing.T) {
 	skin, bones := performed(t, MoveBreach, orcaRunUp+orcaFlight()*.7)
 	outer, inner := boxOf(t, skin), boxOf(t, bones)
@@ -149,6 +205,15 @@ func TestPerformPosesSkinAndBonesAlike(t *testing.T) {
 }
 
 // Anti-test: a move the orca does not know is refused.
+//
+//	tests: orca_moves
+//	behaviour: perform refuses a move it does not know
+//	ft:id=manufacture.orca_moves.perform_refuses_a_move_it_does_not_know
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPerformRefusesAMoveItDoesNotKnow(t *testing.T) {
 	profile, _ := Default().Get("orca")
 	if _, _, err := profile.Perform("moonwalk", time.Second, maths.Local()); !errors.Is(err, errOrcaMove) {

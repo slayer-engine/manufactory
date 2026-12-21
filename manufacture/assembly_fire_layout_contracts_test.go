@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"testing"
 )
 
+// TestFireLayoutAcceptsItsClosedCountAndVariationLimits
+//
+//	tests: assembly_fire_layout_contracts
+//	behaviour: fire layout accepts its closed count and variation limits
+//	ft:id=manufacture.assembly_fire_layout_contracts.fire_layout_accepts_its_closed_count_and_variation_limits
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFireLayoutAcceptsItsClosedCountAndVariationLimits(t *testing.T) {
 	for _, pattern := range []string{"cluster", "line"} {
 		for _, count := range []int{2, 32} {
@@ -34,6 +46,16 @@ func TestFireLayoutAcceptsItsClosedCountAndVariationLimits(t *testing.T) {
 	}
 }
 
+// TestSingleLayoutRefusesIgnoredRadiusLengthAndVariation
+//
+//	tests: assembly_fire_layout_contracts
+//	behaviour: single layout refuses ignored radius length and variation
+//	ft:id=manufacture.assembly_fire_layout_contracts.single_layout_refuses_ignored_radius_length_and_variation
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSingleLayoutRefusesIgnoredRadiusLengthAndVariation(t *testing.T) {
 	for _, layout := range []FireLayout{
 		{Pattern: "single", Radius: measure.Metres(1)},
@@ -53,6 +75,16 @@ func TestSingleLayoutRefusesIgnoredRadiusLengthAndVariation(t *testing.T) {
 	}
 }
 
+// TestFireLayoutsKeepTheirFullLineSpanAndAreaBalancedDisk
+//
+//	tests: assembly_fire_layout_contracts
+//	behaviour: fire layouts keep their full line span and area balanced disk
+//	ft:id=manufacture.assembly_fire_layout_contracts.fire_layouts_keep_their_full_line_span_and_area_balanced_disk
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFireLayoutsKeepTheirFullLineSpanAndAreaBalancedDisk(t *testing.T) {
 	for _, count := range []int{2, 3, 32} {
 		for _, pattern := range []string{"line", "cluster"} {

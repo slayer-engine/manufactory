@@ -1,11 +1,22 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
 // Captured from the original registered studies before profile selection,
 // at seed 407 and quick detail on Darwin/ARM64.
+//
+//	tests: pinniped_study_witness_draw
+//	behaviour: pinniped study baseline witness
+//	ft:id=manufacture.pinniped_study_witness_draw.pinniped_study_baseline_witness
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedStudyBaselineWitness(t *testing.T) {
 	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
 	if err != nil {

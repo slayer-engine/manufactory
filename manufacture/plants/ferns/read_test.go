@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package ferns
 
 import (
@@ -26,6 +28,16 @@ const authoredFern = `profiles:
     colour: {r: 0.2, g: 0.5, b: 0.12}
 `
 
+// TestReadOwnsBytesAndRejectsInvalidNumbers
+//
+//	tests: read
+//	behaviour: read owns bytes and rejects invalid numbers
+//	ft:id=manufacture.read.read_owns_bytes_and_rejects_invalid_numbers
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReadOwnsBytesAndRejectsInvalidNumbers(t *testing.T) {
 	raw := []byte(authoredFern)
 	book, err := Read("fern.yaml", raw)

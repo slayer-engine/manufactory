@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cereals_test
 
 import (
@@ -35,6 +37,15 @@ func mustHold(t *testing.T, name string, err error, want string) {
 
 // The carried book reads, and holds maize by its kind and its binomial,
 // grown to the references' height and leaves.
+//
+//	tests: profile
+//	behaviour: the carried book holds maize
+//	ft:id=manufacture.profile.the_carried_book_holds_maize
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheCarriedBookHoldsMaize(t *testing.T) {
 	book, err := cereals.Read(cereals.BookName, cereals.Embedded())
 	if err != nil {
@@ -54,6 +65,15 @@ func TestTheCarriedBookHoldsMaize(t *testing.T) {
 
 // Anti: the carried book a caller is handed is the caller's own, and a
 // book with no profile of a kind says so.
+//
+//	tests: profile
+//	behaviour: the carried book is the callers own
+//	ft:id=manufacture.profile.the_carried_book_is_the_callers_own
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheCarriedBookIsTheCallersOwn(t *testing.T) {
 	handed := cereals.Embedded()
 	handed[0] = '!'
@@ -77,6 +97,15 @@ func TestTheCarriedBookIsTheCallersOwn(t *testing.T) {
 // bounds or left out, a key is one it does not take, the calendar is out
 // of order or not days, a profile is not authored or shares its kind, or
 // the book is empty.
+//
+//	tests: profile
+//	behaviour: a book refuses what cannot be read
+//	ft:id=manufacture.profile.a_book_refuses_what_cannot_be_read
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABookRefusesWhatCannotBeRead(t *testing.T) {
 	text := string(cereals.Embedded())
 	profile := text[strings.Index(text, "- kind: "+maize):]

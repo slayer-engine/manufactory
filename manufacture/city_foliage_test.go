@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -11,6 +13,15 @@ import (
 )
 
 // Count actual native plant representations before choosing city preparation.
+//
+//	tests: city_foliage
+//	behaviour: city foliage prototype costs
+//	ft:id=manufacture.city_foliage.city_foliage_prototype_costs
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityFoliagePrototypeCosts(t *testing.T) {
 	row, err := testKind("valley-oak")
 	if err != nil {
@@ -47,6 +58,17 @@ func TestCityFoliagePrototypeCosts(t *testing.T) {
 	}
 }
 
+// TestCityFoliageKeepsPlantingAndSharesRealLeaves
+//
+//	tests: PlanClusteredCity, treePrototypesAt, prepareCityFoliage
+//	behaviour: changing foliage detail preserves tree planting positions and shares leaf prototypes
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.city_foliage.city_foliage_keeps_planting_and_shares_real_leaves
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic;short-gated;clock-sensitive
+//	ft:objective=none
 func TestCityFoliageKeepsPlantingAndSharesRealLeaves(t *testing.T) {
 	from := Sow(31)
 	spec := greenClusteredCity(false)
@@ -62,6 +84,9 @@ func TestCityFoliageKeepsPlantingAndSharesRealLeaves(t *testing.T) {
 	}
 	if !reflect.DeepEqual(before.Trees(), after.Trees()) {
 		t.Fatal("foliage detail moved trees or changed their seeds")
+	}
+	if testing.Short() {
+		return
 	}
 	prototypes, err := treePrototypesAt(*spec.Trees, from, "quick")
 	if err != nil {
@@ -110,6 +135,15 @@ func TestCityFoliageKeepsPlantingAndSharesRealLeaves(t *testing.T) {
 }
 
 // anti-test of TestCityFoliageKeepsPlantingAndSharesRealLeaves
+//
+//	tests: city_foliage
+//	behaviour: city foliage hull is explicit and invalid detail is refused
+//	ft:id=manufacture.city_foliage.city_foliage_hull_is_explicit_and_invalid_detail_is_refused
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityFoliageHullIsExplicitAndInvalidDetailIsRefused(t *testing.T) {
 	spec := DefaultCityTrees()
 	spec.Complexity = "not-foliage"

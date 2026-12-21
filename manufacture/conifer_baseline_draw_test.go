@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,15 @@ import (
 
 // TestConifersKeepPreProfileOutput checks the actual 6ac6dc56 output. This
 // witness does not replace the independently maintained catalogue records.
+//
+//	tests: conifer_baseline_draw
+//	behaviour: conifers keep pre profile output
+//	ft:id=manufacture.conifer_baseline_draw.conifers_keep_pre_profile_output
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConifersKeepPreProfileOutput(t *testing.T) {
 	file, err := os.Open("testdata/conifer-pre-profile-6ac6dc56-arm64.txt")
 	if err != nil {

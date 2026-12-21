@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
@@ -32,6 +34,15 @@ func retailTower(t *testing.T, retail *bool, plan string, shafts int) good {
 // A tower with retail pinned on has shops in its foot: more lamps, one
 // storey of a unit taller, and no wider than an awning, a step and goods on
 // the pavement: its shops stand flush, not out in the street.
+//
+//	tests: towerfeet
+//	behaviour: tower with retail has shops in its foot
+//	ft:id=manufacture.towerfeet.tower_with_retail_has_shops_in_its_foot
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTowerWithRetailHasShopsInItsFoot(t *testing.T) {
 	on := true
 	plain, shops := retailTower(t, nil, "", 0), retailTower(t, &on, "", 0)
@@ -56,6 +67,15 @@ func TestTowerWithRetailHasShopsInItsFoot(t *testing.T) {
 
 // Retail is off unless pinned on: a tower pinned off, or not pinned, is the
 // same tower, faces and lamps, and no taller.
+//
+//	tests: towerfeet
+//	behaviour: tower retail is off by default
+//	ft:id=manufacture.towerfeet.tower_retail_is_off_by_default
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTowerRetailIsOffByDefault(t *testing.T) {
 	off := false
 	plain, pinned := retailTower(t, nil, "", 0), retailTower(t, &off, "", 0)
@@ -68,6 +88,15 @@ func TestTowerRetailIsOffByDefault(t *testing.T) {
 
 // A tower that stands on a base has no shops, as its foot is not the
 // ground: pinning retail on changes nothing, not even its height.
+//
+//	tests: towerfeet
+//	behaviour: tower on a base takes no shops
+//	ft:id=manufacture.towerfeet.tower_on_a_base_takes_no_shops
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTowerOnABaseTakesNoShops(t *testing.T) {
 	on := true
 	plain, pinned := retailTower(t, nil, "", 2), retailTower(t, &on, "", 2)
@@ -81,6 +110,15 @@ func TestTowerOnABaseTakesNoShops(t *testing.T) {
 // A tower of any plan is either lifted on an open storey and given shops, or
 // left as it is: never one without the other. The open storey is only made
 // for a tower that can fill it.
+//
+//	tests: towerfeet
+//	behaviour: tower is lifted only to take shops
+//	ft:id=manufacture.towerfeet.tower_is_lifted_only_to_take_shops
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTowerIsLiftedOnlyToTakeShops(t *testing.T) {
 	on := true
 	for _, plan := range TowerPlans() {
@@ -94,6 +132,15 @@ func TestTowerIsLiftedOnlyToTakeShops(t *testing.T) {
 }
 
 // The shops of a tower are the same for a seed.
+//
+//	tests: towerfeet
+//	behaviour: tower retail is the same for a seed
+//	ft:id=manufacture.towerfeet.tower_retail_is_the_same_for_a_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTowerRetailIsTheSameForASeed(t *testing.T) {
 	on := true
 	first, second := retailTower(t, &on, "", 0), retailTower(t, &on, "", 0)
@@ -103,6 +150,15 @@ func TestTowerRetailIsTheSameForASeed(t *testing.T) {
 }
 
 // A stretch of wall too short for a unit has no shops, and no error.
+//
+//	tests: towerfeet
+//	behaviour: retail strip wants room
+//	ft:id=manufacture.towerfeet.retail_strip_wants_room
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetailStripWantsRoom(t *testing.T) {
 	_, found, err := retailStrip(Sow(1), 1, 1)
 	if err != nil || found {

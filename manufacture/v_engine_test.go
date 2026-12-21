@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestWideV12BuildsIndependentBanksAndAccessories
+//
+//	tests: v_engine
+//	behaviour: wide v12 builds independent banks and accessories
+//	ft:id=manufacture.v_engine.wide_v12_builds_independent_banks_and_accessories
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWideV12BuildsIndependentBanksAndAccessories(t *testing.T) {
 	spec, err := ReadVEngineDisplay("wide-v12.yaml", wideV12Raw)
 	if err != nil {
@@ -64,6 +76,15 @@ func TestWideV12BuildsIndependentBanksAndAccessories(t *testing.T) {
 }
 
 // anti-test of TestWideV12BuildsIndependentBanksAndAccessories
+//
+//	tests: v_engine
+//	behaviour: v engine rejects asymmetric cylinder count and missing turbos
+//	ft:id=manufacture.v_engine.v_engine_rejects_asymmetric_cylinder_count_and_missing_turbos
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVEngineRejectsAsymmetricCylinderCountAndMissingTurbos(t *testing.T) {
 	spec, err := ReadVEngineDisplay("wide-v12.yaml", wideV12Raw)
 	if err != nil {
@@ -82,6 +103,16 @@ func TestVEngineRejectsAsymmetricCylinderCountAndMissingTurbos(t *testing.T) {
 	}
 }
 
+// TestExplodedVEngineShowsTheBoreAndFullStroke
+//
+//	tests: v_engine
+//	behaviour: exploded v engine shows the bore and full stroke
+//	ft:id=manufacture.v_engine.exploded_v_engine_shows_the_bore_and_full_stroke
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExplodedVEngineShowsTheBoreAndFullStroke(t *testing.T) {
 	spec := wideV12Spec
 	spec.ExplodedCylinderBank = true
@@ -117,6 +148,16 @@ func TestExplodedVEngineShowsTheBoreAndFullStroke(t *testing.T) {
 	}
 }
 
+// TestJ58DisplayBypassesCanGrowAndRejectOverlap
+//
+//	tests: v_engine
+//	behaviour: j58 display bypasses can grow and reject overlap
+//	ft:id=manufacture.v_engine.j58_display_bypasses_can_grow_and_reject_overlap
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestJ58DisplayBypassesCanGrowAndRejectOverlap(t *testing.T) {
 	if j58Display.Tubes.Across <= j58Read.Tubes.Across {
 		t.Fatal("the catalogue retained the original thin tubes")

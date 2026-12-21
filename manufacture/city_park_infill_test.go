@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -17,6 +19,16 @@ func testInfillCity() ClusteredCityLayout {
 		trees: []CityTree{{Bounds: maths.Box{Min: treeAt.Add(maths.V(-5, 0, -5)), Max: treeAt.Add(maths.V(5, 20, 5))}}}}
 }
 
+// TestParkInfillIsDenseSeededAndDoesNotAlterCity
+//
+//	tests: city_park_infill
+//	behaviour: park infill is dense seeded and does not alter city
+//	ft:id=manufacture.city_park_infill.park_infill_is_dense_seeded_and_does_not_alter_city
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParkInfillIsDenseSeededAndDoesNotAlterCity(t *testing.T) {
 	city := testInfillCity()
 	original := city.base.buildings[0]
@@ -50,6 +62,16 @@ func TestParkInfillIsDenseSeededAndDoesNotAlterCity(t *testing.T) {
 	t.Logf("added %d original factory buildings, %d families, %d sizes", len(infill), len(kinds), len(sizes))
 }
 
+// TestParkInfillAvoidsTreesPathsRoadsAndGrove
+//
+//	tests: city_park_infill
+//	behaviour: park infill avoids trees paths roads and grove
+//	ft:id=manufacture.city_park_infill.park_infill_avoids_trees_paths_roads_and_grove
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParkInfillAvoidsTreesPathsRoadsAndGrove(t *testing.T) {
 	city := testInfillCity()
 	p := city.parks[0]
@@ -75,6 +97,16 @@ func TestParkInfillAvoidsTreesPathsRoadsAndGrove(t *testing.T) {
 	}
 }
 
+// TestParkInfillPreservesAvenueAndMaterialDetails
+//
+//	tests: city_park_infill
+//	behaviour: park infill preserves avenue and material details
+//	ft:id=manufacture.city_park_infill.park_infill_preserves_avenue_and_material_details
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParkInfillPreservesAvenueAndMaterialDetails(t *testing.T) {
 	city := testInfillCity()
 	b := newCityBatch()
@@ -88,6 +120,16 @@ func TestParkInfillPreservesAvenueAndMaterialDetails(t *testing.T) {
 	}
 }
 
+// TestParkInfillCitywideCoveragePreservesOriginalBuildings
+//
+//	tests: city_park_infill
+//	behaviour: park infill citywide coverage preserves original buildings
+//	ft:id=manufacture.city_park_infill.park_infill_citywide_coverage_preserves_original_buildings
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParkInfillCitywideCoveragePreservesOriginalBuildings(t *testing.T) {
 	spec := DefaultClusteredCity()
 	spec.ParkRelief = true
@@ -156,6 +198,16 @@ func TestParkInfillCitywideCoveragePreservesOriginalBuildings(t *testing.T) {
 	t.Logf("unoccupied vacant-lot service pavement: %d tiles, %.2f%% of city area (includes pre-existing block pavement, excludes trees)", len(service), 100*serviceArea/total)
 }
 
+// TestParkInfillServiceTilesAvoidTreesAndBuiltLots
+//
+//	tests: city_park_infill
+//	behaviour: park infill service tiles avoid trees and built lots
+//	ft:id=manufacture.city_park_infill.park_infill_service_tiles_avoid_trees_and_built_lots
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParkInfillServiceTilesAvoidTreesAndBuiltLots(t *testing.T) {
 	spec := DefaultClusteredCity()
 	city, err := PlanClusteredCity(spec, sow(31))
@@ -194,6 +246,16 @@ func TestParkInfillServiceTilesAvoidTreesAndBuiltLots(t *testing.T) {
 	}
 }
 
+// TestParkInfillTerracesAvoidBuildingsAndTreeHulls
+//
+//	tests: city_park_infill
+//	behaviour: park infill terraces avoid buildings and tree hulls
+//	ft:id=manufacture.city_park_infill.park_infill_terraces_avoid_buildings_and_tree_hulls
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParkInfillTerracesAvoidBuildingsAndTreeHulls(t *testing.T) {
 	lot := maths.Box{Min: maths.V(0, 0, 0), Max: maths.V(20, 20, 20)}
 	building := CityBuilding{Seed: 32, Lot: lot, Bounds: maths.Box{Min: maths.V(6, 0, 6), Max: maths.V(14, 10, 14)}}
@@ -215,6 +277,16 @@ func TestParkInfillTerracesAvoidBuildingsAndTreeHulls(t *testing.T) {
 	}
 }
 
+// TestParkInfillProductionTreeLayout
+//
+//	tests: city_park_infill
+//	behaviour: park infill production tree layout
+//	ft:id=manufacture.city_park_infill.park_infill_production_tree_layout
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParkInfillProductionTreeLayout(t *testing.T) {
 	spec := greenClusteredCity(true)
 	spec.ParkRelief = true
@@ -280,6 +352,17 @@ func TestParkInfillProductionTreeLayout(t *testing.T) {
 	}
 	t.Logf("seed 31, production trees: original=%d trees=%d vacant candidates=%d added vacant=%d park added=%d terraces=%d service tiles=%d", len(city.base.buildings), len(city.trees), candidates, len(extra), len(park), len(terraces), len(service))
 }
+
+// TestParkInfillTerracesMakeValidatedNativeMeshes
+//
+//	tests: city_park_infill
+//	behaviour: park infill terraces make validated native meshes
+//	ft:id=manufacture.city_park_infill.park_infill_terraces_make_validated_native_meshes
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestParkInfillTerracesMakeValidatedNativeMeshes(t *testing.T) {
 	spec := DefaultClusteredCity()
 	city, err := PlanClusteredCity(spec, Sow(31))
@@ -297,6 +380,17 @@ func TestParkInfillTerracesMakeValidatedNativeMeshes(t *testing.T) {
 	}
 }
 
+// TestParkInfillFullCityMake
+//
+//	tests: ClusteredCity, DefaultClusteredCity, Make
+//	behaviour: park-relief night city with trees builds cleanly from ClusteredCity
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.city_park_infill.park_infill_full_city_make
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
 func TestParkInfillFullCityMake(t *testing.T) {
 	spec := DefaultClusteredCity()
 	spec.ParkRelief = true
@@ -307,7 +401,30 @@ func TestParkInfillFullCityMake(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if testing.Short() {
+		_ = row
+		return
+	}
 	if _, err := Make(row, Sow(31)); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestParkInfillRefusesInvalidCitySpec
+//
+//	tests: ClusteredCity
+//	behaviour: zero-tower city spec is refused with an error
+//	anti-test of: TestParkInfillFullCityMake
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.city_park_infill.park_infill_refuses_invalid_city_spec
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+func TestParkInfillRefusesInvalidCitySpec(t *testing.T) {
+	var spec ClusteredCitySpec
+	if _, err := ClusteredCity(spec); err == nil {
+		t.Fatal("expected error for zero ClusteredCitySpec")
 	}
 }

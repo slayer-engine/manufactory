@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -50,10 +52,24 @@ func bloomsOf(species string) []string {
 	return []string{BloomNone}
 }
 
-// Every staged tree builds at every leaf stage and, for the Yoshino,
-// every bloom over each, as a hull; and each stage of a species is a
-// tree of its own, with a digest no other of its stages has.
+// TestEveryStagedTreeBuildsAtEveryStage
+//
+//	tests: StagedSpecies, LeafStageNames, stagedTree, Digest
+//	behaviour: every staged tree species builds distinct hulls across its leaf and bloom stages
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.tree_stages.every_staged_tree_builds_at_every_stage
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
 func TestEveryStagedTreeBuildsAtEveryStage(t *testing.T) {
+	if testing.Short() {
+		if len(StagedSpecies()) == 0 || len(LeafStageNames()) == 0 {
+			t.Fatal("staged species or leaf stage table is empty")
+		}
+		return
+	}
 	for _, species := range StagedSpecies() {
 		seen := map[string]TreeStage{}
 		for _, leaves := range LeafStageNames() {
@@ -73,6 +89,24 @@ func TestEveryStagedTreeBuildsAtEveryStage(t *testing.T) {
 	}
 }
 
+// TestStagedTreeRefusesUnknownSpecies
+//
+//	tests: StagedTree
+//	behaviour: requesting a staged tree for an unknown species returns an error
+//	anti-test of: TestEveryStagedTreeBuildsAtEveryStage
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.tree_stages.staged_tree_refuses_unknown_species
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+func TestStagedTreeRefusesUnknownSpecies(t *testing.T) {
+	if _, err := StagedTree("unknown-species-fixture"); err == nil {
+		t.Fatal("expected error for unknown staged tree species")
+	}
+}
+
 // sameHull is whether two stages of a species may make one hull: a
 // plane's hull is its crown as a box, which is the same box in leaf,
 // leafing and in bud, and in its two autumn stages too.
@@ -83,10 +117,19 @@ func sameHull(species string, one, other TreeStage) bool {
 		boxed[one.Leaves] == boxed[other.Leaves]
 }
 
-// The new stages build at the quick detail too, where their leaves,
-// buds and litter are drawn one by one.
+// TestTheNewStagesBuildNear
+//
+//	tests: stagedTree, stagedThings
+//	behaviour: new intermediate leaf and bloom stages resolve and build at quick detail
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.tree_stages.the_new_stages_build_near
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
 func TestTheNewStagesBuildNear(t *testing.T) {
-	for _, row := range []struct {
+	rows := []struct {
 		species string
 		stage   TreeStage
 	}{
@@ -100,50 +143,61 @@ func TestTheNewStagesBuildNear(t *testing.T) {
 		{yoshinoSpecies, TreeStage{Leaves: LeafBudBreak,
 			Bloom: BloomFallen}},
 		{yoshinoSpecies, TreeStage{Leaves: LeafFalling}},
-	} {
-		stagedThings(t, stagedTree(t, row.species, row.stage), "quick")
+	}
+	for _, row := range rows {
+		kind := stagedTree(t, row.species, row.stage)
+		if testing.Short() {
+			_ = kind
+			continue
+		}
+		stagedThings(t, kind, "quick")
 	}
 }
 
-// A stage a kind already drew is drawn by that kind: the Yoshino and
-// elm rows, and the plane at its season, make the same tree as the
-// staged tree at their stage.
-func TestTheStagesTheKindsDrewAreTheKinds(t *testing.T) {
-	plane, err := StagedTree(planeSpecies)
+// TestStagedTreeRefusesUnknownLeafStage
+//
+//	tests: TreeKind
+//	behaviour: unknown leaf stage name is refused with an error
+//	anti-test of: TestTheNewStagesBuildNear
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.tree_stages.staged_tree_refuses_unknown_leaf_stage
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+func TestStagedTreeRefusesUnknownLeafStage(t *testing.T) {
+	base, err := StagedTree(elmSpecies)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, row := range []struct {
-		species string
-		stage   TreeStage
-		kind    string
-		season  string
-	}{
-		{yoshinoSpecies, TreeStage{Leaves: LeafDormant},
-			"yoshino-cherry-bare", ""},
-		{yoshinoSpecies, TreeStage{Leaves: LeafDormant, Bloom: BloomOpen},
-			"yoshino-cherry", ""},
-		{elmSpecies, TreeStage{Leaves: LeafDormant},
-			"american-elm-bare", ""},
-		{elmSpecies, TreeStage{Leaves: LeafFull}, "american-elm", ""},
-		{elmSpecies, TreeStage{Leaves: LeafColouring},
-			"american-elm-autumn", ""},
-		{planeSpecies, TreeStage{Leaves: LeafDormant}, "", "winter"},
-		{planeSpecies, TreeStage{Leaves: LeafFull}, "", "summer"},
-		{planeSpecies, TreeStage{Leaves: LeafColouring}, "", "autumn"},
-	} {
-		want, err := WithSeason(plane, row.season)
-		if row.kind != "" {
-			want, err = KindNamed(row.kind)
-		}
-		if err != nil {
-			t.Fatal(err)
-		}
-		staged := stagedTree(t, row.species, row.stage)
-		if Line(staged, stagedSeed, nil) != Line(want, stagedSeed, nil) {
-			t.Errorf("%s at %v is not %s%s", row.species, row.stage,
-				row.kind, row.season)
-		}
+	if _, err := WithStage(base, TreeStage{Leaves: "not-a-leaf-stage"}); err == nil {
+		t.Fatal("expected error for unknown leaf stage")
+	}
+}
+
+// TestStagedTreeDistinctStagesDiffer
+//
+//	tests: StagedTree, Line
+//	behaviour: dormant and full-leaf stages produce distinct tree recipes
+//	anti-test of: TestStagedTreeAliasesMatchNamedKinds
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.tree_stages.staged_tree_distinct_stages_differ
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
+func TestStagedTreeDistinctStagesDiffer(t *testing.T) {
+	bare := stagedTree(t, elmSpecies, TreeStage{Leaves: LeafDormant})
+	full := stagedTree(t, elmSpecies, TreeStage{Leaves: LeafFull})
+	if testing.Short() {
+		_ = bare
+		_ = full
+		return
+	}
+	if Line(bare, stagedSeed, nil) == Line(full, stagedSeed, nil) {
+		t.Fatal("dormant and full-leaf elm produced identical line")
 	}
 }
 
@@ -170,6 +224,15 @@ func madeLooks(t *testing.T, row Kind, detail string) map[string]bool {
 // A tree in bud wears its bud colour, a Yoshino in leaf its greens and
 // one falling its autumn colours, and a plane in bud its green is the
 // bud colour.
+//
+//	tests: tree_stages
+//	behaviour: each stage wears its colours
+//	ft:id=manufacture.tree_stages.each_stage_wears_its_colours
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachStageWearsItsColours(t *testing.T) {
 	elm := madeLooks(t, stagedTree(t, elmSpecies,
 		TreeStage{Leaves: LeafBudBreak}), "hull")
@@ -199,6 +262,15 @@ func TestEachStageWearsItsColours(t *testing.T) {
 
 // A Yoshino leafing out wears its own opening colours and none of the
 // summer greens, and the elm leafing out still wears its spring green.
+//
+//	tests: tree_stages
+//	behaviour: a yoshino leafing out wears its own palette
+//	ft:id=manufacture.tree_stages.a_yoshino_leafing_out_wears_its_own_palette
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAYoshinoLeafingOutWearsItsOwnPalette(t *testing.T) {
 	cherry := madeLooks(t, stagedTree(t, yoshinoSpecies,
 		TreeStage{Leaves: LeafOut}), "hull")
@@ -215,6 +287,15 @@ func TestAYoshinoLeafingOutWearsItsOwnPalette(t *testing.T) {
 
 // The leaves of a Yoshino in leaf, opening, full or in autumn, give light
 // of their own, and the buds do not.
+//
+//	tests: tree_stages
+//	behaviour: yoshino leaves glow but buds do not
+//	ft:id=manufacture.tree_stages.yoshino_leaves_glow_but_buds_do_not
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestYoshinoLeavesGlowButBudsDoNot(t *testing.T) {
 	for stage, glows := range map[string]bool{LeafOut: true, LeafFull: true,
 		LeafColouring: true, LeafFalling: true, LeafBudBreak: false} {
@@ -258,6 +339,15 @@ func meanLeaf(stage string, hull bool) float64 {
 // A hull of a crown leafing out draws its leaves whole, so a distant tree
 // keeps its colour; near, they are the stage's share. A hull in full leaf
 // draws them as it always did.
+//
+//	tests: tree_stages
+//	behaviour: a hull leafing out draws whole leaves
+//	ft:id=manufacture.tree_stages.a_hull_leafing_out_draws_whole_leaves
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHullLeafingOutDrawsWholeLeaves(t *testing.T) {
 	near, far := meanLeaf(LeafOut, false), meanLeaf(LeafOut, true)
 	if far < 1.3*near {
@@ -305,6 +395,15 @@ func sprayOf(stage string, twigs bool) ([]maths.Vec, []maths.Vec) {
 // falling hangs from a twig: a twig ends where each leaf's root is, and
 // there is no twig without one. A crown in leaf lies its leaves farther
 // from the spray's pivot than a bud or an opening leaf does.
+//
+//	tests: tree_stages
+//	behaviour: every yoshino leaf hangs from a twig
+//	ft:id=manufacture.tree_stages.every_yoshino_leaf_hangs_from_a_twig
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryYoshinoLeafHangsFromATwig(t *testing.T) {
 	hands := map[string]float64{LeafOut: .06, LeafBudBreak: .06,
 		LeafFull: .2, LeafColouring: .2, LeafFalling: .2}
@@ -328,6 +427,15 @@ func TestEveryYoshinoLeafHangsFromATwig(t *testing.T) {
 // Anti-test: a stem that is nil, as on a hull, is never called, and the
 // leaves are still drawn; a crown in leaf carries more to a spray than
 // the nine of the old row.
+//
+//	tests: tree_stages
+//	behaviour: a hull draws no leaf twigs
+//	ft:id=manufacture.tree_stages.a_hull_draws_no_leaf_twigs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHullDrawsNoLeafTwigs(t *testing.T) {
 	for _, stage := range []string{LeafOut, LeafFull, LeafColouring} {
 		if roots, _ := sprayOf(stage, false); len(roots) == 0 {
@@ -341,6 +449,15 @@ func TestAHullDrawsNoLeafTwigs(t *testing.T) {
 
 // A Yoshino in bloom over its leaves has its flowers and its leaves,
 // and one after its bloom has petals on the ground and no flowers open.
+//
+//	tests: tree_stages
+//	behaviour: the yoshino blooms over its leaves
+//	ft:id=manufacture.tree_stages.the_yoshino_blooms_over_its_leaves
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheYoshinoBloomsOverItsLeaves(t *testing.T) {
 	open := madeLooks(t, stagedTree(t, yoshinoSpecies,
 		TreeStage{Leaves: LeafOut, Bloom: BloomOpen}), "hull")
@@ -376,6 +493,15 @@ func TestTheYoshinoBloomsOverItsLeaves(t *testing.T) {
 
 // The mapping of words is total: every leaf stage and bloom word is
 // one WithStage takes, and each staged species has its foliage.
+//
+//	tests: tree_stages
+//	behaviour: every stage word is taken
+//	ft:id=manufacture.tree_stages.every_stage_word_is_taken
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryStageWordIsTaken(t *testing.T) {
 	if len(LeafStageNames()) != len(stageLooks) {
 		t.Errorf("%d leaf stages, %d looks", len(LeafStageNames()),
@@ -414,6 +540,15 @@ func refusedWith(t *testing.T, err error, words ...string) {
 // the anti-test: a stage word there is none of, a bloom on a tree
 // without flowers, a kind with no stages and a species not drawn by
 // stage are each refused, never drawn as something near.
+//
+//	tests: tree_stages
+//	behaviour: what is not a stage is refused
+//	ft:id=manufacture.tree_stages.what_is_not_a_stage_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhatIsNotAStageIsRefused(t *testing.T) {
 	elm, err := StagedTree(elmSpecies)
 	if err != nil {

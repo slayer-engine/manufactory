@@ -1,4 +1,6 @@
 //ninja:vow dojo the private inverse has a contract beyond the shipped layout
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -19,6 +21,16 @@ type hexRingContract struct {
 	Neighbors, Minimum, Maximum int
 }
 
+// TestHexRingInverseAgreesWithCountingSuccessiveRings
+//
+//	tests: spacecraft_math
+//	behaviour: hex ring inverse agrees with counting successive rings
+//	ft:id=manufacture.spacecraft_math.hex_ring_inverse_agrees_with_counting_successive_rings
+//	ft:role=property
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHexRingInverseAgreesWithCountingSuccessiveRings(test *testing.T) {
 	var data hexRingContract
 	if err := yamlfile.Read("hex-rings.yaml", hexRingContractRaw, &data); err != nil {

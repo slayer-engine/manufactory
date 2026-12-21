@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestRecursiveShootHasAttachedContractingAxes
+//
+//	tests: needled_shoot
+//	behaviour: recursive shoot has attached contracting axes
+//	ft:id=manufacture.needled_shoot.recursive_shoot_has_attached_contracting_axes
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRecursiveShootHasAttachedContractingAxes(t *testing.T) {
 	for _, style := range []int{1, 2} {
 		plan := planShoot(style, 0.2, Sow(11))
@@ -42,6 +54,16 @@ func TestRecursiveShootHasAttachedContractingAxes(t *testing.T) {
 	}
 }
 
+// TestNeedleDimensionsAndRanksFollowTheSpeciesDescriptions
+//
+//	tests: needled_shoot
+//	behaviour: needle dimensions and ranks follow the species descriptions
+//	ft:id=manufacture.needled_shoot.needle_dimensions_and_ranks_follow_the_species_descriptions
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNeedleDimensionsAndRanksFollowTheSpeciesDescriptions(t *testing.T) {
 	for _, style := range []int{1, 2} {
 		for _, length := range []float64{0.025, 0.05, 0.1, 0.2, 0.4} {
@@ -80,6 +102,16 @@ func TestNeedleDimensionsAndRanksFollowTheSpeciesDescriptions(t *testing.T) {
 	}
 }
 
+// TestNeedledShootHasVisibleGapsAndClosedIndividualLeaves
+//
+//	tests: needled_shoot
+//	behaviour: needled shoot has visible gaps and closed individual leaves
+//	ft:id=manufacture.needled_shoot.needled_shoot_has_visible_gaps_and_closed_individual_leaves
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNeedledShootHasVisibleGapsAndClosedIndividualLeaves(t *testing.T) {
 	shoot, err := prototype(1, 3, 0, "demo")
 	if err != nil {
@@ -118,6 +150,16 @@ func TestNeedledShootHasVisibleGapsAndClosedIndividualLeaves(t *testing.T) {
 	}
 }
 
+// TestRedwoodTreeUsesSharedShootsInsteadOfGreenSleeves
+//
+//	tests: needled_shoot
+//	behaviour: redwood tree uses shared shoots instead of green sleeves
+//	ft:id=manufacture.needled_shoot.redwood_tree_uses_shared_shoots_instead_of_green_sleeves
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRedwoodTreeUsesSharedShootsInsteadOfGreenSleeves(t *testing.T) {
 	for _, detail := range []string{"clumps", "quick", "demo"} {
 		row, _ := testKind("coast-redwood")
@@ -150,6 +192,15 @@ func TestRedwoodTreeUsesSharedShootsInsteadOfGreenSleeves(t *testing.T) {
 }
 
 // Check the actual polygonal wood too, not only its ideal circular envelope.
+//
+//	tests: needled_shoot
+//	behaviour: needle bases meet the rendered wood
+//	ft:id=manufacture.needled_shoot.needle_bases_meet_the_rendered_wood
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNeedleBasesMeetTheRenderedWood(t *testing.T) {
 	for _, style := range []int{1, 2} {
 		for _, detail := range []string{"clumps", "quick", "demo"} {

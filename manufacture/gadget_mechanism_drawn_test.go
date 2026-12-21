@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -24,6 +26,15 @@ const drawnShortfall = .004
 // solid closed, faced out, holding what the cylinder holds, and filling
 // the box of its widest radius from its lowest point to its highest, its
 // axis z.
+//
+//	tests: gadget_mechanism_drawn
+//	behaviour: turned solid holds its profile
+//	ft:id=manufacture.gadget_mechanism_drawn.turned_solid_holds_its_profile
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTurnedSolidHoldsItsProfile(t *testing.T) {
 	solid := mechanismSolid{Kind: "turned", Finish: "copper",
 		Profile: [][2]float64{{0, -1}, {0.5, -1}, {0.5, 3}, {0, 3}}}
@@ -47,6 +58,15 @@ func TestTurnedSolidHoldsItsProfile(t *testing.T) {
 // cylinder of its radius and length holds; and bends one round a corner
 // and finds it closed, faced out, through every point of its path, and
 // inside the box it says it fills.
+//
+//	tests: gadget_mechanism_drawn
+//	behaviour: tube follows its path
+//	ft:id=manufacture.gadget_mechanism_drawn.tube_follows_its_path
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTubeFollowsItsPath(t *testing.T) {
 	straight := mechanismSolid{Kind: "tube", Finish: "copper", Radius: 0.1,
 		Path: [][3]float64{{0, 0, 0}, {0, 0, 1}, {0, 0, 2}}}
@@ -84,6 +104,15 @@ func TestTubeFollowsItsPath(t *testing.T) {
 // TestStillPotsHoldTheirCharge reads the distillery's two stills and turns
 // each pot's profile: the wash still's holds from five to twenty thousand
 // litres, and the spirit still's less than the wash still's.
+//
+//	tests: gadget_mechanism_drawn
+//	behaviour: still pots hold their charge
+//	ft:id=manufacture.gadget_mechanism_drawn.still_pots_hold_their_charge
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStillPotsHoldTheirCharge(t *testing.T) {
 	wash := stillPotHolds(t, "testdata/distillery/wash-still.yaml")
 	spirit := stillPotHolds(t,
@@ -103,6 +132,15 @@ func TestStillPotsHoldTheirCharge(t *testing.T) {
 // on a kind that takes none, and turned solids and tubes refused with too
 // few points, a radius below nought, a point twice over, no radius, or a
 // size their kind does not take.
+//
+//	tests: gadget_mechanism_drawn
+//	behaviour: drawn solids refuse what they cannot be
+//	ft:id=manufacture.gadget_mechanism_drawn.drawn_solids_refuse_what_they_cannot_be
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDrawnSolidsRefuseWhatTheyCannotBe(t *testing.T) {
 	square := [][2]float64{{0, 0}, {1, 0}, {1, 1}, {0, 1}}
 	line := [][3]float64{{0, 0, 0}, {0, 0, 1}}

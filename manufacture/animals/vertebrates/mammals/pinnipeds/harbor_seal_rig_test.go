@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestSealRigPreservesOneClosedSkinAcrossPoseSweep
+//
+//	tests: harbor_seal_rig
+//	behaviour: seal rig preserves one closed skin across pose sweep
+//	ft:id=manufacture.harbor_seal_rig.seal_rig_preserves_one_closed_skin_across_pose_sweep
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealRigPreservesOneClosedSkinAcrossPoseSweep(t *testing.T) {
 	rig := NewSealRig()
 	rest, err := rig.Skin(SealRigPose{})
@@ -43,6 +55,16 @@ func TestSealRigPreservesOneClosedSkinAcrossPoseSweep(t *testing.T) {
 		len(faces), volume, 100*maxDrift)
 }
 
+// TestSealRigKeepsSpineLengthAtNinetyDegrees
+//
+//	tests: harbor_seal_rig
+//	behaviour: seal rig keeps spine length at ninety degrees
+//	ft:id=manufacture.harbor_seal_rig.seal_rig_keeps_spine_length_at_ninety_degrees
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealRigKeepsSpineLengthAtNinetyDegrees(t *testing.T) {
 	rig := NewSealRig()
 	const samples = 192
@@ -98,6 +120,16 @@ func sealSkinConnected(skin *mesh.Mesh) bool {
 	return len(seen) == len(adjacent)
 }
 
+// TestSealRigMovesFlexStartWithoutChangingTheRestSkin
+//
+//	tests: harbor_seal_rig
+//	behaviour: seal rig moves flex start without changing the rest skin
+//	ft:id=manufacture.harbor_seal_rig.seal_rig_moves_flex_start_without_changing_the_rest_skin
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealRigMovesFlexStartWithoutChangingTheRestSkin(t *testing.T) {
 	neutral := NewSealRig()
 	base, err := neutral.Skin(SealRigPose{})

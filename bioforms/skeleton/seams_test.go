@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package skeleton
 
 import (
@@ -10,6 +12,15 @@ import (
 // TestTheSkeletonsErrorsMatchTheirSentinels holds that each refusal
 // wraps its exported value and keeps its message, and the anti-test, that
 // it matches no other.
+//
+//	tests: seams
+//	behaviour: the skeletons errors match their sentinels
+//	ft:id=bioforms.skeleton.seams.the_skeletons_errors_match_their_sentinels
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSkeletonsErrorsMatchTheirSentinels(test *testing.T) {
 	bones := testArm(test)
 	_, err := bones.Holders([]string{"wing"}, nil, .1)
@@ -29,6 +40,15 @@ func TestTheSkeletonsErrorsMatchTheirSentinels(test *testing.T) {
 // rest points alone binds a skin, and is asked each point's place and
 // not its index; the anti-test is that a weighing that holds nothing is
 // still refused by the binding.
+//
+//	tests: seams
+//	behaviour: a weighing by rest binds as a skin input weighs
+//	ft:id=bioforms.skeleton.seams.a_weighing_by_rest_binds_as_a_skin_input_weighs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWeighingByRestBindsAsASkinInputWeighs(test *testing.T) {
 	bones := testArm(test)
 	points := []maths.Vec{maths.V(.5, 0, 0), maths.V(1.5, 0, 0)}

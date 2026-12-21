@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package framing_test
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestSuggestionsFitLongPartsInAPortraitFrame
+//
+//	tests: framing
+//	behaviour: suggestions fit long parts in a portrait frame
+//	ft:id=bioforms.framing.framing.suggestions_fit_long_parts_in_a_portrait_frame
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSuggestionsFitLongPartsInAPortraitFrame(t *testing.T) {
 	const aspect = .55
 	wing := maths.NewBox(maths.V(-4, -.2, -.7), maths.V(4, .2, .7))
@@ -54,6 +66,16 @@ func TestSuggestionsFitLongPartsInAPortraitFrame(t *testing.T) {
 	}
 }
 
+// TestTrackingResamplesTheBoundsAndCanBakeTranslation
+//
+//	tests: framing
+//	behaviour: tracking resamples the bounds and can bake translation
+//	ft:id=bioforms.framing.framing.tracking_resamples_the_bounds_and_can_bake_translation
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTrackingResamplesTheBoundsAndCanBakeTranslation(t *testing.T) {
 	source := func(at time.Duration) (framing.Pose, error) {
 		seconds := at.Seconds()

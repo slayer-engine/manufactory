@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -10,6 +12,16 @@ import (
 	"github.com/janearc/celestial/measure"
 )
 
+// TestKelpPrimitiveGeometryCapture
+//
+//	tests: kelp_geometry_capture
+//	behaviour: kelp primitive geometry capture
+//	ft:id=manufacture.kelp_geometry_capture.kelp_primitive_geometry_capture
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpPrimitiveGeometryCapture(t *testing.T) {
 	want := map[string]string{"blade": "54623b3c0e7b7da0ff0a2ba7e9fddd793c3c45f3fcc20d6f60bd6f6b4235e8fd", "bubble-0.5": "14aad5d9bee42d6f7db684c5aad5219daa1159ea9a474bf767db4837fa77d22a", "bubble-0.75": "7e1371d03fc7bcdda7f57a6867047b6740678adc3151a667bd77dacbf970ddce", "cone": "5c7bfcf19751b16b827aea6aad408497258e3d3081571bfbd8cfa561354239a2", "round": "283b74fc2a354800eeadcd1b6670352a3734c8e68ff070810e8e5d8b3e0547c7"}
 	for _, tc := range []struct {

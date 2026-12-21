@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -11,6 +13,15 @@ import (
 )
 
 // The actual output of commit 324771b1, before fish profiles were external.
+//
+//	tests: fish_baseline_draw
+//	behaviour: fish keep pre profile output
+//	ft:id=manufacture.fish_baseline_draw.fish_keep_pre_profile_output
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFishKeepPreProfileOutput(t *testing.T) {
 	file, err := os.Open("testdata/fish-pre-profile-324771b1-arm64.txt")
 	if err != nil {

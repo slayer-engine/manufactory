@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package branching
 
 import (
@@ -8,6 +10,16 @@ import (
 
 type fragment struct{ size, depth int }
 
+// TestExpandBuildsAFragmentTreeInBreadthFirstOrder
+//
+//	tests: branching
+//	behaviour: expand builds a fragment tree in breadth first order
+//	ft:id=manufacture.branching.expand_builds_a_fragment_tree_in_breadth_first_order
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExpandBuildsAFragmentTreeInBreadthFirstOrder(t *testing.T) {
 	// A fragment can split unequally; smaller fragments become leaves.
 	nodes, leaves, err := Expand([]fragment{{8, 0}}, 7,
@@ -32,6 +44,16 @@ func TestExpandBuildsAFragmentTreeInBreadthFirstOrder(t *testing.T) {
 	}
 }
 
+// TestExpandRefusesInvalidOrExcessiveTrees
+//
+//	tests: branching
+//	behaviour: expand refuses invalid or excessive trees
+//	ft:id=manufacture.branching.expand_refuses_invalid_or_excessive_trees
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExpandRefusesInvalidOrExcessiveTrees(t *testing.T) {
 	branches := func(f fragment, _ int) (int, error) { return f.size, nil }
 	child := func(f fragment, _, _ int) (fragment, error) { return fragment{}, nil }
@@ -57,6 +79,16 @@ func TestExpandRefusesInvalidOrExcessiveTrees(t *testing.T) {
 	}
 }
 
+// TestExpandPreservesErrorsAndDoesNotChangeRoots
+//
+//	tests: branching
+//	behaviour: expand preserves errors and does not change roots
+//	ft:id=manufacture.branching.expand_preserves_errors_and_does_not_change_roots
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExpandPreservesErrorsAndDoesNotChangeRoots(t *testing.T) {
 	roots := []fragment{{2, 0}}
 	stop := errors.New("stop")
@@ -74,6 +106,15 @@ func TestExpandPreservesErrorsAndDoesNotChangeRoots(t *testing.T) {
 }
 
 // A caller can use a semantic path instead of the traversal index as identity.
+//
+//	tests: branching
+//	behaviour: expand allows caller owned paths
+//	ft:id=manufacture.branching.expand_allows_caller_owned_paths
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExpandAllowsCallerOwnedPaths(t *testing.T) {
 	type node struct{ path string }
 	grow := func(roots []node) map[string]bool {
@@ -107,6 +148,15 @@ func TestExpandAllowsCallerOwnedPaths(t *testing.T) {
 }
 
 // A rejected generation cannot allocate any of its children.
+//
+//	tests: branching
+//	behaviour: expand checks budget before building children
+//	ft:id=manufacture.branching.expand_checks_budget_before_building_children
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExpandChecksBudgetBeforeBuildingChildren(t *testing.T) {
 	built := 0
 	nodes, leaves, err := Expand([]int{1}, 1,

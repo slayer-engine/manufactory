@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package seasonal
 
 import (
@@ -43,6 +45,15 @@ func summedPipe(parent plantAxis, children []plantAxis,
 // more than three children; their cross-sections sum to their parent's at
 // its tip by the pipe rule, within the tolerance, so no fork is a waist;
 // and they leave their parent at points apart, not from one knot.
+//
+//	tests: forking
+//	behaviour: the willow forks by the pipe rule and staggered
+//	ft:id=manufacture.forking.the_willow_forks_by_the_pipe_rule_and_staggered
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheWillowForksByThePipeRuleAndStaggered(t *testing.T) {
 	profile, plan := willowPlan(t)
 	parent := plan.axes[spaceZero]
@@ -73,6 +84,15 @@ func TestTheWillowForksByThePipeRuleAndStaggered(t *testing.T) {
 // Without its forking block the willow's children all leave one point,
 // and sum to far more than their parent's tip: a knot and a waist, what
 // the pipe rule and the stagger are for.
+//
+//	tests: forking
+//	behaviour: a willow forking as it was is a knot and a waist
+//	ft:id=manufacture.forking.a_willow_forking_as_it_was_is_a_knot_and_a_waist
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWillowForkingAsItWasIsAKnotAndAWaist(t *testing.T) {
 	profile, plan := willowPlan(t)
 	exponent := profile.Forking.Exponent
@@ -133,6 +153,15 @@ const (
 // The willow's shoots hang in clumps, one to a tip, each hanging its own
 // share of the drop under it: some clumps sweep near the ground and others
 // stop high, a ragged hem, not a clean one.
+//
+//	tests: forking
+//	behaviour: willow shoots hang in ragged clumps
+//	ft:id=manufacture.forking.willow_shoots_hang_in_ragged_clumps
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWillowShootsHangInRaggedClumps(t *testing.T) {
 	profile, plan := willowPlan(t)
 	hems := hemsOf(t, profile, plan)

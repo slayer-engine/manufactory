@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -11,6 +13,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestGadgetMechanismNapierDelticClosesAndKeepsItsPhasing
+//
+//	tests: gadget_deltic
+//	behaviour: gadget mechanism napier deltic closes and keeps its phasing
+//	ft:id=manufacture.gadget_deltic.gadget_mechanism_napier_deltic_closes_and_keeps_its_phasing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismNapierDelticClosesAndKeepsItsPhasing(t *testing.T) {
 	view, err := propulsionBook()["napier-deltic"].load()
 	if err != nil {

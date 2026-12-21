@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -41,6 +43,16 @@ func bioformMesherDigest(things []thing.Thing) string {
 	return fmt.Sprintf("%x", hash.Sum(nil))
 }
 
+// TestBioformMesherKeepsPreconsolidationGeometry
+//
+//	tests: bioform_mesher_witness_draw
+//	behaviour: bioform mesher keeps preconsolidation geometry
+//	ft:id=manufacture.bioform_mesher_witness_draw.bioform_mesher_keeps_preconsolidation_geometry
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBioformMesherKeepsPreconsolidationGeometry(t *testing.T) {
 	for _, model := range []struct {
 		name  string

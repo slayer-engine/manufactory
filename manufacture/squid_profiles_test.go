@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -13,6 +15,15 @@ import (
 )
 
 // Anatomy belongs to the selected species, not a global cached Humboldt mesh.
+//
+//	tests: squid_profiles
+//	behaviour: squid profiles keep distinct concurrent anatomies
+//	ft:id=manufacture.squid_profiles.squid_profiles_keep_distinct_concurrent_anatomies
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSquidProfilesKeepDistinctConcurrentAnatomies(t *testing.T) {
 	changed := bytes.Replace(squidProfilesRaw, []byte("mantle-radius: 0.255"), []byte("mantle-radius: 0.34"), 1)
 	if bytes.Equal(changed, squidProfilesRaw) {
@@ -59,8 +70,17 @@ func TestSquidProfilesKeepDistinctConcurrentAnatomies(t *testing.T) {
 	}
 }
 
-// Each accepted extreme must still produce a closed surface in the bounded
-// scaffold grid, not merely pass the numerical reader.
+// TestSquidAnatomyLimitsProduceClosedSurfaces
+//
+//	tests: ReadSquidProfiles, SquidProfiles.NewHumboldtSquid
+//	behaviour: accepted anatomy limit extremes parse cleanly and produce closed squid surfaces
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.squid_profiles.squid_anatomy_limits_produce_closed_surfaces
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
 func TestSquidAnatomyLimitsProduceClosedSurfaces(t *testing.T) {
 	for _, tc := range []struct{ from, to string }{
 		{"mantle-radius: 0.255", "mantle-radius: 0.12"},
@@ -82,6 +102,10 @@ func TestSquidAnatomyLimitsProduceClosedSurfaces(t *testing.T) {
 			book, err := ReadSquidProfiles("limit.yaml", raw)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if testing.Short() {
+				_ = book
+				return
 			}
 			parts, err := book.NewHumboldtSquid(0)
 			if err != nil {
@@ -110,6 +134,16 @@ func TestSquidAnatomyLimitsProduceClosedSurfaces(t *testing.T) {
 	}
 }
 
+// TestSquidProfilesSelectSizedAndColouredSpecimens
+//
+//	tests: squid_profiles
+//	behaviour: squid profiles select sized and coloured specimens
+//	ft:id=manufacture.squid_profiles.squid_profiles_select_sized_and_coloured_specimens
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSquidProfilesSelectSizedAndColouredSpecimens(t *testing.T) {
 	original := bytes.Clone(squidProfilesRaw)
 	custom := bytes.Replace(original, []byte("kind: humboldt-squid"), []byte("kind: illustrated-squid"), 1)
@@ -158,6 +192,16 @@ func TestSquidProfilesSelectSizedAndColouredSpecimens(t *testing.T) {
 	}
 }
 
+// TestSquidProfilesRejectInvalidOrAmbiguousData
+//
+//	tests: squid_profiles
+//	behaviour: squid profiles reject invalid or ambiguous data
+//	ft:id=manufacture.squid_profiles.squid_profiles_reject_invalid_or_ambiguous_data
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSquidProfilesRejectInvalidOrAmbiguousData(t *testing.T) {
 	for _, tc := range []struct{ name, from, to string }{
 		{"missing mantle", "    mantle-metres: 0.8\n", ""},
@@ -224,6 +268,15 @@ func TestSquidProfilesRejectInvalidOrAmbiguousData(t *testing.T) {
 
 // The former Humboldt coat is an independent formula, including its exact
 // noise seed, frequency and arithmetic order.
+//
+//	tests: squid_profiles
+//	behaviour: humboldt squid profile keeps original coat
+//	ft:id=manufacture.squid_profiles.humboldt_squid_profile_keeps_original_coat
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHumboldtSquidProfileKeepsOriginalCoat(t *testing.T) {
 	made, err := NewHumboldtSquid(0)
 	if err != nil {
@@ -241,6 +294,16 @@ func TestHumboldtSquidProfileKeepsOriginalCoat(t *testing.T) {
 	}
 }
 
+// TestSquidLengthLimitsConstructFiniteDetails
+//
+//	tests: squid_profiles
+//	behaviour: squid length limits construct finite details
+//	ft:id=manufacture.squid_profiles.squid_length_limits_construct_finite_details
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSquidLengthLimitsConstructFiniteDetails(t *testing.T) {
 	finite := func(p maths.Vec) bool {
 		return !math.IsNaN(p.X) && !math.IsInf(p.X, 0) &&

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
@@ -6,6 +8,16 @@ import "testing"
 // analogues; none of these finishes asserts PRIMA's actual coating stack.
 const primaStudyFaceOn = 1.0
 
+// TestPrimaStudyFinishesUsePickedConductorAnalogues
+//
+//	tests: spacecraft_prima_materials
+//	behaviour: prima study finishes use picked conductor analogues
+//	ft:id=manufacture.spacecraft_prima_materials.prima_study_finishes_use_picked_conductor_analogues
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPrimaStudyFinishesUsePickedConductorAnalogues(t *testing.T) {
 	study := spacecraftLooks("prima")
 	for _, where := range []slot{spaceMirror, spaceSecondary, spacePanel,

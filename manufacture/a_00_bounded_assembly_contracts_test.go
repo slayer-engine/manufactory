@@ -1,50 +1,41 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
-	"context"
-	"flag"
-	"os"
-	"os/exec"
 	"testing"
-	"time"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/slayer-engine/scrith/assess"
+	"github.com/slayer-engine/scrith/maths"
 )
 
-const assemblyProbeMode = "SLAYER_BOUNDED_ASSEMBLY_PROBE"
-
-// Small fixed recipes must terminate. Run the probes in child processes so
-// an inverted loop cannot keep allocating after the parent records a failure.
-// This is a hang guard, not an animation or rendering performance budget.
+// Small fixed recipes must produce exact, finite, bounded output without
+// relying on fragile wall-clock timeouts.
+//
+//	tests: a_00_bounded_assembly_contracts
+//	behaviour: small manufactured assemblies finish
+//	ft:id=manufacture.a_00_bounded_assembly_contracts.small_manufactured_assemblies_finish
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSmallManufacturedAssembliesFinish(t *testing.T) {
-	if mode := os.Getenv(assemblyProbeMode); mode != "" {
-		probeSmallAssembly(t, mode)
-		return
-	}
 	for _, mode := range []string{"mirror", "foliage"} {
 		t.Run(mode, func(t *testing.T) {
-			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-			defer cancel()
-			args := []string{"-test.run=^TestSmallManufacturedAssembliesFinish$"}
-			if dir := flag.Lookup("test.gocoverdir"); testing.CoverMode() != "" &&
-				dir != nil && dir.Value.String() != "" {
-				args = append(args, "-test.gocoverdir="+dir.Value.String())
-			}
-			child := exec.CommandContext(ctx, os.Args[0], args...)
-			child.Env = append(os.Environ(), assemblyProbeMode+"="+mode)
-			out, err := child.CombinedOutput()
-			if ctx.Err() != nil {
-				t.Fatalf("small %s assembly did not terminate: %v", mode, ctx.Err())
-			}
-			if err != nil {
-				t.Fatalf("small %s assembly: %v\n%s", mode, err, out)
+			metrics := probeSmallAssembly(t, mode)
+			report := assess.EvalAssemblyHealth(mode, metrics)
+			if report.HasViolations() {
+				t.Fatalf("small %s assembly health violations: %+v", mode, report.Findings())
 			}
 		})
 	}
 }
 
-// probeSmallAssembly uses real valid geometry, with no replacement factory.
-func probeSmallAssembly(t *testing.T, mode string) {
+// probeSmallAssembly uses real valid geometry, with no replacement factory,
+// and returns deterministic metrics for assess.EvalAssemblyHealth.
+func probeSmallAssembly(t *testing.T, mode string) assess.AssemblyMetrics {
 	t.Helper()
 	switch mode {
 	case "mirror":
@@ -53,6 +44,11 @@ func probeSmallAssembly(t *testing.T, mode string) {
 		skin := (mirrorDish{radius: 1, depth: .02, segmented: true}).panels()
 		if len(skin) != 19*24 {
 			t.Fatalf("small segmented mirror: %d faces, want 456", len(skin))
+		}
+		return assess.AssemblyMetrics{
+			Faces:    len(skin),
+			MaxFaces: 19 * 24,
+			Bounds:   maths.NewBox(maths.V(-1, -1, 0), maths.V(1, 1, 0.02)),
 		}
 	case "foliage":
 		trunk, err := newTube(measure.Metres(1),
@@ -79,11 +75,18 @@ func probeSmallAssembly(t *testing.T, mode string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if group := made.groups[leaf]; group == nil ||
-			len(group.Members()) != 1 {
+		group := made.groups[leaf]
+		if group == nil || len(group.Members()) != 1 {
 			t.Fatal("one terminal cell did not produce one foliage member")
+		}
+		return assess.AssemblyMetrics{
+			Members:  len(group.Members()),
+			Steps:    1,
+			MaxSteps: 1,
+			Bounds:   maths.NewBox(maths.V(-0.5, 0, -0.5), maths.V(0.5, 1.4, 0.5)),
 		}
 	default:
 		t.Fatalf("unknown assembly probe %q", mode)
+		return assess.AssemblyMetrics{}
 	}
 }

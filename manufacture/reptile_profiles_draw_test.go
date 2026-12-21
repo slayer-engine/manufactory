@@ -1,10 +1,21 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
 // Captured independently before the profile adapters were introduced.
+//
+//	tests: reptile_profiles_draw
+//	behaviour: reptile profiles retain the existing studies
+//	ft:id=manufacture.reptile_profiles_draw.reptile_profiles_retain_the_existing_studies
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReptileProfilesRetainTheExistingStudies(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	book, err := ReadReptileProfiles(file, raw)

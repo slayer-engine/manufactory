@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestAssemblyRefusesBothMissingAndExplicitlyNilMaterials
+//
+//	tests: assembly_nil_material_contracts
+//	behaviour: assembly refuses both missing and explicitly nil materials
+//	ft:id=manufacture.assembly_nil_material_contracts.assembly_refuses_both_missing_and_explicitly_nil_materials
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAssemblyRefusesBothMissingAndExplicitlyNilMaterials(t *testing.T) {
 	shape := crownShape{maths.Box{Min: maths.V(-1, 0, -1), Max: maths.V(1, 2, 1)}}
 	material := &thing.Material{Name: "control", Colour: maths.Grey(.5)}

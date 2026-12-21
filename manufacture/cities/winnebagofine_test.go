@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -19,6 +21,16 @@ func winnebagoAt(t *testing.T, level Detail) []Rendered {
 	return drawn
 }
 
+// TestTheDemoWinnebagoIsDrawnInMorePartsThanTheQuickOne
+//
+//	tests: winnebagofine
+//	behaviour: the demo winnebago is drawn in more parts than the quick one
+//	ft:id=manufacture.winnebagofine.the_demo_winnebago_is_drawn_in_more_parts_than_the_quick_one
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheDemoWinnebagoIsDrawnInMorePartsThanTheQuickOne(t *testing.T) {
 	quick, demo := winnebagoAt(t, "quick"), winnebagoAt(t, "demo")
 	if len(demo) <= len(quick) {
@@ -27,6 +39,16 @@ func TestTheDemoWinnebagoIsDrawnInMorePartsThanTheQuickOne(t *testing.T) {
 	}
 }
 
+// TestTheWinnebagoBelowTheDemoLevelIsTheWinnebagoAsItWas
+//
+//	tests: winnebagofine
+//	behaviour: the winnebago below the demo level is the winnebago as it was
+//	ft:id=manufacture.winnebagofine.the_winnebago_below_the_demo_level_is_the_winnebago_as_it_was
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheWinnebagoBelowTheDemoLevelIsTheWinnebagoAsItWas(t *testing.T) {
 	old, err := winnebago()
 	if err != nil {
@@ -56,6 +78,16 @@ func winnebagoPartsBelowDemo(t *testing.T) int {
 	return 2 + 2*axles + windows + 1 + 1
 }
 
+// TestEveryPartOfTheDemoWinnebagoIsInsideItsEnvelope
+//
+//	tests: winnebagofine
+//	behaviour: every part of the demo winnebago is inside its envelope
+//	ft:id=manufacture.winnebagofine.every_part_of_the_demo_winnebago_is_inside_its_envelope
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryPartOfTheDemoWinnebagoIsInsideItsEnvelope(t *testing.T) {
 	side := mustChoose(t, "body-width")/2 + mustChoose(t, "reach-side")
 	top := mustChoose(t, "roof-height") + mustChoose(t, "reach-top")
@@ -74,6 +106,16 @@ func TestEveryPartOfTheDemoWinnebagoIsInsideItsEnvelope(t *testing.T) {
 	}
 }
 
+// TestTheSameWinnebagoIsDrawnEachTime
+//
+//	tests: winnebagofine
+//	behaviour: the same winnebago is drawn each time
+//	ft:id=manufacture.winnebagofine.the_same_winnebago_is_drawn_each_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameWinnebagoIsDrawnEachTime(t *testing.T) {
 	first, second := digest(winnebagoAt(t, "demo")), digest(winnebagoAt(t, "demo"))
 	if first != second {
@@ -81,6 +123,16 @@ func TestTheSameWinnebagoIsDrawnEachTime(t *testing.T) {
 	}
 }
 
+// TestEveryPartOfTheDemoWinnebagoIsAClosedSolidWoundOutward
+//
+//	tests: winnebagofine
+//	behaviour: every part of the demo winnebago is a closed solid wound outward
+//	ft:id=manufacture.winnebagofine.every_part_of_the_demo_winnebago_is_a_closed_solid_wound_outward
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryPartOfTheDemoWinnebagoIsAClosedSolidWoundOutward(t *testing.T) {
 	for index, one := range winnebagoAt(t, "demo") {
 		if !closed(one.Mesh) || volume(one.Mesh) <= 0 {
@@ -90,6 +142,16 @@ func TestEveryPartOfTheDemoWinnebagoIsAClosedSolidWoundOutward(t *testing.T) {
 	}
 }
 
+// TestTheDemoWinnebagoHasEveryPartOfItsDecomposition
+//
+//	tests: winnebagofine
+//	behaviour: the demo winnebago has every part of its decomposition
+//	ft:id=manufacture.winnebagofine.the_demo_winnebago_has_every_part_of_its_decomposition
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheDemoWinnebagoHasEveryPartOfItsDecomposition(t *testing.T) {
 	drawn := winnebagoAt(t, "demo")
 	windows := 2*int(mustChoose(t, "window-count")) + 2 + 1 + 1
@@ -113,6 +175,16 @@ func TestTheDemoWinnebagoHasEveryPartOfItsDecomposition(t *testing.T) {
 	}
 }
 
+// TestTheStepHasARiserFromTheGroundToTheDoorsSill
+//
+//	tests: winnebagofine
+//	behaviour: the step has a riser from the ground to the doors sill
+//	ft:id=manufacture.winnebagofine.the_step_has_a_riser_from_the_ground_to_the_doors_sill
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheStepHasARiserFromTheGroundToTheDoorsSill(t *testing.T) {
 	risers := named(winnebagoAt(t, "demo"), "riser")
 	if len(risers) != 1 {
@@ -126,6 +198,16 @@ func TestTheStepHasARiserFromTheGroundToTheDoorsSill(t *testing.T) {
 	}
 }
 
+// TestTheCabsFrontCornersAreRounded
+//
+//	tests: winnebagofine
+//	behaviour: the cabs front corners are rounded
+//	ft:id=manufacture.winnebagofine.the_cabs_front_corners_are_rounded
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheCabsFrontCornersAreRounded(t *testing.T) {
 	cab := drawnWinnebago(t, "quick")[1]
 	rounded := winnebagoAt(t, "demo")[1]
@@ -149,6 +231,16 @@ func TestTheCabsFrontCornersAreRounded(t *testing.T) {
 	}
 }
 
+// TestTheWindscreenFitsTheFlatOfTheNose
+//
+//	tests: winnebagofine
+//	behaviour: the windscreen fits the flat of the nose
+//	ft:id=manufacture.winnebagofine.the_windscreen_fits_the_flat_of_the_nose
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheWindscreenFitsTheFlatOfTheNose(t *testing.T) {
 	flat := mustChoose(t, "cab-width") - 2*mustChoose(t, "nose-radius")
 	front := mustChoose(t, "body-length")/2 + mustChoose(t, "cab-length")
@@ -161,6 +253,16 @@ func TestTheWindscreenFitsTheFlatOfTheNose(t *testing.T) {
 	}
 }
 
+// TestTheLampsAreLightsOfTheHeatAndStrengthDataGives
+//
+//	tests: winnebagofine
+//	behaviour: the lamps are lights of the heat and strength data gives
+//	ft:id=manufacture.winnebagofine.the_lamps_are_lights_of_the_heat_and_strength_data_gives
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLampsAreLightsOfTheHeatAndStrengthDataGives(t *testing.T) {
 	drawn := winnebagoAt(t, "demo")
 	for _, name := range []string{"headlamp", "taillamp"} {
@@ -181,6 +283,16 @@ func TestTheLampsAreLightsOfTheHeatAndStrengthDataGives(t *testing.T) {
 	}
 }
 
+// TestEachWheelArchStandsBehindItsTyreOutsideTheWall
+//
+//	tests: winnebagofine
+//	behaviour: each wheel arch stands behind its tyre outside the wall
+//	ft:id=manufacture.winnebagofine.each_wheel_arch_stands_behind_its_tyre_outside_the_wall
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachWheelArchStandsBehindItsTyreOutsideTheWall(t *testing.T) {
 	tyres := partsOf(t, winnebagoAt(t, "demo"), roleTyre)
 	arches := named(winnebagoAt(t, "demo"), "arch")

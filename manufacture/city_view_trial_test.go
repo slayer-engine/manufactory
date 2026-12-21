@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestCityViewChoosesBeforeBuildingAndFailsClosed
+//
+//	tests: city_view_trial
+//	behaviour: city view chooses before building and fails closed
+//	ft:id=manufacture.city_view_trial.city_view_chooses_before_building_and_fails_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityViewChoosesBeforeBuildingAndFailsClosed(t *testing.T) {
 	near := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, 0, -11), Max: maths.V(1, 4, -10)}}
 	far := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, 0, -101), Max: maths.V(1, 4, -100)}}
@@ -46,6 +58,16 @@ func TestCityViewChoosesBeforeBuildingAndFailsClosed(t *testing.T) {
 	}
 }
 
+// TestDistantNightProxyKeepsSeededLitGeometry
+//
+//	tests: city_view_trial
+//	behaviour: distant night proxy keeps seeded lit geometry
+//	ft:id=manufacture.city_view_trial.distant_night_proxy_keeps_seeded_lit_geometry
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDistantNightProxyKeepsSeededLitGeometry(t *testing.T) {
 	building := CityBuilding{Seed: 73, Kind: "city-tower", Place: maths.Local()}
 	quick := districtBuildingParts(building, "quick", true)
@@ -79,6 +101,16 @@ func TestDistantNightProxyKeepsSeededLitGeometry(t *testing.T) {
 	}
 }
 
+// TestCityViewOptInMakesLessGeometryWithoutLosingLights
+//
+//	tests: city_view_trial
+//	behaviour: city view opt in makes less geometry without losing lights
+//	ft:id=manufacture.city_view_trial.city_view_opt_in_makes_less_geometry_without_losing_lights
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityViewOptInMakesLessGeometryWithoutLosingLights(t *testing.T) {
 	spec := DefaultClusteredCity()
 	spec.Grid.BlocksX, spec.Grid.BlocksZ = 2, 2
@@ -119,6 +151,16 @@ func TestCityViewOptInMakesLessGeometryWithoutLosingLights(t *testing.T) {
 	}
 }
 
+// TestCityViewUsesShotResolutionAndLens
+//
+//	tests: city_view_trial
+//	behaviour: city view uses shot resolution and lens
+//	ft:id=manufacture.city_view_trial.city_view_uses_shot_resolution_and_lens
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityViewUsesShotResolutionAndLens(t *testing.T) {
 	b := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, -1, -101), Max: maths.V(1, 1, -100)}}
 	view := cityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 12}
@@ -141,6 +183,16 @@ func TestCityViewUsesShotResolutionAndLens(t *testing.T) {
 	}
 }
 
+// TestCityViewUnknownBoundsNeverReduceDetail
+//
+//	tests: city_view_trial
+//	behaviour: city view unknown bounds never reduce detail
+//	ft:id=manufacture.city_view_trial.city_view_unknown_bounds_never_reduce_detail
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityViewUnknownBoundsNeverReduceDetail(t *testing.T) {
 	view := cityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 20}
 	boxes := []maths.Box{
@@ -159,6 +211,16 @@ func TestCityViewUnknownBoundsNeverReduceDetail(t *testing.T) {
 	}
 }
 
+// TestCityViewRefusesInvalidFrames
+//
+//	tests: city_view_trial
+//	behaviour: city view refuses invalid frames
+//	ft:id=manufacture.city_view_trial.city_view_refuses_invalid_frames
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityViewRefusesInvalidFrames(t *testing.T) {
 	box := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, -1, -101), Max: maths.V(1, 1, -100)}}
 	view := cityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.Pi / 2, SmallPixels: 20}
@@ -179,6 +241,16 @@ func TestCityViewRefusesInvalidFrames(t *testing.T) {
 	}
 }
 
+// TestCityViewRefusesUnrepresentableProjection
+//
+//	tests: city_view_trial
+//	behaviour: city view refuses unrepresentable projection
+//	ft:id=manufacture.city_view_trial.city_view_refuses_unrepresentable_projection
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityViewRefusesUnrepresentableProjection(t *testing.T) {
 	view := cityDetailView{Eye: maths.Local(), Width: 1000, Wide: math.SmallestNonzeroFloat64, SmallPixels: 20}
 	box := CityBuilding{Bounds: maths.Box{Min: maths.V(-1, -1, -11), Max: maths.V(1, 1, -10)}}

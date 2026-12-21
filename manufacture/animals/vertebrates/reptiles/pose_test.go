@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package reptiles
 
 import (
@@ -25,6 +27,15 @@ func withPterosaurKeys(t *testing.T, lines string) []byte {
 
 // TestReadTakesStandingAndGapeForPterosaurs checks that the two keys reach
 // the profile, and that a book without them leaves both at their zero.
+//
+//	tests: pose
+//	behaviour: read takes standing and gape for pterosaurs
+//	ft:id=manufacture.pose.read_takes_standing_and_gape_for_pterosaurs
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReadTakesStandingAndGapeForPterosaurs(t *testing.T) {
 	book, err := Read("reptiles.yaml",
 		withPterosaurKeys(t, "    standing: true\n    gape: 0.5\n"))
@@ -49,6 +60,15 @@ func TestReadTakesStandingAndGapeForPterosaurs(t *testing.T) {
 // TestReadRefusesAGapeOutOfRange is the anti-test: a negative gape, one
 // past MaxGape, an infinite one, one that is not a number and a word
 // are each refused, and the widest gape allowed is taken.
+//
+//	tests: pose
+//	behaviour: read refuses a gape out of range
+//	ft:id=manufacture.pose.read_refuses_a_gape_out_of_range
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReadRefusesAGapeOutOfRange(t *testing.T) {
 	for _, gape := range []string{"-0.1", "1.5", ".inf", ".nan", "wide"} {
 		_, err := Read("reptiles.yaml",
@@ -65,6 +85,15 @@ func TestReadRefusesAGapeOutOfRange(t *testing.T) {
 
 // TestReadRefusesStandingAndGapeOffAPterosaur is the anti-test: the keys
 // on a pliosaur are refused, and so is a bank on a standing pterosaur.
+//
+//	tests: pose
+//	behaviour: read refuses standing and gape off a pterosaur
+//	ft:id=manufacture.pose.read_refuses_standing_and_gape_off_a_pterosaur
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReadRefusesStandingAndGapeOffAPterosaur(t *testing.T) {
 	_, raw := Embedded()
 	for _, line := range []string{"    standing: true\n", "    gape: 0.3\n"} {
@@ -86,6 +115,15 @@ func TestReadRefusesStandingAndGapeOffAPterosaur(t *testing.T) {
 // TestCheckStudyRefusesStandingOnAStudyThatCannotStand is the anti-test:
 // a standing or gaping pterosaur is refused by the studies that draw no
 // lofted animal, and accepted by the detailed ones.
+//
+//	tests: pose
+//	behaviour: check study refuses standing on a study that cannot stand
+//	ft:id=manufacture.pose.check_study_refuses_standing_on_a_study_that_cannot_stand
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCheckStudyRefusesStandingOnAStudyThatCannotStand(t *testing.T) {
 	for _, profile := range []Profile{
 		{Scaffold: "pterosaur", Standing: true},

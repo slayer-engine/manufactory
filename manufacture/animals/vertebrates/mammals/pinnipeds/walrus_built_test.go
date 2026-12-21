@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -22,6 +24,15 @@ func builtWalrus(t *testing.T, representation string) *Walrus {
 
 // TestBuiltBoxHoldsEveryPart checks that the same number of things come
 // out as from Build and that the box holds each part's box where it stands.
+//
+//	tests: walrus_built
+//	behaviour: built box holds every part
+//	ft:id=manufacture.walrus_built.built_box_holds_every_part
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBuiltBoxHoldsEveryPart(t *testing.T) {
 	walrus := builtWalrus(t, "skin")
 	made, err := walrus.Built()
@@ -45,6 +56,15 @@ func TestBuiltBoxHoldsEveryPart(t *testing.T) {
 
 // TestBuiltServesEveryRepresentation is the anti-test of the empty case:
 // the skeleton and the volumes make parts, so neither is refused as empty.
+//
+//	tests: walrus_built
+//	behaviour: built serves every representation
+//	ft:id=manufacture.walrus_built.built_serves_every_representation
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBuiltServesEveryRepresentation(t *testing.T) {
 	for _, representation := range []string{"bones", "volumes"} {
 		made, err := builtWalrus(t, representation).Built()

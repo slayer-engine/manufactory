@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package assembly
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestRotatingThrowFitFailures
+//
+//	tests: assembly
+//	behaviour: rotating throw fit failures
+//	ft:id=gadgets.assembly.assembly.rotating_throw_fit_failures
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRotatingThrowFitFailures(t *testing.T) {
 	for _, tc := range []struct {
 		name          string
@@ -45,6 +57,16 @@ func TestRotatingThrowFitFailures(t *testing.T) {
 	}
 }
 
+// TestRotatingThrowExportChecksMeasuredRadius
+//
+//	tests: assembly
+//	behaviour: rotating throw export checks measured radius
+//	ft:id=gadgets.assembly.assembly.rotating_throw_export_checks_measured_radius
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRotatingThrowExportChecksMeasuredRadius(t *testing.T) {
 	bore := Attachment{Cylinder: &Cylinder{Role: Bore, RadiusM: .009, SpanM: [2]float64{-.01, .01}}}
 	expected := Attachment{Cylinder: &Cylinder{Role: Bore, RadiusM: .010, SpanM: bore.Cylinder.SpanM}}

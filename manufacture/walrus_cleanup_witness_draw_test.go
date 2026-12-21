@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -11,6 +13,15 @@ import (
 // This records actual geometry and material samples before removal of the
 // unused alternate fold algorithms. The changed profile checks that cleanup
 // does not accidentally substitute the default rig for an authored profile.
+//
+//	tests: walrus_cleanup_witness_draw
+//	behaviour: walrus cleanup witness
+//	ft:id=manufacture.walrus_cleanup_witness_draw.walrus_cleanup_witness
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusCleanupWitness(t *testing.T) {
 	for _, sample := range []struct {
 		name     string

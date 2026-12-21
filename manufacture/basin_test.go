@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,17 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestTidalBasinFactorySpecimensStage
+//
+//	tests: KindNamed, MakeWithComplexity
+//	behaviour: every tidal basin specimen resolves and stages within expected metric bounds
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.basin.tidal_basin_factory_specimens_stage
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
 func TestTidalBasinFactorySpecimensStage(t *testing.T) {
 	for _, row := range []struct {
 		name, detail         string
@@ -22,6 +35,10 @@ func TestTidalBasinFactorySpecimensStage(t *testing.T) {
 			kind, err := KindNamed(row.name)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if testing.Short() {
+				_ = kind
+				return
 			}
 			grown, err := MakeWithComplexity(kind, Sow(30), row.detail)
 			if err != nil {
@@ -40,6 +57,16 @@ func TestTidalBasinFactorySpecimensStage(t *testing.T) {
 	}
 }
 
+// TestFloweringStudySpecimensStage
+//
+//	tests: basin
+//	behaviour: flowering study specimens stage
+//	ft:id=manufacture.basin.flowering_study_specimens_stage
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFloweringStudySpecimensStage(t *testing.T) {
 	for _, name := range []string{"yoshino-blossom", "fallen-cherry-petals", "jacaranda",
 		"japanese-wisteria", "southern-indian-azalea", "brugmansia", "star-magnolia"} {
@@ -60,6 +87,16 @@ func TestFloweringStudySpecimensStage(t *testing.T) {
 	}
 }
 
+// TestYoshinoCrownQuadruplesBlossoms
+//
+//	tests: basin
+//	behaviour: yoshino crown quadruples blossoms
+//	ft:id=manufacture.basin.yoshino_crown_quadruples_blossoms
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestYoshinoCrownQuadruplesBlossoms(t *testing.T) {
 	for _, wood := range []bool{false, true} {
 		for _, number := range []uint64{8, 9, 30} {
@@ -84,6 +121,16 @@ func TestYoshinoCrownQuadruplesBlossoms(t *testing.T) {
 	}
 }
 
+// TestYoshinoWoodPathRoundsTheKnot
+//
+//	tests: basin
+//	behaviour: yoshino wood path rounds the knot
+//	ft:id=manufacture.basin.yoshino_wood_path_rounds_the_knot
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestYoshinoWoodPathRoundsTheKnot(t *testing.T) {
 	path := woodPath{
 		{maths.V(0, 0, 0), .2},
@@ -111,6 +158,16 @@ func TestYoshinoWoodPathRoundsTheKnot(t *testing.T) {
 	}
 }
 
+// TestAmericanElmCrownSpreadsAndPassedLeafSizeIsPhysical
+//
+//	tests: basin
+//	behaviour: american elm crown spreads and passed leaf size is physical
+//	ft:id=manufacture.basin.american_elm_crown_spreads_and_passed_leaf_size_is_physical
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAmericanElmCrownSpreadsAndPassedLeafSizeIsPhysical(t *testing.T) {
 	elm, err := americanElm{}.made(sow(62))
 	if err != nil {
@@ -134,6 +191,16 @@ func TestAmericanElmCrownSpreadsAndPassedLeafSizeIsPhysical(t *testing.T) {
 	}
 }
 
+// TestFineBasinTurfPutsTwoFineBladesInEveryCell
+//
+//	tests: basin
+//	behaviour: fine basin turf puts two fine blades in every cell
+//	ft:id=manufacture.basin.fine_basin_turf_puts_two_fine_blades_in_every_cell
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFineBasinTurfPutsTwoFineBladesInEveryCell(t *testing.T) {
 	fine := fineBasinTurf(good{}, sow(83))
 	faces := 0

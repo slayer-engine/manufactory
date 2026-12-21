@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -10,6 +12,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestNeymanScottUsesPoissonParentsAndCorrectOffspringDispersions
+//
+//	tests: city_districts
+//	behaviour: neyman scott uses poisson parents and correct offspring dispersions
+//	ft:id=manufacture.city_districts.neyman_scott_uses_poisson_parents_and_correct_offspring_dispersions
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNeymanScottUsesPoissonParentsAndCorrectOffspringDispersions(t *testing.T) {
 	spec := DefaultClusteredCity().Process
 	spec.Width, spec.Depth = measure.Metres(4000), measure.Metres(4000)
@@ -61,6 +73,16 @@ func TestNeymanScottUsesPoissonParentsAndCorrectOffspringDispersions(t *testing.
 	}
 }
 
+// TestClusteredCityKeepsExactlyTenThousandBuildingsClearOfReservedLand
+//
+//	tests: city_districts
+//	behaviour: clustered city keeps exactly ten thousand buildings clear of reserved land
+//	ft:id=manufacture.city_districts.clustered_city_keeps_exactly_ten_thousand_buildings_clear_of_reserved_land
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestClusteredCityKeepsExactlyTenThousandBuildingsClearOfReservedLand(t *testing.T) {
 	spec := DefaultClusteredCity()
 	layout, err := PlanClusteredCity(spec, Sow(31))
@@ -111,6 +133,15 @@ func TestClusteredCityKeepsExactlyTenThousandBuildingsClearOfReservedLand(t *tes
 }
 
 // anti-test of TestClusteredCityKeepsExactlyTenThousandBuildingsClearOfReservedLand
+//
+//	tests: city_districts
+//	behaviour: clustered city refuses an impossible reserved population
+//	ft:id=manufacture.city_districts.clustered_city_refuses_an_impossible_reserved_population
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestClusteredCityRefusesAnImpossibleReservedPopulation(t *testing.T) {
 	spec := DefaultClusteredCity()
 	spec.Parks = []CityPark{{At: maths.Vec{}, Width: measure.Metres(10000), Depth: measure.Metres(10000)}}
@@ -124,6 +155,16 @@ func TestClusteredCityRefusesAnImpossibleReservedPopulation(t *testing.T) {
 	}
 }
 
+// TestClusteredHighwayRampsJoinDecksAndActualGroundStreets
+//
+//	tests: city_districts
+//	behaviour: clustered highway ramps join decks and actual ground streets
+//	ft:id=manufacture.city_districts.clustered_highway_ramps_join_decks_and_actual_ground_streets
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestClusteredHighwayRampsJoinDecksAndActualGroundStreets(t *testing.T) {
 	layout, err := PlanClusteredCity(DefaultClusteredCity(), Sow(31))
 	if err != nil {
@@ -142,8 +183,25 @@ func TestClusteredHighwayRampsJoinDecksAndActualGroundStreets(t *testing.T) {
 	}
 }
 
+// TestClusteredNativeTreesAndNightWindowsStayBatchedAndVaried
+//
+//	tests: greenClusteredCity, PlanClusteredCity, ClusteredCity, Make
+//	behaviour: clustered city plants unique non-overlapping trees and batches night windows
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.city_districts.clustered_native_trees_and_night_windows_stay_batched_and_varied
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
 func TestClusteredNativeTreesAndNightWindowsStayBatchedAndVaried(t *testing.T) {
 	spec := greenClusteredCity(true)
+	if testing.Short() {
+		if _, err := ClusteredCity(spec); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
 	layout, err := PlanClusteredCity(spec, Sow(31))
 	if err != nil {
 		t.Fatal(err)

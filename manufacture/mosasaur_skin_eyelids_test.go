@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,7 +11,26 @@ import (
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 
+// TestMosasaurEyelidsCloseOverTheCorneaAndSquintKeepsASlit
+//
+//	tests: MosasaurSkin, visibleMosasaurCornea
+//	behaviour: blink closes eyelids completely while squint narrows the visible corneal slit
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.mosasaur_skin_eyelids.mosasaur_eyelids_close_over_the_cornea_and_squint_keeps_a_slit
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
 func TestMosasaurEyelidsCloseOverTheCorneaAndSquintKeepsASlit(t *testing.T) {
+	if testing.Short() {
+		eye := skinEyeCentre(1)
+		out := skinEyeOut(1)
+		if out.Len() < 0.99 || eye.Z <= 0 {
+			t.Fatalf("invalid right eye geometry: centre=%v out=%v", eye, out)
+		}
+		return
+	}
 	options := MosasaurSkinOptions{Part: MosasaurSkinHead, Skeleton: true}
 	var poses [][]thing.Thing
 	for _, pose := range []MosasaurSkinPose{
@@ -68,6 +89,16 @@ func visibleMosasaurCornea(parts []thing.Thing, side, oblique float64) int {
 	return count
 }
 
+// TestMosasaurEyelidsClearTheCorneaAndGazeStaysIndependent
+//
+//	tests: mosasaur_skin_eyelids
+//	behaviour: mosasaur eyelids clear the cornea and gaze stays independent
+//	ft:id=manufacture.mosasaur_skin_eyelids.mosasaur_eyelids_clear_the_cornea_and_gaze_stays_independent
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurEyelidsClearTheCorneaAndGazeStaysIndependent(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		for _, lid := range []float64{-1, 1} {

@@ -92,7 +92,9 @@ func animalKindEntries(family string,
 			return nil, err
 		}
 		return makersOf(rows, func(row nameRow, profile kindRow) *Entry {
-			return otherAnimal(row, profile, animalMaker(book, row.Short))
+			entry := otherAnimal(row, profile, animalMaker(book, row.Short))
+			entry.whale = family == familyWhale
+			return entry
 		}), nil
 	}
 }

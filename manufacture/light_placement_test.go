@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -23,6 +25,16 @@ type lightPlacementContract struct {
 	Scale, Turn, Tolerance float64
 }
 
+// TestRetainedDescriptionsPlaceWithoutMutatingTheLocalLights
+//
+//	tests: light_placement
+//	behaviour: retained descriptions place without mutating the local lights
+//	ft:id=manufacture.light_placement.retained_descriptions_place_without_mutating_the_local_lights
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRetainedDescriptionsPlaceWithoutMutatingTheLocalLights(test *testing.T) {
 	var data lightPlacementContract
 	if err := yamlfile.Read("testdata/light-placement.yaml", lightPlacementRaw, &data); err != nil {
@@ -84,6 +96,16 @@ func (data lightPlacementContract) assertPlaced(test *testing.T,
 	}
 }
 
+// TestEmptyLightPlacementStillRefusesInvalidFrames
+//
+//	tests: light_placement
+//	behaviour: empty light placement still refuses invalid frames
+//	ft:id=manufacture.light_placement.empty_light_placement_still_refuses_invalid_frames
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEmptyLightPlacementStillRefusesInvalidFrames(test *testing.T) {
 	for _, value := range []float64{math.NaN(), math.Inf(positiveInfinity)} {
 		origin := maths.V(value, spacecraftNear, spacecraftNear)

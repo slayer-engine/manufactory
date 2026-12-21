@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -36,6 +38,16 @@ func referenceRefusalAccepted(name string, seed uint64, level string, err error,
 	return false
 }
 
+// TestCityDemoReferenceAlternatesAreNarrow
+//
+//	tests: city_reference_alternatives_draw
+//	behaviour: city demo reference alternates are narrow
+//	ft:id=manufacture.city_reference_alternatives_draw.city_demo_reference_alternates_are_narrow
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCityDemoReferenceAlternatesAreNarrow(t *testing.T) {
 	names := map[string]bool{"city-apartment": true, "city-clustered-10000": true, "city-clustered-green-10000": true, "city-clustered-night-10000": true, "city-grid-10000": true, "city-rowhouse": true, "city-tower": true}
 	original, err := os.ReadFile("testdata/later-reference-arm64.txt")

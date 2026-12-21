@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -52,6 +54,16 @@ func reversed(mesh *Mesh) *Mesh {
 	return turned
 }
 
+// TestAPrismOfACircleIsClosedAndWoundOutward
+//
+//	tests: prism
+//	behaviour: a prism of a circle is closed and wound outward
+//	ft:id=manufacture.prism.a_prism_of_a_circle_is_closed_and_wound_outward
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPrismOfACircleIsClosedAndWoundOutward(t *testing.T) {
 	const radius, height = 2.0, 3.0
 	mesh, err := prism{outlineCircle{radius}, outlineCircle{radius}, height}.Mesh("quick")
@@ -72,6 +84,16 @@ func TestAPrismOfACircleIsClosedAndWoundOutward(t *testing.T) {
 	}
 }
 
+// TestTheMeasuresCanTellAnInsideOutPrism
+//
+//	tests: prism
+//	behaviour: the measures can tell an inside out prism
+//	ft:id=manufacture.prism.the_measures_can_tell_an_inside_out_prism
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheMeasuresCanTellAnInsideOutPrism(t *testing.T) {
 	mesh, err := prism{outlineCircle{1}, outlineCircle{1}, 1}.Mesh("quick")
 	if err != nil {
@@ -82,6 +104,16 @@ func TestTheMeasuresCanTellAnInsideOutPrism(t *testing.T) {
 	}
 }
 
+// TestATaperedPrismLeansInAndIsClosed
+//
+//	tests: prism
+//	behaviour: a tapered prism leans in and is closed
+//	ft:id=manufacture.prism.a_tapered_prism_leans_in_and_is_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATaperedPrismLeansInAndIsClosed(t *testing.T) {
 	mesh, err := prism{outlineCircle{3}, outlineCircle{1}, 1}.Mesh("quick")
 	if err != nil {
@@ -99,6 +131,16 @@ func TestATaperedPrismLeansInAndIsClosed(t *testing.T) {
 	}
 }
 
+// TestABoxIsAPrismOfARectangleOfTwelveFaces
+//
+//	tests: prism
+//	behaviour: a box is a prism of a rectangle of twelve faces
+//	ft:id=manufacture.prism.a_box_is_a_prism_of_a_rectangle_of_twelve_faces
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoxIsAPrismOfARectangleOfTwelveFaces(t *testing.T) {
 	mesh, err := Box{2, 3, 5}.Mesh("quick")
 	if err != nil {
@@ -112,6 +154,16 @@ func TestABoxIsAPrismOfARectangleOfTwelveFaces(t *testing.T) {
 	}
 }
 
+// TestABoxWithNoSizeIsRefused
+//
+//	tests: prism
+//	behaviour: a box with no size is refused
+//	ft:id=manufacture.prism.a_box_with_no_size_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoxWithNoSizeIsRefused(t *testing.T) {
 	for _, box := range []Box{{0, 1, 1}, {1, -1, 1}, {1, 1, math.NaN()}} {
 		if _, err := box.Mesh("quick"); err == nil {
@@ -120,6 +172,16 @@ func TestABoxWithNoSizeIsRefused(t *testing.T) {
 	}
 }
 
+// TestAConcaveOutlineIsRefused
+//
+//	tests: prism
+//	behaviour: a concave outline is refused
+//	ft:id=manufacture.prism.a_concave_outline_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAConcaveOutlineIsRefused(t *testing.T) {
 	arrow := polygon{[]outlineCorner{{0, 0}, {2, 1}, {0, 2}, {1, 1}}}
 	if _, err := (prism{arrow, arrow, 1}).Mesh("quick"); err == nil {
@@ -127,6 +189,16 @@ func TestAConcaveOutlineIsRefused(t *testing.T) {
 	}
 }
 
+// TestAConvexPolygonIsMeshedFromItsCorners
+//
+//	tests: prism
+//	behaviour: a convex polygon is meshed from its corners
+//	ft:id=manufacture.prism.a_convex_polygon_is_meshed_from_its_corners
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAConvexPolygonIsMeshedFromItsCorners(t *testing.T) {
 	triangle := polygon{[]outlineCorner{{0, 0}, {2, 0}, {0, 2}}}
 	mesh, err := prism{triangle, triangle, 1}.Mesh("quick")
@@ -138,6 +210,16 @@ func TestAConvexPolygonIsMeshedFromItsCorners(t *testing.T) {
 	}
 }
 
+// TestPrismsThatCannotJoinAreRefused
+//
+//	tests: prism
+//	behaviour: prisms that cannot join are refused
+//	ft:id=manufacture.prism.prisms_that_cannot_join_are_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPrismsThatCannotJoinAreRefused(t *testing.T) {
 	square := polygon{[]outlineCorner{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}
 	triangle := polygon{[]outlineCorner{{0, 0}, {1, 0}, {0, 1}}}

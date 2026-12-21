@@ -276,8 +276,8 @@ func familyOf(how maker) string {
 	case personalTelescope:
 		return "personal telescope"
 	case physicalSpruce, conifer, seasonalPlant, columnarCactus, shootKind, fern,
-		yoshinoCherry, americanElm, basinMeadow, basinFineTurf, yoshinoBlossom,
-		fallenCherryPetals, floweringSpecimen, wisteriaCanopy:
+		yoshinoCherry, americanElm, basinMeadow, seagrassMeadow, basinFineTurf,
+		yoshinoBlossom, fallenCherryPetals, floweringSpecimen, wisteriaCanopy:
 		return "plant"
 	case kelpRow:
 		return "alga"

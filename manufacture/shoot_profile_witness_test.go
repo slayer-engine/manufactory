@@ -1,11 +1,22 @@
 //go:build darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
 // Captured from registry specimens at 8d95e0e405fb, before their loose-shoot
 // profile constructor. The digest covers surfaces, placement, bounds and dress.
+//
+//	tests: shoot_profile_witness
+//	behaviour: conifer shoots keep pre profile output
+//	ft:id=manufacture.shoot_profile_witness.conifer_shoots_keep_pre_profile_output
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConiferShootsKeepPreProfileOutput(t *testing.T) {
 	for _, tc := range []struct {
 		species   string

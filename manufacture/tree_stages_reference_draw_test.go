@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
@@ -33,6 +35,15 @@ var basinLines = map[string][2]string{
 
 // The kinds of the Tidal Basin are made as they were before trees were
 // drawn by stage, byte for byte, as their recorded lines say.
+//
+//	tests: tree_stages_reference_draw
+//	behaviour: the basin kinds are unchanged
+//	ft:id=manufacture.tree_stages_reference_draw.the_basin_kinds_are_unchanged
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheBasinKindsAreUnchanged(t *testing.T) {
 	for name, lines := range basinLines {
 		row, err := KindNamed(name)

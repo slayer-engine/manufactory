@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -12,6 +14,15 @@ import (
 // TestSpacecraftServiceHardware checks actual ray hits in the new silhouettes,
 // with neighbouring empty-space controls. Values are independent review
 // locations in metres, not reads of the construction's proportion table.
+//
+//	tests: spacecraft_detail
+//	behaviour: spacecraft service hardware
+//	ft:id=manufacture.spacecraft_detail.spacecraft_service_hardware
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSpacecraftServiceHardware(t *testing.T) {
 	cases := []struct {
 		design               string

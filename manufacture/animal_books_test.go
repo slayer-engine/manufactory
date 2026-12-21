@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestAnimalBookSharesFamilyOptionRules
+//
+//	tests: animal_books
+//	behaviour: animal book shares family option rules
+//	ft:id=manufacture.animal_books.animal_book_shares_family_option_rules
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnimalBookSharesFamilyOptionRules(t *testing.T) {
 	name, raw, err := EmbeddedAnimalBook("fish")
 	if err != nil {
@@ -38,6 +50,16 @@ func TestAnimalBookSharesFamilyOptionRules(t *testing.T) {
 	}
 }
 
+// TestAnimalBookWhaleOptions
+//
+//	tests: animal_books
+//	behaviour: animal book whale options
+//	ft:id=manufacture.animal_books.animal_book_whale_options
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnimalBookWhaleOptions(t *testing.T) {
 	file, raw, err := EmbeddedAnimalBook("whale")
 	if err != nil {
@@ -71,6 +93,16 @@ func TestAnimalBookWhaleOptions(t *testing.T) {
 	}
 }
 
+// TestAnimalBookPinnipedStudiesAndRepresentations
+//
+//	tests: animal_books
+//	behaviour: animal book pinniped studies and representations
+//	ft:id=manufacture.animal_books.animal_book_pinniped_studies_and_representations
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnimalBookPinnipedStudiesAndRepresentations(t *testing.T) {
 	name, raw, err := EmbeddedAnimalBook("pinniped")
 	if err != nil {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package registry
 
 import (
@@ -33,6 +35,16 @@ func oakAndPhenology(t *testing.T) (*Entry, *mocks.MockPhenology) {
 	return oak, phenology
 }
 
+// TestAnEventEstimateIsKnownWithItsCitations
+//
+//	tests: gophernology_terms
+//	behaviour: an event estimate is known with its citations
+//	ft:id=registry.gophernology_terms.an_event_estimate_is_known_with_its_citations
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEventEstimateIsKnownWithItsCitations(t *testing.T) {
 	oak, phenology := oakAndPhenology(t)
 	phenology.EXPECT().Season(valleyOak, tidalBasin, aprilFirst.Year).
@@ -49,6 +61,16 @@ func TestAnEventEstimateIsKnownWithItsCitations(t *testing.T) {
 	}
 }
 
+// TestAnEventWithNoDateIsUnknownAndSaysWhy
+//
+//	tests: gophernology_terms
+//	behaviour: an event with no date is unknown and says why
+//	ft:id=registry.gophernology_terms.an_event_with_no_date_is_unknown_and_says_why
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEventWithNoDateIsUnknownAndSaysWhy(t *testing.T) {
 	oak, phenology := oakAndPhenology(t)
 	reasons := map[gophernology.Event]gophernology.Reason{
@@ -70,6 +92,16 @@ func TestAnEventWithNoDateIsUnknownAndSaysWhy(t *testing.T) {
 	}
 }
 
+// TestAnEstimateIsUnknownWithoutASpeciesOrAScienceName
+//
+//	tests: gophernology_terms
+//	behaviour: an estimate is unknown without a species or a science name
+//	ft:id=registry.gophernology_terms.an_estimate_is_unknown_without_a_species_or_a_science_name
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEstimateIsUnknownWithoutASpeciesOrAScienceName(t *testing.T) {
 	oak, phenology := oakAndPhenology(t)
 	phenology.EXPECT().Season(valleyOak, tidalBasin, aprilFirst.Year).
@@ -90,6 +122,16 @@ func TestAnEstimateIsUnknownWithoutASpeciesOrAScienceName(t *testing.T) {
 	}
 }
 
+// TestABloomStatusItCannotSayIsUnknownNotKept
+//
+//	tests: gophernology_terms
+//	behaviour: a bloom status it cannot say is unknown not kept
+//	ft:id=registry.gophernology_terms.a_bloom_status_it_cannot_say_is_unknown_not_kept
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABloomStatusItCannotSayIsUnknownNotKept(t *testing.T) {
 	oak, phenology := oakAndPhenology(t)
 	phenology.EXPECT().State(valleyOak, tidalBasin, aprilFirst).
@@ -101,6 +143,16 @@ func TestABloomStatusItCannotSayIsUnknownNotKept(t *testing.T) {
 	}
 }
 
+// TestALeafStageItCannotSayIsUnknownNotKept
+//
+//	tests: gophernology_terms
+//	behaviour: a leaf stage it cannot say is unknown not kept
+//	ft:id=registry.gophernology_terms.a_leaf_stage_it_cannot_say_is_unknown_not_kept
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALeafStageItCannotSayIsUnknownNotKept(t *testing.T) {
 	oak, phenology := oakAndPhenology(t)
 	phenology.EXPECT().State(valleyOak, tidalBasin, aprilFirst).
@@ -140,6 +192,16 @@ var corruptions = map[string]func(t *testing.T){
 	},
 }
 
+// TestABrokenBookIsRefusedWhenTheRegistryIsMade
+//
+//	tests: gophernology_terms
+//	behaviour: a broken book is refused when the registry is made
+//	ft:id=registry.gophernology_terms.a_broken_book_is_refused_when_the_registry_is_made
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABrokenBookIsRefusedWhenTheRegistryIsMade(t *testing.T) {
 	for name, corrupt := range corruptions {
 		t.Run(name, func(t *testing.T) {
@@ -153,6 +215,16 @@ func TestABrokenBookIsRefusedWhenTheRegistryIsMade(t *testing.T) {
 	}
 }
 
+// TestTheBooksAreWholeAgainAfterTheBrokenOnesAreGone
+//
+//	tests: gophernology_terms
+//	behaviour: the books are whole again after the broken ones are gone
+//	ft:id=registry.gophernology_terms.the_books_are_whole_again_after_the_broken_ones_are_gone
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheBooksAreWholeAgainAfterTheBrokenOnesAreGone(t *testing.T) {
 	if _, err := Default(newPhenology(t)); err != nil {
 		t.Fatalf("Default = %v", err)

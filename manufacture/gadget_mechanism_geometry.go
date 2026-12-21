@@ -5,6 +5,7 @@ import (
 	"math"
 	"time"
 
+	valued "github.com/slayer-engine/manufactory/cluster/joint"
 	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
@@ -22,6 +23,10 @@ func (solid mechanismSolid) validate() error {
 	}
 	if err := solid.drawnRefusal(); err != nil {
 		return err
+	}
+	if solid.Kind != mechanismPierced &&
+		(len(solid.Outline) != 0 || len(solid.Holes) != 0) {
+		return fmt.Errorf("outline and holes require a pierced plate")
 	}
 	positive := func(v float64) bool { return v >= .00001 && v <= 1000 }
 	if solid.Kind != "gear" && (solid.Teeth != 0 || solid.Rim != 0) {
@@ -74,6 +79,12 @@ func (solid mechanismSolid) validate() error {
 		if solid.validDrawn() {
 			return nil
 		}
+	case mechanismPierced:
+		if err := solid.validPierced(); err != nil {
+			return fmt.Errorf("invalid %q dimensions: %w", solid.Kind,
+				err)
+		}
+		return nil
 	}
 	return fmt.Errorf("invalid %q dimensions", solid.Kind)
 }
@@ -116,6 +127,8 @@ func (solid mechanismSolid) skin(fine cut) surface {
 		return solid.turned(fine)
 	case "tube":
 		return solid.tube(fine)
+	case mechanismPierced:
+		return solid.pierced(fine)
 	default:
 		return solid.ring(fine)
 	}
@@ -236,6 +249,9 @@ func (part mechanismPart) swept() maths.Box {
 	if solid.Kind == "turned" || solid.Kind == "tube" {
 		box = solid.drawnBounds()
 	}
+	if solid.Kind == mechanismPierced {
+		box = solid.piercedBounds()
+	}
 	if solid.Kind == "blade" {
 		box.Min.Y = 0
 		box.Max.Y *= 2
@@ -246,7 +262,7 @@ func (part mechanismPart) swept() maths.Box {
 	}
 	for i := len(part.frames) - 1; i >= 0; i-- {
 		placement := part.frames[i]
-		switch joint := placement.joint.(type) {
+		switch moved := placement.joint.(type) {
 		case assembly.Spin:
 			// A local +Z spin preserves the axial interval.
 			x := max(math.Abs(box.Min.X), math.Abs(box.Max.X))
@@ -255,8 +271,11 @@ func (part mechanismPart) swept() maths.Box {
 			box = maths.NewBox(maths.V(-radius, -radius, box.Min.Z),
 				maths.V(radius, radius, box.Max.Z))
 		case assembly.Pulse:
-			box.Min.Z += min(joint.TravelM, 0)
-			box.Max.Z += max(joint.TravelM, 0)
+			box.Min.Z += min(moved.TravelM, 0)
+			box.Max.Z += max(moved.TravelM, 0)
+		case valued.Turn, valued.Slide, valued.Roll, valued.Ball,
+			valued.Flap:
+			box = valueSwept(box, placement.joint)
 		case assembly.SliderCrank, assembly.RadialLinkage:
 			var radius float64
 			for _, corner := range mechanismBoxCorners(box) {
@@ -293,6 +312,7 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 		return good{}, fmt.Errorf("%s: %w", view.name, err)
 	}
 	dressPaper(finishes)
+	dressTitanium(finishes)
 	finishes[mechanismBoard] = &thing.Material{Name: "circuit board solder mask", Colour: maths.RGB(.065, .30, .235), Gloss: .29}
 	finishes[mechanismCeramic] = &thing.Material{Name: "ceramic insulator", Colour: maths.RGB(.76, .76, .70), Gloss: .32}
 	finishes[mechanismConcrete] = &thing.Material{Name: "weathered concrete", Texture: texture.DimensionStone{Pale: maths.RGB(.69, .68, .63), Dark: maths.RGB(.38, .38, .35), Grain: .15, Seed: 27}, Gloss: .03}
@@ -329,6 +349,9 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 		if grown, wooden := oaks[part.solid.Finish]; wooden {
 			// each board its own: its tone and its runs of years
 			worn = grown.board(from, index).sawn(part.solid)
+		}
+		if part.worn != nil {
+			worn = part.worn
 		}
 		if part.lamp != nil {
 			var err error

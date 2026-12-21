@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package geometry
 
 import (
@@ -8,6 +10,15 @@ import (
 
 // Fish, birds and orcas normalize the area-weighted sum and retain unused
 // zero vertices. Seals retain the sum and give unused vertices an up normal.
+//
+//	tests: normals
+//	behaviour: animal surface normals keep area and unused vertex contracts
+//	ft:id=manufacture.normals.animal_surface_normals_keep_area_and_unused_vertex_contracts
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnimalSurfaceNormalsKeepAreaAndUnusedVertexContracts(t *testing.T) {
 	points := []maths.Vec{maths.V(0, 0, 0), maths.V(2, 0, 0), maths.V(0, 2, 0), maths.V(0, 0, 1), maths.V(4, 4, 4)}
 	faces := [][3]int{{0, 1, 2}, {0, 3, 1}}

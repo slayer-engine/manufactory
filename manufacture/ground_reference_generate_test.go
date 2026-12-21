@@ -1,5 +1,7 @@
 //go:build darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -13,6 +15,15 @@ import (
 // TestWriteGroundReference captures only the three ground instrument records.
 // Set GROUND_REFERENCE_OUT to a scratch directory after independent checks;
 // review the changed rows before replacing any committed record.
+//
+//	tests: ground_reference_generate
+//	behaviour: write ground reference
+//	ft:id=manufacture.ground_reference_generate.write_ground_reference
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;env-gated
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWriteGroundReference(t *testing.T) {
 	destination := os.Getenv("GROUND_REFERENCE_OUT")
 	if destination == "" {

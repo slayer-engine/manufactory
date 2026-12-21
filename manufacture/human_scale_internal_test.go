@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestScaleHumanDefaultAndRecipeRefusals
+//
+//	tests: human_scale_internal
+//	behaviour: scale human default and recipe refusals
+//	ft:id=manufacture.human_scale_internal.scale_human_default_and_recipe_refusals
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestScaleHumanDefaultAndRecipeRefusals(t *testing.T) {
 	if made, err := (scaleHuman{}).made(Sow(1)); err != nil || made.Bounds().Max.Y != 2 {
 		t.Fatal("default human has wrong height", err)

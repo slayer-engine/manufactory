@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package birds
 
 import (
@@ -104,6 +106,15 @@ func birdSolid(corners []maths.Vec) bool {
 
 // TestAFlatThingIsNotASolidBirdPart is the anti-test of birdSolid: two
 // points and a flat square are not parts, a small cube is.
+//
+//	tests: bird_parts
+//	behaviour: a flat thing is not a solid bird part
+//	ft:id=manufacture.bird_parts.a_flat_thing_is_not_a_solid_bird_part
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFlatThingIsNotASolidBirdPart(t *testing.T) {
 	line := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0)}
 	square := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 1, 0)}
@@ -123,6 +134,15 @@ func TestAFlatThingIsNotASolidBirdPart(t *testing.T) {
 // femur, shank and tarsus and every toe bone; twelve scutes; eight claws;
 // two webs for each pair of toes of a webbed bird; and the three small
 // coverts on each wing's bones. One more is the outline.
+//
+//	tests: bird_parts
+//	behaviour: a birds parts are the sum of what it is made of
+//	ft:id=manufacture.bird_parts.a_birds_parts_are_the_sum_of_what_it_is_made_of
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsPartsAreTheSumOfWhatItIsMadeOf(t *testing.T) {
 	const head, legBones, wingCoverts = 7, 3, 6
 	toeBones := 0

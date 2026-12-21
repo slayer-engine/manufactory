@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
@@ -9,6 +11,15 @@ import "testing"
 // TestVillageKindsAreBuildings checks that both kinds are in the table,
 // levelled part by part on the buildings' ladder, slope aware, and stood
 // on terrain house by house.
+//
+//	tests: village
+//	behaviour: village kinds are buildings
+//	ft:id=manufacture.village.village_kinds_are_buildings
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVillageKindsAreBuildings(t *testing.T) {
 	for _, name := range []string{VillageHouseKind, VillageKind} {
 		row, err := KindNamed(name)
@@ -26,6 +37,15 @@ func TestVillageKindsAreBuildings(t *testing.T) {
 
 // TestVillageHouseIsLit checks that a house made at the demo level carries
 // lights: its stair door's lamp and its lit rooms.
+//
+//	tests: village
+//	behaviour: village house is lit
+//	ft:id=manufacture.village.village_house_is_lit
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVillageHouseIsLit(t *testing.T) {
 	row, err := KindNamed(VillageHouseKind)
 	if err != nil {
@@ -43,6 +63,15 @@ func TestVillageHouseIsLit(t *testing.T) {
 // TestVillageRefusesNegativeParcel is an anti-test: a parcel below nought
 // and one too small for a plot are refused when the recipe is made, and
 // a level that is not a building's is refused when the kind is.
+//
+//	tests: village
+//	behaviour: village refuses negative parcel
+//	ft:id=manufacture.village.village_refuses_negative_parcel
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVillageRefusesNegativeParcel(t *testing.T) {
 	for _, spec := range []VillageSpec{{Width: -1}, {Width: 2, Depth: 2}} {
 		if _, err := Village(spec); err == nil {

@@ -1,9 +1,20 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package reptiles
 
 import "testing"
 
 // TestCheckStudyChoosesWhatEachScaffoldOffers checks the study an empty
 // name selects and a name each scaffold offers.
+//
+//	tests: studies
+//	behaviour: check study chooses what each scaffold offers
+//	ft:id=manufacture.studies.check_study_chooses_what_each_scaffold_offers
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCheckStudyChoosesWhatEachScaffoldOffers(t *testing.T) {
 	for _, test := range []struct {
 		scaffold, study, want string
@@ -23,6 +34,15 @@ func TestCheckStudyChoosesWhatEachScaffoldOffers(t *testing.T) {
 // TestCheckStudyRefusals is the anti-test: a study another scaffold offers,
 // a scaffold the book does not have, and a bank on a study that cannot
 // bank are each refused, and none of them names a study.
+//
+//	tests: studies
+//	behaviour: check study refusals
+//	ft:id=manufacture.studies.check_study_refusals
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCheckStudyRefusals(t *testing.T) {
 	for _, test := range []struct {
 		profile Profile

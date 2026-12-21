@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestVehicleProfileLoftedDuctHasOpenRims
+//
+//	tests: vehicle_duct
+//	behaviour: vehicle profile lofted duct has open rims
+//	ft:id=manufacture.vehicle_duct.vehicle_profile_lofted_duct_has_open_rims
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVehicleProfileLoftedDuctHasOpenRims(t *testing.T) {
 	loft, _, err := readVehicleDuct([][]float64{
 		{0, 0, 0, .78, .60, .15, .052, -21},
@@ -34,6 +46,16 @@ func TestVehicleProfileLoftedDuctHasOpenRims(t *testing.T) {
 	}
 }
 
+// TestVehicleProfileLoftedDuctRefusesCrossingStations
+//
+//	tests: vehicle_duct
+//	behaviour: vehicle profile lofted duct refuses crossing stations
+//	ft:id=manufacture.vehicle_duct.vehicle_profile_lofted_duct_refuses_crossing_stations
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVehicleProfileLoftedDuctRefusesCrossingStations(t *testing.T) {
 	_, _, err := readVehicleDuct([][]float64{
 		{0, 0, 0, .78, .60, .15, .052, -21},
@@ -44,7 +66,23 @@ func TestVehicleProfileLoftedDuctRefusesCrossingStations(t *testing.T) {
 	}
 }
 
+// TestVehicleProfilePowerUnitCatalogueResolvesGadgets
+//
+//	tests: vehicle_duct
+//	behaviour: every declared vehicle power unit resolves to a staged gadget
+//	ft:id=manufacture.vehicle.vehicle_profile_power_unit_catalogue_resolves_gadgets
+//	ft:role=correctness
+//	ft:inputs=seeded-rng:1
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	ft:no-antitest=already-negative-case
+//	added: 2026-12-20
 func TestVehicleProfilePowerUnitCatalogueResolvesGadgets(t *testing.T) {
+	// A power-units bay is optional: a vehicle that declares none has
+	// nothing to resolve and is skipped, read from its own profile. The
+	// anchors keep a skip-everything mistake from passing.
+	anchors := map[string]bool{"f-14": false, "f-15": false, "x-1": false, "alvin": false, "tomahawk-display": false}
+	moving, inert := 0, 0
 	for name := range vehicleRows() {
 		t.Run(name, func(t *testing.T) {
 			model, err := VehicleNamed(name)
@@ -52,8 +90,17 @@ func TestVehicleProfilePowerUnitCatalogueResolvesGadgets(t *testing.T) {
 				t.Fatal(err)
 			}
 			units, err := VehiclePowerUnits(model)
-			if err != nil || len(units) != 1 {
-				t.Fatalf("%s power units %+v %v", name, units, err)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(units) == 0 {
+				t.Skipf("%s declares no power units", name)
+			}
+			if len(units) != 1 {
+				t.Fatalf("%s power units %+v", name, units)
+			}
+			if _, ok := anchors[name]; ok {
+				anchors[name] = true
 			}
 			row, err := KindNamed(units[0].Kind)
 			if err != nil {
@@ -70,28 +117,49 @@ func TestVehicleProfilePowerUnitCatalogueResolvesGadgets(t *testing.T) {
 			if err != nil || inventory == nil {
 				t.Fatalf("missing power-unit inventory: %+v %v", inventory, err)
 			}
-			switch name {
-			case "x-1", "x-15", "tomahawk-display":
+			// An inert museum casing is catalogued by its guest, not by
+			// the vehicle that carries it.
+			if simpleDisplays[units[0].Kind] == inertCasing {
+				inert++
 				if inventory.MovingParts != 0 {
 					t.Fatal("the museum exhibit has moving geometry")
 				}
-			default:
-				if inventory.MovingParts == 0 {
-					t.Fatal("the power unit has no moving display parts")
-				}
+				return
+			}
+			moving++
+			if inventory.MovingParts == 0 {
+				t.Fatal("the power unit has no moving display parts")
 			}
 		})
 	}
+	for name, seen := range anchors {
+		if !seen {
+			t.Errorf("anchor vehicle %s was not exercised", name)
+		}
+	}
+	if moving == 0 || inert == 0 {
+		t.Errorf("exercised %d moving and %d inert power units", moving, inert)
+	}
 }
 
+// TestVehicleProfileIntakeMouthsClearTheFuselage
+//
+//	tests: vehicle_duct
+//	behaviour: vehicle profile intake mouths clear the fuselage
+//	ft:id=manufacture.vehicle_duct.vehicle_profile_intake_mouths_clear_the_fuselage
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVehicleProfileIntakeMouthsClearTheFuselage(t *testing.T) {
 	for _, row := range []struct {
 		model, fuselage, inlet string
 		bore                   maths.Vec
 		wall                   maths.Vec
 	}{
-		{"f-14", "airframe/fuselage", "propulsion/raked-intakes", maths.V(0.96, 1.25, -2.65), maths.V(2.118, 1.4775, -3.91)},
-		{"f-15", "airframe/fuselage", "propulsion/shoulder-intakes", maths.V(1.14, 1.51, -3.47), maths.V(2.15, 1.5775, -3.91)},
+		{"f-14", "airframe/fuselage", "propulsion/raked-intakes", maths.V(0.96, 1.25, -2.65), maths.V(2.056, 1.4775, -3.91)},
+		{"f-15", "airframe/fuselage", "propulsion/shoulder-intakes", maths.V(1.14, 1.51, -3.47), maths.V(2.025, 1.5775, -3.91)},
 		{"mig-29", "airframe/fuselage", "propulsion/intake-tunnels", maths.V(.84, .85, -2.72), maths.V(1.927, 1.1475, -3.04)},
 		{"mig-25", "airframe/central-shell", "propulsion/boxed-intake-and-nacelle", maths.V(1.19, 1.53, -3.85), maths.V(2.576, 1.52, -4.425)},
 		{"mig-31", "airframe/central-shell", "propulsion/boxed-intake-and-nacelle", maths.V(1.19, 1.54, -4.29), maths.V(2.576, 1.52, -4.745)},

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestAdultTorsoProducesOneClosedNativePart
+//
+//	tests: adult_torso
+//	behaviour: adult torso produces one closed native part
+//	ft:id=manufacture.adult_torso.adult_torso_produces_one_closed_native_part
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAdultTorsoProducesOneClosedNativePart(t *testing.T) {
 	spec := primates.Adult()
 	kind, err := AdultTorso(spec)

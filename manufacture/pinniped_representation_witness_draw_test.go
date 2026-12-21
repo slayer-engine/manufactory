@@ -1,11 +1,22 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
 // Captured from the legacy registry before these representations were
 // made profile-driven, at seed 5 and quick detail on Darwin/ARM64.
+//
+//	tests: pinniped_representation_witness_draw
+//	behaviour: pinniped representation baseline witness
+//	ft:id=manufacture.pinniped_representation_witness_draw.pinniped_representation_baseline_witness
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedRepresentationBaselineWitness(t *testing.T) {
 	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
 	if err != nil {

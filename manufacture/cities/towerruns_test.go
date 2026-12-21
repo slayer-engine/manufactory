@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -76,6 +78,15 @@ func countedByName(parts []placedElement) map[string]int {
 // TestARunOfBandsStandsItsMullionsOnce: all a segment's bands drawn as one
 // run are the segment's storeys, so they stand the mullions the segment
 // stands drawn whole, and no more.
+//
+//	tests: towerruns
+//	behaviour: a run of bands stands its mullions once
+//	ft:id=manufacture.towerruns.a_run_of_bands_stands_its_mullions_once
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunOfBandsStandsItsMullionsOnce(t *testing.T) {
 	segment, bands := bandedSegment(t)
 	whole := countedByName(drawnAt(t, segment, quickLevel))["mullion"]
@@ -89,6 +100,15 @@ func TestARunOfBandsStandsItsMullionsOnce(t *testing.T) {
 // TestBandsDrawnApartStandAMullionEach is its anti-test: the same bands
 // each drawn on its own stand a mullion apiece where the run stood one,
 // so the count above is the run's doing and not the face's.
+//
+//	tests: towerruns
+//	behaviour: bands drawn apart stand a mullion each
+//	ft:id=manufacture.towerruns.bands_drawn_apart_stand_a_mullion_each
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBandsDrawnApartStandAMullionEach(t *testing.T) {
 	_, bands := bandedSegment(t)
 	run := countedByName(drawnAt(t, bands, quickLevel))["mullion"]
@@ -103,6 +123,15 @@ func TestBandsDrawnApartStandAMullionEach(t *testing.T) {
 // TestARunOfBandsIsItsBandsButForItsMullions: on a straight tower a run
 // drawn as one band has every other part its bands have drawn apart,
 // dressed and bare, so joining a run changes nothing that is seen.
+//
+//	tests: towerruns
+//	behaviour: a run of bands is its bands but for its mullions
+//	ft:id=manufacture.towerruns.a_run_of_bands_is_its_bands_but_for_its_mullions
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunOfBandsIsItsBandsButForItsMullions(t *testing.T) {
 	_, bands := bandedSegment(t)
 	for _, level := range []Detail{quickLevel, hullLevel} {
@@ -138,6 +167,15 @@ func levelBelow(height float64) func(maths.Box) Detail {
 // TestARunOpensOnlyWhereABandIsAtAnotherLevel: a run whose bands are all
 // at its level stays one band; a run with a bare band in it opens, into a
 // lower and an upper run that meet and fill its height.
+//
+//	tests: towerruns
+//	behaviour: a run opens only where a band is at another level
+//	ft:id=manufacture.towerruns.a_run_opens_only_where_a_band_is_at_another_level
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunOpensOnlyWhereABandIsAtAnotherLevel(t *testing.T) {
 	_, bands := bandedSegment(t)
 	foot, head := bands.Bounds.Min.Y, bands.Bounds.Max.Y
@@ -169,6 +207,15 @@ func TestARunOpensOnlyWhereABandIsAtAnotherLevel(t *testing.T) {
 
 // TestARunOfOneBandNeverOpens is its anti-test: a band has no halves, so
 // it has no way to open, whatever the levels about it.
+//
+//	tests: towerruns
+//	behaviour: a run of one band never opens
+//	ft:id=manufacture.towerruns.a_run_of_one_band_never_opens
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARunOfOneBandNeverOpens(t *testing.T) {
 	_, bands := bandedSegment(t)
 	one := bands
@@ -187,6 +234,15 @@ func TestARunOfOneBandNeverOpens(t *testing.T) {
 // TestJoinedIsTheBandsAsOne: three bands of four, four and three storeys
 // from the foot are one band of eleven from the foot, under the first's
 // index. A band alone is itself.
+//
+//	tests: towerruns
+//	behaviour: joined is the bands as one
+//	ft:id=manufacture.towerruns.joined_is_the_bands_as_one
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestJoinedIsTheBandsAsOne(t *testing.T) {
 	cut := []storeyBand{{index: 2, from: 8, storeys: 4},
 		{index: 3, from: 12, storeys: 4}, {index: 4, from: 16, storeys: 3}}

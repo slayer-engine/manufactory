@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"testing"
 )
 
+// TestFernProfilesConstructCheckedNamedFern
+//
+//	tests: fern_profiles
+//	behaviour: fern profiles construct checked named fern
+//	ft:id=manufacture.fern_profiles.fern_profiles_construct_checked_named_fern
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernProfilesConstructCheckedNamedFern(t *testing.T) {
 	book, err := ReadFernProfiles("ferns.yaml", fernProfilesRaw)
 	if err != nil {
@@ -29,6 +41,16 @@ func TestFernProfilesConstructCheckedNamedFern(t *testing.T) {
 	}
 }
 
+// TestFernProfilesRejectInvalidBooksAndDimensions
+//
+//	tests: fern_profiles
+//	behaviour: fern profiles reject invalid books and dimensions
+//	ft:id=manufacture.fern_profiles.fern_profiles_reject_invalid_books_and_dimensions
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernProfilesRejectInvalidBooksAndDimensions(t *testing.T) {
 	base := string(fernProfilesRaw)
 	for name, raw := range map[string]string{
@@ -54,6 +76,16 @@ func TestFernProfilesRejectInvalidBooksAndDimensions(t *testing.T) {
 	}
 }
 
+// TestFernProfileBytesBelongToTheBook
+//
+//	tests: fern_profiles
+//	behaviour: fern profile bytes belong to the book
+//	ft:id=manufacture.fern_profiles.fern_profile_bytes_belong_to_the_book
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernProfileBytesBelongToTheBook(t *testing.T) {
 	raw := append([]byte(nil), fernProfilesRaw...)
 	book, err := ReadFernProfiles("ferns.yaml", raw)
@@ -68,6 +100,16 @@ func TestFernProfileBytesBelongToTheBook(t *testing.T) {
 	}
 }
 
+// TestFernProfileRequiresEveryColourComponent
+//
+//	tests: fern_profiles
+//	behaviour: fern profile requires every colour component
+//	ft:id=manufacture.fern_profiles.fern_profile_requires_every_colour_component
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernProfileRequiresEveryColourComponent(t *testing.T) {
 	base := string(fernProfilesRaw)
 	colour := "    colour: {r: 0.2, g: 0.5, b: 0.12}"
@@ -100,6 +142,16 @@ func TestFernProfileRequiresEveryColourComponent(t *testing.T) {
 	}
 }
 
+// TestFernProfilesRejectTrailingDocumentsAndMergeKeys
+//
+//	tests: fern_profiles
+//	behaviour: fern profiles reject trailing documents and merge keys
+//	ft:id=manufacture.fern_profiles.fern_profiles_reject_trailing_documents_and_merge_keys
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernProfilesRejectTrailingDocumentsAndMergeKeys(t *testing.T) {
 	base := string(fernProfilesRaw)
 	for name, raw := range map[string]string{
@@ -118,6 +170,16 @@ func TestFernProfilesRejectTrailingDocumentsAndMergeKeys(t *testing.T) {
 	}
 }
 
+// TestFernProfilesRejectUnmeshableDimensions
+//
+//	tests: fern_profiles
+//	behaviour: fern profiles reject unmeshable dimensions
+//	ft:id=manufacture.fern_profiles.fern_profiles_reject_unmeshable_dimensions
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernProfilesRejectUnmeshableDimensions(t *testing.T) {
 	base := string(fernProfilesRaw)
 	for _, tc := range []struct{ name, from, to string }{
@@ -135,6 +197,16 @@ func TestFernProfilesRejectUnmeshableDimensions(t *testing.T) {
 	}
 }
 
+// TestFernAnatomyComesFromTheCheckedProfile
+//
+//	tests: fern_profiles
+//	behaviour: fern anatomy comes from the checked profile
+//	ft:id=manufacture.fern_profiles.fern_anatomy_comes_from_the_checked_profile
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernAnatomyComesFromTheCheckedProfile(t *testing.T) {
 	base := string(fernProfilesRaw)
 	originalBook, err := ReadFernProfiles("original.yaml", []byte(base))
@@ -182,6 +254,16 @@ func TestFernAnatomyComesFromTheCheckedProfile(t *testing.T) {
 	}
 }
 
+// TestFernAnatomyRefusesMissingAndOutOfRangeValues
+//
+//	tests: fern_profiles
+//	behaviour: fern anatomy refuses missing and out of range values
+//	ft:id=manufacture.fern_profiles.fern_anatomy_refuses_missing_and_out_of_range_values
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernAnatomyRefusesMissingAndOutOfRangeValues(t *testing.T) {
 	base := string(fernProfilesRaw)
 	for _, tc := range []struct{ from, to string }{

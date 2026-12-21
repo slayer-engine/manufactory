@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -15,6 +17,16 @@ func testPlume() Plume {
 		Extinction: 0.01, Asymmetry: 0.5, Exponent: 1, Albedo: 0.3}
 }
 
+// TestAPlumesBoxRunsDownTheWindForItsWholeReach
+//
+//	tests: plume
+//	behaviour: a plumes box runs down the wind for its whole reach
+//	ft:id=manufacture.plume.a_plumes_box_runs_down_the_wind_for_its_whole_reach
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlumesBoxRunsDownTheWindForItsWholeReach(t *testing.T) {
 	box, err := testPlume().Extent()
 	if err != nil {
@@ -28,6 +40,16 @@ func TestAPlumesBoxRunsDownTheWindForItsWholeReach(t *testing.T) {
 	}
 }
 
+// TestALidHoldsAPlumesBoxUnderIt
+//
+//	tests: plume
+//	behaviour: a lid holds a plumes box under it
+//	ft:id=manufacture.plume.a_lid_holds_a_plumes_box_under_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALidHoldsAPlumesBoxUnderIt(t *testing.T) {
 	lidded := testPlume()
 	lidded.Lid, lidded.Lidded = 50, true
@@ -45,6 +67,16 @@ func TestALidHoldsAPlumesBoxUnderIt(t *testing.T) {
 	}
 }
 
+// TestAPlumeWithNoWindHasNoBox
+//
+//	tests: plume
+//	behaviour: a plume with no wind has no box
+//	ft:id=manufacture.plume.a_plume_with_no_wind_has_no_box
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlumeWithNoWindHasNoBox(t *testing.T) {
 	calm := testPlume()
 	calm.Wind = 0
@@ -56,6 +88,16 @@ func TestAPlumeWithNoWindHasNoBox(t *testing.T) {
 	}
 }
 
+// TestAPlumeStagesAsItsStretchesInOrder
+//
+//	tests: plume
+//	behaviour: a plume stages as its stretches in order
+//	ft:id=manufacture.plume.a_plume_stages_as_its_stretches_in_order
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlumeStagesAsItsStretchesInOrder(t *testing.T) {
 	world := thing.NewWorld()
 	if err := testPlume().Staged(world); err != nil {
@@ -72,6 +114,16 @@ func TestAPlumeStagesAsItsStretchesInOrder(t *testing.T) {
 	}
 }
 
+// TestAPlumeAheadOfAnEyeIsSeenAndOneBehindIsNot
+//
+//	tests: plume
+//	behaviour: a plume ahead of an eye is seen and one behind is not
+//	ft:id=manufacture.plume.a_plume_ahead_of_an_eye_is_seen_and_one_behind_is_not
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlumeAheadOfAnEyeIsSeenAndOneBehindIsNot(t *testing.T) {
 	ahead := maths.Subspace{Origin: maths.V(-10, 0, -50),
 		Orientation: maths.Identity, Scale: 1}

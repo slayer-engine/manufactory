@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/janearc/celestial/measure"
 )
 
+// TestDiagnosticPrintLaterFoliageSamples
+//
+//	tests: later_foliage_sample
+//	behaviour: diagnostic print later foliage samples
+//	ft:id=manufacture.later_foliage_sample.diagnostic_print_later_foliage_samples
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDiagnosticPrintLaterFoliageSamples(t *testing.T) {
 	axis, err := newTube(measure.Metres(1), measure.Metres(.1), measure.Metres(.02))
 	if err != nil {

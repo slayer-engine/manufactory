@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -10,6 +12,16 @@ var roofParts = []string{"roof", "parapet", "water tank", "tank lid",
 	"tank leg", "tank hoop", "billboard back", "billboard face", "catwalk",
 	"billboard post"}
 
+// TestADemoRoofHasItsParapetTankAndBillboardAndAQuickRoofNone
+//
+//	tests: towerroof
+//	behaviour: a demo roof has its parapet tank and billboard and a quick roof none
+//	ft:id=manufacture.towerroof.a_demo_roof_has_its_parapet_tank_and_billboard_and_a_quick_roof_none
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADemoRoofHasItsParapetTankAndBillboardAndAQuickRoofNone(
 	t *testing.T) {
 	pins := plainPins(skinConcrete)
@@ -30,6 +42,16 @@ func TestADemoRoofHasItsParapetTankAndBillboardAndAQuickRoofNone(
 	}
 }
 
+// TestASpireCarriesNoTankOrBillboardButItsRoofHasAParapet
+//
+//	tests: towerroof
+//	behaviour: a spire carries no tank or billboard but its roof has a parapet
+//	ft:id=manufacture.towerroof.a_spire_carries_no_tank_or_billboard_but_its_roof_has_a_parapet
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASpireCarriesNoTankOrBillboardButItsRoofHasAParapet(
 	t *testing.T) {
 	pins := plainPins(skinConcrete)
@@ -44,6 +66,16 @@ func TestASpireCarriesNoTankOrBillboardButItsRoofHasAParapet(
 	}
 }
 
+// TestTheParapetStandsOnTheRoofInsideTheFaces
+//
+//	tests: towerroof
+//	behaviour: the parapet stands on the roof inside the faces
+//	ft:id=manufacture.towerroof.the_parapet_stands_on_the_roof_inside_the_faces
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheParapetStandsOnTheRoofInsideTheFaces(t *testing.T) {
 	pins := plainPins(skinConcrete)
 	tower := towerOf(t, 3, 0, pins)
@@ -72,6 +104,16 @@ func TestTheParapetStandsOnTheRoofInsideTheFaces(t *testing.T) {
 	}
 }
 
+// TestOnlyAMirrorOrGraniteLobbyIsPolished
+//
+//	tests: towerroof
+//	behaviour: only a mirror or granite lobby is polished
+//	ft:id=manufacture.towerroof.only_a_mirror_or_granite_lobby_is_polished
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnlyAMirrorOrGraniteLobbyIsPolished(t *testing.T) {
 	for _, skin := range []Skin{skinMirror, skinGranite, skinConcrete,
 		skinCurtain} {
@@ -90,6 +132,16 @@ func TestOnlyAMirrorOrGraniteLobbyIsPolished(t *testing.T) {
 	}
 }
 
+// TestOnlyADarkShopHasItsShutterDown
+//
+//	tests: towerroof
+//	behaviour: only a dark shop has its shutter down
+//	ft:id=manufacture.towerroof.only_a_dark_shop_has_its_shutter_down
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnlyADarkShopHasItsShutterDown(t *testing.T) {
 	pins := plainPins(skinConcrete)
 	quickTower := towerOf(t, 3, 0, pins)

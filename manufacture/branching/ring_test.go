@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package branching
 
 import (
@@ -19,6 +21,16 @@ func (s *ringDraws) Swing(row, index, which int) float64 {
 	return .5
 }
 
+// TestRingPlacesAnUntwistedPartAndKeepsDrawOrder
+//
+//	tests: ring
+//	behaviour: ring places an untwisted part and keeps draw order
+//	ft:id=manufacture.ring.ring_places_an_untwisted_part_and_keeps_draw_order
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRingPlacesAnUntwistedPartAndKeepsDrawOrder(t *testing.T) {
 	ring, err := NewRing(4, 2, 0, 0, 0, 0)
 	if err != nil {
@@ -34,6 +46,16 @@ func TestRingPlacesAnUntwistedPartAndKeepsDrawOrder(t *testing.T) {
 	}
 }
 
+// TestRingRefusesInvalidGeometry
+//
+//	tests: ring
+//	behaviour: ring refuses invalid geometry
+//	ft:id=manufacture.ring.ring_refuses_invalid_geometry
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRingRefusesInvalidGeometry(t *testing.T) {
 	for _, values := range []struct {
 		count                              int

@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,15 @@ import (
 
 // TestFernProfileGeometryReference checks the two existing fern quick
 // references independently of the whole-catalogue population check.
+//
+//	tests: fern_profile_reference_draw
+//	behaviour: fern profile geometry reference
+//	ft:id=manufacture.fern_profile_reference_draw.fern_profile_geometry_reference
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFernProfileGeometryReference(t *testing.T) {
 	file, err := os.Open("testdata/geometry-reference-arm64.txt")
 	if err != nil {

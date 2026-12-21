@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -29,6 +31,16 @@ func stageLaserLines() map[string][]ray {
 	}
 }
 
+// TestStageKindsAreCatalogued
+//
+//	tests: stagelights
+//	behaviour: stage kinds are catalogued
+//	ft:id=manufacture.stagelights.stage_kinds_are_catalogued
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStageKindsAreCatalogued(t *testing.T) {
 	for name := range stageRows() {
 		if _, err := KindNamed(name); err != nil {
@@ -37,6 +49,16 @@ func TestStageKindsAreCatalogued(t *testing.T) {
 	}
 }
 
+// TestStageLaserLinesAndOpening
+//
+//	tests: stagelights
+//	behaviour: stage laser lines and opening
+//	ft:id=manufacture.stagelights.stage_laser_lines_and_opening
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStageLaserLinesAndOpening(t *testing.T) {
 	bore := laserRow(nil).bore
 	for name, lines := range stageLaserLines() {
@@ -72,6 +94,16 @@ func TestStageLaserLinesAndOpening(t *testing.T) {
 	}
 }
 
+// TestStageLaserSharesOnePower
+//
+//	tests: stagelights
+//	behaviour: stage laser shares one power
+//	ft:id=manufacture.stagelights.stage_laser_shares_one_power
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStageLaserSharesOnePower(t *testing.T) {
 	for _, name := range []string{"laser-magenta", "laser-white"} {
 		kind, err := KindNamed(name)
@@ -102,6 +134,16 @@ func TestStageLaserSharesOnePower(t *testing.T) {
 	}
 }
 
+// TestStageLasersShineFromOneMouth
+//
+//	tests: stagelights
+//	behaviour: stage lasers shine from one mouth
+//	ft:id=manufacture.stagelights.stage_lasers_shine_from_one_mouth
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStageLasersShineFromOneMouth(t *testing.T) {
 	kind, err := KindNamed("laser-white")
 	if err != nil {
@@ -125,6 +167,16 @@ func TestStageLasersShineFromOneMouth(t *testing.T) {
 	}
 }
 
+// TestStrobeIsAColdWideCone
+//
+//	tests: stagelights
+//	behaviour: strobe is a cold wide cone
+//	ft:id=manufacture.stagelights.strobe_is_a_cold_wide_cone
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStrobeIsAColdWideCone(t *testing.T) {
 	kind, err := KindNamed("strobe")
 	if err != nil {
@@ -155,6 +207,16 @@ func TestStrobeIsAColdWideCone(t *testing.T) {
 	}
 }
 
+// TestStageLightsAreQuickOnly
+//
+//	tests: stagelights
+//	behaviour: stage lights are quick only
+//	ft:id=manufacture.stagelights.stage_lights_are_quick_only
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStageLightsAreQuickOnly(t *testing.T) {
 	for name := range stageRows() {
 		kind, err := KindNamed(name)

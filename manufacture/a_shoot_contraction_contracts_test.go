@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,15 @@ import (
 )
 
 // Check the small plan before constructing any of its expensive meshes.
+//
+//	tests: a_shoot_contraction_contracts
+//	behaviour: small shoot plans finish with contracting children
+//	ft:id=manufacture.a_shoot_contraction_contracts.small_shoot_plans_finish_with_contracting_children
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic;clock-sensitive
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSmallShootPlansFinishWithContractingChildren(t *testing.T) {
 	for _, row := range []struct {
 		style  int

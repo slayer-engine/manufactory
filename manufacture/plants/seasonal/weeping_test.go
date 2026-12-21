@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package seasonal
 
 import (
@@ -38,6 +40,15 @@ func placedBox(one Attachment) maths.Box {
 // within a few steps of length over its clearance and none through it,
 // further under it than a leaf; most of its tips' shoots hang; and the
 // same seed hangs the same shoots.
+//
+//	tests: weeping
+//	behaviour: weeping shoots hang nearly to the ground
+//	ft:id=manufacture.weeping.weeping_shoots_hang_nearly_to_the_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWeepingShootsHangNearlyToTheGround(t *testing.T) {
 	profile, plan := willowPlan(t)
 	shoots, err := profile.Shoots(plan, "quick")
@@ -74,6 +85,15 @@ func TestWeepingShootsHangNearlyToTheGround(t *testing.T) {
 // The shoots are drawn once a length and shared: however many hang, no
 // more drawings of them than there are lengths, and no more of them than
 // the cap.
+//
+//	tests: weeping
+//	behaviour: weeping shoots are shared and capped
+//	ft:id=manufacture.weeping.weeping_shoots_are_shared_and_capped
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWeepingShootsAreSharedAndCapped(t *testing.T) {
 	profile, plan := willowPlan(t)
 	shoots, err := profile.Shoots(plan, "quick")
@@ -108,6 +128,15 @@ func withWeeping(change func(*Weeping)) Profile {
 // than the longest, a clearance under the ground, more leaves to a shoot
 // than its cap, no radius, an arch of no number. The willow as written
 // is not.
+//
+//	tests: weeping
+//	behaviour: a weeping block that cannot hang is refused
+//	ft:id=manufacture.weeping.a_weeping_block_that_cannot_hang_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWeepingBlockThatCannotHangIsRefused(t *testing.T) {
 	if err := plantProfiles[willowKind].valid(); err != nil {
 		t.Fatalf("the willow as written is refused: %v", err)
@@ -140,6 +169,15 @@ func besideSegment(point, from, to maths.Vec) float64 {
 // on the whole, by at least half the lean its smallest tree would have.
 // Each stem carries its burls, between the least and the most, and each
 // burl stands out through the bark of the nearest stem.
+//
+//	tests: weeping
+//	behaviour: a bole leans and carries burls
+//	ft:id=manufacture.weeping.a_bole_leans_and_carries_burls
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoleLeansAndCarriesBurls(t *testing.T) {
 	profile, plan := willowPlan(t)
 	stems := plan.axes[:profile.Stems]
@@ -187,6 +225,15 @@ func withBole(change func(*Bole)) Profile {
 // none, a least past the most, a most past the cap; a burl of no width
 // or as wide as its stem. A profile with no bole stands upright with no
 // burls.
+//
+//	tests: weeping
+//	behaviour: a bole that cannot stand is refused
+//	ft:id=manufacture.weeping.a_bole_that_cannot_stand_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoleThatCannotStandIsRefused(t *testing.T) {
 	for name, change := range map[string]func(*Bole){
 		"leans back":      func(b *Bole) { b.Lean = -.1 },

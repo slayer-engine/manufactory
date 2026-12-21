@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package skeleton
 
 import (
@@ -27,6 +29,16 @@ func testArm(test *testing.T) *Skeleton {
 	return bones
 }
 
+// TestTheRestPoseMovesNothing
+//
+//	tests: skeleton
+//	behaviour: the rest pose moves nothing
+//	ft:id=bioforms.skeleton.skeleton.the_rest_pose_moves_nothing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheRestPoseMovesNothing(test *testing.T) {
 	bones := testArm(test)
 	for _, frame := range bones.Frames(Pose{}) {
@@ -37,6 +49,16 @@ func TestTheRestPoseMovesNothing(test *testing.T) {
 	}
 }
 
+// TestATurnMovesTheChildAndNotTheParent
+//
+//	tests: skeleton
+//	behaviour: a turn moves the child and not the parent
+//	ft:id=bioforms.skeleton.skeleton.a_turn_moves_the_child_and_not_the_parent
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATurnMovesTheChildAndNotTheParent(test *testing.T) {
 	bones := testArm(test)
 	turn := NewTurn(maths.V(0, 0, 1), math.Pi/2)
@@ -51,6 +73,16 @@ func TestATurnMovesTheChildAndNotTheParent(test *testing.T) {
 	}
 }
 
+// TestAParentsTurnCarriesTheChild
+//
+//	tests: skeleton
+//	behaviour: a parents turn carries the child
+//	ft:id=bioforms.skeleton.skeleton.a_parents_turn_carries_the_child
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAParentsTurnCarriesTheChild(test *testing.T) {
 	bones := testArm(test)
 	turn := NewTurn(maths.V(0, 0, 1), math.Pi/2)
@@ -61,6 +93,16 @@ func TestAParentsTurnCarriesTheChild(test *testing.T) {
 	}
 }
 
+// TestATurnKeepsABonesLength
+//
+//	tests: skeleton
+//	behaviour: a turn keeps a bones length
+//	ft:id=bioforms.skeleton.skeleton.a_turn_keeps_a_bones_length
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATurnKeepsABonesLength(test *testing.T) {
 	bones := testArm(test)
 	upperTurn := NewTurn(maths.V(1, 2, 3), .7)
@@ -74,6 +116,16 @@ func TestATurnKeepsABonesLength(test *testing.T) {
 	}
 }
 
+// TestCarryBlendsByWeight
+//
+//	tests: skeleton
+//	behaviour: carry blends by weight
+//	ft:id=bioforms.skeleton.skeleton.carry_blends_by_weight
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCarryBlendsByWeight(test *testing.T) {
 	bones := testArm(test)
 	turn := NewTurn(maths.V(0, 0, 1), math.Pi/2)
@@ -90,6 +142,16 @@ func TestCarryBlendsByWeight(test *testing.T) {
 	}
 }
 
+// TestAColumnNamesAndCountsItsVertebrae
+//
+//	tests: skeleton
+//	behaviour: a column names and counts its vertebrae
+//	ft:id=bioforms.skeleton.skeleton.a_column_names_and_counts_its_vertebrae
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAColumnNamesAndCountsItsVertebrae(test *testing.T) {
 	bones := New()
 	path := func(share float64) (maths.Vec, float64) {
@@ -115,6 +177,16 @@ func TestAColumnNamesAndCountsItsVertebrae(test *testing.T) {
 	}
 }
 
+// TestAHandHasItsDigitsBones
+//
+//	tests: skeleton
+//	behaviour: a hand has its digits bones
+//	ft:id=bioforms.skeleton.skeleton.a_hand_has_its_digits_bones
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHandHasItsDigitsBones(test *testing.T) {
 	bones := New()
 	hand := NewHand(maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0),
@@ -134,6 +206,16 @@ func TestAHandHasItsDigitsBones(test *testing.T) {
 	}
 }
 
+// TestEachBoneIsDrawnClosed
+//
+//	tests: skeleton
+//	behaviour: each bone is drawn closed
+//	ft:id=bioforms.skeleton.skeleton.each_bone_is_drawn_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachBoneIsDrawnClosed(test *testing.T) {
 	bones := testArm(test)
 	points, faces := bones.Mesh(bones.Frames(Pose{}))
@@ -148,6 +230,16 @@ func TestEachBoneIsDrawnClosed(test *testing.T) {
 
 // Anti-tests: what a skeleton refuses.
 
+// TestABoneOfNoLengthIsRefused
+//
+//	tests: skeleton
+//	behaviour: a bone of no length is refused
+//	ft:id=bioforms.skeleton.skeleton.a_bone_of_no_length_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoneOfNoLengthIsRefused(test *testing.T) {
 	err := New().Add("a", "", maths.V(1, 1, 1), maths.V(1, 1, 1), .1, .1)
 	if !errors.Is(err, errShortBone) {
@@ -155,6 +247,16 @@ func TestABoneOfNoLengthIsRefused(test *testing.T) {
 	}
 }
 
+// TestABoneOfNoThicknessIsRefused
+//
+//	tests: skeleton
+//	behaviour: a bone of no thickness is refused
+//	ft:id=bioforms.skeleton.skeleton.a_bone_of_no_thickness_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoneOfNoThicknessIsRefused(test *testing.T) {
 	err := New().Add("a", "", maths.V(0, 0, 0), maths.V(1, 0, 0), 0, .1)
 	if !errors.Is(err, errThickness) {
@@ -162,6 +264,16 @@ func TestABoneOfNoThicknessIsRefused(test *testing.T) {
 	}
 }
 
+// TestAMissingParentIsRefused
+//
+//	tests: skeleton
+//	behaviour: a missing parent is refused
+//	ft:id=bioforms.skeleton.skeleton.a_missing_parent_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAMissingParentIsRefused(test *testing.T) {
 	err := New().Add("a", "b", maths.V(0, 0, 0), maths.V(1, 0, 0), .1, .1)
 	if !errors.Is(err, errNoParent) {
@@ -169,6 +281,16 @@ func TestAMissingParentIsRefused(test *testing.T) {
 	}
 }
 
+// TestANameUsedTwiceIsRefused
+//
+//	tests: skeleton
+//	behaviour: a name used twice is refused
+//	ft:id=bioforms.skeleton.skeleton.a_name_used_twice_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestANameUsedTwiceIsRefused(test *testing.T) {
 	bones := testArm(test)
 	err := bones.Add("lower", "", maths.V(0, 0, 0), maths.V(1, 0, 0), .1, .1)
@@ -177,6 +299,16 @@ func TestANameUsedTwiceIsRefused(test *testing.T) {
 	}
 }
 
+// TestAnEmptyRegionIsRefused
+//
+//	tests: skeleton
+//	behaviour: an empty region is refused
+//	ft:id=bioforms.skeleton.skeleton.an_empty_region_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEmptyRegionIsRefused(test *testing.T) {
 	path := func(float64) (maths.Vec, float64) { return maths.Vec{}, .1 }
 	err := New().Column("", []Region{NewRegion("L", 0, 1, 1)}, path)
@@ -188,6 +320,16 @@ func TestAnEmptyRegionIsRefused(test *testing.T) {
 	}
 }
 
+// TestADigitWithNoBonesIsRefused
+//
+//	tests: skeleton
+//	behaviour: a digit with no bones is refused
+//	ft:id=bioforms.skeleton.skeleton.a_digit_with_no_bones_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADigitWithNoBonesIsRefused(test *testing.T) {
 	hand := NewHand(maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0),
 		.05).Arm(.2, .2, .05).Digit(0, 0)

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"testing"
 )
 
+// TestGatherRetainsPrescribedPhysicalExtentBeyondItsDisplayHull
+//
+//	tests: assembly_gather_extent_contracts
+//	behaviour: gather retains prescribed physical extent beyond its display hull
+//	ft:id=manufacture.assembly_gather_extent_contracts.gather_retains_prescribed_physical_extent_beyond_its_display_hull
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGatherRetainsPrescribedPhysicalExtentBeyondItsDisplayHull(t *testing.T) {
 	display := maths.Box{Min: maths.V(-1, 0, -1), Max: maths.V(1, 2, 1)}
 	physical := maths.Box{Min: maths.V(-2, -1, -2), Max: maths.V(2, 3, 2)}

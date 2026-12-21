@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/janearc/celestial/measure"
 )
 
+// TestOpticalRecipeAcceptsItsExactDimensionAndPointingEdges
+//
+//	tests: assembly_optical_domain_contracts
+//	behaviour: optical recipe accepts its exact dimension and pointing edges
+//	ft:id=manufacture.assembly_optical_domain_contracts.optical_recipe_accepts_its_exact_dimension_and_pointing_edges
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOpticalRecipeAcceptsItsExactDimensionAndPointingEdges(t *testing.T) {
 	for _, opening := range []float64{5, 90} {
 		for _, altitude := range []float64{0, 90} {
@@ -31,6 +43,16 @@ func TestOpticalRecipeAcceptsItsExactDimensionAndPointingEdges(t *testing.T) {
 	}
 }
 
+// TestOpticalRecipeRejectsEveryIndependentInvalidDimension
+//
+//	tests: assembly_optical_domain_contracts
+//	behaviour: optical recipe rejects every independent invalid dimension
+//	ft:id=manufacture.assembly_optical_domain_contracts.optical_recipe_rejects_every_independent_invalid_dimension
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOpticalRecipeRejectsEveryIndependentInvalidDimension(t *testing.T) {
 	for _, value := range []float64{0, -math.SmallestNonzeroFloat64, math.NaN(), math.Inf(1), math.Inf(-1)} {
 		for _, field := range []string{"diameter", "aperture"} {

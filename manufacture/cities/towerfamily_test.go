@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -9,6 +11,16 @@ import (
 // irregularity with a few features pinned, and these tests say that the
 // one generator can make each family.
 
+// TestTheGeneratorMakesATransamericaATaperToASpire
+//
+//	tests: towerfamily
+//	behaviour: the generator makes a transamerica a taper to a spire
+//	ft:id=manufacture.towerfamily.the_generator_makes_a_transamerica_a_taper_to_a_spire
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGeneratorMakesATransamericaATaperToASpire(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 1, Pins{Plan: planRectangle, Shafts: 1,
@@ -31,6 +43,16 @@ func TestTheGeneratorMakesATransamericaATaperToASpire(t *testing.T) {
 	}
 }
 
+// TestTheGeneratorMakesAPetronasTwoStarsStepsAndASkybridge
+//
+//	tests: towerfamily
+//	behaviour: the generator makes a petronas two stars steps and a skybridge
+//	ft:id=manufacture.towerfamily.the_generator_makes_a_petronas_two_stars_steps_and_a_skybridge
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGeneratorMakesAPetronasTwoStarsStepsAndASkybridge(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 1, Pins{Plan: planStar, Shafts: 2,
@@ -61,6 +83,16 @@ func TestTheGeneratorMakesAPetronasTwoStarsStepsAndASkybridge(t *testing.T) {
 	}
 }
 
+// TestTheGeneratorMakesABurjAYWithItsWingsSteppingBackInTurn
+//
+//	tests: towerfamily
+//	behaviour: the generator makes a burj ay with its wings stepping back in turn
+//	ft:id=manufacture.towerfamily.the_generator_makes_a_burj_ay_with_its_wings_stepping_back_in_turn
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGeneratorMakesABurjAYWithItsWingsSteppingBackInTurn(t *testing.T) {
 	spiralled := 0
 	for seed := range Seed(6) {
@@ -83,6 +115,16 @@ func TestTheGeneratorMakesABurjAYWithItsWingsSteppingBackInTurn(t *testing.T) {
 	}
 }
 
+// TestTheGeneratorMakesAMarinaBayThreeSlabsAndADeckAcrossTheirTops
+//
+//	tests: towerfamily
+//	behaviour: the generator makes a marina bay three slabs and a deck across their tops
+//	ft:id=manufacture.towerfamily.the_generator_makes_a_marina_bay_three_slabs_and_a_deck_across_their_tops
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGeneratorMakesAMarinaBayThreeSlabsAndADeckAcrossTheirTops(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 1, Pins{Plan: planRectangle, Shafts: 3,

@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestJIMORegisteredDetailedAndBounded
+//
+//	tests: jimo
+//	behaviour: jimo registered detailed and bounded
+//	ft:id=manufacture.jimo.jimo_registered_detailed_and_bounded
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestJIMORegisteredDetailedAndBounded(t *testing.T) {
 	row, err := kindNamed("jimo")
 	if err != nil {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestRotatingThrowKinematicClosureAndBounds
+//
+//	tests: v_engine_throw
+//	behaviour: rotating throw kinematic closure and bounds
+//	ft:id=manufacture.v_engine_throw.rotating_throw_kinematic_closure_and_bounds
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRotatingThrowKinematicClosureAndBounds(t *testing.T) {
 	one, err := NewVEngineThrow(wideV12Spec)
 	if err != nil {

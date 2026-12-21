@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package primates
 
 import (
@@ -19,6 +21,15 @@ func proportionNames() []string {
 
 // TestProportionRangeGivesTheDeclaredRange pins two ranges the rash
 // body-ratio contract reads.
+//
+//	tests: human_proportion_range
+//	behaviour: proportion range gives the declared range
+//	ft:id=manufacture.human_proportion_range.proportion_range_gives_the_declared_range
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestProportionRangeGivesTheDeclaredRange(t *testing.T) {
 	low, high, found := ProportionRange("shoulder breadth")
 	if !found || low != .91 || high != 1.10 {
@@ -33,6 +44,15 @@ func TestProportionRangeGivesTheDeclaredRange(t *testing.T) {
 // TestProportionRangeKnowsEveryName is the anti-test of the one that
 // pins two: every name the table holds is found, and one name not in it
 // is not.
+//
+//	tests: human_proportion_range
+//	behaviour: proportion range knows every name
+//	ft:id=manufacture.human_proportion_range.proportion_range_knows_every_name
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestProportionRangeKnowsEveryName(t *testing.T) {
 	for _, name := range proportionNames() {
 		if _, _, found := ProportionRange(name); !found {
@@ -47,6 +67,15 @@ func TestProportionRangeKnowsEveryName(t *testing.T) {
 
 // TestProportionRangeIsCaseExact is the anti-test of the lookup: the
 // same name in capitals is not the name.
+//
+//	tests: human_proportion_range
+//	behaviour: proportion range is case exact
+//	ft:id=manufacture.human_proportion_range.proportion_range_is_case_exact
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestProportionRangeIsCaseExact(t *testing.T) {
 	if _, _, found := ProportionRange("Shoulder Breadth"); found {
 		t.Fatalf("a name in capitals was found")
@@ -56,6 +85,15 @@ func TestProportionRangeIsCaseExact(t *testing.T) {
 // TestProportionRangeAgreesWithResolved holds the lift to its word: the
 // range the function gives is the range resolved enforces, with the
 // message it always had.
+//
+//	tests: human_proportion_range
+//	behaviour: proportion range agrees with resolved
+//	ft:id=manufacture.human_proportion_range.proportion_range_agrees_with_resolved
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestProportionRangeAgreesWithResolved(t *testing.T) {
 	over := AdultProportions{ShoulderBreadth: 1.10 + rangeSlack}
 	_, err := over.resolved()
@@ -71,6 +109,15 @@ func TestProportionRangeAgreesWithResolved(t *testing.T) {
 
 // TestProportionRangeOrderIsKept is the anti-test of the one above: of
 // two ratios out of range, the first in the table is the one named.
+//
+//	tests: human_proportion_range
+//	behaviour: proportion range order is kept
+//	ft:id=manufacture.human_proportion_range.proportion_range_order_is_kept
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestProportionRangeOrderIsKept(t *testing.T) {
 	both := AdultProportions{
 		ShoulderBreadth: 1.10 + rangeSlack, HipBreadth: .94 - rangeSlack,
@@ -90,6 +137,15 @@ func TestProportionRangeOrderIsKept(t *testing.T) {
 
 // TestRatioFieldsAreTheTableByName says the fields and the range table
 // have the same names, so each pairs with exactly one.
+//
+//	tests: human_proportion_range
+//	behaviour: ratio fields are the table by name
+//	ft:id=manufacture.human_proportion_range.ratio_fields_are_the_table_by_name
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRatioFieldsAreTheTableByName(t *testing.T) {
 	var proportions AdultProportions
 	fields := ratioFields(&proportions)
@@ -105,6 +161,15 @@ func TestRatioFieldsAreTheTableByName(t *testing.T) {
 
 // TestAntiRatioFieldsPointAtTheirOwnField says a name gives its own
 // field and no other: setting one through its name changes only it.
+//
+//	tests: human_proportion_range
+//	behaviour: anti ratio fields point at their own field
+//	ft:id=manufacture.human_proportion_range.anti_ratio_fields_point_at_their_own_field
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAntiRatioFieldsPointAtTheirOwnField(t *testing.T) {
 	var proportions AdultProportions
 	*ratioFields(&proportions)["leg girth"] = 1.05
@@ -115,6 +180,15 @@ func TestAntiRatioFieldsPointAtTheirOwnField(t *testing.T) {
 
 // TestProportionNamesAreTheTable keeps the test's own list honest
 // against the table: nine names, none twice.
+//
+//	tests: human_proportion_range
+//	behaviour: proportion names are the table
+//	ft:id=manufacture.human_proportion_range.proportion_names_are_the_table
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestProportionNamesAreTheTable(t *testing.T) {
 	names := proportionNames()
 	if len(names) != len(proportionRanges) {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -10,6 +12,15 @@ import (
 
 // Splitting for animation must keep the exact existing inventory, including
 // the shell and Rubin's service wing; no cutaway or replacement model.
+//
+//	tests: ground_rig
+//	behaviour: ground rig preserves factory inventory
+//	ft:id=manufacture.ground_rig.ground_rig_preserves_factory_inventory
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGroundRigPreservesFactoryInventory(t *testing.T) {
 	faces := func(parts []thing.Thing) int {
 		n := 0

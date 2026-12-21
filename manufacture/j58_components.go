@@ -97,7 +97,8 @@ func (row j58Component) madeAt(from seed, detail string) (good, error) {
 	frame := row.size.lying()
 	row.draw(row.size, j58Build{assembly: assembly, place: frame})
 	if row.lit {
-		assembly.object.volumes = row.size.displayFlame(frame, 0)
+		assembly.object.volumes = row.size.displayFlame(frame, 0,
+			Afterburn{Throttle: 1}, plumeSeed(from, 0))
 	}
 	if err := assembly.shareRepeats(); err != nil {
 		return good{}, err

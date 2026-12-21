@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,15 @@ import (
 
 // TestValleyOakGeometryReference checks the eight existing recorded cases
 // without changing the separate whole-catalogue population gate.
+//
+//	tests: vegetation_reference_draw
+//	behaviour: valley oak geometry reference
+//	ft:id=manufacture.vegetation_reference_draw.valley_oak_geometry_reference
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestValleyOakGeometryReference(t *testing.T) {
 	file, err := os.Open("testdata/vegetation-reference-arm64.txt")
 	if err != nil {

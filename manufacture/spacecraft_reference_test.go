@@ -1,5 +1,7 @@
 //go:build darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -11,6 +13,15 @@ import (
 
 // TestSpacecraftAppearance holds only the three spacecraft families to
 // their authored records. Explicit capture writes a separate file for review.
+//
+//	tests: spacecraft_reference
+//	behaviour: spacecraft appearance
+//	ft:id=manufacture.spacecraft_reference.spacecraft_appearance
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;env-gated
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSpacecraftAppearance(t *testing.T) {
 	var rows strings.Builder
 	for _, name := range []string{"hubble", "space-observatory", "spitzer", "webb", "roman"} {

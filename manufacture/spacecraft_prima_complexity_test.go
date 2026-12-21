@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestPrimaComplexityReceipt
+//
+//	tests: spacecraft_prima_complexity
+//	behaviour: prima complexity receipt
+//	ft:id=manufacture.spacecraft_prima_complexity.prima_complexity_receipt
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPrimaComplexityReceipt(test *testing.T) {
 	row := spacecraft{design: "prima", aperture: measure.Metres(1.8)}
 	object, err := row.madeAt(Sow(5), "demo")

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package whales
 
 import (
@@ -11,6 +13,15 @@ import (
 )
 
 // These are the picked linear reflectances used before the profile change.
+//
+//	tests: orca_palette
+//	behaviour: orca palette keeps original values
+//	ft:id=manufacture.orca_palette.orca_palette_keeps_original_values
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaPaletteKeepsOriginalValues(t *testing.T) {
 	p, ok := Default().Get("orca")
 	if !ok {
@@ -24,6 +35,16 @@ func TestOrcaPaletteKeepsOriginalValues(t *testing.T) {
 	}
 }
 
+// TestOrcaPalettesAreIndependentOfSharedAnatomy
+//
+//	tests: orca_palette
+//	behaviour: orca palettes are independent of shared anatomy
+//	ft:id=manufacture.orca_palette.orca_palettes_are_independent_of_shared_anatomy
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaPalettesAreIndependentOfSharedAnatomy(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("black: {r: 0.016, g: 0.020, b: 0.024}"), []byte("black: {r: 0.116, g: 0.120, b: 0.124}"), 1)
 	if bytes.Equal(raw, profileRaw) {
@@ -81,6 +102,16 @@ func TestOrcaPalettesAreIndependentOfSharedAnatomy(t *testing.T) {
 	}
 }
 
+// TestOrcaPaletteAcceptsSourcedBasis
+//
+//	tests: orca_palette
+//	behaviour: orca palette accepts sourced basis
+//	ft:id=manufacture.orca_palette.orca_palette_accepts_sourced_basis
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaPaletteAcceptsSourcedBasis(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("basis: picked"), []byte("basis: read\n      source: descriptive source"), 1)
 	if bytes.Equal(raw, profileRaw) {
@@ -96,6 +127,16 @@ func TestOrcaPaletteAcceptsSourcedBasis(t *testing.T) {
 	}
 }
 
+// TestOrcaPaletteRefusesMalformedData
+//
+//	tests: orca_palette
+//	behaviour: orca palette refuses malformed data
+//	ft:id=manufacture.orca_palette.orca_palette_refuses_malformed_data
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaPaletteRefusesMalformedData(t *testing.T) {
 	for _, tc := range []struct{ from, to, field string }{
 		{"basis: picked", "basis: invented", "palette"},

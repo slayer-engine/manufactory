@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -10,6 +12,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestSpitzerHasThePublishedSolarCellInventory
+//
+//	tests: spitzer_panel
+//	behaviour: spitzer has the published solar cell inventory
+//	ft:id=manufacture.spitzer_panel.spitzer_has_the_published_solar_cell_inventory
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSpitzerHasThePublishedSolarCellInventory(t *testing.T) {
 	row, err := manufacture.KindNamed("spitzer")
 	if err != nil {
@@ -48,6 +60,15 @@ func TestSpitzerHasThePublishedSolarCellInventory(t *testing.T) {
 }
 
 // anti-test of TestSpitzerHasThePublishedSolarCellInventory
+//
+//	tests: spitzer_panel
+//	behaviour: spitzer alias has the same inventory
+//	ft:id=manufacture.spitzer_panel.spitzer_alias_has_the_same_inventory
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSpitzerAliasHasTheSameInventory(t *testing.T) {
 	var counts []int
 	for _, name := range []string{"spitzer", "space-observatory"} {

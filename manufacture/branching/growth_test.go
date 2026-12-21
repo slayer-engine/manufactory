@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package branching
 
 import (
@@ -39,6 +41,16 @@ func (a traceArrangement) At(_ Size, row, index int, from Draws) (Place, error) 
 	return Place{Space: space}, err
 }
 
+// TestGrowthKeepsDepthFirstPartsAndSeedOrder
+//
+//	tests: growth
+//	behaviour: growth keeps depth first parts and seed order
+//	ft:id=manufacture.growth.growth_keeps_depth_first_parts_and_seed_order
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGrowthKeepsDepthFirstPartsAndSeedOrder(t *testing.T) {
 	skin, err := NewSleeve([]Joint{{OfGirth: 1}, {OfGirth: .5}}, 4, 0)
 	if err != nil {

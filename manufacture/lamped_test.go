@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestATerraceAtTheDemoLevelCarriesALightForEachLampAndNoOtherLevelDoes
+//
+//	tests: lamped
+//	behaviour: a terrace at the demo level carries a light for each lamp and no other level does
+//	ft:id=manufacture.lamped.a_terrace_at_the_demo_level_carries_a_light_for_each_lamp_and_no_other_level_does
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATerraceAtTheDemoLevelCarriesALightForEachLampAndNoOtherLevelDoes(
 	t *testing.T) {
 	row := terraceRow{culture: "portofino"}

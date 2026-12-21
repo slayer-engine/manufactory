@@ -40,3 +40,25 @@ says the numbers in the rows are fiction unless a row says otherwise.
 London plane at each stage of their year (`TreeStage`, `WithStage`,
 `StagedTree`). A stage an old kind drew is that kind; the new stages'
 shares, colours and litter are authored, and `stageLooks` says each.
+
+`vehicle_warp.go` exposes Scrith Warp shapes (`warp-tube`, `warp-sweep`,
+`warp-profile`, `warp-coons`, `warp-wheel`, `combine`, `subtract`), Scrooge LOD
+(`VehicleWarpAssembly`), and spatial assessment (`AssessVehicleWarp`, built on
+`manufactory/assess` and `scrith/assess`) in YAML vehicle profiles validated by
+`vehicles/vehicle.schema.json`. See `doc/vehicle-assembly-prompts.md` and
+`doc/examples/bnr32-rear-quarter.yaml`.
+
+`gauge.go`, `gauge_print.go` and `gauge_profile.go` make gauges. `InstrumentKind`
+makes a `cluster.Instrument` a kind of its own, and a gadget assembly profile may
+hold one as a node's `instrument:`.
+
+Such a profile says `fiction: true` in place of `sources:`, writes `signals:`
+(a const, ramp, table, map, sum, wobble or lag, each by name), and may give a
+joint of kind `turn`, `slide`, `roll`, `flap` or `ball` that follows a signal
+or an attitude and takes no drive. `ReadGadgetAssemblyWithSignals` binds
+signals and attitudes from outside, and a bound one wins over a written one of
+its name.
+
+A drive's joint that gives a signal, scale or any other gauge field is refused.
+See `doc/examples/tachometer-fiction.yaml`, and `gadgets/assembly` for the
+schema.

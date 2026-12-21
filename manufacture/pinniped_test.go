@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestPinnipedProfileRefusals
+//
+//	tests: pinniped
+//	behaviour: pinniped profile refusals
+//	ft:id=manufacture.pinniped.pinniped_profile_refusals
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedProfileRefusals(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"thoracic: 15", "thoracic: null"},
@@ -35,6 +47,16 @@ func TestPinnipedProfileRefusals(t *testing.T) {
 	}
 }
 
+// TestPinnipedWalrusRefusesAnatomyThatCannotBeRendered
+//
+//	tests: pinniped
+//	behaviour: pinniped walrus refuses anatomy that cannot be rendered
+//	ft:id=manufacture.pinniped.pinniped_walrus_refuses_anatomy_that_cannot_be_rendered
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedWalrusRefusesAnatomyThatCannotBeRendered(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"thoracic: 14", "thoracic: 32"},
@@ -57,6 +79,16 @@ func TestPinnipedWalrusRefusesAnatomyThatCannotBeRendered(t *testing.T) {
 	}
 }
 
+// TestPinnipedSpeciesAndPoseSelection
+//
+//	tests: pinniped
+//	behaviour: pinniped species and pose selection
+//	ft:id=manufacture.pinniped.pinniped_species_and_pose_selection
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedSpeciesAndPoseSelection(t *testing.T) {
 	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
 	if err != nil {
@@ -95,6 +127,16 @@ func TestPinnipedSpeciesAndPoseSelection(t *testing.T) {
 	}
 }
 
+// TestPinnipedFormIsProfileData
+//
+//	tests: pinniped
+//	behaviour: pinniped form is profile data
+//	ft:id=manufacture.pinniped.pinniped_form_is_profile_data
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedFormIsProfileData(t *testing.T) {
 	raw := bytes.Replace(pinnipedProfilesRaw, []byte("kind: harbor-seal"), []byte("kind: authored-seal"), 1)
 	raw = bytes.Replace(raw, []byte("kind: walrus"), []byte("kind: authored-walrus"), 1)
@@ -124,6 +166,16 @@ func TestPinnipedFormIsProfileData(t *testing.T) {
 	}
 }
 
+// TestPinnipedEvidenceDistinguishesReadFromPicked
+//
+//	tests: pinniped
+//	behaviour: pinniped evidence distinguishes read from picked
+//	ft:id=manufacture.pinniped.pinniped_evidence_distinguishes_read_from_picked
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedEvidenceDistinguishesReadFromPicked(t *testing.T) {
 	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
 	if err != nil {
@@ -154,6 +206,16 @@ func TestPinnipedEvidenceDistinguishesReadFromPicked(t *testing.T) {
 	}
 }
 
+// TestPinnipedEvidenceRejectsMissingOrStaleClaims
+//
+//	tests: pinniped
+//	behaviour: pinniped evidence rejects missing or stale claims
+//	ft:id=manufacture.pinniped.pinniped_evidence_rejects_missing_or_stale_claims
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedEvidenceRejectsMissingOrStaleClaims(t *testing.T) {
 	base := string(pinnipedProfilesRaw)
 	const readThoracic = `thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 15}`
@@ -185,6 +247,15 @@ func TestPinnipedEvidenceRejectsMissingOrStaleClaims(t *testing.T) {
 
 // An external profile changes the actual loft, its bone holds and its face,
 // rather than merely selecting one of the built-in species by name.
+//
+//	tests: pinniped
+//	behaviour: pinniped rejects invalid loft outlines
+//	ft:id=manufacture.pinniped.pinniped_rejects_invalid_loft_outlines
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedRejectsInvalidLoftOutlines(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"length: 1.75", "length: 0"},
@@ -204,6 +275,16 @@ func TestPinnipedRejectsInvalidLoftOutlines(t *testing.T) {
 	}
 }
 
+// TestPinnipedRejectsOutlineOutsideSharedRig
+//
+//	tests: pinniped
+//	behaviour: pinniped rejects outline outside shared rig
+//	ft:id=manufacture.pinniped.pinniped_rejects_outline_outside_shared_rig
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedRejectsOutlineOutsideSharedRig(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"[.7500, .0690, .0790, .067]", "[.7500, .20, .0790, .067]"},
@@ -222,6 +303,16 @@ func TestPinnipedRejectsOutlineOutsideSharedRig(t *testing.T) {
 
 // Independent profile books retain their own production volume fields.
 
+// TestWalrusRejectsOutlineOutsideItsRig
+//
+//	tests: pinniped
+//	behaviour: walrus rejects outline outside its rig
+//	ft:id=manufacture.pinniped.walrus_rejects_outline_outside_its_rig
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusRejectsOutlineOutsideItsRig(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"[1.30, .502, .915, -.080, 2.2]", "[1.30, .75, .915, -.080, 2.2]"},

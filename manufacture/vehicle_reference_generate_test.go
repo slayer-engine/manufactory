@@ -1,5 +1,7 @@
 //go:build darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -15,6 +17,15 @@ import (
 // stage lights' are. The rows are an authored record: regenerate them
 // only when a truck's authored geometry deliberately changes, and say
 // so in the change.
+//
+//	tests: vehicle_reference_generate
+//	behaviour: write vehicle reference
+//	ft:id=manufacture.vehicle_reference_generate.write_vehicle_reference
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;env-gated
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWriteVehicleReference(t *testing.T) {
 	path := os.Getenv("VEHICLE_REFERENCE_OUT")
 	if path == "" {

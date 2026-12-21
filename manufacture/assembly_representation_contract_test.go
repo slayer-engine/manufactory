@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestEveryRepresentationPreservesTheLegacyScaffoldRefusal
+//
+//	tests: assembly_representation_contract
+//	behaviour: every representation preserves the legacy scaffold refusal
+//	ft:id=manufacture.assembly_representation_contract.every_representation_preserves_the_legacy_scaffold_refusal
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryRepresentationPreservesTheLegacyScaffoldRefusal(t *testing.T) {
 	wrong := spruceRow()
 	wrong.Lowest = [2]float64{}

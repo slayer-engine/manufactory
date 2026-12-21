@@ -1,0 +1,12 @@
+version: 1
+name: porcupine-cell-exploded
+paint: [0.08,0.085,0.095]
+trim: [0.46,0.33,0.15]
+parts:
+  # Exploded side-by-side breakdown of one Porcupine tube fixture:
+  # bolts | base plate + socket | internal machinery | clear blown glass | titanium cage
+  - name: cell/exploded
+    shape: porcupine-cell-exploded
+    start: [0.95,0.90,1.0]
+    crowding: 0.45
+    finish: dark

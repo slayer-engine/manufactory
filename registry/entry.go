@@ -93,6 +93,7 @@ type Entry struct {
 	kind       string
 	attributes Attributes
 	maker      Maker
+	whale      bool
 	crop       func() (cereals.Profile, error)
 	phenology  Phenology
 	// sort and source are set for an assembly or an engine, whose

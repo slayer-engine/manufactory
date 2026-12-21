@@ -1,0 +1,78 @@
+version: 1
+name: trieste
+paint: [0.92,0.93,0.94]
+trim: [0.72,0.18,0.14]
+mounts:
+  installation/power: {at: [0,0.0,0.0]}
+power-units:
+  - {kind: williams-f107-exhibit, count: 1}
+bays:
+  - {name: power, host-mount: installation/power, guest: williams-f107-exhibit, guest-mount: mount, min: [-0.45,-0.45,-0.65], max: [0.45,0.45,0.65], wall: 0.03, clearance: 0.01, display-scale: 0.42}
+parts:
+  # Historic 18.1 m bathyscaphe gasoline float carved via Warp profile sweep
+  # with rounded shoulders.
+  - name: hull/gasoline-float
+    shape: warp-profile
+    knots:
+      - {at: [0,0.65,-8.60], tangent: [0,0,17.20]}
+      - {at: [0,0.65,8.60], tangent: [0,0,17.20]}
+    up: [0,1,0]
+    start-profile: [1.35,1.35,0.95]
+    end-profile: [1.35,1.35,0.95]
+    combine:
+      - op: smooth-union
+        shape: warp-profile
+        knots:
+          - {at: [0,0.65,-5.80], tangent: [0,0,11.60]}
+          - {at: [0,0.65,5.80], tangent: [0,0,11.60]}
+        up: [0,1,0]
+        start-profile: [1.85,1.85,1.25]
+        end-profile: [1.85,1.85,1.25]
+        smooth-radius: 0.65
+        feature: hull/float-center
+  - name: hull/conning-tower
+    shape: box
+    at: [0,3.15,-0.25]
+    size: [1.18,1.55,1.62]
+    finish: trim
+  - name: hull/deck-walk
+    shape: box
+    at: [0,2.52,0]
+    size: [1.42,0.16,12.4]
+    finish: dark
+  # Underslung Krupp steel observation sphere.
+  - name: hull/krupp-sphere
+    shape: body
+    panels: {along: 4, around: 20}
+    finish: metal
+    sections:
+      - [-1.18,0.28,-2.05,-1.55]
+      - [-0.82,0.86,-2.63,-0.97]
+      - [0.00,1.08,-2.85,-0.75]
+      - [0.82,0.86,-2.63,-0.97]
+      - [1.18,0.28,-2.05,-1.55]
+  - name: hull/sphere-collar
+    shape: box
+    at: [0,-0.88,0]
+    size: [1.45,0.68,1.45]
+    finish: trim
+  - name: hull/viewport
+    shape: duct
+    at: [0,-1.80,-1.06]
+    size: [0.24,0.18,0.12]
+    count: 0
+    finish: dark
+  - name: hull/viewport-glass
+    shape: body
+    at: [0,-1.80,0]
+    finish: glass
+    sections:
+      - [-1.12,0.17,-0.17,0.17]
+      - [-1.06,0.17,-0.17,0.17]
+  - name: propulsion/deck-thruster
+    shape: duct
+    at: [1.35,2.78,1.15]
+    size: [0.32,0.24,0.82]
+    count: 5
+    mirror: true
+    finish: dark

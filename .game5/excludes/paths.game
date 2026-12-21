@@ -1,9 +1,3 @@
 # no need to check this; slayer excludes these same files.
 manufacture/offered_test.go
 manufacture/rows_test.go
-
-# The catalogue's pictures are compressed pixels; read as text, 118 MB of
-# them match short words and address shapes by chance. Each holds no text:
-# catalogue's TestPicturesHoldOnlyPixels refuses any chunk but a picture's
-# header, palette, transparency, pixels and end.
-catalogue/images/

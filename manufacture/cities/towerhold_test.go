@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -65,6 +67,16 @@ var heldDrawings = map[string]string{
 	"gothic quick":     "1995 parts 6e40817c26da3444",
 }
 
+// TestTheHullAndQuickLevelsAreHeldWhateverTheDemoLevelDraws
+//
+//	tests: towerhold
+//	behaviour: the hull and quick levels are held whatever the demo level draws
+//	ft:id=manufacture.towerhold.the_hull_and_quick_levels_are_held_whatever_the_demo_level_draws
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheHullAndQuickLevelsAreHeldWhateverTheDemoLevelDraws(t *testing.T) {
 	for name, pins := range heldPins() {
 		for _, level := range []Detail{"hull", "quick"} {

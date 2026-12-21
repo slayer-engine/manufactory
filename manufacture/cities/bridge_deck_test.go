@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -19,6 +21,15 @@ var lookCosines = []float64{0, 0.05, 0.25, 0.5, 0.75, 1} // picked: a spread
 // is a perfect faint mirror: the water shows on its underside and a laser
 // beam draws a sharp line across its edge. The deck of a bridge, which is
 // concrete, mirrors nothing at any look.
+//
+//	tests: bridge_deck
+//	behaviour: a bridges deck mirrors nothing at any look
+//	ft:id=manufacture.bridge_deck.a_bridges_deck_mirrors_nothing_at_any_look
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABridgesDeckMirrorsNothingAtAnyLook(t *testing.T) {
 	for seed := range Seed(deckSeeds) {
 		drawn := designOf(t, bridgeOf(t, seed, 0.5, shortSpan, 0))
@@ -40,6 +51,15 @@ func TestABridgesDeckMirrorsNothingAtAnyLook(t *testing.T) {
 
 // the anti-test of the above: the cables of a bridge are steel and do
 // mirror, so the deck's nothing is the deck's and not the check's.
+//
+//	tests: bridge_deck
+//	behaviour: a bridges cables still mirror
+//	ft:id=manufacture.bridge_deck.a_bridges_cables_still_mirror
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABridgesCablesStillMirror(t *testing.T) {
 	drawn := designOf(t, bridgeOf(t, 1, 0.5, shortSpan, 0))
 	cables := named(drawn, "cable")

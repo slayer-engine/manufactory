@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package whales
 
 import (
@@ -25,6 +27,16 @@ func orcaTestColourGap(one, two maths.Light) float64 {
 		greenBlue)
 }
 
+// TestOrcaClean05SkinRestPaintAndMotion
+//
+//	tests: orca_clean_05
+//	behaviour: orca clean05 skin rest paint and motion
+//	ft:id=manufacture.orca_clean_05.orca_clean05_skin_rest_paint_and_motion
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaClean05SkinRestPaintAndMotion(t *testing.T) {
 	at := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
 	var skins []*mesh.Mesh

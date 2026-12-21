@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cover
 
 import (
@@ -116,6 +118,15 @@ func treeOf(t *testing.T, colours []maths.Light) (Hierarchy, Looks) {
 // patch: its aggregate blocks as much ground as its plants drawn, in
 // their mean colour, within the tolerances; and every layer opened keeps
 // scrooge's contract.
+//
+//	tests: scrooge
+//	behaviour: patch keeps its plants look
+//	ft:id=manufacture.scrooge.patch_keeps_its_plants_look
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPatchKeepsItsPlantsLook(t *testing.T) {
 	tree, looks := treeOf(t, testColours(1))
 	at := scrooge.Footprint{From: maths.V(0, eyeHeight, 0), Spread: sharp}
@@ -134,6 +145,15 @@ func TestPatchKeepsItsPlantsLook(t *testing.T) {
 
 // TestPatchOfWrongColoursCaught works a hierarchy's aggregates from
 // colours twice what its plants are drawn in: the check finds it.
+//
+//	tests: scrooge
+//	behaviour: patch of wrong colours caught
+//	ft:id=manufacture.scrooge.patch_of_wrong_colours_caught
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPatchOfWrongColoursCaught(t *testing.T) {
 	tree, looks := treeOf(t, testColours(wrongBrightness))
 	at := scrooge.Footprint{From: maths.V(0, eyeHeight, 0), Spread: sharp}

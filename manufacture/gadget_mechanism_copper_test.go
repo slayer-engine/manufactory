@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,15 @@ import (
 // its neck in measured copper, scene/thing's, cited: the pot dulled, the
 // neck polished and mirroring more. The anti-test: the old copper
 // finish, still in the book for windings, is no metal.
+//
+//	tests: gadget_mechanism_copper
+//	behaviour: stills wear measured copper
+//	ft:id=manufacture.gadget_mechanism_copper.stills_wear_measured_copper
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStillsWearMeasuredCopper(t *testing.T) {
 	const file = "testdata/distillery/wash-still.yaml"
 	raw, err := os.ReadFile(file)

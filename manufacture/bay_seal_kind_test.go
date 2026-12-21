@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestBaySealKindOriginalSkinAndPlacement
+//
+//	tests: bay_seal_kind
+//	behaviour: bay seal kind original skin and placement
+//	ft:id=manufacture.bay_seal_kind.bay_seal_kind_original_skin_and_placement
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBaySealKindOriginalSkinAndPlacement(t *testing.T) {
 	kind, err := referencePinnipedKind("bay-seal")
 	if err != nil {
@@ -62,6 +74,16 @@ func TestBaySealKindOriginalSkinAndPlacement(t *testing.T) {
 	}
 }
 
+// TestBaySealExtentContainsAllStaticPieces
+//
+//	tests: bay_seal_kind
+//	behaviour: bay seal extent contains all static pieces
+//	ft:id=manufacture.bay_seal_kind.bay_seal_extent_contains_all_static_pieces
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBaySealExtentContainsAllStaticPieces(t *testing.T) {
 	kind, err := referencePinnipedKind("bay-seal")
 	if err != nil {

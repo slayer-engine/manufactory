@@ -1,0 +1,122 @@
+version: 1
+name: a-12
+paint: [0.111,0.127,0.150]
+trim: [0.076,0.091,0.115]
+mounts:
+  installation/engine-left: {at: [-4.44,0.08,11.16]}
+  installation/engine-right: {at: [4.44,0.08,11.16]}
+power-units:
+  - {kind: j58-power-unit, count: 2}
+bays:
+  - {name: engine-left, host-mount: installation/engine-left, guest: j58-power-unit, guest-mount: mount, min: [-0.78,-0.78,-2.70], max: [0.78,0.78,2.70], wall: 0.045, clearance: 0.015, display-scale: 0.72}
+  - {name: engine-right, host-mount: installation/engine-right, guest: j58-power-unit, guest-mount: mount, min: [-0.78,-0.78,-2.70], max: [0.78,0.78,2.70], wall: 0.045, clearance: 0.015, display-scale: 0.72}
+parts:
+  - name: airframe/chine-fuselage
+    shape: body
+    panels: {along: 2, around: 20}
+    sections:
+      - [-15.25,0.055,-0.021,0.026]
+      - [-14.68,0.34,-0.12,0.12]
+      - [-13.45,0.76,-0.24,0.217]
+      - [-11.82,1.09,-0.33,0.34]
+      - [-9.75,1.29,-0.405,0.43]
+      - [-7.65,1.58,-0.44,0.474]
+      - [-5.50,2.09,-0.48,0.495]
+      - [-3.25,2.90,-0.54,0.49]
+      - [-1.19,3.94,-0.57,0.47]
+      - [1.32,4.77,-0.565,0.45]
+      - [4.40,5.17,-0.51,0.41]
+      - [8.94,5.23,-0.40,0.34]
+      - [10.86,5.20,-0.32,0.29]
+      - [11.11,0.98,-0.30,0.28]
+      - [12.47,0.70,-0.25,0.24]
+      - [13.62,0.40,-0.17,0.16]
+      - [14.35,0.058,-0.032,0.032]
+  - name: airframe/nose-pitot
+    shape: box
+    at: [0,0.0,-15.35]
+    size: [0.026,0.026,0.32]
+    finish: metal
+  - name: airframe/canopy
+    shape: body
+    panels: {along: 4, around: 14}
+    finish: glass
+    sections:
+      - [-12.65,0.326,0.047,0.159]
+      - [-11.94,0.412,0.179,0.441]
+      - [-11.13,0.565,0.175,0.671]
+      - [-10.74,0.600,0.205,0.707]
+      - [-9.88,0.604,0.209,0.675]
+      - [-9.15,0.562,0.215,0.559]
+      - [-8.25,0.470,0.141,0.305]
+      - [-7.70,0.449,0.046,0.096]
+  - name: airframe/cockpit-tub
+    shape: box
+    at: [0,0.22,-10.35]
+    size: [0.76,0.24,2.40]
+    finish: dark
+  - name: airframe/instrument-glare-shield
+    shape: box
+    at: [0,0.46,-11.35]
+    size: [0.68,0.18,0.38]
+    finish: dark
+  - name: airframe/ejection-seat
+    shape: box
+    at: [0,0.36,-10.15]
+    size: [0.46,0.52,0.52]
+    finish: trim
+  - name: surfaces/outer-wing
+    shape: foil
+    panels: {along: 4, around: 12}
+    mirror: true
+    sections:
+      - [4.18,0.035,-1.48,12.46,0.29]
+      - [5.60,0.06,0.16,10.76,0.29]
+      - [7.38,0.079,2.48,7.88,0.21]
+      - [8.43,0.104,4.06,5.69,0.088]
+      - [8.57,0.12,4.72,4.39,0.048]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 4, around: 12}
+    at: [4.44,0.85,0]
+    turn-deg: [0,0,108]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,5.02,7.23,0.212]
+      - [0.98,0,6.12,6.06,0.168]
+      - [1.92,0,7.46,4.48,0.113]
+      - [2.42,0,8.38,3.26,0.053]
+  - name: propulsion/nacelle
+    shape: duct-loft
+    at: [4.44,0.08,0]
+    mirror: true
+    sections:
+      - [-1.82,0,0,0.753,0.753,0.753,0.048,0]
+      - [-1.35,0,0,0.82,0.82,0.82,0.048,0]
+      - [0.07,0,0,0.955,0.955,0.955,0.048,0]
+      - [2.07,0,0,1.015,1.015,1.015,0.048,0]
+      - [4.93,0,0,1.008,1.008,1.008,0.048,0]
+      - [7.83,0,0,0.965,0.965,0.965,0.048,0]
+      - [10.53,0,0,0.872,0.872,0.872,0.048,0]
+      - [12.32,0,0,0.738,0.738,0.738,0.048,0]
+      - [13.95,0,0,0.572,0.572,0.572,0.048,0]
+  - name: propulsion/inlet-spike
+    shape: body
+    at: [4.44,0.08,0]
+    mirror: true
+    finish: metal
+    sections:
+      - [-2.71,0.015,-0.015,0.015]
+      - [-2.38,0.12,-0.12,0.12]
+      - [-1.72,0.32,-0.32,0.32]
+      - [-1.30,0.455,-0.455,0.455]
+      - [-0.82,0.49,-0.49,0.49]
+      - [0.01,0.49,-0.49,0.49]
+  - name: propulsion/exhaust
+    shape: duct
+    at: [4.44,0.08,13.95]
+    size: [0.64,0.56,0.48]
+    count: 0
+    mirror: true
+    finish: metal

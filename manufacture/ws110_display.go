@@ -9,7 +9,19 @@ import (
 const WS110DisplayKind = "ws110a-study"
 const ws110WingSkin slot = gadgetTip + 1
 
-type ws110Display struct{ afterburner bool }
+type ws110Display struct{ afterburn Afterburn }
+
+const (
+	// ws110Exit is the radius of each of the WS-110's outlets, in
+	// metres. Authored for the display, as it always drew.
+	ws110Exit = .67
+	// ws110Reach is the length in metres of the WS-110's plumes at
+	// full throttle, as it always drew them.
+	ws110Reach = 12.5
+	// ws110Step is the phase between one outlet's plume and the next.
+	// Authored for the display, as it always drew them.
+	ws110Step = 1.7
+)
 
 type flightSection struct {
 	at, height, halfWidth, halfHeight float64
@@ -53,7 +65,7 @@ func (row ws110Display) madeAt(from seed, detail string) (good, error) {
 		{-16.8, .63, .58, .21}, {-15.6, .55, .18, .07},
 	}), maths.Local(), gadgetCover)
 	row.wings(&display)
-	row.rear(&display)
+	row.rear(&display, from)
 	if display.trouble != nil {
 		return good{}, display.trouble
 	}
@@ -158,8 +170,9 @@ func (ws110Display) wings(display *gadgetAssembly) {
 	}
 }
 
-// rear assembles the aircraft rear housing and exhaust fittings.
-func (row ws110Display) rear(display *gadgetAssembly) {
+// rear assembles the aircraft rear housing and exhaust fittings, each
+// outlet's plume with a seed of its own drawn from the display's.
+func (row ws110Display) rear(display *gadgetAssembly, from seed) {
 	display.casing(gadgetAt(0, -1.30, 8.6), gadgetHardware, 9.45, 1.60, 16.9, .45)
 	display.casing(gadgetAt(0, -.95, 17.15), gadgetBlack, 8.6, 1.82, .45, .13)
 	for _, side := range []float64{-1, 1} {
@@ -170,10 +183,13 @@ func (row ws110Display) rear(display *gadgetAssembly) {
 		centre := maths.NewSubspace(maths.V(x, -.11, 17.1), maths.Rotation(maths.XAxis, math.Pi/2), 1)
 		display.turned(centre, gadgetExhaust, j58Ring(.71, .89, 0, 1.12)...)
 		display.turned(centre, gadgetFin, j58Ring(.64, .95, .80, 1.09)...)
-		if row.afterburner {
+		if row.afterburn.lit() {
 			at := gadgetAt(0, 1.12, 0).Within(centre)
+			burn := row.afterburn.reaching(
+				ws110Reach / (afterburnDiameter * ws110Exit))
 			display.object.volumes = append(display.object.volumes,
-				displayExhaust(at, .67, .67, 12.5, float64(i)*1.7)...)
+				displayExhaust(at, ws110Exit, ws110Exit, burn,
+					float64(i)*ws110Step, plumeSeed(from, i))...)
 		}
 	}
 }

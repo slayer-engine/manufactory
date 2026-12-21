@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -38,25 +40,102 @@ var solids = []string{"spruce", "norway", "fern", "pebble", "cobble",
 // dressed in is a share of each colour of light, from zero to one, and so is
 // how much of a mirror it is. a colour is picked by eye; that it is a colour at
 // all is physics.
+//
+//	tests: kinds
+//	behaviour: every look is a share of the light
+//	ft:id=manufacture.kinds.every_look_is_a_share_of_the_light
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryLookIsAShareOfTheLight(t *testing.T) {
 	t.Parallel()
 	for _, name := range kindNames() {
+		if heavyLook(name) {
+			continue
+		}
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			for _, look := range mustMake(t, name, 1).dressed {
-				colour := look.Colour
-				for _, share := range []float64{colour.R, colour.G, colour.B,
-					look.Gloss} {
-					if share < 0 || share > 1 || math.IsNaN(share) {
-						t.Errorf("%s's %s gives back %v of the light, "+
-							"glossed %v", name, look.Name, colour, look.Gloss)
-					}
-				}
-			}
+			looksAreSharesOfTheLight(t, name)
 		})
 	}
 }
 
+// heavyLookFamilies are the opening words of the kinds that take seconds
+// each to make: the humans, the cities, the bridge and a few more. Together
+// they were 430 of this package's seconds on 2026-12-20, so their looks are
+// checked under the slow tag, in kinds_slow_test.go.
+var heavyLookFamilies = []string{"adult-human", "adult-chest", "city-",
+	"scavenged-cluster", "bridge", "porcupine-array",
+	"architeuthis-sensor-bay", "yoshino-cherry"}
+
+// heavyLook says whether a kind's looks are checked under the slow tag.
+func heavyLook(name string) bool {
+	for _, family := range heavyLookFamilies {
+		if strings.HasPrefix(name, family) {
+			return true
+		}
+	}
+	return false
+}
+
+// looksAreSharesOfTheLight makes one kind and checks each colour and gloss
+// it is dressed in.
+func looksAreSharesOfTheLight(t *testing.T, name string) {
+	t.Helper()
+	for _, look := range mustMake(t, name, 1).dressed {
+		colour := look.Colour
+		for _, share := range []float64{colour.R, colour.G, colour.B,
+			look.Gloss} {
+			if share < 0 || share > 1 || math.IsNaN(share) {
+				t.Errorf("%s's %s gives back %v of the light, "+
+					"glossed %v", name, look.Name, colour, look.Gloss)
+			}
+		}
+	}
+}
+
+// TestEveryHeavyLookFamilyNamesAKind
+//
+//	tests: heavyLook
+//	behaviour: each heavy family names at least one kind, so none is left behind by a rename
+//	ft:id=manufacture.kinds.every_heavy_look_family_names_a_kind
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	ft:no-antitest=already-negative-case
+//	added: 2026-12-21
+func TestEveryHeavyLookFamilyNamesAKind(t *testing.T) {
+	names := kindNames()
+	for _, family := range heavyLookFamilies {
+		found := false
+		for _, name := range names {
+			if strings.HasPrefix(name, family) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("no kind opens with %q", family)
+		}
+	}
+	if heavyLook("pebble") {
+		t.Error("pebble is counted heavy")
+	}
+}
+
+// TestTheSameSeedIsTheSameThingAndAnotherIsNot
+//
+//	tests: kinds
+//	behaviour: the same seed is the same thing and another is not
+//	ft:id=manufacture.kinds.the_same_seed_is_the_same_thing_and_another_is_not
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameSeedIsTheSameThingAndAnotherIsNot(t *testing.T) {
 	for _, name := range solids {
 		one, same := mustMake(t, name, 3), mustMake(t, name, 3)
@@ -101,6 +180,15 @@ func reach(t *testing.T, made good) (float64, float64, float64) {
 
 // a seed picks a thing's size from the range its kind allows, and
 // over forty seeds the picks spread across that range.
+//
+//	tests: kinds
+//	behaviour: a seed picks inside its kinds range
+//	ft:id=manufacture.kinds.a_seed_picks_inside_its_kinds_range
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASeedPicksInsideItsKindsRange(t *testing.T) {
 	sizes := map[string]span{
 		"spruce":  span{spruceRow().Tall[0], spruceRow().Tall[1]},
@@ -136,6 +224,15 @@ func TestASeedPicksInsideItsKindsRange(t *testing.T) {
 
 // a pebble is smaller than a cobble and a cobble than a boulder, with
 // no size that is two of them.
+//
+//	tests: kinds
+//	behaviour: stones are named by size
+//	ft:id=manufacture.kinds.stones_are_named_by_size
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStonesAreNamedBySize(t *testing.T) {
 	rows := stoneRows()
 	pebble, cobble, boulder := rows["pebble"].long, rows["cobble"].long,
@@ -151,6 +248,15 @@ func TestStonesAreNamedBySize(t *testing.T) {
 // inches across and 4 13/16 tall: 68.2625 and 122.2375 mm, written
 // here in millimetres and not read back from the row, so a row that
 // swapped the two would not agree with itself and pass.
+//
+//	tests: kinds
+//	behaviour: a can is a can standing or lying
+//	ft:id=manufacture.kinds.a_can_is_a_can_standing_or_lying
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACanIsACanStandingOrLying(t *testing.T) {
 	const tall, across = 0.1222375, 0.0682625
 	standing, lying := 0, 0
@@ -186,6 +292,15 @@ func TestACanIsACanStandingOrLying(t *testing.T) {
 // trunk of flat sides rests on a corner or on a flat as it is rolled,
 // so its lowest point is within a twentieth of its height of the
 // ground, and never under it.
+//
+//	tests: kinds
+//	behaviour: a log lies on the ground
+//	ft:id=manufacture.kinds.a_log_lies_on_the_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALogLiesOnTheGround(t *testing.T) {
 	for number := range uint64(20) {
 		made := mustMake(t, "log", number)
@@ -205,6 +320,16 @@ func TestALogLiesOnTheGround(t *testing.T) {
 	}
 }
 
+// TestAKindIsFoundByItsName
+//
+//	tests: kinds
+//	behaviour: a kind is found by its name
+//	ft:id=manufacture.kinds.a_kind_is_found_by_its_name
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAKindIsFoundByItsName(t *testing.T) {
 	names := kindNames()
 	for _, name := range solids {
@@ -229,6 +354,16 @@ func TestAKindIsFoundByItsName(t *testing.T) {
 	}
 }
 
+// TestMakingFromNoKindOrNoSeedIsRefused
+//
+//	tests: kinds
+//	behaviour: making from no kind or no seed is refused
+//	ft:id=manufacture.kinds.making_from_no_kind_or_no_seed_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMakingFromNoKindOrNoSeedIsRefused(t *testing.T) {
 	row, err := testKind("fern")
 	if err != nil {
@@ -247,6 +382,16 @@ func (of span) holds(number float64) bool {
 	return number >= of.least-close && number <= of.most+close
 }
 
+// TestASpanPicksFromItsLeastToItsMost
+//
+//	tests: kinds
+//	behaviour: a span picks from its least to its most
+//	ft:id=manufacture.kinds.a_span_picks_from_its_least_to_its_most
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASpanPicksFromItsLeastToItsMost(t *testing.T) {
 	of := span{least: 2, most: 6}
 	picks := map[float64]float64{0: 2, 0.5: 4, 1: 6}
@@ -270,6 +415,15 @@ func TestASpanPicksFromItsLeastToItsMost(t *testing.T) {
 // a fern's first frond and a log's first stub are the seed's too, and
 // forty seeds point them forty ways. a stone's lump holds a sprout of
 // the seed it was made from.
+//
+//	tests: kinds
+//	behaviour: a thing grows from its own seed
+//	ft:id=manufacture.kinds.a_thing_grows_from_its_own_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAThingGrowsFromItsOwnSeed(t *testing.T) {
 	for _, name := range []string{"spruce", "fern", "log"} {
 		ways := map[maths.Vec]bool{}

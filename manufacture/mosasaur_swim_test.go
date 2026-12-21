@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestMosasaurSwimSpreadsRecoveryBendAlongBlade
+//
+//	tests: mosasaur_swim
+//	behaviour: mosasaur swim spreads recovery bend along blade
+//	ft:id=manufacture.mosasaur_swim.mosasaur_swim_spreads_recovery_bend_along_blade
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurSwimSpreadsRecoveryBendAlongBlade(t *testing.T) {
 	rig, err := mosasaurRestRig()
 	if err != nil {
@@ -40,6 +52,16 @@ func TestMosasaurSwimSpreadsRecoveryBendAlongBlade(t *testing.T) {
 	}
 }
 
+// TestMosasaurSwimSeparatesInsideAndOutsideRearTrim
+//
+//	tests: mosasaur_swim
+//	behaviour: mosasaur swim separates inside and outside rear trim
+//	ft:id=manufacture.mosasaur_swim.mosasaur_swim_separates_inside_and_outside_rear_trim
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurSwimSeparatesInsideAndOutsideRearTrim(t *testing.T) {
 	rig, err := mosasaurRestRig()
 	if err != nil {
@@ -62,6 +84,16 @@ func TestMosasaurSwimSeparatesInsideAndOutsideRearTrim(t *testing.T) {
 	}
 }
 
+// TestMosasaurSwimSocketKeepsTheTrailingBladeWithItsBones
+//
+//	tests: mosasaur_swim
+//	behaviour: mosasaur swim socket keeps the trailing blade with its bones
+//	ft:id=manufacture.mosasaur_swim.mosasaur_swim_socket_keeps_the_trailing_blade_with_its_bones
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurSwimSocketKeepsTheTrailingBladeWithItsBones(t *testing.T) {
 	rig, err := mosasaurRestRig()
 	if err != nil {
@@ -87,6 +119,16 @@ func TestMosasaurSwimSocketKeepsTheTrailingBladeWithItsBones(t *testing.T) {
 	}
 }
 
+// TestMosasaurSwimFollowsThroughBehindThePaddles
+//
+//	tests: mosasaur_swim
+//	behaviour: mosasaur swim follows through behind the paddles
+//	ft:id=manufacture.mosasaur_swim.mosasaur_swim_follows_through_behind_the_paddles
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurSwimFollowsThroughBehindThePaddles(t *testing.T) {
 	pose := MosasaurSkinPose{Amplitude: .4, Stroke: MosasaurPectoralStroke}
 	const hip, fluke = -2.8, -6.4

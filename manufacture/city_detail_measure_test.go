@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -114,6 +116,15 @@ func cityBuildingFaces(family string, number uint64,
 }
 
 // BenchmarkCityDetailMeasures records the building and city face census.
+//
+//	tests: cityBuildingFaces, measureCity, cityLevelCases
+//	behaviour: logs building and city face counts across complexity levels
+//	ft:id=manufacture.city_detail.face_census
+//	ft:role=hot-path
+//	ft:inputs=seeded-rng:measuredSeeds
+//	ft:constraints=deterministic;logs-telemetry-in-loop
+//	ft:objective=none
+//	added: 2026-12-20
 func BenchmarkCityDetailMeasures(b *testing.B) {
 	for b.Loop() {
 		for _, family := range []string{"city-rowhouse", "city-apartment",

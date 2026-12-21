@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -31,6 +33,16 @@ type civicContract struct {
 	}
 }
 
+// TestCivicObservatoryKeepsClosedRoofsAndNominalObjective
+//
+//	tests: civic_observatory
+//	behaviour: civic observatory keeps closed roofs and nominal objective
+//	ft:id=manufacture.civic_observatory.civic_observatory_keeps_closed_roofs_and_nominal_objective
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCivicObservatoryKeepsClosedRoofsAndNominalObjective(test *testing.T) {
 	var data civicContract
 	if err := yamlfile.Read("civic-observatory.yaml", civicContractRaw,

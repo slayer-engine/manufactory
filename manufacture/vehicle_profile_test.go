@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,17 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestVehicleProfileStockStagesWithinBounds
+//
+//	tests: vehicle_profile
+//	behaviour: every staged vehicle part lies inside the vehicle's declared bounds
+//	ft:id=manufacture.vehicle.vehicle_profile_stock_stages_within_bounds
+//	ft:role=correctness
+//	ft:inputs=seeded-rng:1
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	ft:no-antitest=already-negative-case
+//	added: 2026-12-20
 func TestVehicleProfileStockStagesWithinBounds(t *testing.T) {
 	for name := range vehicleRows() {
 		t.Run(name, func(t *testing.T) {
@@ -45,6 +58,16 @@ func containsVehicleBounds(outer, inner maths.Box) bool {
 		inner.Max.X <= outer.Max.X+padding && inner.Max.Y <= outer.Max.Y+padding && inner.Max.Z <= outer.Max.Z+padding
 }
 
+// TestVehicleProfileMountsAndCounterRotation
+//
+//	tests: vehicle_profile
+//	behaviour: vehicle profile mounts and counter rotation
+//	ft:id=manufacture.vehicle_profile.vehicle_profile_mounts_and_counter_rotation
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVehicleProfileMountsAndCounterRotation(t *testing.T) {
 	row, err := KindNamed("ka-50")
 	if err != nil {
@@ -87,6 +110,16 @@ func TestVehicleProfileMountsAndCounterRotation(t *testing.T) {
 	}
 }
 
+// TestVehicleProfileMountsStockGadget
+//
+//	tests: vehicle_profile
+//	behaviour: vehicle profile mounts stock gadget
+//	ft:id=manufacture.vehicle_profile.vehicle_profile_mounts_stock_gadget
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVehicleProfileMountsStockGadget(t *testing.T) {
 	raw := []byte(`version: 1
 name: installation-fixture
@@ -115,6 +148,16 @@ parts:
 	t.Fatal("installed gadget lost its timed motion")
 }
 
+// TestVehicleProfileDisplayJoins
+//
+//	tests: vehicle_profile
+//	behaviour: vehicle profile display joins
+//	ft:id=manufacture.vehicle_profile.vehicle_profile_display_joins
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVehicleProfileDisplayJoins(t *testing.T) {
 	type joinWitness struct {
 		parts [2]string
@@ -162,7 +205,8 @@ func vehiclePartEnclosesPoint(t *testing.T, profile vehicleProfile, name string,
 		if item.spec.Name != name {
 			continue
 		}
-		build := &showcaseBuild{gadgetAssembly{instrumentAssembly{fine: cut{around: 24}}}}
+		build := &showcaseBuild{gadgetAssembly: gadgetAssembly{
+			instrumentAssembly{fine: cut{around: 24}}}}
 		item.draw(build)
 		if build.trouble != nil {
 			t.Fatal(build.trouble)

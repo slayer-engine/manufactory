@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package branching
 
 import (
@@ -10,6 +12,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestWhorlsPlaceAndSizeBranchesFromOrderedDraws
+//
+//	tests: whorls
+//	behaviour: whorls place and size branches from ordered draws
+//	ft:id=manufacture.whorls.whorls_place_and_size_branches_from_ordered_draws
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhorlsPlaceAndSizeBranchesFromOrderedDraws(t *testing.T) {
 	habit := Habit{Turn: measure.Radians(1), Start: .1, Top: .9, Fewest: 1,
 		Reach: .5, Girth: .2, Low: measure.Degrees(90)}
@@ -30,6 +42,16 @@ func TestWhorlsPlaceAndSizeBranchesFromOrderedDraws(t *testing.T) {
 	}
 }
 
+// TestWhorlsRejectInvalidCountsAndStem
+//
+//	tests: whorls
+//	behaviour: whorls reject invalid counts and stem
+//	ft:id=manufacture.whorls.whorls_reject_invalid_counts_and_stem
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhorlsRejectInvalidCountsAndStem(t *testing.T) {
 	habit := Habit{Start: .1, Top: .9, Fewest: 1, Reach: .5, Girth: .2}
 	if _, err := NewWhorls(0, 1, habit); !errors.Is(err, ErrWhorls) {

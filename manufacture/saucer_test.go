@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -14,6 +16,15 @@ var saucerContractRaw []byte
 
 // the saucer's cabin light is found by its name, sits inside the dome's
 // glass, above the deck, and is a red line every way.
+//
+//	tests: saucer
+//	behaviour: the larson carries a red cabin light inside its dome
+//	ft:id=manufacture.saucer.the_larson_carries_a_red_cabin_light_inside_its_dome
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLarsonCarriesARedCabinLightInsideItsDome(t *testing.T) {
 	var want struct {
 		Name    string
@@ -56,6 +67,15 @@ func TestTheLarsonCarriesARedCabinLightInsideItsDome(t *testing.T) {
 }
 
 // a light with no name is still a light, and says it has none.
+//
+//	tests: saucer
+//	behaviour: a light with no name says so
+//	ft:id=manufacture.saucer.a_light_with_no_name_says_so
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALightWithNoNameSaysSo(t *testing.T) {
 	made := mustMake(t, "campfire", 5)
 	lights, err := made.Lights(maths.Local())

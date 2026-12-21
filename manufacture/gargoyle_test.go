@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -43,6 +45,16 @@ func gargoyleKindNames(t *testing.T) []string {
 	return names
 }
 
+// TestEveryCreatureAndStoneTheDataNamesHasARowHere
+//
+//	tests: gargoyle
+//	behaviour: every creature and stone the data names has a row here
+//	ft:id=manufacture.gargoyle.every_creature_and_stone_the_data_names_has_a_row_here
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryCreatureAndStoneTheDataNamesHasARowHere(t *testing.T) {
 	creatures, _ := cities.GargoyleCreatures()
 	for _, name := range creatures {
@@ -67,6 +79,16 @@ func TestEveryCreatureAndStoneTheDataNamesHasARowHere(t *testing.T) {
 	}
 }
 
+// TestAGargoyleIsCarvedWhollyFromOneStoneAndNothingOfTheCreatureStays
+//
+//	tests: gargoyle
+//	behaviour: a gargoyle is carved wholly from one stone and nothing of the creature stays
+//	ft:id=manufacture.gargoyle.a_gargoyle_is_carved_wholly_from_one_stone_and_nothing_of_the_creature_stays
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAGargoyleIsCarvedWhollyFromOneStoneAndNothingOfTheCreatureStays(t *testing.T) {
 	for _, name := range gargoyleKindNames(t) {
 		made := mustMake(t, name, 1)
@@ -98,6 +120,16 @@ func TestAGargoyleIsCarvedWhollyFromOneStoneAndNothingOfTheCreatureStays(t *test
 	}
 }
 
+// TestTheStoneFadesToItsAverageWhereAPixelIsWiderThanItsGrain
+//
+//	tests: gargoyle
+//	behaviour: the stone fades to its average where a pixel is wider than its grain
+//	ft:id=manufacture.gargoyle.the_stone_fades_to_its_average_where_a_pixel_is_wider_than_its_grain
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheStoneFadesToItsAverageWhereAPixelIsWiderThanItsGrain(t *testing.T) {
 	for name, stone := range gargoyleStones() {
 		look := stone.look("test "+name, 1, 1)
@@ -117,6 +149,16 @@ func TestTheStoneFadesToItsAverageWhereAPixelIsWiderThanItsGrain(t *testing.T) {
 	}
 }
 
+// TestACreaturesHeldPointIsWhereItsRowHoldsIt
+//
+//	tests: gargoyle
+//	behaviour: a creatures held point is where its row holds it
+//	ft:id=manufacture.gargoyle.a_creatures_held_point_is_where_its_row_holds_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACreaturesHeldPointIsWhereItsRowHoldsIt(t *testing.T) {
 	block, err := cities.Corbel(1, "granite")
 	if err != nil {
@@ -134,6 +176,16 @@ func TestACreaturesHeldPointIsWhereItsRowHoldsIt(t *testing.T) {
 	}
 }
 
+// TestEachSpoutIsInFrontOfTheWallAndOverTheCorbelsFootAndASeedMovesIt
+//
+//	tests: gargoyle
+//	behaviour: each spout is in front of the wall and over the corbels foot and a seed moves it
+//	ft:id=manufacture.gargoyle.each_spout_is_in_front_of_the_wall_and_over_the_corbels_foot_and_a_seed_moves_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachSpoutIsInFrontOfTheWallAndOverTheCorbelsFootAndASeedMovesIt(t *testing.T) {
 	for _, name := range gargoyleKindNames(t) {
 		first, err := Spouts(name, 1)
@@ -159,6 +211,16 @@ func TestEachSpoutIsInFrontOfTheWallAndOverTheCorbelsFootAndASeedMovesIt(t *test
 	}
 }
 
+// TestACorniceHoldsItsRowOfGargoylesAlongTheWallEachWithASpout
+//
+//	tests: gargoyle
+//	behaviour: a cornice holds its row of gargoyles along the wall each with a spout
+//	ft:id=manufacture.gargoyle.a_cornice_holds_its_row_of_gargoyles_along_the_wall_each_with_a_spout
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACorniceHoldsItsRowOfGargoylesAlongTheWallEachWithASpout(t *testing.T) {
 	for _, stone := range []string{"granite", "concrete"} {
 		name := gargoyleCorniceName(stone)
@@ -179,6 +241,16 @@ func TestACorniceHoldsItsRowOfGargoylesAlongTheWallEachWithASpout(t *testing.T) 
 	}
 }
 
+// TestTheGargoylesOfACorniceAreNotFiveOfOne
+//
+//	tests: gargoyle
+//	behaviour: the gargoyles of a cornice are not five of one
+//	ft:id=manufacture.gargoyle.the_gargoyles_of_a_cornice_are_not_five_of_one
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheGargoylesOfACorniceAreNotFiveOfOne(t *testing.T) {
 	spouts, err := Spouts(gargoyleCorniceName("granite"), 1)
 	if err != nil {
@@ -193,6 +265,16 @@ func TestTheGargoylesOfACorniceAreNotFiveOfOne(t *testing.T) {
 	}
 }
 
+// TestAKindThatIsNotAGargoyleHasNoSpoutAndANoStoneKindIsRefused
+//
+//	tests: gargoyle
+//	behaviour: a kind that is not a gargoyle has no spout and a no stone kind is refused
+//	ft:id=manufacture.gargoyle.a_kind_that_is_not_a_gargoyle_has_no_spout_and_a_no_stone_kind_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAKindThatIsNotAGargoyleHasNoSpoutAndANoStoneKindIsRefused(t *testing.T) {
 	if _, err := Spouts("fern", 1); err == nil {
 		t.Error("a fern has a spout")
@@ -205,6 +287,16 @@ func TestAKindThatIsNotAGargoyleHasNoSpoutAndANoStoneKindIsRefused(t *testing.T)
 	}
 }
 
+// TestAGargoyleWantsASownSeed
+//
+//	tests: gargoyle
+//	behaviour: a gargoyle wants a sown seed
+//	ft:id=manufacture.gargoyle.a_gargoyle_wants_a_sown_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAGargoyleWantsASownSeed(t *testing.T) {
 	for _, name := range gargoyleKindNames(t) {
 		row, err := kindNamed(name)

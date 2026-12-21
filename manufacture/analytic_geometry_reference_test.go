@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestGeometryReferenceRecordsSphereRadius
+//
+//	tests: analytic_geometry_reference
+//	behaviour: geometry reference records sphere radius
+//	ft:id=manufacture.analytic_geometry_reference.geometry_reference_records_sphere_radius
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGeometryReferenceRecordsSphereRadius(t *testing.T) {
 	// Fresh shape marker -1, sphere tag 4, IEEE-754 radius 1.0, little endian.
 	want := sha256.Sum256([]byte{
@@ -27,6 +39,16 @@ func TestGeometryReferenceRecordsSphereRadius(t *testing.T) {
 	}
 }
 
+// TestGeometryReferenceRecordsTubeDimensions
+//
+//	tests: analytic_geometry_reference
+//	behaviour: geometry reference records tube dimensions
+//	ft:id=manufacture.analytic_geometry_reference.geometry_reference_records_tube_dimensions
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGeometryReferenceRecordsTubeDimensions(t *testing.T) {
 	// Fresh shape marker, tube tag, then radius 1, thickness 2, height 3.
 	want := sha256.Sum256([]byte{

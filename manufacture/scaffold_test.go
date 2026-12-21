@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -38,6 +40,16 @@ func meshesIn(members []shape.MeshMember) int {
 // lifts, and 18 in the guard rail; the rest of the steel is braces.
 const towerStanding = 7*4 + 45*20 + 18
 
+// TestAScaffoldTowerStandsItsLiftsAndBays
+//
+//	tests: scaffold
+//	behaviour: a scaffold tower stands its lifts and bays
+//	ft:id=manufacture.scaffold.a_scaffold_tower_stands_its_lifts_and_bays
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScaffoldTowerStandsItsLiftsAndBays(t *testing.T) {
 	made, err := scaffoldRow().made(sow(7))
 	if err != nil {
@@ -77,6 +89,16 @@ func TestAScaffoldTowerStandsItsLiftsAndBays(t *testing.T) {
 	}
 }
 
+// TestEveryScaffoldTubeOfALengthIsOneMesh
+//
+//	tests: scaffold
+//	behaviour: every scaffold tube of a length is one mesh
+//	ft:id=manufacture.scaffold.every_scaffold_tube_of_a_length_is_one_mesh
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryScaffoldTubeOfALengthIsOneMesh(t *testing.T) {
 	made, err := scaffoldRow().made(sow(7))
 	if err != nil {
@@ -123,6 +145,16 @@ func bracesOf(t *testing.T, number uint64) map[brace]bool {
 	return braces
 }
 
+// TestTheSeedPicksTheBracedBays
+//
+//	tests: scaffold
+//	behaviour: the seed picks the braced bays
+//	ft:id=manufacture.scaffold.the_seed_picks_the_braced_bays
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSeedPicksTheBracedBays(t *testing.T) {
 	first, again, other := bracesOf(t, 7), bracesOf(t, 7), bracesOf(t, 8)
 	if !maps.Equal(first, again) {
@@ -145,6 +177,16 @@ func within(inner, outer maths.Box) bool {
 		inner.Max.Y <= outer.Max.Y+hair && inner.Max.Z <= outer.Max.Z+hair
 }
 
+// TestAStageTowerCarriesItsGearWithinItsBox
+//
+//	tests: scaffold
+//	behaviour: a stage tower carries its gear within its box
+//	ft:id=manufacture.scaffold.a_stage_tower_carries_its_gear_within_its_box
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAStageTowerCarriesItsGearWithinItsBox(t *testing.T) {
 	made, err := stageTowerRow().made(sow(7))
 	if err != nil {
@@ -178,6 +220,16 @@ func TestAStageTowerCarriesItsGearWithinItsBox(t *testing.T) {
 	}
 }
 
+// TestAScaffoldThatCannotStandIsRefused
+//
+//	tests: scaffold
+//	behaviour: a scaffold that cannot stand is refused
+//	ft:id=manufacture.scaffold.a_scaffold_that_cannot_stand_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScaffoldThatCannotStandIsRefused(t *testing.T) {
 	if _, err := scaffoldRow().made(seed{}); err != errGood {
 		t.Fatalf("an unsown seed: got %v, want %v", err, errGood)

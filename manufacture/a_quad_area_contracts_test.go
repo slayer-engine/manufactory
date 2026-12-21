@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestQuadAreaFloorKeepsItsExactGeometricEndpoint
+//
+//	tests: a_quad_area_contracts
+//	behaviour: quad area floor keeps its exact geometric endpoint
+//	ft:id=manufacture.a_quad_area_contracts.quad_area_floor_keeps_its_exact_geometric_endpoint
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestQuadAreaFloorKeepsItsExactGeometricEndpoint(t *testing.T) {
 	// A unit-height rectangle's triangle cross-product has magnitude
 	// equal to its width. These are real positive-area inputs at either

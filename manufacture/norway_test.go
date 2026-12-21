@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,15 @@ import (
 // to a branch: from every seed it has more than twice as many needled
 // shoots as parts of branch, where a spruce has one for one. The shoots
 // are the leaf group's members; the parts are the woody scaffold.
+//
+//	tests: norway
+//	behaviour: a norway spruce is branched twice
+//	ft:id=manufacture.norway.a_norway_spruce_is_branched_twice
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestANorwaySpruceIsBranchedTwice(t *testing.T) {
 	for number := range uint64(20) {
 		made := mustMake(t, "norway", number)
@@ -30,6 +41,15 @@ func TestANorwaySpruceIsBranchedTwice(t *testing.T) {
 // The largest Norway spruce its row allows, the tallest with its whorls
 // closest, the most branches to a whorl and the most branchlets to a
 // piece, has no more faces than a made thing may: so no seed is refused.
+//
+//	tests: norway
+//	behaviour: the largest norway spruce fits
+//	ft:id=manufacture.norway.the_largest_norway_spruce_fits
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLargestNorwaySpruceFits(t *testing.T) {
 	row := norwayRow()
 	whorls := int(math.Round(row.Tall[1] / row.Between[0]))

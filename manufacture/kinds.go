@@ -209,6 +209,7 @@ func table() map[string]maker {
 	rows["yoshino-cherry-bare"] = yoshinoCherry{bare: true}
 	rows["american-elm-bare"] = americanElm{bare: true}
 	rows["basin-meadow"] = basinMeadow{}
+	rows["seagrass-meadow"] = seagrassMeadow{}
 	rows[FineTurfKind] = basinFineTurf{}
 	rows["yoshino-blossom"] = yoshinoBlossom{}
 	rows["fallen-cherry-petals"] = fallenCherryPetals{}

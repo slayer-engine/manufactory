@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/manufactory/manufacture/cities"
 )
 
+// TestAPlantedTowersTreesAreKindsTheCatalogueHasAndGrowOnTheTower
+//
+//	tests: towerskins
+//	behaviour: a planted towers trees are kinds the catalogue has and grow on the tower
+//	ft:id=manufacture.towerskins.a_planted_towers_trees_are_kinds_the_catalogue_has_and_grow_on_the_tower
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlantedTowersTreesAreKindsTheCatalogueHasAndGrowOnTheTower(
 	t *testing.T) {
 	yes := true
@@ -56,6 +68,15 @@ func TestAPlantedTowersTreesAreKindsTheCatalogueHasAndGrowOnTheTower(
 
 // TestATowerThatIsNotPlantedHoldsNoTrees is the anti-test of the planted
 // tower: the same tower, drawn and rendered, holds none.
+//
+//	tests: towerskins
+//	behaviour: a tower that is not planted holds no trees
+//	ft:id=manufacture.towerskins.a_tower_that_is_not_planted_holds_no_trees
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATowerThatIsNotPlantedHoldsNoTrees(t *testing.T) {
 	no := false
 	tower, err := cities.NewTower(3, cities.Irregularity{},

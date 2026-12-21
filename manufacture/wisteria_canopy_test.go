@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -71,6 +73,15 @@ func sprayPlaces(layout canopyLayout) []maths.Subspace {
 // Over a 30 m walk the racemes and the leaves run from end to end, with
 // no stretch of more than 30 cm along it that has none, and the racemes
 // hang at least 150 to a metre of walk.
+//
+//	tests: wisteria_canopy
+//	behaviour: wisteria canopy covers its span end to end
+//	ft:id=manufacture.wisteria_canopy.wisteria_canopy_covers_its_span_end_to_end
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWisteriaCanopyCoversItsSpanEndToEnd(t *testing.T) {
 	const most, fewestPerMetre = .3, 150
 	layout := canopyOf(t, arborCanopy).layout(Sow(7))
@@ -90,6 +101,15 @@ func TestWisteriaCanopyCoversItsSpanEndToEnd(t *testing.T) {
 
 // Every raceme hangs inside the canopy's span and under its top, and its
 // colour and shape are ones the canopy has.
+//
+//	tests: wisteria_canopy
+//	behaviour: wisteria racemes hang under the span
+//	ft:id=manufacture.wisteria_canopy.wisteria_racemes_hang_under_the_span
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWisteriaRacemesHangUnderTheSpan(t *testing.T) {
 	c := arborCanopy
 	for _, one := range canopyOf(t, c).layout(Sow(7)).racemes {
@@ -110,6 +130,15 @@ func TestWisteriaRacemesHangUnderTheSpan(t *testing.T) {
 
 // A hung canopy brings no posts; one that is not hung brings a post at
 // each trunk, and more wood for them.
+//
+//	tests: wisteria_canopy
+//	behaviour: a hung wisteria canopy brings no posts
+//	ft:id=manufacture.wisteria_canopy.a_hung_wisteria_canopy_brings_no_posts
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHungWisteriaCanopyBringsNoPosts(t *testing.T) {
 	hung, standing := smallCanopy, smallCanopy
 	hung.Hung = true
@@ -136,6 +165,15 @@ func TestAHungWisteriaCanopyBringsNoPosts(t *testing.T) {
 
 // The trunks stand at both ends of each side and as many between as the
 // canopy asks, evenly.
+//
+//	tests: wisteria_canopy
+//	behaviour: wisteria trunks stand at the ends and between
+//	ft:id=manufacture.wisteria_canopy.wisteria_trunks_stand_at_the_ends_and_between
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWisteriaTrunksStandAtTheEndsAndBetween(t *testing.T) {
 	layout := canopyOf(t, arborCanopy).layout(Sow(7))
 	if len(layout.trunks) != 2*arborCanopy.Trunks {
@@ -158,6 +196,15 @@ func TestWisteriaTrunksStandAtTheEndsAndBetween(t *testing.T) {
 
 // The same seed grows the same canopy, to the digest, and another seed
 // another.
+//
+//	tests: wisteria_canopy
+//	behaviour: wisteria canopy is the same from the same seed
+//	ft:id=manufacture.wisteria_canopy.wisteria_canopy_is_the_same_from_the_same_seed
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWisteriaCanopyIsTheSameFromTheSameSeed(t *testing.T) {
 	row, err := Wisteria(smallCanopy)
 	if err != nil {
@@ -185,6 +232,15 @@ func TestWisteriaCanopyIsTheSameFromTheSameSeed(t *testing.T) {
 
 // The longest, widest canopy keeps its racemes and its leaves under their
 // caps, spending most of each, and still covers its length.
+//
+//	tests: wisteria_canopy
+//	behaviour: wisteria canopy is capped
+//	ft:id=manufacture.wisteria_canopy.wisteria_canopy_is_capped
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWisteriaCanopyIsCapped(t *testing.T) {
 	const spent, most = .8, 1.0
 	widest := WisteriaCanopy{Length: wisteriaMostLength,
@@ -207,6 +263,15 @@ func TestWisteriaCanopyIsCapped(t *testing.T) {
 
 // A canopy is refused a span outside its least and most, and a count of
 // trunks fewer than its two ends.
+//
+//	tests: wisteria_canopy
+//	behaviour: wisteria refuses a span it cannot grow
+//	ft:id=manufacture.wisteria_canopy.wisteria_refuses_a_span_it_cannot_grow
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWisteriaRefusesASpanItCannotGrow(t *testing.T) {
 	for name, canopy := range map[string]WisteriaCanopy{
 		"no length":     {Width: 3, Height: 3},
@@ -227,6 +292,15 @@ func TestWisteriaRefusesASpanItCannotGrow(t *testing.T) {
 
 // Without a span the kind is still the one trained bay it always was, of
 // its own faces and nothing shared.
+//
+//	tests: wisteria_canopy
+//	behaviour: the one bay wisteria still grows
+//	ft:id=manufacture.wisteria_canopy.the_one_bay_wisteria_still_grows
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheOneBayWisteriaStillGrows(t *testing.T) {
 	row, err := KindNamed("japanese-wisteria")
 	if err != nil {
@@ -244,6 +318,15 @@ func TestTheOneBayWisteriaStillGrows(t *testing.T) {
 
 // The jacaranda's and the wisteria's leaves are lit by the light alone:
 // they give none of their own.
+//
+//	tests: wisteria_canopy
+//	behaviour: flowering leaves give no light of their own
+//	ft:id=manufacture.wisteria_canopy.flowering_leaves_give_no_light_of_their_own
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFloweringLeavesGiveNoLightOfTheirOwn(t *testing.T) {
 	for _, kind := range []floweringSpecimen{jacaranda, wisteria} {
 		if glow := dressedFlowering(kind).dressed[flowerLeaf].Glow; glow !=
@@ -256,6 +339,15 @@ func TestFloweringLeavesGiveNoLightOfTheirOwn(t *testing.T) {
 // An old trunk is two or three stems braided round its post, the arbor's
 // trunks some of each, and the same seed braids the same stems; each stem
 // wanders, as checkWandering says.
+//
+//	tests: wisteria_canopy
+//	behaviour: wisteria trunks wander and braid
+//	ft:id=manufacture.wisteria_canopy.wisteria_trunks_wander_and_braid
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWisteriaTrunksWanderAndBraid(t *testing.T) {
 	layout := canopyOf(t, arborCanopy).layout(Sow(11))
 	counts := map[int]int{}
@@ -284,6 +376,15 @@ const footShare = 1.5
 // anywhere over its flare, and half again as thick as at its top. Its
 // stems are one foot: at the ground every two of them overlap; and above
 // it they part, somewhere every two of them clear of each other.
+//
+//	tests: wisteria_canopy
+//	behaviour: old wisteria trunks are thickest at the foot and fused
+//	ft:id=manufacture.wisteria_canopy.old_wisteria_trunks_are_thickest_at_the_foot_and_fused
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOldWisteriaTrunksAreThickestAtTheFootAndFused(t *testing.T) {
 	layout := canopyOf(t, arborCanopy).layout(Sow(11))
 	for i, foot := range layout.trunks {
@@ -318,6 +419,15 @@ func TestOldWisteriaTrunksAreThickestAtTheFootAndFused(t *testing.T) {
 
 // Stems braided apart from the ground, as they would twine alone, do not
 // meet at their foot: the fused foot is what woodMeets finds.
+//
+//	tests: wisteria_canopy
+//	behaviour: unfused wisteria stems are apart at the foot
+//	ft:id=manufacture.wisteria_canopy.unfused_wisteria_stems_are_apart_at_the_foot
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestUnfusedWisteriaStemsAreApartAtTheFoot(t *testing.T) {
 	foot := maths.V(0, 0, 0)
 	for _, count := range []int{wisteriaLeastStems, wisteriaMostStems} {

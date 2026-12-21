@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestFireLayoutsKeepDistinctSeededSourcesInOneVolume
+//
+//	tests: fire_layout
+//	behaviour: fire layouts keep distinct seeded sources in one volume
+//	ft:id=manufacture.fire_layout.fire_layouts_keep_distinct_seeded_sources_in_one_volume
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFireLayoutsKeepDistinctSeededSourcesInOneVolume(t *testing.T) {
 	for _, layout := range []FireLayout{
 		{Pattern: "cluster", Count: 7, Radius: measure.Metres(0.8), Variation: 0.3},
@@ -65,6 +77,16 @@ func TestFireLayoutsKeepDistinctSeededSourcesInOneVolume(t *testing.T) {
 	}
 }
 
+// TestFireLayoutRejectsImpossibleOrIgnoredParameters
+//
+//	tests: fire_layout
+//	behaviour: fire layout rejects impossible or ignored parameters
+//	ft:id=manufacture.fire_layout.fire_layout_rejects_impossible_or_ignored_parameters
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFireLayoutRejectsImpossibleOrIgnoredParameters(t *testing.T) {
 	for _, layout := range []FireLayout{
 		{Pattern: "unknown", Count: 7},
@@ -84,6 +106,16 @@ func TestFireLayoutRejectsImpossibleOrIgnoredParameters(t *testing.T) {
 	}
 }
 
+// TestFireFuelRadiusAccountsForItsLayout
+//
+//	tests: fire_layout
+//	behaviour: fire fuel radius accounts for its layout
+//	ft:id=manufacture.fire_layout.fire_fuel_radius_accounts_for_its_layout
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFireFuelRadiusAccountsForItsLayout(t *testing.T) {
 	spec := burnerFixture()
 	spec.Layout = FireLayout{Pattern: "line", Count: 3, Length: measure.Metres(4)}

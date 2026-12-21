@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -30,6 +32,16 @@ func testEcosystem(t *testing.T) Ecosystem {
 		Above: math.Inf(-1), Below: math.Inf(1), Canopy: 0}
 }
 
+// TestAnEcosystemsBoxIsItsFootprintWhereItMeetsTheWindow
+//
+//	tests: ecosystem
+//	behaviour: an ecosystems box is its footprint where it meets the window
+//	ft:id=manufacture.ecosystem.an_ecosystems_box_is_its_footprint_where_it_meets_the_window
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEcosystemsBoxIsItsFootprintWhereItMeetsTheWindow(t *testing.T) {
 	box, err := testEcosystem(t).Extent()
 	if err != nil {
@@ -44,6 +56,16 @@ func TestAnEcosystemsBoxIsItsFootprintWhereItMeetsTheWindow(t *testing.T) {
 	}
 }
 
+// TestAHeightBandHoldsAnEcosystemsBoxToItAndTheCanopyStandsOver
+//
+//	tests: ecosystem
+//	behaviour: a height band holds an ecosystems box to it and the canopy stands over
+//	ft:id=manufacture.ecosystem.a_height_band_holds_an_ecosystems_box_to_it_and_the_canopy_stands_over
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHeightBandHoldsAnEcosystemsBoxToItAndTheCanopyStandsOver(t *testing.T) {
 	banded := testEcosystem(t)
 	banded.Above, banded.Below, banded.Canopy = 20, 40, 12
@@ -56,6 +78,16 @@ func TestAHeightBandHoldsAnEcosystemsBoxToItAndTheCanopyStandsOver(t *testing.T)
 	}
 }
 
+// TestAnEcosystemWithNoGroundInItsBandHasNoBox
+//
+//	tests: ecosystem
+//	behaviour: an ecosystem with no ground in its band has no box
+//	ft:id=manufacture.ecosystem.an_ecosystem_with_no_ground_in_its_band_has_no_box
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEcosystemWithNoGroundInItsBandHasNoBox(t *testing.T) {
 	high := testEcosystem(t)
 	high.Above = 500
@@ -70,6 +102,16 @@ func TestAnEcosystemWithNoGroundInItsBandHasNoBox(t *testing.T) {
 	}
 }
 
+// TestAnEcosystemChoosesItsRootsOverTheWindowWithinABudget
+//
+//	tests: ecosystem
+//	behaviour: an ecosystem chooses its roots over the window within a budget
+//	ft:id=manufacture.ecosystem.an_ecosystem_chooses_its_roots_over_the_window_within_a_budget
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnEcosystemChoosesItsRootsOverTheWindowWithinABudget(t *testing.T) {
 	selected, err := testEcosystem(t).Roots(autopopulate.Budget{Cells: 1000,
 		Candidates: 1000})

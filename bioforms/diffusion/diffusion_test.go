@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package diffusion
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/render/frame"
 )
 
+// TestLightSpreadsAcrossSkinOnly
+//
+//	tests: diffusion
+//	behaviour: light spreads across skin only
+//	ft:id=bioforms.diffusion.diffusion.light_spreads_across_skin_only
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLightSpreadsAcrossSkinOnly(t *testing.T) {
 	a, d, b := frame.New(19, 1), frame.New(19, 1), frame.New(19, 1)
 	for i := range a.Pix {
@@ -24,6 +36,16 @@ func TestLightSpreadsAcrossSkinOnly(t *testing.T) {
 	}
 }
 
+// TestDiffusionRejectsBadInputs
+//
+//	tests: diffusion
+//	behaviour: diffusion rejects bad inputs
+//	ft:id=bioforms.diffusion.diffusion.diffusion_rejects_bad_inputs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDiffusionRejectsBadInputs(t *testing.T) {
 	f := frame.New(1, 1)
 	p := Profile{Radius: [3]float64{.01, .01, .01}, Share: 1}

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pterosaurs
 
 import (
@@ -8,6 +10,15 @@ import (
 
 // TestBankedWithoutABankIsTheLoftedAnimal checks that no bank leaves every
 // part where Lofted put it.
+//
+//	tests: bank
+//	behaviour: banked without a bank is the lofted animal
+//	ft:id=manufacture.bank.banked_without_a_bank_is_the_lofted_animal
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBankedWithoutABankIsTheLoftedAnimal(t *testing.T) {
 	profile := reptiles.Profile{Scaffold: "pterosaur"}
 	plain, err := (Lofted{Plain: true}).Build(profile.Phase)
@@ -30,6 +41,15 @@ func TestBankedWithoutABankIsTheLoftedAnimal(t *testing.T) {
 
 // TestBankedTurnsEveryPart is the anti-test of the one above: a bank moves
 // the parts that stand away from the forward axis.
+//
+//	tests: bank
+//	behaviour: banked turns every part
+//	ft:id=manufacture.bank.banked_turns_every_part
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBankedTurnsEveryPart(t *testing.T) {
 	flat, err := Banked(reptiles.Profile{Scaffold: "pterosaur"}, true, false)
 	if err != nil {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package primates
 
 import (
@@ -10,6 +12,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestHumanFeatureFraming
+//
+//	tests: human_framing
+//	behaviour: human feature framing
+//	ft:id=manufacture.human_framing.human_feature_framing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestHumanFeatureFraming(t *testing.T) {
 	body, err := NewHuman(AdultHuman())
 	if err != nil {

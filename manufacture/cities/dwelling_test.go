@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -62,6 +64,16 @@ func boxReach(t *testing.T, part placedElement) (low, high maths.Vec) {
 	return low, low.Add(maths.V(box.Width, box.Height, box.Depth))
 }
 
+// TestTwoDwellingsDrawnFromDifferentSeedsDiffer
+//
+//	tests: dwelling
+//	behaviour: two dwellings drawn from different seeds differ
+//	ft:id=manufacture.dwelling.two_dwellings_drawn_from_different_seeds_differ
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTwoDwellingsDrawnFromDifferentSeedsDiffer(t *testing.T) {
 	seen := map[string]bool{}
 	for seed := range Seed(homeSeeds) {
@@ -95,6 +107,16 @@ func drawingsAgree(t *testing.T) bool {
 	return true
 }
 
+// TestTheWindowsOfOneDwellingShareTheirLights
+//
+//	tests: dwelling
+//	behaviour: the windows of one dwelling share their lights
+//	ft:id=manufacture.dwelling.the_windows_of_one_dwelling_share_their_lights
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheWindowsOfOneDwellingShareTheirLights(t *testing.T) {
 	for seed := range Seed(homeSeeds) {
 		facade := homeFacade(t, seed)
@@ -114,6 +136,16 @@ func TestTheWindowsOfOneDwellingShareTheirLights(t *testing.T) {
 	}
 }
 
+// TestEveryThingOnABalconyIsInsideItsDwelling
+//
+//	tests: dwelling
+//	behaviour: every thing on a balcony is inside its dwelling
+//	ft:id=manufacture.dwelling.every_thing_on_a_balcony_is_inside_its_dwelling
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryThingOnABalconyIsInsideItsDwelling(t *testing.T) {
 	balconies := 0
 	for seed := range Seed(homeSeeds) {
@@ -144,6 +176,16 @@ func TestEveryThingOnABalconyIsInsideItsDwelling(t *testing.T) {
 	}
 }
 
+// TestADwellingWithNoBalconyDrawsNone
+//
+//	tests: dwelling
+//	behaviour: a dwelling with no balcony draws none
+//	ft:id=manufacture.dwelling.a_dwelling_with_no_balcony_draws_none
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADwellingWithNoBalconyDrawsNone(t *testing.T) {
 	run := flat{home: &household{}, left: 1, right: 4}
 	if parts := homeFacade(t, 1).balconyOf(run); len(parts) != 0 {
@@ -151,6 +193,16 @@ func TestADwellingWithNoBalconyDrawsNone(t *testing.T) {
 	}
 }
 
+// TestTheSameSeedDrawsTheSameCondominiumAtTheDemoLevel
+//
+//	tests: dwelling
+//	behaviour: the same seed draws the same condominium at the demo level
+//	ft:id=manufacture.dwelling.the_same_seed_draws_the_same_condominium_at_the_demo_level
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameSeedDrawsTheSameCondominiumAtTheDemoLevel(t *testing.T) {
 	draw := func() []Rendered {
 		design, err := CondominiumAt(4, nil, demoLevel)
@@ -168,6 +220,16 @@ func TestTheSameSeedDrawsTheSameCondominiumAtTheDemoLevel(t *testing.T) {
 	}
 }
 
+// TestAClutteredBalconyHoldsOnlyWhatItsHouseholdKeeps
+//
+//	tests: dwelling
+//	behaviour: a cluttered balcony holds only what its household keeps
+//	ft:id=manufacture.dwelling.a_cluttered_balcony_holds_only_what_its_household_keeps
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAClutteredBalconyHoldsOnlyWhatItsHouseholdKeeps(t *testing.T) {
 	for seed := range Seed(homeSeeds) {
 		facade := homeFacade(t, seed)

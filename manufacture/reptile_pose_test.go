@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -75,6 +77,15 @@ func hasGround(parts []thing.Thing) bool {
 // TestReptileRegistryStandingPterosaurFoldsItsWings checks that a profile
 // that says standing reaches the made animal: it stands on ground with
 // its wings folded, narrower than the flying animal of the same book.
+//
+//	tests: reptile_pose
+//	behaviour: reptile registry standing pterosaur folds its wings
+//	ft:id=manufacture.reptile_pose.reptile_registry_standing_pterosaur_folds_its_wings
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReptileRegistryStandingPterosaurFoldsItsWings(t *testing.T) {
 	standing := hatzParts(t, "    standing: true\n")
 	flying := hatzParts(t, "")
@@ -90,6 +101,15 @@ func TestReptileRegistryStandingPterosaurFoldsItsWings(t *testing.T) {
 
 // TestReptileRegistryGapeMovesOnlyTheJaw checks that a gape reaches the
 // made animal and moves some of its parts, not all of them.
+//
+//	tests: reptile_pose
+//	behaviour: reptile registry gape moves only the jaw
+//	ft:id=manufacture.reptile_pose.reptile_registry_gape_moves_only_the_jaw
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReptileRegistryGapeMovesOnlyTheJaw(t *testing.T) {
 	shut := hatzParts(t, "    standing: true\n")
 	open := hatzParts(t, "    standing: true\n    gape: 0.6\n")
@@ -110,6 +130,15 @@ func TestReptileRegistryGapeMovesOnlyTheJaw(t *testing.T) {
 // TestReptileRegistryRefusesWhatCannotStandOrGape is the anti-test: a
 // gape out of range, and standing asked of a study that does not stand,
 // are refused where the book is read or the kind is chosen.
+//
+//	tests: reptile_pose
+//	behaviour: reptile registry refuses what cannot stand or gape
+//	ft:id=manufacture.reptile_pose.reptile_registry_refuses_what_cannot_stand_or_gape
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReptileRegistryRefusesWhatCannotStandOrGape(t *testing.T) {
 	for _, gape := range []string{"-0.2", "2", ".nan"} {
 		if _, err := hatzBookWith(t, "    gape: "+gape+"\n"); err == nil {

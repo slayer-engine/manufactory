@@ -1,0 +1,67 @@
+version: 1
+name: d-21
+paint: [0.08,0.08,0.09]
+trim: [0.16,0.17,0.19]
+mounts:
+  installation/engine: {at: [0,0.0,1.20]}
+power-units:
+  - {kind: j58-power-unit, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: j58-power-unit, guest-mount: mount, min: [-0.46,-0.46,-2.20], max: [0.46,0.46,2.20], wall: 0.035, clearance: 0.012, display-scale: 0.48}
+parts:
+  - name: airframe/fuselage-tube
+    shape: body
+    panels: {along: 3, around: 20}
+    sections:
+      - [-6.53,0.48,-0.48,0.48]
+      - [-5.40,0.52,-0.52,0.52]
+      - [-3.50,0.53,-0.53,0.53]
+      - [-0.73,0.54,-0.54,0.54]
+      - [2.40,0.56,-0.56,0.56]
+      - [4.80,0.58,-0.58,0.58]
+      - [5.95,0.54,-0.54,0.54]
+      - [6.53,0.38,-0.38,0.38]
+  - name: propulsion/inlet-spike
+    shape: body
+    finish: metal
+    sections:
+      - [-6.95,0.012,-0.012,0.012]
+      - [-6.65,0.11,-0.11,0.11]
+      - [-6.25,0.28,-0.28,0.28]
+      - [-5.85,0.40,-0.40,0.40]
+      - [-5.30,0.42,-0.42,0.42]
+  - name: propulsion/exhaust-plug
+    shape: body
+    finish: metal
+    sections:
+      - [5.70,0.26,-0.26,0.26]
+      - [6.25,0.16,-0.16,0.16]
+      - [6.62,0.02,-0.02,0.02]
+  - name: surfaces/chine-delta-wing
+    shape: foil
+    panels: {along: 4, around: 12}
+    mirror: true
+    sections:
+      - [0.46,0.02,-5.60,12.13,0.14]
+      - [0.85,0.01,-3.80,9.40,0.11]
+      - [1.45,0.00,-1.10,6.20,0.08]
+      - [2.20,0.00,1.65,3.30,0.06]
+      - [2.90,0.00,3.85,1.25,0.05]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 4, around: 12}
+    at: [0,0.50,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,3.45,2.95,0.06]
+      - [0.80,0,4.35,2.05,0.042]
+      - [1.58,0,5.25,1.15,0.024]
+  - name: sensors/chine-probe
+    shape: beam
+    radius: 0.014
+    mirror: true
+    finish: metal
+    points:
+      - [0.68,0.02,-4.75]
+      - [0.68,0.02,-7.05]

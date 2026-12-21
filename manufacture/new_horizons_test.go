@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestNewHorizonsRegisteredAndHasThreeSourcedParts
+//
+//	tests: new_horizons
+//	behaviour: new horizons registered and has three sourced parts
+//	ft:id=manufacture.new_horizons.new_horizons_registered_and_has_three_sourced_parts
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNewHorizonsRegisteredAndHasThreeSourcedParts(t *testing.T) {
 	row, err := kindNamed("new-horizons")
 	if err != nil {
@@ -22,6 +34,16 @@ func TestNewHorizonsRegisteredAndHasThreeSourcedParts(t *testing.T) {
 	}
 }
 
+// TestNewHorizonsVTADIsRegistered
+//
+//	tests: new_horizons
+//	behaviour: new horizons vtad is registered
+//	ft:id=manufacture.new_horizons.new_horizons_vtad_is_registered
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNewHorizonsVTADIsRegistered(t *testing.T) {
 	row, err := kindNamed("new-horizons-vtad")
 	if err != nil {

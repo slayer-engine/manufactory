@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -72,6 +74,16 @@ var wallParts = map[Skin][]string{skinGranite: {"pier", "apron"},
 	skinConcrete: {"pier", "slab edge"}, skinGothic: {"buttress", "jamb"},
 	skinCantilever: {"floor plate"}, skinCurtain: {"mullion", "plant"}}
 
+// TestNoTowerSkinButMirrorIsSmootherThanARowHousesBrick
+//
+//	tests: towersurface
+//	behaviour: no tower skin but mirror is smoother than a row houses brick
+//	ft:id=manufacture.towersurface.no_tower_skin_but_mirror_is_smoother_than_a_row_houses_brick
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoTowerSkinButMirrorIsSmootherThanARowHousesBrick(t *testing.T) {
 	least := variation(rowHouseCladding(t))
 	for skin, names := range wallParts {
@@ -82,6 +94,16 @@ func TestNoTowerSkinButMirrorIsSmootherThanARowHousesBrick(t *testing.T) {
 	}
 }
 
+// TestOnlyTheMirrorIsLeftSmoothAndItsMetalIsSeamed
+//
+//	tests: towersurface
+//	behaviour: only the mirror is left smooth and its metal is seamed
+//	ft:id=manufacture.towersurface.only_the_mirror_is_left_smooth_and_its_metal_is_seamed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnlyTheMirrorIsLeftSmoothAndItsMetalIsSeamed(t *testing.T) {
 	pins := plainPins(skinMirror)
 	drawn := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
@@ -97,6 +119,16 @@ func TestOnlyTheMirrorIsLeftSmoothAndItsMetalIsSeamed(t *testing.T) {
 	}
 }
 
+// TestStoneHasJointsAGrainAndAReliefAndConcreteHasBoardsAndPatches
+//
+//	tests: towersurface
+//	behaviour: stone has joints a grain and a relief and concrete has boards and patches
+//	ft:id=manufacture.towersurface.stone_has_joints_a_grain_and_a_relief_and_concrete_has_boards_and_patches
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStoneHasJointsAGrainAndAReliefAndConcreteHasBoardsAndPatches(
 	t *testing.T) {
 	granite := plainPins(skinGranite)
@@ -117,6 +149,16 @@ func TestStoneHasJointsAGrainAndAReliefAndConcreteHasBoardsAndPatches(
 	}
 }
 
+// TestEverySurfaceFadesToItsAverageWhenFarOffAndIsItselfUpClose
+//
+//	tests: towersurface
+//	behaviour: every surface fades to its average when far off and is itself up close
+//	ft:id=manufacture.towersurface.every_surface_fades_to_its_average_when_far_off_and_is_itself_up_close
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEverySurfaceFadesToItsAverageWhenFarOffAndIsItselfUpClose(
 	t *testing.T) {
 	look := ashlar{brick{Brick: maths.Grey(0.5), Mortar: maths.Grey(0.1),
@@ -136,6 +178,16 @@ func TestEverySurfaceFadesToItsAverageWhenFarOffAndIsItselfUpClose(
 	}
 }
 
+// TestAProductMultipliesItsSurfaceByItsGrain
+//
+//	tests: towersurface
+//	behaviour: a product multiplies its surface by its grain
+//	ft:id=manufacture.towersurface.a_product_multiplies_its_surface_by_its_grain
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAProductMultipliesItsSurfaceByItsGrain(t *testing.T) {
 	product := product{Surface: uniform{Colour: maths.RGB(0.8, 0.4, 0.2)},
 		Grain: uniform{Colour: maths.Grey(0.5)}}
@@ -148,6 +200,16 @@ func TestAProductMultipliesItsSurfaceByItsGrain(t *testing.T) {
 	}
 }
 
+// TestCyberSurfacesAreGrimedAndWetAndOthersAreNot
+//
+//	tests: towersurface
+//	behaviour: cyber surfaces are grimed and wet and others are not
+//	ft:id=manufacture.towersurface.cyber_surfaces_are_grimed_and_wet_and_others_are_not
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCyberSurfacesAreGrimedAndWetAndOthersAreNot(t *testing.T) {
 	plain := plainPins(skinConcrete)
 	cyber := plainPins(skinConcrete)

@@ -1,9 +1,21 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
 	"testing"
 )
 
+// TestCoarseTreesHaveFewerFacesAndDemoHasSeparateBlades
+//
+//	tests: complexity
+//	behaviour: coarse trees have fewer faces and demo has separate blades
+//	ft:id=manufacture.complexity.coarse_trees_have_fewer_faces_and_demo_has_separate_blades
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCoarseTreesHaveFewerFacesAndDemoHasSeparateBlades(t *testing.T) {
 	row, _ := testKind("spruce")
 	counts, leafFaces := map[string]int{}, map[string]int{}
@@ -29,6 +41,16 @@ func TestCoarseTreesHaveFewerFacesAndDemoHasSeparateBlades(t *testing.T) {
 	}
 }
 
+// TestComplexityRefusesUnknownLevelsAndUnsownSeeds
+//
+//	tests: complexity
+//	behaviour: complexity refuses unknown levels and unsown seeds
+//	ft:id=manufacture.complexity.complexity_refuses_unknown_levels_and_unsown_seeds
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestComplexityRefusesUnknownLevelsAndUnsownSeeds(t *testing.T) {
 	row, _ := testKind("spruce")
 	if _, err := MakeWithComplexity(row, Sow(1), "needlez"); err == nil {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import "testing"
@@ -6,6 +8,16 @@ import "testing"
 // in these tests, in storeys.
 const tallest = 150
 
+// TestAtFullIrregularityTheGeneratorReachesSupertallTowersWithManySegments
+//
+//	tests: towertall
+//	behaviour: at full irregularity the generator reaches supertall towers with many segments
+//	ft:id=manufacture.towertall.at_full_irregularity_the_generator_reaches_supertall_towers_with_many_segments
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAtFullIrregularityTheGeneratorReachesSupertallTowersWithManySegments(
 	t *testing.T) {
 	found := 0

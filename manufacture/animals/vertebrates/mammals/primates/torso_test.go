@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package primates
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestOneClosedNativeSurfaceAndRangeRefusals
+//
+//	tests: torso
+//	behaviour: one closed native surface and range refusals
+//	ft:id=manufacture.torso.one_closed_native_surface_and_range_refusals
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOneClosedNativeSurfaceAndRangeRefusals(t *testing.T) {
 	s := Adult()
 	if _, err := s.skinMesh(1, nil, nil, nil); err == nil {
@@ -35,6 +47,17 @@ func TestOneClosedNativeSurfaceAndRangeRefusals(t *testing.T) {
 		}
 	}
 }
+
+// TestLandmarksAndMovementOnSameRestSurface
+//
+//	tests: torso
+//	behaviour: landmarks and movement on same rest surface
+//	ft:id=manufacture.torso.landmarks_and_movement_on_same_rest_surface
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLandmarksAndMovementOnSameRestSurface(t *testing.T) {
 	s := Adult()
 	x, y := s.landmarks(s.Left)
@@ -77,6 +100,17 @@ func TestLandmarksAndMovementOnSameRestSurface(t *testing.T) {
 		t.Fatal("torso failed to carry material")
 	}
 }
+
+// TestSkinSeparatesPigmentAndRelief
+//
+//	tests: torso
+//	behaviour: skin separates pigment and relief
+//	ft:id=manufacture.torso.skin_separates_pigment_and_relief
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSkinSeparatesPigmentAndRelief(t *testing.T) {
 	s := Adult()
 	p := maths.V(.081, 1.176, .091)
@@ -99,6 +133,16 @@ func TestSkinSeparatesPigmentAndRelief(t *testing.T) {
 	}
 }
 
+// TestUndertonesPreserveLocalLuminanceAcrossPigmentRange
+//
+//	tests: torso
+//	behaviour: undertones preserve local luminance across pigment range
+//	ft:id=manufacture.torso.undertones_preserve_local_luminance_across_pigment_range
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestUndertonesPreserveLocalLuminanceAcrossPigmentRange(t *testing.T) {
 	s := Adult()
 	points := []maths.Vec{maths.V(.08, 1.177, .09), maths.V(.16, 1.337, .03), maths.V(.15, 1.27, .03), maths.V(.03, 1.03, .08)}
@@ -127,6 +171,16 @@ func TestUndertonesPreserveLocalLuminanceAcrossPigmentRange(t *testing.T) {
 	}
 }
 
+// TestAreolarReliefUsesLocalGeometryAndFadesOffPatch
+//
+//	tests: torso
+//	behaviour: areolar relief uses local geometry and fades off patch
+//	ft:id=manufacture.torso.areolar_relief_uses_local_geometry_and_fades_off_patch
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAreolarReliefUsesLocalGeometryAndFadesOffPatch(t *testing.T) {
 	centre, _ := areolarRelief(0, 0, 1)
 	edge, _ := areolarRelief(.38, 0, 1)

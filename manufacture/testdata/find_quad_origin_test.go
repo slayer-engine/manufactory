@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -34,6 +36,15 @@ func exactTriangleCrossSquared(a, b, c maths.Vec) *big.Rat {
 
 // Search actual axial-pole quads from the public optical recipe. The
 // independent rational comparison certifies the retained boundary example.
+//
+//	tests: find_quad_origin
+//	behaviour: diagnostic find quad cross origin boundary
+//	ft:id=manufacture.find_quad_origin.diagnostic_find_quad_cross_origin_boundary
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDiagnosticFindQuadCrossOriginBoundary(t *testing.T) {
 	const floor = 1e-14
 	limit := new(big.Rat).SetFloat64(floor)

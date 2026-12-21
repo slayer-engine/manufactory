@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package reptiles
 
 import (
@@ -6,6 +8,16 @@ import (
 	"testing"
 )
 
+// TestBookOwnsAuthoredSpeciesAndControls
+//
+//	tests: profiles
+//	behaviour: book owns authored species and controls
+//	ft:id=manufacture.profiles.book_owns_authored_species_and_controls
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBookOwnsAuthoredSpeciesAndControls(t *testing.T) {
 	_, raw := Embedded()
 	book, err := Read("reptiles.yaml", raw)
@@ -40,6 +52,16 @@ func TestBookOwnsAuthoredSpeciesAndControls(t *testing.T) {
 	}
 }
 
+// TestBookRejectsInvalidAndAmbiguousProfiles
+//
+//	tests: profiles
+//	behaviour: book rejects invalid and ambiguous profiles
+//	ft:id=manufacture.profiles.book_rejects_invalid_and_ambiguous_profiles
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBookRejectsInvalidAndAmbiguousProfiles(t *testing.T) {
 	_, raw := Embedded()
 	for _, mutation := range [][2]string{

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -87,6 +89,16 @@ func testWalrusConnected(points []maths.Vec, faces [][3]int) (int, int) {
 	return reached, named
 }
 
+// TestWalrusStudy
+//
+//	tests: walrus_study
+//	behaviour: walrus study
+//	ft:id=manufacture.walrus_study.walrus_study
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusStudy(t *testing.T) {
 	type pose struct{ yaw, phase float64 }
 	rest := pose{}
@@ -171,6 +183,16 @@ func checkWalrusLandmarks(t *testing.T, yaw float64, parts []thing.Thing) {
 	}
 }
 
+// TestWalrusLandmarkOffTheHideIsRefused
+//
+//	tests: walrus_study
+//	behaviour: walrus landmark off the hide is refused
+//	ft:id=manufacture.walrus_study.walrus_landmark_off_the_hide_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusLandmarkOffTheHideIsRefused(t *testing.T) {
 	outside := func(maths.Vec) float64 { return 1 }
 	if _, err := defaultWalrusRig().walrusEyeAt(outside, 1); !errors.Is(err, errWalrusLandmark) {

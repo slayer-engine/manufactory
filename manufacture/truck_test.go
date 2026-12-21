@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -9,6 +11,15 @@ import (
 // height, every matter it is made of inside that box, its tyres on the
 // ground; and it rolls on as many tyres as its axles and twins say,
 // with the HEMTT's spare besides.
+//
+//	tests: truck
+//	behaviour: every truck stands in its published size
+//	ft:id=manufacture.truck.every_truck_stands_in_its_published_size
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryTruckStandsInItsPublishedSize(t *testing.T) {
 	cases := []struct {
 		name             string
@@ -64,6 +75,15 @@ func TestEveryTruckStandsInItsPublishedSize(t *testing.T) {
 // The axles stand as far apart as published: the Unimog's 3.85 m, the
 // Tatra's 2.15, 3.66 and 1.45 m, the KAMAZ's 3.69 and 1.32, the DAF's
 // 3.8; and the HEMTT's 5.334 m between the middles of its pairs.
+//
+//	tests: truck
+//	behaviour: trucks axles stand as published
+//	ft:id=manufacture.truck.trucks_axles_stand_as_published
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTrucksAxlesStandAsPublished(t *testing.T) {
 	gaps := map[string][]float64{
 		"unimog": {3.85},
@@ -97,6 +117,15 @@ func TestTrucksAxlesStandAsPublished(t *testing.T) {
 // lowest steel is the foot of the differentials under its backbone,
 // lower than its hubs. The Unimog's axle beams are as thick as put
 // their undersides 460 mm up.
+//
+//	tests: truck
+//	behaviour: trucks stand as clear of the ground as published
+//	ft:id=manufacture.truck.trucks_stand_as_clear_of_the_ground_as_published
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTrucksStandAsClearOfTheGroundAsPublished(t *testing.T) {
 	made, err := tatraRow().made(sow(3))
 	if err != nil {
@@ -117,6 +146,15 @@ func TestTrucksStandAsClearOfTheGroundAsPublished(t *testing.T) {
 // A truck that cannot stand is refused: a seed never sown, no axles,
 // axles out of order, tyres wider than the truck, a bed lower than its
 // tyres, a cab longer than the truck, and a bonnet above the roof.
+//
+//	tests: truck
+//	behaviour: a truck that cannot stand is refused
+//	ft:id=manufacture.truck.a_truck_that_cannot_stand_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATruckThatCannotStandIsRefused(t *testing.T) {
 	if _, err := hemttRow().made(seed{}); err != errGood {
 		t.Errorf("an unsown seed: got %v, want %v", err, errGood)

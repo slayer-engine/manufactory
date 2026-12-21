@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package skeleton
 
 import (
@@ -25,6 +27,16 @@ func testCheckSkeleton(t *testing.T) *Skeleton {
 	return bones
 }
 
+// TestCheckPassesAPoseOfJointsTheSkeletonHas
+//
+//	tests: check
+//	behaviour: check passes a pose of joints the skeleton has
+//	ft:id=bioforms.skeleton.check.check_passes_a_pose_of_joints_the_skeleton_has
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCheckPassesAPoseOfJointsTheSkeletonHas(t *testing.T) {
 	bones := testCheckSkeleton(t)
 	turn := NewTurn(maths.V(0, 0, 1), .3)
@@ -38,6 +50,16 @@ func TestCheckPassesAPoseOfJointsTheSkeletonHas(t *testing.T) {
 	}
 }
 
+// TestCheckNamesEveryJointWithNoBone
+//
+//	tests: check
+//	behaviour: check names every joint with no bone
+//	ft:id=bioforms.skeleton.check.check_names_every_joint_with_no_bone
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCheckNamesEveryJointWithNoBone(t *testing.T) {
 	bones := testCheckSkeleton(t)
 	turn := NewTurn(maths.V(0, 0, 1), .3)

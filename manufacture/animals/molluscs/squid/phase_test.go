@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package squid
 
 import (
@@ -7,6 +9,15 @@ import (
 
 // TestCheckPhaseBounds takes the phases a scene may give and refuses the
 // ones that are not numbers or lie past the bound.
+//
+//	tests: phase
+//	behaviour: check phase bounds
+//	ft:id=manufacture.phase.check_phase_bounds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCheckPhaseBounds(t *testing.T) {
 	for _, phase := range []float64{0, -1.5, 3.14, maxPhase, -maxPhase} {
 		if err := CheckPhase(phase); err != nil {
@@ -24,6 +35,15 @@ func TestCheckPhaseBounds(t *testing.T) {
 // TestBookBuildRefusesWhatItDoesNotHold is the anti-test of the lookup: a
 // nil book and a book without the species both refuse, and neither makes a
 // thing.
+//
+//	tests: phase
+//	behaviour: book build refuses what it does not hold
+//	ft:id=manufacture.phase.book_build_refuses_what_it_does_not_hold
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBookBuildRefusesWhatItDoesNotHold(t *testing.T) {
 	var none *Book
 	if parts, err := none.Build("humboldt-squid", 0); err == nil || parts != nil {

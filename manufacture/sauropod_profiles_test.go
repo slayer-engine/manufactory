@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/dinosaurs/sauropods"
 )
 
+// TestSauropodAnimalBookSelectsEachProfileAndRejectsOptions
+//
+//	tests: sauropod_profiles
+//	behaviour: sauropod animal book selects each profile and rejects options
+//	ft:id=manufacture.sauropod_profiles.sauropod_animal_book_selects_each_profile_and_rejects_options
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSauropodAnimalBookSelectsEachProfileAndRejectsOptions(t *testing.T) {
 	file, raw, err := EmbeddedAnimalBook("sauropod")
 	if err != nil {
@@ -83,6 +95,16 @@ func TestSauropodAnimalBookSelectsEachProfileAndRejectsOptions(t *testing.T) {
 	}
 }
 
+// TestNamedSauropodConstructorsSelectTheirProfiles
+//
+//	tests: sauropod_profiles
+//	behaviour: named sauropod constructors select their profiles
+//	ft:id=manufacture.sauropod_profiles.named_sauropod_constructors_select_their_profiles
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNamedSauropodConstructorsSelectTheirProfiles(t *testing.T) {
 	file, raw, err := EmbeddedAnimalBook("sauropod")
 	if err != nil {

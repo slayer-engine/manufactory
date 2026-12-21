@@ -8,9 +8,23 @@ import (
 
 const A12DisplayKind = "a12-oxcart"
 
+// Oxcart constructs one A-12 oxcart display in a single call: the kind
+// is looked up and made from the seed the number sows, so a caller
+// never holds the Kind or the seed itself. The view and afterburn are
+// as JetDisplayAfterburn takes them: the empty view with the unlit
+// afterburn builds the whole cold aircraft, and a lit afterburn needs
+// the complete display.
+func Oxcart(number uint64, view string, burn Afterburn) (good, error) {
+	row, err := JetDisplayAfterburn(A12DisplayKind, view, burn)
+	if err != nil {
+		return good{}, err
+	}
+	return Make(row, Sow(number))
+}
+
 type a12Display struct {
-	afterburner bool
-	cutaway     bool
+	afterburn Afterburn
+	cutaway   bool
 }
 
 // The station rings are authored from exterior photographs for a static
@@ -74,9 +88,10 @@ func (row a12Display) madeAt(from seed, detail string) (good, error) {
 		if open {
 			a12DisplayMounts(&display, side, j58Display)
 		}
-		if row.afterburner {
+		if row.afterburn.lit() {
 			display.object.volumes = append(display.object.volumes,
-				j58Display.displayFlame(a12EngineFrame(side), 1.3*side)...)
+				j58Display.displayFlame(a12EngineFrame(side), 1.3*side,
+					row.afterburn, plumeSeed(from, int(side+1)/2))...)
 		}
 	}
 

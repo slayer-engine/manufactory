@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -49,6 +51,16 @@ func corniceWall(t *testing.T) (good, []cities.Mount, gargoyleCorniceRow) {
 	return wall, design.Mounts, row
 }
 
+// TestAMountUnderAPixelIsNotMadeAndTheWallStandsForIt
+//
+//	tests: mount_sight
+//	behaviour: a mount under a pixel is not made and the wall stands for it
+//	ft:id=manufacture.mount_sight.a_mount_under_a_pixel_is_not_made_and_the_wall_stands_for_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAMountUnderAPixelIsNotMadeAndTheWallStandsForIt(t *testing.T) {
 	wall, mounts, row := corniceWall(t)
 	made, err := row.withGargoyles(wall, mounts, sow(1), "quick",
@@ -64,6 +76,16 @@ func TestAMountUnderAPixelIsNotMadeAndTheWallStandsForIt(t *testing.T) {
 	}
 }
 
+// TestAMountOfAFewPixelsIsAPlainBlockEach
+//
+//	tests: mount_sight
+//	behaviour: a mount of a few pixels is a plain block each
+//	ft:id=manufacture.mount_sight.a_mount_of_a_few_pixels_is_a_plain_block_each
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAMountOfAFewPixelsIsAPlainBlockEach(t *testing.T) {
 	wall, mounts, row := corniceWall(t)
 	made, err := row.withGargoyles(wall, mounts, sow(1), "quick",
@@ -79,6 +101,16 @@ func TestAMountOfAFewPixelsIsAPlainBlockEach(t *testing.T) {
 	}
 }
 
+// TestAMountOfManyPixelsIsTheGargoyleWholeAsWithNoSight
+//
+//	tests: mount_sight
+//	behaviour: a mount of many pixels is the gargoyle whole as with no sight
+//	ft:id=manufacture.mount_sight.a_mount_of_many_pixels_is_the_gargoyle_whole_as_with_no_sight
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAMountOfManyPixelsIsTheGargoyleWholeAsWithNoSight(t *testing.T) {
 	wall, mounts, row := corniceWall(t)
 	near, err := row.withGargoyles(wall, mounts, sow(1), "quick",
@@ -98,6 +130,16 @@ func TestAMountOfManyPixelsIsTheGargoyleWholeAsWithNoSight(t *testing.T) {
 	}
 }
 
+// TestABlockKeepsTheBoxOfItsMountSoTheSilhouetteStays
+//
+//	tests: mount_sight
+//	behaviour: a block keeps the box of its mount so the silhouette stays
+//	ft:id=manufacture.mount_sight.a_block_keeps_the_box_of_its_mount_so_the_silhouette_stays
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABlockKeepsTheBoxOfItsMountSoTheSilhouetteStays(t *testing.T) {
 	wall, mounts, row := corniceWall(t)
 	made, err := row.withGargoyles(wall, mounts[:1], sow(1), "quick",
@@ -120,6 +162,16 @@ func TestABlockKeepsTheBoxOfItsMountSoTheSilhouetteStays(t *testing.T) {
 	}
 }
 
+// TestAGargoyleKindsBoxIsMeasuredOnceAndKept
+//
+//	tests: mount_sight
+//	behaviour: a gargoyle kinds box is measured once and kept
+//	ft:id=manufacture.mount_sight.a_gargoyle_kinds_box_is_measured_once_and_kept
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAGargoyleKindsBoxIsMeasuredOnceAndKept(t *testing.T) {
 	_, mounts, _ := corniceWall(t)
 	kind, err := kindNamed(mounts[0].Kind)
@@ -139,6 +191,16 @@ func TestAGargoyleKindsBoxIsMeasuredOnceAndKept(t *testing.T) {
 	}
 }
 
+// TestATowerOutOfViewMakesNoMountsAndOneInViewMakesThem
+//
+//	tests: mount_sight
+//	behaviour: a tower out of view makes no mounts and one in view makes them
+//	ft:id=manufacture.mount_sight.a_tower_out_of_view_makes_no_mounts_and_one_in_view_makes_them
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATowerOutOfViewMakesNoMountsAndOneInViewMakesThem(t *testing.T) {
 	yes := true
 	row := towerRow{spec: TowerSpec{Gargoyles: &yes}}
@@ -174,6 +236,16 @@ func TestATowerOutOfViewMakesNoMountsAndOneInViewMakesThem(t *testing.T) {
 	}
 }
 
+// TestWithScroogeNotAskedEveryMountIsWholeWhateverTheEye
+//
+//	tests: mount_sight
+//	behaviour: with scrooge not asked every mount is whole whatever the eye
+//	ft:id=manufacture.mount_sight.with_scrooge_not_asked_every_mount_is_whole_whatever_the_eye
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWithScroogeNotAskedEveryMountIsWholeWhateverTheEye(t *testing.T) {
 	yes := true
 	row := towerRow{spec: TowerSpec{Gargoyles: &yes}}

@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestPlantGroupsRetainSeasonAndDryFoliage
+//
+//	tests: plant_group_witness
+//	behaviour: plant groups retain season and dry foliage
+//	ft:id=manufacture.plant_group_witness.plant_groups_retain_season_and_dry_foliage
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantGroupsRetainSeasonAndDryFoliage(t *testing.T) {
 	book, err := ReadPlantProfiles("plants.yaml", plantProfilesRaw)
 	if err != nil {

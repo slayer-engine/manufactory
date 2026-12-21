@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestSquidAnimalRecipeKeepsGeometryAndBounds
+//
+//	tests: squid_kind
+//	behaviour: squid animal recipe keeps geometry and bounds
+//	ft:id=manufacture.squid_kind.squid_animal_recipe_keeps_geometry_and_bounds
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSquidAnimalRecipeKeepsGeometryAndBounds(t *testing.T) {
 	name, raw, err := EmbeddedAnimalBook("squid")
 	if err != nil {
@@ -63,6 +75,16 @@ func TestSquidAnimalRecipeKeepsGeometryAndBounds(t *testing.T) {
 	}
 }
 
+// TestSquidAnimalRecipeRefusesWrongOptions
+//
+//	tests: squid_kind
+//	behaviour: squid animal recipe refuses wrong options
+//	ft:id=manufacture.squid_kind.squid_animal_recipe_refuses_wrong_options
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSquidAnimalRecipeRefusesWrongOptions(t *testing.T) {
 	name, raw, _ := EmbeddedAnimalBook("squid")
 	book, err := ReadAnimalBook("squid", name, raw)

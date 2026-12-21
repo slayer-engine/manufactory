@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package birds
 
 import (
@@ -42,6 +44,15 @@ func birdToePieces(body *birdBody) []birdPiece {
 // TestAFrigateBirdsFoldedWingIsNotBelowItsToes is the test of the fold:
 // standing, the lowest point of the feathers and coverts of the folded
 // wing is no lower than the lowest point of the toes.
+//
+//	tests: bird_fold
+//	behaviour: a frigate birds folded wing is not below its toes
+//	ft:id=manufacture.bird_fold.a_frigate_birds_folded_wing_is_not_below_its_toes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFrigateBirdsFoldedWingIsNotBelowItsToes(t *testing.T) {
 	body := birdTestBody(t, birdFrigatebird)
 	frames := body.bones.Frames(body.standing())
@@ -57,6 +68,15 @@ func TestAFrigateBirdsFoldedWingIsNotBelowItsToes(t *testing.T) {
 // its wing. Its toes' lowest point is on the ground, y nought, to a
 // millimetre, and the lowest point of the whole bird is within a
 // centimetre of it.
+//
+//	tests: bird_fold
+//	behaviour: a frigate birds toes are on the ground
+//	ft:id=manufacture.bird_fold.a_frigate_birds_toes_are_on_the_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFrigateBirdsToesAreOnTheGround(t *testing.T) {
 	body := birdTestBody(t, birdFrigatebird)
 	frames := body.bones.Frames(body.standing())
@@ -77,6 +97,15 @@ func TestAFrigateBirdsToesAreOnTheGround(t *testing.T) {
 // frigatebird's trunk, tail and toes are where they were with the wing
 // unraised, and only its wing has moved, upward, the tip of the longest
 // primary by more than three centimetres, a little under what it hung.
+//
+//	tests: bird_fold
+//	behaviour: raising the wing does not move the rest of the bird
+//	ft:id=manufacture.bird_fold.raising_the_wing_does_not_move_the_rest_of_the_bird
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRaisingTheWingDoesNotMoveTheRestOfTheBird(t *testing.T) {
 	const gain = .03 // the tip hung .035 m below the toes; picked below that
 	body := birdTestBody(t, birdFrigatebird)
@@ -109,6 +138,15 @@ func birdHangs(body *birdBody) bool {
 // TestOnlyABirdWhoseWingWouldHangIsRaised is an anti-test. For each species
 // the wing is raised if and only if, unraised, its lowest point is below
 // the toes'. A bird whose wing clears its toes stands exactly as it did.
+//
+//	tests: bird_fold
+//	behaviour: only a bird whose wing would hang is raised
+//	ft:id=manufacture.bird_fold.only_a_bird_whose_wing_would_hang_is_raised
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnlyABirdWhoseWingWouldHangIsRaised(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		pose := body.standingRaised(0)
@@ -126,6 +164,15 @@ func TestOnlyABirdWhoseWingWouldHangIsRaised(t *testing.T) {
 // way to the test above: the frigatebird, on legs of a few centimetres,
 // has a wing that hangs below its toes without the rise, and the grey
 // heron, on a tarsus about six times as long, has one that does not.
+//
+//	tests: bird_fold
+//	behaviour: the frigate birds wing hangs unraised and the herons does not
+//	ft:id=manufacture.bird_fold.the_frigate_birds_wing_hangs_unraised_and_the_herons_does_not
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheFrigateBirdsWingHangsUnraisedAndTheHeronsDoesNot(t *testing.T) {
 	for key, want := range map[string]bool{birdFrigatebird: true,
 		"grey-heron": false} {

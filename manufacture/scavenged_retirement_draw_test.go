@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -12,6 +14,15 @@ import (
 
 // Captured from unmodified 9fabd006 on Darwin/arm64, using the actual
 // rejection loop and a PRNG initialized with the cluster stream.
+//
+//	tests: scavenged_retirement_draw
+//	behaviour: scavenged retirement keeps seeded geometry
+//	ft:id=manufacture.scavenged_retirement_draw.scavenged_retirement_keeps_seeded_geometry
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestScavengedRetirementKeepsSeededGeometry(t *testing.T) {
 	plan, err := cities.Scavenged()
 	if err != nil {

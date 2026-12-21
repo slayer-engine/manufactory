@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -18,6 +20,16 @@ func drawnBox(t *testing.T, size float64, look *thing.Material) cities.Rendered 
 	return cities.Rendered{Mesh: mesh, Material: look}
 }
 
+// TestTheYurtKindIsOneGroupOfMeshesForEachOfFourMaterials
+//
+//	tests: yurt
+//	behaviour: the yurt kind is one group of meshes for each of four materials
+//	ft:id=manufacture.yurt.the_yurt_kind_is_one_group_of_meshes_for_each_of_four_materials
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheYurtKindIsOneGroupOfMeshesForEachOfFourMaterials(t *testing.T) {
 	made := mustMake(t, "yurt", 1)
 	if got := len(made.slots()); got != 4 {
@@ -29,12 +41,32 @@ func TestTheYurtKindIsOneGroupOfMeshesForEachOfFourMaterials(t *testing.T) {
 	}
 }
 
+// TestAYurtNeedsASownSeed
+//
+//	tests: yurt
+//	behaviour: a yurt needs a sown seed
+//	ft:id=manufacture.yurt.a_yurt_needs_a_sown_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAYurtNeedsASownSeed(t *testing.T) {
 	if _, err := (yurtRow{}).made(seed{}); !errors.Is(err, errGood) {
 		t.Errorf("an unsown seed made a yurt: %v", err)
 	}
 }
 
+// TestMeshesThatCompareEqualAreShared
+//
+//	tests: yurt
+//	behaviour: meshes that compare equal are shared
+//	ft:id=manufacture.yurt.meshes_that_compare_equal_are_shared
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMeshesThatCompareEqualAreShared(t *testing.T) {
 	var meshes sharedMeshes
 	one, err := meshes.of(drawnBox(t, 1, nil).Mesh)
@@ -51,6 +83,16 @@ func TestMeshesThatCompareEqualAreShared(t *testing.T) {
 	}
 }
 
+// TestEqualMeshesOfOneMaterialAreOneSlotOfTwoMembers
+//
+//	tests: yurt
+//	behaviour: equal meshes of one material are one slot of two members
+//	ft:id=manufacture.yurt.equal_meshes_of_one_material_are_one_slot_of_two_members
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEqualMeshesOfOneMaterialAreOneSlotOfTwoMembers(t *testing.T) {
 	look := plain("felt", .5, .5, .5)
 	made, err := goodOfRendered([]cities.Rendered{drawnBox(t, 1, look),
@@ -64,6 +106,16 @@ func TestEqualMeshesOfOneMaterialAreOneSlotOfTwoMembers(t *testing.T) {
 	}
 }
 
+// TestAnythingDrawnWithoutAMaterialIsRefused
+//
+//	tests: yurt
+//	behaviour: anything drawn without a material is refused
+//	ft:id=manufacture.yurt.anything_drawn_without_a_material_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnythingDrawnWithoutAMaterialIsRefused(t *testing.T) {
 	if _, err := goodOfRendered([]cities.Rendered{drawnBox(t, 1, nil)}); !errors.Is(err, errLook) {
 		t.Errorf("a drawing with no material was made: %v", err)

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,15 @@ import (
 )
 
 // Kelp books select a species, water and stand without a public kind alias.
+//
+//	tests: kelp_profiles
+//	behaviour: kelp profiles select checked variants
+//	ft:id=manufacture.kelp_profiles.kelp_profiles_select_checked_variants
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpProfilesSelectCheckedVariants(t *testing.T) {
 	book, err := ReadKelpProfiles("kelp.yaml", kelpRaw)
 	if err != nil {
@@ -56,6 +67,16 @@ func TestKelpProfilesSelectCheckedVariants(t *testing.T) {
 	}
 }
 
+// TestKelpRetiresPublicVariantsButPreservesClusterPopulation
+//
+//	tests: kelp_profiles
+//	behaviour: kelp retires public variants but preserves cluster population
+//	ft:id=manufacture.kelp_profiles.kelp_retires_public_variants_but_preserves_cluster_population
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpRetiresPublicVariantsButPreservesClusterPopulation(t *testing.T) {
 	for _, prefix := range []string{"giant-kelp", "kelp-forest"} {
 		for _, suffix := range []string{"", "-slack", "-moderate", "-surge"} {
@@ -70,6 +91,16 @@ func TestKelpRetiresPublicVariantsButPreservesClusterPopulation(t *testing.T) {
 	}
 }
 
+// TestKelpProfilesRefuseNonfiniteWater
+//
+//	tests: kelp_profiles
+//	behaviour: kelp profiles refuse nonfinite water
+//	ft:id=manufacture.kelp_profiles.kelp_profiles_refuse_nonfinite_water
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpProfilesRefuseNonfiniteWater(t *testing.T) {
 	for _, pair := range [][2]string{
 		{"current: 0.15", "current: .inf"},
@@ -85,16 +116,26 @@ func TestKelpProfilesRefuseNonfiniteWater(t *testing.T) {
 	}
 }
 
+// TestKelpProfilesRefuseUngrowableFigures
+//
+//	tests: kelp_profiles
+//	behaviour: kelp profiles refuse ungrowable figures
+//	ft:id=manufacture.kelp_profiles.kelp_profiles_refuse_ungrowable_figures
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpProfilesRefuseUngrowableFigures(t *testing.T) {
 	for _, pair := range [][2]string{
-		{"node-spacing: {least: 0.15", "node-spacing: {least: 0"},
+		{"node-spacing: {least: 0.28", "node-spacing: {least: 0"},
 		{"segment: {least: 0.5", "segment: {least: 0"},
 		{"variants: {least: 6, most: 6", "variants: {least: 0, most: 6"},
 		{"variants: {least: 6, most: 6", "variants: {least: 6.5, most: 6.5"},
 		{"variants: {least: 6, most: 6", "variants: {least: 65, most: 65"},
 		{"depth: {least: 12, most: 12", "depth: {least: 0, most: 12"},
-		{"blade-length: {least: 0.4", "blade-length: {least: 0"},
-		{"drop: {least: 0, most: 0.8", "drop: {least: 0, most: 12"},
+		{"blade-length: {least: 0.85", "blade-length: {least: 0"},
+		{"drop: {least: 0, most: 1.4", "drop: {least: 0, most: 12"},
 	} {
 		bad := bytes.Replace(kelpRaw, []byte(pair[0]), []byte(pair[1]), 1)
 		if bytes.Equal(bad, kelpRaw) {
@@ -108,6 +149,15 @@ func TestKelpProfilesRefuseUngrowableFigures(t *testing.T) {
 
 // A book owns its checked values, including the shared mesh kit, even if the
 // caller changes its source bytes or reads a different book later.
+//
+//	tests: kelp_profiles
+//	behaviour: kelp profiles freeze their source
+//	ft:id=manufacture.kelp_profiles.kelp_profiles_freeze_their_source
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKelpProfilesFreezeTheirSource(t *testing.T) {
 	raw := bytes.Clone(kelpRaw)
 	first, err := ReadKelpProfiles("first.yaml", raw)
@@ -139,7 +189,7 @@ func TestKelpProfilesFreezeTheirSource(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wider := bytes.Replace(raw, []byte("blade-width: {least: 0.06, most: 0.12"), []byte("blade-width: {least: 0.12, most: 0.24"), 1)
+	wider := bytes.Replace(raw, []byte("blade-width: {least: 0.11, most: 0.21"), []byte("blade-width: {least: 0.22, most: 0.42"), 1)
 	if bytes.Equal(wider, raw) {
 		t.Fatal("blade width source not found")
 	}

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -27,6 +29,16 @@ func lampNames(made good) []string {
 	return names
 }
 
+// TestTheBoatsDataIsReadAndSound
+//
+//	tests: boat
+//	behaviour: the boats data is read and sound
+//	ft:id=manufacture.boat.the_boats_data_is_read_and_sound
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheBoatsDataIsReadAndSound(t *testing.T) {
 	t.Parallel()
 	if boatError != nil {
@@ -39,6 +51,16 @@ func TestTheBoatsDataIsReadAndSound(t *testing.T) {
 	}
 }
 
+// TestEveryBoatIsMadeAtEveryDetailAndMeshes
+//
+//	tests: boat
+//	behaviour: every boat is made at every detail and meshes
+//	ft:id=manufacture.boat.every_boat_is_made_at_every_detail_and_meshes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryBoatIsMadeAtEveryDetailAndMeshes(t *testing.T) {
 	t.Parallel()
 	for _, name := range boatNamesAll() {
@@ -61,6 +83,16 @@ func TestEveryBoatIsMadeAtEveryDetailAndMeshes(t *testing.T) {
 	}
 }
 
+// TestMoreDetailIsMoreFaces
+//
+//	tests: boat
+//	behaviour: more detail is more faces
+//	ft:id=manufacture.boat.more_detail_is_more_faces
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMoreDetailIsMoreFaces(t *testing.T) {
 	t.Parallel()
 	for _, name := range boatNamesAll() {
@@ -80,6 +112,16 @@ func TestMoreDetailIsMoreFaces(t *testing.T) {
 	}
 }
 
+// TestEveryFigureSaysWhereItCameFrom
+//
+//	tests: boat
+//	behaviour: every figure says where it came from
+//	ft:id=manufacture.boat.every_figure_says_where_it_came_from
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryFigureSaysWhereItCameFrom(t *testing.T) {
 	t.Parallel()
 	for name, design := range boatRead.Kinds {
@@ -105,6 +147,16 @@ func TestEveryFigureSaysWhereItCameFrom(t *testing.T) {
 	}
 }
 
+// TestTheBoatsFloatOnTheirOrigin
+//
+//	tests: boat
+//	behaviour: the boats float on their origin
+//	ft:id=manufacture.boat.the_boats_float_on_their_origin
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheBoatsFloatOnTheirOrigin(t *testing.T) {
 	t.Parallel()
 	for _, name := range boatNamesAll() {
@@ -155,6 +207,16 @@ func stemReach(design string) float64 {
 	return ranges["rake"].Most * top / base
 }
 
+// TestEachSeedMakesItsOwnBoatInsideTheDesignsRange
+//
+//	tests: boat
+//	behaviour: each seed makes its own boat inside the designs range
+//	ft:id=manufacture.boat.each_seed_makes_its_own_boat_inside_the_designs_range
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachSeedMakesItsOwnBoatInsideTheDesignsRange(t *testing.T) {
 	t.Parallel()
 	for _, design := range boatDesigns {
@@ -178,6 +240,15 @@ func TestEachSeedMakesItsOwnBoatInsideTheDesignsRange(t *testing.T) {
 // A sampan of seed 5 has a fitting 1.6 m past the end of its hull, measured:
 // the box of the whole boat is longer than its hull, and the hull is what
 // the design's length is.
+//
+//	tests: boat
+//	behaviour: the box of a boat with gear is longer than its hull
+//	ft:id=manufacture.boat.the_box_of_a_boat_with_gear_is_longer_than_its_hull
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheBoxOfABoatWithGearIsLongerThanItsHull(t *testing.T) {
 	made := mustMake(t, "sampan", 5)
 	box := made.Bounds()
@@ -187,6 +258,16 @@ func TestTheBoxOfABoatWithGearIsLongerThanItsHull(t *testing.T) {
 	}
 }
 
+// TestABoatUnderWayShowsTheLightsItsRuleCalls
+//
+//	tests: boat
+//	behaviour: a boat under way shows the lights its rule calls
+//	ft:id=manufacture.boat.a_boat_under_way_shows_the_lights_its_rule_calls
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoatUnderWayShowsTheLightsItsRuleCalls(t *testing.T) {
 	t.Parallel()
 	for _, design := range boatDesigns {
@@ -212,6 +293,16 @@ func TestABoatUnderWayShowsTheLightsItsRuleCalls(t *testing.T) {
 	}
 }
 
+// TestTheLightsShineWhereTheRulesSay
+//
+//	tests: boat
+//	behaviour: the lights shine where the rules say
+//	ft:id=manufacture.boat.the_lights_shine_where_the_rules_say
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLightsShineWhereTheRulesSay(t *testing.T) {
 	t.Parallel()
 	made := mustMake(t, boatFishing, 2)
@@ -270,6 +361,16 @@ func tintOf(t *testing.T, one lit) (red, green, blue float64) {
 	return colour.R, colour.G, colour.B
 }
 
+// TestABoatAtAnchorShowsOneWhiteLightAllRound
+//
+//	tests: boat
+//	behaviour: a boat at anchor shows one white light all round
+//	ft:id=manufacture.boat.a_boat_at_anchor_shows_one_white_light_all_round
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoatAtAnchorShowsOneWhiteLightAllRound(t *testing.T) {
 	t.Parallel()
 	for _, design := range boatDesigns {
@@ -303,6 +404,16 @@ func TestABoatAtAnchorShowsOneWhiteLightAllRound(t *testing.T) {
 	}
 }
 
+// TestEachDesignCarriesItsWorkingLights
+//
+//	tests: boat
+//	behaviour: each design carries its working lights
+//	ft:id=manufacture.boat.each_design_carries_its_working_lights
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachDesignCarriesItsWorkingLights(t *testing.T) {
 	t.Parallel()
 	want := map[string]string{boatSampan: "lantern", boatFishing: "flood",
@@ -320,6 +431,16 @@ func TestEachDesignCarriesItsWorkingLights(t *testing.T) {
 	}
 }
 
+// TestARepeatedPartIsStoredOnceAndPlacedMany
+//
+//	tests: boat
+//	behaviour: a repeated part is stored once and placed many
+//	ft:id=manufacture.boat.a_repeated_part_is_stored_once_and_placed_many
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestARepeatedPartIsStoredOnceAndPlacedMany(t *testing.T) {
 	t.Parallel()
 	row, _ := kindNamed(boatFerry)
@@ -338,6 +459,16 @@ func TestARepeatedPartIsStoredOnceAndPlacedMany(t *testing.T) {
 	}
 }
 
+// TestBuoyantIsTheBoatsAndTheAlfasAndNothingElse
+//
+//	tests: boat
+//	behaviour: buoyant is the boats and the alfas and nothing else
+//	ft:id=manufacture.boat.buoyant_is_the_boats_and_the_alfas_and_nothing_else
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBuoyantIsTheBoatsAndTheAlfasAndNothingElse(t *testing.T) {
 	t.Parallel()
 	for _, name := range boatNamesAll() {
@@ -359,6 +490,16 @@ func TestBuoyantIsTheBoatsAndTheAlfasAndNothingElse(t *testing.T) {
 	}
 }
 
+// TestAnUnsownSeedAndAnUnknownDetailMakeNoBoat
+//
+//	tests: boat
+//	behaviour: an unsown seed and an unknown detail make no boat
+//	ft:id=manufacture.boat.an_unsown_seed_and_an_unknown_detail_make_no_boat
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnUnsownSeedAndAnUnknownDetailMakeNoBoat(t *testing.T) {
 	t.Parallel()
 	row, _ := kindNamed(boatSampan)
@@ -370,6 +511,16 @@ func TestAnUnsownSeedAndAnUnknownDetailMakeNoBoat(t *testing.T) {
 	}
 }
 
+// TestADataFileThatCannotMakeABoatIsRefused
+//
+//	tests: boat
+//	behaviour: a data file that cannot make a boat is refused
+//	ft:id=manufacture.boat.a_data_file_that_cannot_make_a_boat_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADataFileThatCannotMakeABoatIsRefused(t *testing.T) {
 	t.Parallel()
 	text := string(boatRaw)
@@ -405,6 +556,16 @@ func TestADataFileThatCannotMakeABoatIsRefused(t *testing.T) {
 // several hundred, the bar for a made thing.
 const boatLeastParts = 200
 
+// TestEveryBoatHasHundredsOfRealPartsAtTheFullestDetail
+//
+//	tests: boat
+//	behaviour: every boat has hundreds of real parts at the fullest detail
+//	ft:id=manufacture.boat.every_boat_has_hundreds_of_real_parts_at_the_fullest_detail
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryBoatHasHundredsOfRealPartsAtTheFullestDetail(t *testing.T) {
 	t.Parallel()
 	for _, name := range boatDesigns {
@@ -420,6 +581,16 @@ func TestEveryBoatHasHundredsOfRealPartsAtTheFullestDetail(t *testing.T) {
 	}
 }
 
+// TestFewerPartsAtEachLowerDetail
+//
+//	tests: boat
+//	behaviour: fewer parts at each lower detail
+//	ft:id=manufacture.boat.fewer_parts_at_each_lower_detail
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFewerPartsAtEachLowerDetail(t *testing.T) {
 	t.Parallel()
 	for _, name := range boatDesigns {
@@ -439,6 +610,16 @@ func TestFewerPartsAtEachLowerDetail(t *testing.T) {
 	}
 }
 
+// TestNoTwoBoatsOfAKindHaveTheSameClutter
+//
+//	tests: boat
+//	behaviour: no two boats of a kind have the same clutter
+//	ft:id=manufacture.boat.no_two_boats_of_a_kind_have_the_same_clutter
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoTwoBoatsOfAKindHaveTheSameClutter(t *testing.T) {
 	t.Parallel()
 	for _, name := range boatDesigns {
@@ -458,6 +639,16 @@ func TestNoTwoBoatsOfAKindHaveTheSameClutter(t *testing.T) {
 	}
 }
 
+// TestThePaintedLettersAreRealPartsOnTheHull
+//
+//	tests: boat
+//	behaviour: the painted letters are real parts on the hull
+//	ft:id=manufacture.boat.the_painted_letters_are_real_parts_on_the_hull
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestThePaintedLettersAreRealPartsOnTheHull(t *testing.T) {
 	t.Parallel()
 	for _, name := range boatDesigns {
@@ -478,6 +669,16 @@ func TestThePaintedLettersAreRealPartsOnTheHull(t *testing.T) {
 	}
 }
 
+// TestTheBoatsNumbersAreFourDigitsAndTheNamesComeFromTheData
+//
+//	tests: boat
+//	behaviour: the boats numbers are four digits and the names come from the data
+//	ft:id=manufacture.boat.the_boats_numbers_are_four_digits_and_the_names_come_from_the_data
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheBoatsNumbersAreFourDigitsAndTheNamesComeFromTheData(t *testing.T) {
 	t.Parallel()
 	craft := boatRow{design: boatFishing}.craft(sow(5), boatDemo)
@@ -494,6 +695,15 @@ func TestTheBoatsNumbersAreFourDigitsAndTheNamesComeFromTheData(t *testing.T) {
 
 // A boat's draught is the most of its design's range, under way or at
 // anchor, and it is no more than any hull the design draws.
+//
+//	tests: boat
+//	behaviour: a boat draught is the most its design draws
+//	ft:id=manufacture.boat.a_boat_draught_is_the_most_its_design_draws
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoatDraughtIsTheMostItsDesignDraws(t *testing.T) {
 	t.Parallel()
 	for _, name := range boatNamesAll() {
@@ -514,6 +724,15 @@ func TestABoatDraughtIsTheMostItsDesignDraws(t *testing.T) {
 
 // Anti-test: a kind that is not a boat has no draught, and the Alfa, which
 // floats by its own waterline, is not given one.
+//
+//	tests: boat
+//	behaviour: a kind that is not a boat has no draught
+//	ft:id=manufacture.boat.a_kind_that_is_not_a_boat_has_no_draught
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAKindThatIsNotABoatHasNoDraught(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"spruce", "terrace-groningen", alfaKind, ""} {

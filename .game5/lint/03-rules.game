@@ -9,7 +9,3 @@ abbreviations CFSTR CIAAW CODATA COSEWIC CUDEM CXXFLAGS FABRIK IMPROVE INPUTRC
 abbreviations NRGBA OOPSLA PACKAGE PKWARE PRIMA SEAMAP SOURCES SRCDIR
 abbreviations MLXLLM
 abbreviations ERMNH RECIPE SCENE STORET WYSIWYG
-
-# Published names on the catalogue's pages: Toyota's BEAMS engines, the
-# GT-R NISMO, PACCAR's trucks, and the journal JATIS.
-abbreviations BEAMS JATIS NISMO PACCAR

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package branching
 
 import (
@@ -10,6 +12,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestLimbRunsKeepThePiecesJoinedAndRepeatable
+//
+//	tests: limb
+//	behaviour: limb runs keep the pieces joined and repeatable
+//	ft:id=manufacture.limb.limb_runs_keep_the_pieces_joined_and_repeatable
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLimbRunsKeepThePiecesJoinedAndRepeatable(t *testing.T) {
 	skin, err := NewSleeve([]Joint{{OfGirth: 1}, {OfGirth: .8}, {OfGirth: .5}}, 4, 0)
 	if err != nil {
@@ -43,6 +55,16 @@ func TestLimbRunsKeepThePiecesJoinedAndRepeatable(t *testing.T) {
 	}
 }
 
+// TestLimbRejectsInvalidSleevesAndDroop
+//
+//	tests: limb
+//	behaviour: limb rejects invalid sleeves and droop
+//	ft:id=manufacture.limb.limb_rejects_invalid_sleeves_and_droop
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLimbRejectsInvalidSleevesAndDroop(t *testing.T) {
 	skin, err := NewLeaf([]Joint{{OfGirth: 1}, {}}, 0)
 	if err != nil {

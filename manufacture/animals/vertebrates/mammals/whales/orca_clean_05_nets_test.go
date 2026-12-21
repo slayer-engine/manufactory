@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package whales
 
 import (
@@ -47,6 +49,16 @@ func orcaTestInside(inside ...maths.Vec) func(maths.Vec) float64 {
 	}
 }
 
+// TestTwoInsideSamplesTouchingAtAnEdgeContourClosed
+//
+//	tests: orca_clean_05_nets
+//	behaviour: two inside samples touching at an edge contour closed
+//	ft:id=manufacture.orca_clean_05_nets.two_inside_samples_touching_at_an_edge_contour_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTwoInsideSamplesTouchingAtAnEdgeContourClosed(t *testing.T) {
 	lattice := orcaTestLattice()
 	touching := orcaTestInside(maths.V(3, 3, 3), maths.V(4, 4, 3))
@@ -60,6 +72,16 @@ func TestTwoInsideSamplesTouchingAtAnEdgeContourClosed(t *testing.T) {
 	}
 }
 
+// TestInsideSamplesApartAreLeftAlone
+//
+//	tests: orca_clean_05_nets
+//	behaviour: inside samples apart are left alone
+//	ft:id=manufacture.orca_clean_05_nets.inside_samples_apart_are_left_alone
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestInsideSamplesApartAreLeftAlone(t *testing.T) {
 	lattice := orcaTestLattice()
 	apart := orcaTestInside(maths.V(2, 2, 3), maths.V(4, 4, 3))
@@ -79,6 +101,16 @@ func TestInsideSamplesApartAreLeftAlone(t *testing.T) {
 	}
 }
 
+// TestJoiningAFaceTurnsInsideTheOutsideCornerWithTheLowerField
+//
+//	tests: orca_clean_05_nets
+//	behaviour: joining a face turns inside the outside corner with the lower field
+//	ft:id=manufacture.orca_clean_05_nets.joining_a_face_turns_inside_the_outside_corner_with_the_lower_field
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestJoiningAFaceTurnsInsideTheOutsideCornerWithTheLowerField(t *testing.T) {
 	const high, low = .5, .2
 	values := []float32{-1, high, low, -1}
@@ -94,6 +126,16 @@ func TestJoiningAFaceTurnsInsideTheOutsideCornerWithTheLowerField(t *testing.T) 
 	}
 }
 
+// TestAFaceThatDoesNotAlternateIsNotJoined
+//
+//	tests: orca_clean_05_nets
+//	behaviour: a face that does not alternate is not joined
+//	ft:id=manufacture.orca_clean_05_nets.a_face_that_does_not_alternate_is_not_joined
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFaceThatDoesNotAlternateIsNotJoined(t *testing.T) {
 	for name, values := range map[string][]float32{
 		"all inside":   {-1, -1, -1, -1},

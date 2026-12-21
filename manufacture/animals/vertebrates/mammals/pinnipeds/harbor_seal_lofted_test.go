@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -48,6 +50,16 @@ func sealLargestDip(radius func(x float64) float64) float64 {
 // a hair's width, for the arithmetic.
 const sealDipAllowed = 1e-5
 
+// TestSealOutlineMeetsItsSourceAtEverySite
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal outline meets its source at every site
+//	ft:id=manufacture.harbor_seal_lofted.seal_outline_meets_its_source_at_every_site
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealOutlineMeetsItsSourceAtEverySite(t *testing.T) {
 	for name, form := range sealFormsForTest {
 		for _, site := range form.source.Sites {
@@ -61,6 +73,16 @@ func TestSealOutlineMeetsItsSourceAtEverySite(t *testing.T) {
 	}
 }
 
+// TestSealOutlineCheckRefusesAnOutlineAFifthOff
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal outline check refuses an outline a fifth off
+//	ft:id=manufacture.harbor_seal_lofted.seal_outline_check_refuses_an_outline_a_fifth_off
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealOutlineCheckRefusesAnOutlineAFifthOff(t *testing.T) {
 	form := harborSealForm
 	for _, site := range form.source.Sites {
@@ -72,6 +94,16 @@ func TestSealOutlineCheckRefusesAnOutlineAFifthOff(t *testing.T) {
 	}
 }
 
+// TestSealOutlineIsOneSpindle
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal outline is one spindle
+//	ft:id=manufacture.harbor_seal_lofted.seal_outline_is_one_spindle
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealOutlineIsOneSpindle(t *testing.T) {
 	for name, form := range sealFormsForTest {
 		dip := sealLargestDip(form.outline.meanRadius)
@@ -82,6 +114,16 @@ func TestSealOutlineIsOneSpindle(t *testing.T) {
 	}
 }
 
+// TestSealSpindleCheckSeesAPinchedNeck
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal spindle check sees a pinched neck
+//	ft:id=manufacture.harbor_seal_lofted.seal_spindle_check_sees_a_pinched_neck
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealSpindleCheckSeesAPinchedNeck(t *testing.T) {
 	pinched := func(x float64) float64 {
 		// The pinch stands on the run from the shoulder to the neck,
@@ -97,6 +139,16 @@ func TestSealSpindleCheckSeesAPinchedNeck(t *testing.T) {
 	}
 }
 
+// TestSealTrunkSurfaceIsClosed
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal trunk surface is closed
+//	ft:id=manufacture.harbor_seal_lofted.seal_trunk_surface_is_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealTrunkSurfaceIsClosed(t *testing.T) {
 	for name, form := range sealFormsForTest {
 		surface := form.outline.surface()
@@ -112,6 +164,16 @@ func TestSealTrunkSurfaceIsClosed(t *testing.T) {
 	}
 }
 
+// TestSealFlippersAreClosedCushions
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal flippers are closed cushions
+//	ft:id=manufacture.harbor_seal_lofted.seal_flippers_are_closed_cushions
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealFlippersAreClosedCushions(t *testing.T) {
 	flippers, err := sealHeldFlippers(sealBonesForTest(t))
 	if err != nil {
@@ -138,6 +200,15 @@ func TestSealFlippersAreClosedCushions(t *testing.T) {
 // length behind the nose, and the hind flipper is between an eighth and
 // a fifth of the length; the bands are picked round what a reader of
 // photographs gave, 25 to 30 and 15 to 20 percent.
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal flippers sit and measure as a seals
+//	ft:id=manufacture.harbor_seal_lofted.seal_flippers_sit_and_measure_as_a_seals
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealFlippersSitAndMeasureAsASeals(t *testing.T) {
 	made := sealBonesForTest(t)
 	wrist, _, found := made.ends("fore-right-carpal3")
@@ -158,6 +229,16 @@ func TestSealFlippersSitAndMeasureAsASeals(t *testing.T) {
 	}
 }
 
+// TestSealAxialHoldCarriesEveryPointOfTheTrunk
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal axial hold carries every point of the trunk
+//	ft:id=manufacture.harbor_seal_lofted.seal_axial_hold_carries_every_point_of_the_trunk
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealAxialHoldCarriesEveryPointOfTheTrunk(t *testing.T) {
 	trunk := sealHeldTrunk(sealBonesForTest(t), harborSealOutline)
 	for index, hold := range trunk.holds {
@@ -172,6 +253,16 @@ func TestSealAxialHoldCarriesEveryPointOfTheTrunk(t *testing.T) {
 	}
 }
 
+// TestSealPressedKeepsTheBellyOverTheGround
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal pressed keeps the belly over the ground
+//	ft:id=manufacture.harbor_seal_lofted.seal_pressed_keeps_the_belly_over_the_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealPressedKeepsTheBellyOverTheGround(t *testing.T) {
 	before := 0.
 	for height := -.3; height < .3; height += .001 {
@@ -203,6 +294,16 @@ func sealLowest(t *testing.T, made Result) float64 {
 	return lowest
 }
 
+// TestSealHauledOutBearsOnTheGround
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal hauled out bears on the ground
+//	ft:id=manufacture.harbor_seal_lofted.seal_hauled_out_bears_on_the_ground
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealHauledOutBearsOnTheGround(t *testing.T) {
 	made, err := sealBanana.Build(407)
 	if err != nil {
@@ -221,6 +322,16 @@ func TestSealHauledOutBearsOnTheGround(t *testing.T) {
 	}
 }
 
+// TestSealHideIsDarkOverAndPaleUnder
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal hide is dark over and pale under
+//	ft:id=manufacture.harbor_seal_lofted.seal_hide_is_dark_over_and_pale_under
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealHideIsDarkOverAndPaleUnder(t *testing.T) {
 	for name, form := range sealFormsForTest {
 		hide := sealHide{pelt: form.pelt, outline: form.outline, seed: 407}
@@ -252,6 +363,16 @@ func sealLong(t *testing.T, kind Loft) float64 {
 	return made.Bounds.Max.X - made.Bounds.Min.X
 }
 
+// TestMonkSealIsTheLongerSealAndPlain
+//
+//	tests: harbor_seal_lofted
+//	behaviour: monk seal is the longer seal and plain
+//	ft:id=manufacture.harbor_seal_lofted.monk_seal_is_the_longer_seal_and_plain
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMonkSealIsTheLongerSealAndPlain(t *testing.T) {
 	monk, harbor := sealLong(t, sealBasking), sealLong(t, sealBanana)
 	if monk < 1.1*harbor || monk > 1.35*harbor {
@@ -263,6 +384,16 @@ func TestMonkSealIsTheLongerSealAndPlain(t *testing.T) {
 	}
 }
 
+// TestSealPlainPeltHasNoMarks
+//
+//	tests: harbor_seal_lofted
+//	behaviour: seal plain pelt has no marks
+//	ft:id=manufacture.harbor_seal_lofted.seal_plain_pelt_has_no_marks
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSealPlainPeltHasNoMarks(t *testing.T) {
 	plain := harborSealPelt
 	plain.depth = 0

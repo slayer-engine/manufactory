@@ -1,7 +1,19 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
 
+// TestCassiniAndHuygensAreSeparateDetailedKinds
+//
+//	tests: cassini_huygens
+//	behaviour: cassini and huygens are separate detailed kinds
+//	ft:id=manufacture.cassini_huygens.cassini_and_huygens_are_separate_detailed_kinds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestCassiniAndHuygensAreSeparateDetailedKinds(t *testing.T) {
 	for _, name := range []string{"cassini", "huygens", "cassini-huygens"} {
 		row, err := kindNamed(name)

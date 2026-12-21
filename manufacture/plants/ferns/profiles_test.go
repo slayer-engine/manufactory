@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package ferns
 
 import (
@@ -15,6 +17,16 @@ func specimen() Profile {
 		Anatomy: Anatomy{.03, 3, .15, .2, .22, .85, 3, .01}}
 }
 
+// TestBookCopiesAndChecksSpecies
+//
+//	tests: profiles
+//	behaviour: book copies and checks species
+//	ft:id=manufacture.profiles.book_copies_and_checks_species
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBookCopiesAndChecksSpecies(t *testing.T) {
 	var absent *Book
 	if _, ok := absent.Get("fern"); ok || len(absent.Species()) != 0 {
@@ -59,6 +71,16 @@ func TestBookCopiesAndChecksSpecies(t *testing.T) {
 	}
 }
 
+// TestGrowthHabitKeepsFernLeafletsPairedAndTapered
+//
+//	tests: profiles
+//	behaviour: growth habit keeps fern leaflets paired and tapered
+//	ft:id=manufacture.profiles.growth_habit_keeps_fern_leaflets_paired_and_tapered
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGrowthHabitKeepsFernLeafletsPairedAndTapered(t *testing.T) {
 	habit := specimen().Anatomy.habit()
 	if err := habit.Sound(); err != nil {

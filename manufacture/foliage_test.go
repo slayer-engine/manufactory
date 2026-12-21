@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import "testing"
@@ -5,6 +7,15 @@ import "testing"
 // FoliageOf says the binomial and the leaf habit a seasonal profile
 // gives: the valley oak is Quercus lobata and drops its leaves, the holm
 // oak is Quercus ilex and keeps them, and the alder names no species.
+//
+//	tests: foliage
+//	behaviour: foliage of says the profiles species and habit
+//	ft:id=manufacture.foliage.foliage_of_says_the_profiles_species_and_habit
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFoliageOfSaysTheProfilesSpeciesAndHabit(t *testing.T) {
 	for _, tc := range []struct {
 		kind string
@@ -26,6 +37,15 @@ func TestFoliageOfSaysTheProfilesSpeciesAndHabit(t *testing.T) {
 
 // the anti-test: a kind with no seasons has no foliage to say, and
 // WithSeason still refuses it.
+//
+//	tests: foliage
+//	behaviour: a kind with no seasons has no foliage
+//	ft:id=manufacture.foliage.a_kind_with_no_seasons_has_no_foliage
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAKindWithNoSeasonsHasNoFoliage(t *testing.T) {
 	name, raw, err := EmbeddedPlantBook("conifer")
 	if err != nil {

@@ -22,10 +22,10 @@ github.com/rogpeppe/go-internal v1.16.0 h1:O9DK+vNMDVGLr2BeZqmpLeMjiMNkuXfcqntWb
 github.com/rogpeppe/go-internal v1.16.0/go.mod h1:DrUVZyrJU+txYW5/1kwtXQSMFio52ZOxX7yM1VHvnxs=
 github.com/santhosh-tekuri/jsonschema/v6 v6.0.2 h1:KRzFb2m7YtdldCEkzs6KqmJw4nqEVZGK7IN2kJkjTuQ=
 github.com/santhosh-tekuri/jsonschema/v6 v6.0.2/go.mod h1:JXeL+ps8p7/KNMjDQk3TCwPpBy0wYklyWTfbkIzdIFU=
-github.com/slayer-engine/ninjafilm v0.2.0 h1:3+5fvscmtwkktD/Dq5u1yg82NRlJvpIrWNkBHL+uBoM=
-github.com/slayer-engine/ninjafilm v0.2.0/go.mod h1:abbjmCfsDcecUtCJJ7jP/hr2lr2U45aB6ZIYZPMa+jU=
-github.com/slayer-engine/scrith v0.2.0 h1:P5rXnjWLEgvzfJYT3NkVvIHU5XU1zaSEMmdfrUjYQPs=
-github.com/slayer-engine/scrith v0.2.0/go.mod h1:F1ZmYvdAWdzPJg07sA7qlr65bESBmgqeUGirXg+MIJA=
+github.com/slayer-engine/ninjafilm v0.2.2 h1:bUpGqnMHXZwIyumc/c3bHchOohgFX9NeJjM/9u6hxtY=
+github.com/slayer-engine/ninjafilm v0.2.2/go.mod h1:abbjmCfsDcecUtCJJ7jP/hr2lr2U45aB6ZIYZPMa+jU=
+github.com/slayer-engine/scrith v0.2.3 h1:LBUVkeTpkb95SSvx3j/AzEttt5FQGDns1Eo3YBaDAcs=
+github.com/slayer-engine/scrith v0.2.3/go.mod h1:F1ZmYvdAWdzPJg07sA7qlr65bESBmgqeUGirXg+MIJA=
 github.com/slayer-engine/typography v0.2.0 h1:vMXeSkpgcC0cEtR9NccczcVsI6jgTfunmon+oeGM9T4=
 github.com/slayer-engine/typography v0.2.0/go.mod h1:wxRJsXz1mgA0NzYVwCZjQxHRQk5dRTdsdlS25kOlFSM=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=

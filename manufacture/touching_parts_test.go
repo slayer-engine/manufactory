@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -21,6 +23,16 @@ type invalidSurface struct{}
 
 func (invalidSurface) skin(cut) surface { return surface{{maths.Vec{}, maths.Vec{}, maths.V(1, 0, 0)}} }
 
+// TestTouchingPartsKeepGeometryNormalsTextureAndPlacement
+//
+//	tests: touching_parts
+//	behaviour: touching parts keep geometry normals texture and placement
+//	ft:id=manufacture.touching_parts.touching_parts_keep_geometry_normals_texture_and_placement
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTouchingPartsKeepGeometryNormalsTextureAndPlacement(t *testing.T) {
 	form, err := newBox(measure.Metres(1), measure.Metres(1), measure.Metres(1))
 	if err != nil {
@@ -75,6 +87,16 @@ func TestTouchingPartsKeepGeometryNormalsTextureAndPlacement(t *testing.T) {
 
 func faceType(a, b, c maths.Vec) face { return face{a, b, c} }
 
+// TestTouchingPartsDoNotHideInvalidConstituents
+//
+//	tests: touching_parts
+//	behaviour: touching parts do not hide invalid constituents
+//	ft:id=manufacture.touching_parts.touching_parts_do_not_hide_invalid_constituents
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTouchingPartsDoNotHideInvalidConstituents(t *testing.T) {
 	form, err := newBox(measure.Metres(1), measure.Metres(1), measure.Metres(1))
 	if err != nil {
@@ -97,6 +119,16 @@ type badNormalBox struct{ box }
 
 func (made badNormalBox) normals(skin surface) [][3]maths.Vec { return flatly(skin[:len(skin)-1]) }
 
+// TestTouchingPartsPreserveMalformedNormalError
+//
+//	tests: touching_parts
+//	behaviour: touching parts preserve malformed normal error
+//	ft:id=manufacture.touching_parts.touching_parts_preserve_malformed_normal_error
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTouchingPartsPreserveMalformedNormalError(t *testing.T) {
 	form, err := newBox(measure.Metres(1), measure.Metres(1), measure.Metres(1))
 	if err != nil {

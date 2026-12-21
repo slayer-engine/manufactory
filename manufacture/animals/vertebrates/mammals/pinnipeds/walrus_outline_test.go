@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -19,6 +21,16 @@ func testWalrusOutline(t *testing.T) *walrusOutline {
 	return outline
 }
 
+// TestWalrusOutlineIsABullsLength
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline is a bulls length
+//	ft:id=manufacture.walrus_outline.walrus_outline_is_a_bulls_length
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlineIsABullsLength(t *testing.T) {
 	// "about 315 cm", read; the outline is held to within a tenth of it.
 	const read = 3.15
@@ -36,6 +48,16 @@ func TestWalrusOutlineIsABullsLength(t *testing.T) {
 	}
 }
 
+// TestWalrusOutlineEnclosesABullsMass
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline encloses a bulls mass
+//	ft:id=manufacture.walrus_outline.walrus_outline_encloses_a_bulls_mass
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlineEnclosesABullsMass(t *testing.T) {
 	// "weighing up to 1200 to 1500 kg", read; the density is picked.
 	const density, least, most = 1030., 1200., 1500.
@@ -46,6 +68,16 @@ func TestWalrusOutlineEnclosesABullsMass(t *testing.T) {
 	}
 }
 
+// TestWalrusOutlinePassesThroughItsStations
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline passes through its stations
+//	ft:id=manufacture.walrus_outline.walrus_outline_passes_through_its_stations
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlinePassesThroughItsStations(t *testing.T) {
 	const near = .002
 	outline := testWalrusOutline(t)
@@ -63,6 +95,16 @@ func TestWalrusOutlinePassesThroughItsStations(t *testing.T) {
 	}
 }
 
+// TestWalrusOutlineHasNoRingBeadOrWaist
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline has no ring bead or waist
+//	ft:id=manufacture.walrus_outline.walrus_outline_has_no_ring_bead_or_waist
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlineHasNoRingBeadOrWaist(t *testing.T) {
 	// From the nose the width only grows to the greatest girth and only
 	// falls from there to the tail: one swelling, in the front half.
@@ -88,6 +130,16 @@ func TestWalrusOutlineHasNoRingBeadOrWaist(t *testing.T) {
 	}
 }
 
+// TestWalrusHeadIsSmallOnItsNeck
+//
+//	tests: walrus_outline
+//	behaviour: walrus head is small on its neck
+//	ft:id=manufacture.walrus_outline.walrus_head_is_small_on_its_neck
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusHeadIsSmallOnItsNeck(t *testing.T) {
 	outline := testWalrusOutline(t)
 	eyes := outline.at(defaultWalrusRig().walrusEyeSocket(1).X).wide
@@ -108,6 +160,16 @@ var testWalrusInsideBones = []string{"cervical", "thoracic", "lumbar",
 	"sacral", "caudal", "skull", "mandible", "sternebra", "scapula", "humerus",
 	"innominate", "femur"}
 
+// TestWalrusOutlineHoldsTheBones
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline holds the bones
+//	ft:id=manufacture.walrus_outline.walrus_outline_holds_the_bones
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlineHoldsTheBones(t *testing.T) {
 	outline := testWalrusOutline(t)
 	for name, form := range walrusRest.forms {
@@ -126,6 +188,16 @@ func TestWalrusOutlineHoldsTheBones(t *testing.T) {
 	}
 }
 
+// TestWalrusOutlineDistanceIsSigned
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline distance is signed
+//	ft:id=manufacture.walrus_outline.walrus_outline_distance_is_signed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlineDistanceIsSigned(t *testing.T) {
 	outline := testWalrusOutline(t)
 	middle := outline.at(0)
@@ -146,6 +218,16 @@ func TestWalrusOutlineDistanceIsSigned(t *testing.T) {
 	}
 }
 
+// TestWalrusOutlineFlankAndCrownLieOnIt
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline flank and crown lie on it
+//	ft:id=manufacture.walrus_outline.walrus_outline_flank_and_crown_lie_on_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlineFlankAndCrownLieOnIt(t *testing.T) {
 	const near = .003
 	outline := testWalrusOutline(t)
@@ -165,6 +247,16 @@ func TestWalrusOutlineFlankAndCrownLieOnIt(t *testing.T) {
 	}
 }
 
+// TestWalrusOutlineHasNoFlankAboveItsBack
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline has no flank above its back
+//	ft:id=manufacture.walrus_outline.walrus_outline_has_no_flank_above_its_back
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlineHasNoFlankAboveItsBack(t *testing.T) {
 	outline := testWalrusOutline(t)
 	section := outline.at(0)
@@ -182,6 +274,16 @@ func TestWalrusOutlineHasNoFlankAboveItsBack(t *testing.T) {
 	}
 }
 
+// TestWalrusOutlineBackLiesOnTheRoundedEnd
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline back lies on the rounded end
+//	ft:id=manufacture.walrus_outline.walrus_outline_back_lies_on_the_rounded_end
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlineBackLiesOnTheRoundedEnd(t *testing.T) {
 	const exact, across, tenfold = 1e-9, .04, 10
 	outline := testWalrusOutline(t)
@@ -208,6 +310,16 @@ func TestWalrusOutlineBackLiesOnTheRoundedEnd(t *testing.T) {
 	}
 }
 
+// TestWalrusOutlineRefusesABadTable
+//
+//	tests: walrus_outline
+//	behaviour: walrus outline refuses a bad table
+//	ft:id=manufacture.walrus_outline.walrus_outline_refuses_a_bad_table
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusOutlineRefusesABadTable(t *testing.T) {
 	good := walrusSections(walrusStations, 1)
 	swapped := append([]walrusSection{}, good...)
@@ -232,6 +344,16 @@ func TestWalrusOutlineRefusesABadTable(t *testing.T) {
 	}
 }
 
+// TestWalrusSectionAreaIsItsShapes
+//
+//	tests: walrus_outline
+//	behaviour: walrus section area is its shapes
+//	ft:id=manufacture.walrus_outline.walrus_section_area_is_its_shapes
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusSectionAreaIsItsShapes(t *testing.T) {
 	none := math.Inf(-1)
 	round := walrusSection{wide: .5, high: .25, square: 2}
@@ -256,6 +378,16 @@ func TestWalrusSectionAreaIsItsShapes(t *testing.T) {
 	}
 }
 
+// TestWalrusForeDigitsShortenAfterTheFirst
+//
+//	tests: walrus_outline
+//	behaviour: walrus fore digits shorten after the first
+//	ft:id=manufacture.walrus_outline.walrus_fore_digits_shorten_after_the_first
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWalrusForeDigitsShortenAfterTheFirst(t *testing.T) {
 	previous := math.Inf(1)
 	for ray, bones := range walrusForeDigits {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -11,6 +13,16 @@ import (
 var testBlock = glassBlock{Glass: maths.RGB(0.6, 0.8, 0.9),
 	Joint: maths.Grey(0.9), Side: 0.2, Width: 0.02, Rim: 0.5}
 
+// TestAGlassBlockIsBrightAtItsMiddleAndSetInJoints
+//
+//	tests: towervapor
+//	behaviour: a glass block is bright at its middle and set in joints
+//	ft:id=manufacture.towervapor.a_glass_block_is_bright_at_its_middle_and_set_in_joints
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAGlassBlockIsBrightAtItsMiddleAndSetInJoints(t *testing.T) {
 	middle := testBlock.At(maths.V(0.1, 0.1, 0))
 	rim := testBlock.At(maths.V(0.03, 0.03, 0))
@@ -27,6 +39,16 @@ func TestAGlassBlockIsBrightAtItsMiddleAndSetInJoints(t *testing.T) {
 	}
 }
 
+// TestAGlassBlockWithNoRimIsEvenAndOneOfNoSideIsGlass
+//
+//	tests: towervapor
+//	behaviour: a glass block with no rim is even and one of no side is glass
+//	ft:id=manufacture.towervapor.a_glass_block_with_no_rim_is_even_and_one_of_no_side_is_glass
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAGlassBlockWithNoRimIsEvenAndOneOfNoSideIsGlass(t *testing.T) {
 	even := testBlock
 	even.Rim = 0
@@ -40,6 +62,16 @@ func TestAGlassBlockWithNoRimIsEvenAndOneOfNoSideIsGlass(t *testing.T) {
 	}
 }
 
+// TestAFarGlassBlockFadesToItsAverage
+//
+//	tests: towervapor
+//	behaviour: a far glass block fades to its average
+//	ft:id=manufacture.towervapor.a_far_glass_block_fades_to_its_average
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFarGlassBlockFadesToItsAverage(t *testing.T) {
 	far := testBlock.Within(maths.V(0.2, 0.1, 0), 10)
 	if far == testBlock.Joint || far == testBlock.Glass {
@@ -47,6 +79,16 @@ func TestAFarGlassBlockFadesToItsAverage(t *testing.T) {
 	}
 }
 
+// TestMarbleHasVeinsAndNoneWhenTheyHaveNoWidth
+//
+//	tests: towervapor
+//	behaviour: marble has veins and none when they have no width
+//	ft:id=manufacture.towervapor.marble_has_veins_and_none_when_they_have_no_width
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMarbleHasVeinsAndNoneWhenTheyHaveNoWidth(t *testing.T) {
 	marble := marbled{Stone: maths.Grey(0.8), Vein: maths.Grey(0.3),
 		Apart: 0.7, Width: 0.12, Turbulence: 1.6, Seed: 1}
@@ -72,6 +114,16 @@ func TestMarbleHasVeinsAndNoneWhenTheyHaveNoWidth(t *testing.T) {
 	}
 }
 
+// TestOnlyADemoVaporwaveTowerHasItsBlocksAndVeins
+//
+//	tests: towervapor
+//	behaviour: only a demo vaporwave tower has its blocks and veins
+//	ft:id=manufacture.towervapor.only_a_demo_vaporwave_tower_has_its_blocks_and_veins
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnlyADemoVaporwaveTowerHasItsBlocksAndVeins(t *testing.T) {
 	pins := plainPins(skinVaporwave)
 	for level, want := range map[Detail]bool{"quick": false, "demo": true} {

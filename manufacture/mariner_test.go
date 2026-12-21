@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestMariner10RegisteredDetailedAndBounded
+//
+//	tests: mariner
+//	behaviour: mariner10 registered detailed and bounded
+//	ft:id=manufacture.mariner.mariner10_registered_detailed_and_bounded
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMariner10RegisteredDetailedAndBounded(t *testing.T) {
 	row, err := kindNamed("mariner-10")
 	if err != nil {

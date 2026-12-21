@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package conifers_test
 
 import (
@@ -15,6 +17,15 @@ var observedRecord string
 
 // TestObservedConifersMatchRecordedHulls checks the new rows through the
 // conifer constructor, including crown envelope and coarse material colours.
+//
+//	tests: observed_record
+//	behaviour: observed conifers match recorded hulls
+//	ft:id=manufacture.observed_record.observed_conifers_match_recorded_hulls
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestObservedConifersMatchRecordedHulls(t *testing.T) {
 	t.Parallel()
 	book := bookOf(t)

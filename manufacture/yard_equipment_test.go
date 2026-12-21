@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -30,6 +32,15 @@ type yardProbe struct {
 }
 
 // The fixture declares the physical space the scene can reserve for each kind.
+//
+//	tests: yard_equipment
+//	behaviour: yard equipment keeps closed parts inside its working envelope
+//	ft:id=manufacture.yard_equipment.yard_equipment_keeps_closed_parts_inside_its_working_envelope
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestYardEquipmentKeepsClosedPartsInsideItsWorkingEnvelope(test *testing.T) {
 	var data yardContract
 	if err := yamlfile.Read("yard-equipment.yaml", yardContractRaw,

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package snakes
 
 import (
@@ -19,6 +21,15 @@ func brightness(light maths.Light) float64 { return light.R + light.G + light.B 
 
 // Outlined saddles vary in size from one marking to the next; a rigid
 // sequence of identical transverse bands cannot pass this check.
+//
+//	tests: patterns
+//	behaviour: saddles have irregular outlined dorsal blotches
+//	ft:id=manufacture.patterns.saddles_have_irregular_outlined_dorsal_blotches
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSaddlesHaveIrregularOutlinedDorsalBlotches(t *testing.T) {
 	for _, name := range []string{"boa-constrictor-occidentalis", "python-bivittatus", "python-sebae"} {
 		p := testProfile(t, name)
@@ -75,6 +86,15 @@ func TestSaddlesHaveIrregularOutlinedDorsalBlotches(t *testing.T) {
 
 // A pair of dark dorsal ovals is separate from the smaller flank rings;
 // checking the centre of each ring prevents solid spots passing as ocelli.
+//
+//	tests: patterns
+//	behaviour: anaconda has paired dorsal marks and light centred flanks
+//	ft:id=manufacture.patterns.anaconda_has_paired_dorsal_marks_and_light_centred_flanks
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnacondaHasPairedDorsalMarksAndLightCentredFlanks(t *testing.T) {
 	p := testProfile(t, "eunectes-murinus")
 	along := 10.5 / p.Pattern.Repeat
@@ -99,6 +119,15 @@ func TestAnacondaHasPairedDorsalMarksAndLightCentredFlanks(t *testing.T) {
 
 // The pale flank islands make a reticulated pattern more than a uniform
 // crosshatched line grid. The two sides must both receive the pattern.
+//
+//	tests: patterns
+//	behaviour: reticulated python has pale flank islands within net
+//	ft:id=manufacture.patterns.reticulated_python_has_pale_flank_islands_within_net
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestReticulatedPythonHasPaleFlankIslandsWithinNet(t *testing.T) {
 	p := testProfile(t, "malayopython-reticulatus")
 	plain := p
@@ -116,6 +145,15 @@ func TestReticulatedPythonHasPaleFlankIslandsWithinNet(t *testing.T) {
 
 // The checked contrast and palette govern the shared rule; a zero-contrast
 // variant must not retain a hard-coded mark colour.
+//
+//	tests: patterns
+//	behaviour: pattern respects profile contrast
+//	ft:id=manufacture.patterns.pattern_respects_profile_contrast
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPatternRespectsProfileContrast(t *testing.T) {
 	for _, name := range []string{"boa-constrictor-occidentalis", "eunectes-murinus", "malayopython-reticulatus"} {
 		p := testProfile(t, name)
@@ -132,6 +170,15 @@ func TestPatternRespectsProfileContrast(t *testing.T) {
 }
 
 // A taper can close at a pole. Its paint must not divide zero by zero.
+//
+//	tests: patterns
+//	behaviour: snake paint keeps a taper pole finite
+//	ft:id=manufacture.patterns.snake_paint_keeps_a_taper_pole_finite
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSnakePaintKeepsATaperPoleFinite(t *testing.T) {
 	p := testProfile(t, "bitis-gabonica")
 	last := len(p.Stations) - 1

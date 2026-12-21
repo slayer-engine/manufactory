@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -16,6 +18,15 @@ import (
 // Swim and spy-hop taken again 2026-12-08: the mouth closed over its
 // teeth (ddf12ab99) and the swim wave runs to the tail (a4be43eff), both
 // by design; the bones are unchanged.
+//
+//	tests: whale_profiles
+//	behaviour: whale profiles retain orca geometry and animation
+//	ft:id=manufacture.whale_profiles.whale_profiles_retain_orca_geometry_and_animation
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
 		t.Skip("geometry witnesses were captured on Darwin/ARM64")
@@ -63,6 +74,16 @@ func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 	}
 }
 
+// TestWhaleProfilesRejectInvalidAnatomyAndOptions
+//
+//	tests: whale_profiles
+//	behaviour: whale profiles reject invalid anatomy and options
+//	ft:id=manufacture.whale_profiles.whale_profiles_reject_invalid_anatomy_and_options
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhaleProfilesRejectInvalidAnatomyAndOptions(t *testing.T) {
 	for _, bad := range [][]byte{nil, make([]byte, (1<<20)+1)} {
 		if _, err := ReadWhaleProfiles("invalid.yaml", bad); err == nil {
@@ -116,6 +137,16 @@ func TestWhaleProfilesRejectInvalidAnatomyAndOptions(t *testing.T) {
 	}
 }
 
+// TestWhaleProfileControlsSwimAndSheen
+//
+//	tests: whale_profiles
+//	behaviour: whale profile controls swim and sheen
+//	ft:id=manufacture.whale_profiles.whale_profile_controls_swim_and_sheen
+//	ft:role=correctness
+//	ft:inputs=seeded-rng;fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhaleProfileControlsSwimAndSheen(t *testing.T) {
 	raw := bytes.Replace(whaleProfilesRaw, []byte("cycle-seconds: 3"), []byte("cycle-seconds: 6"), 1)
 	raw = bytes.Replace(raw, []byte("satin: 0.12"), []byte("satin: 0.4"), 1)
@@ -146,6 +177,16 @@ func TestWhaleProfileControlsSwimAndSheen(t *testing.T) {
 	}
 }
 
+// TestWhaleMakersRefuseInvalidSeedAndDetail
+//
+//	tests: whale_profiles
+//	behaviour: whale makers refuse invalid seed and detail
+//	ft:id=manufacture.whale_profiles.whale_makers_refuse_invalid_seed_and_detail
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhaleMakersRefuseInvalidSeedAndDetail(t *testing.T) {
 	profile, _ := defaultWhaleProfiles.book.Get("orca")
 	swim, still := whaleSwim{profile}, whaleStill{profile: profile}

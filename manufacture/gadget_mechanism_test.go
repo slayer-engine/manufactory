@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -81,6 +83,15 @@ func webbFloor(t *testing.T) Maturity {
 // TestSimpleDisplaysSitBelowTheFloor checks that every name in
 // simpleDisplays is a propulsion assembly with fewer parts than Webb. A
 // display that has grown to the floor leaves the list.
+//
+//	tests: gadget_mechanism
+//	behaviour: simple displays sit below the floor
+//	ft:id=manufacture.gadget_mechanism.simple_displays_sit_below_the_floor
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestSimpleDisplaysSitBelowTheFloor(t *testing.T) {
 	floor := webbFloor(t)
 	for name, reason := range simpleDisplays {
@@ -103,7 +114,24 @@ func TestSimpleDisplaysSitBelowTheFloor(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismCensus
+//
+//	tests: propulsionBook, webbFloor, Maturity.measure
+//	behaviour: every propulsion display loads and satisfies the Webb complexity floor
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.gadget_mechanism.gadget_mechanism_census
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic;short-gated
+//	ft:objective=none
 func TestGadgetMechanismCensus(t *testing.T) {
+	if testing.Short() {
+		if len(propulsionBook()) == 0 {
+			t.Fatal("propulsionBook is empty")
+		}
+		return
+	}
 	measured := webbFloor(t)
 	t.Logf("Webb quick: %d parts, %d connected pieces", measured.Parts, measured.Pieces)
 	for name, row := range propulsionBook() {
@@ -183,6 +211,16 @@ func insideMechanismBound(box maths.Box, p maths.Vec) bool {
 		p.Z >= box.Min.Z-slack && p.Z <= box.Max.Z+slack
 }
 
+// TestGadgetMechanismCrankpinAndWristPinShareTheirSeats
+//
+//	tests: gadget_mechanism
+//	behaviour: gadget mechanism crankpin and wrist pin share their seats
+//	ft:id=manufacture.gadget_mechanism.gadget_mechanism_crankpin_and_wrist_pin_share_their_seats
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismCrankpinAndWristPinShareTheirSeats(t *testing.T) {
 	for _, name := range []string{"toyota-2jz-gte", "nissan-l28et", "nissan-vr38dett-nismo", "nhra-top-fuel-500"} {
 		t.Run(name, func(t *testing.T) {
@@ -223,6 +261,16 @@ func TestGadgetMechanismCrankpinAndWristPinShareTheirSeats(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismRejectsBrokenDeclarations
+//
+//	tests: gadget_mechanism
+//	behaviour: gadget mechanism rejects broken declarations
+//	ft:id=manufacture.gadget_mechanism.gadget_mechanism_rejects_broken_declarations
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismRejectsBrokenDeclarations(t *testing.T) {
 	raw, err := propulsionProfiles.ReadFile("propulsion/toyota-2jz-gte.yaml")
 	if err != nil {
@@ -261,6 +309,16 @@ parts:
   - {id: beam, at: [1, 2.05, 0], solid: {kind: box, finish: board, size: [2.2, 0.1, 0.1]}}
 `
 
+// TestGadgetAssemblyStandsStillWithoutDrives
+//
+//	tests: gadget_mechanism
+//	behaviour: gadget assembly stands still without drives
+//	ft:id=manufacture.gadget_mechanism.gadget_assembly_stands_still_without_drives
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetAssemblyStandsStillWithoutDrives(t *testing.T) {
 	if _, err := ReadGadgetAssemblyWithLibraries("still.yaml", []byte(stillAssembly), "assembled", nil); err != nil {
 		t.Fatalf("a still assembly with no drives was refused: %v", err)
@@ -271,6 +329,16 @@ func TestGadgetAssemblyStandsStillWithoutDrives(t *testing.T) {
 	}
 }
 
+// TestOakIsSawnAlongEachSolidsLongestSide
+//
+//	tests: gadget_mechanism
+//	behaviour: oak is sawn along each solids longest side
+//	ft:id=manufacture.gadget_mechanism.oak_is_sawn_along_each_solids_longest_side
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOakIsSawnAlongEachSolidsLongestSide(t *testing.T) {
 	for _, each := range []struct {
 		solid mechanismSolid
@@ -299,6 +367,16 @@ func TestOakIsSawnAlongEachSolidsLongestSide(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismMountsAndProvisionedPoses
+//
+//	tests: gadget_mechanism
+//	behaviour: gadget mechanism mounts and provisioned poses
+//	ft:id=manufacture.gadget_mechanism.gadget_mechanism_mounts_and_provisioned_poses
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismMountsAndProvisionedPoses(t *testing.T) {
 	raw, err := propulsionProfiles.ReadFile("propulsion/nissan-l28et.yaml")
 	if err != nil {
@@ -330,6 +408,16 @@ func TestGadgetMechanismMountsAndProvisionedPoses(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismPowerUnitShaftFrames
+//
+//	tests: gadget_mechanism
+//	behaviour: gadget mechanism power unit shaft frames
+//	ft:id=manufacture.gadget_mechanism.gadget_mechanism_power_unit_shaft_frames
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismPowerUnitShaftFrames(t *testing.T) {
 	studies := map[string]string{
 		"nissan-l28et":          "crank-output",
@@ -379,6 +467,16 @@ func TestGadgetMechanismPowerUnitShaftFrames(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismRotaryApexesFollowHousing
+//
+//	tests: gadget_mechanism
+//	behaviour: gadget mechanism rotary apexes follow housing
+//	ft:id=manufacture.gadget_mechanism.gadget_mechanism_rotary_apexes_follow_housing
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismRotaryApexesFollowHousing(t *testing.T) {
 	for name, chambers := range map[string]int{"mazda-13b-power-unit": 2, "mazda-20b-power-unit": 3} {
 		t.Run(name, func(t *testing.T) {
@@ -417,6 +515,16 @@ func TestGadgetMechanismRotaryApexesFollowHousing(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismRadialRodsFollowTheirInstalledPins
+//
+//	tests: gadget_mechanism
+//	behaviour: gadget mechanism radial rods follow their installed pins
+//	ft:id=manufacture.gadget_mechanism.gadget_mechanism_radial_rods_follow_their_installed_pins
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismRadialRodsFollowTheirInstalledPins(t *testing.T) {
 	view, err := propulsionBook()["shvetsov-ash-73tk-power-unit"].load()
 	if err != nil {
@@ -455,6 +563,16 @@ func TestGadgetMechanismRadialRodsFollowTheirInstalledPins(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismCrankWebsMeetJournals
+//
+//	tests: gadget_mechanism
+//	behaviour: gadget mechanism crank webs meet journals
+//	ft:id=manufacture.gadget_mechanism.gadget_mechanism_crank_webs_meet_journals
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismCrankWebsMeetJournals(t *testing.T) {
 	const crank = "cranktrain/crankshaft/"
 	for _, row := range propulsionBook() {
@@ -508,6 +626,16 @@ func TestGadgetMechanismCrankWebsMeetJournals(t *testing.T) {
 	}
 }
 
+// TestGadgetMechanismNestedSpoolsHaveRadialClearance
+//
+//	tests: gadget_mechanism
+//	behaviour: gadget mechanism nested spools have radial clearance
+//	ft:id=manufacture.gadget_mechanism.gadget_mechanism_nested_spools_have_radial_clearance
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestGadgetMechanismNestedSpoolsHaveRadialClearance(t *testing.T) {
 	var multiSpool int
 	for _, row := range propulsionBook() {

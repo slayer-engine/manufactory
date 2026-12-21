@@ -1,5 +1,7 @@
 //go:build draw && darwin && arm64
 
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -62,6 +64,16 @@ var referenceFiles = []string{
 	"historical-public-partial.txt", "historical-bridge-demo-arm64.txt", "historical-corrected-scavenged-arm64.txt",
 }
 
+// TestAuthoredCatalogueMatchesItsGeometryRecords
+//
+//	tests: b_geometry_reference_contracts_draw
+//	behaviour: authored catalogue matches its geometry records
+//	ft:id=manufacture.b_geometry_reference_contracts_draw.authored_catalogue_matches_its_geometry_records
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAuthoredCatalogueMatchesItsGeometryRecords(t *testing.T) {
 	var sources []io.Reader
 	for _, name := range referenceFiles {

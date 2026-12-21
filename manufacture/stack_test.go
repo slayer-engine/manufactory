@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -17,6 +19,15 @@ const (
 )
 
 // The file of stacks reads whole, and every craft in it is a kind.
+//
+//	tests: stack
+//	behaviour: every stack in the file is a kind
+//	ft:id=manufacture.stack.every_stack_in_the_file_is_a_kind
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryStackInTheFileIsAKind(t *testing.T) {
 	if stacksError != nil {
 		t.Fatal(stacksError)
@@ -34,6 +45,15 @@ func TestEveryStackInTheFileIsAKind(t *testing.T) {
 // A stack stands on its own zero, as wide as its widest section and as
 // tall as its sections are long, with a thing for every section in the
 // section's own look. The anti-test: nothing of it is outside its box.
+//
+//	tests: stack
+//	behaviour: a stack is its sections one on the next
+//	ft:id=manufacture.stack.a_stack_is_its_sections_one_on_the_next
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAStackIsItsSectionsOneOnTheNext(t *testing.T) {
 	made := mustMake(t, "apollo-csm", 5)
 	box := made.Bounds()
@@ -74,6 +94,15 @@ func TestAStackIsItsSectionsOneOnTheNext(t *testing.T) {
 // What stands beside a stack stands round it, each against its foot's
 // side: the Space Launch System is as wide as its core and a booster on
 // either side, and as tall as the core's own sections.
+//
+//	tests: stack
+//	behaviour: boosters stand beside their stack
+//	ft:id=manufacture.stack.boosters_stand_beside_their_stack
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBoostersStandBesideTheirStack(t *testing.T) {
 	const (
 		core    = 8.4    // read: NASA, the core stage's width
@@ -120,6 +149,15 @@ func TestBoostersStandBesideTheirStack(t *testing.T) {
 // add up to it, and this holds them to it, so a section changed without
 // the tower's remainder being worked again is caught. The anti-test is
 // the launch vehicle alone, which is well short of it.
+//
+//	tests: stack
+//	behaviour: the apollo saturn stands nas as363 feet
+//	ft:id=manufacture.stack.the_apollo_saturn_stands_nas_as363_feet
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheApolloSaturnStandsNASAs363Feet(t *testing.T) {
 	const (
 		feet     = 0.3048 // defined: a foot, in metres
@@ -141,6 +179,15 @@ func TestTheApolloSaturnStandsNASAs363Feet(t *testing.T) {
 // Launch System's core is the rust swatch, redder than it is blue, and
 // its boosters are chalk, near white. The anti-test is the Apollo
 // service module, bare aluminium, which is a metal still.
+//
+//	tests: stack
+//	behaviour: a painted section is its paint
+//	ft:id=manufacture.stack.a_painted_section_is_its_paint
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPaintedSectionIsItsPaint(t *testing.T) {
 	parts, err := mustMake(t, "sls-block-1", 5).Things(maths.Local())
 	if err != nil {
@@ -178,6 +225,15 @@ func TestAPaintedSectionIsItsPaint(t *testing.T) {
 
 // A stack that cannot be built is refused when the file is read, by the
 // name of what is wrong with it.
+//
+//	tests: stack
+//	behaviour: a stack that cannot be built is refused
+//	ft:id=manufacture.stack.a_stack_that_cannot_be_built_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAStackThatCannotBeBuiltIsRefused(t *testing.T) {
 	whole := string(stacksRaw)
 	refused := map[string]struct{ was, is, names string }{

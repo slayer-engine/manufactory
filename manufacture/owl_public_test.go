@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture_test
 
 import (
@@ -29,6 +31,16 @@ type owlContract struct {
 	Bounds         map[string]struct{ Minimum, Maximum maths.Vec }
 }
 
+// TestOWLPublicConstructionKeepsClosedComponentsInsideItsEnvelope
+//
+//	tests: owl_public
+//	behaviour: owl public construction keeps closed components inside its envelope
+//	ft:id=manufacture.owl_public.owl_public_construction_keeps_closed_components_inside_its_envelope
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOWLPublicConstructionKeepsClosedComponentsInsideItsEnvelope(test *testing.T) {
 	var data owlContract
 	if err := yamlfile.Read("owl-observatory.yaml", owlContractRaw, &data); err != nil {

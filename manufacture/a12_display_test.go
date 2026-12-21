@@ -6,6 +6,28 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+func TestOxcartBuildsInOneCall(t *testing.T) {
+	one, err := Oxcart(5, "", Afterburn{Throttle: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	row, err := JetDisplayAfterburn(A12DisplayKind, "", Afterburn{Throttle: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	many, err := Make(row, Sow(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if one.Bounds() != many.Bounds() || one.PartCount() != many.PartCount() ||
+		len(one.LocalVolumes()) != len(many.LocalVolumes()) {
+		t.Fatal("the one-call build differs from the kind-then-make build")
+	}
+	if _, err := Oxcart(5, "exploded", Afterburn{}); err == nil {
+		t.Fatal("the wrapper let a view the display does not have through")
+	}
+}
+
 func TestA12DisplaySharesJ58OutletFrames(t *testing.T) {
 	makeStudy := func(view string, lit bool) good {
 		t.Helper()

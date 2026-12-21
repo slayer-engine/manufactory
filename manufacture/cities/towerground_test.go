@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -9,6 +11,16 @@ var groundParts = []string{"plinth", "shop glass", "revolving drum",
 	"revolving leaf", "swing door", "canopy", "canopy rod", "roller door",
 	"roller slat", "loading frame", "bollard", "shop sign", "awning", "shelf"}
 
+// TestEveryDemoSkinHasAGroundFloorOfItsOwnAndTheQuickLevelHasNone
+//
+//	tests: towerground
+//	behaviour: every demo skin has a ground floor of its own and the quick level has none
+//	ft:id=manufacture.towerground.every_demo_skin_has_a_ground_floor_of_its_own_and_the_quick_level_has_none
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryDemoSkinHasAGroundFloorOfItsOwnAndTheQuickLevelHasNone(
 	t *testing.T) {
 	for skin := range detailSkins {
@@ -27,6 +39,16 @@ func TestEveryDemoSkinHasAGroundFloorOfItsOwnAndTheQuickLevelHasNone(
 	}
 }
 
+// TestNoSkinIsDressedOverTheGroundFloorButItsPiersRunDownBesideIt
+//
+//	tests: towerground
+//	behaviour: no skin is dressed over the ground floor but its piers run down beside it
+//	ft:id=manufacture.towerground.no_skin_is_dressed_over_the_ground_floor_but_its_piers_run_down_beside_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoSkinIsDressedOverTheGroundFloorButItsPiersRunDownBesideIt(
 	t *testing.T) {
 	pins := plainPins(skinGranite)
@@ -48,6 +70,16 @@ func TestNoSkinIsDressedOverTheGroundFloorButItsPiersRunDownBesideIt(
 	}
 }
 
+// TestOnlyOneFaceInFourHasTheWayInAndOnlyOneTheLoadingBay
+//
+//	tests: towerground
+//	behaviour: only one face in four has the way in and only one the loading bay
+//	ft:id=manufacture.towerground.only_one_face_in_four_has_the_way_in_and_only_one_the_loading_bay
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnlyOneFaceInFourHasTheWayInAndOnlyOneTheLoadingBay(t *testing.T) {
 	pins := plainPins(skinConcrete)
 	demoTower := towerOf(t, 3, 0, pins)
@@ -60,6 +92,16 @@ func TestOnlyOneFaceInFourHasTheWayInAndOnlyOneTheLoadingBay(t *testing.T) {
 	}
 }
 
+// TestBollardsStandOutInFrontOfTheFaceAndNoneStandsInsideIt
+//
+//	tests: towerground
+//	behaviour: bollards stand out in front of the face and none stands inside it
+//	ft:id=manufacture.towerground.bollards_stand_out_in_front_of_the_face_and_none_stands_inside_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBollardsStandOutInFrontOfTheFaceAndNoneStandsInsideIt(t *testing.T) {
 	pins := plainPins(skinCurtain)
 	drawn := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)

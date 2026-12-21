@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -23,6 +25,15 @@ func mustBox(t *testing.T, wide, tall, deep float64) box {
 // a box is closed and wound outward, slayer's mesh judging, every face
 // looks away from its middle, and it holds its width times its height
 // times its depth, which is worked out and not measured.
+//
+//	tests: home
+//	behaviour: a box is closed outward and holds its volume
+//	ft:id=manufacture.home.a_box_is_closed_outward_and_holds_its_volume
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoxIsClosedOutwardAndHoldsItsVolume(t *testing.T) {
 	t.Parallel()
 	made := mustBox(t, 3, 2, 5)
@@ -44,6 +55,15 @@ func TestABoxIsClosedOutwardAndHoldsItsVolume(t *testing.T) {
 }
 
 // a box of no width, height or depth is no box.
+//
+//	tests: home
+//	behaviour: a box of nothing is refused
+//	ft:id=manufacture.home.a_box_of_nothing_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoxOfNothingIsRefused(t *testing.T) {
 	t.Parallel()
 	for _, size := range [][3]float64{{0, 1, 1}, {1, 0, 1}, {1, 1, -1},
@@ -60,6 +80,15 @@ func TestABoxOfNothingIsRefused(t *testing.T) {
 // across its width, and its back keeps over the floor below while its
 // front reaches no further past that floor's front than the row
 // allows.
+//
+//	tests: home
+//	behaviour: every storey stands on the one below
+//	ft:id=manufacture.home.every_storey_stands_on_the_one_below
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryStoreyStandsOnTheOneBelow(t *testing.T) {
 	t.Parallel()
 	row := homeRow()
@@ -92,6 +121,15 @@ func TestEveryStoreyStandsOnTheOneBelow(t *testing.T) {
 // a pane stands just off its wall: never in the wall's plane, where a
 // ray would meet glass and wall at one depth and the tracers break the
 // tie apart, and never far enough off to be seen standing free.
+//
+//	tests: home
+//	behaviour: every pane stands just off its wall
+//	ft:id=manufacture.home.every_pane_stands_just_off_its_wall
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryPaneStandsJustOffItsWall(t *testing.T) {
 	t.Parallel()
 	for number := range uint64(40) {
@@ -115,6 +153,15 @@ func TestEveryPaneStandsJustOffItsWall(t *testing.T) {
 }
 
 // the glass on a wall is no more of it than the row allows.
+//
+//	tests: home
+//	behaviour: a wall is no more glass than its row allows
+//	ft:id=manufacture.home.a_wall_is_no_more_glass_than_its_row_allows
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWallIsNoMoreGlassThanItsRowAllows(t *testing.T) {
 	t.Parallel()
 	row := homeRow()

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestTerminalFoliageDoesNotStartAnExtraCellAtItsExactEnd
+//
+//	tests: assembly_terminal_cell_contracts
+//	behaviour: terminal foliage does not start an extra cell at its exact end
+//	ft:id=manufacture.assembly_terminal_cell_contracts.terminal_foliage_does_not_start_an_extra_cell_at_its_exact_end
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTerminalFoliageDoesNotStartAnExtraCellAtItsExactEnd(t *testing.T) {
 	for _, length := range []float64{.4, .8} {
 		trunk, err := newTube(measure.Metres(1), measure.Metres(.1), measure.Metres(.08))

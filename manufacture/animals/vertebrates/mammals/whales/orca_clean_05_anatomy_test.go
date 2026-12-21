@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package whales
 
 import (
@@ -12,6 +14,15 @@ import (
 
 // TestOrcaFieldHoldsTheNamedParts checks that the field is solid where
 // each anatomical part stands and clear where the animal has none.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca field holds the named parts
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_field_holds_the_named_parts
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaFieldHoldsTheNamedParts(t *testing.T) {
 	// The paddle's middle: the root, a share orcaFlipperAt of the way
 	// along the span. The paddle is .11 m thick there, so a point a
@@ -52,6 +63,15 @@ func TestOrcaFieldHoldsTheNamedParts(t *testing.T) {
 
 // TestOrcaFieldIsMirrorSymmetric checks that, apart from the marks, the
 // left of the animal is the right turned about the midline.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca field is mirror symmetric
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_field_is_mirror_symmetric
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaFieldIsMirrorSymmetric(t *testing.T) {
 	for _, at := range []maths.Vec{
 		maths.V(1.4, -.4, .5), maths.V(-2.6, 0, .6), maths.V(2.5, -.2, .3),
@@ -66,6 +86,15 @@ func TestOrcaFieldIsMirrorSymmetric(t *testing.T) {
 
 // TestOrcaFinRootsAreFilleted checks that the dorsal fin thickens into
 // the back: its section through the back is thicker than higher up.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca fin roots are filleted
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_fin_roots_are_filleted
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaFinRootsAreFilleted(t *testing.T) {
 	thickness := func(height float64) float64 {
 		for z := 0.; z < .3; z += .002 {
@@ -86,6 +115,15 @@ func TestOrcaFinRootsAreFilleted(t *testing.T) {
 
 // TestOrcaFlukesAreNotched checks the median notch: the trailing edge
 // at the midline lies ahead of the trailing edge a little way out.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca flukes are notched
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_flukes_are_notched
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaFlukesAreNotched(t *testing.T) {
 	_, middle := orcaFlukeEdges(0)
 	_, out := orcaFlukeEdges(orcaFlukeCleft + .05)
@@ -114,6 +152,15 @@ func orcaTestTooth(index int) (base, tip float64) {
 
 // TestOrcaTeethAreCones checks each tooth along a side is wide at the
 // base and a point at the tip, the jaws taking them in turn.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca teeth are cones
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_teeth_are_cones
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaTeethAreCones(t *testing.T) {
 	for index := 0; index < orcaTeethCount; index++ {
 		base, tip := orcaTestTooth(index)
@@ -130,6 +177,15 @@ func TestOrcaTeethAreCones(t *testing.T) {
 // walking out from a tooth across the mouth line to the skin, the skin
 // there lies further from the tooth than its ivory paint reaches, so no
 // tooth shows or shapes the closed mouth.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: a closed mouth hides its teeth
+//	ft:id=manufacture.orca_clean_05_anatomy.a_closed_mouth_hides_its_teeth
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAClosedMouthHidesItsTeeth(t *testing.T) {
 	for index := range orcaTeethCount {
 		across := orcaTeethFirst + float64(index)*orcaTeethStep
@@ -148,6 +204,15 @@ func TestAClosedMouthHidesItsTeeth(t *testing.T) {
 // TestAClosedMouthIsABlackSeam checks that the closed lips meet in a
 // black seam, as a living orca's do, and show no gum: the paint at the
 // floor of the lip line, midway along the mouth, is the black.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: a closed mouth is a black seam
+//	ft:id=manufacture.orca_clean_05_anatomy.a_closed_mouth_is_a_black_seam
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAClosedMouthIsABlackSeam(t *testing.T) {
 	profile, _ := Default().Get("orca")
 	paint := orca05Paint{model: defaultOrcaModel(), palette: profile.Palette}
@@ -163,6 +228,16 @@ func TestAClosedMouthIsABlackSeam(t *testing.T) {
 
 // Anti-test: there is no tooth past the last one along a side.
 
+// TestOrcaHasNoToothPastTheLast
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca has no tooth past the last
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_has_no_tooth_past_the_last
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaHasNoToothPastTheLast(t *testing.T) {
 	base, _ := orcaTestTooth(orcaTeethCount + 1)
 	if base < 0 {
@@ -172,6 +247,15 @@ func TestOrcaHasNoToothPastTheLast(t *testing.T) {
 
 // TestOrcaSkinIsOneClosedSurface checks the cut skin is a single closed
 // piece, wound outward, with the relief small beside the body.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca skin is one closed surface
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_skin_is_one_closed_surface
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaSkinIsOneClosedSurface(t *testing.T) {
 	parts, err := orcaSwimming(0, maths.Local())
 	if err != nil {
@@ -204,6 +288,15 @@ func TestOrcaSkinIsOneClosedSurface(t *testing.T) {
 
 // TestOrcaMarkingsFollowTheBody checks the colours by place: white belly,
 // black back, grey saddle, white eye patch and dark eye.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca markings follow the body
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_markings_follow_the_body
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaMarkingsFollowTheBody(t *testing.T) {
 	profile, _ := Default().Get("orca")
 	paint := orca05Paint{model: defaultOrcaModel(), palette: profile.Palette}
@@ -275,6 +368,15 @@ func orcaTestPaintPoint(t *testing.T, phase float64,
 // skin: a ray that meets one point of the skin in two poses is painted
 // at that point's rest place both times, though the point has moved.
 // Paint read at the posed place, a decal, fails it.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca markings are not a decal
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_markings_are_not_a_decal
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaMarkingsAreNotADecal(t *testing.T) {
 	i := orcaTestTailTop()
 	want := orcaRest().points[i]
@@ -297,6 +399,15 @@ func TestOrcaMarkingsAreNotADecal(t *testing.T) {
 // TestOrcaJointsMoveOnlyTheTail checks the swim's joints leave the head
 // and the flipper's root where they are and carry the tail with the
 // last caudal.
+//
+//	tests: orca_clean_05_anatomy
+//	behaviour: orca joints move only the tail
+//	ft:id=manufacture.orca_clean_05_anatomy.orca_joints_move_only_the_tail
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaJointsMoveOnlyTheTail(t *testing.T) {
 	bones, err := orcaSkeleton()
 	if err != nil {

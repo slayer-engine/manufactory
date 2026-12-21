@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestFireLightQuadratureAcceptsBothDocumentedEndpoints
+//
+//	tests: assembly_placement_contracts
+//	behaviour: fire light quadrature accepts both documented endpoints
+//	ft:id=manufacture.assembly_placement_contracts.fire_light_quadrature_accepts_both_documented_endpoints
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFireLightQuadratureAcceptsBothDocumentedEndpoints(t *testing.T) {
 	for _, cells := range []int{3, 8} {
 		spec := burnerFixture()
@@ -23,6 +35,16 @@ func TestFireLightQuadratureAcceptsBothDocumentedEndpoints(t *testing.T) {
 	}
 }
 
+// TestFirePlacementRejectsPositiveHandedButNonorthonormalBases
+//
+//	tests: assembly_placement_contracts
+//	behaviour: fire placement rejects positive handed but nonorthonormal bases
+//	ft:id=manufacture.assembly_placement_contracts.fire_placement_rejects_positive_handed_but_nonorthonormal_bases
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFirePlacementRejectsPositiveHandedButNonorthonormalBases(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {
@@ -44,6 +66,16 @@ func TestFirePlacementRejectsPositiveHandedButNonorthonormalBases(t *testing.T) 
 	}
 }
 
+// TestFirePlacementHoldsEachOrthogonalityBoundary
+//
+//	tests: assembly_placement_contracts
+//	behaviour: fire placement holds each orthogonality boundary
+//	ft:id=manufacture.assembly_placement_contracts.fire_placement_holds_each_orthogonality_boundary
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFirePlacementHoldsEachOrthogonalityBoundary(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {

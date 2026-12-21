@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestPlantBookSpeciesEnumeratesCheckedContents
+//
+//	tests: plant_species
+//	behaviour: plant book species enumerates checked contents
+//	ft:id=manufacture.plant_species.plant_book_species_enumerates_checked_contents
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPlantBookSpeciesEnumeratesCheckedContents(t *testing.T) {
 	for _, tc := range []struct{ family, species string }{
 		{"seasonal", "valley-oak"}, {"conifer", "norway"},

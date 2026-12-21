@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -35,6 +37,15 @@ func restingDish(wet float64) (streetGround, streetDish) {
 
 // a street no rain has fallen on has no water standing on it and no
 // film: its asphalt mirrors nothing and has no wrinkles to smear it.
+//
+//	tests: street
+//	behaviour: a dry street has no water and no gloss
+//	ft:id=manufacture.street.a_dry_street_has_no_water_and_no_gloss
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADryStreetHasNoWaterAndNoGloss(t *testing.T) {
 	made := streetOf(t, 0, 0, 1)
 	if slices.Contains(made.slots(), streetWater) {
@@ -48,6 +59,15 @@ func TestADryStreetHasNoWaterAndNoGloss(t *testing.T) {
 
 // the road mirrors more as it wets, never less, and never more than the
 // film it carries allows.
+//
+//	tests: street
+//	behaviour: a street mirrors more as it gets wet
+//	ft:id=manufacture.street.a_street_mirrors_more_as_it_gets_wet
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAStreetMirrorsMoreAsItGetsWet(t *testing.T) {
 	last := -1.0
 	for _, wetness := range []float64{0, 0.1, 0.3, 0.5, 0.7, 1} {
@@ -70,6 +90,15 @@ func TestAStreetMirrorsMoreAsItGetsWet(t *testing.T) {
 // the water in a dish is flat, faces up, stands below the lowest of the
 // dish's rim and touches the road, which is at or above the water, all the
 // way round.
+//
+//	tests: street
+//	behaviour: a puddle is flat and meets the road at its edge
+//	ft:id=manufacture.street.a_puddle_is_flat_and_meets_the_road_at_its_edge
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPuddleIsFlatAndMeetsTheRoadAtItsEdge(t *testing.T) {
 	ground, dish := restingDish(0.8)
 	water := ground.puddle(dish)
@@ -102,6 +131,15 @@ func TestAPuddleIsFlatAndMeetsTheRoadAtItsEdge(t *testing.T) {
 }
 
 // a drier street has less water in its dishes, and none before it rains.
+//
+//	tests: street
+//	behaviour: a puddle deepens as the street gets wetter
+//	ft:id=manufacture.street.a_puddle_deepens_as_the_street_gets_wetter
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPuddleDeepensAsTheStreetGetsWetter(t *testing.T) {
 	_, dish := restingDish(0)
 	last := math.Inf(-1)
@@ -124,6 +162,15 @@ func TestAPuddleDeepensAsTheStreetGetsWetter(t *testing.T) {
 
 // the gutters rise only past streetFloodFirst, to a sheet over the whole
 // carriageway.
+//
+//	tests: street
+//	behaviour: only a flooded street has a sheet of water
+//	ft:id=manufacture.street.only_a_flooded_street_has_a_sheet_of_water
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnlyAFloodedStreetHasASheetOfWater(t *testing.T) {
 	ground, _ := restingDish(0.9)
 	if len(ground.flood()) != 0 {
@@ -149,6 +196,15 @@ func TestOnlyAFloodedStreetHasASheetOfWater(t *testing.T) {
 
 // a wetness or a length a street cannot keep is refused by its number, and
 // a seed nobody sowed makes no street.
+//
+//	tests: street
+//	behaviour: a street that cannot be kept is refused
+//	ft:id=manufacture.street.a_street_that_cannot_be_kept_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAStreetThatCannotBeKeptIsRefused(t *testing.T) {
 	for name, spec := range map[string]StreetSpec{
 		"below dry":    {Wetness: -0.1},
@@ -167,6 +223,15 @@ func TestAStreetThatCannotBeKeptIsRefused(t *testing.T) {
 }
 
 // the street is a kind a set can name, and a plain one is dry.
+//
+//	tests: street
+//	behaviour: street is a kind and a plain one is dry
+//	ft:id=manufacture.street.street_is_a_kind_and_a_plain_one_is_dry
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStreetIsAKindAndAPlainOneIsDry(t *testing.T) {
 	row, err := KindNamed(streetKind)
 	if err != nil {
@@ -186,6 +251,15 @@ func TestStreetIsAKindAndAPlainOneIsDry(t *testing.T) {
 
 // every street a set can ask for is a mesh the scene holds: wound true,
 // under the face limit, one thing a matter that has parts.
+//
+//	tests: street
+//	behaviour: every street is a mesh the scene holds
+//	ft:id=manufacture.street.every_street_is_a_mesh_the_scene_holds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryStreetIsAMeshTheSceneHolds(t *testing.T) {
 	for _, spec := range []StreetSpec{{}, {Wetness: 0.8},
 		{Wetness: 1, Length: streetLeastLength},
@@ -205,6 +279,15 @@ func TestEveryStreetIsAMeshTheSceneHolds(t *testing.T) {
 
 // standing water is flat and mirrors all it can: it has no wrinkles to
 // smear what it mirrors, which the film on the road has.
+//
+//	tests: street
+//	behaviour: standing water is flat and the film is wrinkled
+//	ft:id=manufacture.street.standing_water_is_flat_and_the_film_is_wrinkled
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStandingWaterIsFlatAndTheFilmIsWrinkled(t *testing.T) {
 	made := streetOf(t, 0.9, 0, 1)
 	water := made.dressed[streetWater]
@@ -217,6 +300,15 @@ func TestStandingWaterIsFlatAndTheFilmIsWrinkled(t *testing.T) {
 }
 
 // the same seed is the same street, and another seed another.
+//
+//	tests: street
+//	behaviour: a seed makes the same street each time
+//	ft:id=manufacture.street.a_seed_makes_the_same_street_each_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASeedMakesTheSameStreetEachTime(t *testing.T) {
 	one, again := newStreetGround(36, 0.8, sow(4)),
 		newStreetGround(36, 0.8, sow(4))
@@ -231,6 +323,15 @@ func TestASeedMakesTheSameStreetEachTime(t *testing.T) {
 
 // no dish, so no puddle, reaches the kerb or the street's ends: a puddle
 // that did would stand on nothing.
+//
+//	tests: street
+//	behaviour: no dish leaves the carriageway
+//	ft:id=manufacture.street.no_dish_leaves_the_carriageway
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoDishLeavesTheCarriageway(t *testing.T) {
 	for number := range uint64(30) {
 		for _, length := range []float64{streetLeastLength, 36, 100} {
@@ -248,6 +349,15 @@ func TestNoDishLeavesTheCarriageway(t *testing.T) {
 
 // the road's own slope is the slope of its height: a step along it changes
 // the height by about the slope says.
+//
+//	tests: street
+//	behaviour: the roads slope is the slope of its height
+//	ft:id=manufacture.street.the_roads_slope_is_the_slope_of_its_height
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheRoadsSlopeIsTheSlopeOfItsHeight(t *testing.T) {
 	ground := newStreetGround(36, 0.5, sow(9))
 	const step = 1e-6

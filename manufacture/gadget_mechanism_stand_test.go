@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -13,6 +15,15 @@ import (
 // -90 degrees about x, rotate-deg [-90, 0, 0], and finds it taller than
 // wide in the assembly, whose y is up: as the arbor's posts, 2.6 m of
 // size y, stand. The anti-test: unturned, it lies along z.
+//
+//	tests: gadget_mechanism_stand
+//	behaviour: turned solids stand up when turned up
+//	ft:id=manufacture.gadget_mechanism_stand.turned_solids_stand_up_when_turned_up
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTurnedSolidsStandUpWhenTurnedUp(t *testing.T) {
 	const upright = `version: gadget-assembly/v1
 name: upright
@@ -46,6 +57,15 @@ parts:
 // neck above the pot, the lyne arm's top above the neck's, the condenser
 // standing taller than it is wide, east of the pot, and the manway door
 // on the pot's south side.
+//
+//	tests: gadget_mechanism_stand
+//	behaviour: stills stand as stills do
+//	ft:id=manufacture.gadget_mechanism_stand.stills_stand_as_stills_do
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStillsStandAsStillsDo(t *testing.T) {
 	for _, file := range []string{
 		"testdata/distillery/wash-still.yaml",

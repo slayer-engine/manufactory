@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package theropods
 
 import (
@@ -7,6 +9,16 @@ import (
 	"testing"
 )
 
+// TestAllosaurusPlantedFootWorldContact
+//
+//	tests: allosaurus
+//	behaviour: allosaurus planted foot world contact
+//	ft:id=manufacture.allosaurus.allosaurus_planted_foot_world_contact
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAllosaurusPlantedFootWorldContact(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		for _, start := range []float64{0, 2} {
@@ -32,6 +44,17 @@ func TestAllosaurusPlantedFootWorldContact(t *testing.T) {
 		t.Fatal("swing foot did not lift")
 	}
 }
+
+// TestAllosaurusRejectsNonfiniteTime
+//
+//	tests: allosaurus
+//	behaviour: allosaurus rejects nonfinite time
+//	ft:id=manufacture.allosaurus.allosaurus_rejects_nonfinite_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAllosaurusRejectsNonfiniteTime(t *testing.T) {
 	for _, bad := range []float64{math.NaN(), math.Inf(1)} {
 		if _, err := DefaultStudy(bad, maths.Local()); err == nil {
@@ -42,6 +65,15 @@ func TestAllosaurusRejectsNonfiniteTime(t *testing.T) {
 
 // The scalar volume and centroid below are for the body mesh only under a
 // uniform-density assumption. They do not establish whole-animal balance.
+//
+//	tests: allosaurus
+//	behaviour: allosaurus closed body volume and deformation
+//	ft:id=manufacture.allosaurus.allosaurus_closed_body_volume_and_deformation
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAllosaurusClosedBodyVolumeAndDeformation(t *testing.T) {
 	var volume [3]float64
 	for i, at := range []float64{0, .5, 1.5} {
@@ -79,6 +111,16 @@ func TestAllosaurusClosedBodyVolumeAndDeformation(t *testing.T) {
 	}
 }
 
+// TestAllosaurusSeparateMeshPiecesClosed
+//
+//	tests: allosaurus
+//	behaviour: allosaurus separate mesh pieces closed
+//	ft:id=manufacture.allosaurus.allosaurus_separate_mesh_pieces_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAllosaurusSeparateMeshPiecesClosed(t *testing.T) {
 	for _, at := range []float64{0, .5, 1.5} {
 		pieces, err := DefaultStudy(at, maths.Local())

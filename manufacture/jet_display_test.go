@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestJetDisplayComponentsRecreateEachAssembly
+//
+//	tests: jet_display
+//	behaviour: jet display components recreate each assembly
+//	ft:id=manufacture.jet_display.jet_display_components_recreate_each_assembly
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestJetDisplayComponentsRecreateEachAssembly(t *testing.T) {
 	draw := func(kind, component string) good {
 		t.Helper()

@@ -1,0 +1,90 @@
+version: 1
+name: akula
+paint: [0.11,0.12,0.14]
+trim: [0.07,0.08,0.10]
+mounts:
+  installation/reactor: {at: [0,0.0,12.0]}
+power-units:
+  - {kind: arktika-ok900a, count: 1}
+bays:
+  - {name: reactor, host-mount: installation/reactor, guest: arktika-ok900a, guest-mount: mount, min: [-3.5,-3.5,-6.5], max: [3.5,3.5,6.5], wall: 0.12, clearance: 0.05, display-scale: 0.55}
+parts:
+  - name: hull/pressure-hull
+    shape: body
+    panels: {along: 2, around: 20}
+    sections:
+      - [-55.15,0.45,-0.55,0.55]
+      - [-53.20,2.85,-2.65,2.95]
+      - [-48.50,5.20,-4.95,5.35]
+      - [-39.00,6.65,-6.45,6.75]
+      - [-22.00,6.80,-6.60,6.85]
+      - [4.00,6.75,-6.55,6.75]
+      - [24.00,5.95,-5.80,5.85]
+      - [39.50,4.10,-4.00,4.05]
+      - [49.80,2.05,-2.00,2.00]
+      - [54.60,0.85,-0.85,0.85]
+  - name: hull/sail
+    shape: foil
+    panels: {along: 4, around: 14}
+    at: [0,5.95,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,-29.50,18.20,3.20]
+      - [2.60,0,-27.40,14.80,2.45]
+      - [5.40,0,-24.60,11.60,1.75]
+      - [7.40,0,-22.50,9.40,1.35]
+  - name: hull/sail-cap
+    shape: box
+    at: [0,13.10,-17.80]
+    size: [1.32,0.55,9.30]
+    finish: dark
+  - name: surfaces/bow-planes
+    shape: foil
+    panels: {along: 3, around: 10}
+    mirror: true
+    sections:
+      - [5.80,0.60,-34.20,3.80,0.45]
+      - [9.80,0.60,-33.40,2.10,0.28]
+  - name: surfaces/stern-planes
+    shape: foil
+    panels: {along: 3, around: 10}
+    mirror: true
+    sections:
+      - [1.40,0.00,44.20,6.20,0.55]
+      - [10.40,0.00,46.00,2.80,0.28]
+  - name: surfaces/rudder-upper
+    shape: foil
+    panels: {along: 3, around: 10}
+    at: [0,1.20,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,42.50,7.80,0.65]
+      - [6.60,0,44.80,4.60,0.38]
+      - [9.40,0,46.20,3.20,0.28]
+  - name: surfaces/rudder-lower
+    shape: foil
+    panels: {along: 3, around: 10}
+    at: [0,-1.20,0]
+    turn-deg: [0,0,-90]
+    finish: trim
+    sections:
+      - [0,0,43.00,6.80,0.60]
+      - [5.20,0,45.20,3.60,0.32]
+  - name: sensors/towed-array-pod
+    shape: body
+    panels: {along: 3, around: 16}
+    finish: dark
+    sections:
+      - [40.20,0.35,8.25,9.05]
+      - [42.50,1.05,7.55,9.75]
+      - [46.80,1.15,7.45,9.85]
+      - [51.80,0.65,7.95,9.35]
+      - [53.60,0.18,8.42,8.88]
+  - name: propulsion/screw-shroud
+    shape: duct
+    at: [0,0,54.80]
+    size: [2.45,2.05,2.80]
+    count: 7
+    finish: metal

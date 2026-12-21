@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -18,6 +20,16 @@ func drawerOf(t *testing.T, culture string, seed Seed) *drawer {
 	return drawing
 }
 
+// TestEveryCultureLoadsAndEveryElementIsPickedOrRecalled
+//
+//	tests: culture
+//	behaviour: every culture loads and every element is picked or recalled
+//	ft:id=manufacture.culture.every_culture_loads_and_every_element_is_picked_or_recalled
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryCultureLoadsAndEveryElementIsPickedOrRecalled(t *testing.T) {
 	names := cultureNames()
 	for _, want := range []string{"groningen", "portofino", "midwest",
@@ -42,6 +54,16 @@ func TestEveryCultureLoadsAndEveryElementIsPickedOrRecalled(t *testing.T) {
 	}
 }
 
+// TestRepeatedCultureLoadsReuseCheckedLayers
+//
+//	tests: culture
+//	behaviour: repeated culture loads reuse checked layers
+//	ft:id=manufacture.culture.repeated_culture_loads_reuse_checked_layers
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestRepeatedCultureLoadsReuseCheckedLayers(t *testing.T) {
 	allocations := testing.AllocsPerRun(3, func() {
 		_, err := loadCulture("tower")
@@ -56,6 +78,16 @@ func TestRepeatedCultureLoadsReuseCheckedLayers(t *testing.T) {
 	}
 }
 
+// TestConcurrentCultureLoadsKeepOptionsAndColoursIndependent
+//
+//	tests: culture
+//	behaviour: concurrent culture loads keep options and colours independent
+//	ft:id=manufacture.culture.concurrent_culture_loads_keep_options_and_colours_independent
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestConcurrentCultureLoadsKeepOptionsAndColoursIndependent(t *testing.T) {
 	var loads sync.WaitGroup
 	for range 4 {
@@ -89,6 +121,16 @@ func TestConcurrentCultureLoadsKeepOptionsAndColoursIndependent(t *testing.T) {
 	}
 }
 
+// TestACultureThatIsNotOneIsRefused
+//
+//	tests: culture
+//	behaviour: a culture that is not one is refused
+//	ft:id=manufacture.culture.a_culture_that_is_not_one_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACultureThatIsNotOneIsRefused(t *testing.T) {
 	for _, name := range []string{commonCulture, "atlantis", ""} {
 		if _, err := loadCulture(name); err == nil {
@@ -97,6 +139,16 @@ func TestACultureThatIsNotOneIsRefused(t *testing.T) {
 	}
 }
 
+// TestAnElementWithoutItsProvenanceIsRefused
+//
+//	tests: culture
+//	behaviour: an element without its provenance is refused
+//	ft:id=manufacture.culture.an_element_without_its_provenance_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnElementWithoutItsProvenanceIsRefused(t *testing.T) {
 	good := element{Name: "x", Says: "x", Scope: scopeRow, Draw: drawShare,
 		Unit: "chance", Share: 0.5, Kind: pickedKind, By: "test"}
@@ -129,6 +181,16 @@ func TestAnElementWithoutItsProvenanceIsRefused(t *testing.T) {
 	}
 }
 
+// TestADrawIsTheSameForTheSameSeedAndPlace
+//
+//	tests: culture
+//	behaviour: a draw is the same for the same seed and place
+//	ft:id=manufacture.culture.a_draw_is_the_same_for_the_same_seed_and_place
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADrawIsTheSameForTheSameSeedAndPlace(t *testing.T) {
 	first := drawerOf(t, "portofino", 7)
 	second := drawerOf(t, "portofino", 7)
@@ -143,6 +205,16 @@ func TestADrawIsTheSameForTheSameSeedAndPlace(t *testing.T) {
 	}
 }
 
+// TestADrawAtACoarseScopeIgnoresTheFinerPlace
+//
+//	tests: culture
+//	behaviour: a draw at a coarse scope ignores the finer place
+//	ft:id=manufacture.culture.a_draw_at_a_coarse_scope_ignores_the_finer_place
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADrawAtACoarseScopeIgnoresTheFinerPlace(t *testing.T) {
 	drawing := drawerOf(t, "portofino", 3)
 	row := drawing.number("storey-height", place{Bay: 1, Storey: 4})
@@ -162,6 +234,16 @@ func TestADrawAtACoarseScopeIgnoresTheFinerPlace(t *testing.T) {
 	}
 }
 
+// TestADistrictIsSharedByTheSeedsThatAgreeButInTheLastDigits
+//
+//	tests: culture
+//	behaviour: a district is shared by the seeds that agree but in the last digits
+//	ft:id=manufacture.culture.a_district_is_shared_by_the_seeds_that_agree_but_in_the_last_digits
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestADistrictIsSharedByTheSeedsThatAgreeButInTheLastDigits(t *testing.T) {
 	names := func(seed Seed) string {
 		drawing := drawerOf(t, "midwest", seed)
@@ -180,6 +262,16 @@ func TestADistrictIsSharedByTheSeedsThatAgreeButInTheLastDigits(t *testing.T) {
 	}
 }
 
+// TestAnElementTheCultureLacksIsRefusedWhenAsked
+//
+//	tests: culture
+//	behaviour: an element the culture lacks is refused when asked
+//	ft:id=manufacture.culture.an_element_the_culture_lacks_is_refused_when_asked
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnElementTheCultureLacksIsRefusedWhenAsked(t *testing.T) {
 	drawing := drawerOf(t, "midwest", 1)
 	drawing.count("flying-buttresses", place{})
@@ -192,6 +284,16 @@ func TestAnElementTheCultureLacksIsRefusedWhenAsked(t *testing.T) {
 	}
 }
 
+// TestAnElementAskedForTheWrongWayIsRefused
+//
+//	tests: culture
+//	behaviour: an element asked for the wrong way is refused
+//	ft:id=manufacture.culture.an_element_asked_for_the_wrong_way_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnElementAskedForTheWrongWayIsRefused(t *testing.T) {
 	drawing := drawerOf(t, "midwest", 1)
 	drawing.count("bay-width", place{})
@@ -205,6 +307,16 @@ func TestAnElementAskedForTheWrongWayIsRefused(t *testing.T) {
 	}
 }
 
+// TestAWeightedPickSkipsWhatItIsToldToAndOnlyThat
+//
+//	tests: culture
+//	behaviour: a weighted pick skips what it is told to and only that
+//	ft:id=manufacture.culture.a_weighted_pick_skips_what_it_is_told_to_and_only_that
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAWeightedPickSkipsWhatItIsToldToAndOnlyThat(t *testing.T) {
 	drawing := drawerOf(t, "groningen", 5)
 	options := drawing.options("palette")

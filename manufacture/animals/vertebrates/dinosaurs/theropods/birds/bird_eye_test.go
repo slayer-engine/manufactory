@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package birds
 
 import (
@@ -26,6 +28,15 @@ func birdRingsOf(body *birdBody) []birdPiece {
 // TestEveryBirdHasAnEyeRingOnEachEye: the ring follows its eye in the
 // head's pieces, is carried by the skull and coloured as the bare face,
 // and there are two eyes.
+//
+//	tests: bird_eye
+//	behaviour: every bird has an eye ring on each eye
+//	ft:id=manufacture.bird_eye.every_bird_has_an_eye_ring_on_each_eye
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryBirdHasAnEyeRingOnEachEye(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		rings := birdRingsOf(body)
@@ -44,6 +55,15 @@ func TestEveryBirdHasAnEyeRingOnEachEye(t *testing.T) {
 // eye is a ball of radius .09 of the head's length; the ring starts at the
 // ball's middle, reaches out along the side by .5 of that radius, and is
 // 1.8 of it across: wider than the ball, so that a ring shows round it.
+//
+//	tests: bird_eye
+//	behaviour: a birds eye ring is around its eye and lies outside
+//	ft:id=manufacture.bird_eye.a_birds_eye_ring_is_around_its_eye_and_lies_outside
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABirdsEyeRingIsAroundItsEyeAndLiesOutside(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		radius := birdEyeShare * body.measures.head
@@ -81,6 +101,15 @@ func TestABirdsEyeRingIsAroundItsEyeAndLiesOutside(t *testing.T) {
 }
 
 // TestNoBirdEyeRingIsASpeck: each ring has some size along every axis.
+//
+//	tests: bird_eye
+//	behaviour: no bird eye ring is a speck
+//	ft:id=manufacture.bird_eye.no_bird_eye_ring_is_a_speck
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoBirdEyeRingIsASpeck(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(skeleton.Pose{})

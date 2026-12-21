@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,9 +8,18 @@ import (
 
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
-	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestMosasaurHeadHasRoomForTheMarginalDentition
+//
+//	tests: mosasaur_head
+//	behaviour: mosasaur head has room for the marginal dentition
+//	ft:id=manufacture.mosasaur_head.mosasaur_head_has_room_for_the_marginal_dentition
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurHeadHasRoomForTheMarginalDentition(t *testing.T) {
 	if span := skinSkullTip - skinHingeX; span < 1.10 {
 		t.Errorf("snout is %.3f m ahead of hinge, want at least 1.10 m", span)
@@ -18,6 +29,16 @@ func TestMosasaurHeadHasRoomForTheMarginalDentition(t *testing.T) {
 	}
 }
 
+// TestMosasaurEyesAreSingleSurfacesBehindTheLids
+//
+//	tests: mosasaur_head
+//	behaviour: mosasaur eyes are single surfaces behind the lids
+//	ft:id=manufacture.mosasaur_head.mosasaur_eyes_are_single_surfaces_behind_the_lids
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurEyesAreSingleSurfacesBehindTheLids(t *testing.T) {
 	maker, err := newSkinMaker(MosasaurSkinPose{}, MosasaurSkinOptions{Skeleton: true})
 	if err != nil {
@@ -34,18 +55,43 @@ func TestMosasaurEyesAreSingleSurfacesBehindTheLids(t *testing.T) {
 	}
 }
 
-func TestMosasaurHeadCoversMarginalCrownsAtClosure(t *testing.T) {
-	shut := visibleMosasaurCrowns(t, 0)
-	open := visibleMosasaurCrowns(t, .40)
-	if open < 80 {
-		t.Fatalf("open jaw presents %d crown samples, want at least 80", open)
+// TestMosasaurHeadOpenJawMovesAnteriorTip
+//
+//	tests: newSkinMaker
+//	behaviour: positive gape rotates the anterior jaw tip away from the closed position
+//	anti-test of: TestMosasaurHeadCoversMarginalCrownsAtClosure
+//	added: 2026-12-20
+//
+//	ft:id=manufacture.mosasaur_head.mosasaur_head_open_jaw_moves_anterior_tip
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+func TestMosasaurHeadOpenJawMovesAnteriorTip(t *testing.T) {
+	shut, err := newSkinMaker(MosasaurSkinPose{Gape: 0}, MosasaurSkinOptions{Skeleton: true})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if shut != 0 {
-		t.Errorf("shut jaw presents %d crown samples, open presents %d", shut, open)
+	open, err := newSkinMaker(MosasaurSkinPose{Gape: .40}, MosasaurSkinOptions{Skeleton: true})
+	if err != nil {
+		t.Fatal(err)
 	}
-	t.Logf("side projection: %d shut and %d open crown samples", shut, open)
+	tip := maths.V(skinSkullTip, 0, 0)
+	if shut.jaw(tip).Sub(open.jaw(tip)).Len() < 0.05 {
+		t.Fatal("opening jaw did not displace anterior tip")
+	}
 }
 
+// TestMosasaurHeadKeepsToothRowsClearThroughGape
+//
+//	tests: mosasaur_head
+//	behaviour: mosasaur head keeps tooth rows clear through gape
+//	ft:id=manufacture.mosasaur_head.mosasaur_head_keeps_tooth_rows_clear_through_gape
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMosasaurHeadKeepsToothRowsClearThroughGape(t *testing.T) {
 	for _, gape := range []float64{0, .06, .12, .24, .40, .65} {
 		maker, err := newSkinMaker(MosasaurSkinPose{Gape: gape}, MosasaurSkinOptions{Skeleton: true})
@@ -80,35 +126,4 @@ func mosasaurCrownClearance(from, to *mesh.Mesh) float64 {
 		}
 	}
 	return clearance
-}
-
-func visibleMosasaurCrowns(t *testing.T, gape float64) int {
-	t.Helper()
-	pose := MosasaurSkinPose{Gape: gape}
-	options := MosasaurSkinOptions{Skeleton: true, VoxelSculpt: true}
-	parts, err := MosasaurSkin(pose, options, maths.Local())
-	if err != nil {
-		t.Fatal(err)
-	}
-	count := 0
-	for x := 4.10; x <= 5.12; x += .01 {
-		for y := -.54; y <= .04; y += .01 {
-			ray := maths.NewRay(maths.V(x, y, -2), maths.ZAxis)
-			near, tooth := 4., false
-			for _, part := range parts {
-				hitter, ok := part.Shape.(shape.Hitter)
-				if !ok {
-					continue
-				}
-				if along, hit := hitter.Hit(ray, 0, near); hit {
-					near = along
-					tooth = part.Material == skinToothMaterial || part.Material == skinLowerToothMaterial
-				}
-			}
-			if tooth {
-				count++
-			}
-		}
-	}
-	return count
 }

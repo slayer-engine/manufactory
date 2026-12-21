@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package pinnipeds
 
 import (
@@ -13,6 +15,17 @@ func testMonkLoft(book *Book) (Loft, error) {
 	p, _ := book.Get("hawaiian-monk-seal")
 	return NewLoft(p, "hauled")
 }
+
+// TestPinnipedProfilesDriveSealSkeletons
+//
+//	tests: profile_anatomy
+//	behaviour: pinniped profiles drive seal skeletons
+//	ft:id=manufacture.profile_anatomy.pinniped_profiles_drive_seal_skeletons
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedProfilesDriveSealSkeletons(t *testing.T) {
 	book, err := Read("pinnipeds.yaml", profileRaw)
 	if err != nil {
@@ -38,6 +51,16 @@ func TestPinnipedProfilesDriveSealSkeletons(t *testing.T) {
 	}
 }
 
+// TestPinnipedExternalProfileChangesOnlyItsOwnSkeleton
+//
+//	tests: profile_anatomy
+//	behaviour: pinniped external profile changes only its own skeleton
+//	ft:id=manufacture.profile_anatomy.pinniped_external_profile_changes_only_its_own_skeleton
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedExternalProfileChangesOnlyItsOwnSkeleton(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("thoracic: 15"), []byte("thoracic: 16"), 1)
 	raw = bytes.Replace(raw, []byte(`thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 15}`), []byte(`thoracic: {basis: picked}`), 1)
@@ -66,6 +89,16 @@ func TestPinnipedExternalProfileChangesOnlyItsOwnSkeleton(t *testing.T) {
 	}
 }
 
+// TestPinnipedOutlineFollowsExternalProfile
+//
+//	tests: profile_anatomy
+//	behaviour: pinniped outline follows external profile
+//	ft:id=manufacture.profile_anatomy.pinniped_outline_follows_external_profile
+//	ft:role=correctness
+//	ft:inputs=fixture:yaml
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestPinnipedOutlineFollowsExternalProfile(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("[.7500, .0690, .0790, .067]"), []byte("[.7500, .0720, .0850, .067]"), 1)
 	if bytes.Equal(raw, profileRaw) {

@@ -20,25 +20,40 @@ const (
 	showcaseBrass
 	showcasePanelSeam
 	showcaseTrimSeam
+	showcaseRuby
+	showcaseAmber
+	showcaseChrome
+	showcaseGunmetal
+	showcaseLacquer
+	showcaseClearGlass
 )
 
 // vehicleFinishes maps material slots to finishes shared by the vehicle’s components.
 func vehicleFinishes(paint, trim maths.Light) looks {
 	return looks{
-		showcaseBody:      {Name: "vehicle body", Colour: paint, Gloss: .38},
-		showcaseAccent:    {Name: "vehicle trim", Colour: trim, Gloss: .37},
-		showcaseRubber:    {Name: "tyre rubber", Colour: maths.RGB(.033, .037, .045), Gloss: .12},
-		showcaseMetal:     {Name: "wheel and alloy fittings", Colour: maths.RGB(.63, .67, .73), Gloss: .51},
-		showcaseDark:      {Name: "structure and grilles", Colour: maths.RGB(.062, .070, .082), Gloss: .2},
-		showcaseGlass:     {Name: "smoked glazing", Colour: maths.RGB(.05, .135, .206), Gloss: .73},
-		showcaseHot:       {Name: "exhaust metal", Colour: maths.RGB(.27, .16, .092), Gloss: .33},
-		showcasePanelSeam: {Name: "vehicle panel seams", Colour: paint.Scale(.82), Gloss: .31},
-		showcaseTrimSeam:  {Name: "vehicle trim seams", Colour: trim.Scale(.82), Gloss: .30},
-		showcaseBrass:     {Name: "brass fittings", Colour: maths.RGB(.70, .45, .12), Gloss: .47},
+		showcaseBody:       {Name: "vehicle body", Colour: paint, Gloss: .38},
+		showcaseAccent:     {Name: "vehicle trim", Colour: trim, Gloss: .37},
+		showcaseRubber:     {Name: "tyre rubber", Colour: maths.RGB(.033, .037, .045), Gloss: .12},
+		showcaseMetal:      {Name: "wheel and alloy fittings", Colour: maths.RGB(.63, .67, .73), Gloss: .51},
+		showcaseDark:       {Name: "structure and grilles", Colour: maths.RGB(.062, .070, .082), Gloss: .2},
+		showcaseGlass:      {Name: "smoked glazing", Colour: maths.RGB(.78, .90, .96), Gloss: .95, Index: 1.49, Through: .92},
+		showcaseHot:        {Name: "exhaust metal", Colour: maths.RGB(.27, .16, .092), Gloss: .33},
+		showcasePanelSeam:  {Name: "vehicle panel seams", Colour: paint.Scale(.82), Gloss: .31},
+		showcaseTrimSeam:   {Name: "vehicle trim seams", Colour: trim.Scale(.82), Gloss: .30},
+		showcaseBrass:      {Name: "brass fittings", Colour: maths.RGB(.70, .45, .12), Gloss: .47},
+		showcaseRuby:       {Name: "ruby optical lens", Colour: maths.RGB(.38, .010, .012), Gloss: .74},
+		showcaseAmber:      {Name: "amber optical lens", Colour: maths.RGB(.62, .20, .015), Gloss: .68},
+		showcaseChrome:     {Name: "chrome reflector", Colour: maths.Grey(.76), Gloss: .88},
+		showcaseGunmetal:   {Name: "forged gunmetal alloy", Colour: maths.RGB(.24, .25, .27), Gloss: .56},
+		showcaseLacquer:    {Name: "automotive clearcoat lacquer", Colour: paint, Gloss: .78},
+		showcaseClearGlass: {Name: "crystal pressure dome glass", Colour: maths.RGB(.88, .95, .98), Gloss: .92, Index: 1.03, Through: .97},
 	}
 }
 
-type showcaseBuild struct{ gadgetAssembly }
+type showcaseBuild struct {
+	gadgetAssembly
+	seed uint64
+}
 
 type bodyStation struct{ z, halfWidth, lower, upper float64 }
 
@@ -76,7 +91,7 @@ func (b *showcaseBuild) cylindrical(role slot, pose maths.Subspace, radius, bore
 
 // moving places a component under a local spin sampled at absolute scene time.
 func (b *showcaseBuild) moving(at maths.Subspace, rate float64, draw func(*showcaseBuild)) {
-	parts := &showcaseBuild{gadgetAssembly{instrumentAssembly{
+	parts := &showcaseBuild{gadgetAssembly: gadgetAssembly{instrumentAssembly{
 		fine: b.fine, object: good{dressed: b.object.dressed},
 	}}}
 	draw(parts)
@@ -199,6 +214,67 @@ func (item vehiclePart) draw(b *showcaseBuild) {
 		b.add(loft, maths.Local(), item.finish)
 	case "rotor":
 		b.rotor(item.finish, maths.Local(), x, y, z, spec.Count, item.rate(.37))
+	case "warp-tube", "warp-sweep", "warp-profile", "warp-coons":
+		solid, err := buildWarpSolid(spec, item.hand)
+		if err != nil {
+			b.trouble = err
+			return
+		}
+		b.object.native = append(b.object.native, thing.Thing{
+			Shape:    solid,
+			Material: b.object.dressed[item.finish],
+			Motion:   thing.Still(maths.Local()),
+		})
+	case "porcupine-array":
+		spec, err := checkPorcupineArray(item.spec)
+		if err != nil {
+			b.trouble = err
+			return
+		}
+		b.porcupineArray(spec)
+	case "porcupine-cell-exploded":
+		rig, err := checkPorcupineCell(item.spec)
+		if err != nil {
+			b.trouble = err
+			return
+		}
+		b.porcupineCellExploded(rig)
+	case "porcupine-cell":
+		rig, err := checkPorcupineCell(item.spec)
+		if err != nil {
+			b.trouble = err
+			return
+		}
+		b.porcupineCell(rig)
+	case "porcupine-shell":
+		spec, err := checkPorcupine(item.spec)
+		if err != nil {
+			b.trouble = err
+			return
+		}
+		b.porcupineShell(spec)
+	case "trellis-cage":
+		spec, err := checkTrellis(item.spec)
+		if err != nil {
+			b.trouble = err
+			return
+		}
+		b.trellisCage(spec)
+	case "gauge-wall":
+		spec, err := checkGaugeWall(item.spec)
+		if err != nil {
+			b.trouble = err
+			return
+		}
+		b.gaugeWall(item.finish, spec)
+	case "warp-wheel":
+		outSign := item.hand
+		if item.frame.Origin.X < -1e-6 {
+			outSign = -1
+		} else if item.frame.Origin.X > 1e-6 {
+			outSign = 1
+		}
+		b.warpWheel(item.finish, x, y, z, item.rate(.22/x), spec.Count, outSign)
 	}
 }
 

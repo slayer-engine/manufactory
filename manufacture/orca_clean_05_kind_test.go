@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestOrcaKindPreservesApprovedMeshAndPlacement
+//
+//	tests: orca_clean_05_kind
+//	behaviour: orca kind preserves approved mesh and placement
+//	ft:id=manufacture.orca_clean_05_kind.orca_kind_preserves_approved_mesh_and_placement
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOrcaKindPreservesApprovedMeshAndPlacement(t *testing.T) {
 	kind, err := defaultWhaleProfiles.NewOrca("swim", "")
 	if err != nil {

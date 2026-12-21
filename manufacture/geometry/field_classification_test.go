@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package geometry
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestFieldCellUsesTetrahedronSignClassification
+//
+//	tests: field_classification
+//	behaviour: field cell uses tetrahedron sign classification
+//	ft:id=manufacture.field_classification.field_cell_uses_tetrahedron_sign_classification
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFieldCellUsesTetrahedronSignClassification(t *testing.T) {
 	corners := [8]int{3, 5, 0, 6, 4, 7, 2, 1}
 	outside := []float64{1, 0, math.Copysign(0, -1), math.NaN(), math.Inf(1), 3, 2, 4}

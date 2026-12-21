@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestStraightShellCephalopodHasPaintedRigidShellAndPosedVoxelCrown
+//
+//	tests: straight_shell_cephalopod
+//	behaviour: straight shell cephalopod has painted rigid shell and posed voxel crown
+//	ft:id=manufacture.straight_shell_cephalopod.straight_shell_cephalopod_has_painted_rigid_shell_and_posed_voxel_crown
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStraightShellCephalopodHasPaintedRigidShellAndPosedVoxelCrown(t *testing.T) {
 	first, err := NewStraightShellCephalopod(9, 0, 41)
 	if err != nil {

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestJ58ComponentsRegisterWithTheCompleteDisplay
+//
+//	tests: j58_components
+//	behaviour: j58 components register with the complete display
+//	ft:id=manufacture.j58_components.j58_components_register_with_the_complete_display
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestJ58ComponentsRegisterWithTheCompleteDisplay(t *testing.T) {
 	spec := J58BypassSpec{DiameterM: .13, EnvelopeM: 1.58}
 	full := j58Display.laid("quick").object.parts
@@ -42,6 +54,16 @@ func TestJ58ComponentsRegisterWithTheCompleteDisplay(t *testing.T) {
 	}
 }
 
+// TestLitJ58NozzleUsesTheStockOutlet
+//
+//	tests: j58_components
+//	behaviour: lit j58 nozzle uses the stock outlet
+//	ft:id=manufacture.j58_components.lit_j58_nozzle_uses_the_stock_outlet
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLitJ58NozzleUsesTheStockOutlet(t *testing.T) {
 	spec := J58BypassSpec{DiameterM: .13, EnvelopeM: 1.58}
 	component, err := J58Component("lit-nozzle", spec)

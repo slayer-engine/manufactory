@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -81,6 +83,16 @@ func boxOf(wide, high, deep float64) Design {
 		Place: standingAt(maths.V(0, 0, 0)), Role: roleBody}}}
 }
 
+// TestAFreeSignOfEachKindHasLettersAndLampsOfItsColour
+//
+//	tests: sign
+//	behaviour: a free sign of each kind has letters and lamps of its colour
+//	ft:id=manufacture.sign.a_free_sign_of_each_kind_has_letters_and_lamps_of_its_colour
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFreeSignOfEachKindHasLettersAndLampsOfItsColour(t *testing.T) {
 	for _, kind := range signKinds {
 		for seed := range Seed(signSeeds) {
@@ -109,6 +121,16 @@ func TestAFreeSignOfEachKindHasLettersAndLampsOfItsColour(t *testing.T) {
 	}
 }
 
+// TestAFarSignIsAGlowingPanelWithNoLettersAndStillLightsTheStreet
+//
+//	tests: sign
+//	behaviour: a far sign is a glowing panel with no letters and still lights the street
+//	ft:id=manufacture.sign.a_far_sign_is_a_glowing_panel_with_no_letters_and_still_lights_the_street
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAFarSignIsAGlowingPanelWithNoLettersAndStillLightsTheStreet(t *testing.T) {
 	for _, level := range []Detail{hullLevel, clumpsLevel} {
 		for _, kind := range signKinds {
@@ -123,6 +145,16 @@ func TestAFarSignIsAGlowingPanelWithNoLettersAndStillLightsTheStreet(t *testing.
 	}
 }
 
+// TestASignOfAKindThatIsNoMountIsRefusedAndSoIsNoLevel
+//
+//	tests: sign
+//	behaviour: a sign of a kind that is no mount is refused and so is no level
+//	ft:id=manufacture.sign.a_sign_of_a_kind_that_is_no_mount_is_refused_and_so_is_no_level
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASignOfAKindThatIsNoMountIsRefusedAndSoIsNoLevel(t *testing.T) {
 	if _, err := FreeSign("banner", 1, "quick"); err == nil {
 		t.Error("a sign of kind banner was made")
@@ -132,6 +164,16 @@ func TestASignOfAKindThatIsNoMountIsRefusedAndSoIsNoLevel(t *testing.T) {
 	}
 }
 
+// TestTheLampsOfASignShareItsLuminanceAndTakeItsColour
+//
+//	tests: sign
+//	behaviour: the lamps of a sign share its luminance and take its colour
+//	ft:id=manufacture.sign.the_lamps_of_a_sign_share_its_luminance_and_take_its_colour
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheLampsOfASignShareItsLuminanceAndTakeItsColour(t *testing.T) {
 	drawing := drawerOf(t, signCulture, 1)
 	for seed := range Seed(signSeeds) {
@@ -166,6 +208,15 @@ func TestTheLampsOfASignShareItsLuminanceAndTakeItsColour(t *testing.T) {
 // An awning of one lamp keeps it lit, at every seed; one of several may
 // lose one lamp and no more. The seeds must give both sorts, or the test
 // asks nothing.
+//
+//	tests: sign
+//	behaviour: an awning of one lamp keeps it and one of several loses at most one
+//	ft:id=manufacture.sign.an_awning_of_one_lamp_keeps_it_and_one_of_several_loses_at_most_one
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAnAwningOfOneLampKeepsItAndOneOfSeveralLosesAtMostOne(t *testing.T) {
 	var alone, several int
 	for seed := range Seed(signSeeds) {
@@ -194,6 +245,16 @@ func TestAnAwningOfOneLampKeepsItAndOneOfSeveralLosesAtMostOne(t *testing.T) {
 	}
 }
 
+// TestABladeSignHasOneLetterForEachLetterOfItsWordOnBothFaces
+//
+//	tests: sign
+//	behaviour: a blade sign has one letter for each letter of its word on both faces
+//	ft:id=manufacture.sign.a_blade_sign_has_one_letter_for_each_letter_of_its_word_on_both_faces
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABladeSignHasOneLetterForEachLetterOfItsWordOnBothFaces(t *testing.T) {
 	for seed := range Seed(signSeeds) {
 		signing, err := newSigner(seed, ConstantLevel("quick"))
@@ -230,6 +291,16 @@ func TestABladeSignHasOneLetterForEachLetterOfItsWordOnBothFaces(t *testing.T) {
 	}
 }
 
+// TestNoTwoSignsOfABuildingSayTheSameWords
+//
+//	tests: sign
+//	behaviour: no two signs of a building say the same words
+//	ft:id=manufacture.sign.no_two_signs_of_a_building_say_the_same_words
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoTwoSignsOfABuildingSayTheSameWords(t *testing.T) {
 	design := boxOf(80, 120, 60)
 	mounts, err := design.SignMounts()
@@ -257,6 +328,16 @@ func TestNoTwoSignsOfABuildingSayTheSameWords(t *testing.T) {
 	}
 }
 
+// TestTubeLettersAndChannelLettersAreMadeDifferently
+//
+//	tests: sign
+//	behaviour: tube letters and channel letters are made differently
+//	ft:id=manufacture.sign.tube_letters_and_channel_letters_are_made_differently
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTubeLettersAndChannelLettersAreMadeDifferently(t *testing.T) {
 	tube, channel := false, false
 	for seed := range Seed(makeSeeds) {
@@ -290,6 +371,16 @@ func TestTubeLettersAndChannelLettersAreMadeDifferently(t *testing.T) {
 	}
 }
 
+// TestALetterTheBevelCannotTakeIsSetFlatAndAGlyphTheFontLacksIsRefused
+//
+//	tests: sign
+//	behaviour: a letter the bevel cannot take is set flat and a glyph the font lacks is refused
+//	ft:id=manufacture.sign.a_letter_the_bevel_cannot_take_is_set_flat_and_a_glyph_the_font_lacks_is_refused
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALetterTheBevelCannotTakeIsSetFlatAndAGlyphTheFontLacksIsRefused(t *testing.T) {
 	signing, err := newSigner(1, ConstantLevel("quick"))
 	if err != nil {
@@ -307,6 +398,16 @@ func TestALetterTheBevelCannotTakeIsSetFlatAndAGlyphTheFontLacksIsRefused(t *tes
 	}
 }
 
+// TestABoxOffersAllThreeKindsOfPlaceAndAThinOneOffersNone
+//
+//	tests: sign
+//	behaviour: a box offers all three kinds of place and a thin one offers none
+//	ft:id=manufacture.sign.a_box_offers_all_three_kinds_of_place_and_a_thin_one_offers_none
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABoxOffersAllThreeKindsOfPlaceAndAThinOneOffersNone(t *testing.T) {
 	mounts, err := boxOf(60, 80, 40).SignMounts()
 	if err != nil {
@@ -331,6 +432,16 @@ func TestABoxOffersAllThreeKindsOfPlaceAndAThinOneOffersNone(t *testing.T) {
 	}
 }
 
+// TestAPlaceAnotherBoxCoversIsNotOffered
+//
+//	tests: sign
+//	behaviour: a place another box covers is not offered
+//	ft:id=manufacture.sign.a_place_another_box_covers_is_not_offered
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPlaceAnotherBoxCoversIsNotOffered(t *testing.T) {
 	alone := boxOf(40, 60, 40)
 	joined := alone
@@ -352,6 +463,16 @@ func TestAPlaceAnotherBoxCoversIsNotOffered(t *testing.T) {
 	}
 }
 
+// TestATowerOffersPlacesAndDrawsSignsOnThem
+//
+//	tests: sign
+//	behaviour: a tower offers places and draws signs on them
+//	ft:id=manufacture.sign.a_tower_offers_places_and_draws_signs_on_them
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATowerOffersPlacesAndDrawsSignsOnThem(t *testing.T) {
 	var offered, drawn int
 	for seed := range Seed(signSeeds) {

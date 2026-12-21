@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -32,6 +34,16 @@ func (row dispatchBoundOnly) extent(seed) (maths.Box, error) {
 	return maths.Box{}, errDispatchExtent
 }
 
+// TestExtentDispatchPreservesSpecializedMethodsAndErrorOrder
+//
+//	tests: extent_dispatch_contract
+//	behaviour: extent dispatch preserves specialized methods and error order
+//	ft:id=manufacture.extent_dispatch_contract.extent_dispatch_preserves_specialized_methods_and_error_order
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestExtentDispatchPreservesSpecializedMethodsAndErrorOrder(t *testing.T) {
 	made, extent, sight := 0, 0, 0
 	row := kind{name: "specialized", how: dispatchSpecialist{&made, &extent, &sight}}
@@ -60,6 +72,16 @@ func TestExtentDispatchPreservesSpecializedMethodsAndErrorOrder(t *testing.T) {
 	}
 }
 
+// TestDefaultSightChecksEyeBeforeSpecializedExtent
+//
+//	tests: extent_dispatch_contract
+//	behaviour: default sight checks eye before specialized extent
+//	ft:id=manufacture.extent_dispatch_contract.default_sight_checks_eye_before_specialized_extent
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDefaultSightChecksEyeBeforeSpecializedExtent(t *testing.T) {
 	made, extent := 0, 0
 	row := kind{name: "bound-only", how: dispatchBoundOnly{&made, &extent}}
@@ -79,6 +101,15 @@ func TestDefaultSightChecksEyeBeforeSpecializedExtent(t *testing.T) {
 
 // A pointer had the same value-receiver object methods before dispatch was
 // centralized. It remains explicitly declared, with the same refusals.
+//
+//	tests: extent_dispatch_contract
+//	behaviour: declared greedy pointer keeps value behavior
+//	ft:id=manufacture.extent_dispatch_contract.declared_greedy_pointer_keeps_value_behavior
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestDeclaredGreedyPointerKeepsValueBehavior(t *testing.T) {
 	value, pointer := can{}, &can{}
 	if !declaredGreedy(value) || !declaredGreedy(pointer) {

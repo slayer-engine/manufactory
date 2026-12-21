@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -10,6 +12,16 @@ import (
 	"github.com/slayer-engine/scrith/scene/shape"
 )
 
+// TestMacrostructureFamiliesHaveMetreBoundsOpeningsAndBatchedGeometry
+//
+//	tests: macrostructure
+//	behaviour: macrostructure families have metre bounds openings and batched geometry
+//	ft:id=manufacture.macrostructure.macrostructure_families_have_metre_bounds_openings_and_batched_geometry
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacrostructureFamiliesHaveMetreBoundsOpeningsAndBatchedGeometry(t *testing.T) {
 	for _, style := range []MacrostructureStyle{TerracedArcology, TwistedSpires,
 		InhabitedBridge} {
@@ -74,6 +86,15 @@ func TestMacrostructureFamiliesHaveMetreBoundsOpeningsAndBatchedGeometry(t *test
 }
 
 // anti-test of TestMacrostructureFamiliesHaveMetreBoundsOpeningsAndBatchedGeometry
+//
+//	tests: macrostructure
+//	behaviour: macrostructure refuses invalid dimensions and seeds
+//	ft:id=manufacture.macrostructure.macrostructure_refuses_invalid_dimensions_and_seeds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacrostructureRefusesInvalidDimensionsAndSeeds(t *testing.T) {
 	for _, change := range []func(*MacrostructureSpec){
 		func(s *MacrostructureSpec) { s.Style = "unknown" },
@@ -100,6 +121,16 @@ func TestMacrostructureRefusesInvalidDimensionsAndSeeds(t *testing.T) {
 	}
 }
 
+// TestMacrostructureSeedsChangeGeometryWithoutChangingPhysicalScale
+//
+//	tests: macrostructure
+//	behaviour: macrostructure seeds change geometry without changing physical scale
+//	ft:id=manufacture.macrostructure.macrostructure_seeds_change_geometry_without_changing_physical_scale
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacrostructureSeedsChangeGeometryWithoutChangingPhysicalScale(t *testing.T) {
 	for _, style := range []MacrostructureStyle{TerracedArcology, TwistedSpires,
 		InhabitedBridge} {
@@ -133,6 +164,16 @@ func flatMacroSkin(made good) surface {
 	return skin
 }
 
+// TestLandformMountainAndVolcanoFollowTheirProfiles
+//
+//	tests: macrostructure
+//	behaviour: landform mountain and volcano follow their profiles
+//	ft:id=manufacture.macrostructure.landform_mountain_and_volcano_follow_their_profiles
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLandformMountainAndVolcanoFollowTheirProfiles(t *testing.T) {
 	for _, style := range []LandformStyle{MountainMassif, CalderaVolcano} {
 		spec := DefaultLandform(style)
@@ -177,6 +218,15 @@ func TestLandformMountainAndVolcanoFollowTheirProfiles(t *testing.T) {
 }
 
 // anti-test of TestLandformMountainAndVolcanoFollowTheirProfiles
+//
+//	tests: macrostructure
+//	behaviour: landform refuses impossible craters
+//	ft:id=manufacture.macrostructure.landform_refuses_impossible_craters
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLandformRefusesImpossibleCraters(t *testing.T) {
 	spec := DefaultLandform(CalderaVolcano)
 	spec.CraterRadius = spec.Radius
@@ -191,6 +241,15 @@ func TestLandformRefusesImpossibleCraters(t *testing.T) {
 }
 
 // Independent annulus volume and arch stations expose hollow/supported rules.
+//
+//	tests: macrostructure
+//	behaviour: macrostructure loft volume and arch formula
+//	ft:id=manufacture.macrostructure.macrostructure_loft_volume_and_arch_formula
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacrostructureLoftVolumeAndArchFormula(t *testing.T) {
 	loft := macroLoft{width: 10, depth: 8, innerWidth: 4, innerDepth: 2, height: 20, segments: 3}
 	volume := 0.0
@@ -210,6 +269,16 @@ func TestMacrostructureLoftVolumeAndArchFormula(t *testing.T) {
 	}
 }
 
+// TestLandformElevationUsesTypedMetresAndStableSeeds
+//
+//	tests: macrostructure
+//	behaviour: landform elevation uses typed metres and stable seeds
+//	ft:id=manufacture.macrostructure.landform_elevation_uses_typed_metres_and_stable_seeds
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestLandformElevationUsesTypedMetresAndStableSeeds(t *testing.T) {
 	spec := DefaultLandform(MountainMassif)
 	height, err := LandformElevation(spec, Sow(2), measure.Metres(0), measure.Metres(0))
@@ -239,6 +308,15 @@ func TestLandformElevationUsesTypedMetresAndStableSeeds(t *testing.T) {
 }
 
 // anti-test of TestMacrostructureFamiliesHaveMetreBoundsOpeningsAndBatchedGeometry
+//
+//	tests: macrostructure
+//	behaviour: macrostructure recipe data refuses invalid units and budgets
+//	ft:id=manufacture.macrostructure.macrostructure_recipe_data_refuses_invalid_units_and_budgets
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacrostructureRecipeDataRefusesInvalidUnitsAndBudgets(t *testing.T) {
 	source := string(macroChoices)
 	for _, raw := range []string{
@@ -256,6 +334,16 @@ func TestMacrostructureRecipeDataRefusesInvalidUnitsAndBudgets(t *testing.T) {
 	}
 }
 
+// TestMacrostructureDimensionsConvertToOrbitalUnitsExplicitly
+//
+//	tests: macrostructure
+//	behaviour: macrostructure dimensions convert to orbital units explicitly
+//	ft:id=manufacture.macrostructure.macrostructure_dimensions_convert_to_orbital_units_explicitly
+//	ft:role=correctness
+//	ft:inputs=seeded-rng
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMacrostructureDimensionsConvertToOrbitalUnitsExplicitly(t *testing.T) {
 	spec := DefaultMacrostructure(TwistedSpires)
 	spec.Width, spec.Depth, spec.Height = measure.Metres(120000),

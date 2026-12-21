@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -12,6 +14,16 @@ const skylineSize = 30
 // strange.
 const strangeIrregularity = 0.5
 
+// TestAStackIsModulesEachFlaringAndEachSteppingInFromTheLast
+//
+//	tests: towerfix
+//	behaviour: a stack is modules each flaring and each stepping in from the last
+//	ft:id=manufacture.towerfix.a_stack_is_modules_each_flaring_and_each_stepping_in_from_the_last
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAStackIsModulesEachFlaringAndEachSteppingInFromTheLast(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 0, Pins{Shafts: 1, Stack: &yes,
@@ -35,6 +47,16 @@ func TestAStackIsModulesEachFlaringAndEachSteppingInFromTheLast(t *testing.T) {
 	}
 }
 
+// TestATaipeiStyleTowerIsAStackOfEightFlaredModulesThatIsDrawnClosed
+//
+//	tests: towerfix
+//	behaviour: a taipei style tower is a stack of eight flared modules that is drawn closed
+//	ft:id=manufacture.towerfix.a_taipei_style_tower_is_a_stack_of_eight_flared_modules_that_is_drawn_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATaipeiStyleTowerIsAStackOfEightFlaredModulesThatIsDrawnClosed(
 	t *testing.T) {
 	var found bool
@@ -58,6 +80,16 @@ func TestATaipeiStyleTowerIsAStackOfEightFlaredModulesThatIsDrawnClosed(
 	}
 }
 
+// TestANestCarriesASlimCoreOnAboveTheBodyAndAddsHeight
+//
+//	tests: towerfix
+//	behaviour: a nest carries a slim core on above the body and adds height
+//	ft:id=manufacture.towerfix.a_nest_carries_a_slim_core_on_above_the_body_and_adds_height
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestANestCarriesASlimCoreOnAboveTheBodyAndAddsHeight(t *testing.T) {
 	for seed := range Seed(6) {
 		plain := towerOf(t, seed, 0, Pins{Shafts: 1, Nest: &no,
@@ -79,6 +111,16 @@ func TestANestCarriesASlimCoreOnAboveTheBodyAndAddsHeight(t *testing.T) {
 	}
 }
 
+// TestANestsBodyIsWrappedRoundACoreThatRunsUpThroughIt
+//
+//	tests: towerfix
+//	behaviour: a nests body is wrapped round a core that runs up through it
+//	ft:id=manufacture.towerfix.a_nests_body_is_wrapped_round_a_core_that_runs_up_through_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestANestsBodyIsWrappedRoundACoreThatRunsUpThroughIt(t *testing.T) {
 	for seed := range Seed(6) {
 		nested := towerOf(t, seed, 0, Pins{Shafts: 1, Nest: &yes, Stack: &no})
@@ -108,6 +150,16 @@ func TestANestsBodyIsWrappedRoundACoreThatRunsUpThroughIt(t *testing.T) {
 	}
 }
 
+// TestAShaftsRadiusCoversEverySegmentIncludingAFlaredTop
+//
+//	tests: towerfix
+//	behaviour: a shafts radius covers every segment including a flared top
+//	ft:id=manufacture.towerfix.a_shafts_radius_covers_every_segment_including_a_flared_top
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAShaftsRadiusCoversEverySegmentIncludingAFlaredTop(t *testing.T) {
 	tower := towerOf(t, 2, 0, Pins{Shafts: 1, Stack: &yes, Nest: &no})
 	shaft := tower.Shafts[0]
@@ -117,6 +169,16 @@ func TestAShaftsRadiusCoversEverySegmentIncludingAFlaredTop(t *testing.T) {
 	}
 }
 
+// TestAShaftedTowerFitsTheRoomItIsGivenAndOnlyThen
+//
+//	tests: towerfix
+//	behaviour: a shafted tower fits the room it is given and only then
+//	ft:id=manufacture.towerfix.a_shafted_tower_fits_the_room_it_is_given_and_only_then
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAShaftedTowerFitsTheRoomItIsGivenAndOnlyThen(t *testing.T) {
 	const room = 130.0
 	for seed := range Seed(12) {
@@ -138,6 +200,16 @@ func TestAShaftedTowerFitsTheRoomItIsGivenAndOnlyThen(t *testing.T) {
 	}
 }
 
+// TestASkylineHasFourToSixPlainlyStrangeTowersInThirty
+//
+//	tests: towerfix
+//	behaviour: a skyline has four to six plainly strange towers in thirty
+//	ft:id=manufacture.towerfix.a_skyline_has_four_to_six_plainly_strange_towers_in_thirty
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestASkylineHasFourToSixPlainlyStrangeTowersInThirty(t *testing.T) {
 	const trials = 40
 	strange := 0

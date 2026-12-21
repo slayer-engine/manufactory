@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -46,6 +48,16 @@ func referenceNativeKind(name string) (Kind, error) {
 	return referencePinnipedKind(name)
 }
 
+// TestFormerPinnipedKindsAreNotRegistered
+//
+//	tests: pinniped_reference
+//	behaviour: former pinniped kinds are not registered
+//	ft:id=manufacture.pinniped_reference.former_pinniped_kinds_are_not_registered
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestFormerPinnipedKindsAreNotRegistered(t *testing.T) {
 	for _, name := range []string{
 		"bay-seal", "harbor-seal", "harbor-seal-dry", "harbor-seal-bones",

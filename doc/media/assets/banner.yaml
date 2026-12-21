@@ -1,0 +1,54 @@
+# Manufactory hero banner scene — procedural Wide V12 display assembly on a dark studio plinth.
+# Render with: slayer draw doc/media/assets/banner.yaml -o doc/media/banner.png
+$schema: https://github.com/janearc/slayer/schemas/ecosystem-v2.json
+scene:
+  name: manufactory hero banner
+  seed: 5
+  setting: space
+  light: none
+  set:
+    things:
+      engine:
+        kind: wide-v12
+        seed: 5
+        complexity: quick
+        east: 0
+        north: 0
+        height: {value: 0, unit: m}
+  film:
+    width: 1280
+    height: 720
+    rays: 16
+    wide: 36
+    exposure: 1
+  cameras:
+    hero:
+      location: {at: [2.4, -2.9, 1.45]}
+      orientation: {look_at: [0, 0, 0.35]}
+  world:
+    unit: 1
+    materials:
+      floor:
+        colour: {srgb_linear: [0.018, 0.022, 0.030]}
+        gloss: 0.34
+        source: eye
+    boxes:
+      studio-floor:
+        material: floor
+        middle: [0, 0, -0.06]
+        size: [20, 20, 0.12]
+        source: eye
+    sky:
+      horizon: {srgb_linear: [0.020, 0.026, 0.042]}
+      zenith: {srgb_linear: [0.005, 0.008, 0.016]}
+      ground: {srgb_linear: [0.008, 0.010, 0.016]}
+      source: eye
+    suns:
+      key:
+        toward: [-4, -4, 7]
+        colour: {srgb_linear: [8.0, 7.6, 7.0]}
+        source: eye
+      rim:
+        toward: [6, 5, 4]
+        colour: {srgb_linear: [1.3, 1.9, 2.9]}
+        source: eye

@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cacti
 
 import (
@@ -8,6 +10,16 @@ import (
 	"github.com/slayer-engine/scrith/mesh"
 )
 
+// TestStemEmitsClosedStraightAndBentColumns
+//
+//	tests: stem
+//	behaviour: stem emits closed straight and bent columns
+//	ft:id=manufacture.stem.stem_emits_closed_straight_and_bent_columns
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStemEmitsClosedStraightAndBentColumns(t *testing.T) {
 	for _, bend := range []float64{0, 1} {
 		s := Stem{Run: 2, Radius: 1, Bend: bend, Ribs: 4, Curve: 2, Cap: 2}
@@ -29,6 +41,16 @@ func TestStemEmitsClosedStraightAndBentColumns(t *testing.T) {
 	}
 }
 
+// TestStemBoundsIncludeSpines
+//
+//	tests: stem
+//	behaviour: stem bounds include spines
+//	ft:id=manufacture.stem.stem_bounds_include_spines
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStemBoundsIncludeSpines(t *testing.T) {
 	s := Stem{Run: 2, Radius: 1, Bend: 1}
 	box := s.Bounds(.2)
@@ -37,6 +59,16 @@ func TestStemBoundsIncludeSpines(t *testing.T) {
 	}
 }
 
+// TestStemSpinesFollowTheRibsWithinTheirBudget
+//
+//	tests: stem
+//	behaviour: stem spines follow the ribs within their budget
+//	ft:id=manufacture.stem.stem_spines_follow_the_ribs_within_their_budget
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestStemSpinesFollowTheRibsWithinTheirBudget(t *testing.T) {
 	prototype, err := mesh.New([]maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}, [][3]int{{0, 1, 2}}, nil, false)
 	if err != nil {

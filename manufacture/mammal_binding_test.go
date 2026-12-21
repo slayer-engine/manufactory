@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -7,6 +9,16 @@ import (
 	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals"
 )
 
+// TestMammalAxialHoldPreservesOrderAndEmptyResults
+//
+//	tests: mammal_binding
+//	behaviour: mammal axial hold preserves order and empty results
+//	ft:id=manufacture.mammal_binding.mammal_axial_hold_preserves_order_and_empty_results
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestMammalAxialHoldPreservesOrderAndEmptyResults(t *testing.T) {
 	spans := []mammals.Span{{Bone: 4, Middle: 3, Run: 2}, {Bone: 7, Middle: 1, Run: 2}}
 	for _, tc := range []struct {

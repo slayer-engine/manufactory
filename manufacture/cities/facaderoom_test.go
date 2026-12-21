@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cities
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestAtTheDemoLevelEveryWindowHasARoomBehindClearGlass
+//
+//	tests: facaderoom
+//	behaviour: at the demo level every window has a room behind clear glass
+//	ft:id=manufacture.facaderoom.at_the_demo_level_every_window_has_a_room_behind_clear_glass
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAtTheDemoLevelEveryWindowHasARoomBehindClearGlass(t *testing.T) {
 	drawn := terraceAt(t, "portofino", 3, "demo")
 	windows := len(named(drawn, "sill"))
@@ -28,6 +40,16 @@ func TestAtTheDemoLevelEveryWindowHasARoomBehindClearGlass(t *testing.T) {
 	}
 }
 
+// TestALitWindowHasALampThatGlowsAndADarkOneHasNone
+//
+//	tests: facaderoom
+//	behaviour: a lit window has a lamp that glows and a dark one has none
+//	ft:id=manufacture.facaderoom.a_lit_window_has_a_lamp_that_glows_and_a_dark_one_has_none
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALitWindowHasALampThatGlowsAndADarkOneHasNone(t *testing.T) {
 	lamps, curtains := 0, 0
 	for seed := range Seed(detailSeeds) {
@@ -56,6 +78,16 @@ func TestALitWindowHasALampThatGlowsAndADarkOneHasNone(t *testing.T) {
 	}
 }
 
+// TestBelowTheDemoLevelThereIsNoRoomAndALitPaneStillGlows
+//
+//	tests: facaderoom
+//	behaviour: below the demo level there is no room and a lit pane still glows
+//	ft:id=manufacture.facaderoom.below_the_demo_level_there_is_no_room_and_a_lit_pane_still_glows
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestBelowTheDemoLevelThereIsNoRoomAndALitPaneStillGlows(t *testing.T) {
 	for _, level := range []Detail{"hull", "quick"} {
 		drawn := terraceAt(t, "portofino", 3, level)
@@ -78,6 +110,16 @@ func TestBelowTheDemoLevelThereIsNoRoomAndALitPaneStillGlows(t *testing.T) {
 	}
 }
 
+// TestNoWallStandsInARoom
+//
+//	tests: facaderoom
+//	behaviour: no wall stands in a room
+//	ft:id=manufacture.facaderoom.no_wall_stands_in_a_room
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestNoWallStandsInARoom(t *testing.T) {
 	drawn := terraceAt(t, "portofino", 3, "demo")
 	for _, back := range named(drawn, "back wall") {
@@ -98,6 +140,16 @@ func TestNoWallStandsInARoom(t *testing.T) {
 	}
 }
 
+// TestEveryPartOfARoomIsClosedAndAShallowHouseHasNoRoom
+//
+//	tests: facaderoom
+//	behaviour: every part of a room is closed and a shallow house has no room
+//	ft:id=manufacture.facaderoom.every_part_of_a_room_is_closed_and_a_shallow_house_has_no_room
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryPartOfARoomIsClosedAndAShallowHouseHasNoRoom(t *testing.T) {
 	for _, one := range terraceAt(t, "portofino", 3, "demo") {
 		if !closed(one.Mesh) {

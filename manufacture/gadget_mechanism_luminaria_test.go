@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -74,6 +76,15 @@ func partsNamed(view mechanismView, name string) []maths.Subspace {
 // foot, though the line runs at the flight's slope and not on its steps.
 // The anti-test: the line lifted 2 m clear of the stair, past its reach,
 // is refused, naming why.
+//
+//	tests: gadget_mechanism_luminaria
+//	behaviour: a bag settles on the tread under it
+//	ft:id=manufacture.gadget_mechanism_luminaria.a_bag_settles_on_the_tread_under_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestABagSettlesOnTheTreadUnderIt(t *testing.T) {
 	const sandMiddle, tolerance = .02, 1e-9
 	sands := partsNamed(stairView(t, stairWithBags), "sand")
@@ -104,6 +115,15 @@ func TestABagSettlesOnTheTreadUnderIt(t *testing.T) {
 // finds every bag turned its own way, its foot where it was put, the
 // same each time the profile is read; a cuff swung out at its foot and
 // not in; and a variation past its bounds refused.
+//
+//	tests: gadget_mechanism_luminaria
+//	behaviour: varied bags differ and are the same each time
+//	ft:id=manufacture.gadget_mechanism_luminaria.varied_bags_differ_and_are_the_same_each_time
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestVariedBagsDifferAndAreTheSameEachTime(t *testing.T) {
 	varied := strings.Replace(stairWithBags, "settle: {reach: 0.6}",
 		"settle: {reach: 0.6}\n    vary: {seed: 7, turn-deg: 8, "+
@@ -160,6 +180,14 @@ parts:
 // nothing; and though thinner than a lamp of watts may be, not refused.
 // The anti-tests: a lamp saying watts and candela, or neither, or too
 // many candela, is refused.
+//
+//	behaviour: a candle of one candela is one candela
+//	ft:id=manufacture.gadget_mechanism_luminaria.a_candle_of_one_candela_is_one_candela
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestACandleOfOneCandelaIsOneCandela(t *testing.T) {
 	const radius, tolerance = .005, 1e-9
 	made := madeLamps(t, candle)
@@ -206,6 +234,15 @@ func TestACandleOfOneCandelaIsOneCandela(t *testing.T) {
 // sheet that lets some of each colour through, reflecting and passing no
 // more than all of it between them, opaque to the eye, and glowing by
 // nothing of its own.
+//
+//	tests: gadget_mechanism_luminaria
+//	behaviour: kraft paper passes light and glows not
+//	ft:id=manufacture.gadget_mechanism_luminaria.kraft_paper_passes_light_and_glows_not
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestKraftPaperPassesLightAndGlowsNot(t *testing.T) {
 	finishes := looks{}
 	dressPaper(finishes)

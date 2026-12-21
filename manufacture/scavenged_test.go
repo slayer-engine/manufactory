@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -23,6 +25,16 @@ const overlapTolerance = 1e-6
 var theAsk = ClusterAsk{Parts: map[string]float64{"sls-core-tank": 6,
 	"alfa-hero": 2, "winnebago": 2}}
 
+// TestTheScavengedClusterIsOneGoodOfSeveralKindsAndBands
+//
+//	tests: scavenged
+//	behaviour: the scavenged cluster is one good of several kinds and bands
+//	ft:id=manufacture.scavenged.the_scavenged_cluster_is_one_good_of_several_kinds_and_bands
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheScavengedClusterIsOneGoodOfSeveralKindsAndBands(t *testing.T) {
 	made, err := (scavengedRow{ask: theAsk}).madeAt(sow(1), "hull")
 	if err != nil {
@@ -44,6 +56,16 @@ func TestTheScavengedClusterIsOneGoodOfSeveralKindsAndBands(t *testing.T) {
 	}
 }
 
+// TestTheClustersPartsAreTheSetsAndDoNotOverlap
+//
+//	tests: scavenged
+//	behaviour: the clusters parts are the sets and do not overlap
+//	ft:id=manufacture.scavenged.the_clusters_parts_are_the_sets_and_do_not_overlap
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheClustersPartsAreTheSetsAndDoNotOverlap(t *testing.T) {
 	laid, err := laidOut(sow(1), "hull", theAsk)
 	if err != nil {
@@ -68,6 +90,16 @@ func TestTheClustersPartsAreTheSetsAndDoNotOverlap(t *testing.T) {
 	}
 }
 
+// TestTheSetsCountAndSpacingAreTheClustersNotTheDatas
+//
+//	tests: scavenged
+//	behaviour: the sets count and spacing are the clusters not the datas
+//	ft:id=manufacture.scavenged.the_sets_count_and_spacing_are_the_clusters_not_the_datas
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSetsCountAndSpacingAreTheClustersNotTheDatas(t *testing.T) {
 	ask := ClusterAsk{Parts: map[string]float64{"yurt": 1}, Count: 5,
 		BandSpacing: 2}
@@ -86,6 +118,16 @@ func TestTheSetsCountAndSpacingAreTheClustersNotTheDatas(t *testing.T) {
 	}
 }
 
+// TestAHeavierWeightDrawsMoreOfThatKind
+//
+//	tests: scavenged
+//	behaviour: a heavier weight draws more of that kind
+//	ft:id=manufacture.scavenged.a_heavier_weight_draws_more_of_that_kind
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAHeavierWeightDrawsMoreOfThatKind(t *testing.T) {
 	laid, err := laidOut(sow(9), "hull", ClusterAsk{Count: 40,
 		Parts: map[string]float64{"yurt": 9, "winnebago": 1}})
@@ -103,6 +145,16 @@ func TestAHeavierWeightDrawsMoreOfThatKind(t *testing.T) {
 	}
 }
 
+// TestTheSameSeedMakesTheSameScavengedCluster
+//
+//	tests: scavenged
+//	behaviour: the same seed makes the same scavenged cluster
+//	ft:id=manufacture.scavenged.the_same_seed_makes_the_same_scavenged_cluster
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheSameSeedMakesTheSameScavengedCluster(t *testing.T) {
 	first, err := laidOut(sow(4), "hull", theAsk)
 	if err != nil {
@@ -125,6 +177,16 @@ func TestTheSameSeedMakesTheSameScavengedCluster(t *testing.T) {
 	}
 }
 
+// TestEachPartIsTurnedByItsSeedInThreeDimensions
+//
+//	tests: scavenged
+//	behaviour: each part is turned by its seed in three dimensions
+//	ft:id=manufacture.scavenged.each_part_is_turned_by_its_seed_in_three_dimensions
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEachPartIsTurnedByItsSeedInThreeDimensions(t *testing.T) {
 	laid, err := laidOut(sow(2), "hull", ClusterAsk{Count: 12,
 		Parts: map[string]float64{"sls-core-tank": 1}})
@@ -151,6 +213,16 @@ func fmtAxis(axis maths.Vec) string {
 		math.Round(axis.Z*10))
 }
 
+// TestATurnedPartsAxisTurnsWithIt
+//
+//	tests: scavenged
+//	behaviour: a turned parts axis turns with it
+//	ft:id=manufacture.scavenged.a_turned_parts_axis_turns_with_it
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestATurnedPartsAxisTurnsWithIt(t *testing.T) {
 	turn := maths.Rotation(maths.ZAxis, math.Pi/2)
 	part, err := partOf("sls-core-tank", 1, turn, "hull")
@@ -167,6 +239,16 @@ func TestATurnedPartsAxisTurnsWithIt(t *testing.T) {
 	}
 }
 
+// TestEveryPartIsCappedAtHullDetail
+//
+//	tests: scavenged
+//	behaviour: every part is capped at hull detail
+//	ft:id=manufacture.scavenged.every_part_is_capped_at_hull_detail
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestEveryPartIsCappedAtHullDetail(t *testing.T) {
 	for _, name := range []string{"sls-core-tank", "winnebago", "yurt",
 		"alfa-hero"} {
@@ -198,6 +280,16 @@ func TestEveryPartIsCappedAtHullDetail(t *testing.T) {
 	}
 }
 
+// TestTheCoreTankIsTheColourOfTheSLSCoreStage
+//
+//	tests: scavenged
+//	behaviour: the core tank is the colour of the sls core stage
+//	ft:id=manufacture.scavenged.the_core_tank_is_the_colour_of_the_sls_core_stage
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheCoreTankIsTheColourOfTheSLSCoreStage(t *testing.T) {
 	var core *thing.Material
 	for _, look := range mustMake(t, "sls-block-1", 1).dressed {
@@ -222,6 +314,16 @@ func newDraws(number uint64) *rand.Rand {
 	return rand.New(rand.NewPCG(number, 1))
 }
 
+// TestAClusterTakesOnlyKindsThatAreMadeAndWeighted
+//
+//	tests: scavenged
+//	behaviour: a cluster takes only kinds that are made and weighted
+//	ft:id=manufacture.scavenged.a_cluster_takes_only_kinds_that_are_made_and_weighted
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAClusterTakesOnlyKindsThatAreMadeAndWeighted(t *testing.T) {
 	row, err := kindNamed(ClusterKind)
 	if err != nil {
@@ -247,6 +349,16 @@ func TestAClusterTakesOnlyKindsThatAreMadeAndWeighted(t *testing.T) {
 	}
 }
 
+// TestAPartOfAPartIsRefusedAndSoIsAnUnknownKind
+//
+//	tests: scavenged
+//	behaviour: a part of a part is refused and so is an unknown kind
+//	ft:id=manufacture.scavenged.a_part_of_a_part_is_refused_and_so_is_an_unknown_kind
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPartOfAPartIsRefusedAndSoIsAnUnknownKind(t *testing.T) {
 	turn := maths.Identity
 	if _, err := partOf(ClusterKind, 1, turn, "hull"); err == nil {
@@ -260,6 +372,16 @@ func TestAPartOfAPartIsRefusedAndSoIsAnUnknownKind(t *testing.T) {
 	}
 }
 
+// TestAPartEnclosesTheVolumeOfItsSolids
+//
+//	tests: scavenged
+//	behaviour: a part encloses the volume of its solids
+//	ft:id=manufacture.scavenged.a_part_encloses_the_volume_of_its_solids
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPartEnclosesTheVolumeOfItsSolids(t *testing.T) {
 	for name, between := range map[string][2]float64{
 		"yurt": {40, 80}, "winnebago": {60, 90}, "alfa-hero": {1, 1e6},
@@ -275,12 +397,32 @@ func TestAPartEnclosesTheVolumeOfItsSolids(t *testing.T) {
 	}
 }
 
+// TestAScavengedClusterNeedsASownSeed
+//
+//	tests: scavenged
+//	behaviour: a scavenged cluster needs a sown seed
+//	ft:id=manufacture.scavenged.a_scavenged_cluster_needs_a_sown_seed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAScavengedClusterNeedsASownSeed(t *testing.T) {
 	if _, err := (scavengedRow{}).made(seed{}); !errors.Is(err, errGood) {
 		t.Errorf("an unsown seed made a cluster: %v", err)
 	}
 }
 
+// TestWithNoPartsDrawUsesTheHistoricalCandidates
+//
+//	tests: scavenged
+//	behaviour: with no parts draw uses the historical candidates
+//	ft:id=manufacture.scavenged.with_no_parts_draw_uses_the_historical_candidates
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWithNoPartsDrawUsesTheHistoricalCandidates(t *testing.T) {
 	rng := newDraws(1)
 	candidates, err := scavengedCandidates()
@@ -304,6 +446,16 @@ func TestWithNoPartsDrawUsesTheHistoricalCandidates(t *testing.T) {
 	}
 }
 
+// TestOnlyALengthInTheSizeRangeFits
+//
+//	tests: scavenged
+//	behaviour: only a length in the size range fits
+//	ft:id=manufacture.scavenged.only_a_length_in_the_size_range_fits
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOnlyALengthInTheSizeRangeFits(t *testing.T) {
 	plan := cities.ClusterPlan{SizeLeast: 3, SizeMost: 120}
 	for length, want := range map[float64]bool{2: false, 3: true, 50: true,
@@ -316,6 +468,15 @@ func TestOnlyALengthInTheSizeRangeFits(t *testing.T) {
 
 // a good's length, taken face by face, is the longest side of the box of
 // the faces it would keep.
+//
+//	tests: scavenged
+//	behaviour: a length is the longest side of the box of the faces
+//	ft:id=manufacture.scavenged.a_length_is_the_longest_side_of_the_box_of_the_faces
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestALengthIsTheLongestSideOfTheBoxOfTheFaces(t *testing.T) {
 	for _, name := range []string{"yurt", "winnebago", "sls-core-tank"} {
 		made, err := madePart(name, 1, "quick")
@@ -338,6 +499,15 @@ func TestALengthIsTheLongestSideOfTheBoxOfTheFaces(t *testing.T) {
 // the faces a good is said to come to, walking none, are the faces it
 // gives when every one is held: a yurt of plain surfaces, and a hubble
 // with meshes that repeat.
+//
+//	tests: scavenged
+//	behaviour: the faces a good comes to are the faces it holds
+//	ft:id=manufacture.scavenged.the_faces_a_good_comes_to_are_the_faces_it_holds
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestTheFacesAGoodComesToAreTheFacesItHolds(t *testing.T) {
 	for _, name := range []string{"yurt", "hubble"} {
 		made, err := madePart(name, 1, "quick")
@@ -358,6 +528,15 @@ func TestTheFacesAGoodComesToAreTheFacesItHolds(t *testing.T) {
 // a kind too heavy for a part is not drawn for one from the catalogue,
 // and is still made when a set names it: a stand of kelp, whose fronds
 // repeat past what a made thing's budgets are drawn up within.
+//
+//	tests: scavenged
+//	behaviour: a kind too heavy for a part is drawn again
+//	ft:id=manufacture.scavenged.a_kind_too_heavy_for_a_part_is_drawn_again
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAKindTooHeavyForAPartIsDrawnAgain(t *testing.T) {
 	const kelp = "giant-kelp-moderate"
 	row := testKelp(t, false)
@@ -382,6 +561,15 @@ func TestAKindTooHeavyForAPartIsDrawnAgain(t *testing.T) {
 
 // a kind drawn from the catalogue is measured before its faces are kept:
 // one in the size range is the part partOf makes of it.
+//
+//	tests: scavenged
+//	behaviour: a part drawn from the catalogue that fits is made
+//	ft:id=manufacture.scavenged.a_part_drawn_from_the_catalogue_that_fits_is_made
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPartDrawnFromTheCatalogueThatFitsIsMade(t *testing.T) {
 	plan := cities.ClusterPlan{SizeLeast: 3, SizeMost: 120}
 	drawn, err := fittingPart(plan, "yurt", 1, maths.Identity, "quick")
@@ -402,6 +590,15 @@ func TestAPartDrawnFromTheCatalogueThatFitsIsMade(t *testing.T) {
 
 // and one outside the size range is said not to fit, whichever side of
 // the range it is on, and a kind that cannot be made says why itself.
+//
+//	tests: scavenged
+//	behaviour: a part drawn from the catalogue that does not fit is not made
+//	ft:id=manufacture.scavenged.a_part_drawn_from_the_catalogue_that_does_not_fit_is_not_made
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestAPartDrawnFromTheCatalogueThatDoesNotFitIsNotMade(t *testing.T) {
 	for name, plan := range map[string]cities.ClusterPlan{
 		"too small": {SizeLeast: 1000, SizeMost: 2000},
