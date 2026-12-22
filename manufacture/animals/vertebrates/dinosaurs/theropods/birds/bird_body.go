@@ -32,6 +32,8 @@ var (
 	birdDaggerDeep  = []float64{1, .8, .62, .46, .32, .18, .05}
 	birdHookedWide  = []float64{1, .8, .62, .5, .4, .32, .2}
 	birdHookedDeep  = []float64{1, .8, .66, .55, .5, .6, .3}
+	birdShoeWide    = []float64{.8, .95, 1, .95, .75, .4, .1}
+	birdShoeDeep    = []float64{1, .95, .88, .82, .74, .6, .3}
 )
 
 // Shares that size the masses; picked.
@@ -72,6 +74,8 @@ func (body *birdBody) billStations(share float64) ([]float64, []float64) {
 		wide, deep = birdSpatulaWide, birdSpatulaDeep
 	case birdHooked:
 		wide, deep = birdHookedWide, birdHookedDeep
+	case birdShoe:
+		wide, deep = birdShoeWide, birdShoeDeep
 	}
 	wide = birdScaled(wide, share*m.billWidth/2)
 	if body.species.Bill == birdSpatula && m.billWidth > 0 {

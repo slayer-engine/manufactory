@@ -27,6 +27,7 @@ var familyKinds = map[string]string{
 	"reptile":  "animals/vertebrates/reptiles",
 	"snake":    "animals/vertebrates/reptiles/snakes",
 	"sauropod": "animals/vertebrates/dinosaurs/sauropods",
+	"bovid":    "animals/vertebrates/mammals/bovids",
 	"fern":     "plants/ferns",
 	"kelp":     "algae/kelp",
 }
@@ -69,7 +70,7 @@ func InFamily(family string) bool {
 func Book(family string) (string, []byte, error) {
 	switch family {
 	case "fish", "bird", "pinniped", "theropod", "squid", "whale", "reptile",
-		"snake", "sauropod":
+		"snake", "sauropod", "bovid":
 		return manufacture.EmbeddedAnimalBook(family)
 	case "seasonal", "conifer", "fern", "cactus":
 		return manufacture.EmbeddedPlantBook(family)

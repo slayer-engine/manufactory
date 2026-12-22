@@ -85,7 +85,7 @@ func TestCheckedProfileKindsDeclarePlanningStrategy(t *testing.T) {
 			}
 		}
 	}
-	for _, family := range []string{"fish", "bird", "pinniped", "theropod", "squid", "whale", "reptile", "snake", "sauropod"} {
+	for _, family := range []string{"fish", "bird", "pinniped", "theropod", "squid", "whale", "reptile", "snake", "sauropod", "bovid"} {
 		file, raw, err := EmbeddedAnimalBook(family)
 		if err != nil {
 			t.Fatal(err)
@@ -134,6 +134,10 @@ func TestCheckedProfileKindsDeclarePlanningStrategy(t *testing.T) {
 					assertPlannable(t, family+"/"+name+"/school", row, err)
 				} else if err == nil {
 					t.Errorf("%s: accepted a school without school data", name)
+				}
+			case "bovid":
+				for _, pose := range []string{"standing", "watching"} {
+					check(pose, AnimalOptions{Pose: &pose})
 				}
 			case "bird":
 				for _, pose := range []string{"standing", "gliding", "bones", "outline"} {

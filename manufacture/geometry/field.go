@@ -3,6 +3,8 @@ package geometry
 import (
 	"fmt"
 	"math"
+	"runtime"
+	"sync"
 
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/shape"
@@ -29,6 +31,19 @@ func FieldMeshFine(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec
 // box from -1.9 to 1.9 in x, -.75 to .75 in y and -1 to 1 in z, split into
 // nx by ny by nz cells, then moves every vertex through warp.
 func FieldMeshGrid(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx, ny, nz int) (*shape.Mesh, error) {
+	return fieldMesh(field, warp, nx, ny, nz, 1)
+}
+
+// FieldMeshShared is FieldMeshGrid with the field sampled by several
+// goroutines at once, so the field must be safe to call from them. The
+// mesh is the same.
+func FieldMeshShared(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx, ny, nz int) (*shape.Mesh, error) {
+	return fieldMesh(field, warp, nx, ny, nz, max(1, runtime.GOMAXPROCS(0)/2))
+}
+
+// fieldMesh samples the field over the box with the hands given, then
+// triangulates it.
+func fieldMesh(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx, ny, nz, hands int) (*shape.Mesh, error) {
 	sx, sy, sz := 3.8/float64(nx), 1.5/float64(ny), 2.0/float64(nz)
 	point := func(i, j, k int) maths.Vec {
 		return maths.V(-1.9+float64(i)*sx+.000137, -.75+float64(j)*sy+.000193, -1+float64(k)*sz+.000233)
@@ -36,15 +51,23 @@ func FieldMeshGrid(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec
 	index := func(i, j, k int) int { return (i*(ny+1)+j)*(nz+1) + k }
 	pts := make([]maths.Vec, (nx+1)*(ny+1)*(nz+1))
 	val := make([]float64, len(pts))
-	for i := 0; i <= nx; i++ {
-		for j := 0; j <= ny; j++ {
-			for k := 0; k <= nz; k++ {
-				q := index(i, j, k)
-				pts[q] = point(i, j, k)
-				val[q] = field(pts[q])
+	sample := func(hand int) {
+		for i := hand; i <= nx; i += hands {
+			for j := 0; j <= ny; j++ {
+				for k := 0; k <= nz; k++ {
+					q := index(i, j, k)
+					pts[q] = point(i, j, k)
+					val[q] = field(pts[q])
+				}
 			}
 		}
 	}
+	var group sync.WaitGroup
+	for hand := 1; hand < hands; hand++ {
+		group.Go(func() { sample(hand) })
+	}
+	sample(0)
+	group.Wait()
 	type edge struct{ a, b int }
 	edges := map[edge]int{}
 	verts := []maths.Vec{}

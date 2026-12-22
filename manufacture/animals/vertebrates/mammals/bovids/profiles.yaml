@@ -1,0 +1,145 @@
+# The antelopes, one row a species. A row is the whole animal: bones,
+# the muscle laid on them, the coat's markings, hair, horns and ears.
+#
+# Lengths are metres on an animal drawn at the row's own shoulder height,
+# and the made one is scaled to a height the seed picks. X is forward, y
+# is up from the ground and z is to the right. A row marked paired is
+# made twice, the second across the middle.
+#
+# Read figures name their page. Every place and radius below them is
+# picked, by eye, from how the animal is seen from the side.
+profiles:
+  - kind: nilgai
+    scientific: Boselaphus tragocamelus
+    drawn: 1.38
+    shoulder: {least: 1.30, most: 1.50, basis: read, source: "https://en.wikipedia.org/wiki/Nilgai: 1.0-1.5 m at the shoulder; the males are larger than females"}
+    bones:
+      - {name: trunk, from: [-0.62, 1.10, 0], to: [0.28, 1.14, 0], thick: [0.035, 0.035]}
+      - {name: neck-low, parent: trunk, from: [0.34, 1.16, 0], to: [0.55, 1.36, 0], thick: [0.035, 0.030]}
+      - {name: neck-high, parent: neck-low, from: [0.55, 1.36, 0], to: [0.76, 1.63, 0], thick: [0.030, 0.025]}
+      - {name: head, parent: neck-high, from: [0.77, 1.65, 0], to: [1.16, 1.48, 0], thick: [0.055, 0.025]}
+      - {name: ear, parent: head, paired: true, from: [0.805, 1.705, 0.055], to: [0.745, 1.80, 0.165], thick: [0.010, 0.004]}
+      - {name: scapula, parent: trunk, paired: true, from: [0.15, 1.27, 0.07], to: [0.36, 0.99, 0.13], thick: [0.030, 0.026]}
+      - {name: humerus, parent: scapula, paired: true, from: [0.36, 0.99, 0.13], to: [0.19, 0.80, 0.125], thick: [0.028, 0.024]}
+      - {name: forearm, parent: humerus, paired: true, from: [0.19, 0.80, 0.125], to: [0.235, 0.475, 0.112], thick: [0.024, 0.020]}
+      - {name: fore-cannon, parent: forearm, paired: true, from: [0.235, 0.475, 0.112], to: [0.235, 0.145, 0.108], thick: [0.018, 0.018]}
+      - {name: fore-foot, parent: fore-cannon, paired: true, from: [0.235, 0.145, 0.108], to: [0.300, 0.025, 0.108], thick: [0.016, 0.020]}
+      - {name: femur, parent: trunk, paired: true, from: [-0.60, 1.04, 0.09], to: [-0.43, 0.76, 0.14], thick: [0.030, 0.028]}
+      - {name: tibia, parent: femur, paired: true, from: [-0.43, 0.76, 0.14], to: [-0.67, 0.515, 0.112], thick: [0.026, 0.020]}
+      - {name: hind-cannon, parent: tibia, paired: true, from: [-0.67, 0.515, 0.112], to: [-0.632, 0.145, 0.105], thick: [0.019, 0.018]}
+      - {name: hind-foot, parent: hind-cannon, paired: true, from: [-0.632, 0.145, 0.105], to: [-0.565, 0.025, 0.105], thick: [0.016, 0.020]}
+      - {name: tail-high, parent: trunk, from: [-0.79, 1.13, 0], to: [-0.865, 0.92, 0], thick: [0.014, 0.010]}
+      - {name: tail-low, parent: tail-high, from: [-0.865, 0.92, 0], to: [-0.875, 0.66, 0], thick: [0.010, 0.006]}
+    # start and end are each half as tall and half as wide as the muscle is
+    # there. over is how far it melts into what it touches.
+    flesh:
+      - {on: trunk, from: [-0.16, 1.035, 0], to: [0.22, 1.035, 0], start: [0.295, 0.195], end: [0.325, 0.185], over: 0.10}
+      - {on: trunk, from: [-0.50, 1.055, 0], to: [-0.14, 1.025, 0], start: [0.215, 0.180], end: [0.285, 0.200], over: 0.10}
+      - {on: trunk, from: [0.00, 1.265, 0], to: [0.27, 1.275, 0], start: [0.085, 0.050], end: [0.100, 0.055], over: 0.13}
+      - {on: trunk, from: [-0.67, 1.075, 0], to: [-0.45, 1.095, 0], start: [0.135, 0.105], end: [0.170, 0.150], over: 0.10}
+      - {on: trunk, from: [0.27, 0.90, 0], to: [0.44, 0.99, 0], start: [0.190, 0.150], end: [0.150, 0.095], over: 0.10}
+      - {on: neck-low, from: [0.33, 1.135, 0], to: [0.55, 1.335, 0], start: [0.225, 0.115], end: [0.150, 0.082], over: 0.12}
+      - {on: neck-high, from: [0.55, 1.335, 0], to: [0.755, 1.60, 0], start: [0.150, 0.082], end: [0.096, 0.062], over: 0.08}
+      - {on: head, from: [0.80, 1.645, 0], to: [0.90, 1.625, 0], start: [0.076, 0.066], end: [0.078, 0.068], over: 0.05}
+      - {on: head, from: [0.90, 1.622, 0], to: [1.135, 1.492, 0], start: [0.070, 0.056], end: [0.046, 0.036], over: 0.04}
+      - {on: head, from: [0.845, 1.575, 0], to: [1.095, 1.462, 0], start: [0.060, 0.050], end: [0.030, 0.029], over: 0.035}
+      - {on: head, from: [1.130, 1.498, 0], to: [1.158, 1.472, 0], start: [0.043, 0.040], end: [0.034, 0.036], over: 0.025}
+      - {on: head, paired: true, from: [0.880, 1.655, 0.052], to: [0.955, 1.622, 0.050], start: [0.022, 0.015], end: [0.018, 0.012], over: 0.045}
+      - {on: head, paired: true, from: [0.835, 1.700, 0.030], to: [0.853, 1.722, 0.032], start: [0.024, 0.022], end: [0.022, 0.020], over: 0.03}
+      - {on: scapula, paired: true, from: [0.17, 1.225, 0.105], to: [0.345, 0.99, 0.135], start: [0.074, 0.040], end: [0.106, 0.076], over: 0.075}
+      - {on: humerus, paired: true, from: [0.335, 0.975, 0.130], to: [0.185, 0.815, 0.130], start: [0.104, 0.074], end: [0.084, 0.062], over: 0.030}
+      - {on: forearm, paired: true, from: [0.195, 0.80, 0.126], to: [0.232, 0.52, 0.113], start: [0.070, 0.050], end: [0.036, 0.031], over: 0.05}
+      - {on: forearm, paired: true, from: [0.238, 0.497, 0.112], to: [0.240, 0.455, 0.111], start: [0.039, 0.035], end: [0.035, 0.031], over: 0.025}
+      - {on: fore-cannon, paired: true, from: [0.236, 0.45, 0.110], to: [0.234, 0.17, 0.108], start: [0.028, 0.023], end: [0.026, 0.022], over: 0.02}
+      - {on: fore-cannon, paired: true, from: [0.234, 0.160, 0.108], to: [0.237, 0.135, 0.108], start: [0.033, 0.029], end: [0.032, 0.029], over: 0.02}
+      - {on: fore-foot, paired: true, from: [0.240, 0.132, 0.108], to: [0.275, 0.070, 0.108], start: [0.026, 0.025], end: [0.029, 0.030], over: 0.02}
+      - {on: fore-foot, paired: true, from: [0.262, 0.045, 0.092], to: [0.318, 0.018, 0.096], start: [0.036, 0.019], end: [0.017, 0.012], over: 0.006}
+      - {on: fore-foot, paired: true, from: [0.262, 0.045, 0.125], to: [0.318, 0.018, 0.121], start: [0.036, 0.019], end: [0.017, 0.012], over: 0.006}
+      - {on: femur, paired: true, from: [-0.545, 1.045, 0.085], to: [-0.450, 0.785, 0.130], start: [0.185, 0.098], end: [0.118, 0.072], over: 0.035}
+      - {on: femur, paired: true, from: [-0.700, 1.04, 0.075], to: [-0.615, 0.80, 0.100], start: [0.085, 0.068], end: [0.072, 0.054], over: 0.085}
+      - {on: tibia, paired: true, from: [-0.470, 0.765, 0.130], to: [-0.655, 0.555, 0.113], start: [0.092, 0.058], end: [0.040, 0.029], over: 0.05}
+      - {on: tibia, paired: true, from: [-0.625, 0.70, 0.106], to: [-0.712, 0.560, 0.111], start: [0.022, 0.014], end: [0.017, 0.015], over: 0.035}
+      - {on: hind-cannon, paired: true, from: [-0.678, 0.535, 0.112], to: [-0.662, 0.465, 0.111], start: [0.046, 0.032], end: [0.035, 0.028], over: 0.03}
+      - {on: hind-cannon, paired: true, from: [-0.662, 0.465, 0.111], to: [-0.634, 0.17, 0.105], start: [0.032, 0.024], end: [0.026, 0.022], over: 0.02}
+      - {on: hind-cannon, paired: true, from: [-0.632, 0.160, 0.105], to: [-0.630, 0.135, 0.105], start: [0.033, 0.029], end: [0.032, 0.029], over: 0.02}
+      - {on: hind-foot, paired: true, from: [-0.627, 0.132, 0.105], to: [-0.590, 0.070, 0.105], start: [0.026, 0.025], end: [0.029, 0.030], over: 0.02}
+      - {on: hind-foot, paired: true, from: [-0.603, 0.045, 0.089], to: [-0.547, 0.018, 0.093], start: [0.036, 0.019], end: [0.017, 0.012], over: 0.006}
+      - {on: hind-foot, paired: true, from: [-0.603, 0.045, 0.121], to: [-0.547, 0.018, 0.117], start: [0.036, 0.019], end: [0.017, 0.012], over: 0.006}
+      - {on: tail-high, from: [-0.765, 1.135, 0], to: [-0.860, 0.93, 0], start: [0.030, 0.034], end: [0.016, 0.020], over: 0.04}
+      - {on: tail-low, from: [-0.862, 0.92, 0], to: [-0.875, 0.66, 0], start: [0.015, 0.018], end: [0.007, 0.008], over: 0.02}
+    # hollows are pressed into the skin: the eye's socket, the nostrils and
+    # the line of the mouth.
+    hollows:
+      - {on: trunk, paired: true, from: [-0.375, 1.17, 0.245], to: [-0.300, 1.02, 0.262], size: 0.055, over: 0.09}
+      - {on: scapula, paired: true, from: [0.075, 1.16, 0.250], to: [0.060, 0.90, 0.262], size: 0.036, over: 0.09}
+      - {on: neck-low, paired: true, from: [0.40, 1.20, 0.185], to: [0.60, 1.40, 0.130], size: 0.030, over: 0.06}
+      - {on: femur, paired: true, from: [-0.615, 1.05, 0.215], to: [-0.585, 0.82, 0.205], size: 0.016, over: 0.07}
+      - {on: head, paired: true, from: [0.955, 1.600, 0.092], to: [1.080, 1.535, 0.078], size: 0.012, over: 0.045}
+      - {on: head, paired: true, from: [0.918, 1.632, 0.078], to: [0.924, 1.630, 0.080], size: 0.015, over: 0.014}
+      - {on: head, paired: true, from: [1.172, 1.500, 0.024], to: [1.160, 1.512, 0.034], size: 0.0065, over: 0.006}
+      - {on: head, paired: true, from: [1.165, 1.458, 0.034], to: [1.050, 1.488, 0.055], size: 0.0035, over: 0.007}
+    eye: {on: head, at: [0.921, 1.6305, 0.0590], radius: 0.0190, colour: [0.018, 0.010, 0.007]}
+    horns:
+      on: head
+      line: [[0.846, 1.722, 0.032], [0.842, 1.800, 0.038], [0.856, 1.880, 0.046], [0.884, 1.945, 0.050]]
+      length: {least: 0.15, most: 0.24, basis: read, source: "https://en.wikipedia.org/wiki/Nilgai: horns, which are 15-24 cm long"}
+      radius: 0.023
+      colour: [0.020, 0.017, 0.016]
+    ears:
+      on: ear
+      line: [[0.808, 1.700, 0.052], [0.776, 1.745, 0.105], [0.756, 1.795, 0.150], [0.748, 1.840, 0.178]]
+      facing: [0.86, -0.12, 0.42]
+      width: 0.053
+      cup: 0.026
+      outside: [0.115, 0.122, 0.135]
+      inside: [0.62, 0.57, 0.52]
+      tip: [0.018, 0.017, 0.018]
+    # coat is laid on in order, each over the last. a patch is an egg at a
+    # place, as big as its three sizes, its edge as soft as soft.
+    coat:
+      base: [0.128, 0.156, 0.208]
+      patches:
+        - {name: back, at: [-0.15, 1.45, 0], size: [0.80, 0.26, 0.40], soft: 0.9, colour: [0.096, 0.120, 0.166]}
+        - {name: brisket, at: [0.38, 0.82, 0], size: [0.24, 0.24, 0.30], soft: 0.9, colour: [0.080, 0.086, 0.100]}
+        - {name: neck, at: [0.62, 1.42, 0], size: [0.26, 0.30, 0.20], soft: 0.8, colour: [0.092, 0.108, 0.142]}
+        - {name: fore legs, at: [0.22, 0.36, 0.11], size: [0.16, 0.42, 0.16], soft: 1.0, colour: [0.050, 0.050, 0.055]}
+        - {name: hind legs, at: [-0.64, 0.34, 0.11], size: [0.16, 0.38, 0.16], soft: 1.0, colour: [0.056, 0.056, 0.062]}
+        - {name: belly, at: [-0.28, 0.735, 0], size: [0.38, 0.085, 0.13], soft: 0.5, colour: [0.66, 0.64, 0.60]}
+        - {name: rump, at: [-0.80, 0.93, 0], size: [0.085, 0.20, 0.075], soft: 0.5, colour: [0.70, 0.68, 0.64]}
+        - {name: throat, at: [0.735, 1.445, 0], size: [0.070, 0.105, 0.090], soft: 0.30, colour: [0.74, 0.72, 0.68]}
+        - {name: jaw, at: [0.93, 1.500, 0], size: [0.15, 0.030, 0.045], soft: 0.4, colour: [0.68, 0.66, 0.62]}
+        - {name: face, at: [1.05, 1.57, 0], size: [0.13, 0.070, 0.09], soft: 0.8, colour: [0.080, 0.082, 0.090]}
+        - {name: cheek, at: [0.945, 1.560, 0.062], size: [0.016, 0.015, 0.030], soft: 0.35, colour: [0.76, 0.74, 0.70]}
+        - {name: cheek, at: [0.895, 1.556, 0.062], size: [0.015, 0.014, 0.030], soft: 0.35, colour: [0.76, 0.74, 0.70]}
+        - {name: chin, at: [1.120, 1.440, 0], size: [0.050, 0.026, 0.050], soft: 0.4, colour: [0.76, 0.74, 0.70]}
+        - {name: lip, at: [1.120, 1.492, 0.040], size: [0.030, 0.012, 0.024], soft: 0.4, colour: [0.72, 0.70, 0.66]}
+        - {name: nose, at: [1.180, 1.495, 0], size: [0.034, 0.036, 0.050], soft: 0.3, colour: [0.030, 0.028, 0.030]}
+        - {name: lids, at: [0.921, 1.631, 0.064], size: [0.030, 0.022, 0.030], soft: 0.4, colour: [0.028, 0.026, 0.028]}
+        - {name: fore sock, at: [0.236, 0.185, 0.108], size: [0.07, 0.024, 0.07], soft: 0.2, colour: [0.74, 0.72, 0.68]}
+        - {name: fore pastern, at: [0.262, 0.088, 0.108], size: [0.07, 0.020, 0.07], soft: 0.2, colour: [0.74, 0.72, 0.68]}
+        - {name: hind sock, at: [-0.632, 0.185, 0.105], size: [0.07, 0.024, 0.07], soft: 0.2, colour: [0.74, 0.72, 0.68]}
+        - {name: hind pastern, at: [-0.604, 0.088, 0.105], size: [0.07, 0.020, 0.07], soft: 0.2, colour: [0.74, 0.72, 0.68]}
+        - {name: fore hoof, at: [0.285, 0.020, 0.108], size: [0.10, 0.042, 0.08], soft: 0.1, colour: [0.014, 0.012, 0.012]}
+        - {name: hind hoof, at: [-0.580, 0.020, 0.105], size: [0.10, 0.042, 0.08], soft: 0.1, colour: [0.014, 0.012, 0.012]}
+    # hair is rooted on the skin along a line, wide to either side of it,
+    # and grows toward. droop is how far its tip falls, as a share of long.
+    hair:
+      - {name: mane, on: neck-high, from: [0.725, 1.705, 0], to: [0.480, 1.460, 0], toward: [-0.75, 0.66, 0], wide: 0.018, long: 0.070, droop: 0.15, count: 2600, colour: [0.018, 0.017, 0.019]}
+      - {name: mane, on: neck-low, from: [0.500, 1.480, 0], to: [0.300, 1.370, 0], toward: [-0.66, 0.75, 0], wide: 0.017, long: 0.066, droop: 0.15, count: 1700, colour: [0.018, 0.017, 0.019]}
+      - {name: mane, on: trunk, from: [0.330, 1.385, 0], to: [0.050, 1.370, 0], toward: [-0.80, 0.60, 0], wide: 0.015, long: 0.050, droop: 0.2, count: 1500, colour: [0.020, 0.019, 0.021]}
+      - {name: pendant, on: neck-low, from: [0.655, 1.285, 0], to: [0.600, 1.215, 0], toward: [0.35, -0.93, 0], wide: 0.013, long: 0.130, droop: 0.35, count: 1500, colour: [0.020, 0.018, 0.019]}
+      - {name: tassel, on: tail-low, from: [-0.872, 0.80, 0], to: [-0.876, 0.665, 0], toward: [-0.10, -0.99, 0], wide: 0.012, long: 0.120, droop: 0.1, count: 1500, colour: [0.018, 0.017, 0.018]}
+    # a pose turns joints from the drawn stance, in degrees: swing lifts
+    # the bone toward the sky, turn is to the animal's right (less than
+    # nought, its left), roll tips it.
+    poses:
+      standing: []
+      watching:
+        - {joint: neck-low, turn: -11}
+        - {joint: neck-high, turn: -14}
+        - {joint: head, turn: -17, swing: 2}
+        - {joint: humerus-left, swing: 5}
+        - {joint: forearm-left, swing: -2}
+        - {joint: femur-right, swing: -7}
+        - {joint: tibia-right, swing: 3}
+        - {joint: tail-high, turn: -6}

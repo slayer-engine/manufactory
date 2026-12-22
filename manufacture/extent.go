@@ -85,7 +85,7 @@ func declaredGreedy(row maker) bool {
 		buildingMaker, *buildingMaker, spacecraftSpecMaker, *spacecraftSpecMaker, shootKind, *shootKind, winnebagoRow, *winnebagoRow,
 		personalTelescope, *personalTelescope, scaffolding, *scaffolding, physicalSpruce, *physicalSpruce, retailBlockRow, *retailBlockRow,
 		cityFamily, *cityFamily, fire, *fire, stick, *stick, spot, *spot,
-		maser, *maser, newHorizons, *newHorizons, birdKind, *birdKind, landformMaker, *landformMaker,
+		maser, *maser, newHorizons, *newHorizons, birdKind, *birdKind, bovidKind, *bovidKind, landformMaker, *landformMaker,
 		kelpRow, *kelpRow, owlShelter, *owlShelter, owlObservatory, *owlObservatory,
 		beamhead, *beamhead, optical, *optical, mariner10, *mariner10, frontageRow, *frontageRow,
 		columnarCactus, *columnarCactus, fishRow, *fishRow, clusteredCityMaker, *clusteredCityMaker, terraceRow, *terraceRow,

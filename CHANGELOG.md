@@ -2,6 +2,28 @@
 
 All notable changes to `github.com/slayer-engine/manufactory` are recorded here.
 
+## manufactory v0.2.3 21 dec 2026
+
+- **A nilgai bull (`bovids`).** `family: bovid, species: nilgai`, standing
+  or watching, the first hoofed animal. A species is one row of
+  `profiles.yaml`: its bones, the muscle on them, the markings of its coat,
+  its hair, horns and ears, and its poses. The skin is meshed after the
+  pose, and each point of it remembers where it rested, so the markings
+  move with the animal.
+- **`geometry.FieldMeshShared`** is `FieldMeshGrid` with the field sampled
+  by several goroutines. The mesh is the same.
+
+- **A shoebill (`birds`).** `species: shoebill`, standing, gliding, as
+  bones or as an outline. It is drawn feather by feather, its head too. The
+  bill is as deep as the head, keeled, and ends in a nail. It looks cross:
+  the upper lids fall toward the bill and the mouth turns down.
+
+- **A turkey vulture (`birds`).** `species: turkey-vulture`, standing,
+  gliding, as bones or as an outline. It is the first bird drawn feather by
+  feather: contour feathers follow the posed skin, shafts and barbs are
+  painted, and the naked head has folds, a nostril and a hooked bill. The
+  other birds are unchanged.
+
 ## manufactory v0.2.2 21 dec 2026
 
 Instruments and their cluster, a submersible fleet, the Architeuthis hulls

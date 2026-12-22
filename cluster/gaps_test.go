@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package cluster
 
 import (
@@ -10,6 +12,11 @@ import (
 //
 //	tests: FluxCoupling.Validate, FluxCoupling.Evaluate, SightOptics.Validate, SightOptics.ParallaxOffsetMM, Interlock.Validate, Interlock.Permits
 //	behaviour: valid flux shift, sight-glass parallax, and scram interlock evaluate deterministically
+//	ft:id=cluster.gaps.cluster_gaps_valid_and_evaluate
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
 //	added: 2026-12-20
 func TestClusterGapsValidAndEvaluate(t *testing.T) {
 	fc := FluxCoupling{
@@ -51,6 +58,11 @@ func TestClusterGapsValidAndEvaluate(t *testing.T) {
 //	tests: FluxCoupling.Validate, SightOptics.Validate, Interlock.Validate
 //	behaviour: invalid flux, sight optics, and self-guarding interlock wrap ErrCluster
 //	anti-test of: TestClusterGapsValidAndEvaluate
+//	ft:id=cluster.gaps.cluster_gaps_refuse_invalid_specs
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
 //	added: 2026-12-20
 func TestClusterGapsRefuseInvalidSpecs(t *testing.T) {
 	if err := (FluxCoupling{BaseNm: 500, MinNm: 600, MaxNm: 400}).Validate(); !errors.Is(err, ErrCluster) {

@@ -1,6 +1,6 @@
 fingerprint 2
-commit 4deb3305260ffc194a2c072be1e3cb25e636f68d
-tree 862034f6c9955443362f89188bc9a520aa4f4c67
+commit 925318bc3f7f4dcaedffba6c6f691935fec3a998
+tree e1dceb4b985d05b27f708b5968052b2e55fcd66f
 dirty false
 package assess code 3756 tests 7916 statements 1019 covered 1019 coverage 100.0 declared 250 packages-passed 1
 package bdo/lantern code 1467 tests 550 statements 423 covered 356 coverage 84.2 declared 15 packages-passed 1
@@ -14,23 +14,24 @@ package bioforms/ocular code 331 tests 0 statements 0 covered 0 coverage 100.0 d
 package bioforms/pigment code 484 tests 101 statements 187 covered 26 coverage 13.9 declared 2 packages-passed 1
 package bioforms/relief code 91 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
 package bioforms/skeleton code 2254 tests 1251 statements 750 covered 499 coverage 66.5 declared 46 packages-passed 1
-package cluster code 1838 tests 6834 statements 468 covered 455 coverage 97.2 declared 172 packages-passed 1
+package cluster code 1838 tests 6846 statements 468 covered 455 coverage 97.2 declared 172 packages-passed 1
 package cluster/clock code 195 tests 1007 statements 44 covered 44 coverage 100.0 declared 40 packages-passed 1
 package cluster/joint code 417 tests 2573 statements 107 covered 107 coverage 100.0 declared 80 packages-passed 1
 package cluster/scale code 581 tests 2627 statements 165 covered 165 coverage 100.0 declared 56 packages-passed 1
 package cluster/signal code 456 tests 2563 statements 133 covered 133 coverage 100.0 declared 74 packages-passed 1
 package gadgets/assembly code 585 tests 160 statements 194 covered 121 coverage 62.4 declared 4 packages-passed 1
 package geom code 100 tests 238 statements 19 covered 19 coverage 100.0 declared 11 packages-passed 1
-package manufacture code 66282 tests 73525 statements 24844 covered 22483 coverage 90.5 declared 1846 packages-passed 1
+package manufacture code 66364 tests 73688 statements 24873 covered 22512 coverage 90.5 declared 1848 packages-passed 1
 package manufacture/algae/kelp code 773 tests 73 statements 276 covered 54 coverage 19.6 declared 2 packages-passed 1
 package manufacture/animals/cnidarians/coral code 219 tests 153 statements 85 covered 70 coverage 82.4 declared 5 packages-passed 1
 package manufacture/animals/molluscs code 74 tests 94 statements 22 covered 22 coverage 100.0 declared 2 packages-passed 1
 package manufacture/animals/molluscs/squid code 380 tests 56 statements 156 covered 10 coverage 6.4 declared 2 packages-passed 1
 package manufacture/animals/vertebrates/dinosaurs/sauropods code 547 tests 633 statements 299 covered 281 coverage 94.0 declared 12 packages-passed 1
 package manufacture/animals/vertebrates/dinosaurs/theropods code 392 tests 136 statements 213 covered 166 coverage 77.9 declared 4 packages-passed 1
-package manufacture/animals/vertebrates/dinosaurs/theropods/birds code 2636 tests 1617 statements 938 covered 827 coverage 88.2 declared 46 packages-passed 1
+package manufacture/animals/vertebrates/dinosaurs/theropods/birds code 4340 tests 2296 statements 1675 covered 1554 coverage 92.8 declared 68 packages-passed 1
 package manufacture/animals/vertebrates/fishes code 2258 tests 472 statements 880 covered 733 coverage 83.3 declared 9 packages-passed 1
 package manufacture/animals/vertebrates/mammals code 45 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package manufacture/animals/vertebrates/mammals/bovids code 1074 tests 625 statements 445 covered 445 coverage 100.0 declared 18 packages-passed 1
 package manufacture/animals/vertebrates/mammals/pinnipeds code 8113 tests 4935 statements 2735 covered 2483 coverage 90.8 declared 142 packages-passed 1
 package manufacture/animals/vertebrates/mammals/primates code 8052 tests 1085 statements 3606 covered 2367 coverage 65.6 declared 32 packages-passed 1
 package manufacture/animals/vertebrates/mammals/whales code 2700 tests 2182 statements 869 covered 800 coverage 92.1 declared 59 packages-passed 1
@@ -41,7 +42,7 @@ package manufacture/animals/vertebrates/reptiles/pterosaurs code 3003 tests 423 
 package manufacture/animals/vertebrates/reptiles/snakes code 602 tests 981 statements 288 covered 272 coverage 94.4 declared 24 packages-passed 1
 package manufacture/branching code 592 tests 600 statements 195 covered 162 coverage 83.1 declared 14 packages-passed 1
 package manufacture/cities code 25722 tests 19454 statements 9001 covered 8536 coverage 94.8 declared 569 packages-passed 1
-package manufacture/geometry code 1196 tests 1835 statements 517 covered 201 coverage 38.9 declared 66 packages-passed 1
+package manufacture/geometry code 1219 tests 1892 statements 526 covered 325 coverage 61.8 declared 68 packages-passed 1
 package manufacture/plants/cacti code 405 tests 107 statements 176 covered 64 coverage 36.4 declared 3 packages-passed 1
 package manufacture/plants/cereals code 1737 tests 1293 statements 449 covered 443 coverage 98.7 declared 25 packages-passed 1
 package manufacture/plants/cereals/mocks code 57 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
@@ -55,55 +56,56 @@ package manufacture/plants/grasses code 665 tests 876 statements 172 covered 137
 package manufacture/plants/grasses/mocks code 85 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
 package manufacture/plants/seasonal code 1806 tests 1644 statements 647 covered 558 coverage 86.2 declared 40 packages-passed 1
 package manufacture/profilecheck code 317 tests 139 statements 138 covered 109 coverage 79.0 declared 4 packages-passed 1
-package registry code 5745 tests 1746 statements 513 covered 457 coverage 89.1 declared 62 packages-passed 1
+package registry code 5764 tests 1778 statements 513 covered 457 coverage 89.1 declared 62 packages-passed 1
 package registry/gen code 48 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
 package registry/internal/namegen code 130 tests 174 statements 50 covered 50 coverage 100.0 declared 7 packages-passed 1
 package registry/mocks code 71 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
-total code 153979 tests 142032 statements 53500 covered 46260 coverage 86.5 declared 3804 packages-passed 44 packages 57
-sha256 6de3a74b81db252b45ca11e62201d6cc855110f3fe28b89aba472f8f1aba7964
+total code 156881 tests 143600 statements 54720 covered 47585 coverage 87.0 declared 3848 packages-passed 45 packages 58
+sha256 aa5639704691e8e35148959cd43f3acc014c31cb8efe9beaf14ae46d61bb55ee
 
 unhashed
-timing assess 1.425s
-timing bdo/lantern 3.633s
-timing bioforms/assembly 0.339s
-timing bioforms/diffusion 0.290s
-timing bioforms/facesculpt 21.465s
-timing bioforms/framing 0.414s
-timing bioforms/pigment 0.181s
-timing bioforms/skeleton 0.221s
-timing cluster 0.356s
-timing cluster/clock 0.172s
-timing cluster/joint 0.160s
-timing cluster/scale 0.161s
-timing cluster/signal 0.227s
-timing gadgets/assembly 0.169s
-timing geom 0.182s
-timing manufacture 479.747s
-timing manufacture/algae/kelp 0.245s
-timing manufacture/animals/cnidarians/coral 0.252s
-timing manufacture/animals/molluscs 0.242s
-timing manufacture/animals/molluscs/squid 0.260s
-timing manufacture/animals/vertebrates/dinosaurs/sauropods 0.517s
-timing manufacture/animals/vertebrates/dinosaurs/theropods 0.301s
-timing manufacture/animals/vertebrates/dinosaurs/theropods/birds 7.036s
-timing manufacture/animals/vertebrates/fishes 7.730s
-timing manufacture/animals/vertebrates/mammals/pinnipeds 359.039s
-timing manufacture/animals/vertebrates/mammals/primates 56.222s
-timing manufacture/animals/vertebrates/mammals/whales 50.752s
-timing manufacture/animals/vertebrates/reptiles 0.637s
-timing manufacture/animals/vertebrates/reptiles/pterosaurs 4.488s
-timing manufacture/animals/vertebrates/reptiles/snakes 1.275s
-timing manufacture/branching 0.268s
-timing manufacture/cities 294.577s
-timing manufacture/geometry 7.935s
-timing manufacture/plants/cacti 0.317s
-timing manufacture/plants/cereals 6.342s
-timing manufacture/plants/conifers 293.391s
-timing manufacture/plants/cover 1.785s
-timing manufacture/plants/ferns 0.245s
-timing manufacture/plants/forest 0.348s
-timing manufacture/plants/grasses 2.430s
-timing manufacture/plants/seasonal 24.780s
-timing manufacture/profilecheck 0.313s
-timing registry 8.574s
-timing registry/internal/namegen 0.784s
+timing assess 0.685s
+timing bdo/lantern 1.494s
+timing bioforms/assembly 0.174s
+timing bioforms/diffusion 0.147s
+timing bioforms/facesculpt 12.003s
+timing bioforms/framing 0.164s
+timing bioforms/pigment 0.146s
+timing bioforms/skeleton 0.186s
+timing cluster 0.178s
+timing cluster/clock 0.139s
+timing cluster/joint 0.140s
+timing cluster/scale 0.140s
+timing cluster/signal 0.161s
+timing gadgets/assembly 0.139s
+timing geom 0.133s
+timing manufacture 301.754s
+timing manufacture/algae/kelp 0.176s
+timing manufacture/animals/cnidarians/coral 0.180s
+timing manufacture/animals/molluscs 0.175s
+timing manufacture/animals/molluscs/squid 0.174s
+timing manufacture/animals/vertebrates/dinosaurs/sauropods 0.295s
+timing manufacture/animals/vertebrates/dinosaurs/theropods 0.188s
+timing manufacture/animals/vertebrates/dinosaurs/theropods/birds 4.884s
+timing manufacture/animals/vertebrates/fishes 3.598s
+timing manufacture/animals/vertebrates/mammals/bovids 22.413s
+timing manufacture/animals/vertebrates/mammals/pinnipeds 166.458s
+timing manufacture/animals/vertebrates/mammals/primates 24.098s
+timing manufacture/animals/vertebrates/mammals/whales 23.192s
+timing manufacture/animals/vertebrates/reptiles 0.311s
+timing manufacture/animals/vertebrates/reptiles/pterosaurs 1.616s
+timing manufacture/animals/vertebrates/reptiles/snakes 0.505s
+timing manufacture/branching 0.199s
+timing manufacture/cities 118.594s
+timing manufacture/geometry 4.030s
+timing manufacture/plants/cacti 0.196s
+timing manufacture/plants/cereals 2.699s
+timing manufacture/plants/conifers 139.163s
+timing manufacture/plants/cover 0.908s
+timing manufacture/plants/ferns 0.244s
+timing manufacture/plants/forest 0.231s
+timing manufacture/plants/grasses 1.207s
+timing manufacture/plants/seasonal 9.021s
+timing manufacture/profilecheck 0.187s
+timing registry 2.975s
+timing registry/internal/namegen 0.516s

@@ -27,6 +27,9 @@ func (bird Specimen) Build(from branching.Draws, at maths.Subspace) ([]thing.Thi
 	case Outlined:
 		return body.outlined(body.barePieces(), frames, at)
 	}
+	if body.dressedOf() {
+		return body.dressed(frames, stance, at)
+	}
 	return body.outlined(body.skinPieces(), frames, at)
 }
 

@@ -47,7 +47,7 @@ func rowNames(t *testing.T, raw []byte) []string {
 //	added: 2026-12-20
 func TestAnimalBookSpeciesMatchTheRows(t *testing.T) {
 	for _, family := range []string{"fish", "bird", "pinniped", "theropod",
-		"squid", "whale", "reptile", "snake", "sauropod"} {
+		"squid", "whale", "reptile", "snake", "sauropod", "bovid"} {
 		t.Run(family, func(t *testing.T) {
 			name, raw, err := EmbeddedAnimalBook(family)
 			if err != nil {

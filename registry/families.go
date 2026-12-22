@@ -24,6 +24,7 @@ var familyReaders = []func() (map[string]entryMaker, error){
 	animalKindEntries(familyReptile, reptileBook),
 	animalKindEntries(familySnake, snakeBook),
 	animalKindEntries(familySauropod, sauropodBook),
+	animalKindEntries(familyBovid, bovidBook),
 	fernEntries, kelpEntries, assemblyEntries,
 }
 

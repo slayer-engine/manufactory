@@ -45,6 +45,7 @@ const (
 	birdSpatula   = "spatula"   // defined: flat, widening to a spoon
 	birdDagger    = "dagger"    // defined: straight, tapering to a point
 	birdHooked    = "hooked"    // defined: deep, the upper tip bent down
+	birdShoe      = "shoe"      // defined: as deep as the head, keeled, a nail at its tip
 	birdRetracted = "retracted" // defined: the neck folded back in an S
 	birdExtended  = "extended"  // defined: the neck held out straight
 	birdTrailed   = "trailed"   // defined: the legs held out behind
@@ -167,7 +168,7 @@ func (species birdSpecies) checked() error {
 	if species.Native.Source == "" || species.Native.Quote == "" {
 		return errors.New("no source says where it is native")
 	}
-	if !slices.Contains([]string{birdSpatula, birdDagger, birdHooked},
+	if !slices.Contains([]string{birdSpatula, birdDagger, birdHooked, birdShoe},
 		species.Bill) {
 		return fmt.Errorf("no bill shape %q", species.Bill)
 	}
@@ -301,7 +302,7 @@ func birdProfileBounds(row birdSpecies) error {
 		return fmt.Errorf("bird needs name and binomial")
 	}
 	for name, f := range row.Figures {
-		if !slices.Contains(birdFigureNames, name) && !slices.Contains([]string{"plumes", "plume-length", "spatula", "web"}, name) {
+		if !slices.Contains(birdFigureNames, name) && !slices.Contains([]string{"plumes", "plume-length", "spatula", "web", "contour"}, name) {
 			return fmt.Errorf("unknown figure %q", name)
 		}
 		if math.IsNaN(f.Least) || math.IsNaN(f.Most) || math.IsInf(f.Least, 0) || math.IsInf(f.Most, 0) || f.Most > 1000 {

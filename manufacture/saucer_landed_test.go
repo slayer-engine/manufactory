@@ -47,6 +47,7 @@ func geared(made good) int {
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
+//	added: 2026-11-14
 func TestTheLandedLarsonStandsOnItsGear(t *testing.T) {
 	gear, size := gearOfTheTests(t)
 	flying := mustMake(t, "mcrn-larson", 5)

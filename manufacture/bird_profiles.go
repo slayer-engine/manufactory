@@ -70,3 +70,13 @@ func (book *BirdProfiles) NewGreatFrigatebird(stance string) (Kind, error) {
 func (book *BirdProfiles) NewWhiteTailedTropicbird(stance string) (Kind, error) {
 	return book.NewBird("white-tailed-tropicbird", stance)
 }
+
+// NewTurkeyVulture builds a turkey vulture recipe for the requested stance.
+func (book *BirdProfiles) NewTurkeyVulture(stance string) (Kind, error) {
+	return book.NewBird("turkey-vulture", stance)
+}
+
+// NewShoebill builds a shoebill recipe for the requested stance.
+func (book *BirdProfiles) NewShoebill(stance string) (Kind, error) {
+	return book.NewBird("shoebill", stance)
+}

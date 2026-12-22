@@ -41,6 +41,12 @@ func TestBirdProfilesExternalConstructorsMatchBaseline(t *testing.T) {
 	if _, err := book.NewGreyHeron("standing"); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := book.NewTurkeyVulture("standing"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := book.NewShoebill("standing"); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := book.NewBird("no-such-bird", "standing"); err == nil {
 		t.Fatal("accepted absent species")
 	}

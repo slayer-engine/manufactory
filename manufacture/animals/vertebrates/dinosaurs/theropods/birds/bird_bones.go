@@ -72,7 +72,7 @@ type birdMeasures struct {
 	secondary                         float64
 	billDepth, billWidth, spatula     float64
 	stance, neckBend, billTilt        float64
-	plumeLength, web                  float64
+	plumeLength, web, contour         float64
 	cervicals, thoracics, caudals     int
 	primaries, secondaries, rectrices int
 	plumes                            int
@@ -112,6 +112,7 @@ func measured(species birdSpecies, share float64) (birdMeasures, error) {
 func (m *birdMeasures) countsOf(species birdSpecies, share float64) {
 	count := func(name string) int { return species.count(name, share) }
 	m.web = species.pick("web", share)
+	m.contour = species.pick("contour", share)
 	m.cervicals, m.thoracics = count("cervicals"), count("thoracics")
 	m.caudals, m.primaries = count("caudals"), count("primaries")
 	m.secondaries, m.rectrices = count("secondaries"), count("rectrices")

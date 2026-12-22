@@ -689,6 +689,8 @@ GreatFrigatebird           | great-frigatebird          | Fregata minor         
 GreyHeron                  | grey-heron                 | Ardea cinerea              | animals/vertebrates/dinosaurs/theropods/birds/grey-heron
 LittleEgret                | little-egret               | Egretta garzetta           | animals/vertebrates/dinosaurs/theropods/birds/little-egret
 PacificReefHeron           | pacific-reef-heron         | Egretta sacra              | animals/vertebrates/dinosaurs/theropods/birds/pacific-reef-heron
+TurkeyVulture              | turkey-vulture             | Cathartes aura             | animals/vertebrates/dinosaurs/theropods/birds/turkey-vulture
+Shoebill                   | shoebill                   | Balaeniceps rex            | animals/vertebrates/dinosaurs/theropods/birds/shoebill
 WhiteTailedTropicbird      | white-tailed-tropicbird    | Phaethon lepturus          | animals/vertebrates/dinosaurs/theropods/birds/white-tailed-tropicbird
 WhiteTern                  | white-tern                 | Gygis alba                 | animals/vertebrates/dinosaurs/theropods/birds/white-tern
 YellowLeggedGull           | yellow-legged-gull         | Larus michahellis          | animals/vertebrates/dinosaurs/theropods/birds/yellow-legged-gull
@@ -720,6 +722,9 @@ AlamosaurusSanjuanensis    | alamosaurus-sanjuanensis   | Alamosaurus sanjuanens
 DiplodocusCarnegii         | diplodocus-carnegii        | Diplodocus carnegii        | animals/vertebrates/dinosaurs/sauropods/diplodocus-carnegii
 ApatosaurusLouisae         | apatosaurus-louisae        | Apatosaurus louisae        | animals/vertebrates/dinosaurs/sauropods/apatosaurus-louisae
 BrachiosaurusAltithorax    | brachiosaurus-altithorax   | Brachiosaurus altithorax   | animals/vertebrates/dinosaurs/sauropods/brachiosaurus-altithorax
+
+# The antelopes.
+Nilgai                     | nilgai                     | Boselaphus tragocamelus    | animals/vertebrates/mammals/bovids/nilgai
 
 # The fern and the kelp. The fern is a generic authored fern, with no
 # science name. The kelp profile names its species as genus and

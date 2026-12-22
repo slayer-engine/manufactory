@@ -16,6 +16,7 @@ const (
 	familyReptile  = "reptile"
 	familySnake    = "snake"
 	familySauropod = "sauropod"
+	familyBovid    = "bovid"
 	familyFern     = "fern"
 	familyKelp     = "kelp"
 )
@@ -30,7 +31,7 @@ const (
 // living species. The rest are fossil, and their era is not in the book.
 var livingKinds = []string{"orca", "humboldt-squid", "eunectes-murinus",
 	"boa-constrictor-occidentalis", "malayopython-reticulatus",
-	"python-bivittatus", "bitis-gabonica", "python-sebae"}
+	"python-bivittatus", "bitis-gabonica", "python-sebae", "nilgai"}
 
 // kindRow is the part of a profile of the other families the registry
 // reads: its kind, where its figures came from, and its length where
@@ -75,6 +76,7 @@ var (
 	reptileBook  = animalBook(familyReptile)
 	snakeBook    = animalBook(familySnake)
 	sauropodBook = animalBook(familySauropod)
+	bovidBook    = animalBook(familyBovid)
 )
 
 // animalKindEntries are the entry makers of a family of the other

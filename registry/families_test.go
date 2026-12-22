@@ -24,7 +24,7 @@ const (
 // book's rows could be short of its tens of rows.
 const (
 	fishCount        = 10
-	birdCount        = 8
+	birdCount        = 10
 	seasonalAtLeast  = 21
 	pinnipedLengthHS = 1.75
 	cactusLeast      = 4

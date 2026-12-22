@@ -1310,6 +1310,10 @@ const (
 	scienceLittleEgret                      = "Egretta garzetta"
 	shortPacificReefHeron                   = "pacific-reef-heron"
 	sciencePacificReefHeron                 = "Egretta sacra"
+	shortTurkeyVulture                      = "turkey-vulture"
+	scienceTurkeyVulture                    = "Cathartes aura"
+	shortShoebill                           = "shoebill"
+	scienceShoebill                         = "Balaeniceps rex"
 	shortWhiteTailedTropicbird              = "white-tailed-tropicbird"
 	scienceWhiteTailedTropicbird            = "Phaethon lepturus"
 	shortWhiteTern                          = "white-tern"
@@ -1351,6 +1355,8 @@ const (
 	scienceApatosaurusLouisae               = "Apatosaurus louisae"
 	shortBrachiosaurusAltithorax            = "brachiosaurus-altithorax"
 	scienceBrachiosaurusAltithorax          = "Brachiosaurus altithorax"
+	shortNilgai                             = "nilgai"
+	scienceNilgai                           = "Boselaphus tragocamelus"
 	shortFern                               = "fern"
 	shortMacrocystisPyrifera                = "macrocystis-pyrifera"
 	scienceMacrocystisPyrifera              = "Macrocystis pyrifera"
@@ -2108,6 +2114,8 @@ var nameRows = []nameRow{
 	{ID: "GreyHeron", Short: shortGreyHeron, Science: scienceGreyHeron, Kind: "animals/vertebrates/dinosaurs/theropods/birds/grey-heron"},
 	{ID: "LittleEgret", Short: shortLittleEgret, Science: scienceLittleEgret, Kind: "animals/vertebrates/dinosaurs/theropods/birds/little-egret"},
 	{ID: "PacificReefHeron", Short: shortPacificReefHeron, Science: sciencePacificReefHeron, Kind: "animals/vertebrates/dinosaurs/theropods/birds/pacific-reef-heron"},
+	{ID: "TurkeyVulture", Short: shortTurkeyVulture, Science: scienceTurkeyVulture, Kind: "animals/vertebrates/dinosaurs/theropods/birds/turkey-vulture"},
+	{ID: "Shoebill", Short: shortShoebill, Science: scienceShoebill, Kind: "animals/vertebrates/dinosaurs/theropods/birds/shoebill"},
 	{ID: "WhiteTailedTropicbird", Short: shortWhiteTailedTropicbird, Science: scienceWhiteTailedTropicbird, Kind: "animals/vertebrates/dinosaurs/theropods/birds/white-tailed-tropicbird"},
 	{ID: "WhiteTern", Short: shortWhiteTern, Science: scienceWhiteTern, Kind: "animals/vertebrates/dinosaurs/theropods/birds/white-tern"},
 	{ID: "YellowLeggedGull", Short: shortYellowLeggedGull, Science: scienceYellowLeggedGull, Kind: "animals/vertebrates/dinosaurs/theropods/birds/yellow-legged-gull"},
@@ -2133,6 +2141,7 @@ var nameRows = []nameRow{
 	{ID: "DiplodocusCarnegii", Short: shortDiplodocusCarnegii, Science: scienceDiplodocusCarnegii, Kind: "animals/vertebrates/dinosaurs/sauropods/diplodocus-carnegii"},
 	{ID: "ApatosaurusLouisae", Short: shortApatosaurusLouisae, Science: scienceApatosaurusLouisae, Kind: "animals/vertebrates/dinosaurs/sauropods/apatosaurus-louisae"},
 	{ID: "BrachiosaurusAltithorax", Short: shortBrachiosaurusAltithorax, Science: scienceBrachiosaurusAltithorax, Kind: "animals/vertebrates/dinosaurs/sauropods/brachiosaurus-altithorax"},
+	{ID: "Nilgai", Short: shortNilgai, Science: scienceNilgai, Kind: "animals/vertebrates/mammals/bovids/nilgai"},
 	{ID: "Fern", Short: shortFern, Science: "", Kind: "plants/ferns/fern"},
 	{ID: "MacrocystisPyrifera", Short: shortMacrocystisPyrifera, Science: scienceMacrocystisPyrifera, Kind: "algae/kelp/macrocystis-pyrifera"},
 	{ID: "AllisonT56", Short: shortAllisonT56, Science: "", Kind: "machines/engines/gas-turbine/turboprop/allison-t56"},
@@ -3528,6 +3537,10 @@ var nameTable = map[string]string{
 	scienceLittleEgret:                      "LittleEgret",
 	shortPacificReefHeron:                   "PacificReefHeron",
 	sciencePacificReefHeron:                 "PacificReefHeron",
+	shortTurkeyVulture:                      "TurkeyVulture",
+	scienceTurkeyVulture:                    "TurkeyVulture",
+	shortShoebill:                           "Shoebill",
+	scienceShoebill:                         "Shoebill",
 	shortWhiteTailedTropicbird:              "WhiteTailedTropicbird",
 	scienceWhiteTailedTropicbird:            "WhiteTailedTropicbird",
 	shortWhiteTern:                          "WhiteTern",
@@ -3569,6 +3582,8 @@ var nameTable = map[string]string{
 	scienceApatosaurusLouisae:               "ApatosaurusLouisae",
 	shortBrachiosaurusAltithorax:            "BrachiosaurusAltithorax",
 	scienceBrachiosaurusAltithorax:          "BrachiosaurusAltithorax",
+	shortNilgai:                             "Nilgai",
+	scienceNilgai:                           "Nilgai",
 	shortFern:                               "Fern",
 	shortMacrocystisPyrifera:                "MacrocystisPyrifera",
 	scienceMacrocystisPyrifera:              "MacrocystisPyrifera",

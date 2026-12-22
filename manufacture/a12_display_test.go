@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -6,6 +8,16 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// TestOxcartBuildsInOneCall
+//
+//	tests: a12_display
+//	behaviour: oxcart builds in one call
+//	ft:id=manufacture.a12_display.oxcart_builds_in_one_call
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestOxcartBuildsInOneCall(t *testing.T) {
 	one, err := Oxcart(5, "", Afterburn{Throttle: 1})
 	if err != nil {
@@ -28,6 +40,16 @@ func TestOxcartBuildsInOneCall(t *testing.T) {
 	}
 }
 
+// TestA12DisplaySharesJ58OutletFrames
+//
+//	tests: a12_display
+//	behaviour: a12 display shares j58 outlet frames
+//	ft:id=manufacture.a12_display.a12_display_shares_j58_outlet_frames
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-11-29
 func TestA12DisplaySharesJ58OutletFrames(t *testing.T) {
 	makeStudy := func(view string, lit bool) good {
 		t.Helper()

@@ -14,7 +14,7 @@ var familyCases = map[string]string{"fish": "pacific-sardine",
 	"theropod": "allosaurus", "squid": "humboldt-squid", "whale": "orca",
 	"reptile": "hatzegopteryx", "snake": "python-sebae",
 	"sauropod": "diplodocus-carnegii", "fern": "fern",
-	"kelp": "macrocystis-pyrifera"}
+	"kelp": "macrocystis-pyrifera", "bovid": "nilgai"}
 
 // TestAFamilyAndASpeciesFindTheEntry
 //

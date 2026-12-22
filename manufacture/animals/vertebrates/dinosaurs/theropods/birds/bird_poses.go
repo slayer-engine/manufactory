@@ -47,6 +47,7 @@ const (
 var (
 	birdStandingNeck  = [3]float64{1, -1.6, 1.2}
 	birdRetractedNeck = [3]float64{1.8, -2.6, .8}
+	birdHunchedNeck   = [3]float64{.05, -.62, -.05}
 )
 
 // The legs drawn back in flight: the ways the shank, the tarsus and
@@ -89,7 +90,11 @@ func (body *birdBody) standingRaised(rise float64) skeleton.Pose {
 	m := body.measures
 	pose := body.folded(skeleton.Pose{}, rise)
 	pose = body.tailClosedPose(pose)
-	pose = body.neckCurved(pose, birdStandingNeck)
+	thirds := birdStandingNeck
+	if body.dressedOf() {
+		thirds = birdHunchedNeck
+	}
+	pose = body.neckCurved(pose, thirds)
 	pose = body.headAimed(pose, -m.billTilt-m.stance)
 	for _, side := range birdSides {
 		pose = pose.With("femur-"+side.name,
@@ -161,6 +166,9 @@ func (body *birdBody) folded(pose skeleton.Pose,
 		}
 		way := maths.V(-1, math.Tan(rise)-birdFoldDrop,
 			feather.sign*birdFoldOut)
+		if body.dressedOf() {
+			way = way.Add(birdFoldStep(feather))
+		}
 		pose = body.bones.Aim(pose, feather.name, way)
 	}
 	return pose

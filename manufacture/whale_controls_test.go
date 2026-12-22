@@ -1,3 +1,5 @@
+// test-schema: github.com/slayer-engine/scrith/doc/test-schema.md#v1
+
 package manufacture
 
 import (
@@ -5,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestWhaleControlsFollowConstructor
+//
+//	tests: whale_controls
+//	behaviour: whale controls follow constructor
+//	ft:id=manufacture.whale_controls.whale_controls_follow_constructor
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhaleControlsFollowConstructor(t *testing.T) {
 	controls := WhaleControls()
 	book, err := ReadWhaleProfiles("whale", whaleProfilesRaw)
@@ -33,6 +45,16 @@ func TestWhaleControlsFollowConstructor(t *testing.T) {
 	}
 }
 
+// TestWhaleControlsAreIndependent
+//
+//	tests: whale_controls
+//	behaviour: whale controls are independent
+//	ft:id=manufacture.whale_controls.whale_controls_are_independent
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-20
 func TestWhaleControlsAreIndependent(t *testing.T) {
 	first := WhaleControls()
 	first.Poses[0] = "impossible"
